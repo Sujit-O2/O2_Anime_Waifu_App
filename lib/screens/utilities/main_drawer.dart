@@ -1260,7 +1260,7 @@ Container(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'v11.0.2',
+                  'v12.02',
                   style: GoogleFonts.jetBrainsMono(
                     color: primary,
                     fontSize: 10,
