@@ -1,6 +1,5 @@
 plugins {
     id("com.android.application")
-    id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
     id("com.google.gms.google-services")
@@ -8,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.example.anime_waifu"
-    compileSdk = 36
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
     buildFeatures {
         buildConfig = true
@@ -49,7 +48,7 @@ android {
     defaultConfig {
         applicationId = "com.example.anime_waifu"
         minSdkVersion(24)  // Required by flutter_inappwebview (WebView APIs)
-        targetSdkVersion(35)
+        targetSdkVersion(37)
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         // Only ship arm64-v8a — covers 99%+ of modern Android devices.
