@@ -1,0 +1,158 @@
+import 'dart:io';
+import 'dart:typed_data';
+import 'package:file_picker/file_picker.dart';
+import 'package:excel/excel.dart';
+import 'package:syncfusion_flutter_pdf/pdf.dart';
+import 'budget_coach_service.dart';
+
+/// 📂 Statement Import Service
+///
+/// Handles picking and parsing bank statements (CSV, Excel, PDF) to import transaction history.
+class StatementImportService {
+  StatementImportService._();
+  static final StatementImportService instance = StatementImportService._();
+
+  /// Pick a file and parse it into Transactions
+  Future<List<Transaction>> importStatement() async {
+    try {
+      FilePickerResult? result = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['csv', 'txt', 'xls', 'xlsx', 'pdf'],
+      );
+
+      if (result == null || result.files.single.path == null) return [];
+
+      final file = File(result.files.single.path!);
+      final extension = result.files.single.extension?.toLowerCase();
+
+      if (extension == 'pdf') {
+        return _parsePdf(file);
+      } else if (extension == 'xls' || extension == 'xlsx') {
+        return _parseExcel(file);
+      } else {
+        final lines = await file.readAsLines();
+        return _parseCsv(lines);
+      }
+    } catch (e) {
+      print('Error importing statement: $e');
+      return [];
+    }
+  }
+
+  Future<List<Transaction>> _parsePdf(File file) async {
+    final List<Transaction> transactions = [];
+    try {
+      final Uint8List bytes = await file.readAsBytes();
+      final PdfDocument document = PdfDocument(inputBytes: bytes);
+      final String text = PdfTextExtractor(document).extractText();
+      document.dispose();
+
+      // Banks usually have tables in PDFs. Extraction can be messy.
+      // We'll look for lines that contain a date and an amount.
+      final lines = text.split('\n');
+      for (var line in lines) {
+        final tx = _parseLine(line);
+        if (tx != null) transactions.add(tx);
+      }
+    } catch (e) {
+      print('PDF Parse Error: $e');
+    }
+    return transactions;
+  }
+
+  Future<List<Transaction>> _parseExcel(File file) async {
+    final List<Transaction> transactions = [];
+    try {
+      final bytes = await file.readAsBytes();
+      final excel = Excel.decodeBytes(bytes);
+
+      for (var table in excel.tables.keys) {
+        for (var row in excel.tables[table]!.rows) {
+          // Convert row to a simple string for our existing line parser
+          final line = row.map((cell) => cell?.value?.toString() ?? '').join(' ');
+          final tx = _parseLine(line);
+          if (tx != null) transactions.add(tx);
+        }
+      }
+    } catch (e) {
+      print('Excel Parse Error: $e');
+    }
+    return transactions;
+  }
+
+  Transaction? _parseLine(String line) {
+    if (line.length < 10) return null;
+
+    final date = _tryParseDate(line);
+    if (date == null) return null;
+
+    // Look for amount (Rs. 100 or 100.00)
+    final amountMatch = RegExp(r'(?:Rs\.?|INR)?\s*([\d,]+\.\d{2})', caseSensitive: false).firstMatch(line);
+    if (amountMatch == null) return null;
+
+    final amount = double.tryParse(amountMatch.group(1)!.replaceAll(',', ''));
+    if (amount == null || amount <= 0) return null;
+
+    // Guess if it's a debit or credit
+    TransactionType type = TransactionType.expense;
+    if (line.toLowerCase().contains('cr') || line.toLowerCase().contains('credit')) {
+      type = TransactionType.income;
+    }
+
+    // Try to extract some description
+    final description = _extractDescription(line);
+
+    return Transaction(
+      id: 'imp_${date.millisecondsSinceEpoch}_${amount.toInt()}',
+      description: description,
+      amount: amount,
+      category: _guessCategory(description),
+      date: date,
+      type: type,
+      notes: 'Imported from file: "$line"',
+      createdAt: DateTime.now(),
+    );
+  }
+
+  String _extractDescription(String line) {
+    // Basic heuristic: find words longer than 3 chars that aren't dates or amounts
+    final parts = line.split(RegExp(r'\s+'));
+    final descParts = parts.where((p) => 
+      p.length > 3 && 
+      !RegExp(r'\d').hasMatch(p)
+    ).toList();
+    
+    return descParts.isNotEmpty ? descParts.join(' ') : "Imported Transaction";
+  }
+
+  List<Transaction> _parseCsv(List<String> lines) {
+    final List<Transaction> transactions = [];
+    for (var line in lines) {
+      final tx = _parseLine(line.replaceAll(',', ' '));
+      if (tx != null) transactions.add(tx);
+    }
+    return transactions;
+  }
+
+  DateTime? _tryParseDate(String input) {
+    // Matches DD-MM-YYYY or DD/MM/YYYY
+    final dmy = RegExp(r'(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})').firstMatch(input);
+    if (dmy != null) {
+      int day = int.parse(dmy.group(1)!);
+      int month = int.parse(dmy.group(2)!);
+      int year = int.parse(dmy.group(3)!);
+      if (year < 100) year += 2000;
+      return DateTime(year, month, day);
+    }
+    return null;
+  }
+
+  String _guessCategory(String description) {
+    final desc = description.toLowerCase();
+    if (desc.contains('amazon') || desc.contains('flipkart')) return 'Shopping';
+    if (desc.contains('zomato') || desc.contains('swiggy') || desc.contains('restau')) return 'Food';
+    if (desc.contains('uber') || desc.contains('ola') || desc.contains('fuel')) return 'Transport';
+    if (desc.contains('rent') || desc.contains('bill')) return 'Bills';
+    return 'General';
+  }
+}

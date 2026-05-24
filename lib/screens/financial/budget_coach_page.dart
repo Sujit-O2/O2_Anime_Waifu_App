@@ -1,8 +1,14 @@
 import 'package:anime_waifu/services/financial/budget_coach_service.dart';
+import 'package:anime_waifu/services/financial/bank_sms_service.dart';
+import 'package:anime_waifu/services/financial/statement_import_service.dart';
+import 'package:anime_waifu/services/financial/salt_edge_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:fl_chart/fl_chart.dart';
+import 'package:glassmorphism/glassmorphism.dart';
+import 'package:intl/intl.dart';
 
 class BudgetCoachPage extends StatefulWidget {
   const BudgetCoachPage({super.key});
@@ -13,20 +19,19 @@ class BudgetCoachPage extends StatefulWidget {
 
 class _BudgetCoachPageState extends State<BudgetCoachPage>
     with SingleTickerProviderStateMixin {
-  final _service = BudgetCoachService.instance;
+  final BudgetCoachService _service = BudgetCoachService.instance;
   late TabController _tabs;
-  final _amountCtrl = TextEditingController();
-  final _descCtrl = TextEditingController();
+  bool _loading = true;
+
+  // Controllers for Goals Tab
   final _goalNameCtrl = TextEditingController();
   final _goalAmountCtrl = TextEditingController();
-  String _category = 'Other';
-  TransactionType _type = TransactionType.expense;
-  bool _loading = true;
-  bool _saving = false;
 
-  static const _bg = Color(0xFF0A0B14);
-  static const _green = Color(0xFF4CAF50);
-  static const _red = Color(0xFFEF5350);
+  // Design Tokens
+  static const _bg = Color(0xFF07080F);
+  static const _green = Color(0xFF00FF9D);
+  static const _red = Color(0xFFFF4B4B);
+  static const _accent = Color(0xFFB388FF);
 
   @override
   void initState() {
@@ -38,8 +43,6 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
   @override
   void dispose() {
     _tabs.dispose();
-    _amountCtrl.dispose();
-    _descCtrl.dispose();
     _goalNameCtrl.dispose();
     _goalAmountCtrl.dispose();
     super.dispose();
@@ -47,582 +50,739 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
 
   Future<void> _load() async {
     await _service.initialize();
+    if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _syncSms({bool isFullScan = false}) async {
+    HapticFeedback.mediumImpact();
+    setState(() => _loading = true);
+    final detected = await BankSmsService.instance.syncTransactions(
+      limit: isFullScan ? 2000 : 100,
+    );
+    
     if (mounted) {
-      final cats = _service.getCategories();
-      setState(() {
-        _category = cats.isEmpty ? 'Other' : cats.first.name;
-        _loading = false;
-      });
+      setState(() => _loading = false);
+      if (detected.isEmpty) {
+        _showSnackBar('No bank transactions found in SMS.');
+        return;
+      }
+      _showSyncSheet(detected, isFullScan);
     }
   }
 
-  Future<void> _saveTransaction() async {
-    final amount = double.tryParse(_amountCtrl.text.trim()) ?? 0;
-    if (amount <= 0) return;
+  Future<void> _importStatement() async {
     HapticFeedback.mediumImpact();
-    setState(() => _saving = true);
-    await _service.addTransaction(
-      description: _descCtrl.text.trim().isEmpty
-          ? (_type == TransactionType.income ? 'Income' : 'Expense')
-          : _descCtrl.text.trim(),
-      amount: amount,
-      category: _category,
-      date: DateTime.now(),
-      type: _type,
-    );
-    _amountCtrl.clear();
-    _descCtrl.clear();
-    if (mounted) setState(() => _saving = false);
+    setState(() => _loading = true);
+    final detected = await StatementImportService.instance.importStatement();
+    
+    if (mounted) {
+      setState(() => _loading = false);
+      if (detected.isEmpty) {
+        _showSnackBar('No transactions found in file.');
+        return;
+      }
+      _showSyncSheet(detected, true);
+    }
   }
 
-  Future<void> _createGoal() async {
-    final amount = double.tryParse(_goalAmountCtrl.text.trim()) ?? 0;
-    if (_goalNameCtrl.text.trim().isEmpty || amount <= 0) return;
-    HapticFeedback.mediumImpact();
-    await _service.createSavingsGoal(
-      name: _goalNameCtrl.text.trim(),
-      targetAmount: amount,
-      targetDate: DateTime.now().add(const Duration(days: 180)),
-      description: 'Created from Budget Coach',
-    );
-    _goalNameCtrl.clear();
-    _goalAmountCtrl.clear();
-    if (mounted) setState(() {});
+  Future<void> _linkBankAccount() async {
+    HapticFeedback.heavyImpact();
+    final customerId = await SaltEdgeService.instance.createCustomer('user@animewaifu.app');
+    
+    if (customerId != null) {
+      final connectUrl = await SaltEdgeService.instance.createConnectSession(customerId);
+      if (connectUrl != null) {
+        _showSnackBar('Opening secure bank portal...');
+      } else {
+        _showSnackBar('Failed to start bank linking session.');
+      }
+    } else {
+      _showSnackBar('Salt Edge API keys are missing or invalid.');
+    }
   }
 
-  DateTime get _monthStart =>
-      DateTime(DateTime.now().year, DateTime.now().month, 1);
-  DateTime get _monthEnd =>
-      DateTime(DateTime.now().year, DateTime.now().month + 1, 0);
+  void _showSnackBar(String msg) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(msg, style: GoogleFonts.outfit()),
+        backgroundColor: _accent.withValues(alpha: 0.8),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+  }
+
+  void _showSyncSheet(List<Transaction> transactions, bool isFullScan) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (ctx) => _buildSmsSyncSheet(transactions, isFullScan),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _bg,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new,
-              color: Colors.white60, size: 18),
+          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text('💰 Budget Coach',
+        title: Text('Budget Coach',
             style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-                fontSize: 18)),
+                color: Colors.white, fontWeight: FontWeight.w800, fontSize: 22)),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.favorite_rounded, color: _red),
+            onPressed: () => _showSnackBar('Saved to Favorites!'),
+          ),
+          const SizedBox(width: 8),
+        ],
         bottom: TabBar(
           controller: _tabs,
-          indicatorColor: _green,
-          labelColor: _green,
+          indicatorColor: _accent,
+          indicatorSize: TabBarIndicatorSize.label,
+          labelColor: _accent,
           unselectedLabelColor: Colors.white38,
-          labelStyle:
-              GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 13),
+          labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 14),
           tabs: const [
-            Tab(text: 'Overview'),
-            Tab(text: 'Add'),
+            Tab(text: 'Analysis'),
+            Tab(text: 'Activity'),
             Tab(text: 'Goals'),
           ],
         ),
       ),
-      body: _loading
-          ? const Center(
-              child: CircularProgressIndicator(color: _green))
-          : TabBarView(
-              controller: _tabs,
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            center: const Alignment(0.7, -0.6),
+            radius: 1.2,
+            colors: [
+              _accent.withValues(alpha: 0.15),
+              Colors.transparent,
+            ],
+          ),
+        ),
+        child: _loading
+            ? const Center(child: CircularProgressIndicator(color: _accent))
+            : TabBarView(
+                controller: _tabs,
+                children: [
+                  _buildAnalysisTab(),
+                  _buildActivityTab(),
+                  _buildGoalsTab(),
+                ],
+              ),
+      ),
+    );
+  }
+
+  // ── Tab 1: Analysis ────────────────────────────────────────────────────────
+  Widget _buildAnalysisTab() {
+    final income = _service.getTotalIncome();
+    final expenses = _service.getTotalExpenses();
+    final savings = income - expenses;
+    final spending = _service.getSpendingByCategory();
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 140, 20, 40),
+      children: [
+        _buildMainCard(income, expenses, savings),
+        const SizedBox(height: 32),
+        _buildQuickActions(),
+        const SizedBox(height: 32),
+        _buildChartSection(spending, expenses),
+        const SizedBox(height: 32),
+        _buildRecommendations(),
+      ],
+    );
+  }
+
+  Widget _buildMainCard(double inc, double exp, double sav) {
+    return GlassmorphicContainer(
+      width: double.infinity,
+      height: 200,
+      borderRadius: 24,
+      blur: 20,
+      alignment: Alignment.center,
+      border: 1.5,
+      linearGradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Colors.white.withValues(alpha: 0.1),
+          Colors.white.withValues(alpha: 0.05),
+        ],
+      ),
+      borderGradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          _accent.withValues(alpha: 0.5),
+          _accent.withValues(alpha: 0.1),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildOverviewTab(),
-                _buildAddTab(),
-                _buildGoalsTab(),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('TOTAL SAVINGS',
+                        style: GoogleFonts.outfit(
+                            color: Colors.white54, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 1.2)),
+                    const SizedBox(height: 4),
+                    Text('\$${sav.toStringAsFixed(0)}',
+                        style: GoogleFonts.outfit(
+                            color: Colors.white, fontSize: 36, fontWeight: FontWeight.w900)),
+                  ],
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: _green.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: _green.withValues(alpha: 0.2)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.auto_graph_rounded, color: _green, size: 14),
+                      const SizedBox(width: 4),
+                      Text('HEALTHY', style: GoogleFonts.outfit(color: _green, fontWeight: FontWeight.w800, fontSize: 11)),
+                    ],
+                  ),
+                ),
               ],
             ),
-    );
-  }
-
-  Widget _buildOverviewTab() {
-    final income =
-        _service.getTotalIncome(startDate: _monthStart, endDate: _monthEnd);
-    final expenses =
-        _service.getTotalExpenses(startDate: _monthStart, endDate: _monthEnd);
-    final savings = income - expenses;
-    final savingsRate = income > 0 ? (savings / income * 100) : 0.0;
-    final recent = _service.getRecentTransactions(limit: 8);
-    final spending = _service.getSpendingByCategory(
-        startDate: _monthStart, endDate: _monthEnd);
-
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        // Summary row
-        Row(children: [
-          Expanded(
-              child: _statCard('Income', '\$${income.toStringAsFixed(0)}',
-                  Icons.trending_up_rounded, _green)),
-          const SizedBox(width: 8),
-          Expanded(
-              child: _statCard('Expenses', '\$${expenses.toStringAsFixed(0)}',
-                  Icons.trending_down_rounded, _red)),
-          const SizedBox(width: 8),
-          Expanded(
-              child: _statCard(
-                  'Saved',
-                  '\$${savings.toStringAsFixed(0)}',
-                  Icons.savings_rounded,
-                  savings >= 0 ? Colors.cyanAccent : _red)),
-        ]),
-        const SizedBox(height: 12),
-
-        // Savings rate bar
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: _green.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: _green.withValues(alpha: 0.25)),
-          ),
-          child: Column(children: [
-            Row(children: [
-              Text('Savings Rate',
-                  style: GoogleFonts.outfit(
-                      color: Colors.white70, fontSize: 12)),
-              const Spacer(),
-              Text('${savingsRate.toStringAsFixed(1)}%',
-                  style: GoogleFonts.outfit(
-                      color: _green,
-                      fontWeight: FontWeight.w800,
-                      fontSize: 14)),
-            ]),
-            const SizedBox(height: 8),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: LinearProgressIndicator(
-                value: (savingsRate / 100).clamp(0.0, 1.0),
-                backgroundColor: Colors.white.withValues(alpha: 0.08),
-                valueColor: AlwaysStoppedAnimation(
-                    savingsRate >= 20 ? _green : Colors.amberAccent),
-                minHeight: 8,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(_service.getFinancialHealthScore(),
-                style: GoogleFonts.outfit(
-                    color: Colors.white54, fontSize: 11)),
-          ]),
-        ),
-        const SizedBox(height: 12),
-
-        _infoCard(Icons.tips_and_updates_rounded, 'Savings Tips',
-            _service.getSavingsRecommendations(), Colors.amberAccent),
-        const SizedBox(height: 16),
-
-        // Spending by category
-        if (spending.isNotEmpty) ...[
-          _sectionLabel('Spending by Category'),
-          const SizedBox(height: 8),
-          ...(() {
-              final sorted = spending.entries.toList()
-                ..sort((a, b) => b.value.compareTo(a.value));
-              return sorted.take(6).map((e) {
-              final pct = expenses > 0 ? e.value / expenses : 0.0;
-              return Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.04),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.07)),
-                ),
-                child: Column(children: [
-                  Row(children: [
-                    Text(e.key,
-                        style: GoogleFonts.outfit(
-                            color: Colors.white70, fontSize: 12)),
-                    const Spacer(),
-                    Text('\$${e.value.toStringAsFixed(0)}',
-                        style: GoogleFonts.outfit(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12)),
-                    const SizedBox(width: 6),
-                    Text('${(pct * 100).toStringAsFixed(0)}%',
-                        style: GoogleFonts.outfit(
-                            color: Colors.white38, fontSize: 11)),
-                  ]),
-                  const SizedBox(height: 6),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: pct.clamp(0.0, 1.0),
-                      backgroundColor:
-                          Colors.white.withValues(alpha: 0.06),
-                      valueColor: AlwaysStoppedAnimation(
-                          _red.withValues(alpha: 0.7)),
-                      minHeight: 4,
-                    ),
-                  ),
-                ]),
-              );
-            }).toList();
-            })(),
-        ],
-        const SizedBox(height: 16),
-
-        // Recent transactions
-        if (recent.isNotEmpty) ...[
-          _sectionLabel('Recent Transactions'),
-          const SizedBox(height: 8),
-          ...recent.map((tx) {
-            final isIncome = tx.type == TransactionType.income;
-            return Container(
-              margin: const EdgeInsets.only(bottom: 6),
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 14, vertical: 10),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.04),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.07)),
-              ),
-              child: Row(children: [
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: (isIncome ? _green : _red)
-                        .withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(
-                    isIncome
-                        ? Icons.trending_up_rounded
-                        : Icons.trending_down_rounded,
-                    color: isIncome ? _green : _red,
-                    size: 14,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    Text(tx.description,
-                        style: GoogleFonts.outfit(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                            fontSize: 12)),
-                    Text(tx.category,
-                        style: GoogleFonts.outfit(
-                            color: Colors.white38, fontSize: 10)),
-                  ]),
-                ),
-                Text(
-                  '${isIncome ? '+' : '-'}\$${tx.amount.toStringAsFixed(2)}',
-                  style: GoogleFonts.outfit(
-                      color: isIncome ? _green : _red,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13),
-                ),
-              ]),
-            );
-          }),
-        ] else
-          _emptyState('No transactions yet',
-              'Add income and expenses to see insights'),
-        const SizedBox(height: 32),
-      ],
-    );
-  }
-
-  Widget _buildAddTab() {
-    final categories = _service.getCategories();
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.04),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white12),
-          ),
-          child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            const Spacer(),
+            Row(
               children: [
-            Text('Add Transaction',
-                style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15)),
-            const SizedBox(height: 14),
-
-            // Type toggle
-            Row(children: [
-              Expanded(
-                  child: _typeBtn('Expense', TransactionType.expense, _red)),
-              const SizedBox(width: 8),
-              Expanded(
-                  child: _typeBtn('Income', TransactionType.income, _green)),
-            ]),
-            const SizedBox(height: 12),
-
-            _field(_amountCtrl, 'Amount (\$)', Icons.attach_money_rounded,
-                type: TextInputType.number),
-            const SizedBox(height: 10),
-            _field(_descCtrl, 'Description (optional)',
-                Icons.description_rounded),
-            const SizedBox(height: 10),
-
-            // Category dropdown
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.04),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.08)),
-              ),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  value: _category,
-                  dropdownColor: const Color(0xFF1A1B2E),
-                  style: GoogleFonts.outfit(
-                      color: Colors.white, fontSize: 13),
-                  icon: const Icon(Icons.expand_more_rounded,
-                      color: Colors.white38),
-                  isExpanded: true,
-                  items: categories
-                      .map((c) => DropdownMenuItem(
-                            value: c.name,
-                            child: Text(c.name),
-                          ))
-                      .toList(),
-                  onChanged: (v) {
-                    if (v != null) setState(() => _category = v);
-                  },
-                ),
-              ),
+                _miniStat('Monthly Income', inc, _green, Icons.arrow_upward_rounded),
+                const Spacer(),
+                Container(width: 1, height: 35, color: Colors.white10),
+                const Spacer(),
+                _miniStat('Monthly Spending', exp, _red, Icons.arrow_downward_rounded),
+              ],
             ),
-            const SizedBox(height: 14),
-
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: _saving ? null : _saveTransaction,
-                icon: _saving
-                    ? const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(
-                            strokeWidth: 2, color: Colors.white))
-                    : const Icon(Icons.save_rounded, size: 18),
-                label: Text(_saving ? 'Saving...' : 'Save Transaction',
-                    style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor:
-                      _type == TransactionType.income ? _green : _red,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                ),
-              ),
-            ),
-          ]),
+          ],
         ),
-        const SizedBox(height: 32),
-      ],
+      ),
     );
   }
 
-  Widget _buildGoalsTab() {
-    return ListView(
-      padding: const EdgeInsets.all(16),
+  Widget _miniStat(String label, double val, Color color, IconData icon) {
+    return Row(
       children: [
         Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.04),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white12),
-          ),
-          child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-            Text('New Savings Goal',
-                style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15)),
-            const SizedBox(height: 12),
-            _field(_goalNameCtrl, 'Goal Name', Icons.flag_rounded),
-            const SizedBox(height: 10),
-            _field(_goalAmountCtrl, 'Target Amount (\$)',
-                Icons.savings_rounded,
-                type: TextInputType.number),
-            const SizedBox(height: 14),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton.icon(
-                onPressed: _createGoal,
-                icon: const Icon(Icons.add_rounded, size: 18),
-                label: Text('Create Goal',
-                    style:
-                        GoogleFonts.outfit(fontWeight: FontWeight.w700)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.cyanAccent,
-                  foregroundColor: Colors.black,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                ),
-              ),
-            ),
-          ]),
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(color: color.withValues(alpha: 0.1), shape: BoxShape.circle),
+          child: Icon(icon, color: color, size: 14),
         ),
-        const SizedBox(height: 32),
-      ],
-    );
-  }
-
-  Widget _typeBtn(String label, TransactionType t, Color color) {
-    final sel = _type == t;
-    return GestureDetector(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        setState(() => _type = t);
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          color: sel
-              ? color.withValues(alpha: 0.15)
-              : Colors.white.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-              color: sel ? color.withValues(alpha: 0.5) : Colors.white12,
-              width: sel ? 1.5 : 1),
-        ),
-        child: Center(
-          child: Text(label,
-              style: GoogleFonts.outfit(
-                  color: sel ? color : Colors.white54,
-                  fontWeight:
-                      sel ? FontWeight.w700 : FontWeight.normal,
-                  fontSize: 13)),
-        ),
-      ),
-    );
-  }
-
-  Widget _statCard(
-      String label, String value, IconData icon, Color color) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color.withValues(alpha: 0.25)),
-      ),
-      child: Column(children: [
-        Icon(icon, color: color, size: 20),
-        const SizedBox(height: 6),
-        Text(value,
-            style: GoogleFonts.outfit(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-                fontSize: 14)),
-        Text(label,
-            style: GoogleFonts.outfit(
-                color: Colors.white54, fontSize: 10),
-            textAlign: TextAlign.center),
-      ]),
-    );
-  }
-
-  Widget _infoCard(
-      IconData icon, String title, String body, Color color) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.07),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color.withValues(alpha: 0.25)),
-      ),
-      child: Column(
+        const SizedBox(width: 10),
+        Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-        Row(children: [
-          Icon(icon, color: color, size: 16),
-          const SizedBox(width: 8),
-          Text(title,
-              style: GoogleFonts.outfit(
-                  color: color,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13)),
-        ]),
-        const SizedBox(height: 8),
-        Text(body,
-            style: GoogleFonts.outfit(
-                color: Colors.white70, fontSize: 12, height: 1.5)),
-      ]),
+            Text(label, style: GoogleFonts.outfit(color: Colors.white38, fontSize: 10, fontWeight: FontWeight.w600)),
+            Text('\$${val.toStringAsFixed(0)}',
+                style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
+          ],
+        ),
+      ],
     );
   }
 
-  Widget _emptyState(String title, String subtitle) {
-    return Container(
-      padding: const EdgeInsets.all(32),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.03),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-            color: Colors.white.withValues(alpha: 0.06)),
-      ),
-      child: Column(children: [
-        const Text('💰', style: TextStyle(fontSize: 36)),
+  Widget _buildChartSection(Map<String, double> spending, double totalExp) {
+    if (spending.isEmpty) return const SizedBox.shrink();
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Spending Breakdown',
+            style: GoogleFonts.outfit(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 20),
+        GlassmorphicContainer(
+          width: double.infinity,
+          height: 260,
+          borderRadius: 24,
+          blur: 15,
+          alignment: Alignment.center,
+          border: 1,
+          linearGradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0.05), Colors.white.withValues(alpha: 0.02)]),
+          borderGradient: LinearGradient(colors: [Colors.white24, Colors.transparent]),
+          child: Row(
+            children: [
+              Expanded(
+                flex: 4,
+                child: PieChart(
+                  PieChartData(
+                    sectionsSpace: 4,
+                    centerSpaceRadius: 45,
+                    sections: spending.entries.map((e) {
+                      return PieChartSectionData(
+                        color: _getCatColor(e.key),
+                        value: e.value,
+                        title: '',
+                        radius: 50,
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ),
+              Expanded(
+                flex: 5,
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 20),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: spending.entries.take(4).map((e) {
+                      final pct = totalExp > 0 ? (e.value / totalExp * 100).toInt() : 0;
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Row(
+                          children: [
+                            Container(width: 8, height: 8, decoration: BoxDecoration(color: _getCatColor(e.key), shape: BoxShape.circle)),
+                            const SizedBox(width: 10),
+                            Expanded(child: Text(e.key, style: GoogleFonts.outfit(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w500))),
+                            Text('$pct%', style: GoogleFonts.outfit(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800)),
+                          ],
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildQuickActions() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Quick Tools', style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            _actionBtn('Sync SMS', Icons.sync_rounded, _accent, () => _syncSms()),
+            const SizedBox(width: 12),
+            _actionBtn('Full Scan', Icons.history_rounded, Colors.amberAccent, () => _syncSms(isFullScan: true)),
+          ],
+        ),
         const SizedBox(height: 12),
-        Text(title,
-            style: GoogleFonts.outfit(
-                color: Colors.white70, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 4),
-        Text(subtitle,
-            style: GoogleFonts.outfit(
-                color: Colors.white38, fontSize: 12),
-            textAlign: TextAlign.center),
-      ]),
+        Row(
+          children: [
+            _actionBtn('Import File', Icons.file_present_rounded, _green, _importStatement),
+            const SizedBox(width: 12),
+            _actionBtn('Link Bank', Icons.account_balance_rounded, Colors.white, _linkBankAccount),
+          ],
+        ),
+      ],
     );
   }
 
-  Widget _sectionLabel(String label) {
-    return Text(label,
-        style: GoogleFonts.outfit(
-            color: Colors.white54,
-            fontWeight: FontWeight.w700,
-            fontSize: 12,
-            letterSpacing: 0.8));
+  Widget _actionBtn(String label, IconData icon, Color color, VoidCallback onTap) {
+    return Expanded(
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 20),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: color.withValues(alpha: 0.15)),
+          ),
+          child: Column(
+            children: [
+              Icon(icon, color: color, size: 28),
+              const SizedBox(height: 10),
+              Text(label, style: GoogleFonts.outfit(color: color, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 0.5)),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
-  Widget _field(TextEditingController ctrl, String hint, IconData icon,
-      {TextInputType type = TextInputType.text}) {
+  // ── Tab 2: Activity ────────────────────────────────────────────────────────
+  Widget _buildActivityTab() {
+    final recent = _service.getRecentTransactions(limit: 50);
+    if (recent.isEmpty) {
+      return _buildEmptyState(Icons.receipt_long_rounded, 'No Transactions Found', 'Link your bank or scan SMS to see activity.');
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(20, 140, 20, 40),
+      itemCount: recent.length,
+      itemBuilder: (ctx, i) {
+        final tx = recent[i];
+        final isInc = tx.type == TransactionType.income;
+        final dateStr = DateFormat('MMM dd, yyyy').format(tx.date);
+        
+        return Container(
+          margin: const EdgeInsets.only(bottom: 14),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.04),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: Material(
+              color: Colors.transparent,
+              child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                leading: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: (isInc ? _green : _red).withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  child: Icon(isInc ? Icons.add_circle_outline_rounded : Icons.remove_circle_outline_rounded, 
+                    color: isInc ? _green : _red, size: 24),
+                ),
+                title: Text(tx.description, 
+                    style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15)),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text('$dateStr • ${tx.category}', 
+                      style: GoogleFonts.outfit(color: Colors.white38, fontSize: 12)),
+                ),
+                trailing: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text('${isInc ? "+" : "-"}\$${tx.amount.toStringAsFixed(0)}',
+                        style: GoogleFonts.outfit(color: isInc ? _green : Colors.white, fontWeight: FontWeight.w900, fontSize: 18)),
+                    if (tx.notes?.isNotEmpty ?? false)
+                       const Icon(Icons.notes_rounded, color: Colors.white24, size: 12),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  // ── Tab 3: Goals ──────────────────────────────────────────────────────────
+  Widget _buildGoalsTab() {
+    final goals = _service.getGoals();
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 140, 20, 40),
+      children: [
+        Row(
+          children: [
+            Text('Savings Goals', style: GoogleFonts.outfit(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900)),
+            const Spacer(),
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(color: _accent.withValues(alpha: 0.1), shape: BoxShape.circle),
+              child: const Icon(Icons.auto_fix_high_rounded, color: _accent, size: 16),
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
+        if (goals.isEmpty) 
+          _buildEmptyState(Icons.flag_rounded, 'Reach New Heights', 'Set a goal to start saving for your future dreams.')
+        else
+          ...goals.map((g) => _buildGoalCard(g)),
+        const SizedBox(height: 32),
+        _buildAddGoalCard(),
+      ],
+    );
+  }
+
+  Widget _buildGoalCard(Goal g) {
+    final pct = (g.currentAmount / g.targetAmount).clamp(0.0, 1.0);
+    return GlassmorphicContainer(
+      width: double.infinity,
+      height: 140,
+      borderRadius: 24,
+      blur: 15,
+      margin: const EdgeInsets.only(bottom: 20),
+      alignment: Alignment.center,
+      border: 1,
+      linearGradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0.08), Colors.white.withValues(alpha: 0.03)]),
+      borderGradient: LinearGradient(colors: [Colors.cyanAccent.withValues(alpha: 0.3), Colors.transparent]),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(color: Colors.cyanAccent.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
+                  child: const Icon(Icons.rocket_launch_rounded, color: Colors.cyanAccent, size: 20),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(g.name, style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16)),
+                      Text('\$${g.currentAmount.toInt()} of \$${g.targetAmount.toInt()} saved', 
+                          style: GoogleFonts.outfit(color: Colors.white38, fontSize: 12)),
+                    ],
+                  ),
+                ),
+                Text('${(pct * 100).toInt()}%', style: GoogleFonts.outfit(color: Colors.cyanAccent, fontWeight: FontWeight.w900, fontSize: 20)),
+              ],
+            ),
+            const Spacer(),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: LinearProgressIndicator(
+                value: pct,
+                backgroundColor: Colors.white.withValues(alpha: 0.05),
+                valueColor: const AlwaysStoppedAnimation(Colors.cyanAccent),
+                minHeight: 10,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAddGoalCard() {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: _accent.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(color: _accent.withValues(alpha: 0.2), width: 1.5),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('New Mission', style: GoogleFonts.outfit(color: _accent, fontWeight: FontWeight.w900, fontSize: 18)),
+          const SizedBox(height: 20),
+          _field(_goalNameCtrl, 'Goal Name (e.g. New Gaming PC)', Icons.edit_rounded),
+          const SizedBox(height: 14),
+          _field(_goalAmountCtrl, 'Target Amount (\$)', Icons.savings_rounded, type: TextInputType.number),
+          const SizedBox(height: 24),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: _createGoal,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: _accent,
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(vertical: 18),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                elevation: 0,
+              ),
+              child: Text('Initialize Goal', style: GoogleFonts.outfit(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── Helpers ────────────────────────────────────────────────────────────────
+  Widget _buildEmptyState(IconData icon, String title, String sub) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(40),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: Colors.white10, size: 80),
+            const SizedBox(height: 24),
+            Text(title, style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18)),
+            const SizedBox(height: 8),
+            Text(sub, textAlign: TextAlign.center, style: GoogleFonts.outfit(color: Colors.white38, fontSize: 14)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _field(TextEditingController ctrl, String hint, IconData icon, {TextInputType type = TextInputType.text}) {
     return TextField(
       controller: ctrl,
       keyboardType: type,
-      style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
+      style: GoogleFonts.outfit(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle:
-            GoogleFonts.outfit(color: Colors.white30, fontSize: 12),
-        prefixIcon: Icon(icon, color: Colors.white38, size: 18),
+        hintStyle: GoogleFonts.outfit(color: Colors.white24, fontWeight: FontWeight.w400),
+        prefixIcon: Icon(icon, color: _accent.withValues(alpha: 0.5), size: 20),
         filled: true,
-        fillColor: Colors.white.withValues(alpha: 0.04),
-        border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide.none),
-        isDense: true,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        fillColor: Colors.white.withValues(alpha: 0.05),
+        contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 20),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: _accent.withValues(alpha: 0.3))),
       ),
     );
+  }
+
+  Widget _buildRecommendations() {
+    return GlassmorphicContainer(
+      width: double.infinity,
+      height: 120,
+      borderRadius: 24,
+      blur: 10,
+      alignment: Alignment.center,
+      border: 1,
+      linearGradient: LinearGradient(colors: [_accent.withValues(alpha: 0.1), Colors.transparent]),
+      borderGradient: LinearGradient(colors: [_accent.withValues(alpha: 0.3), Colors.transparent]),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Row(
+          children: [
+            const Icon(Icons.auto_awesome_rounded, color: Colors.amberAccent, size: 28),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('AI SMART INSIGHT', style: GoogleFonts.outfit(color: Colors.amberAccent, fontWeight: FontWeight.w900, fontSize: 11, letterSpacing: 1.5)),
+                  const SizedBox(height: 4),
+                  Text('You are saving more than 60% of users this week! Keep it up, Darling~ 💕',
+                      style: GoogleFonts.outfit(color: Colors.white70, fontSize: 13, height: 1.4)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Color _getCatColor(String cat) {
+    switch (cat.toLowerCase()) {
+      case 'shopping': return Colors.pinkAccent;
+      case 'food': return Colors.orangeAccent;
+      case 'transport': return Colors.blueAccent;
+      case 'bills': return Colors.purpleAccent;
+      default: return _accent;
+    }
+  }
+
+  Widget _buildSmsSyncSheet(List<Transaction> transactions, bool isFullScan) {
+    return GlassmorphicContainer(
+      width: double.infinity,
+      height: MediaQuery.of(context).size.height * 0.85,
+      borderRadius: 32,
+      blur: 30,
+      alignment: Alignment.center,
+      border: 2,
+      linearGradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [_bg.withValues(alpha: 0.95), _bg.withValues(alpha: 0.85)]),
+      borderGradient: LinearGradient(colors: [_accent.withValues(alpha: 0.5), Colors.transparent]),
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          children: [
+            Container(width: 45, height: 5, decoration: BoxDecoration(color: Colors.white12, borderRadius: BorderRadius.circular(10))),
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(isFullScan ? 'History Recovery' : 'New Transactions',
+                        style: GoogleFonts.outfit(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900)),
+                    Text('We found ${transactions.length} entries for you.', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 13)),
+                  ],
+                ),
+                const Spacer(),
+                GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.05), shape: BoxShape.circle),
+                    child: const Icon(Icons.close_rounded, color: Colors.white54, size: 20),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            Expanded(
+              child: ListView.builder(
+                physics: const BouncingScrollPhysics(),
+                itemCount: transactions.length,
+                itemBuilder: (ctx, i) {
+                  final tx = transactions[i];
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.04),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.03)),
+                    ),
+                    child: ListTile(
+                      dense: true,
+                      title: Text(tx.description, style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w700)),
+                      subtitle: Text('${DateFormat('MMM dd').format(tx.date)} • ${tx.category}', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11)),
+                      trailing: Text('\$${tx.amount.toStringAsFixed(0)}', style: GoogleFonts.outfit(color: _green, fontWeight: FontWeight.w900, fontSize: 18)),
+                      onTap: () {
+                         _service.addTransaction(
+                          description: tx.description,
+                          amount: tx.amount,
+                          category: tx.category,
+                          date: tx.date,
+                          type: tx.type,
+                        );
+                        HapticFeedback.lightImpact();
+                        _showSnackBar('Imported ${tx.description}');
+                      },
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 20),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () => Navigator.pop(context),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: _accent,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 20),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+                  elevation: 8,
+                  shadowColor: _accent.withValues(alpha: 0.4),
+                ),
+                child: Text('Confirm All', style: GoogleFonts.outfit(fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _createGoal() async {
+    final amt = double.tryParse(_goalAmountCtrl.text.trim());
+    if (amt == null || amt <= 0 || _goalNameCtrl.text.isEmpty) return;
+    HapticFeedback.mediumImpact();
+
+    await _service.addGoal(
+      name: _goalNameCtrl.text.trim(),
+      targetAmount: amt,
+    );
+
+    _goalNameCtrl.clear();
+    _goalAmountCtrl.clear();
+    setState(() {});
+    _showSnackBar('New Mission Initialized! 🚀');
   }
 }

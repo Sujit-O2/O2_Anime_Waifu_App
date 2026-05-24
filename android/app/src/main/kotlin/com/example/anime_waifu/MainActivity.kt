@@ -239,9 +239,20 @@ class MainActivity : AudioServiceFragmentActivity() {
                     "getRecentNotifications" -> {
                         result.success(getRecentNotifications())
                     }
+                    "getPendingTransactions" -> {
+                        result.success(getPendingTransactions())
+                    }
+                    "clearPendingTransactions" -> {
+                        clearPendingTransactions()
+                        result.success(true)
+                    }
                     "getLastSms" -> {
                         val contact = call.argument<String>("contact")
                         result.success(getLastSms(contact))
+                    }
+                    "getRecentSms" -> {
+                        val limit = call.argument<Int>("limit") ?: 50
+                        result.success(getRecentSms(limit))
                     }
                     "lookupContact" -> {
                         val name = call.argument<String>("name") ?: ""
@@ -1119,6 +1130,33 @@ class MainActivity : AudioServiceFragmentActivity() {
                 } else null
             }
         } catch (_: Exception) { null }
+    }
+
+    private fun getRecentSms(limit: Int): List<Map<String, String>> {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_SMS)
+            != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.READ_SMS), 1004)
+            return emptyList()
+        }
+        val messages = mutableListOf<Map<String, String>>()
+        return try {
+            val uri = android.provider.Telephony.Sms.CONTENT_URI
+            val projection = arrayOf("address", "body", "date")
+            val cursor = contentResolver.query(
+                uri, projection, null, null,
+                "date DESC LIMIT $limit"
+            ) ?: return emptyList()
+            cursor.use {
+                while (it.moveToNext()) {
+                    messages.add(mapOf(
+                        "from" to (it.getString(0) ?: "Unknown"),
+                        "body" to (it.getString(1) ?: ""),
+                        "date" to (it.getString(2) ?: "0")
+                    ))
+                }
+            }
+            messages
+        } catch (_: Exception) { emptyList() }
     }
 
     private fun lookupContact(name: String): Map<String, String>? {
