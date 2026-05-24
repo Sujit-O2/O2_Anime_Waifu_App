@@ -74,6 +74,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
     {'label': 'Life Mgr',    'icon': Icons.auto_fix_high_rounded,  'route': '/auto-life-manager',   'color': 0xFFFF9800},
     {'label': 'Twin',        'icon': Icons.person_pin_rounded,     'route': '/digital-twin',        'color': 0xFF00E5FF},
     {'label': 'Brain',       'icon': Icons.psychology_rounded,     'route': '/multi-agent-brain',   'color': 0xFFFF5252},
+    {'label': 'Budget',      'icon': Icons.savings_rounded,        'route': '/budget-coach',        'color': 0xFF4CAF50},
   ];
 
   // ── Memory highlights (seeded from prefs, updated live) ───────────────────
