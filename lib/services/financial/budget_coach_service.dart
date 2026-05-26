@@ -139,6 +139,22 @@ class BudgetCoachService {
     return goal;
   }
 
+  Future<SavingsGoal> addGoal({
+    required String name,
+    required double targetAmount,
+    DateTime? targetDate,
+    String? description,
+  }) async {
+    return createSavingsGoal(
+      name: name,
+      targetAmount: targetAmount,
+      targetDate: targetDate ?? DateTime.now().add(const Duration(days: 90)),
+      description: description ?? 'Savings goal for $name',
+    );
+  }
+
+  List<SavingsGoal> getGoals() => List.unmodifiable(_savingsGoals);
+
   Future<void> updateSavingsGoalProgress(String goalId, double amount) async {
     final goalIndex = _savingsGoals.indexWhere((g) => g.id == goalId);
     if (goalIndex == -1) return;

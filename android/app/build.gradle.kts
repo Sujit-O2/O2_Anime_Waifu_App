@@ -62,7 +62,7 @@ android {
     buildTypes {
         debug {
             ndk {
-                debugSymbolLevel = "FULL"
+                debugSymbolLevel = "NONE"
             }
         }
         release {

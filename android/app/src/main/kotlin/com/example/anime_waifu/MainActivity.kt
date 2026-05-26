@@ -1095,13 +1095,15 @@ class MainActivity : AudioServiceFragmentActivity() {
 
     @Suppress("UNCHECKED_CAST")
     private fun getRecentNotifications(): List<Map<String, String>> {
-        // NotificationListenerService-based access; falls back to empty if not granted
-        return try {
-            val serviceClass = Class.forName("com.example.anime_waifu.WaifuNotificationListenerService")
-            val getRecent = serviceClass.getMethod("getRecentNotifications")
-            val raw = getRecent.invoke(null) as? List<*> ?: emptyList<Any>()
-            raw.filterIsInstance<Map<String, String>>()
-        } catch (_: Exception) { emptyList() }
+        return WaifuNotificationListenerService.getRecentNotifications(this)
+    }
+
+    private fun getPendingTransactions(): List<Map<String, String>> {
+        return WaifuNotificationListenerService.getPendingTransactions(this)
+    }
+
+    private fun clearPendingTransactions() {
+        WaifuNotificationListenerService.clearPendingTransactions(this)
     }
 
     private fun getLastSms(contact: String?): Map<String, String>? {
