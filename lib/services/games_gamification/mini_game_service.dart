@@ -10,7 +10,7 @@ import 'package:anime_waifu/services/games_gamification/game_sounds_service.dart
 /// 🎮 Features: Game win/lose sounds, correct/wrong answer audio feedback, persistent stats
 class MiniGameService {
   static final _rng = Random();
-  
+
   // 📊 Game Statistics
   static int _rpsWins = 0;
   static int _rpsLosses = 0;
@@ -18,7 +18,7 @@ class MiniGameService {
   static int _triviaTotal = 0;
   static int _tttWins = 0;
   static int _tttLosses = 0;
-  
+
   /// Initialize game statistics from local storage
   static Future<void> initialize() async {
     try {
@@ -33,7 +33,7 @@ class MiniGameService {
       if (kDebugMode) debugPrint('[MiniGameService] Failed to init stats: $e');
     }
   }
-  
+
   /// Save statistics to local storage
   static Future<void> _saveStats() async {
     try {
@@ -48,7 +48,7 @@ class MiniGameService {
       if (kDebugMode) debugPrint('[MiniGameService] Failed to save stats: $e');
     }
   }
-  
+
   // 📊 Getters for stats
   static int getRpsWins() => _rpsWins;
   static int getRpsLosses() => _rpsLosses;
@@ -68,7 +68,7 @@ class MiniGameService {
     }
     final ai = _rpsChoices[_rng.nextInt(3)];
     final result = _rpsResult(user, ai);
-    
+
     // 🎮 SOUND: Game result
     if (result.contains('You win')) {
       await GameSoundsService.instance.playMiniGameWin();
@@ -79,10 +79,10 @@ class MiniGameService {
     } else {
       await GameSoundsService.instance.playMiniGameRound();
     }
-    
+
     // 💾 Save stats
     await _saveStats();
-    
+
     return '${_rpsEmoji[ai]} I chose **$ai**!\n$result';
   }
 
@@ -182,14 +182,14 @@ class MiniGameService {
     final correct = _pendingAnswer!;
     _pendingAnswer = null;
     _triviaTotal++;
-    
+
     if (answer.toLowerCase().contains(correct.toLowerCase())) {
       _triviaWins++;
       unawaited(_saveStats());
       unawaited(GameSoundsService.instance.playCorrect());
       return "✅ Correct! You're amazing, darling! The answer was: **$correct**";
     }
-    
+
     unawaited(_saveStats());
     unawaited(GameSoundsService.instance.playWrong());
     return "❌ Not quite! The correct answer was: **$correct**. Don't give up!";
@@ -247,7 +247,7 @@ class MiniGameService {
     }
     _tttBoard![idx] = 'X';
     unawaited(GameSoundsService.instance.playTap());
-    
+
     var winner = _tttWinner(_tttBoard!);
     if (winner != null) {
       final finalBoard = _renderBoard(_tttBoard!);
@@ -255,7 +255,7 @@ class MiniGameService {
       _tttWins++;
       unawaited(_saveStats());
       unawaited(GameSoundsService.instance.playMiniGameWin());
-      return "🎉 You win! Well played, darling!\n$finalBoard";
+      return '🎉 You win! Well played, darling!\n$finalBoard';
     }
     if (!_tttBoard!.contains('')) {
       final finalBoard = _renderBoard(_tttBoard!);

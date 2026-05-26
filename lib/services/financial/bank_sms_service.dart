@@ -56,9 +56,7 @@ class BankSmsService {
             detectedTransactions.add(transaction);
           }
 
-          if (latestBalance == null) {
-            latestBalance = _detectBalance(body);
-          }
+          latestBalance ??= _detectBalance(body);
         }
       }
 

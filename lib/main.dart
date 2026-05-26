@@ -626,10 +626,6 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   void _triggerRebuild() => setState(() {});
 
-  void _updateWakeWord(bool v) {
-    _wakeWordEnabledByUser = v;
-    setState(() {});
-  }
   bool get _wakeEffectVisible => _vp.wakeEffectVisible;
   set _wakeEffectVisible(bool v) => _vp.wakeEffectVisible = v;
   String get _apiKeyStatus => _cp.apiKeyStatus;
@@ -3940,7 +3936,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
                 final selfieUrl = randomPost['file_url'] as String? ?? '';
                 if (selfieUrl.isNotEmpty) {
                   // Generate dynamic flirty message using AI
-                  final flirtyPrompt = 'Generate a short, flirty 5-10 word message as Zero Two sending a selfie to her darling. Be playful and use 1-2 emojis.';
+                  const flirtyPrompt = 'Generate a short, flirty 5-10 word message as Zero Two sending a selfie to her darling. Be playful and use 1-2 emojis.';
                   try {
                     assistantText = await ApiService().sendConversation(
                       [
@@ -5078,7 +5074,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
             }
           },
 child: Scaffold(
-             backgroundColor: Color(0xFF08000F),
+             backgroundColor: const Color(0xFF08000F),
              extendBody: true,
              extendBodyBehindAppBar: true,
             drawerEnableOpenDragGesture: true,
@@ -7563,7 +7559,7 @@ const SizedBox(width: 4),
     switch (_navIndex) {
       case 0:
         return SlideTransition(
-          position: AlwaysStoppedAnimation(Offset.zero),
+          position: const AlwaysStoppedAnimation(Offset.zero),
           child: FadeTransition(
             opacity: const AlwaysStoppedAnimation(1.0),
             child: SafeArea(

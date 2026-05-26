@@ -11,7 +11,7 @@ class SaltEdgeService {
   SaltEdgeService._();
   static final SaltEdgeService instance = SaltEdgeService._();
 
-  final String _baseUrl = "https://www.saltedge.com/api/v5";
+  final String _baseUrl = 'https://www.saltedge.com/api/v5';
 
   Map<String, String> get _headers => {
     'Accept': 'application/json',
@@ -27,7 +27,7 @@ class SaltEdgeService {
         Uri.parse('$_baseUrl/customers'),
         headers: _headers,
         body: jsonEncode({
-          "data": {"identifier": email}
+          'data': {'identifier': email}
         }),
       );
 
@@ -48,13 +48,13 @@ class SaltEdgeService {
         Uri.parse('$_baseUrl/connect_sessions/create'),
         headers: _headers,
         body: jsonEncode({
-          "data": {
-            "customer_id": customerId,
-            "consent": {
-              "scopes": ["account_details", "transactions_details"]
+          'data': {
+            'customer_id': customerId,
+            'consent': {
+              'scopes': ['account_details', 'transactions_details']
             },
-            "attempt": {
-              "return_to": "animewaifu://saltedge-callback"
+            'attempt': {
+              'return_to': 'animewaifu://saltedge-callback'
             }
           }
         }),

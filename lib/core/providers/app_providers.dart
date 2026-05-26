@@ -36,7 +36,6 @@ class _AppBootstrap extends StatefulWidget {
 
 class _AppBootstrapState extends State<_AppBootstrap> {
   late final Future<void> _initializationFuture;
-  String? _initError;
 
   @override
   void initState() {
@@ -60,9 +59,6 @@ class _AppBootstrapState extends State<_AppBootstrap> {
     } catch (e, st) {
       if (kDebugMode) {
         debugPrint('Provider init error: $e\n$st');
-      }
-      if (mounted) {
-        setState(() => _initError = e.toString());
       }
     }
   }

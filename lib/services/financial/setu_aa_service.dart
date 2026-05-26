@@ -11,9 +11,9 @@ class SetuAAService {
   static final SetuAAService instance = SetuAAService._();
 
   // Sandbox credentials (In production, these come from your backend)
-  final String _clientId = "YOUR_SETU_CLIENT_ID";
-  final String _clientSecret = "YOUR_SETU_CLIENT_SECRET";
-  final String _baseUrl = "https://fiu-sandbox.setu.co";
+  final String _clientId = 'YOUR_SETU_CLIENT_ID';
+  final String _clientSecret = 'YOUR_SETU_CLIENT_SECRET';
+  final String _baseUrl = 'https://fiu-sandbox.setu.co';
 
   /// 1. Create a Consent Request
   /// This is the first step to "Link" a bank.
@@ -31,15 +31,15 @@ class SetuAAService {
           'x-client-secret': _clientSecret,
         },
         body: jsonEncode({
-          "Detail": {
-            "consentStart": DateTime.now().toIso8601String(),
-            "consentExpiry": DateTime.now().add(const Duration(days: 180)).toIso8601String(),
-            "consentMode": "STORE",
-            "fetchInterval": {"unit": "MONTH", "value": 1},
-            "consentTypes": ["TRANSACTIONS", "PROFILE", "SUMMARY"],
-            "fiTypes": ["DEPOSIT"]
+          'Detail': {
+            'consentStart': DateTime.now().toIso8601String(),
+            'consentExpiry': DateTime.now().add(const Duration(days: 180)).toIso8601String(),
+            'consentMode': 'STORE',
+            'fetchInterval': {'unit': 'MONTH', 'value': 1},
+            'consentTypes': ['TRANSACTIONS', 'PROFILE', 'SUMMARY'],
+            'fiTypes': ['DEPOSIT']
           },
-          "redirectUrl": "animewaifu://aa-callback"
+          'redirectUrl': 'animewaifu://aa-callback'
         }),
       );
 
