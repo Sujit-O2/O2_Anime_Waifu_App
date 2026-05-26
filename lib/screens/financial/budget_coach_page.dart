@@ -317,7 +317,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
           alignment: Alignment.center,
           border: 1,
           linearGradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0.05), Colors.white.withValues(alpha: 0.02)]),
-          borderGradient: LinearGradient(colors: [Colors.white24, Colors.transparent]),
+          borderGradient: const LinearGradient(colors: [Colors.white24, Colors.transparent]),
           child: Row(
             children: [
               Expanded(
@@ -505,7 +505,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
     );
   }
 
-  Widget _buildGoalCard(Goal g) {
+  Widget _buildGoalCard(SavingsGoal g) {
     final pct = (g.currentAmount / g.targetAmount).clamp(0.0, 1.0);
     return GlassmorphicContainer(
       width: double.infinity,
