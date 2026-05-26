@@ -913,8 +913,6 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   bool get _proactiveEnabled => _cp.proactiveEnabled;
   set _proactiveEnabled(bool v) => _cp.proactiveEnabled = v;
   bool get _proactiveRandomEnabled => _cp.proactiveRandomEnabled;
-  bool get _proactiveRandomInterval => _sp.proactiveRandomInterval;
-  set _proactiveRandomInterval(bool v) => _sp.proactiveRandomInterval = v;
   set _proactiveRandomEnabled(bool v) => _cp.proactiveRandomEnabled = v;
   final bool _backgroundWakeEnabled = true;
   bool get _hasUnreadNotifs => _cp.hasUnreadNotifs;
@@ -931,25 +929,9 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   // Custom image state - delegate to SettingsProvider
   bool get _chatImageFromSystem => _sp.chatImageFromSystem;
   bool get _appIconFromCustom => _sp.appIconFromCustom;
-  String get _customChatImagePath => _sp.customChatImagePath ?? '';
-  String get _customAppIconPath => _sp.customAppIconPath ?? '';
   List<Map<String, dynamic>> get _customFavorites => _sp.customFavorites;
 
   String get _dualVoiceSecondary => _sp.dualVoiceSecondary;
-
-  void _showSnack(String msg) {
-    if (mounted) {
-      // Use root scaffold messenger to avoid closing drawer
-      ScaffoldMessenger.of(context).clearSnackBars();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(msg), 
-          behavior: SnackBarBehavior.floating,
-          duration: const Duration(seconds: 2),
-        ),
-      );
-    }
-  }
 
   void setCustomFavorites(List<Map<String, dynamic>> favs) {
     _sp.setCustomFavorites(favs);
@@ -962,32 +944,6 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   Color get primary => colors.primary;
 
   Widget drawerPulseStat(IconData icon, String value, String label, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: color, size: 18),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(value, style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800)),
-              Text(label, style: GoogleFonts.outfit(color: Colors.white54, fontSize: 10)),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Animation<double>? _contentSlide;
-  Animation<double>? _contentFade;
-  int get _dualVoiceTurn => _sp.dualVoiceTurn;
   int get _advancedMemoryLimit => _sp.advancedMemoryLimit;
   bool get _advancedDebugLogs => _sp.advancedDebugLogs;
   bool get _advancedStrictWake => _sp.advancedStrictWake;
