@@ -176,6 +176,7 @@ class OnnxInferenceHelper(private val context: Context) {
 
             // Parse output logits [1, 2] → [negative, positive]
             val output = results.get(0)
+            @Suppress("UNCHECKED_CAST")
             val logits = (output.value as Array<FloatArray>)[0]
 
             // Softmax to get probabilities

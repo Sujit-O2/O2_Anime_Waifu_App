@@ -1088,6 +1088,7 @@ class AssistantForegroundService : Service() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 MediaRecorder(this)
             } else {
+                @Suppress("DEPRECATION")
                 MediaRecorder()
             }
         } catch (e: Exception) {
