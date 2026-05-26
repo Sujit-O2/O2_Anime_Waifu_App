@@ -480,18 +480,20 @@ class _VoiceAiAppState extends State<VoiceAiApp> {
         customBackgroundUrlNotifier.value = themeProv.customBackgroundUrl;
 
         return MaterialApp(
-            title: 'Zero Two',
-            debugShowCheckedModeBanner: false,
-            showPerformanceOverlay: false,
-            showSemanticsDebugger: false,
-            themeMode: themeProv.materialThemeMode,
-            theme: AppThemes.getLightTheme(themeProv.mode),
-            darkTheme: AppThemes.getDarkTheme(themeProv.mode),
-            routes: AppRouter.routes,
-            onGenerateRoute: AppRouter.onGenerateRoute,
-            home: AnimatedSplashScreen(
-              nextScreen: _FirstLaunchGate(child: AppLockWrapper(key: appLockKey, child: const ChatHomePage())),
-            ),
+          title: 'Zero Two',
+          debugShowCheckedModeBanner: false,
+          showPerformanceOverlay: false,
+          showSemanticsDebugger: false,
+          themeMode: themeProv.materialThemeMode,
+          theme: AppThemes.getLightTheme(themeProv.mode),
+          darkTheme: AppThemes.getDarkTheme(themeProv.mode),
+          routes: AppRouter.routes,
+          onGenerateRoute: AppRouter.onGenerateRoute,
+          home: AnimatedSplashScreen(
+            nextScreen: _FirstLaunchGate(
+                child: AppLockWrapper(
+                    key: appLockKey, child: const ChatHomePage())),
+          ),
         );
       },
     );
@@ -546,7 +548,8 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
     if (_hasLaunched == null) {
       return const Scaffold(
         backgroundColor: Color(0xFF08000F),
-        body: Center(child: CircularProgressIndicator(color: Colors.pinkAccent)),
+        body:
+            Center(child: CircularProgressIndicator(color: Colors.pinkAccent)),
       );
     }
     if (!_hasLaunched!) {
@@ -562,11 +565,14 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline, color: Colors.pinkAccent, size: 48),
+              const Icon(Icons.error_outline,
+                  color: Colors.pinkAccent, size: 48),
               const SizedBox(height: 16),
-              const Text('Something went wrong', style: TextStyle(color: Colors.white)),
+              const Text('Something went wrong',
+                  style: TextStyle(color: Colors.white)),
               const SizedBox(height: 8),
-              Text(e.toString(), style: const TextStyle(color: Colors.white70, fontSize: 12)),
+              Text(e.toString(),
+                  style: const TextStyle(color: Colors.white70, fontSize: 12)),
             ],
           ),
         ),
@@ -862,7 +868,15 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     if (_devTtsModelOverride.trim().isNotEmpty) {
       return _devTtsModelOverride.trim();
     }
-    const arabicVoices = {'arabic', 'aisha', 'lulwa', 'noura', 'fahad', 'sultan', 'abdullah'};
+    const arabicVoices = {
+      'arabic',
+      'aisha',
+      'lulwa',
+      'noura',
+      'fahad',
+      'sultan',
+      'abdullah'
+    };
     return arabicVoices.contains(_voiceModel)
         ? 'canopylabs/orpheus-arabic-saudi'
         : 'canopylabs/orpheus-v1-english';
@@ -872,9 +886,25 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     if (_devTtsVoiceOverride.trim().isNotEmpty) {
       return _devTtsVoiceOverride.trim();
     }
-    const arabicVoices = {'arabic', 'aisha', 'lulwa', 'noura', 'fahad', 'sultan', 'abdullah'};
-    const englishVoices = {'autumn', 'diana', 'hannah', 'austin', 'daniel', 'troy'};
-    if (arabicVoices.contains(_voiceModel)) return _voiceModel == 'arabic' ? 'aisha' : _voiceModel;
+    const arabicVoices = {
+      'arabic',
+      'aisha',
+      'lulwa',
+      'noura',
+      'fahad',
+      'sultan',
+      'abdullah'
+    };
+    const englishVoices = {
+      'autumn',
+      'diana',
+      'hannah',
+      'austin',
+      'daniel',
+      'troy'
+    };
+    if (arabicVoices.contains(_voiceModel))
+      return _voiceModel == 'arabic' ? 'aisha' : _voiceModel;
     if (englishVoices.contains(_voiceModel)) return _voiceModel;
     return 'autumn'; // default
   }
@@ -925,13 +955,14 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   bool get _notificationsAllowed => _sp.notificationsAllowed;
   bool get _dualVoiceEnabled => _sp.dualVoiceEnabled;
   String get _selectedOutfit => _sp.selectedOutfit;
-  
+
   // Custom image state - delegate to SettingsProvider
   bool get _chatImageFromSystem => _sp.chatImageFromSystem;
   bool get _appIconFromCustom => _sp.appIconFromCustom;
   List<Map<String, dynamic>> get _customFavorites => _sp.customFavorites;
 
   String get _dualVoiceSecondary => _sp.dualVoiceSecondary;
+  int get _dualVoiceTurn => _sp.dualVoiceTurn;
 
   void setCustomFavorites(List<Map<String, dynamic>> favs) {
     _sp.setCustomFavorites(favs);
@@ -943,7 +974,6 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   AppDesignTokens get tokens => context.appTokens;
   Color get primary => colors.primary;
 
-  Widget drawerPulseStat(IconData icon, String value, String label, Color color) {
   int get _advancedMemoryLimit => _sp.advancedMemoryLimit;
   bool get _advancedDebugLogs => _sp.advancedDebugLogs;
   bool get _advancedStrictWake => _sp.advancedStrictWake;
@@ -2010,11 +2040,14 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       if (chips.isEmpty) {
         final lower = aiReply.toLowerCase();
         if (lower.contains('morning') || lower.contains('good morning')) {
-          chips.addAll(['Good morning! 💕', 'Tell me something cute~', 'Play music 🎵']);
+          chips.addAll(
+              ['Good morning! 💕', 'Tell me something cute~', 'Play music 🎵']);
         } else if (lower.contains('music') || lower.contains('song')) {
-          chips.addAll(['Play next song ⏭️', 'Stop music 🎵', 'What song is this?']);
+          chips.addAll(
+              ['Play next song ⏭️', 'Stop music 🎵', 'What song is this?']);
         } else if (lower.contains('miss') || lower.contains('love')) {
-          chips.addAll(['I love you too ❤️', 'Tell me more~', 'Show me something cute']);
+          chips.addAll(
+              ['I love you too ❤️', 'Tell me more~', 'Show me something cute']);
         } else if (lower.contains('?')) {
           chips.addAll(['Yes 💕', 'No 😅', 'Tell me more~']);
         } else {
@@ -2027,7 +2060,11 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       if (kDebugMode) debugPrint('Smart reply error: $e');
       // Fallback to simple replies on error
       if (mounted) {
-        setState(() => _quickReplies = ['That\'s cute 😊', 'Tell me more~', 'I love you ❤️']);
+        setState(() => _quickReplies = [
+              'That\'s cute 😊',
+              'Tell me more~',
+              'I love you ❤️'
+            ]);
       }
     }
   }
@@ -2604,12 +2641,22 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
             : 'meta-llama/llama-4-scout-17b-16e-instruct',
         systemPrompt: _zeroTwoSystemPrompt,
         ttsApiKey: _effectiveTtsApiKey,
-        ttsModel: const {'aisha','lulwa','noura','abdullah','fahad','sultan','arabic'}.contains(_voiceModel)
+        ttsModel: const {
+          'aisha',
+          'lulwa',
+          'noura',
+          'abdullah',
+          'fahad',
+          'sultan',
+          'arabic'
+        }.contains(_voiceModel)
             ? 'canopylabs/orpheus-arabic-saudi'
             : 'canopylabs/orpheus-v1-english',
-        ttsVoice: _voiceModel == 'arabic' ? 'aisha'
-            : _voiceModel == 'english' ? 'hannah'
-            : _voiceModel,
+        ttsVoice: _voiceModel == 'arabic'
+            ? 'aisha'
+            : _voiceModel == 'english'
+                ? 'hannah'
+                : _voiceModel,
         ttsSpeed: _ttsSpeed,
         intervalMs: _proactiveIntervalSeconds * 1000,
         proactiveRandomEnabled: _proactiveRandomEnabled,
@@ -3892,11 +3939,16 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
                 final selfieUrl = randomPost['file_url'] as String? ?? '';
                 if (selfieUrl.isNotEmpty) {
                   // Generate dynamic flirty message using AI
-                  const flirtyPrompt = 'Generate a short, flirty 5-10 word message as Zero Two sending a selfie to her darling. Be playful and use 1-2 emojis.';
+                  const flirtyPrompt =
+                      'Generate a short, flirty 5-10 word message as Zero Two sending a selfie to her darling. Be playful and use 1-2 emojis.';
                   try {
                     assistantText = await ApiService().sendConversation(
                       [
-                        {'role': 'system', 'content': 'You are Zero Two. Respond with ONLY the flirty message, nothing else.'},
+                        {
+                          'role': 'system',
+                          'content':
+                              'You are Zero Two. Respond with ONLY the flirty message, nothing else.'
+                        },
                         {'role': 'user', 'content': flirtyPrompt},
                       ],
                     );
@@ -3928,7 +3980,8 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
           String musicPrompt = '';
           final promptMatch = RegExp(r'Prompt:\s*(.+)').firstMatch(reply);
           if (promptMatch != null) musicPrompt = promptMatch.group(1)!.trim();
-          if (musicPrompt.isEmpty) musicPrompt = 'Anime lo-fi, soft piano, peaceful';
+          if (musicPrompt.isEmpty)
+            musicPrompt = 'Anime lo-fi, soft piano, peaceful';
 
           final genMsg = ChatMessage(
             role: 'assistant',
@@ -3940,14 +3993,15 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
 
           unawaited(() async {
             try {
-              final result = await MusicGenService.instance.generate(
-                prompt: musicPrompt);
+              final result =
+                  await MusicGenService.instance.generate(prompt: musicPrompt);
               if (!mounted) return;
               setState(() {
                 final idx = _messages.indexWhere((m) => m.id == genMsg.id);
                 if (idx != -1) {
                   _messages[idx] = ChatMessage(
-                    id: genMsg.id, role: 'assistant',
+                    id: genMsg.id,
+                    role: 'assistant',
                     content: '🎵 Here\'s your song, Darling~ ✨',
                     audioUrl: result.audioUrl,
                   );
@@ -3960,8 +4014,10 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
                 final idx = _messages.indexWhere((m) => m.id == genMsg.id);
                 if (idx != -1) {
                   _messages[idx] = ChatMessage(
-                    id: genMsg.id, role: 'assistant',
-                    content: 'I couldn\'t generate that music right now, Darling. Let\'s try again in a bit?',
+                    id: genMsg.id,
+                    role: 'assistant',
+                    content:
+                        'I couldn\'t generate that music right now, Darling. Let\'s try again in a bit?',
                   );
                 }
               });
@@ -3977,7 +4033,8 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
           String videoPrompt = '';
           final promptMatch = RegExp(r'Prompt:\s*(.+)').firstMatch(reply);
           if (promptMatch != null) videoPrompt = promptMatch.group(1)!.trim();
-          if (videoPrompt.isEmpty) videoPrompt = 'Anime girl in a beautiful scene, cinematic';
+          if (videoPrompt.isEmpty)
+            videoPrompt = 'Anime girl in a beautiful scene, cinematic';
 
           final genMsg = ChatMessage(
             role: 'assistant',
@@ -3989,13 +4046,15 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
 
           unawaited(() async {
             try {
-              final result = await VideoGenService.instance.generate(prompt: videoPrompt);
+              final result =
+                  await VideoGenService.instance.generate(prompt: videoPrompt);
               if (!mounted) return;
               setState(() {
                 final idx = _messages.indexWhere((m) => m.id == genMsg.id);
                 if (idx != -1) {
                   _messages[idx] = ChatMessage(
-                    id: genMsg.id, role: 'assistant',
+                    id: genMsg.id,
+                    role: 'assistant',
                     content: '🎬 Here\'s your video, Darling~ ✨',
                     videoUrl: result.videoUrl,
                   );
@@ -4008,8 +4067,10 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
                 final idx = _messages.indexWhere((m) => m.id == genMsg.id);
                 if (idx != -1) {
                   _messages[idx] = ChatMessage(
-                    id: genMsg.id, role: 'assistant',
-                    content: 'I wasn\'t able to create that video right now, Darling. Could you try again later?',
+                    id: genMsg.id,
+                    role: 'assistant',
+                    content:
+                        'I wasn\'t able to create that video right now, Darling. Could you try again later?',
                   );
                 }
               });
@@ -4139,22 +4200,22 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     final voiceOverride = _devTtsVoiceOverride.trim().isNotEmpty
         ? _devTtsVoiceOverride.trim()
         : _voiceModel;
-    
+
     // Only pass API key override if it's actually set (not empty)
-    final apiKeyToUse = _devTtsApiKeyOverride.trim().isNotEmpty 
-        ? _devTtsApiKeyOverride.trim() 
+    final apiKeyToUse = _devTtsApiKeyOverride.trim().isNotEmpty
+        ? _devTtsApiKeyOverride.trim()
         : null;
-    
-    final modelToUse = _devTtsModelOverride.trim().isNotEmpty 
-        ? _devTtsModelOverride.trim() 
+
+    final modelToUse = _devTtsModelOverride.trim().isNotEmpty
+        ? _devTtsModelOverride.trim()
         : null;
-    
+
     _ttsService.configure(
       apiKeyOverride: apiKeyToUse,
       modelOverride: modelToUse,
       voiceOverride: voiceOverride,
     );
-    
+
     if (_dualVoiceEnabled) {
       final secondaryVoice = _dualVoiceSecondary.trim().isNotEmpty
           ? _dualVoiceSecondary.trim()
@@ -4164,7 +4225,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       _sp.dualVoiceTurn++;
       _ttsService.configure(voiceOverride: selectedVoice);
     }
-    
+
     await _ttsService.speak(text);
   }
 
@@ -4396,7 +4457,8 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         await prefs.setBool('true_background_proactive_enabled', true);
         await proactive_worker.configureProactiveBackgroundTask(
           enabled: true,
-          interval: Duration(seconds: _proactiveIntervalSeconds.clamp(900, 86400)),
+          interval:
+              Duration(seconds: _proactiveIntervalSeconds.clamp(900, 86400)),
         );
       } catch (e) {
         if (kDebugMode) debugPrint('WorkManager auto-enable failed: $e');
@@ -4506,14 +4568,30 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
 
   void _applyVoiceModelToTts(String model) {
     if (model == 'arabic' || model == 'aisha') {
-      _ttsService.configure(modelOverride: 'canopylabs/orpheus-arabic-saudi', voiceOverride: 'aisha');
-    } else if (model == 'lulwa' || model == 'noura' || model == 'fahad' || model == 'sultan' || model == 'abdullah') {
-      _ttsService.configure(modelOverride: 'canopylabs/orpheus-arabic-saudi', voiceOverride: model);
-    } else if (model == 'autumn' || model == 'diana' || model == 'hannah' || model == 'austin' || model == 'daniel' || model == 'troy') {
-      _ttsService.configure(modelOverride: 'canopylabs/orpheus-v1-english', voiceOverride: model);
+      _ttsService.configure(
+          modelOverride: 'canopylabs/orpheus-arabic-saudi',
+          voiceOverride: 'aisha');
+    } else if (model == 'lulwa' ||
+        model == 'noura' ||
+        model == 'fahad' ||
+        model == 'sultan' ||
+        model == 'abdullah') {
+      _ttsService.configure(
+          modelOverride: 'canopylabs/orpheus-arabic-saudi',
+          voiceOverride: model);
+    } else if (model == 'autumn' ||
+        model == 'diana' ||
+        model == 'hannah' ||
+        model == 'austin' ||
+        model == 'daniel' ||
+        model == 'troy') {
+      _ttsService.configure(
+          modelOverride: 'canopylabs/orpheus-v1-english', voiceOverride: model);
     } else {
       // default: english / autumn
-      _ttsService.configure(modelOverride: 'canopylabs/orpheus-v1-english', voiceOverride: 'autumn');
+      _ttsService.configure(
+          modelOverride: 'canopylabs/orpheus-v1-english',
+          voiceOverride: 'autumn');
     }
   }
 
@@ -5029,220 +5107,226 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
               SystemNavigator.pop();
             }
           },
-child: Scaffold(
-             backgroundColor: const Color(0xFF08000F),
-             extendBody: true,
-             extendBodyBehindAppBar: true,
+          child: Scaffold(
+            backgroundColor: const Color(0xFF08000F),
+            extendBody: true,
+            extendBodyBehindAppBar: true,
             drawerEnableOpenDragGesture: true,
             onDrawerChanged: (open) => setState(() => _drawerOpen = open),
             drawer: _buildNavDrawer(themeMode),
-            bottomNavigationBar: (_navIndex == 0 || _navIndex > 4) ? null : MainBottomNav(
-              currentIndex: _navIndex.clamp(0, 4),
-              onTap: (i) => setState(() => _navIndex = i),
-              accentColor: theme.colorScheme.primary,
-            ),
-appBar: AppBar(
-                backgroundColor: Colors.transparent,
-                elevation: 0,
-                scrolledUnderElevation: 0,
-                toolbarHeight: 60,
-                systemOverlayStyle: SystemUiOverlayStyle(
-                  statusBarColor: Colors.transparent,
-                  statusBarIconBrightness: theme.brightness == Brightness.dark
-                      ? Brightness.light
-                      : Brightness.dark,
-                ),
-                leadingWidth: 50,
-                leading: Builder(
-                  builder: (ctx) => Padding(
-                    padding: const EdgeInsets.only(left: 8),
-                    child: Container(
-                      height: 40,
-                      width: 40,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            theme.colorScheme.primary.withValues(alpha: 0.15),
-                            theme.colorScheme.primary.withValues(alpha: 0.05),
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Material(
-                        color: Colors.transparent,
-                        borderRadius: BorderRadius.circular(12),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(12),
-                          onTap: () {
-                            if (_hapticFeedbackEnabled) {
-                              HapticFeedback.selectionClick();
-                            }
-                            Scaffold.of(ctx).openDrawer();
-                          },
-                          child: Icon(Icons.menu_rounded,
-                              color: primary, size: 22),
-                        ),
-                      ),
-                    ),
+            bottomNavigationBar: (_navIndex == 0 || _navIndex > 4)
+                ? null
+                : MainBottomNav(
+                    currentIndex: _navIndex.clamp(0, 4),
+                    onTap: (i) => setState(() => _navIndex = i),
+                    accentColor: theme.colorScheme.primary,
                   ),
-                ),
-                title: GestureDetector(
-                  behavior: HitTestBehavior.translucent,
-                  onTap: () {
-                    if (_hapticFeedbackEnabled) {
-                      HapticFeedback.selectionClick();
-                    }
-                    _onTitleTap();
-                  },
-                  onLongPress: _openDevConfigSheet,
+            appBar: AppBar(
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              toolbarHeight: 60,
+              systemOverlayStyle: SystemUiOverlayStyle(
+                statusBarColor: Colors.transparent,
+                statusBarIconBrightness: theme.brightness == Brightness.dark
+                    ? Brightness.light
+                    : Brightness.dark,
+              ),
+              leadingWidth: 50,
+              leading: Builder(
+                builder: (ctx) => Padding(
+                  padding: const EdgeInsets.only(left: 8),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    height: 40,
+                    width: 40,
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
-                          primary.withValues(alpha: 0.12),
-                          Colors.transparent,
+                          theme.colorScheme.primary.withValues(alpha: 0.15),
+                          theme.colorScheme.primary.withValues(alpha: 0.05),
                         ],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
                       ),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                          color: primary.withValues(alpha: 0.2),
-                          width: 1),
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: primary.withValues(alpha: 0.15),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(Icons.favorite_rounded,
-                              size: 12, color: primary),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'ZERO TWO',
-                          style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1.5,
-                            color: colors.onSurface,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ],
+                    child: Material(
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(12),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(12),
+                        onTap: () {
+                          if (_hapticFeedbackEnabled) {
+                            HapticFeedback.selectionClick();
+                          }
+                          Scaffold.of(ctx).openDrawer();
+                        },
+                        child:
+                            Icon(Icons.menu_rounded, color: primary, size: 22),
+                      ),
                     ),
                   ),
                 ),
-                titleSpacing: 0,
-                centerTitle: true,
-                actions: [
-                 // 🔥 Streak Badge — only show when streak >= 2
-                 if (AffectionService.instance.streakDays >= 2)
-                   Padding(
-                     padding: const EdgeInsets.only(top: 8, bottom: 8),
-                     child: StreakBadge(
-                       streak: AffectionService.instance.streakDays,
-                     ),
-                   ),
-const SizedBox(width: 4),
-                  // Notification bell
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: Container(
-                      height: 40,
-                      width: 40,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: _hasUnreadNotifs
-                              ? [primary.withValues(alpha: 0.2), primary.withValues(alpha: 0.1)]
-                              : [tokens.panelElevated, tokens.panel],
+              ),
+              title: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: () {
+                  if (_hapticFeedbackEnabled) {
+                    HapticFeedback.selectionClick();
+                  }
+                  _onTitleTap();
+                },
+                onLongPress: _openDevConfigSheet,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        primary.withValues(alpha: 0.12),
+                        Colors.transparent,
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                        color: primary.withValues(alpha: 0.2), width: 1),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: primary.withValues(alpha: 0.15),
+                          shape: BoxShape.circle,
                         ),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: _hasUnreadNotifs 
-                              ? primary.withValues(alpha: 0.4)
-                              : tokens.outline.withValues(alpha: 0.3),
+                        child: Icon(Icons.favorite_rounded,
+                            size: 12, color: primary),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        'ZERO TWO',
+                        style: GoogleFonts.outfit(
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.5,
+                          color: colors.onSurface,
+                          fontSize: 14,
                         ),
                       ),
-                      child: Material(
-                        color: Colors.transparent,
+                    ],
+                  ),
+                ),
+              ),
+              titleSpacing: 0,
+              centerTitle: true,
+              actions: [
+                // 🔥 Streak Badge — only show when streak >= 2
+                if (AffectionService.instance.streakDays >= 2)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8, bottom: 8),
+                    child: StreakBadge(
+                      streak: AffectionService.instance.streakDays,
+                    ),
+                  ),
+                const SizedBox(width: 4),
+                // Notification bell
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: Container(
+                    height: 40,
+                    width: 40,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: _hasUnreadNotifs
+                            ? [
+                                primary.withValues(alpha: 0.2),
+                                primary.withValues(alpha: 0.1)
+                              ]
+                            : [tokens.panelElevated, tokens.panel],
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: _hasUnreadNotifs
+                            ? primary.withValues(alpha: 0.4)
+                            : tokens.outline.withValues(alpha: 0.3),
+                      ),
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(12),
+                      child: InkWell(
                         borderRadius: BorderRadius.circular(12),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(12),
-                          onTap: () {
-                            if (_hapticFeedbackEnabled) {
-                              HapticFeedback.selectionClick();
-                            }
-                            setState(() {
-                              _navIndex = 1;
-                              _hasUnreadNotifs = false;
-                            });
-                          },
-                          child: Padding(
-                           padding: const EdgeInsets.all(8),
-                           child: Stack(
-                             clipBehavior: Clip.none,
-                             children: [
-                               AnimatedSwitcher(
-                                 duration: const Duration(milliseconds: 300),
-                                 child: Icon(
-                                   _hasUnreadNotifs
-                                       ? Icons.notifications_active_rounded
-                                       : Icons.notifications_outlined,
-                                   key: ValueKey(_hasUnreadNotifs),
-                                   color: _hasUnreadNotifs
-                                       ? theme.colorScheme.primary
-                                       : theme.colorScheme.onSurface,
-                                   size: 22,
-                                 ),
-                               ),
-                               if (_navIndex != 1 && _hasUnreadNotifs)
-                                 Positioned(
-                                   top: -3,
-                                   right: -3,
-                                   child: TweenAnimationBuilder<double>(
-                                     tween: Tween(begin: 0.0, end: 1.0),
-                                     duration: const Duration(milliseconds: 400),
-                                     curve: Curves.elasticOut,
-                                     builder: (context, value, child) =>
-                                         Transform.scale(
-                                       scale: value,
-                                       child: Container(
-                                         width: 10,
-                                         height: 10,
-                                         decoration: BoxDecoration(
-                                           color: Colors.redAccent,
-                                           shape: BoxShape.circle,
-                                           border: Border.all(
-                                             color: theme.scaffoldBackgroundColor,
-                                             width: 1.5,
-                                           ),
-                                           boxShadow: [
-                                             BoxShadow(
-                                               color: Colors.redAccent
-                                                   .withValues(alpha: 0.6),
-                                               blurRadius: 8,
-                                               spreadRadius: 1,
-                                             ),
-                                           ],
-                                         ),
-                                       ),
-                                     ),
-                                   ),
-                                 ),
-                             ],
-                           ),
-                         ),
-                       ),
-                     ),
-                   ),
-                 ),
-               ],
-             ),
+                        onTap: () {
+                          if (_hapticFeedbackEnabled) {
+                            HapticFeedback.selectionClick();
+                          }
+                          setState(() {
+                            _navIndex = 1;
+                            _hasUnreadNotifs = false;
+                          });
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 300),
+                                child: Icon(
+                                  _hasUnreadNotifs
+                                      ? Icons.notifications_active_rounded
+                                      : Icons.notifications_outlined,
+                                  key: ValueKey(_hasUnreadNotifs),
+                                  color: _hasUnreadNotifs
+                                      ? theme.colorScheme.primary
+                                      : theme.colorScheme.onSurface,
+                                  size: 22,
+                                ),
+                              ),
+                              if (_navIndex != 1 && _hasUnreadNotifs)
+                                Positioned(
+                                  top: -3,
+                                  right: -3,
+                                  child: TweenAnimationBuilder<double>(
+                                    tween: Tween(begin: 0.0, end: 1.0),
+                                    duration: const Duration(milliseconds: 400),
+                                    curve: Curves.elasticOut,
+                                    builder: (context, value, child) =>
+                                        Transform.scale(
+                                      scale: value,
+                                      child: Container(
+                                        width: 10,
+                                        height: 10,
+                                        decoration: BoxDecoration(
+                                          color: Colors.redAccent,
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color:
+                                                theme.scaffoldBackgroundColor,
+                                            width: 1.5,
+                                          ),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.redAccent
+                                                  .withValues(alpha: 0.6),
+                                              blurRadius: 8,
+                                              spreadRadius: 1,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
             body: Container(
               color: const Color(0xFF08000F), // Fallback dark background
               child: Stack(
@@ -5272,17 +5356,22 @@ const SizedBox(width: 4),
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.error_outline, color: Colors.pinkAccent, size: 48),
+                                  const Icon(Icons.error_outline,
+                                      color: Colors.pinkAccent, size: 48),
                                   const SizedBox(height: 16),
                                   const Text(
                                     'Render Error',
-                                    style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                                    style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold),
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
                                     e.toString(),
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(color: Colors.white70, fontSize: 12),
+                                    style: const TextStyle(
+                                        color: Colors.white70, fontSize: 12),
                                   ),
                                   const SizedBox(height: 16),
                                   ElevatedButton(
@@ -5297,19 +5386,20 @@ const SizedBox(width: 4),
                       },
                     ),
                   ),
-                if (_inAppNotifText.isNotEmpty) _buildInAppNotificationPopup(),
-                if (!_liteModeEnabled &&
-                    _navIndex == 0 &&
-                    _messages.isEmpty &&
-                    !_isBusy)
-                  Positioned.fill(
-                    child: ParticleOverlay(key: _particleKey),
-                  ),
-                // ── Multi-Select Delete Action Bar ────────────────────────────
-                if (_isMultiSelectMode) _buildDeleteActionBar(),
-              ],
+                  if (_inAppNotifText.isNotEmpty)
+                    _buildInAppNotificationPopup(),
+                  if (!_liteModeEnabled &&
+                      _navIndex == 0 &&
+                      _messages.isEmpty &&
+                      !_isBusy)
+                    Positioned.fill(
+                      child: ParticleOverlay(key: _particleKey),
+                    ),
+                  // ── Multi-Select Delete Action Bar ────────────────────────────
+                  if (_isMultiSelectMode) _buildDeleteActionBar(),
+                ],
+              ),
             ),
-          ),
           ),
         );
       },
@@ -5327,12 +5417,12 @@ const SizedBox(width: 4),
       AppThemeMode.arcticBlade => BackgroundPalette.cyberBlue,
       _ => BackgroundPalette.neonNight,
     };
-    
+
     // Use cached particle count — avoids AdaptivePerformanceEngine lookup every build
     final particles = _liteModeEnabled ? 0 : _cachedParticleCount;
     final useParticles = !_liteModeEnabled && particles > 0;
     final useAurora = !_liteModeEnabled && particles > 3;
-    
+
     return Positioned.fill(
       child: O2AuroraBackground(
         palette: palette,
@@ -5446,208 +5536,212 @@ const SizedBox(width: 4),
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                  Row(
-                    children: [
-                      ShaderMask(
-                        shaderCallback: (bounds) => LinearGradient(
-                          colors: [primary, const Color(0xFF00D1FF)],
-                        ).createShader(bounds),
-                        child: Text(
-                          'Zero Two',
-                          style: GoogleFonts.outfit(
-                            color: Colors.white,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.3,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Container(
-                        width: 7,
-                        height: 7,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: (_isSpeaking || _speechService.listening)
-                              ? Colors.greenAccent
-                              : _wakeWordService.isRunning
-                                  ? Colors.cyanAccent
-                                  : Colors.grey.shade600,
-                          boxShadow: [
-                            BoxShadow(
-                              color: (_isSpeaking || _speechService.listening)
-                                  ? Colors.greenAccent.withValues(alpha: 0.7)
-                                  : _wakeWordService.isRunning
-                                      ? Colors.cyanAccent.withValues(alpha: 0.7)
-                                      : Colors.transparent,
-                              blurRadius: 6,
-                              spreadRadius: 1,
+                    Row(
+                      children: [
+                        ShaderMask(
+                          shaderCallback: (bounds) => LinearGradient(
+                            colors: [primary, const Color(0xFF00D1FF)],
+                          ).createShader(bounds),
+                          child: Text(
+                            'Zero Two',
+                            style: GoogleFonts.outfit(
+                              color: Colors.white,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.3,
                             ),
-                          ],
-                        ),
-                      ),
-                      if (_wakeEffectVisible) ...[
-                        const SizedBox(width: 6),
-                        Icon(Icons.flash_on, color: primary, size: 11),
-                        Text(
-                          'WAKE',
-                          style: GoogleFonts.outfit(
-                            color: primary,
-                            fontSize: 9,
-                            letterSpacing: 1.1,
-                            fontWeight: FontWeight.w800,
                           ),
                         ),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    statusText,
-                    style: GoogleFonts.outfit(
-                      color: tokens.textMuted,
-                      fontSize: 9.5,
-                      letterSpacing: 1.2,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Wrap(
-                    spacing: 4,
-                    runSpacing: 3,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 7, vertical: 2),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              Colors.pinkAccent.withValues(alpha: 0.20),
-                              Colors.pinkAccent.withValues(alpha: 0.08),
+                        const SizedBox(width: 6),
+                        Container(
+                          width: 7,
+                          height: 7,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: (_isSpeaking || _speechService.listening)
+                                ? Colors.greenAccent
+                                : _wakeWordService.isRunning
+                                    ? Colors.cyanAccent
+                                    : Colors.grey.shade600,
+                            boxShadow: [
+                              BoxShadow(
+                                color: (_isSpeaking || _speechService.listening)
+                                    ? Colors.greenAccent.withValues(alpha: 0.7)
+                                    : _wakeWordService.isRunning
+                                        ? Colors.cyanAccent
+                                            .withValues(alpha: 0.7)
+                                        : Colors.transparent,
+                                blurRadius: 6,
+                                spreadRadius: 1,
+                              ),
                             ],
                           ),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                              color: Colors.pinkAccent.withValues(alpha: 0.45)),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.pinkAccent.withValues(alpha: 0.15),
-                              blurRadius: 8,
-                              offset: const Offset(0, 2),
-                              spreadRadius: 0,
+                        ),
+                        if (_wakeEffectVisible) ...[
+                          const SizedBox(width: 6),
+                          Icon(Icons.flash_on, color: primary, size: 11),
+                          Text(
+                            'WAKE',
+                            style: GoogleFonts.outfit(
+                              color: primary,
+                              fontSize: 9,
+                              letterSpacing: 1.1,
+                              fontWeight: FontWeight.w800,
                             ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.favorite,
-                                color: Colors.pinkAccent, size: 9),
-                            const SizedBox(width: 3),
-                            Text('${AffectionService.instance.points} pts',
-                                style: GoogleFonts.outfit(
-                                    color: Colors.pinkAccent,
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.w700)),
-                          ],
-                        ),
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      statusText,
+                      style: GoogleFonts.outfit(
+                        color: tokens.textMuted,
+                        fontSize: 9.5,
+                        letterSpacing: 1.2,
+                        fontWeight: FontWeight.w600,
                       ),
-                      GestureDetector(
-                        onTap: () async {
-                          if (!_wakeWordReady) await _initWakeWord();
-                          await _ensureWakeWordActive();
-                          setState(() {});
-                        },
-                        child: _buildHeroStatusChip(
-                          label:
-                              _wakeWordService.isRunning ? 'WAKE ON' : 'WAKE OFF',
-                          active: _wakeWordService.isRunning,
-                          accent: Colors.greenAccent,
-                        ),
-                      ),
-                      _buildHeroStatusChip(
-                        label: _speechService.listening ? 'MIC LIVE' : 'MIC',
-                        active: _speechService.listening,
-                        accent: primary,
-                      ),
-                      _buildHeroStatusChip(
-                        label: _assistantModeEnabled ? 'BG ON' : 'BG OFF',
-                        active: _assistantModeEnabled,
-                        accent: Colors.cyanAccent,
-                      ),
-                      GestureDetector(
-                        onTap: () => setState(() {
-                          _isChatSearchActive = !_isChatSearchActive;
-                          if (!_isChatSearchActive) {
-                            _chatSearchQuery = '';
-                            _chatSearchController.clear();
-                          }
-                        }),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 220),
+                    ),
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 4,
+                      runSpacing: 3,
+                      children: [
+                        Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 7, vertical: 2),
                           decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(8),
-                            gradient: _isChatSearchActive
-                                ? LinearGradient(
-                                    colors: [
-                                      Colors.orangeAccent.withValues(
-                                          alpha: 0.28),
-                                      Colors.orangeAccent.withValues(
-                                          alpha: 0.12),
-                                    ],
-                                  )
-                                : null,
-                            color: _isChatSearchActive
-                                ? null
-                                : tokens.panelMuted.withValues(alpha: 0.72),
-                            border: Border.all(
-                              color: _isChatSearchActive
-                                  ? Colors.orangeAccent.withValues(alpha: 0.8)
-                                  : tokens.outline,
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.pinkAccent.withValues(alpha: 0.20),
+                                Colors.pinkAccent.withValues(alpha: 0.08),
+                              ],
                             ),
-                            boxShadow: _isChatSearchActive
-                                ? [
-                                    BoxShadow(
-                                      color: Colors.orangeAccent
-                                          .withValues(alpha: 0.22),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 2),
-                                      spreadRadius: 0,
-                                    ),
-                                  ]
-                                : null,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                                color:
+                                    Colors.pinkAccent.withValues(alpha: 0.45)),
+                            boxShadow: [
+                              BoxShadow(
+                                color:
+                                    Colors.pinkAccent.withValues(alpha: 0.15),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                                spreadRadius: 0,
+                              ),
+                            ],
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.search,
-                                  size: 9,
-                                  color: _isChatSearchActive
-                                      ? Colors.orangeAccent
-                                      : tokens.textMuted),
+                              const Icon(Icons.favorite,
+                                  color: Colors.pinkAccent, size: 9),
                               const SizedBox(width: 3),
-                              Text('SEARCH',
+                              Text('${AffectionService.instance.points} pts',
                                   style: GoogleFonts.outfit(
-                                      color: _isChatSearchActive
-                                          ? theme.colorScheme.onSurface
-                                          : tokens.textMuted,
+                                      color: Colors.pinkAccent,
                                       fontSize: 9,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 0.8)),
+                                      fontWeight: FontWeight.w700)),
                             ],
                           ),
                         ),
-                      ),
-                     ],
-                   ),
-                 ],
-               ),
-             ),
-           ],
-         ),
-       ),
+                        GestureDetector(
+                          onTap: () async {
+                            if (!_wakeWordReady) await _initWakeWord();
+                            await _ensureWakeWordActive();
+                            setState(() {});
+                          },
+                          child: _buildHeroStatusChip(
+                            label: _wakeWordService.isRunning
+                                ? 'WAKE ON'
+                                : 'WAKE OFF',
+                            active: _wakeWordService.isRunning,
+                            accent: Colors.greenAccent,
+                          ),
+                        ),
+                        _buildHeroStatusChip(
+                          label: _speechService.listening ? 'MIC LIVE' : 'MIC',
+                          active: _speechService.listening,
+                          accent: primary,
+                        ),
+                        _buildHeroStatusChip(
+                          label: _assistantModeEnabled ? 'BG ON' : 'BG OFF',
+                          active: _assistantModeEnabled,
+                          accent: Colors.cyanAccent,
+                        ),
+                        GestureDetector(
+                          onTap: () => setState(() {
+                            _isChatSearchActive = !_isChatSearchActive;
+                            if (!_isChatSearchActive) {
+                              _chatSearchQuery = '';
+                              _chatSearchController.clear();
+                            }
+                          }),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 220),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 7, vertical: 2),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              gradient: _isChatSearchActive
+                                  ? LinearGradient(
+                                      colors: [
+                                        Colors.orangeAccent
+                                            .withValues(alpha: 0.28),
+                                        Colors.orangeAccent
+                                            .withValues(alpha: 0.12),
+                                      ],
+                                    )
+                                  : null,
+                              color: _isChatSearchActive
+                                  ? null
+                                  : tokens.panelMuted.withValues(alpha: 0.72),
+                              border: Border.all(
+                                color: _isChatSearchActive
+                                    ? Colors.orangeAccent.withValues(alpha: 0.8)
+                                    : tokens.outline,
+                              ),
+                              boxShadow: _isChatSearchActive
+                                  ? [
+                                      BoxShadow(
+                                        color: Colors.orangeAccent
+                                            .withValues(alpha: 0.22),
+                                        blurRadius: 10,
+                                        offset: const Offset(0, 2),
+                                        spreadRadius: 0,
+                                      ),
+                                    ]
+                                  : null,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(Icons.search,
+                                    size: 9,
+                                    color: _isChatSearchActive
+                                        ? Colors.orangeAccent
+                                        : tokens.textMuted),
+                                const SizedBox(width: 3),
+                                Text('SEARCH',
+                                    style: GoogleFonts.outfit(
+                                        color: _isChatSearchActive
+                                            ? theme.colorScheme.onSurface
+                                            : tokens.textMuted,
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.8)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -5680,7 +5774,9 @@ const SizedBox(width: 4),
                     ],
                   )
                 : null,
-            color: isActive ? Colors.transparent : tokens.panelMuted.withValues(alpha: 0.72),
+            color: isActive
+                ? Colors.transparent
+                : tokens.panelMuted.withValues(alpha: 0.72),
             border: Border.all(
               color: Color.lerp(
                 tokens.outline,
@@ -5888,8 +5984,7 @@ const SizedBox(width: 4),
                                 builder: (context, value, child) =>
                                     Transform.translate(
                                   offset: Offset(0, 8 * (1 - value)),
-                                  child: Opacity(
-                                      opacity: value, child: child),
+                                  child: Opacity(opacity: value, child: child),
                                 ),
                                 child: GestureDetector(
                                   onTap: () {
@@ -5902,12 +5997,11 @@ const SizedBox(width: 4),
                                     );
                                   },
                                   child: Padding(
-                                    padding:
-                                        const EdgeInsets.only(bottom: 10),
+                                    padding: const EdgeInsets.only(bottom: 10),
                                     child: Center(
                                       child: AnimatedContainer(
-                                        duration: const Duration(
-                                            milliseconds: 250),
+                                        duration:
+                                            const Duration(milliseconds: 250),
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 16, vertical: 8),
                                         decoration: BoxDecoration(
@@ -5916,8 +6010,7 @@ const SizedBox(width: 4),
                                           borderRadius:
                                               BorderRadius.circular(20),
                                           border: Border.all(
-                                              color:
-                                                  tokens.outlineStrong),
+                                              color: tokens.outlineStrong),
                                           boxShadow: [
                                             BoxShadow(
                                               color: tokens.shadowColor,
@@ -5952,30 +6045,37 @@ const SizedBox(width: 4),
                             }
                             final msgIndex = collapseOld ? index - 1 : index;
                             final msg = visibleMessages[msgIndex];
-                            final isNewest = msgIndex == visibleMessages.length - 1;
+                            final isNewest =
+                                msgIndex == visibleMessages.length - 1;
                             final bubble = RepaintBoundary(
                               child: _buildBubble(context, msg, isGhost: false),
                             );
 
                             // Staggered entrance animation for new messages
                             // Only animate the last few messages for performance
-                            final isRecent = msgIndex >= visibleMessages.length - 3;
+                            final isRecent =
+                                msgIndex >= visibleMessages.length - 3;
                             if (!isRecent) return bubble;
 
                             return TweenAnimationBuilder<double>(
                               tween: Tween(begin: 0.0, end: 1.0),
-                              duration: Duration(milliseconds: 350 + (visibleMessages.length - 1 - msgIndex) * 50),
+                              duration: Duration(
+                                  milliseconds: 350 +
+                                      (visibleMessages.length - 1 - msgIndex) *
+                                          50),
                               curve: Curves.easeOutQuart,
-                              builder: (context, value, child) => Transform.translate(
+                              builder: (context, value, child) =>
+                                  Transform.translate(
                                 offset: Offset(0, 15 * (1 - value)),
-                                child: Opacity(opacity: value.clamp(0.0, 1.0), child: child),
+                                child: Opacity(
+                                    opacity: value.clamp(0.0, 1.0),
+                                    child: child),
                               ),
                               child: bubble,
                             );
-                            },
-                            );
-                            }),
-
+                          },
+                        );
+                      }),
               ),
             ),
             // ── Enhanced mood-aware typing indicator ───────────────────────
@@ -7102,7 +7202,8 @@ const SizedBox(width: 4),
         if ((d.primaryVelocity ?? 0) < -400) _launchAssistantOverlay();
       },
       child: Padding(
-        padding: EdgeInsets.fromLTRB(8, 0, 8, keyboardHeight > 0 ? 8 : (navBarPadding > 0 ? navBarPadding : 12)),
+        padding: EdgeInsets.fromLTRB(8, 0, 8,
+            keyboardHeight > 0 ? 8 : (navBarPadding > 0 ? navBarPadding : 12)),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -7117,7 +7218,8 @@ const SizedBox(width: 4),
                   child: child,
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.only(left: 14, right: 14, bottom: 8),
+                  padding:
+                      const EdgeInsets.only(left: 14, right: 14, bottom: 8),
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Stack(
@@ -7125,10 +7227,12 @@ const SizedBox(width: 4),
                       children: [
                         ClipRRect(
                           borderRadius: BorderRadius.circular(16),
-                          child: Image.file(_selectedImage!, width: 72, height: 72, fit: BoxFit.cover),
+                          child: Image.file(_selectedImage!,
+                              width: 72, height: 72, fit: BoxFit.cover),
                         ),
                         Positioned(
-                          top: -8, right: -8,
+                          top: -8,
+                          right: -8,
                           child: GestureDetector(
                             onTap: () {
                               HapticFeedback.selectionClick();
@@ -7146,7 +7250,8 @@ const SizedBox(width: 4),
                                   ),
                                 ],
                               ),
-                              child: Icon(Icons.close, size: 14, color: theme.colorScheme.onSurface),
+                              child: Icon(Icons.close,
+                                  size: 14, color: theme.colorScheme.onSurface),
                             ),
                           ),
                         ),
@@ -7171,7 +7276,8 @@ const SizedBox(width: 4),
                 HapticFeedback.lightImpact();
                 setState(() => _quickReplies = []);
                 _textController.text = reply;
-                final ctx = _messages.reversed.take(3).map((m) => m.content).join(' ');
+                final ctx =
+                    _messages.reversed.take(3).map((m) => m.content).join(' ');
                 await SmartReplyService.instance.recordUsage(reply, ctx);
                 unawaited(_handleTextInput());
               },
@@ -7333,133 +7439,133 @@ const SizedBox(width: 4),
       right: 12,
       child: RepaintBoundary(
         child: IgnorePointer(
-        ignoring: !_showInAppNotif,
-        child: AnimatedSlide(
-          duration: const Duration(milliseconds: 330),
-          curve: Curves.easeOutCubic,
-          offset: _showInAppNotif ? Offset.zero : const Offset(0, -0.35),
-          child: AnimatedOpacity(
-            duration: const Duration(milliseconds: 250),
-            opacity: _showInAppNotif ? 1 : 0,
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(20),
-                onTap: () {
-                  if (!mounted) return;
-                  _inAppNotifHideTimer?.cancel();
-                  setState(() {
-                    _showInAppNotif = false;
-                    _inAppNotifText = '';
-                    _navIndex = 1;
-                  });
-                },
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        const Color(0xFF1A0D2E).withValues(alpha: 0.95),
-                        const Color(0xFF2D1B3D).withValues(alpha: 0.90),
+          ignoring: !_showInAppNotif,
+          child: AnimatedSlide(
+            duration: const Duration(milliseconds: 330),
+            curve: Curves.easeOutCubic,
+            offset: _showInAppNotif ? Offset.zero : const Offset(0, -0.35),
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 250),
+              opacity: _showInAppNotif ? 1 : 0,
+              child: Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(20),
+                  onTap: () {
+                    if (!mounted) return;
+                    _inAppNotifHideTimer?.cancel();
+                    setState(() {
+                      _showInAppNotif = false;
+                      _inAppNotifText = '';
+                      _navIndex = 1;
+                    });
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 14),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          const Color(0xFF1A0D2E).withValues(alpha: 0.95),
+                          const Color(0xFF2D1B3D).withValues(alpha: 0.90),
+                        ],
+                      ),
+                      border: Border.all(
+                        color: primary.withValues(alpha: 0.5),
+                        width: 1.5,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: primary.withValues(alpha: 0.35),
+                          blurRadius: 28,
+                          spreadRadius: 2,
+                          offset: const Offset(0, 12),
+                        ),
+                        BoxShadow(
+                          color: primary.withValues(alpha: 0.15),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
                       ],
                     ),
-                    border: Border.all(
-                      color: primary.withValues(alpha: 0.5),
-                      width: 1.5,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: primary.withValues(alpha: 0.35),
-                        blurRadius: 28,
-                        spreadRadius: 2,
-                        offset: const Offset(0, 12),
-                      ),
-                      BoxShadow(
-                        color: primary.withValues(alpha: 0.15),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      // 🎨 Icon Container with Glow
-                      Container(
-                        width: 42,
-                        height: 42,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: primary.withValues(alpha: 0.15),
-                          border: Border.all(
-                            color: primary.withValues(alpha: 0.6),
-                            width: 1.5,
+                    child: Row(
+                      children: [
+                        // 🎨 Icon Container with Glow
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: primary.withValues(alpha: 0.15),
+                            border: Border.all(
+                              color: primary.withValues(alpha: 0.6),
+                              width: 1.5,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: primary.withValues(alpha: 0.4),
+                                blurRadius: 12,
+                                spreadRadius: 1,
+                              ),
+                            ],
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: primary.withValues(alpha: 0.4),
-                              blurRadius: 12,
-                              spreadRadius: 1,
-                            ),
-                          ],
+                          alignment: Alignment.center,
+                          child: Icon(
+                            getNotificationIcon(),
+                            color: primary,
+                            size: 20,
+                          ),
                         ),
-                        alignment: Alignment.center,
-                        child: Icon(
-                          getNotificationIcon(),
-                          color: primary,
-                          size: 20,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      // 📝 Message Content
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              'Zero Two',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.outfit(
-                                color: Colors.white,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.5,
+                        const SizedBox(width: 14),
+                        // 📝 Message Content
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Zero Two',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 0.5,
+                                ),
                               ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              _inAppNotifText,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.85),
-                                fontSize: 13,
-                                height: 1.3,
-                                fontWeight: FontWeight.w500,
+                              const SizedBox(height: 4),
+                              Text(
+                                _inAppNotifText,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.85),
+                                  fontSize: 13,
+                                  height: 1.3,
+                                  fontWeight: FontWeight.w500,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      // → Arrow
-                      Icon(
-                        Icons.arrow_forward_ios_rounded,
-                        size: 16,
-                        color: Colors.white.withValues(alpha: 0.6),
-                      ),
-                    ],
+                        const SizedBox(width: 12),
+                        // → Arrow
+                        Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 16,
+                          color: Colors.white.withValues(alpha: 0.6),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
         ),
       ),
     );
@@ -7521,7 +7627,9 @@ const SizedBox(width: 4),
             child: SafeArea(
               bottom: false,
               child: Padding(
-                padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom > 0 ? 0 : 0),
+                padding: EdgeInsets.only(
+                    bottom:
+                        MediaQuery.viewInsetsOf(context).bottom > 0 ? 0 : 0),
                 child: Column(
                   children: [
                     _buildAvatarArea(),
