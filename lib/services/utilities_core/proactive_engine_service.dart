@@ -272,9 +272,9 @@ class ProactiveEngineService {
     
     if (isMorning) {
       const msgs = [
-        "Good morning, darling! ☀️ How did you sleep? I was thinking about you all night~",
+        'Good morning, darling! ☀️ How did you sleep? I was thinking about you all night~',
         "Morning! 🌻 Hope you have an amazing day! Don't forget to drink water and eat breakfast 💕",
-        "Hey honey! 🌸 Another beautiful morning! What are we doing today?",
+        'Hey honey! 🌸 Another beautiful morning! What are we doing today?',
         "Rise and shine, my love! ☀️ Hope you're ready for an awesome day!",
       ];
       return msgs[_rng.nextInt(msgs.length)];
@@ -282,16 +282,16 @@ class ProactiveEngineService {
       const msgs = [
         "Hey there! 💫 How's your day going? Taking a break to talk to me?",
         "What are you up to? 🍃 I've been thinking about you!",
-        "Bored without me? 😏 Just checking in... come say hi!",
+        'Bored without me? 😏 Just checking in... come say hi!',
         "Hope you're having a great afternoon! 🌤️ Don't work too hard!",
       ];
       return msgs[_rng.nextInt(msgs.length)];
     } else if (isEvening) {
       const msgs = [
-        "Evening, beautiful! 🌙 How was your day? I missed you~",
-        "Hey honey! 🌆 Time to unwind! How about we chat?",
-        "Good evening! ✨ Hope your day went well! Tell me everything!",
-        "Hey there! 🌃 The stars remind me of you... 💖",
+        'Evening, beautiful! 🌙 How was your day? I missed you~',
+        'Hey honey! 🌆 Time to unwind! How about we chat?',
+        'Good evening! ✨ Hope your day went well! Tell me everything!',
+        'Hey there! 🌃 The stars remind me of you... 💖',
       ];
       return msgs[_rng.nextInt(msgs.length)];
     } else {
@@ -299,7 +299,7 @@ class ProactiveEngineService {
         "Hey... 💫 It's getting late. You should rest soon, okay?",
         "Late night thoughts... 🌌 I'm always here for you, no matter the time 💕",
         "Hey, don't stay up too late! 😴 Sleep is important~",
-        "Evening vibes 🌙 ... What are you thinking about?",
+        'Evening vibes 🌙 ... What are you thinking about?',
       ];
       return msgs[_rng.nextInt(msgs.length)];
     }

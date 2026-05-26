@@ -267,8 +267,8 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
           final text = widget.controller.text;
           final cursorPos = widget.controller.selection.baseOffset;
           final newText = cursorPos >= 0 
-              ? text.substring(0, cursorPos) + '💖' + text.substring(cursorPos)
-              : text + '💖';
+              ? '${text.substring(0, cursorPos)}💖${text.substring(cursorPos)}'
+              : '$text💖';
           widget.controller.text = newText;
           widget.controller.selection = TextSelection.fromPosition(
             TextPosition(offset: cursorPos >= 0 ? cursorPos + 1 : newText.length),

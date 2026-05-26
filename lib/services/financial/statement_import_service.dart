@@ -122,7 +122,7 @@ class StatementImportService {
       !RegExp(r'\d').hasMatch(p)
     ).toList();
     
-    return descParts.isNotEmpty ? descParts.join(' ') : "Imported Transaction";
+    return descParts.isNotEmpty ? descParts.join(' ') : 'Imported Transaction';
   }
 
   List<Transaction> _parseCsv(List<String> lines) {

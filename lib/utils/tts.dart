@@ -150,7 +150,7 @@ class TtsService {
       'response_format': 'wav'
     };
 
-    if (kDebugMode) debugPrint('🌐 TTS: Calling Groq API with model: ${_effectiveModel}, voice: ${_effectiveVoice}');
+    if (kDebugMode) debugPrint('🌐 TTS: Calling Groq API with model: $_effectiveModel, voice: $_effectiveVoice');
 
     for (int i = 0; i < keys.length; i++) {
       final key = keys[i];
