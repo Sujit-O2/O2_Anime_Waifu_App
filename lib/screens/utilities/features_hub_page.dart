@@ -91,7 +91,6 @@ import 'package:anime_waifu/screens/utilities/auto_life_log_page.dart';
 import 'package:anime_waifu/screens/utilities/background_insights_page.dart';
 import 'package:anime_waifu/screens/utilities/bill_splitter_page.dart';
 import 'package:anime_waifu/screens/utilities/book_recommender_page.dart';
-import 'package:anime_waifu/screens/utilities/budget_tracker_page.dart';
 // ── Stats & Insights ──
 import 'package:anime_waifu/screens/utilities/chat_analytics_page.dart';
 import 'package:anime_waifu/screens/utilities/chat_share_export_page.dart';
@@ -609,10 +608,6 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                 label: 'Habit Tracker',
                 icon: Icons.check_circle_outline,
                 builder: (_) => const HabitTrackerPage()),
-            _HubItem(
-                label: 'Budget Tracker',
-                icon: Icons.account_balance_wallet_outlined,
-                builder: (_) => const BudgetTrackerPage()),
             _HubItem(
                 label: 'Pomodoro',
                 icon: Icons.timer_outlined,
@@ -1666,22 +1661,35 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
 
                     // ═══ IMPROVED SEARCH BAR ═══
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 8),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(24),
                         gradient: LinearGradient(
                           colors: [
-                            Theme.of(context).colorScheme.primary.withValues(alpha: 0.12),
-                            Theme.of(context).colorScheme.secondary.withValues(alpha: 0.06),
+                            Theme.of(context)
+                                .colorScheme
+                                .primary
+                                .withValues(alpha: 0.12),
+                            Theme.of(context)
+                                .colorScheme
+                                .secondary
+                                .withValues(alpha: 0.06),
                           ],
                         ),
                         border: Border.all(
-                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+                          color: Theme.of(context)
+                              .colorScheme
+                              .primary
+                              .withValues(alpha: 0.3),
                           width: 1.2,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+                            color: Theme.of(context)
+                                .colorScheme
+                                .primary
+                                .withValues(alpha: 0.08),
                             blurRadius: 20,
                             offset: const Offset(0, 4),
                           ),
@@ -1693,31 +1701,43 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
-                                Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
-                                Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+                                Theme.of(context)
+                                    .colorScheme
+                                    .primary
+                                    .withValues(alpha: 0.2),
+                                Theme.of(context)
+                                    .colorScheme
+                                    .primary
+                                    .withValues(alpha: 0.08),
                               ],
                             ),
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Icon(Icons.search_rounded,
-                              color: Theme.of(context).colorScheme.primary, size: 22),
+                              color: Theme.of(context).colorScheme.primary,
+                              size: 22),
                         ),
                         Expanded(
                           child: TextField(
                             textDirection: TextDirection.ltr,
                             style: GoogleFonts.outfit(
                               color: Theme.of(context).colorScheme.onSurface,
-                              fontSize: 16, fontWeight: FontWeight.w500,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
                             ),
                             decoration: InputDecoration(
                               hintText: 'Search features...',
                               hintStyle: GoogleFonts.outfit(
-                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.4),
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurface
+                                    .withValues(alpha: 0.4),
                                 fontSize: 15,
                               ),
                               border: InputBorder.none,
                               isDense: true,
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                              contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 16),
                             ),
                             onChanged: (value) {
                               _query = value;
@@ -1730,7 +1750,11 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                         if (_query.isNotEmpty)
                           IconButton(
                             icon: Icon(Icons.close_rounded,
-                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6), size: 20),
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurface
+                                    .withValues(alpha: 0.6),
+                                size: 20),
                             onPressed: () {
                               _searchCtrl.clear();
                               _query = '';
@@ -1742,7 +1766,11 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                           Padding(
                             padding: const EdgeInsets.only(right: 12),
                             child: Icon(Icons.tune_rounded,
-                                color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.25), size: 20),
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurface
+                                    .withValues(alpha: 0.25),
+                                size: 20),
                           ),
                       ]),
                     ),
@@ -1756,7 +1784,10 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
                   addRepaintBoundaries: true,
                   cacheExtent: 800,
-                  itemCount: 2 + (visibleCategories.isEmpty ? 1 : visibleCategories.length),
+                  itemCount: 2 +
+                      (visibleCategories.isEmpty
+                          ? 1
+                          : visibleCategories.length),
                   itemBuilder: (context, index) {
                     if (index == 0) {
                       return _buildHubOverview(
@@ -1774,7 +1805,8 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                             'Try a broader search and the matching feature groups will appear here.',
                       );
                     }
-                    return _buildCategoryCard(visibleCategories[index - 2], index - 2);
+                    return _buildCategoryCard(
+                        visibleCategories[index - 2], index - 2);
                   },
                 ),
               ),

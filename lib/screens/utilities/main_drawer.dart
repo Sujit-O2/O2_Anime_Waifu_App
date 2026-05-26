@@ -4,122 +4,122 @@ part of 'package:anime_waifu/main.dart';
 extension _MainDrawerExtension on _ChatHomePageState {
   Widget _buildNavDrawer(AppThemeMode mode) => _buildDrawer();
 
-
   Widget navItem(String label, IconData icon, int navIdx, {int? badgeCount}) {
-         final selected = _navIndex == navIdx;
+    final selected = _navIndex == navIdx;
 
-  return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 8),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 150),
-              curve: Curves.easeOut,
-             decoration: BoxDecoration(
-               borderRadius: BorderRadius.circular(16),
-               gradient: selected
-                   ? LinearGradient(
-                       colors: [
-                         primary.withValues(alpha: 0.2),
-                         primary.withValues(alpha: 0.08),
-                       ],
-                       begin: Alignment.centerLeft,
-                       end: Alignment.centerRight,
-                     )
-                   : null,
-               border: selected
-                   ? Border.all(color: primary.withValues(alpha: 0.3), width: 1)
-                   : null,
-               boxShadow: selected
-                   ? [
-                       BoxShadow(
-                           color: primary.withValues(alpha: 0.15),
-                           blurRadius: 20,
-                           offset: const Offset(0, 4),
-                       ),
-                     ]
-                   : null,
-             ),
-             child: Material(
-               color: Colors.transparent,
-               child: InkWell(
-                 borderRadius: BorderRadius.circular(16),
-                 splashColor: primary.withValues(alpha: 0.1),
-                 onTap: () {
-                   HapticFeedback.lightImpact();
-                   updateState(() => _navIndex = navIdx);
-                   Navigator.pop(context);
-                 },
-                 child: Padding(
-                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                   child: Row(children: [
-                     AnimatedContainer(
-                       duration: const Duration(milliseconds: 250),
-                       width: 40,
-                       height: 40,
-                       decoration: BoxDecoration(
-                         borderRadius: BorderRadius.circular(12),
-                         gradient: selected
-                             ? LinearGradient(
-                                 colors: [
-                                   primary.withValues(alpha: 0.25),
-                                   primary.withValues(alpha: 0.1),
-                                 ],
-                                 begin: Alignment.topLeft,
-                                 end: Alignment.bottomRight,
-                               )
-                             : LinearGradient(
-                                 colors: [
-                                   tokens.panelElevated,
-                                   tokens.panel,
-                                 ],
-                               ),
-                         boxShadow: selected
-                             ? [
-                                 BoxShadow(
-                                     color: primary.withValues(alpha: 0.2),
-                                     blurRadius: 12,
-                                 ),
-                               ]
-                             : null,
-                       ),
-                       child: Icon(icon,
-                           color: selected ? primary : tokens.textMuted,
-                           size: 20),
-                     ),
-                     const SizedBox(width: 14),
-                     Expanded(
-                       child: Text(label,
-                           style: GoogleFonts.outfit(
-                             color: selected ? colors.onSurface : tokens.textSoft,
-                             fontSize: 14.5,
-                             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                             letterSpacing: 0.3,
-                           )),
-                     ),
-                     if (badgeCount != null && badgeCount > 0)
-                       Container(
-                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                         decoration: BoxDecoration(
-                           borderRadius: BorderRadius.circular(20),
-                           gradient: LinearGradient(
-                             colors: [
-                               primary.withValues(alpha: 0.3),
-                               primary.withValues(alpha: 0.15),
-                             ],
-                           ),
-                         ),
-                         child: Text('$badgeCount',
-                             style: GoogleFonts.outfit(
-                                 fontSize: 11,
-                                 color: colors.onSurface,
-                                 fontWeight: FontWeight.w800)),
-                       ),
-                   ]),
-                 ),
-               ),
-             ),
-           ),
-         );
-       }
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 8),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        curve: Curves.easeOut,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          gradient: selected
+              ? LinearGradient(
+                  colors: [
+                    primary.withValues(alpha: 0.2),
+                    primary.withValues(alpha: 0.08),
+                  ],
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                )
+              : null,
+          border: selected
+              ? Border.all(color: primary.withValues(alpha: 0.3), width: 1)
+              : null,
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: primary.withValues(alpha: 0.15),
+                    blurRadius: 20,
+                    offset: const Offset(0, 4),
+                  ),
+                ]
+              : null,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(16),
+            splashColor: primary.withValues(alpha: 0.1),
+            onTap: () {
+              HapticFeedback.lightImpact();
+              updateState(() => _navIndex = navIdx);
+              Navigator.pop(context);
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+              child: Row(children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 250),
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    gradient: selected
+                        ? LinearGradient(
+                            colors: [
+                              primary.withValues(alpha: 0.25),
+                              primary.withValues(alpha: 0.1),
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          )
+                        : LinearGradient(
+                            colors: [
+                              tokens.panelElevated,
+                              tokens.panel,
+                            ],
+                          ),
+                    boxShadow: selected
+                        ? [
+                            BoxShadow(
+                              color: primary.withValues(alpha: 0.2),
+                              blurRadius: 12,
+                            ),
+                          ]
+                        : null,
+                  ),
+                  child: Icon(icon,
+                      color: selected ? primary : tokens.textMuted, size: 20),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(label,
+                      style: GoogleFonts.outfit(
+                        color: selected ? colors.onSurface : tokens.textSoft,
+                        fontSize: 14.5,
+                        fontWeight:
+                            selected ? FontWeight.w700 : FontWeight.w500,
+                        letterSpacing: 0.3,
+                      )),
+                ),
+                if (badgeCount != null && badgeCount > 0)
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      gradient: LinearGradient(
+                        colors: [
+                          primary.withValues(alpha: 0.3),
+                          primary.withValues(alpha: 0.15),
+                        ],
+                      ),
+                    ),
+                    child: Text('$badgeCount',
+                        style: GoogleFonts.outfit(
+                            fontSize: 11,
+                            color: colors.onSurface,
+                            fontWeight: FontWeight.w800)),
+                  ),
+              ]),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget drawerTile(
       String label, IconData icon, Color color, VoidCallback onTap,
@@ -222,7 +222,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
     );
   }
 
-Widget hubAccordion(
+  Widget hubAccordion(
       String title, IconData icon, Color color, List<Widget> children,
       {String? badge}) {
     return Container(
@@ -280,13 +280,14 @@ Widget hubAccordion(
                 Expanded(
                   child: Text(title,
                       style: GoogleFonts.outfit(
-                        color: colors.onSurface,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700)),
+                          color: colors.onSurface,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700)),
                 ),
                 if (badge != null)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(10),
                       gradient: LinearGradient(
@@ -302,116 +303,119 @@ Widget hubAccordion(
                     ),
                     child: Text(badge,
                         style: GoogleFonts.outfit(
-                          fontSize: 9,
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700)),
+                            fontSize: 9,
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700)),
                   ),
               ],
             ),
           ),
-          children: children.map((child) => Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: DefaultTextStyle(
-              style: GoogleFonts.outfit(
-                fontSize: 12,
-                color: tokens.textSoft,
-              ),
-              child: child,
-            ),
-          )).toList(),
+          children: children
+              .map((child) => Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                    child: DefaultTextStyle(
+                      style: GoogleFonts.outfit(
+                        fontSize: 12,
+                        color: tokens.textSoft,
+                      ),
+                      child: child,
+                    ),
+                  ))
+              .toList(),
         ),
       ),
     );
   }
 
-Widget drawerPulseStat({
-     required String label,
-     required String value,
-     required IconData icon,
-     required Color color,
-   }) {
-     return Expanded(
-       child: Container(
-         margin: const EdgeInsets.symmetric(horizontal: 3),
-         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-         decoration: BoxDecoration(
-           borderRadius: BorderRadius.circular(14),
-           gradient: LinearGradient(
-             colors: [
-               color.withValues(alpha: 0.08),
-               Colors.white.withValues(alpha: 0.04),
-             ],
-             begin: Alignment.topLeft,
-             end: Alignment.bottomRight,
-           ),
-           border: Border.all(
-             color: color.withValues(alpha: 0.3),
-             width: 1.5,
-           ),
-           boxShadow: [
-             BoxShadow(
-               color: color.withValues(alpha: 0.15),
-               blurRadius: 12,
-               offset: const Offset(0, 4),
-               spreadRadius: -2,
-             )
-           ],
-         ),
-         child: Column(
-           mainAxisSize: MainAxisSize.min,
-           children: [
-             Container(
-               padding: const EdgeInsets.all(10),
-               decoration: BoxDecoration(
-                 gradient: LinearGradient(
-                   colors: [
-                     color.withValues(alpha: 0.3),
-                     color.withValues(alpha: 0.15),
-                   ],
-                 ),
-                 borderRadius: BorderRadius.circular(10),
-                 boxShadow: [
-                   BoxShadow(
-                     color: color.withValues(alpha: 0.4),
-                     blurRadius: 8,
-                     spreadRadius: -1,
-                   ),
-                 ],
-               ),
-               child: Icon(icon, color: color, size: 20),
-             ),
-             const SizedBox(height: 10),
-             ShaderMask(
-               shaderCallback: (bounds) => LinearGradient(
-                 colors: [color, color.withValues(alpha: 0.7)],
-               ).createShader(bounds),
-               child: Text(
-                 value,
-                 maxLines: 1,
-                 overflow: TextOverflow.ellipsis,
-                 style: GoogleFonts.outfit(
-                   color: Colors.white,
-                   fontSize: 15,
-                   fontWeight: FontWeight.w900,
-                   letterSpacing: 0.5,
-                 ),
-               ),
-             ),
-             const SizedBox(height: 4),
-             Text(
-               label,
-               style: GoogleFonts.outfit(
-                 color: Colors.white54,
-                 fontSize: 10,
-                 fontWeight: FontWeight.w600,
-                 letterSpacing: 0.8,
-               ),
-             ),
-           ],
-         ),
-       ),
-);
-    }
+  Widget drawerPulseStat({
+    required String label,
+    required String value,
+    required IconData icon,
+    required Color color,
+  }) {
+    return Expanded(
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          gradient: LinearGradient(
+            colors: [
+              color.withValues(alpha: 0.08),
+              Colors.white.withValues(alpha: 0.04),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          border: Border.all(
+            color: color.withValues(alpha: 0.3),
+            width: 1.5,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: color.withValues(alpha: 0.15),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+              spreadRadius: -2,
+            )
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    color.withValues(alpha: 0.3),
+                    color.withValues(alpha: 0.15),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(10),
+                boxShadow: [
+                  BoxShadow(
+                    color: color.withValues(alpha: 0.4),
+                    blurRadius: 8,
+                    spreadRadius: -1,
+                  ),
+                ],
+              ),
+              child: Icon(icon, color: color, size: 20),
+            ),
+            const SizedBox(height: 10),
+            ShaderMask(
+              shaderCallback: (bounds) => LinearGradient(
+                colors: [color, color.withValues(alpha: 0.7)],
+              ).createShader(bounds),
+              child: Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.outfit(
+                  color: Colors.white,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: GoogleFonts.outfit(
+                color: Colors.white54,
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.8,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 
   // ═══ STAT ITEM ═══
   Widget _statItem(IconData icon, String value, String label, Color color) {
@@ -426,21 +430,24 @@ Widget drawerPulseStat({
           child: Icon(icon, color: color, size: 18),
         ),
         const SizedBox(height: 6),
-        Text(value, style: GoogleFonts.outfit(
-          color: colors.onSurface,
-          fontSize: 14,
-          fontWeight: FontWeight.w800,
-        )),
-        Text(label, style: GoogleFonts.outfit(
-          color: tokens.textMuted,
-          fontSize: 10,
-        )),
+        Text(value,
+            style: GoogleFonts.outfit(
+              color: colors.onSurface,
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+            )),
+        Text(label,
+            style: GoogleFonts.outfit(
+              color: tokens.textMuted,
+              fontSize: 10,
+            )),
       ],
     );
   }
 
   // ═══ QUICK TOGGLE ═══
-  Widget _quickToggle(IconData icon, String label, bool value, Function(bool) onToggle) {
+  Widget _quickToggle(
+      IconData icon, String label, bool value, Function(bool) onToggle) {
     return GestureDetector(
       onTap: () => onToggle(!value),
       child: Container(
@@ -449,7 +456,9 @@ Widget drawerPulseStat({
           borderRadius: BorderRadius.circular(10),
           color: value ? primary.withValues(alpha: 0.2) : tokens.panel,
           border: Border.all(
-            color: value ? primary.withValues(alpha: 0.4) : tokens.outline.withValues(alpha: 0.3),
+            color: value
+                ? primary.withValues(alpha: 0.4)
+                : tokens.outline.withValues(alpha: 0.3),
           ),
         ),
         child: Row(
@@ -457,11 +466,12 @@ Widget drawerPulseStat({
           children: [
             Icon(icon, size: 14, color: value ? primary : tokens.textMuted),
             const SizedBox(width: 4),
-            Text(label, style: GoogleFonts.outfit(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: value ? primary : tokens.textMuted,
-            )),
+            Text(label,
+                style: GoogleFonts.outfit(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: value ? primary : tokens.textMuted,
+                )),
           ],
         ),
       ),
@@ -491,11 +501,12 @@ Widget drawerPulseStat({
           children: [
             Icon(icon, color: primary, size: 18),
             const SizedBox(width: 8),
-            Text(label, style: GoogleFonts.outfit(
-              color: colors.onSurface,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            )),
+            Text(label,
+                style: GoogleFonts.outfit(
+                  color: colors.onSurface,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                )),
           ],
         ),
       ),
@@ -522,6 +533,12 @@ Widget drawerPulseStat({
       'chat_rounded': Icons.chat_rounded,
       'settings_rounded': Icons.settings_rounded,
       'person_rounded': Icons.person_rounded,
+      'format_quote_rounded': Icons.format_quote_rounded,
+      'book_rounded': Icons.book_rounded,
+      'palette_rounded': Icons.palette_rounded,
+      'auto_awesome_rounded': Icons.auto_awesome_rounded,
+      'emoji_events_rounded': Icons.emoji_events_rounded,
+      'account_balance_wallet_rounded': Icons.account_balance_wallet_rounded,
     };
     return iconMap[iconName] ?? Icons.star_rounded;
   }
@@ -529,35 +546,59 @@ Widget drawerPulseStat({
   void _handleFavoriteAction(String action) {
     switch (action) {
       case 'voice_call':
-        Navigator.push(context, MaterialPageRoute(builder: (_) => WaifuVoiceCallScreen(
-          waifuImageAsset: _chatImageAsset,
-          waifuName: _selectedPersona == 'Default' ? 'Zero Two' : _selectedPersona,
-          onMicPressed: () => unawaited(_startContinuousListening()),
-        )));
+        Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (_) => WaifuVoiceCallScreen(
+                      waifuImageAsset: _chatImageAsset,
+                      waifuName: _selectedPersona == 'Default'
+                          ? 'Zero Two'
+                          : _selectedPersona,
+                      onMicPressed: () =>
+                          unawaited(_startContinuousListening()),
+                    )));
         break;
       case 'cloud_videos':
         updateState(() => _navIndex = 12);
-        Navigator.pop(context);
+        break;
+      case 'themes':
+        updateState(() => _navIndex = 4);
+        break;
+      case 'explore':
+        updateState(() => _navIndex = 2);
         break;
       case 'manga':
         Navigator.pushNamed(context, '/manga-section');
+        break;
+      case 'music':
+        Navigator.pushNamed(context, '/music-player');
+        break;
+      case 'favorites':
+        Navigator.pushNamed(context, '/watchlist');
+        break;
+      case 'anime_quiz':
+        Navigator.pushNamed(context, '/anime-quiz');
+        break;
+      case 'web_streamers':
+        Navigator.pushNamed(context, '/web-streamers-hub');
+        break;
+      case 'games':
+        Navigator.pushNamed(context, '/mini-games');
+        break;
+      case 'meditation':
+        Navigator.pushNamed(context, '/meditation-guide');
+        break;
+      case 'story':
+        Navigator.pushNamed(context, '/story-mode');
         break;
       case 'quotes':
         Navigator.pushNamed(context, '/quote-of-day');
         break;
       case 'diary':
-        Navigator.pushNamed(context, '/diary');
-        break;
-      case 'themes':
-        updateState(() => _navIndex = 4);
-        Navigator.pop(context);
-        break;
-      case 'explore':
-        updateState(() => _navIndex = 2);
-        Navigator.pop(context);
+        Navigator.pushNamed(context, '/zero-two-diary');
         break;
       case 'affirmation':
-        Navigator.pushNamed(context, '/daily-affirmation');
+        Navigator.pushNamed(context, '/daily-affirmations');
         break;
       case 'horoscope':
         Navigator.pushNamed(context, '/daily-horoscope');
@@ -568,8 +609,11 @@ Widget drawerPulseStat({
       case 'challenge':
         Navigator.pushNamed(context, '/daily-challenge');
         break;
+      case 'budget':
+        Navigator.pushNamed(context, '/budget-coach');
+        break;
       default:
-        _showSnack('Opening $action...');
+        Navigator.pushNamed(context, action);
     }
   }
 
@@ -580,11 +624,12 @@ Widget drawerPulseStat({
       final fav = _customFavorites[i];
       final name = fav['name'] as String;
       final iconName = fav['icon'] as String;
-      final colorVal = int.tryParse(fav['color'] as String? ?? '0xFFFF9800') ?? 0xFFFF9800;
+      final colorVal =
+          int.tryParse(fav['color'] as String? ?? '0xFFFF9800') ?? 0xFFFF9800;
       final color = Color(colorVal);
       final badge = fav['badge'] as String?;
       final action = fav['action'] as String?;
-      
+
       tiles.add(drawerTile(
         name,
         _getIconFromString(iconName),
@@ -596,7 +641,10 @@ Widget drawerPulseStat({
     return tiles;
   }
 
-  Widget _availableFeatureChip(String name, IconData icon, Color color, String action, {bool isAdded = false, String? badge, required void Function() onChanged}) {
+  Widget _availableFeatureChip(
+      String name, IconData icon, Color color, String action,
+      {bool isAdded = false,
+      required void Function() onChanged}) {
     return GestureDetector(
       onTap: () {
         final currentFavs = List<Map<String, dynamic>>.from(_customFavorites);
@@ -618,23 +666,33 @@ Widget drawerPulseStat({
           borderRadius: BorderRadius.circular(14),
           gradient: isAdded
               ? LinearGradient(
-                  colors: [color.withValues(alpha: 0.2), color.withValues(alpha: 0.05)],
+                  colors: [
+                    color.withValues(alpha: 0.2),
+                    color.withValues(alpha: 0.05)
+                  ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 )
               : null,
-          border: Border.all(color: color.withValues(alpha: isAdded ? 0.5 : 0.2)),
+          border:
+              Border.all(color: color.withValues(alpha: isAdded ? 0.5 : 0.2)),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: isAdded ? color : color.withValues(alpha: 0.6), size: 24),
+            Icon(icon,
+                color: isAdded ? color : color.withValues(alpha: 0.6),
+                size: 24),
             const SizedBox(height: 4),
-            Text(name, style: GoogleFonts.outfit(
-              color: isAdded ? colors.onSurface : tokens.textMuted,
-              fontSize: 10,
-              fontWeight: isAdded ? FontWeight.w600 : FontWeight.w400,
-            ), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(name,
+                style: GoogleFonts.outfit(
+                  color: isAdded ? colors.onSurface : tokens.textMuted,
+                  fontSize: 10,
+                  fontWeight: isAdded ? FontWeight.w600 : FontWeight.w400,
+                ),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis),
             if (isAdded) ...[
               const SizedBox(height: 2),
               Icon(Icons.check_circle, color: color, size: 12),
@@ -645,7 +703,8 @@ Widget drawerPulseStat({
     );
   }
 
-  Widget _favoriteItem(String name, String iconName, String colorStr, int index) {
+  Widget _favoriteItem(
+      String name, String iconName, String colorStr, int index) {
     final colorVal = int.tryParse(colorStr) ?? 0xFFFF9800;
     final color = Color(colorVal);
     return Container(
@@ -660,10 +719,17 @@ Widget drawerPulseStat({
         children: [
           Icon(_getIconFromString(iconName), color: color, size: 20),
           const SizedBox(width: 12),
-          Expanded(child: Text(name, style: GoogleFonts.outfit(color: colors.onSurface, fontWeight: FontWeight.w500))),
+          Expanded(
+              child: Text(name,
+                  style: GoogleFonts.outfit(
+                      color: colors.onSurface, fontWeight: FontWeight.w500))),
           IconButton(
-            icon: Icon(Icons.delete_outline, color: Colors.redAccent.withValues(alpha: 0.7), size: 20),
-            onPressed: () => _sp.removeFavorite(index),
+            icon: Icon(Icons.delete_outline,
+                color: Colors.redAccent.withValues(alpha: 0.7), size: 20),
+            onPressed: () async {
+              await _sp.removeFavorite(index);
+              _triggerRebuild();
+            },
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
           ),
@@ -674,26 +740,122 @@ Widget drawerPulseStat({
 
   void _showFavoritesCustomizationDialog(BuildContext context) {
     final availableFeatures = [
-      {'name': 'Voice Call', 'icon': 'call_rounded', 'color': '0xFF4CAF50', 'action': 'voice_call'},
-      {'name': 'Videos', 'icon': 'cloud_queue_rounded', 'color': '0xFF2196F3', 'action': 'cloud_videos'},
-      {'name': 'Manga', 'icon': 'menu_book_rounded', 'color': '0xFF9C27B0', 'action': 'manga'},
-      {'name': 'Music', 'icon': 'music_note_rounded', 'color': '0xFFE91E63', 'action': 'music'},
-      {'name': 'Favorites', 'icon': 'favorite_rounded', 'color': '0xFFFF5722', 'action': 'favorites'},
-      {'name': 'Quiz', 'icon': 'quiz_rounded', 'color': '0xFF00BCD4', 'action': 'anime_quiz'},
-      {'name': 'Explore', 'icon': 'travel_explore_rounded', 'color': '0xFF8BC34A', 'action': 'explore'},
-      {'name': 'Movies', 'icon': 'movie_rounded', 'color': '0xFFFF9800', 'action': 'web_streamers'},
-      {'name': 'Games', 'icon': 'sports_esports_rounded', 'color': '0xFF673AB7', 'action': 'games'},
-      {'name': 'Meditation', 'icon': 'self_improvement_rounded', 'color': '0xFF009688', 'action': 'meditation'},
-      {'name': 'Story', 'icon': 'psychology_rounded', 'color': '0xFFCDDC39', 'action': 'story'},
-      {'name': 'Quotes', 'icon': 'format_quote_rounded', 'color': '0xFFFFEB3B', 'action': 'quotes'},
-      {'name': 'Diary', 'icon': 'book_rounded', 'color': '0xFFF44336', 'action': 'diary'},
-      {'name': 'Themes', 'icon': 'palette_rounded', 'color': '0xFFE91E63', 'action': 'themes'},
-      {'name': 'Affirmation', 'icon': 'self_improvement_rounded', 'color': '0xFF4CAF50', 'action': 'affirmation'},
-      {'name': 'Horoscope', 'icon': 'auto_awesome_rounded', 'color': '0xFF9C27B0', 'action': 'horoscope'},
-      {'name': 'Trivia', 'icon': 'quiz_rounded', 'color': '0xFF2196F3', 'action': 'trivia'},
-      {'name': 'Challenge', 'icon': 'emoji_events_rounded', 'color': '0xFFFF5722', 'action': 'challenge'},
+      {
+        'name': 'Voice Call',
+        'icon': 'call_rounded',
+        'color': '0xFF4CAF50',
+        'action': 'voice_call'
+      },
+      {
+        'name': 'Videos',
+        'icon': 'cloud_queue_rounded',
+        'color': '0xFF2196F3',
+        'action': 'cloud_videos'
+      },
+      {
+        'name': 'Manga',
+        'icon': 'menu_book_rounded',
+        'color': '0xFF9C27B0',
+        'action': 'manga'
+      },
+      {
+        'name': 'Music',
+        'icon': 'music_note_rounded',
+        'color': '0xFFE91E63',
+        'action': 'music'
+      },
+      {
+        'name': 'Watchlist',
+        'icon': 'favorite_rounded',
+        'color': '0xFFFF5722',
+        'action': 'favorites'
+      },
+      {
+        'name': 'Budget',
+        'icon': 'account_balance_wallet_rounded',
+        'color': '0xFF00E676',
+        'action': 'budget'
+      },
+      {
+        'name': 'Quiz',
+        'icon': 'quiz_rounded',
+        'color': '0xFF00BCD4',
+        'action': 'anime_quiz'
+      },
+      {
+        'name': 'Explore',
+        'icon': 'travel_explore_rounded',
+        'color': '0xFF8BC34A',
+        'action': 'explore'
+      },
+      {
+        'name': 'Movies',
+        'icon': 'movie_rounded',
+        'color': '0xFFFF9800',
+        'action': 'web_streamers'
+      },
+      {
+        'name': 'Games',
+        'icon': 'sports_esports_rounded',
+        'color': '0xFF673AB7',
+        'action': 'games'
+      },
+      {
+        'name': 'Meditation',
+        'icon': 'self_improvement_rounded',
+        'color': '0xFF009688',
+        'action': 'meditation'
+      },
+      {
+        'name': 'Story',
+        'icon': 'psychology_rounded',
+        'color': '0xFFCDDC39',
+        'action': 'story'
+      },
+      {
+        'name': 'Quotes',
+        'icon': 'format_quote_rounded',
+        'color': '0xFFFFEB3B',
+        'action': 'quotes'
+      },
+      {
+        'name': 'Diary',
+        'icon': 'book_rounded',
+        'color': '0xFFF44336',
+        'action': 'diary'
+      },
+      {
+        'name': 'Themes',
+        'icon': 'palette_rounded',
+        'color': '0xFFE91E63',
+        'action': 'themes'
+      },
+      {
+        'name': 'Affirmation',
+        'icon': 'self_improvement_rounded',
+        'color': '0xFF4CAF50',
+        'action': 'affirmation'
+      },
+      {
+        'name': 'Horoscope',
+        'icon': 'auto_awesome_rounded',
+        'color': '0xFF9C27B0',
+        'action': 'horoscope'
+      },
+      {
+        'name': 'Trivia',
+        'icon': 'quiz_rounded',
+        'color': '0xFF2196F3',
+        'action': 'trivia'
+      },
+      {
+        'name': 'Challenge',
+        'icon': 'emoji_events_rounded',
+        'color': '0xFFFF5722',
+        'action': 'challenge'
+      },
     ];
-    
+
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -720,11 +882,12 @@ Widget drawerPulseStat({
                 padding: const EdgeInsets.all(16),
                 child: Row(
                   children: [
-                    Text('Customize Favorites', style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                    )),
+                    Text('Customize Favorites',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        )),
                     const Spacer(),
                     IconButton(
                       icon: Icon(Icons.close, color: tokens.textMuted),
@@ -747,17 +910,19 @@ Widget drawerPulseStat({
                     final feat = availableFeatures[i];
                     final name = feat['name'] as String;
                     final iconName = feat['icon'] as String;
-                    final colorVal = int.tryParse(feat['color'] as String) ?? 0xFFFF9800;
+                    final colorVal =
+                        int.tryParse(feat['color'] as String) ?? 0xFFFF9800;
                     final color = Color(colorVal);
                     final action = feat['action'] as String;
-                    final isAdded = _customFavorites.any((f) => f['action'] == action);
-                    
+                    final isAdded =
+                        _customFavorites.any((f) => f['action'] == action);
+
                     return _availableFeatureChip(
-                      name, 
-                      _getIconFromString(iconName), 
-                      color, 
-                      action, 
-                      isAdded: isAdded, 
+                      name,
+                      _getIconFromString(iconName),
+                      color,
+                      action,
+                      isAdded: isAdded,
                       onChanged: () {
                         setModalState(() {});
                         _triggerRebuild();
@@ -791,13 +956,15 @@ Widget drawerPulseStat({
               children: [
                 Icon(Icons.add_circle_outline, color: primary, size: 18),
                 const SizedBox(width: 10),
-                Text('Customize Favorites', style: GoogleFonts.outfit(
-                  color: primary,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                )),
+                Text('Customize Favorites',
+                    style: GoogleFonts.outfit(
+                      color: primary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    )),
                 const Spacer(),
-                Icon(Icons.edit_rounded, color: primary.withValues(alpha: 0.6), size: 16),
+                Icon(Icons.edit_rounded,
+                    color: primary.withValues(alpha: 0.6), size: 16),
               ],
             ),
           ),
@@ -848,786 +1015,1031 @@ Widget drawerPulseStat({
   }
 
   Widget _buildDrawer() {
-  final screenWidth = MediaQuery.sizeOf(context).width;
-  final drawerWidth = (screenWidth * 0.82).clamp(0.0, 320.0);
-  return Drawer(
-    width: drawerWidth,
-    backgroundColor: materialTheme.scaffoldBackgroundColor,
-    child: TickerMode(
-      enabled: _drawerOpen,
-      child: Stack(
-      children: [
-        // Simple gradient background (no GIF for performance)
-        Positioned.fill(
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.transparent,
-                  materialTheme.scaffoldBackgroundColor
-                      .withValues(alpha: 0.92)
-                ],
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final drawerWidth = (screenWidth * 0.82).clamp(0.0, 320.0);
+    return Drawer(
+      width: drawerWidth,
+      backgroundColor: materialTheme.scaffoldBackgroundColor,
+      child: TickerMode(
+        enabled: _drawerOpen,
+        child: Stack(
+          children: [
+            // Simple gradient background (no GIF for performance)
+            Positioned.fill(
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      materialTheme.scaffoldBackgroundColor
+                          .withValues(alpha: 0.92)
+                    ],
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-        // ── ULTRA-PREMIUM FULL-BLEED "SEXY" HEADER ───────────────────────
-        /* 
-           We remove SafeArea from wrapping the entire drawer so the banner 
+            // ── ULTRA-PREMIUM FULL-BLEED "SEXY" HEADER ───────────────────────
+            /*
+           We remove SafeArea from wrapping the entire drawer so the banner
            can dynamically extend all the way under the status bar, creating
            a stunning, edge-to-edge "sexy" immersive gaming aesthetic.
         */
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              height: 180, // Restored, slightly more compact
-              child: RepaintBoundary(
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    // Static cover image to keep drawer motion smooth
-                    Image.asset(
-                      'assets/gif/sidebar_top.gif',
-                      fit: BoxFit.cover,
-                      alignment: const Alignment(0, -0.2), // Focus on face/eyes
-                    ),
-  
-                    // Deep Vignette + Fade to Black (seamless merge)
-                    Container(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.black
-                                .withValues(alpha: 0.2), // Top edge shading
-                            Colors.transparent,
-                            const Color(0xFF0F1014).withValues(alpha: 0.6),
-                            const Color(
-                                0xFF0F1014), // Exactly matches drawer BG
-                          ],
-                          stops: const [0.0, 0.4, 0.8, 1.0],
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: 180, // Restored, slightly more compact
+                  child: RepaintBoundary(
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        // Static cover image to keep drawer motion smooth
+                        Image.asset(
+                          'assets/gif/sidebar_top.gif',
+                          fit: BoxFit.cover,
+                          alignment:
+                              const Alignment(0, -0.2), // Focus on face/eyes
                         ),
-                      ),
-                    ),
-  
-                    // Top-right dynamic ambient quote
-                    // Avatar & Stats directly overlaid on the fade
-                    Positioned(
-                      left: 20,
-                      right: 20,
-                      bottom: 0,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.end,
+
+                        // Deep Vignette + Fade to Black (seamless merge)
+                        Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Colors.black
+                                    .withValues(alpha: 0.2), // Top edge shading
+                                Colors.transparent,
+                                const Color(0xFF0F1014).withValues(alpha: 0.6),
+                                const Color(
+                                    0xFF0F1014), // Exactly matches drawer BG
+                              ],
+                              stops: const [0.0, 0.4, 0.8, 1.0],
+                            ),
+                          ),
+                        ),
+
+                        // Top-right dynamic ambient quote
+                        // Avatar & Stats directly overlaid on the fade
+                        Positioned(
+                          left: 20,
+                          right: 20,
+                          bottom: 0,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              // Scaled down Avatar
-                              Container(
-                                width: 56,
-                                height: 56,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                      color: primary.withValues(alpha: 0.8),
-                                      width: 2),
-                                  boxShadow: [
-                                    BoxShadow(
-                                        color: primary.withValues(alpha: 0.6),
-                                        blurRadius: 16,
-                                        spreadRadius: -2),
-                                    BoxShadow(
-                                        color:
-                                            Colors.black.withValues(alpha: 0.8),
-                                        blurRadius: 8,
-                                        offset: const Offset(0, 4)),
-                                  ],
-                                  image: DecorationImage(
-                                    image: _imageProviderFor(
-                                        assetPath: _appIconImageAsset,
-                                        customPath:
-                                            _effectiveAppIconCustomPath),
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Padding(
-                                  padding: const EdgeInsets.only(bottom: 6),
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      ShaderMask(
-                                        shaderCallback: (bounds) =>
-                                            LinearGradient(
-                                          colors: [
-                                            Colors.white,
-                                            Colors.pink.shade200
-                                          ],
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                        ).createShader(bounds),
-                                        child: Text('ZERO TWO',
-                                            style: GoogleFonts.outfit(
-                                                color: Colors.white,
-                                                fontSize: 22,
-                                                fontWeight: FontWeight.w900,
-                                                letterSpacing: 3)),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  // Scaled down Avatar
+                                  Container(
+                                    width: 56,
+                                    height: 56,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                          color: primary.withValues(alpha: 0.8),
+                                          width: 2),
+                                      boxShadow: [
+                                        BoxShadow(
+                                            color:
+                                                primary.withValues(alpha: 0.6),
+                                            blurRadius: 16,
+                                            spreadRadius: -2),
+                                        BoxShadow(
+                                            color: Colors.black
+                                                .withValues(alpha: 0.8),
+                                            blurRadius: 8,
+                                            offset: const Offset(0, 4)),
+                                      ],
+                                      image: DecorationImage(
+                                        image: _imageProviderFor(
+                                            assetPath: _appIconImageAsset,
+                                            customPath:
+                                                _effectiveAppIconCustomPath),
+                                        fit: BoxFit.cover,
                                       ),
-                                      const SizedBox(height: 2),
-                                      Row(
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.only(bottom: 6),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
-                                          Container(
-                                            width: 6,
-                                            height: 6,
-                                            decoration: const BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              color: Colors.greenAccent,
-                                            ),
+                                          ShaderMask(
+                                            shaderCallback: (bounds) =>
+                                                LinearGradient(
+                                              colors: [
+                                                Colors.white,
+                                                Colors.pink.shade200
+                                              ],
+                                              begin: Alignment.topLeft,
+                                              end: Alignment.bottomRight,
+                                            ).createShader(bounds),
+                                            child: Text('ZERO TWO',
+                                                style: GoogleFonts.outfit(
+                                                    color: Colors.white,
+                                                    fontSize: 22,
+                                                    fontWeight: FontWeight.w900,
+                                                    letterSpacing: 3)),
                                           ),
-                                          const SizedBox(width: 6),
-                                          Text('SYSTEM ONLINE',
-                                              style: GoogleFonts.jetBrainsMono(
-                                                  color: Colors.white70,
-                                                  fontSize: 9,
-                                                  letterSpacing: 1.5,
-                                                  fontWeight: FontWeight.w800)),
+                                          const SizedBox(height: 2),
+                                          Row(
+                                            children: [
+                                              Container(
+                                                width: 6,
+                                                height: 6,
+                                                decoration: const BoxDecoration(
+                                                  shape: BoxShape.circle,
+                                                  color: Colors.greenAccent,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 6),
+                                              Text('SYSTEM ONLINE',
+                                                  style:
+                                                      GoogleFonts.jetBrainsMono(
+                                                          color: Colors.white70,
+                                                          fontSize: 9,
+                                                          letterSpacing: 1.5,
+                                                          fontWeight:
+                                                              FontWeight.w800)),
+                                            ],
+                                          ),
                                         ],
                                       ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 12),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // ── SCROLLING NAV LIST ─────────────────────────────────────────────
+                // ── PINNED XP BAR (Does NOT scroll) ───────────────────────
+                AnimatedBuilder(
+                  animation: AffectionService.instance,
+                  builder: (context, child) {
+                    final srv = AffectionService.instance;
+                    final Color color = srv.levelColor;
+                    const barColor = Color(0xFFFF2D55);
+
+                    int maxPts = 50;
+                    if (srv.points >= 2500) {
+                      maxPts = 9999;
+                    } else if (srv.points >= 1500) {
+                      maxPts = 2500;
+                    } else if (srv.points >= 900) {
+                      maxPts = 1500;
+                    } else if (srv.points >= 500) {
+                      maxPts = 900;
+                    } else if (srv.points >= 200) {
+                      maxPts = 500;
+                    } else if (srv.points >= 50) {
+                      maxPts = 200;
+                    }
+
+                    return AnimatedContainer(
+                      duration: const Duration(milliseconds: 600),
+                      curve: Curves.easeOutCubic,
+                      margin: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        gradient: LinearGradient(
+                          colors: [
+                            color.withValues(alpha: 0.12),
+                            Colors.white.withValues(alpha: 0.03),
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        border: Border.all(
+                            color: color.withValues(alpha: 0.2), width: 1.5),
+                        boxShadow: [
+                          BoxShadow(
+                              color: color.withValues(alpha: 0.15),
+                              blurRadius: 24,
+                              spreadRadius: -2),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(Icons.auto_awesome_rounded,
+                                      color: color, size: 12),
+                                  const SizedBox(width: 6),
+                                  Text(srv.levelName.toUpperCase(),
+                                      style: GoogleFonts.outfit(
+                                          color: Colors.white
+                                              .withValues(alpha: 0.95),
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w900,
+                                          letterSpacing: 1.8)),
+                                ],
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 2),
+                                decoration: BoxDecoration(
+                                  color: color.withValues(alpha: 0.1),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                      color: color.withValues(alpha: 0.2),
+                                      width: 0.5),
+                                ),
+                                child: Text(
+                                    '${(srv.levelProgress * 100).toInt()}%',
+                                    style: GoogleFonts.jetBrainsMono(
+                                        color: color,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w900)),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Container(
+                                height: 6,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(10),
+                                  color: Colors.black.withValues(alpha: 0.6),
+                                  boxShadow: [
+                                    BoxShadow(
+                                        color: Colors.white
+                                            .withValues(alpha: 0.02),
+                                        offset: const Offset(0, 1)),
+                                  ],
+                                ),
+                              ),
+                              FractionallySizedBox(
+                                widthFactor: srv.levelProgress,
+                                child: Container(
+                                  height: 6,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(10),
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        barColor.withValues(alpha: 0.6),
+                                        barColor
+                                      ],
+                                      begin: Alignment.centerLeft,
+                                      end: Alignment.centerRight,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                          color:
+                                              barColor.withValues(alpha: 0.5),
+                                          blurRadius: 12,
+                                          spreadRadius: 1),
+                                      BoxShadow(
+                                          color:
+                                              barColor.withValues(alpha: 0.3),
+                                          blurRadius: 2,
+                                          spreadRadius: -1),
                                     ],
                                   ),
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 8),
+                          Text('${srv.points} / $maxPts XP TO NEXT LEVEL',
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.jetBrainsMono(
+                                  color: Colors.white24,
+                                  fontSize: 8,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 1)),
                         ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            // ── SCROLLING NAV LIST ─────────────────────────────────────────────
-            // ── PINNED XP BAR (Does NOT scroll) ───────────────────────
-            AnimatedBuilder(
-              animation: AffectionService.instance,
-              builder: (context, child) {
-                final srv = AffectionService.instance;
-                final Color color = srv.levelColor;
-                const barColor = Color(0xFFFF2D55);
-
-                int maxPts = 50;
-                if (srv.points >= 2500) {
-                  maxPts = 9999;
-                } else if (srv.points >= 1500) {
-                  maxPts = 2500;
-                } else if (srv.points >= 900) {
-                  maxPts = 1500;
-                } else if (srv.points >= 500) {
-                  maxPts = 900;
-                } else if (srv.points >= 200) {
-                  maxPts = 500;
-                } else if (srv.points >= 50) {
-                  maxPts = 200;
-                }
-
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 600),
-                  curve: Curves.easeOutCubic,
-                  margin: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    gradient: LinearGradient(
-                      colors: [
-                        color.withValues(alpha: 0.12),
-                        Colors.white.withValues(alpha: 0.03),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    border: Border.all(
-                        color: color.withValues(alpha: 0.2), width: 1.5),
-                    boxShadow: [
-                      BoxShadow(
-                          color: color.withValues(alpha: 0.15),
-                          blurRadius: 24,
-                          spreadRadius: -2),
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(Icons.auto_awesome_rounded,
-                                  color: color, size: 12),
-                              const SizedBox(width: 6),
-                              Text(srv.levelName.toUpperCase(),
-                                  style: GoogleFonts.outfit(
-                                      color: Colors.white
-                                          .withValues(alpha: 0.95),
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w900,
-                                      letterSpacing: 1.8)),
-                            ],
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 2),
-                            decoration: BoxDecoration(
-                              color: color.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                  color: color.withValues(alpha: 0.2),
-                                  width: 0.5),
-                            ),
-                            child: Text(
-                                '${(srv.levelProgress * 100).toInt()}%',
-                                style: GoogleFonts.jetBrainsMono(
-                                    color: color,
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w900)),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 10),
-                      Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Container(
-                            height: 6,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(10),
-                              color: Colors.black.withValues(alpha: 0.6),
-                              boxShadow: [
-                                BoxShadow(
-                                    color:
-                                        Colors.white.withValues(alpha: 0.02),
-                                    offset: const Offset(0, 1)),
-                              ],
-                            ),
-                          ),
-                          FractionallySizedBox(
-                            widthFactor: srv.levelProgress,
-                            child: Container(
-                              height: 6,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10),
-                                gradient: LinearGradient(
-                                  colors: [
-                                    barColor.withValues(alpha: 0.6),
-                                    barColor
-                                  ],
-                                  begin: Alignment.centerLeft,
-                                  end: Alignment.centerRight,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                      color: barColor.withValues(alpha: 0.5),
-                                      blurRadius: 12,
-                                      spreadRadius: 1),
-                                  BoxShadow(
-                                      color: barColor.withValues(alpha: 0.3),
-                                      blurRadius: 2,
-                                      spreadRadius: -1),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Text('${srv.points} / $maxPts XP TO NEXT LEVEL',
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.jetBrainsMono(
-                              color: Colors.white24,
-                              fontSize: 8,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1)),
-                    ],
-                  ),
-                );
-              },
-            ),
-            const SizedBox(height: 10),
-
-            Expanded(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: 8),
-                    
-                    // ═══ COOL HEADER ═══
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
-                        gradient: LinearGradient(
-                          colors: [
-                            primary.withValues(alpha: 0.2),
-                            primary.withValues(alpha: 0.05),
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        border: Border.all(
-                          color: primary.withValues(alpha: 0.2),
-                          width: 1,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: primary.withValues(alpha: 0.15),
-                            blurRadius: 20,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 50,
-                            height: 50,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(14),
-                              gradient: LinearGradient(
-                                colors: [
-                                  primary.withValues(alpha: 0.4),
-                                  primary.withValues(alpha: 0.15),
-                                ],
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: primary.withValues(alpha: 0.3),
-                                  blurRadius: 12,
-                                ),
-                              ],
-                            ),
-                            child: const Icon(
-                              Icons.favorite_rounded,
-                              color: Colors.white,
-                              size: 26,
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'O2-WAIFU',
-                                  style: GoogleFonts.outfit(
-                                    color: colors.onSurface,
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 2,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  'Neural Companion',
-                                  style: GoogleFonts.outfit(
-                                    color: tokens.textMuted,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
-                                    letterSpacing: 1,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              color: primary.withValues(alpha: 0.2),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'v12.02',
-                  style: GoogleFonts.jetBrainsMono(
-                    color: primary,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                GestureDetector(
-                  onTap: () {
-                    _sp.liteModeEnabled = !_liteModeEnabled;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(_sp.liteModeEnabled ? 'Performance Mode: ON' : 'Performance Mode: OFF'),
-                        duration: const Duration(seconds: 1),
                       ),
                     );
                   },
-                  child: Icon(
-                    _liteModeEnabled ? Icons.flash_on_rounded : Icons.flash_off_rounded,
-                    color: _liteModeEnabled ? Colors.amber : tokens.textMuted,
-                    size: 14,
+                ),
+                const SizedBox(height: 10),
+
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SizedBox(height: 8),
+
+                        // ═══ COOL HEADER ═══
+                        Container(
+                          margin: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 8),
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            gradient: LinearGradient(
+                              colors: [
+                                primary.withValues(alpha: 0.2),
+                                primary.withValues(alpha: 0.05),
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            border: Border.all(
+                              color: primary.withValues(alpha: 0.2),
+                              width: 1,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: primary.withValues(alpha: 0.15),
+                                blurRadius: 20,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 50,
+                                height: 50,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(14),
+                                  gradient: LinearGradient(
+                                    colors: [
+                                      primary.withValues(alpha: 0.4),
+                                      primary.withValues(alpha: 0.15),
+                                    ],
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: primary.withValues(alpha: 0.3),
+                                      blurRadius: 12,
+                                    ),
+                                  ],
+                                ),
+                                child: const Icon(
+                                  Icons.favorite_rounded,
+                                  color: Colors.white,
+                                  size: 26,
+                                ),
+                              ),
+                              const SizedBox(width: 14),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'O2-WAIFU',
+                                      style: GoogleFonts.outfit(
+                                        color: colors.onSurface,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w900,
+                                        letterSpacing: 2,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      'Neural Companion',
+                                      style: GoogleFonts.outfit(
+                                        color: tokens.textMuted,
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w500,
+                                        letterSpacing: 1,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 6),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  color: primary.withValues(alpha: 0.2),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      'v12.02',
+                                      style: GoogleFonts.jetBrainsMono(
+                                        color: primary,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    GestureDetector(
+                                      onTap: () {
+                                        _sp.liteModeEnabled = !_liteModeEnabled;
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(_sp.liteModeEnabled
+                                                ? 'Performance Mode: ON'
+                                                : 'Performance Mode: OFF'),
+                                            duration:
+                                                const Duration(seconds: 1),
+                                          ),
+                                        );
+                                      },
+                                      child: Icon(
+                                        _liteModeEnabled
+                                            ? Icons.flash_on_rounded
+                                            : Icons.flash_off_rounded,
+                                        color: _liteModeEnabled
+                                            ? Colors.amber
+                                            : tokens.textMuted,
+                                        size: 14,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        const SizedBox(height: 8),
+
+                        // ═══ USER STATS ═══
+                        Container(
+                          margin: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 6),
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            gradient: LinearGradient(
+                              colors: [
+                                tokens.panelElevated.withValues(alpha: 0.8),
+                                tokens.panel.withValues(alpha: 0.6),
+                              ],
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                            children: [
+                              _statItem(
+                                  Icons.favorite_rounded,
+                                  '${AffectionService.instance.affection}',
+                                  'Love',
+                                  Colors.pinkAccent),
+                              _statItem(
+                                  Icons.local_fire_department_rounded,
+                                  '${AffectionService.instance.streakDays}',
+                                  'Streak',
+                                  Colors.orangeAccent),
+                              _statItem(
+                                  Icons.emoji_events_rounded,
+                                  '${AffectionService.instance.level}',
+                                  'Level',
+                                  Colors.amberAccent),
+                            ],
+                          ),
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        _DrawerStaggerItem(
+                            index: 0,
+                            child:
+                                navItem('Chat', Icons.chat_bubble_outline, 0)),
+                        const SizedBox(height: 4),
+                        _DrawerStaggerItem(
+                            index: 1, child: seeAllFeaturesButton()),
+
+                        const SizedBox(height: 12),
+                        Divider(
+                            color: Colors.white.withValues(alpha: 0.06),
+                            height: 1,
+                            indent: 20,
+                            endIndent: 20),
+                        const SizedBox(height: 12),
+
+                        // ═══ FAVORITES (Customizable) ═══
+                        _DrawerStaggerItem(
+                          index: 2,
+                          child: hubAccordion(
+                            'Favorites',
+                            Icons.star_rounded,
+                            Colors.amber,
+                            _buildCustomFavoritesTiles() +
+                                [
+                                  _customizeFavoritesBtn(),
+                                ],
+                          ),
+                        ),
+
+                        // ── 💕 DAILY RITUALS ────────────────────────────────────
+                        _DrawerStaggerItem(
+                            index: 3,
+                            child: hubAccordion(
+                                'Daily Rituals',
+                                Icons.wb_sunny_rounded,
+                                Colors.pinkAccent,
+                                [
+                                  drawerTile(
+                                      'ZT Diary',
+                                      Icons.book_outlined,
+                                      Colors.pinkAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/zero-two-diary'),
+                                      badge: 'Daily'),
+                                  drawerTile(
+                                      'Love Letter',
+                                      Icons.mail_outline_rounded,
+                                      Colors.pinkAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/daily-love-letter')),
+                                  drawerTile(
+                                      'Affirmations',
+                                      Icons.self_improvement_outlined,
+                                      Colors.purpleAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/daily-affirmations')),
+                                  drawerTile(
+                                      'Quote of Day',
+                                      Icons.format_quote_outlined,
+                                      Colors.cyanAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/quote-of-day')),
+                                  drawerTile(
+                                      'Fortune Cookie',
+                                      Icons.cookie_outlined,
+                                      Colors.amberAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/fortune-cookie'),
+                                      badge: 'LUCK'),
+                                  drawerTile(
+                                      'Check-In',
+                                      Icons.check_circle_outlined,
+                                      Colors.greenAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/checkin-streak'),
+                                      badge: 'FIRE'),
+                                ],
+                                badge: 'Heart')),
+
+                        // ── 🎮 FUN & GAMES ──────────────────────────────────────
+                        _DrawerStaggerItem(
+                            index: 4,
+                            child: hubAccordion(
+                                'Fun & Games',
+                                Icons.sports_esports_rounded,
+                                Colors.greenAccent,
+                                [
+                                  drawerTile(
+                                      'Boss Battles',
+                                      Icons.security_rounded,
+                                      Colors.redAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/boss-battle'),
+                                      badge: 'NEW'),
+                                  drawerTile(
+                                      'Anime Wordle',
+                                      Icons.grid_view_rounded,
+                                      Colors.orangeAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/anime-wordle'),
+                                      badge: 'NEW'),
+                                  drawerTile(
+                                      'Gacha Cards',
+                                      Icons.card_giftcard_rounded,
+                                      Colors.purpleAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/gacha-collector'),
+                                      badge: 'NEW'),
+                                  drawerTile(
+                                      'Mini Games',
+                                      Icons.sports_esports_rounded,
+                                      Colors.greenAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/mini-games'),
+                                      badge: '8+'),
+                                  drawerTile(
+                                      'Story Mode',
+                                      Icons.book_rounded,
+                                      Colors.purpleAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/story-mode')),
+                                  drawerTile(
+                                      'Virtual Date',
+                                      Icons.favorite_outline_rounded,
+                                      Colors.redAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/virtual-date')),
+                                  drawerTile(
+                                      'Spin Wheel',
+                                      Icons.radio_button_checked_outlined,
+                                      Colors.amberAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/spinner-wheel')),
+                                ],
+                                badge: 'Play')),
+
+                        // ── 🤖 AI TOOLS ──────────────────────────────────────
+                        _DrawerStaggerItem(
+                            index: 5,
+                            child: hubAccordion(
+                                'AI Tools',
+                                Icons.auto_awesome_rounded,
+                                Colors.purpleAccent,
+                                [
+                                  drawerTile(
+                                      'AI Art',
+                                      Icons.brush_rounded,
+                                      Colors.deepPurpleAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/ai-art-generator'),
+                                      badge: 'NEW'),
+                                  drawerTile(
+                                      'AI Video',
+                                      Icons.videocam_rounded,
+                                      Colors.deepPurple,
+                                      () => Navigator.pushNamed(
+                                          context, '/video-gen'),
+                                      badge: 'NEW'),
+                                  drawerTile(
+                                      'AI Audio',
+                                      Icons.music_note_rounded,
+                                      Colors.purpleAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/audio-gen'),
+                                      badge: 'NEW'),
+                                  drawerTile(
+                                      'Writing Helper',
+                                      Icons.edit_note_rounded,
+                                      Colors.lightBlueAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/writing-helper')),
+                                  drawerTile(
+                                      'Translator',
+                                      Icons.translate_rounded,
+                                      Colors.tealAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/language-translator')),
+                                  drawerTile(
+                                      'Recipe AI',
+                                      Icons.restaurant_menu_rounded,
+                                      Colors.orangeAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/recipe-recommender')),
+                                  drawerTile(
+                                      'Life Advice',
+                                      Icons.psychology_rounded,
+                                      Colors.pinkAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/life-advice')),
+                                  drawerTile(
+                                      'Smart Reply',
+                                      Icons.quickreply_rounded,
+                                      Colors.cyanAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/smart-reply'),
+                                      badge: 'AI'),
+                                  drawerTile(
+                                      'AI Copilot',
+                                      Icons.assistant_rounded,
+                                      Colors.amberAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/ai-copilot'),
+                                      badge: 'GPT'),
+                                  drawerTile(
+                                      'Future Sim',
+                                      Icons.timeline_rounded,
+                                      Colors.purpleAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/future-simulation'),
+                                      badge: 'SIM'),
+                                ],
+                                badge: 'AI')),
+
+                        // ── 🎬 ANIME & MEDIA ───────────────────────────────
+                        _DrawerStaggerItem(
+                            index: 6,
+                            child: hubAccordion(
+                                'Anime & Media',
+                                Icons.movie_filter_rounded,
+                                Colors.pinkAccent,
+                                [
+                                  drawerTile(
+                                      'Anime Section',
+                                      Icons.live_tv_rounded,
+                                      Colors.pinkAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/anime-section'),
+                                      badge: 'HOT'),
+                                  drawerTile(
+                                      'Manga Reader',
+                                      Icons.menu_book_rounded,
+                                      const Color(0xFFBB52FF),
+                                      () => Navigator.pushNamed(
+                                          context, '/manga-section')),
+                                  drawerTile(
+                                      'My Watchlist',
+                                      Icons.favorite_rounded,
+                                      Colors.redAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/watchlist')),
+                                  drawerTile(
+                                      'Watch History',
+                                      Icons.history_rounded,
+                                      Colors.blueAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/watch-history')),
+                                  drawerTile(
+                                      'Anime Quiz',
+                                      Icons.quiz_rounded,
+                                      Colors.amber,
+                                      () => Navigator.pushNamed(
+                                          context, '/anime-quiz'),
+                                      badge: 'PLAY'),
+                                  drawerTile(
+                                      'Anime OST',
+                                      Icons.music_note_rounded,
+                                      Colors.tealAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/anime-ost')),
+                                  drawerTile(
+                                      'Web Streamers',
+                                      Icons.travel_explore_rounded,
+                                      Colors.lightBlueAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/web-streamers-hub'),
+                                      badge: '26'),
+                                  drawerTile(
+                                      'Cloud Videos',
+                                      Icons.cloud_queue_rounded,
+                                      Colors.cyanAccent,
+                                      () => updateState(() => _navIndex = 12),
+                                      badge: 'HD'),
+                                ],
+                                badge: 'Watch')),
+
+                        // ── 💪 WELLNESS ─────────────────────────────────────────────
+                        _DrawerStaggerItem(
+                            index: 7,
+                            child: hubAccordion(
+                                'Wellness',
+                                Icons.favorite_border_rounded,
+                                Colors.greenAccent,
+                                [
+                                  drawerTile(
+                                      'Mood Tracker',
+                                      Icons.mood_rounded,
+                                      Colors.amberAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/mood-tracking')),
+                                  drawerTile(
+                                      'Habit Tracker',
+                                      Icons.track_changes_rounded,
+                                      Colors.greenAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/habit-tracker'),
+                                      badge: 'STREAK'),
+                                  drawerTile(
+                                      'Meditation',
+                                      Icons.self_improvement_rounded,
+                                      Colors.purpleAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/guided-meditation')),
+                                  drawerTile(
+                                      'Pomodoro',
+                                      Icons.timer_rounded,
+                                      Colors.redAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/pomodoro'),
+                                      badge: 'FOCUS'),
+                                  drawerTile(
+                                      'Sleep Tracker',
+                                      Icons.bedtime_rounded,
+                                      Colors.indigoAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/sleep-tracking')),
+                                  drawerTile(
+                                      'Stress Check',
+                                      Icons.monitor_heart_rounded,
+                                      Colors.orangeAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/stress-detection')),
+                                  drawerTile(
+                                      'Goal Tracker',
+                                      Icons.flag_rounded,
+                                      Colors.tealAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/goal-tracker')),
+                                ],
+                                badge: 'Health')),
+
+                        // ── 🧠 MEMORY & AI ─────────────────────────────────────────
+                        _DrawerStaggerItem(
+                            index: 8,
+                            child: hubAccordion(
+                                'Memory & AI',
+                                Icons.psychology_alt_rounded,
+                                Colors.cyanAccent,
+                                [
+                                  drawerTile(
+                                      'Memory Vault',
+                                      Icons.lock_rounded,
+                                      Colors.cyanAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/memory-vault'),
+                                      badge: 'VAULT'),
+                                  drawerTile(
+                                      'Dream Journal',
+                                      Icons.nights_stay_rounded,
+                                      Colors.indigoAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/enhanced-dream-journal')),
+                                  drawerTile(
+                                      'Emotion Timeline',
+                                      Icons.timeline_rounded,
+                                      Colors.pinkAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/emotion-memory-timeline')),
+                                  drawerTile(
+                                      'Relationship Map',
+                                      Icons.favorite_rounded,
+                                      Colors.redAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/relationship-heatmap')),
+                                  drawerTile(
+                                      'Semantic Memory',
+                                      Icons.hub_rounded,
+                                      Colors.purpleAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/semantic-memory')),
+                                  drawerTile(
+                                      'Personality',
+                                      Icons.person_pin_rounded,
+                                      Colors.amberAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/personality-evolution')),
+                                  drawerTile(
+                                      'Self Reflection',
+                                      Icons.visibility_rounded,
+                                      Colors.tealAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/self-reflection')),
+                                ],
+                                badge: 'Mind')),
+
+                        // ── 🛠️ UTILITIES ───────────────────────────────────────────
+                        _DrawerStaggerItem(
+                            index: 9,
+                            child: hubAccordion(
+                                'Utilities',
+                                Icons.build_rounded,
+                                Colors.blueAccent,
+                                [
+                                  drawerTile(
+                                      'QR Scanner',
+                                      Icons.qr_code_scanner_rounded,
+                                      Colors.greenAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/qr-scanner')),
+                                  drawerTile(
+                                      'Password Gen',
+                                      Icons.password_rounded,
+                                      Colors.redAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/password-generator'),
+                                      badge: 'SAFE'),
+                                  drawerTile(
+                                      'Bill Splitter',
+                                      Icons.calculate_rounded,
+                                      Colors.amberAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/bill-splitter')),
+                                  drawerTile(
+                                      'Countdown',
+                                      Icons.hourglass_bottom_rounded,
+                                      Colors.cyanAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/countdown-timer')),
+                                  drawerTile(
+                                      'Thought Capture',
+                                      Icons.lightbulb_rounded,
+                                      Colors.yellowAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/thought-capture')),
+                                  drawerTile(
+                                      'Secret Notes',
+                                      Icons.note_alt_rounded,
+                                      Colors.purpleAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/secret-notes'),
+                                      badge: 'LOCK'),
+                                  drawerTile(
+                                      'Pinned Msgs',
+                                      Icons.push_pin_rounded,
+                                      Colors.orangeAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/pinned-messages')),
+                                  drawerTile(
+                                      'Chat Export',
+                                      Icons.ios_share_rounded,
+                                      Colors.blueAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/chat-export')),
+                                ],
+                                badge: 'Tools')),
+
+                        // ── ⚙️ SETTINGS ─────────────────────────────────────────
+                        _DrawerStaggerItem(
+                            index: 15,
+                            child: hubAccordion(
+                                'Settings',
+                                Icons.settings_rounded,
+                                Colors.blueGrey,
+                                [
+                                  drawerTile(
+                                      'App Settings',
+                                      Icons.settings_rounded,
+                                      Colors.white70,
+                                      () => updateState(() => _navIndex = 3)),
+                                  drawerTile(
+                                      'Themes',
+                                      Icons.palette_rounded,
+                                      Colors.pinkAccent,
+                                      () => updateState(() => _navIndex = 4)),
+                                  drawerTile(
+                                      'Geofence Settings',
+                                      Icons.map_rounded,
+                                      Colors.tealAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/geofencing-settings'),
+                                      badge: 'GPS'),
+                                  drawerTile(
+                                      'My Profile',
+                                      Icons.person_rounded,
+                                      Colors.blueAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/profile')),
+                                  drawerTile(
+                                      'Achievements',
+                                      Icons.emoji_events_rounded,
+                                      Colors.amberAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/achievements')),
+                                  drawerTile(
+                                      'App Icons',
+                                      Icons.app_shortcut_rounded,
+                                      Colors.deepPurpleAccent,
+                                      () => Navigator.pushNamed(
+                                          context, '/app-icon-picker'),
+                                      badge: 'ART'),
+                                  drawerTile(
+                                      'Dev Config',
+                                      Icons.terminal_rounded,
+                                      Colors.greenAccent,
+                                      () => updateState(() => _navIndex = 5)),
+                                  drawerTile(
+                                      'Debug Panel',
+                                      Icons.bug_report_rounded,
+                                      Colors.orangeAccent,
+                                      () => updateState(() => _navIndex = 6),
+                                      badge: 'DEV'),
+                                  drawerTile(
+                                      'About App',
+                                      Icons.info_outline_rounded,
+                                      Colors.grey,
+                                      () => updateState(() => _navIndex = 7)),
+                                ],
+                                badge: 'Config')),
+
+                        // ── SEE ALL FEATURES BUTTON ─────────────────────────────
+                        const SizedBox(height: 20),
+                      ],
+                    ),
                   ),
                 ),
+                // ── STATIC BOTTOM STATUS STRIP (always visible) ──────────
+                const _DrawerStatusFooter(),
+                const SizedBox(height: 16),
               ],
             ),
-          ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 8),
-                    
-                    // ═══ USER STATS ═══
-                    Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        gradient: LinearGradient(
-                          colors: [
-                            tokens.panelElevated.withValues(alpha: 0.8),
-                            tokens.panel.withValues(alpha: 0.6),
-                          ],
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [
-                          _statItem(Icons.favorite_rounded, '${AffectionService.instance.affection}', 'Love', Colors.pinkAccent),
-                          _statItem(Icons.local_fire_department_rounded, '${AffectionService.instance.streakDays}', 'Streak', Colors.orangeAccent),
-                          _statItem(Icons.emoji_events_rounded, '${AffectionService.instance.level}', 'Level', Colors.amberAccent),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    _DrawerStaggerItem(
-                        index: 0,
-                        child: navItem('Chat', Icons.chat_bubble_outline, 0)),
-                    const SizedBox(height: 4),
-                    _DrawerStaggerItem(
-                        index: 1, child: seeAllFeaturesButton()),
-
-                    const SizedBox(height: 12),
-                    Divider(
-                        color: Colors.white.withValues(alpha: 0.06),
-                        height: 1,
-                        indent: 20,
-                        endIndent: 20),
-                    const SizedBox(height: 12),
-
-                    // ═══ FAVORITES (Customizable) ═══
-                    _DrawerStaggerItem(
-                      index: 2,
-                      child: hubAccordion(
-                        'Favorites', Icons.star_rounded, Colors.amber,
-                        _buildCustomFavoritesTiles() + [
-                          _customizeFavoritesBtn(),
-                        ],
-                      ),
-                    ),
-
-                    // ── 💕 DAILY RITUALS ────────────────────────────────────
-                    _DrawerStaggerItem(
-                        index: 3,
-                        child: hubAccordion(
-                            'Daily Rituals',
-                            Icons.wb_sunny_rounded,
-                            Colors.pinkAccent,
-                            [
-                              drawerTile(
-                                  'ZT Diary',
-                                  Icons.book_outlined,
-                                  Colors.pinkAccent,
-                                  () => Navigator.pushNamed(
-                                      context, '/zero-two-diary'),
-                                  badge: 'Daily'),
-                              drawerTile(
-                                  'Love Letter',
-                                  Icons.mail_outline_rounded,
-                                  Colors.pinkAccent,
-                                  () => Navigator.pushNamed(
-                                      context, '/daily-love-letter')),
-                              drawerTile(
-                                  'Affirmations',
-                                  Icons.self_improvement_outlined,
-                                  Colors.purpleAccent,
-                                  () => Navigator.pushNamed(
-                                      context, '/daily-affirmations')),
-                              drawerTile(
-                                  'Quote of Day',
-                                  Icons.format_quote_outlined,
-                                  Colors.cyanAccent,
-                                  () => Navigator.pushNamed(
-                                      context, '/quote-of-day')),
-                              drawerTile(
-                                  'Fortune Cookie',
-                                  Icons.cookie_outlined,
-                                  Colors.amberAccent,
-                                  () => Navigator.pushNamed(
-                                      context, '/fortune-cookie'),
-                                  badge: 'LUCK'),
-                              drawerTile(
-                                  'Check-In',
-                                  Icons.check_circle_outlined,
-                                  Colors.greenAccent,
-                                  () => Navigator.pushNamed(
-                                      context, '/checkin-streak'),
-                                  badge: 'FIRE'),
-                            ],
-                            badge: 'Heart')),
-
-                    // ── 🎮 FUN & GAMES ──────────────────────────────────────
-                    _DrawerStaggerItem(
-                        index: 4,
-                        child: hubAccordion(
-                            'Fun & Games',
-                            Icons.sports_esports_rounded,
-                            Colors.greenAccent,
-                            [
-                              drawerTile(
-                                  'Boss Battles',
-                                  Icons.security_rounded,
-                                  Colors.redAccent,
-                                  () => Navigator.pushNamed(
-                                      context, '/boss-battle'),
-                                  badge: 'NEW'),
-                              drawerTile(
-                                  'Anime Wordle',
-                                  Icons.grid_view_rounded,
-                                  Colors.orangeAccent,
-                                  () => Navigator.pushNamed(
-                                      context, '/anime-wordle'),
-                                  badge: 'NEW'),
-                              drawerTile(
-                                  'Gacha Cards',
-                                  Icons.card_giftcard_rounded,
-                                  Colors.purpleAccent,
-                                  () => Navigator.pushNamed(
-                                      context, '/gacha-collector'),
-                                  badge: 'NEW'),
-                              drawerTile(
-                                  'Mini Games',
-                                  Icons.sports_esports_rounded,
-                                  Colors.greenAccent,
-                                  () => Navigator.pushNamed(
-                                      context, '/mini-games'),
-                                  badge: '8+'),
-                              drawerTile(
-                                  'Story Mode',
-                                  Icons.book_rounded,
-                                  Colors.purpleAccent,
-                                  () => Navigator.pushNamed(
-                                      context, '/story-mode')),
-                              drawerTile(
-                                  'Virtual Date',
-                                  Icons.favorite_outline_rounded,
-                                  Colors.redAccent,
-                                  () => Navigator.pushNamed(
-                                      context, '/virtual-date')),
-                              drawerTile(
-                                  'Spin Wheel',
-                                  Icons.radio_button_checked_outlined,
-                                  Colors.amberAccent,
-                                  () => Navigator.pushNamed(
-                                      context, '/spinner-wheel')),
-                            ],
-                            badge: 'Play')),
-
-                    // ── 🤖 AI TOOLS ──────────────────────────────────────
-                    _DrawerStaggerItem(
-                        index: 5,
-                        child: hubAccordion(
-                            'AI Tools',
-                            Icons.auto_awesome_rounded,
-                            Colors.purpleAccent,
-                            [
-                              drawerTile('AI Art', Icons.brush_rounded, Colors.deepPurpleAccent, () => Navigator.pushNamed(context, '/ai-art-generator'), badge: 'NEW'),
-                              drawerTile('AI Video', Icons.videocam_rounded, Colors.deepPurple, () => Navigator.pushNamed(context, '/video-gen'), badge: 'NEW'),
-                              drawerTile('AI Audio', Icons.music_note_rounded, Colors.purpleAccent, () => Navigator.pushNamed(context, '/audio-gen'), badge: 'NEW'),
-                              drawerTile('Writing Helper', Icons.edit_note_rounded, Colors.lightBlueAccent, () => Navigator.pushNamed(context, '/writing-helper')),
-                              drawerTile('Translator', Icons.translate_rounded, Colors.tealAccent, () => Navigator.pushNamed(context, '/language-translator')),
-                              drawerTile('Recipe AI', Icons.restaurant_menu_rounded, Colors.orangeAccent, () => Navigator.pushNamed(context, '/recipe-recommender')),
-                              drawerTile('Life Advice', Icons.psychology_rounded, Colors.pinkAccent, () => Navigator.pushNamed(context, '/life-advice')),
-                              drawerTile('Smart Reply', Icons.quickreply_rounded, Colors.cyanAccent, () => Navigator.pushNamed(context, '/smart-reply'), badge: 'AI'),
-                              drawerTile('AI Copilot', Icons.assistant_rounded, Colors.amberAccent, () => Navigator.pushNamed(context, '/ai-copilot'), badge: 'GPT'),
-                              drawerTile('Future Sim', Icons.timeline_rounded, Colors.purpleAccent, () => Navigator.pushNamed(context, '/future-simulation'), badge: 'SIM'),
-                            ],
-                            badge: 'AI')),
-
-                    // ── 🎬 ANIME & MEDIA ───────────────────────────────
-                    _DrawerStaggerItem(
-                        index: 6,
-                        child: hubAccordion(
-                            'Anime & Media',
-                            Icons.movie_filter_rounded,
-                            Colors.pinkAccent,
-                            [
-                              drawerTile('Anime Section', Icons.live_tv_rounded, Colors.pinkAccent, () => Navigator.pushNamed(context, '/anime-section'), badge: 'HOT'),
-                              drawerTile('Manga Reader', Icons.menu_book_rounded, const Color(0xFFBB52FF), () => Navigator.pushNamed(context, '/manga-section')),
-                              drawerTile('My Watchlist', Icons.favorite_rounded, Colors.redAccent, () => Navigator.pushNamed(context, '/watchlist')),
-                              drawerTile('Watch History', Icons.history_rounded, Colors.blueAccent, () => Navigator.pushNamed(context, '/watch-history')),
-                              drawerTile('Anime Quiz', Icons.quiz_rounded, Colors.amber, () => Navigator.pushNamed(context, '/anime-quiz'), badge: 'PLAY'),
-                              drawerTile('Anime OST', Icons.music_note_rounded, Colors.tealAccent, () => Navigator.pushNamed(context, '/anime-ost')),
-                              drawerTile('Web Streamers', Icons.travel_explore_rounded, Colors.lightBlueAccent, () => Navigator.pushNamed(context, '/web-streamers-hub'), badge: '26'),
-                              drawerTile('Cloud Videos', Icons.cloud_queue_rounded, Colors.cyanAccent, () => updateState(() => _navIndex = 12), badge: 'HD'),
-                            ],
-                            badge: 'Watch')),
-
-                    // ── 💪 WELLNESS ─────────────────────────────────────────────
-                    _DrawerStaggerItem(
-                        index: 7,
-                        child: hubAccordion(
-                            'Wellness',
-                            Icons.favorite_border_rounded,
-                            Colors.greenAccent,
-                            [
-                              drawerTile('Mood Tracker', Icons.mood_rounded, Colors.amberAccent, () => Navigator.pushNamed(context, '/mood-tracking')),
-                              drawerTile('Habit Tracker', Icons.track_changes_rounded, Colors.greenAccent, () => Navigator.pushNamed(context, '/habit-tracker'), badge: 'STREAK'),
-                              drawerTile('Meditation', Icons.self_improvement_rounded, Colors.purpleAccent, () => Navigator.pushNamed(context, '/guided-meditation')),
-                              drawerTile('Pomodoro', Icons.timer_rounded, Colors.redAccent, () => Navigator.pushNamed(context, '/pomodoro'), badge: 'FOCUS'),
-                              drawerTile('Sleep Tracker', Icons.bedtime_rounded, Colors.indigoAccent, () => Navigator.pushNamed(context, '/sleep-tracking')),
-                              drawerTile('Stress Check', Icons.monitor_heart_rounded, Colors.orangeAccent, () => Navigator.pushNamed(context, '/stress-detection')),
-                              drawerTile('Goal Tracker', Icons.flag_rounded, Colors.tealAccent, () => Navigator.pushNamed(context, '/goal-tracker')),
-                            ],
-                            badge: 'Health')),
-
-                    // ── 🧠 MEMORY & AI ─────────────────────────────────────────
-                    _DrawerStaggerItem(
-                        index: 8,
-                        child: hubAccordion(
-                            'Memory & AI',
-                            Icons.psychology_alt_rounded,
-                            Colors.cyanAccent,
-                            [
-                              drawerTile('Memory Vault', Icons.lock_rounded, Colors.cyanAccent, () => Navigator.pushNamed(context, '/memory-vault'), badge: 'VAULT'),
-                              drawerTile('Dream Journal', Icons.nights_stay_rounded, Colors.indigoAccent, () => Navigator.pushNamed(context, '/enhanced-dream-journal')),
-                              drawerTile('Emotion Timeline', Icons.timeline_rounded, Colors.pinkAccent, () => Navigator.pushNamed(context, '/emotion-memory-timeline')),
-                              drawerTile('Relationship Map', Icons.favorite_rounded, Colors.redAccent, () => Navigator.pushNamed(context, '/relationship-heatmap')),
-                              drawerTile('Semantic Memory', Icons.hub_rounded, Colors.purpleAccent, () => Navigator.pushNamed(context, '/semantic-memory')),
-                              drawerTile('Personality', Icons.person_pin_rounded, Colors.amberAccent, () => Navigator.pushNamed(context, '/personality-evolution')),
-                              drawerTile('Self Reflection', Icons.visibility_rounded, Colors.tealAccent, () => Navigator.pushNamed(context, '/self-reflection')),
-                            ],
-                            badge: 'Mind')),
-
-                    // ── 🛠️ UTILITIES ───────────────────────────────────────────
-                    _DrawerStaggerItem(
-                        index: 9,
-                        child: hubAccordion(
-                            'Utilities',
-                            Icons.build_rounded,
-                            Colors.blueAccent,
-                            [
-                              drawerTile('QR Scanner', Icons.qr_code_scanner_rounded, Colors.greenAccent, () => Navigator.pushNamed(context, '/qr-scanner')),
-                              drawerTile('Password Gen', Icons.password_rounded, Colors.redAccent, () => Navigator.pushNamed(context, '/password-generator'), badge: 'SAFE'),
-                              drawerTile('Bill Splitter', Icons.calculate_rounded, Colors.amberAccent, () => Navigator.pushNamed(context, '/bill-splitter')),
-                              drawerTile('Countdown', Icons.hourglass_bottom_rounded, Colors.cyanAccent, () => Navigator.pushNamed(context, '/countdown-timer')),
-                              drawerTile('Thought Capture', Icons.lightbulb_rounded, Colors.yellowAccent, () => Navigator.pushNamed(context, '/thought-capture')),
-                              drawerTile('Secret Notes', Icons.note_alt_rounded, Colors.purpleAccent, () => Navigator.pushNamed(context, '/secret-notes'), badge: 'LOCK'),
-                              drawerTile('Pinned Msgs', Icons.push_pin_rounded, Colors.orangeAccent, () => Navigator.pushNamed(context, '/pinned-messages')),
-                              drawerTile('Chat Export', Icons.ios_share_rounded, Colors.blueAccent, () => Navigator.pushNamed(context, '/chat-export')),
-                            ],
-                            badge: 'Tools')),
-
-                    // ── ⚙️ SETTINGS ─────────────────────────────────────────
-                    _DrawerStaggerItem(
-                        index: 15,
-                        child: hubAccordion(
-                            'Settings',
-                            Icons.settings_rounded,
-                            Colors.blueGrey,
-                            [
-                              drawerTile(
-                                  'App Settings',
-                                  Icons.settings_rounded,
-                                  Colors.white70,
-                                  () => updateState(() => _navIndex = 3)),
-                              drawerTile(
-                                  'Themes',
-                                  Icons.palette_rounded,
-                                  Colors.pinkAccent,
-                                  () => updateState(() => _navIndex = 4)),
-                              drawerTile(
-                                  'Geofence Settings',
-                                  Icons.map_rounded,
-                                  Colors.tealAccent,
-                                  () => Navigator.pushNamed(
-                                      context, '/geofencing-settings'),
-                                  badge: 'GPS'),
-                              drawerTile(
-                                  'My Profile',
-                                  Icons.person_rounded,
-                                  Colors.blueAccent,
-                                  () => Navigator.pushNamed(
-                                      context, '/profile')),
-                              drawerTile(
-                                  'Achievements',
-                                  Icons.emoji_events_rounded,
-                                  Colors.amberAccent,
-                                  () => Navigator.pushNamed(
-                                      context, '/achievements')),
-                              drawerTile(
-                                  'App Icons',
-                                  Icons.app_shortcut_rounded,
-                                  Colors.deepPurpleAccent,
-                                  () => Navigator.pushNamed(
-                                      context, '/app-icon-picker'),
-                                  badge: 'ART'),
-                              drawerTile(
-                                  'Dev Config',
-                                  Icons.terminal_rounded,
-                                  Colors.greenAccent,
-                                  () => updateState(() => _navIndex = 5)),
-                              drawerTile(
-                                  'Debug Panel',
-                                  Icons.bug_report_rounded,
-                                  Colors.orangeAccent,
-                                  () => updateState(() => _navIndex = 6),
-                                  badge: 'DEV'),
-                              drawerTile(
-                                  'About App',
-                                  Icons.info_outline_rounded,
-                                  Colors.grey,
-                                  () => updateState(() => _navIndex = 7)),
-                            ],
-                            badge: 'Config')),
-
-                    // ── SEE ALL FEATURES BUTTON ─────────────────────────────
-                    const SizedBox(height: 20),
-                  ],
-                ),
-              ),
-            ),
-            // ── STATIC BOTTOM STATUS STRIP (always visible) ──────────
-            const _DrawerStatusFooter(),
-            const SizedBox(height: 16),
+            // Stack children end
           ],
         ),
-        // Stack children end
-      ],
-    ),
-    ),
-  );
+      ),
+    );
   }
-
-
 }
 
 // ── CUSTOM ANIMATION WIDGETS ─────────────────────────────────────────────────
@@ -1654,25 +2066,25 @@ class _DrawerStaggerItemState extends State<_DrawerStaggerItem>
       duration: const Duration(milliseconds: 800),
       vsync: this,
     );
-    
+
     // Stagger the animation based on widget.index
     final delay = widget.index * 0.08; // 80ms between each item
     _controller.value = math.min(1.0, delay);
-    
+
     _slideAnimation = Tween<double>(begin: 0.1, end: 0.0).animate(
       CurvedAnimation(
         parent: _controller,
         curve: Interval(delay, delay + 0.3, curve: Curves.easeOutCubic),
       ),
     );
-    
+
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
         curve: Interval(delay, delay + 0.4, curve: Curves.easeOut),
       ),
     );
-    
+
     // Start the animation
     _controller.forward();
   }
@@ -1748,8 +2160,8 @@ class _DrawerStatusFooterState extends State<_DrawerStatusFooter>
               ),
               boxShadow: [
                 BoxShadow(
-                  color:
-                      const Color(0xFFFF4FA8).withValues(alpha: 0.08 + 0.06 * t),
+                  color: const Color(0xFFFF4FA8)
+                      .withValues(alpha: 0.08 + 0.06 * t),
                   blurRadius: 20,
                 ),
               ],
