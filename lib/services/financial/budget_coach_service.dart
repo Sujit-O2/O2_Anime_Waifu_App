@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -6,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 ///
 /// Analyze spending patterns, suggest savings strategies.
 class BudgetCoachService {
+  String _money(num amount) => '₹${amount.toStringAsFixed(2)}';
+
   BudgetCoachService._();
   static final BudgetCoachService instance = BudgetCoachService._();
 
@@ -19,10 +22,15 @@ class BudgetCoachService {
   double _totalSaved = 0;
 
   static const String _storageKey = 'budget_coach_v1';
+  static const String _dbStorageKey = 'financial_budget_coach';
+  static const String _legacyTrackerKey = 'budget_transactions';
+  static const String _legacyMigratedKey = 'budget_tracker_migrated_to_coach';
   static const int _maxTransactions = 1000;
 
   Future<void> initialize() async {
+    await AppDB.instance.recordUsage('budget_coach');
     await _loadData();
+    await _migrateLegacyBudgetTracker();
     if (kDebugMode)
       debugPrint(
           '[BudgetCoach] Initialized with $_totalTransactions transactions');
@@ -110,8 +118,41 @@ class BudgetCoachService {
 
     if (kDebugMode)
       debugPrint(
-          '[BudgetCoach] Added transaction: $description (\$${amount.toStringAsFixed(2)})');
+          '[BudgetCoach] Added transaction: $description (${_money(amount)})');
     return transaction;
+  }
+
+  Future<Transaction> importTransaction(Transaction transaction) async {
+    if (_transactions.any((t) => t.id == transaction.id)) {
+      return transaction;
+    }
+
+    _transactions.insert(0, transaction);
+    _totalTransactions = _transactions.length;
+    _recalculateTotals();
+    await _saveData();
+    return transaction;
+  }
+
+  Future<int> importTransactions(Iterable<Transaction> transactions) async {
+    var imported = 0;
+    for (final transaction in transactions) {
+      if (_transactions.any((t) => t.id == transaction.id)) continue;
+      _transactions.insert(0, transaction);
+      imported++;
+    }
+
+    if (imported > 0) {
+      _transactions.sort((a, b) => b.date.compareTo(a.date));
+      if (_transactions.length > _maxTransactions) {
+        _transactions.removeRange(_maxTransactions, _transactions.length);
+      }
+      _totalTransactions = _transactions.length;
+      _recalculateTotals();
+      await _saveData();
+    }
+
+    return imported;
   }
 
   Future<SavingsGoal> createSavingsGoal({
@@ -198,7 +239,7 @@ class BudgetCoachService {
 
     if (kDebugMode)
       debugPrint(
-          '[BudgetCoach] Updated budget for $categoryName: \$${budget.toStringAsFixed(2)}');
+          '[BudgetCoach] Updated budget for $categoryName: ${_money(budget)}');
   }
 
   List<Transaction> getTransactionsByDateRange(DateTime start, DateTime end) {
@@ -218,6 +259,8 @@ class BudgetCoachService {
   }
 
   List<Category> getCategories() => List.unmodifiable(_categories);
+
+  List<Transaction> getAllTransactions() => List.unmodifiable(_transactions);
 
   double getCategorySpending(String category,
       {DateTime? startDate, DateTime? endDate}) {
@@ -307,9 +350,9 @@ class BudgetCoachService {
     final buffer = StringBuffer();
     buffer.writeln('💰 Monthly Budget Analysis');
     buffer.writeln('');
-    buffer.writeln('Income: \$${monthlyIncome.toStringAsFixed(2)}');
-    buffer.writeln('Expenses: \$${monthlyExpenses.toStringAsFixed(2)}');
-    buffer.writeln('Savings: \$${monthlySavings.toStringAsFixed(2)}');
+    buffer.writeln('Income: ${_money(monthlyIncome)}');
+    buffer.writeln('Expenses: ${_money(monthlyExpenses)}');
+    buffer.writeln('Savings: ${_money(monthlySavings)}');
     buffer.writeln('');
 
     if (monthlyIncome > 0) {
@@ -328,8 +371,7 @@ class BudgetCoachService {
         final percentage = monthlyExpenses > 0
             ? (entry.value / monthlyExpenses * 100).toStringAsFixed(1)
             : '0';
-        buffer.writeln(
-            '• ${entry.key}: \$${entry.value.toStringAsFixed(2)} ($percentage%)');
+        buffer.writeln('• ${entry.key}: ${_money(entry.value)} ($percentage%)');
       }
     }
 
@@ -359,10 +401,10 @@ class BudgetCoachService {
       final savingsRate = monthlySavings / monthlyIncome;
       if (savingsRate < 0.1) {
         recommendations.add(
-            'Try to save at least 10% of your income (\$${(monthlyIncome * 0.1).toStringAsFixed(2)})');
+            'Try to save at least 10% of your income (${_money(monthlyIncome * 0.1)})');
       } else if (savingsRate < 0.2) {
         recommendations.add(
-            'Good progress! Aim to save 20% of your income (\$${(monthlyIncome * 0.2).toStringAsFixed(2)})');
+            'Good progress! Aim to save 20% of your income (${_money(monthlyIncome * 0.2)})');
       }
     }
 
@@ -376,7 +418,7 @@ class BudgetCoachService {
 
       if (topCategorySpending > monthlyIncome * 0.3) {
         recommendations.add(
-            'Consider reducing ${topCategory.key} expenses (currently \$${topCategorySpending.toStringAsFixed(2)})');
+            'Consider reducing ${topCategory.key} expenses (currently ${_money(topCategorySpending)})');
       }
 
       // Check for dining/entertainment overspending
@@ -388,7 +430,7 @@ class BudgetCoachService {
 
       if (leisureSpending > monthlyIncome * 0.2) {
         recommendations.add(
-            'Leisure spending is high (\$${leisureSpending.toStringAsFixed(2)}). Consider budget-friendly alternatives.');
+            'Leisure spending is high (${_money(leisureSpending)}). Consider budget-friendly alternatives.');
       }
     }
 
@@ -428,9 +470,9 @@ class BudgetCoachService {
       final expenses = getTotalExpenses(startDate: month, endDate: monthEnd);
 
       buffer.writeln('${month.month}/${month.year}:');
-      buffer.writeln('  Income: \$${income.toStringAsFixed(2)}');
-      buffer.writeln('  Expenses: \$${expenses.toStringAsFixed(2)}');
-      buffer.writeln('  Net: \$${(income - expenses).toStringAsFixed(2)}');
+      buffer.writeln('  Income: ${_money(income)}');
+      buffer.writeln('  Expenses: ${_money(expenses)}');
+      buffer.writeln('  Net: ${_money(income - expenses)}');
       buffer.writeln('');
     }
 
@@ -511,6 +553,17 @@ class BudgetCoachService {
         'totalSaved': _totalSaved,
       };
       await prefs.setString(_storageKey, jsonEncode(data));
+      await AppDB.instance.setMap(_dbStorageKey, data);
+      await AppDB.instance.saveFeatureStats(
+        'budget_coach',
+        totalPlayed: _totalTransactions,
+        extra: {
+          'income': getTotalIncome(),
+          'expenses': getTotalExpenses(),
+          'balance': getTotalIncome() - getTotalExpenses(),
+          'lastSyncedAt': DateTime.now().toIso8601String(),
+        },
+      );
     } catch (e) {
       if (kDebugMode) debugPrint('[BudgetCoach] Save error: $e');
     }
@@ -519,7 +572,9 @@ class BudgetCoachService {
   Future<void> _loadData() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final jsonString = prefs.getString(_storageKey);
+      final dbData = await AppDB.instance.getMap(_dbStorageKey);
+      final jsonString =
+          dbData.isNotEmpty ? jsonEncode(dbData) : prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
         final data = jsonDecode(jsonString) as Map<String, dynamic>;
@@ -540,13 +595,82 @@ class BudgetCoachService {
         _savingsGoals.addAll((data['savingsGoals'] as List<dynamic>? ?? [])
             .map((g) => SavingsGoal.fromJson(g as Map<String, dynamic>)));
 
-        _totalTransactions = data['totalTransactions'] as int? ?? 0;
+        _totalTransactions =
+            data['totalTransactions'] as int? ?? _transactions.length;
         _totalSpent = (data['totalSpent'] as num?)?.toDouble() ?? 0;
         _totalSaved = (data['totalSaved'] as num?)?.toDouble() ?? 0;
+        _recalculateTotals();
       }
     } catch (e) {
       if (kDebugMode) debugPrint('[BudgetCoach] Load error: $e');
     }
+  }
+
+  Future<void> _migrateLegacyBudgetTracker() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(_legacyMigratedKey) == true) return;
+
+      final raw = prefs.getString(_legacyTrackerKey);
+      if (raw == null || raw.isEmpty) {
+        await prefs.setBool(_legacyMigratedKey, true);
+        return;
+      }
+
+      final decoded = jsonDecode(raw) as List<dynamic>;
+      final migrated = decoded.map((item) {
+        final map = Map<String, dynamic>.from(item as Map);
+        final amount = ((map['amount'] as num?)?.toDouble() ?? 0).abs();
+        final time =
+            map['time'] as int? ?? DateTime.now().millisecondsSinceEpoch;
+        final isExpense = map['isExpense'] as bool? ?? true;
+        final label =
+            (map['label'] ?? map['cat'] ?? 'Migrated transaction').toString();
+        final category =
+            _normalizeLegacyCategory((map['cat'] ?? '').toString());
+        return Transaction(
+          id: 'legacy_budget_${time}_${amount.toStringAsFixed(2)}',
+          description: label,
+          amount: amount,
+          category: category,
+          date: DateTime.fromMillisecondsSinceEpoch(time),
+          type: isExpense ? TransactionType.expense : TransactionType.income,
+          notes: 'Migrated from legacy budget data',
+          createdAt: DateTime.now(),
+        );
+      }).where((tx) => tx.amount > 0);
+
+      await importTransactions(migrated);
+      await prefs.setBool(_legacyMigratedKey, true);
+    } catch (e) {
+      if (kDebugMode) debugPrint('[BudgetCoach] Legacy migration error: $e');
+    }
+  }
+
+  void _recalculateTotals() {
+    _totalTransactions = _transactions.length;
+    _totalSpent = _transactions
+        .where((t) => t.type == TransactionType.expense)
+        .fold<double>(0, (sum, t) => sum + t.amount);
+    _totalSaved = _transactions
+        .where((t) => t.type == TransactionType.income)
+        .fold<double>(0, (sum, t) => sum + t.amount);
+  }
+
+  String _normalizeLegacyCategory(String category) {
+    final text = category.toLowerCase();
+    if (text.contains('food')) return 'Food & Dining';
+    if (text.contains('transport')) return 'Transportation';
+    if (text.contains('shopping')) return 'Shopping';
+    if (text.contains('health')) return 'Healthcare';
+    if (text.contains('education')) return 'Education';
+    if (text.contains('bill')) return 'Utilities';
+    if (text.contains('salary')) return 'Salary';
+    if (text.contains('gift')) return 'Gift';
+    if (text.contains('bonus')) return 'Bonus';
+    if (text.contains('invest')) return 'Investment';
+    if (text.contains('freelance')) return 'Freelance';
+    return 'Other';
   }
 }
 

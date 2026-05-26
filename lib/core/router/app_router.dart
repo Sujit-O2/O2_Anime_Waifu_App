@@ -175,7 +175,6 @@ import 'package:anime_waifu/screens/utilities/background_insights_page.dart';
 import 'package:anime_waifu/screens/utilities/bill_splitter_page.dart';
 import 'package:anime_waifu/screens/utilities/book_recommender_page.dart';
 import 'package:anime_waifu/screens/utilities/bucket_list_page.dart';
-import 'package:anime_waifu/screens/utilities/budget_tracker_page.dart';
 // character_database_page.dart requires args — use MaterialPageRoute
 import 'package:anime_waifu/screens/utilities/chat_analytics_page.dart';
 import 'package:anime_waifu/screens/utilities/chat_share_export_page.dart';
@@ -307,7 +306,6 @@ class AppRouter {
   static const String bossBattle = '/boss-battle';
   static const String breathing = '/breathing';
   static const String bucketList = '/bucket-list';
-  static const String budgetTracker = '/budget-tracker';
   static const String characterDatabase = '/character-database';
   static const String chatAnalytics = '/chat-analytics';
   static const String chatStatistics = '/chat-statistics';
@@ -577,7 +575,6 @@ class AppRouter {
         bossBattle: (_) => const BossBattlePage(),
         breathing: (_) => const BreathingExercisePage(),
         bucketList: (_) => const BucketListPage(),
-        budgetTracker: (_) => const BudgetTrackerPage(),
         // characterDatabase requires args — use MaterialPageRoute directly
         chatAnalytics: (_) => const ChatAnalyticsPage(),
         chatStatistics: (context) => ChatStatisticsPage(
@@ -755,7 +752,8 @@ class AppRouter {
         // Social & Travel Services
         AppRouter.giftIntelligence: (_) => const GiftIntelligencePage(),
         AppRouter.conflictResolution: (_) => const ConflictResolutionPage(),
-        AppRouter.longDistanceRelationship: (_) => const LongDistanceRelationshipPage(),
+        AppRouter.longDistanceRelationship: (_) =>
+            const LongDistanceRelationshipPage(),
         AppRouter.socialEventPlanner: (_) => const SocialEventPlannerPage(),
         AppRouter.travelPlanner: (_) => const TravelPlannerPage(),
         AppRouter.academicResearch: (_) => const AcademicResearchPage(),
@@ -767,9 +765,11 @@ class AppRouter {
         AppRouter.languageLearning: (_) => const LanguageLearningPage(),
         AppRouter.personalizedLearning: (_) => const PersonalizedLearningPage(),
         AppRouter.skillGapAnalyzer: (_) => const SkillGapAnalyzerPage(),
-        AppRouter.debateCriticalThinking: (_) => const DebateCriticalThinkingPage(),
+        AppRouter.debateCriticalThinking: (_) =>
+            const DebateCriticalThinkingPage(),
         AppRouter.artDirection: (_) => const ArtDirectionPage(),
-        AppRouter.collaborativeStorytelling: (_) => const CollaborativeStorytellingPage(),
+        AppRouter.collaborativeStorytelling: (_) =>
+            const CollaborativeStorytellingPage(),
         AppRouter.gameMaster: (_) => const GameMasterPage(),
         AppRouter.musicComposition: (_) => const MusicCompositionPage(),
         AppRouter.videoGen: (_) => const VideoGenPage(),
@@ -782,8 +782,10 @@ class AppRouter {
         AppRouter.enhancedDreamJournal: (_) => const EnhancedDreamJournalPage(),
         AppRouter.relationshipHeatmap: (_) => const RelationshipHeatmapPage(),
         AppRouter.smartPhotoMemory: (_) => const SmartPhotoMemoryPage(),
-        AppRouter.conversationBookmarks: (_) => const ConversationBookmarksPage(),
-        AppRouter.emotionMemoryTimeline: (_) => const EmotionMemoryTimelinePage(),
+        AppRouter.conversationBookmarks: (_) =>
+            const ConversationBookmarksPage(),
+        AppRouter.emotionMemoryTimeline: (_) =>
+            const EmotionMemoryTimelinePage(),
         AppRouter.personalityEvolution: (_) => const PersonalityEvolutionPage(),
         AppRouter.semanticMemory: (_) => const SemanticMemoryPage(),
         AppRouter.conversationMode: (_) => const ConversationModePage(),
@@ -813,9 +815,12 @@ class AppRouter {
         AppRouter.digitalTwin: (_) => const DigitalTwinPage(),
         AppRouter.thoughtToText: (_) => const ThoughtToTextPage(),
         AppRouter.futureSimulation: (_) => const FutureSimulationPage(),
-        AppRouter.liveScreenIntelligence: (_) => const LiveScreenIntelligencePage(),
-        AppRouter.personalityEvolutionV2: (_) => const PersonalityEvolutionV2Page(),
-        AppRouter.cognitiveLoadDetector: (_) => const CognitiveLoadDetectorPage(),
+        AppRouter.liveScreenIntelligence: (_) =>
+            const LiveScreenIntelligencePage(),
+        AppRouter.personalityEvolutionV2: (_) =>
+            const PersonalityEvolutionV2Page(),
+        AppRouter.cognitiveLoadDetector: (_) =>
+            const CognitiveLoadDetectorPage(),
         AppRouter.autoWorkflowBuilder: (_) => const AutoWorkflowBuilderPage(),
         AppRouter.lifePatternAnalyzer: (_) => const LifePatternAnalyzerPage(),
         AppRouter.multiAgentBrain: (_) => const MultiAgentBrainPage(),
@@ -837,7 +842,8 @@ class AppRouter {
         AppRouter.smartStudy: (_) => const SmartStudyPage(),
         AppRouter.premiumSettings: (_) => const PremiumSettingsPage(),
         AppRouter.photoMemoryAlbum: (_) => const PhotoMemoryAlbumPage(),
-        AppRouter.discordIntegration: (_) => const DiscordIntegrationPanelPage(),
+        AppRouter.discordIntegration: (_) =>
+            const DiscordIntegrationPanelPage(),
         AppRouter.dataVault: (_) => const DataVaultPage(),
         AppRouter.conversationSummary: (_) => const ConversationSummaryPage(),
       };

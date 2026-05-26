@@ -26,7 +26,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
     'Habit Tracker': true,
     'Goal Tracker': true,
     'Bucket List': true,
-    'Budget Tracker': true,
+    'Budget Coach': true,
     'XP & Affection Points': true,
   };
 
@@ -88,10 +88,11 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
           syncData['bucket_list'] = raw;
         }
       }
-      if (_syncItems['Budget Tracker'] == true) {
-        final raw = prefs.getString('budget_data');
-        if (raw != null) {
-          syncData['budget_data'] = raw;
+      if (_syncItems['Budget Coach'] == true) {
+        final budgetData =
+            await AppDB.instance.getMap('financial_budget_coach');
+        if (budgetData.isNotEmpty) {
+          syncData['financial_budget_coach'] = budgetData;
         }
       }
       if (_syncItems['XP & Affection Points'] == true) {
@@ -168,8 +169,10 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
       if (data['bucket_list'] != null) {
         await prefs.setString('bucket_list', data['bucket_list'].toString());
       }
-      if (data['budget_data'] != null) {
-        await prefs.setString('budget_data', data['budget_data'].toString());
+      if (data['financial_budget_coach'] is Map) {
+        final budgetData =
+            Map<String, dynamic>.from(data['financial_budget_coach'] as Map);
+        await AppDB.instance.setMap('financial_budget_coach', budgetData);
       }
 
       final synced = data['syncedAt'] as String?;
@@ -281,243 +284,243 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
           children: [
-                AnimatedEntry(
-                  index: 1,
-                  child: GlassCard(
-                    margin: EdgeInsets.zero,
-                    glow: true,
-                    child: Row(
-                      children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Sync status',
-                              style: GoogleFonts.outfit(
-                                color: Colors.white70,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              user?.email ?? 'Not logged in',
-                              style: GoogleFonts.outfit(
-                                color: Colors.white,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w800,
-                              ),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'Last sync: $_lastSyncLabel. $_enabledCount modules selected for backup.',
-                              style: GoogleFonts.outfit(
-                                color: Colors.white60,
-                                fontSize: 12,
-                                height: 1.35,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      ProgressRing(
-                        progress: _enabledCount / _syncItems.length,
-                        foreground: V2Theme.primaryColor,
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.cloud_done_rounded,
-                              color: V2Theme.primaryColor,
-                              size: 28,
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              '$_enabledCount',
-                              style: GoogleFonts.outfit(
-                                color: Colors.white,
-                                fontSize: 18,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            Text(
-                              'Selected',
-                              style: GoogleFonts.outfit(
-                                color: Colors.white54,
-                                fontSize: 11,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              AnimatedEntry(
-                  index: 2,
-                  child: WaifuCommentary(mood: _commentaryMood),
-                ),
-                const SizedBox(height: 12),
-                AnimatedEntry(
-                  index: 3,
-                  child: Column(
-                    children: [
-                      Row(
+            AnimatedEntry(
+              index: 1,
+              child: GlassCard(
+                margin: EdgeInsets.zero,
+                glow: true,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: StatCard(
-                              title: 'Modules',
-                              value: '$_enabledCount',
-                              icon: Icons.widgets_outlined,
-                              color: V2Theme.primaryColor,
-                            ),
-                          ),
-                          Expanded(
-                            child: StatCard(
-                              title: 'Last Sync',
-                              value: _lastSync == null ? 'Never' : 'Ready',
-                              icon: Icons.schedule_rounded,
-                              color: V2Theme.secondaryColor,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: StatCard(
-                              title: 'Upload',
-                              value: _syncing ? 'Live' : 'Idle',
-                              icon: Icons.cloud_upload_outlined,
-                              color: Colors.amberAccent,
-                            ),
-                          ),
-                          Expanded(
-                            child: StatCard(
-                              title: 'Restore',
-                              value: _restoring ? 'Live' : 'Idle',
-                              icon: Icons.cloud_download_outlined,
-                              color: Colors.lightGreenAccent,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                AnimatedEntry(
-                  index: 4,
-                  child: GlassCard(
-                    margin: EdgeInsets.zero,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'What to sync',
-                          style: GoogleFonts.outfit(
-                            color: Colors.white,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Pick the modules you want included in cloud backups.',
-                          style: GoogleFonts.outfit(
-                            color: Colors.white60,
-                            fontSize: 12,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        ..._syncItems.entries.map(
-                          (entry) => _toggleRow(entry.key, entry.value),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                AnimatedEntry(
-                  index: 5,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: _actionButton(
-                          label: _syncing ? 'Syncing...' : 'Sync to Cloud',
-                          icon: Icons.cloud_upload_rounded,
-                          color: V2Theme.primaryColor,
-                          loading: _syncing,
-                          onTap: _syncing ? null : _syncToCloud,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _actionButton(
-                          label: _restoring ? 'Restoring...' : 'Restore Backup',
-                          icon: Icons.cloud_download_rounded,
-                          color: Colors.deepPurpleAccent,
-                          loading: _restoring,
-                          onTap: _restoring ? null : _restoreFromCloud,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 12),
-                AnimatedEntry(
-                  index: 6,
-                  child: GlassCard(
-                    margin: EdgeInsets.zero,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Container(
-                          width: 42,
-                          height: 42,
-                          decoration: BoxDecoration(
-                            color: Colors.lightGreenAccent.withValues(alpha: 0.16),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: const Icon(
-                            Icons.lock_rounded,
-                            color: Colors.lightGreenAccent,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            'Your synced data is encrypted in transit and associated with your signed-in account.',
+                          Text(
+                            'Sync status',
                             style: GoogleFonts.outfit(
                               color: Colors.white70,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            user?.email ?? 'Not logged in',
+                            style: GoogleFonts.outfit(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Last sync: $_lastSyncLabel. $_enabledCount modules selected for backup.',
+                            style: GoogleFonts.outfit(
+                              color: Colors.white60,
                               fontSize: 12,
                               height: 1.35,
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 16),
+                    ProgressRing(
+                      progress: _enabledCount / _syncItems.length,
+                      foreground: V2Theme.primaryColor,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.cloud_done_rounded,
+                            color: V2Theme.primaryColor,
+                            size: 28,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            '$_enabledCount',
+                            style: GoogleFonts.outfit(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            'Selected',
+                            style: GoogleFonts.outfit(
+                              color: Colors.white54,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                if (user == null) const SizedBox(height: 12),
-                if (user == null)
-                  const AnimatedEntry(
-                    index: 7,
-                    child: EmptyState(
-                      icon: Icons.cloud_off_outlined,
-                      title: 'Sign in to use cloud sync',
-                      subtitle:
-                          'Connect an account first, then come back here to back up and restore your data.',
+              ),
+            ),
+            const SizedBox(height: 12),
+            AnimatedEntry(
+              index: 2,
+              child: WaifuCommentary(mood: _commentaryMood),
+            ),
+            const SizedBox(height: 12),
+            AnimatedEntry(
+              index: 3,
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: StatCard(
+                          title: 'Modules',
+                          value: '$_enabledCount',
+                          icon: Icons.widgets_outlined,
+                          color: V2Theme.primaryColor,
+                        ),
+                      ),
+                      Expanded(
+                        child: StatCard(
+                          title: 'Last Sync',
+                          value: _lastSync == null ? 'Never' : 'Ready',
+                          icon: Icons.schedule_rounded,
+                          color: V2Theme.secondaryColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: StatCard(
+                          title: 'Upload',
+                          value: _syncing ? 'Live' : 'Idle',
+                          icon: Icons.cloud_upload_outlined,
+                          color: Colors.amberAccent,
+                        ),
+                      ),
+                      Expanded(
+                        child: StatCard(
+                          title: 'Restore',
+                          value: _restoring ? 'Live' : 'Idle',
+                          icon: Icons.cloud_download_outlined,
+                          color: Colors.lightGreenAccent,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            AnimatedEntry(
+              index: 4,
+              child: GlassCard(
+                margin: EdgeInsets.zero,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'What to sync',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Pick the modules you want included in cloud backups.',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white60,
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    ..._syncItems.entries.map(
+                      (entry) => _toggleRow(entry.key, entry.value),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            AnimatedEntry(
+              index: 5,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _actionButton(
+                      label: _syncing ? 'Syncing...' : 'Sync to Cloud',
+                      icon: Icons.cloud_upload_rounded,
+                      color: V2Theme.primaryColor,
+                      loading: _syncing,
+                      onTap: _syncing ? null : _syncToCloud,
                     ),
                   ),
-              ],
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _actionButton(
+                      label: _restoring ? 'Restoring...' : 'Restore Backup',
+                      icon: Icons.cloud_download_rounded,
+                      color: Colors.deepPurpleAccent,
+                      loading: _restoring,
+                      onTap: _restoring ? null : _restoreFromCloud,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
+            const SizedBox(height: 12),
+            AnimatedEntry(
+              index: 6,
+              child: GlassCard(
+                margin: EdgeInsets.zero,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: Colors.lightGreenAccent.withValues(alpha: 0.16),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Icon(
+                        Icons.lock_rounded,
+                        color: Colors.lightGreenAccent,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Your synced data is encrypted in transit and associated with your signed-in account.',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white70,
+                          fontSize: 12,
+                          height: 1.35,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (user == null) const SizedBox(height: 12),
+            if (user == null)
+              const AnimatedEntry(
+                index: 7,
+                child: EmptyState(
+                  icon: Icons.cloud_off_outlined,
+                  title: 'Sign in to use cloud sync',
+                  subtitle:
+                      'Connect an account first, then come back here to back up and restore your data.',
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -528,7 +531,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
       'Habit Tracker': Icons.check_circle_outline,
       'Goal Tracker': Icons.flag_outlined,
       'Bucket List': Icons.list_alt_outlined,
-      'Budget Tracker': Icons.account_balance_wallet_outlined,
+      'Budget Coach': Icons.account_balance_wallet_outlined,
       'XP & Affection Points': Icons.favorite_outline,
     };
 
@@ -600,6 +603,3 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
     );
   }
 }
-
-
-
