@@ -263,8 +263,49 @@ class MiniGameService {
       unawaited(GameSoundsService.instance.playMiniGameRound());
       return "It's a draw! You're as good as me 😏\n$finalBoard";
     }
-    // AI move (simple: pick first empty)
-    final aiIdx = _tttBoard!.indexWhere((c) => c.isEmpty);
+    // AI move (smart: check for winning, blocking, then strategy)
+    const lines = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
+    ];
+    int aiIdx = -1;
+
+    // 1. Check if AI can win (2 O's + 1 empty)
+    for (final l in lines) {
+      final cells = [l[0], l[1], l[2]].map((i) => _tttBoard![i]).toList();
+      final empties = [l[0], l[1], l[2]].where((i) => _tttBoard![i].isEmpty).toList();
+      if (empties.length == 1 && cells.where((c) => c == 'O').length == 2) {
+        aiIdx = empties.first;
+        break;
+      }
+    }
+
+    // 2. Check if user can win (block: 2 X's + 1 empty)
+    if (aiIdx == -1) {
+      for (final l in lines) {
+        final cells = [l[0], l[1], l[2]].map((i) => _tttBoard![i]).toList();
+        final empties = [l[0], l[1], l[2]].where((i) => _tttBoard![i].isEmpty).toList();
+        if (empties.length == 1 && cells.where((c) => c == 'X').length == 2) {
+          aiIdx = empties.first;
+          break;
+        }
+      }
+    }
+
+    // 3. Pick center if empty
+    if (aiIdx == -1 && _tttBoard![4].isEmpty) aiIdx = 4;
+
+    // 4. Pick a corner if empty
+    if (aiIdx == -1) {
+      final corners = [0, 2, 6, 8]..shuffle(_rng);
+      for (final c in corners) {
+        if (_tttBoard![c].isEmpty) { aiIdx = c; break; }
+      }
+    }
+
+    // 5. Pick first empty
+    if (aiIdx == -1) aiIdx = _tttBoard!.indexWhere((c) => c.isEmpty);
     _tttBoard![aiIdx] = 'O';
     winner = _tttWinner(_tttBoard!);
     final board = _renderBoard(_tttBoard!);
