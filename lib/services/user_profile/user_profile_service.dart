@@ -157,7 +157,26 @@ class UserProfileService {
   /// Check if profile setup has been completed.
   Future<bool> isSetupComplete() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool('profile_setup_complete') ?? false;
+    // Also consider setup complete if user has a name stored
+    if (prefs.getBool('profile_setup_complete') == true) return true;
+    if (_name.isNotEmpty) return true;
+    // Check Firestore for existing profile
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user != null) {
+        final doc = await FirebaseFirestore.instance
+            .collection('users')
+            .doc(user.uid)
+            .collection('profile')
+            .doc('info')
+            .get();
+        if (doc.exists && doc.data() != null) {
+          final data = doc.data()!;
+          if ((data['name']?.toString() ?? '').isNotEmpty) return true;
+        }
+      }
+    } catch (_) {}
+    return false;
   }
 
   Future<void> markSetupComplete() async {

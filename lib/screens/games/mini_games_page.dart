@@ -303,28 +303,7 @@ class _GamesHubPageState extends State<GamesHubPage> {
     );
   }
 
-  Widget _buildStatCard(String title, String value, IconData icon, Color color, String subtitle) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [color.withValues(alpha: 0.1), color.withValues(alpha: 0.05)], begin: Alignment.topLeft, end: Alignment.bottomRight),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withValues(alpha: 0.2), width: 1),
-        boxShadow: [BoxShadow(color: color.withValues(alpha: 0.15), blurRadius: 12, offset: const Offset(0, 4))],
-      ),
-      child: Column(children: [
-        Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: color.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(12)),
-            child: Icon(icon, color: color, size: 20)),
-        const SizedBox(height: 8),
-        Text(value, style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontSize: 20, fontWeight: FontWeight.w900)),
-        const SizedBox(height: 4),
-        Text(title, style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.5)),
-        const SizedBox(height: 2),
-        Text(subtitle, style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontSize: 10, fontWeight: FontWeight.w500)),
-      ]),
-    );
-  }
+  Widget _buildStatCard(String title, String value, IconData icon, Color color, String subtitle) => const SizedBox.shrink();
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

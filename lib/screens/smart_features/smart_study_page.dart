@@ -1202,39 +1202,14 @@ class _QuizResultView extends StatelessWidget {
 }
 
 class _StatCard extends StatelessWidget {
-  const _StatCard({
-    required this.icon,
-    required this.value,
-    required this.label,
-    required this.color,
-  });
-  final IconData icon;
-  final String value;
-  final String label;
-  final Color color;
-
+  const _StatCard({super.key, this.title, this.label, this.value, this.icon, this.color});
+  final String? title;
+  final String? label;
+  final String? value;
+  final IconData? icon;
+  final Color? color;
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white12),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: color, size: 28),
-          const SizedBox(height: 8),
-          Text(value,
-              style: GoogleFonts.outfit(
-                  color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700)),
-          Text(label,
-              style: GoogleFonts.outfit(color: Colors.white54, fontSize: 11)),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
 class _EmptyState extends StatelessWidget {
