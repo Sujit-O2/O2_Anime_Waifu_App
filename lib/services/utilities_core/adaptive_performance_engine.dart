@@ -6,7 +6,7 @@ import 'package:sensors_plus/sensors_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
-/// ADAPTIVE PERFORMANCE ENGINE — v13.02
+/// ADAPTIVE PERFORMANCE ENGINE — v14.02
 /// Battery-aware, thermal-aware, frame-budget-aware performance management.
 /// Automatically scales visual quality to preserve battery and smoothness.
 /// ═══════════════════════════════════════════════════════════════════════════
