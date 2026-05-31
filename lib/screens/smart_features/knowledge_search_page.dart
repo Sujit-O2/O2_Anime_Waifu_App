@@ -270,19 +270,22 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
       createdAt: DateTime.now(),
     );
 
-    if (mounted) {
-      Navigator.pop(context);
-      HapticFeedback.lightImpact();
-      final stats = await _service.getStatistics();
-      setState(() => _stats = stats);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Content indexed successfully!',
-            style: GoogleFonts.outfit(color: Colors.white)),
-        backgroundColor: Colors.green,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ));
-    }
+    if (!context.mounted) return;
+    // ignore: use_build_context_synchronously
+    Navigator.pop(context);
+    HapticFeedback.lightImpact();
+    final stats = await _service.getStatistics();
+    if (!context.mounted) return;
+    setState(() => _stats = stats);
+    if (!context.mounted) return;
+    // ignore: use_build_context_synchronously
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text('Content indexed successfully!',
+          style: GoogleFonts.outfit(color: Colors.white)),
+      backgroundColor: Colors.green,
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ));
   }
 
   void _showResultDetails(KnowledgeSearchResult result) {
@@ -402,16 +405,15 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
             onPressed: () async {
               await _service.clearIndex();
               await _loadInitialData();
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: Text('Knowledge base cleared',
-                      style: GoogleFonts.outfit(color: Colors.white)),
-                  backgroundColor: Colors.redAccent,
-                  behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
-                ));
-              }
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content: Text('Knowledge base cleared',
+                    style: GoogleFonts.outfit(color: Colors.white)),
+                backgroundColor: Colors.redAccent,
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+              ));
             },
             tooltip: 'Clear Index',
           ),

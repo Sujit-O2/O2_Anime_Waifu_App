@@ -86,7 +86,7 @@ class _DailyChallengePageState extends State<DailyChallengePage> with SingleTick
                 style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800),
                 textAlign: TextAlign.center),
             const SizedBox(height: 8),
-            Text('Zero Two is so proud of you~\n+${_todayChallenge!.xpReward} affection earned! 💕',
+            Text('Zero Two is cheering for you~\n+${_todayChallenge!.xpReward} affection earned! 💕',
                 style: GoogleFonts.outfit(color: Colors.white60, fontSize: 13),
                 textAlign: TextAlign.center),
           ]),

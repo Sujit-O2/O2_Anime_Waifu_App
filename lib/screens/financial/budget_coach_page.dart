@@ -68,33 +68,43 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
   Future<void> _syncSms({bool isFullScan = false}) async {
     HapticFeedback.mediumImpact();
     setState(() => _loading = true);
-    final detected = await BankSmsService.instance.syncTransactions(
-      limit: isFullScan ? 2000 : 100,
-    );
-
-    if (mounted) {
-      setState(() => _loading = false);
-      if (detected.isEmpty) {
-        _showSnackBar('No bank transactions found in SMS.');
-        return;
-      }
-      _showSyncSheet(detected, isFullScan);
+    List<Transaction> detected;
+    try {
+      detected = await BankSmsService.instance.syncTransactions(
+        limit: isFullScan ? 2000 : 100,
+      );
+    } catch (e) {
+      if (mounted) setState(() => _loading = false);
+      _showSnackBar('Failed to sync SMS.');
+      return;
     }
+    if (!mounted) return;
+    setState(() => _loading = false);
+    if (detected.isEmpty) {
+      _showSnackBar('No bank transactions found in SMS.');
+      return;
+    }
+    _showSyncSheet(detected, isFullScan);
   }
 
   Future<void> _importStatement() async {
     HapticFeedback.mediumImpact();
     setState(() => _loading = true);
-    final detected = await StatementImportService.instance.importStatement();
-
-    if (mounted) {
-      setState(() => _loading = false);
-      if (detected.isEmpty) {
-        _showSnackBar('No transactions found in file.');
-        return;
-      }
-      _showSyncSheet(detected, true);
+    List<Transaction> detected;
+    try {
+      detected = await StatementImportService.instance.importStatement();
+    } catch (e) {
+      if (mounted) setState(() => _loading = false);
+      _showSnackBar('Failed to import statement.');
+      return;
     }
+    if (!mounted) return;
+    setState(() => _loading = false);
+    if (detected.isEmpty) {
+      _showSnackBar('No transactions found in file.');
+      return;
+    }
+    _showSyncSheet(detected, true);
   }
 
   Future<void> _showManualTransactionSheet() async {
@@ -143,7 +153,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
       notes: notes.isEmpty ? null : notes,
     );
 
-    if (!mounted) return;
+    if (!context.mounted) return;
     Navigator.pop(sheetContext);
     setState(() {});
     _showSnackBar(_manualType == TransactionType.income
@@ -166,7 +176,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
     List<Transaction> transactions,
   ) async {
     final imported = await _service.importTransactions(transactions);
-    if (!mounted) return;
+    if (!context.mounted) return;
     Navigator.pop(sheetContext);
     setState(() {});
     _showSnackBar(imported == 0
@@ -937,7 +947,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
           bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
       child: GlassmorphicContainer(
         width: double.infinity,
-        height: MediaQuery.of(context).size.height * 0.68,
+        height: MediaQuery.of(sheetContext).size.height * 0.68,
         borderRadius: 32,
         blur: 30,
         alignment: Alignment.center,
@@ -1108,7 +1118,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
       List<Transaction> transactions, bool isFullScan) {
     return GlassmorphicContainer(
       width: double.infinity,
-      height: MediaQuery.of(context).size.height * 0.85,
+      height: MediaQuery.of(sheetContext).size.height * 0.85,
       borderRadius: 32,
       blur: 30,
       alignment: Alignment.center,
@@ -1232,13 +1242,19 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
     if (amt == null || amt <= 0 || _goalNameCtrl.text.isEmpty) return;
     HapticFeedback.mediumImpact();
 
-    await _service.addGoal(
-      name: _goalNameCtrl.text.trim(),
-      targetAmount: amt,
-    );
+    try {
+      await _service.addGoal(
+        name: _goalNameCtrl.text.trim(),
+        targetAmount: amt,
+      );
+    } catch (e) {
+      _showSnackBar('Failed to create goal.');
+      return;
+    }
 
     _goalNameCtrl.clear();
     _goalAmountCtrl.clear();
+    if (!mounted) return;
     setState(() {});
     _showSnackBar('New Mission Initialized! 🚀');
   }

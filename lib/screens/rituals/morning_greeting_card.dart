@@ -48,7 +48,7 @@ class _MorningGreetingCardState extends State<MorningGreetingCard>
     'Good morning, darling. I have been waiting for you.',
     'Today is new, and you already make it brighter by showing up.',
     'Morning, darling. Ready to take the day together?',
-    'A new day means another chance to be proud of yourself.',
+    'A new day means another chance to make today count.',
     'I thought about you the moment I woke up. Did you think of me too?',
   ];
 
@@ -276,40 +276,43 @@ class _MorningGreetingCardState extends State<MorningGreetingCard>
                       ),
                     ),
                     const SizedBox(height: 10),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: <String>[
-                        'Happy',
-                        'Low',
-                        'Stressed',
-                        'Sleepy',
-                        'Loved',
-                      ].map(
-                        (String label) {
-                          return GestureDetector(
-                            onTap: () => _saveMoodAndDismiss(label),
-                            child: Container(
-                              width: 64,
-                              height: 38,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(18),
-                                color: Colors.white.withValues(alpha: 0.08),
-                                border: Border.all(color: Colors.white12),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  label,
-                                  style: GoogleFonts.outfit(
-                                    color: Colors.white,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w600,
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: <String>[
+                          'Happy',
+                          'Low',
+                          'Stressed',
+                          'Sleepy',
+                          'Loved',
+                        ].map(
+                          (String label) {
+                            return GestureDetector(
+                              onTap: () => _saveMoodAndDismiss(label),
+                              child: Container(
+                                width: 64,
+                                height: 38,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(18),
+                                  color: Colors.white.withValues(alpha: 0.08),
+                                  border: Border.all(color: Colors.white12),
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    label,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          );
-                        },
-                      ).toList(),
+                            );
+                          },
+                        ).toList(),
+                      ),
                     ),
                     const SizedBox(height: 16),
                     TextButton(

@@ -67,11 +67,11 @@ class _LeaderboardPageState extends State<LeaderboardPage>
   Future<void> _load() async {
     try {
       final ref = FirebaseFirestore.instance.collection('leaderboard');
-      final xp = await ref.orderBy('xp', descending: true).limit(50).get();
-      final affection =
-          await ref.orderBy('affection', descending: true).limit(50).get();
-      final streak =
-          await ref.orderBy('streak', descending: true).limit(50).get();
+      final [xp, affection, streak] = await Future.wait([
+        ref.orderBy('xp', descending: true).limit(50).get(),
+        ref.orderBy('affection', descending: true).limit(50).get(),
+        ref.orderBy('streak', descending: true).limit(50).get(),
+      ]);
       if (!mounted) {
         return;
       }

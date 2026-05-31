@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -86,7 +87,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
             return;
           }
         }
-      } catch (_) {}
+      } catch (e) { if (kDebugMode) debugPrint('MoodTracker: $e'); }
     }
     // Fallback: local cache
     final prefs = await SharedPreferences.getInstance();
@@ -95,7 +96,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
       final decoded = jsonDecode(raw) as List;
       _entries = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
       _entries.sort((a, b) => (b['time'] as int).compareTo(a['time'] as int));
-    } catch (_) {}
+    } catch (e) { if (kDebugMode) debugPrint('MoodTracker: $e'); }
     if (mounted) {
       setState(() => _loading = false);
       _fadeCtrl.forward();
@@ -130,7 +131,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
           'entries': encoded,
           'updatedAt': FieldValue.serverTimestamp(),
         });
-      } catch (_) {}
+      } catch (e) { if (kDebugMode) debugPrint('MoodTracker: $e'); }
     }
     _snack('Mood saved to your journal.');
   }
@@ -147,7 +148,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
           'entries': encoded,
           'updatedAt': FieldValue.serverTimestamp(),
         });
-      } catch (_) {}
+      } catch (e) { if (kDebugMode) debugPrint('MoodTracker: $e'); }
     }
   }
 
@@ -357,9 +358,11 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
                       fontSize: 12,
                       fontWeight: FontWeight.w700)),
               const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: List.generate(_moods.length, (i) {
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: List.generate(_moods.length, (i) {
                   final sel = _selectedMood == i;
                   return GestureDetector(
                     onTap: () {
@@ -399,6 +402,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
                     ),
                   );
                 }),
+                ),
               ),
               const SizedBox(height: 10),
               // Note field
