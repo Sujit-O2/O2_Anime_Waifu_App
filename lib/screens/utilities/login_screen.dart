@@ -29,6 +29,7 @@ class _LoginScreenState extends State<LoginScreen>
   bool _loading = false;
   bool _obscure = true;
   String? _error;
+  bool _isSignUp = false;
 
   @override
   void initState() {
@@ -74,11 +75,24 @@ class _LoginScreenState extends State<LoginScreen>
     }
     _setLoading(true);
     try {
-      await FirebaseAuth.instance.signInWithEmailAndPassword(
-          email: _emailCtrl.text.trim(), password: _passCtrl.text.trim());
+      if (_isSignUp) {
+        await FirebaseAuth.instance.createUserWithEmailAndPassword(
+            email: _emailCtrl.text.trim(), password: _passCtrl.text.trim());
+      } else {
+        await FirebaseAuth.instance.signInWithEmailAndPassword(
+            email: _emailCtrl.text.trim(), password: _passCtrl.text.trim());
+      }
       if (mounted) widget.onDone?.call();
     } on FirebaseAuthException catch (e) {
-      if (mounted) setState(() => _error = e.message ?? 'Login failed.');
+      if (mounted) {
+        String msg = e.message ?? 'Authentication failed.';
+        if (e.code == 'weak-password') msg = 'Password is too weak.';
+        if (e.code == 'email-already-in-use') msg = 'Account already exists. Try signing in.';
+        if (e.code == 'user-not-found') msg = 'No account found. Try signing up.';
+        if (e.code == 'wrong-password') msg = 'Wrong password.';
+        if (e.code == 'invalid-email') msg = 'Invalid email address.';
+        setState(() => _error = msg);
+      }
     } catch (_) {
       if (mounted) setState(() => _error = 'Unexpected error.');
     } finally {
@@ -113,6 +127,34 @@ class _LoginScreenState extends State<LoginScreen>
       await FirebaseAuth.instance.signInAnonymously();
     } catch (_) {}
     if (mounted) widget.onDone?.call();
+  }
+
+  Future<void> _resetPassword() async {
+    if (_emailCtrl.text.trim().isEmpty) {
+      setState(() => _error = 'Enter your email to reset password.');
+      return;
+    }
+    _setLoading(true);
+    try {
+      await FirebaseAuth.instance
+          .sendPasswordResetEmail(email: _emailCtrl.text.trim());
+      if (mounted) {
+        setState(() => _error = null);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Password reset email sent!',
+                style: GoogleFonts.outfit()),
+            backgroundColor: Colors.green.shade700,
+          ),
+        );
+      }
+    } on FirebaseAuthException catch (e) {
+      if (mounted) setState(() => _error = e.message ?? 'Reset failed.');
+    } catch (_) {
+      if (mounted) setState(() => _error = 'Unexpected error.');
+    } finally {
+      _setLoading(false);
+    }
   }
 
   void _setLoading(bool v) {
@@ -305,7 +347,7 @@ class _LoginScreenState extends State<LoginScreen>
                   shaderCallback: (b) => const LinearGradient(
                     colors: [Color(0xFFFF0057), Color(0xFFFF6BA8)],
                   ).createShader(b),
-                  child: Text('Welcome back,',
+                  child: Text(_isSignUp ? 'Create account,' : 'Welcome back,',
                       style: GoogleFonts.outfit(
                         color: Colors.white,
                         fontSize: 28,
@@ -313,7 +355,7 @@ class _LoginScreenState extends State<LoginScreen>
                         height: 1.1,
                       )),
                 ),
-                Text('Darling 💕',
+                Text(_isSignUp ? 'Darling 💕' : 'Darling 💕',
                     style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.45),
                       fontSize: 16,
@@ -344,6 +386,25 @@ class _LoginScreenState extends State<LoginScreen>
                     ),
                   ),
                 ),
+
+                // Forgot password (only in sign-in mode)
+                if (!_isSignUp)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: GestureDetector(
+                        onTap: _resetPassword,
+                        child: Text('Forgot password?',
+                            style: GoogleFonts.outfit(
+                              color: const Color(0xFFFF0057).withValues(alpha: 0.7),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                            )),
+                      ),
+                    ),
+                  ),
+
                 const SizedBox(height: 20),
 
                 // Error
@@ -352,8 +413,40 @@ class _LoginScreenState extends State<LoginScreen>
                   const SizedBox(height: 16),
                 ],
 
-                // Sign in button
-                _primaryButton('SIGN IN', _signIn),
+                // Sign in / Sign up button
+                _primaryButton(_isSignUp ? 'CREATE ACCOUNT' : 'SIGN IN', _signIn),
+                const SizedBox(height: 16),
+
+                // Toggle sign in / sign up
+                Center(
+                  child: GestureDetector(
+                    onTap: () => setState(() {
+                      _isSignUp = !_isSignUp;
+                      _error = null;
+                    }),
+                    child: RichText(
+                      text: TextSpan(
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.4),
+                          fontSize: 13,
+                        ),
+                        children: [
+                          TextSpan(
+                              text: _isSignUp
+                                  ? 'Already have an account? '
+                                  : "Don't have an account? "),
+                          TextSpan(
+                            text: _isSignUp ? 'Sign In' : 'Sign Up',
+                            style: const TextStyle(
+                              color: Color(0xFFFF0057),
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 16),
 
                 // Divider
@@ -379,7 +472,7 @@ class _LoginScreenState extends State<LoginScreen>
 
                 const SizedBox(height: 20),
                 Center(
-                  child: Text('v12.02 · O2-WAIFU',
+                  child: Text('v13.02 · O2-WAIFU',
                       style: GoogleFonts.jetBrainsMono(
                         color: Colors.white.withValues(alpha: 0.12),
                         fontSize: 9,

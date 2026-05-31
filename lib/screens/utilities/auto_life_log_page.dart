@@ -190,9 +190,9 @@ class _AutoLifeLogPageState extends State<AutoLifeLogPage>
             child: WaifuCommentary(
               text: _logs.isEmpty
                   ? '"I\'ll keep track of everything for you, Darling~"'
-                  : _logs.length > 10
-                      ? '"You\'ve been so active, Darling! I\'m proud of you~ 💕"'
-                      : '"Every moment with you is worth remembering~"',
+        : _logs.length > 10
+            ? '"You\'ve been so active, Darling! Keep it up~ 💕"'
+            : '"Every moment with you is worth remembering~"',
               themeColor: Colors.pinkAccent,
             ),
           ),

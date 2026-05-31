@@ -8,39 +8,39 @@ import 'package:flutter/rendering.dart';
 
 class PerformanceConfig {
   // ── Animation Durations ────────────────────────────────────────────────
-  static const Duration fastAnimation = Duration(milliseconds: 150);
-  static const Duration normalAnimation = Duration(milliseconds: 250);
-  static const Duration slowAnimation = Duration(milliseconds: 400);
+  static const Duration fastAnimation = Duration(milliseconds: 100);
+  static const Duration normalAnimation = Duration(milliseconds: 200);
+  static const Duration slowAnimation = Duration(milliseconds: 300);
 
   // ── Frame Budget ───────────────────────────────────────────────────────
   static const int targetFPS = 60;
   static const Duration frameBudget = Duration(milliseconds: 16); // 60fps
 
   // ── Particle System ────────────────────────────────────────────────────
-  static const int maxParticles = 30; // Reduced from 50+
-  static const int particlePoolSize = 50;
+  static const int maxParticles = 15; // Reduced from 30
+  static const int particlePoolSize = 25;
   static const bool enableParticles = true;
   static const bool enableParticlePhysics = true;
 
   // ── Image Caching ──────────────────────────────────────────────────────
-  static const int imageCacheSize = 100; // MB
-  static const int imageCacheCount = 1000;
-  static const Duration imageCacheExpiry = Duration(days: 7);
+  static const int imageCacheSize = 30; // MB - reduced from 100
+  static const int imageCacheCount = 200; // reduced from 1000
+  static const Duration imageCacheExpiry = Duration(days: 3);
 
   // ── List Performance ───────────────────────────────────────────────────
-  static const double listCacheExtent = 500.0;
-  static const int maxChatMessagesInMemory = 200;
-  static const int chatMessagesPerPage = 50;
+  static const double listCacheExtent = 250.0; // reduced from 500
+  static const int maxChatMessagesInMemory = 80; // reduced from 200
+  static const int chatMessagesPerPage = 30; // reduced from 50
 
   // ── Blur Performance ───────────────────────────────────────────────────
-  static const double maxBlurSigma = 12.0;
+  static const double maxBlurSigma = 8.0; // reduced from 12
   static const bool enableBackdropFilter = true;
   static const bool enableGlassmorphism = true;
 
   // ── Animation Performance ──────────────────────────────────────────────
-  static const bool enableHeroAnimations = true;
+  static const bool enableHeroAnimations = false; // disable hero for speed
   static const bool enablePageTransitions = true;
-  static const bool enableMicroAnimations = true;
+  static const bool enableMicroAnimations = false; // disable micro-anims for speed
 
   // ── Debug Settings ─────────────────────────────────────────────────────
   static const bool showPerformanceOverlay = false;
