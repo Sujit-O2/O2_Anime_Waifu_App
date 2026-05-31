@@ -15,6 +15,7 @@ class ChatAnalyticsPage extends StatefulWidget {
 
 class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
   bool _loading = true;
+  String? _error;
   int _totalMessages = 0;
   int _userMessages = 0;
   int _ztMessages = 0;
@@ -121,9 +122,12 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
         _longestStreak = AffectionService.instance.streakDays;
         _loading = false;
       });
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
-        setState(() => _loading = false);
+        setState(() {
+          _loading = false;
+          _error = 'Failed to load analytics: ${e.toString()}';
+        });
       }
     }
   }
@@ -174,7 +178,9 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
       onBack: () => Navigator.pop(context),
       content: _loading
           ? _buildLoadingState()
-          : RefreshIndicator(
+          : _error != null
+              ? _buildErrorState()
+              : RefreshIndicator(
               onRefresh: _refresh,
               color: V2Theme.primaryColor,
               child: ListView(
@@ -538,6 +544,23 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
               ),
             ),
           ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildErrorState() {
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
+      children: [
+        const SizedBox(height: 12),
+        EmptyState(
+          icon: Icons.error_outline_rounded,
+          title: 'Could not load analytics',
+          subtitle: _error ?? 'An unknown error occurred.',
+          buttonText: 'Retry',
+          onButtonPressed: _load,
         ),
       ],
     );

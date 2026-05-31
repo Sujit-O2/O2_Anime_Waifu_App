@@ -99,26 +99,56 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
       if (picked != null) {
         final file = File(picked.path);
         final bytes = await file.readAsBytes();
-        final text = bytes.isNotEmpty
-            ? '[Image captured: ${picked.name} - ${bytes.length ~/ 1024}KB]\n(Paste or type the text content below)'
-            : '';
         setState(() {
-          _textCtrl.text = text;
+          _isScanning = true;
         });
         HapticFeedback.mediumImpact();
         if (!context.mounted) return;
-        // ignore: use_build_context_synchronously
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Image captured~ Add the text content below',
+          content: Text('Scanning image for text~',
               style: GoogleFonts.outfit(color: Colors.white)),
           backgroundColor: const Color(0xFF00BCD4),
           behavior: SnackBarBehavior.floating,
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ));
+        try {
+          final result = await DocumentScannerService.instance.scanImageFromBytes(bytes);
+          if (mounted) {
+            setState(() {
+              _isScanning = false;
+              _textCtrl.text = result;
+            });
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text('Text extracted~ Review and save below',
+                  style: GoogleFonts.outfit(color: Colors.white)),
+              backgroundColor: Colors.green.shade700,
+              behavior: SnackBarBehavior.floating,
+              shape:
+                  RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ));
+          }
+        } catch (_) {
+          if (mounted) {
+            setState(() {
+              _isScanning = false;
+              _textCtrl.text =
+                  '[Image captured: ${picked.name} - ${bytes.length ~/ 1024}KB]\n(Paste or type the text content below)';
+            });
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text('Auto-scan failed~ Enter text manually',
+                  style: GoogleFonts.outfit(color: Colors.white)),
+              backgroundColor: Colors.orange.shade700,
+              behavior: SnackBarBehavior.floating,
+              shape:
+                  RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ));
+          }
+        }
       }
     } catch (_) {
       if (mounted) {
+        setState(() => _isScanning = false);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content:
               Text('Could not pick image~ Try again', style: GoogleFonts.outfit(color: Colors.white)),

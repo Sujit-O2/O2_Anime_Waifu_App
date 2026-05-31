@@ -74,6 +74,19 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
     await prefs.setInt('anime_quiz_best_streak_v2', _bestStreak);
   }
 
+  static const _fallbackQuizData = [
+    {'title': 'Naruto', 'cover': ''},
+    {'title': 'One Piece', 'cover': ''},
+    {'title': 'Attack on Titan', 'cover': ''},
+    {'title': 'Demon Slayer', 'cover': ''},
+    {'title': 'Death Note', 'cover': ''},
+    {'title': 'Dragon Ball Z', 'cover': ''},
+    {'title': 'My Hero Academia', 'cover': ''},
+    {'title': 'Sword Art Online', 'cover': ''},
+    {'title': 'Fullmetal Alchemist', 'cover': ''},
+    {'title': 'Jujutsu Kaisen', 'cover': ''},
+  ];
+
   Future<void> _loadQuestion() async {
     setState(() {
       _loading = true;
@@ -83,50 +96,76 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
 
     try {
       final List<Map<String, dynamic>> animeList = <Map<String, dynamic>>[];
-      for (int i = 0; i < 4; i++) {
-        final http.Response resp = await http.get(
-          Uri.parse('https://api.jikan.moe/v4/random/anime'),
-          headers: <String, String>{'User-Agent': 'AnimeWaifuApp/3.0'},
-        ).timeout(const Duration(seconds: 8));
-        if (resp.statusCode == 200) {
-          final Map<String, dynamic> data =
-              jsonDecode(resp.body)['data'] as Map<String, dynamic>;
-          animeList.add(data);
-        }
-        if (i < 3) {
-          await Future<void>.delayed(const Duration(milliseconds: 350));
-        }
+      for (int i = 0; i < 6; i++) {
+        try {
+          final http.Response resp = await http.get(
+            Uri.parse('https://api.jikan.moe/v4/random/anime'),
+            headers: <String, String>{'User-Agent': 'AnimeWaifuApp/3.0'},
+          ).timeout(const Duration(seconds: 8));
+          if (resp.statusCode == 200) {
+            final Map<String, dynamic> data =
+                jsonDecode(resp.body)['data'] as Map<String, dynamic>;
+            animeList.add(data);
+          }
+        } catch (_) {}
+        await Future<void>.delayed(const Duration(milliseconds: 800));
+        if (animeList.length >= 4) break;
       }
 
-      if (animeList.length < 4) {
-        if (mounted) {
-          setState(() => _loading = false);
-        }
+      if (animeList.length >= 4) {
+        final Random rng = Random();
+        _correctIndex = rng.nextInt(4);
+        final Map<String, dynamic> correct = animeList[_correctIndex];
+        _coverUrl =
+            correct['images']?['jpg']?['large_image_url']?.toString() ?? '';
+        _options = animeList
+            .take(4)
+            .map(
+              (Map<String, dynamic> a) =>
+                  (a['title_english'] as String?) ??
+                  (a['title'] as String?) ??
+                  'Unknown',
+            )
+            .toList();
+      } else if (animeList.length >= 2) {
+        final Random rng = Random();
+        _correctIndex = rng.nextInt(animeList.length);
+        final Map<String, dynamic> correct = animeList[_correctIndex];
+        _coverUrl =
+            correct['images']?['jpg']?['large_image_url']?.toString() ?? '';
+        _options = animeList
+            .map(
+              (Map<String, dynamic> a) =>
+                  (a['title_english'] as String?) ??
+                  (a['title'] as String?) ??
+                  'Unknown',
+            )
+            .toList();
+      } else {
+        _useFallbackQuestion();
+        if (mounted) setState(() => _loading = false);
         return;
       }
-
-      final Random rng = Random();
-      _correctIndex = rng.nextInt(4);
-      final Map<String, dynamic> correct = animeList[_correctIndex];
-      _coverUrl =
-          correct['images']?['jpg']?['large_image_url']?.toString() ?? '';
-      _options = animeList
-          .map(
-            (Map<String, dynamic> a) =>
-                (a['title_english'] as String?) ??
-                (a['title'] as String?) ??
-                'Unknown',
-          )
-          .toList();
 
       if (mounted) {
         setState(() => _loading = false);
       }
     } catch (_) {
+      _useFallbackQuestion();
       if (mounted) {
         setState(() => _loading = false);
       }
     }
+  }
+
+  void _useFallbackQuestion() {
+    final Random rng = Random();
+    final shuffled = List<Map<String, dynamic>>.from(_fallbackQuizData)
+      ..shuffle(rng);
+    final selected = shuffled.take(4).toList();
+    _correctIndex = rng.nextInt(4);
+    _coverUrl = '';
+    _options = selected.map((a) => a['title'] as String).toList();
   }
 
   void _onAnswer(int index) {

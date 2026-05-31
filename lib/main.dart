@@ -1894,14 +1894,32 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       } else if (status.isPermanentlyDenied) {
         if (kDebugMode) debugPrint('Microphone permission permanently denied');
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
+          final shouldOpen = await showDialog<bool>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+              title: Text('Permission Required',
+                  style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.bold)),
               content: Text(
-                'Microphone is permanently disabled. Enable in Settings > Apps > Permissions.',
+                'Microphone permission is permanently denied. Please enable it in app settings to use background features.',
+                style: GoogleFonts.outfit(color: Colors.white70, height: 1.4),
               ),
-              duration: Duration(seconds: 5),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, false),
+                  child: Text('Cancel', style: GoogleFonts.outfit(color: Colors.white54)),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: Text('Open Settings',
+                      style: GoogleFonts.outfit(color: Colors.lightGreenAccent, fontWeight: FontWeight.bold)),
+                ),
+              ],
             ),
           );
+          if (shouldOpen == true) {
+            await openAppSettings();
+          }
         }
         return false;
       }
@@ -4955,7 +4973,6 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     required String transcript,
     bool pulse = false,
   }) async {
-    if (_isInForeground) return;
     try {
       await _assistantModeService.showListeningNotification(
         status: status,

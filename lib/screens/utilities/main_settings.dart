@@ -34,73 +34,6 @@ extension _MainSettingsExtension on _ChatHomePageState {
     );
   }
 
-  Widget _buildSettingsV2Overview(Color primary) {
-    final activeAutomation = <bool>[
-      _wakeWordEnabledByUser,
-      _assistantModeEnabled,
-      _proactiveEnabled,
-      _idleTimerEnabled,
-      _isAutoListening,
-    ].where((value) => value).length;
-    final mood = activeAutomation >= 4
-        ? 'achievement'
-        : activeAutomation >= 2
-            ? 'motivated'
-            : _liteModeEnabled
-                ? 'relaxed'
-                : 'neutral';
-    final personaLabel = _selectedPersona == 'Default'
-        ? 'ZT'
-        : _selectedPersona.split(' ').first;
-
-    return Column(
-      children: [
-        WaifuCommentary(mood: mood),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: StatCard(
-                title: 'Automation',
-                value: '$activeAutomation/5',
-                icon: Icons.auto_mode_rounded,
-                color: primary,
-              ),
-            ),
-            Expanded(
-              child: StatCard(
-                title: 'Voice',
-                value: _dualVoiceEnabled ? 'Dual' : 'Solo',
-                icon: Icons.record_voice_over_rounded,
-                color: Colors.cyanAccent,
-              ),
-            ),
-          ],
-        ),
-        Row(
-          children: [
-            Expanded(
-              child: StatCard(
-                title: 'STT',
-                value: _sttProvider == 'gladia' ? 'Live' : 'Batch',
-                icon: Icons.graphic_eq_rounded,
-                color: Colors.orangeAccent,
-              ),
-            ),
-            Expanded(
-              child: StatCard(
-                title: 'Persona',
-                value: personaLabel,
-                icon: Icons.favorite_rounded,
-                color: Colors.pinkAccent,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
   Widget _buildSettingsPage() {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
@@ -189,7 +122,6 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       ],
                     ),
                   ),
-                  _buildSettingsV2Overview(primary),
                   const SizedBox(height: 8),
                   _settingsSectionCard('VOICE & ASSISTANT', [
                     _settingsTile(
@@ -658,61 +590,6 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       ),
                     ),
 
-                    _settingsTile(
-                      icon: Icons.record_voice_over_outlined,
-                      label: 'Dual Voice',
-                      subtitle: _dualVoiceEnabled
-                          ? 'Alternates between two voices'
-                          : 'Single voice output',
-                      value: _dualVoiceEnabled,
-                      onChanged: (_) => _toggleDualVoice(),
-                      activeColor: Colors.cyanAccent,
-                    ),
-                    if (_dualVoiceEnabled)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 8),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Secondary Voice',
-                              style: GoogleFonts.outfit(
-                                color: Colors.white70,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Wrap(
-                              spacing: 8,
-                              runSpacing: 8,
-                              children: ['autumn', 'diana', 'hannah', 'austin', 'daniel', 'troy', 'aisha', 'lulwa', 'noura', 'abdullah', 'fahad', 'sultan']
-                                  .map(
-                                    (voice) => ChoiceChip(
-                                      label: Text(
-                                        voice,
-                                        style: GoogleFonts.outfit(
-                                          color: _dualVoiceSecondary == voice
-                                              ? Colors.black
-                                              : Colors.white70,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.w700,
-                                        ),
-                                      ),
-                                      selected: _dualVoiceSecondary == voice,
-                                      onSelected: (selected) {
-                                        if (selected) {
-                                          _setDualVoiceSecondary(voice);
-                                        }
-                                      },
-                                    ),
-                                  )
-                                  .toList(),
-                            ),
-                          ],
-                        ),
-                      ),
                     const SizedBox(height: 8),
                     _buildOutfitChangerCard(),
                     const SizedBox(height: 16),
@@ -1798,11 +1675,24 @@ extension _MainSettingsExtension on _ChatHomePageState {
                           }
                           try {
                             final prefs = await SharedPreferences.getInstance();
-                            await prefs.clear();
+                            await prefs.remove(PrefsKeys.assistantModeEnabled);
+                            await prefs.remove(PrefsKeys.selectedPersona);
+                            await prefs.remove(PrefsKeys.sleepModeEnabled);
+                            await prefs.remove(PrefsKeys.proactiveEnabled);
                           } catch (_) {}
                           if (!context.mounted) return;
-                          // ignore: use_build_context_synchronously
-                          Navigator.of(context).popUntil((r) => r.isFirst);
+                          try {
+                            Navigator.of(context).pushAndRemoveUntil(
+                              MaterialPageRoute(
+                                builder: (_) => LoginScreen(onDone: () {}),
+                              ),
+                              (route) => false,
+                            );
+                          } catch (_) {
+                            if (context.mounted) {
+                              Navigator.of(context).popUntil((r) => r.isFirst);
+                            }
+                          }
                         }
                       },
                       child: Container(
@@ -2086,7 +1976,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
       borderRadius: BorderRadius.circular(22),
       child: SizedBox(
         width: double.infinity,
-        height: 260,
+        height: 130,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -2123,14 +2013,14 @@ extension _MainSettingsExtension on _ChatHomePageState {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(18),
+              padding: const EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Container(
                     padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: colors.primary.withValues(alpha: 0.16),
                       borderRadius: BorderRadius.circular(999),
@@ -2142,31 +2032,31 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       'SYSTEM CONTROL',
                       style: GoogleFonts.outfit(
                         color: colors.primary,
-                        fontSize: 10,
+                        fontSize: 9,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 1.4,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 8),
                   Text(
                     'Control Panel',
                     style: GoogleFonts.outfit(
                       color: Colors.white,
-                      fontSize: 24,
+                      fontSize: 20,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   Text(
-                    'Wake, background assist, persona behavior, and visual tuning in one place.',
+                    'Wake, background assist, persona behavior, and visual tuning.',
                     style: GoogleFonts.outfit(
                       color: tokens.textMuted,
-                      fontSize: 12.5,
-                      height: 1.4,
+                      fontSize: 11,
+                      height: 1.3,
                     ),
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 10),
                   Row(
                     children: [
                       _heroMetric(

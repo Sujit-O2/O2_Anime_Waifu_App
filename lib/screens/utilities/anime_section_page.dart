@@ -512,8 +512,9 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
       body: WaifuBackground(
         opacity: 0.08,
         tint: V2Theme.surfaceDark,
-        child: Column(
-          children: [
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: Column(
@@ -754,22 +755,21 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
             ),
 
             // ── Grid with Shimmer Loading + 3D Tilt + Parallax + Pull-to-Refresh ──
-            Expanded(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 400),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                transitionBuilder: (child, animation) {
-                  final slide = Tween<Offset>(
-                    begin: const Offset(0.05, 0),
-                    end: Offset.zero,
-                  ).animate(animation);
-                  return FadeTransition(
-                    opacity: animation,
-                    child: SlideTransition(position: slide, child: child),
-                  );
-                },
-                child: isLoading
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 400),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              transitionBuilder: (child, animation) {
+                final slide = Tween<Offset>(
+                  begin: const Offset(0.05, 0),
+                  end: Offset.zero,
+                ).animate(animation);
+                return FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(position: slide, child: child),
+                );
+              },
+              child: isLoading
                     ? const Center(
                         key: ValueKey('shimmer'),
                         child: CircularProgressIndicator())
@@ -808,8 +808,8 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
                             strokeWidth: 3,
                             child: GridView.builder(
                               controller: _gridScrollCtrl,
-                              physics: const BouncingScrollPhysics(
-                                  parent: AlwaysScrollableScrollPhysics()),
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
                               padding: const EdgeInsets.all(12),
                               gridDelegate:
                                   const SliverGridDelegateWithFixedCrossAxisCount(
@@ -840,12 +840,12 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
                               },
                             ),
                           ),
-              ),
             ),
           ],
         ),
       ),
-    );
+    ),
+  );
   }
 }
 
