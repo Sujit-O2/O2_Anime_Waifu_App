@@ -715,15 +715,24 @@ class MainActivity : AudioServiceFragmentActivity() {
             "$status\n$transcript"
         }
 
+        // Custom layout notification with blurred background + chat bubble
+        val customView = android.widget.RemoteViews(packageName, R.layout.custom_notification)
+        customView.setTextViewText(R.id.notif_title, "Zero Two")
+        customView.setTextViewText(R.id.notif_message, body)
+        customView.setTextViewText(R.id.notif_time, "now")
+
+        val bigCustomView = android.widget.RemoteViews(packageName, R.layout.custom_notification)
+        bigCustomView.setTextViewText(R.id.notif_title, "Zero Two")
+        bigCustomView.setTextViewText(R.id.notif_message, body)
+        bigCustomView.setTextViewText(R.id.notif_time, "now")
+
         val mainNotification = NotificationCompat.Builder(this, assistantStatusChannelId)
-            .setContentTitle("Zero Two Assistant")
-            .setContentText(body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setCustomContentView(customView)
+            .setCustomBigContentView(bigCustomView)
             .setSmallIcon(R.drawable.ic_stat_waifu)
             .setLargeIcon(largeIcon)
-            .setSubText("💕 Active")
             .setContentIntent(openPendingIntent)
-            .setColor(themeColors.primaryColor)  // Use theme primary color
+            .setColor(themeColors.primaryColor)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -737,21 +746,26 @@ class MainActivity : AudioServiceFragmentActivity() {
         if (pulse) {
             val isWakeDetection = isWakeDetectionPulse(status, transcript)
             val pulseChannel = if (isWakeDetection) wakeVibrateChannelId else wakeEventChannelId
+
+            val pulseView = android.widget.RemoteViews(packageName, R.layout.custom_notification)
+            pulseView.setTextViewText(R.id.notif_title, if (isWakeDetection) "🎤 Zero Two heard you~" else "Zero Two")
+            pulseView.setTextViewText(R.id.notif_message, if (transcript.isNotBlank()) transcript else "Listening...")
+            pulseView.setTextViewText(R.id.notif_time, "now")
+
             val wakeNotification = NotificationCompat.Builder(this, pulseChannel)
-                .setContentTitle(if (isWakeDetection) "🎤 Zero Two heard you~" else if (status.isNotBlank()) status else "Wake word detected")
-                .setContentText(if (transcript.isNotBlank()) transcript else "Zero Two is listening...")
-                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .setCustomContentView(pulseView)
+                .setCustomBigContentView(pulseView)
                 .setSmallIcon(R.drawable.ic_stat_waifu)
                 .setLargeIcon(largeIcon)
-                .setSubText("Tap to open O2-WAIFU")
                 .setAutoCancel(true)
-                .setColor(themeColors.accentColor)  // Use theme accent color
+                .setColor(themeColors.accentColor)
                 .setColorized(true)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setOnlyAlertOnce(false)
                 .setContentIntent(openPendingIntent)
                 .setDefaults(NotificationCompat.DEFAULT_LIGHTS or NotificationCompat.DEFAULT_VIBRATE)
-                .setLights(themeColors.accentColor, 200, 400)  // Use theme accent for LED
+                .setLights(themeColors.accentColor, 200, 400)
+                .setVibrationPattern(longArrayOf(0, 150, 100, 150, 100, 300))
                 .setCategory(NotificationCompat.CATEGORY_MESSAGE)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .build()
