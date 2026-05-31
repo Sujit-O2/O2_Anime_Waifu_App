@@ -765,7 +765,7 @@ class MainActivity : AudioServiceFragmentActivity() {
                 .setContentIntent(openPendingIntent)
                 .setDefaults(NotificationCompat.DEFAULT_LIGHTS or NotificationCompat.DEFAULT_VIBRATE)
                 .setLights(themeColors.accentColor, 200, 400)
-                .setVibrationPattern(longArrayOf(0, 150, 100, 150, 100, 300))
+                .setVibrate(longArrayOf(0, 150, 100, 150, 100, 300))
                 .setCategory(NotificationCompat.CATEGORY_MESSAGE)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .build()
