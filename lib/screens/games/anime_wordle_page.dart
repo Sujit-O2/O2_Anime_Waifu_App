@@ -110,6 +110,29 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
         }
       }
     } catch (_) {}
+    // Fallback: use hardcoded anime if API fails
+    if (_target == null) {
+      final fallbackAnime = [
+        _AnimeTarget(title: 'Attack on Titan', genres: ['Action', 'Drama'], score: 9.0, episodes: 87, year: 2013, type: 'TV', studio: 'MAPPA'),
+        _AnimeTarget(title: 'Death Note', genres: ['Mystery', 'Thriller'], score: 8.6, episodes: 37, year: 2006, type: 'TV', studio: 'Madhouse'),
+        _AnimeTarget(title: 'Fullmetal Alchemist Brotherhood', genres: ['Action', 'Adventure'], score: 9.1, episodes: 64, year: 2009, type: 'TV', studio: 'Bones'),
+        _AnimeTarget(title: 'One Punch Man', genres: ['Action', 'Comedy'], score: 8.5, episodes: 24, year: 2015, type: 'TV', studio: 'Madhouse'),
+        _AnimeTarget(title: 'Demon Slayer', genres: ['Action', 'Fantasy'], score: 8.5, episodes: 55, year: 2019, type: 'TV', studio: 'Ufotable'),
+        _AnimeTarget(title: 'Naruto Shippuden', genres: ['Action', 'Adventure'], score: 8.3, episodes: 500, year: 2007, type: 'TV', studio: 'Pierrot'),
+        _AnimeTarget(title: 'Sword Art Online', genres: ['Action', 'Fantasy'], score: 7.2, episodes: 96, year: 2012, type: 'TV', studio: 'A-1 Pictures'),
+        _AnimeTarget(title: 'My Hero Academia', genres: ['Action', 'Superhero'], score: 8.0, episodes: 138, year: 2016, type: 'TV', studio: 'Bones'),
+        _AnimeTarget(title: 'Jujutsu Kaisen', genres: ['Action', 'Supernatural'], score: 8.6, episodes: 48, year: 2020, type: 'TV', studio: 'MAPPA'),
+        _AnimeTarget(title: 'Spy x Family', genres: ['Comedy', 'Action'], score: 8.6, episodes: 37, year: 2022, type: 'TV', studio: 'Wit Studio'),
+        _AnimeTarget(title: 'Chainsaw Man', genres: ['Action', 'Horror'], score: 8.5, episodes: 12, year: 2022, type: 'TV', studio: 'MAPPA'),
+        _AnimeTarget(title: 'Cowboy Bebop', genres: ['Sci-Fi', 'Action'], score: 8.8, episodes: 26, year: 1998, type: 'TV', studio: 'Sunrise'),
+        _AnimeTarget(title: 'Steins;Gate', genres: ['Sci-Fi', 'Thriller'], score: 9.1, episodes: 24, year: 2011, type: 'TV', studio: 'White Fox'),
+        _AnimeTarget(title: 'Hunter x Hunter', genres: ['Adventure', 'Action'], score: 9.0, episodes: 148, year: 2011, type: 'TV', studio: 'Madhouse'),
+        _AnimeTarget(title: 'Code Geass', genres: ['Mecha', 'Thriller'], score: 8.7, episodes: 50, year: 2006, type: 'TV', studio: 'Sunrise'),
+      ];
+      final DateTime today = DateTime.now();
+      final int seed = today.year * 10000 + today.month * 100 + today.day;
+      _target = fallbackAnime[Random(seed).nextInt(fallbackAnime.length)];
+    }
     if (mounted) {
       setState(() => _loading = false);
     }
