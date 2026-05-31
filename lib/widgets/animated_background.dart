@@ -5,7 +5,7 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/main.dart'
     show themeNotifier, customBackgroundUrlNotifier;
 import 'package:flutter/material.dart';
-import 'package:gif_view/gif_view.dart';
+
 import 'package:flutter/rendering.dart';
 
 class Particle {
@@ -371,9 +371,11 @@ class _StaticBackgroundLayer extends StatelessWidget {
                             fit: BoxFit.cover,
                             cacheWidth: cacheW,
                             cacheHeight: cacheH,
-                            errorBuilder: (c, e, s) => GifView.asset(
+                            errorBuilder: (c, e, s) => Image.asset(
                               'assets/gif/background_of_about_section_blurry.gif',
                               fit: BoxFit.cover,
+                              filterQuality: FilterQuality.low,
+                              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                             ),
                           ),
               );

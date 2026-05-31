@@ -8,9 +8,11 @@ extension _MainNotificationsExtension on _ChatHomePageState {
         Positioned.fill(
           child: Opacity(
             opacity: 0.12,
-            child: GifView.asset(
+            child: Image.asset(
               'assets/gif/notification.gif',
               fit: BoxFit.cover,
+              filterQuality: FilterQuality.low,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
             ),
           ),
         ),
@@ -238,9 +240,11 @@ extension _MainNotificationsExtension on _ChatHomePageState {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            GifView.asset(
+            Image.asset(
               'assets/gif/notification.gif',
               fit: BoxFit.cover,
+              filterQuality: FilterQuality.low,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
             ),
             Container(
               decoration: BoxDecoration(

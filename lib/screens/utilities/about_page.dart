@@ -5,9 +5,11 @@ extension _AboutPageExtension on _ChatHomePageState {
     return Stack(
       children: [
         Positioned.fill(
-          child: GifView.asset(
+          child: Image.asset(
             'assets/gif/background_of_about_section_blurry.gif',
             fit: BoxFit.cover,
+            filterQuality: FilterQuality.low,
+            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
           ),
         ),
         Positioned.fill(
