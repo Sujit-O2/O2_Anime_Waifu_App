@@ -3,6 +3,7 @@ import 'package:anime_waifu/services/games_gamification/achievements_service.dar
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -39,7 +40,7 @@ class _AchievementsGalleryPageState extends State<AchievementsGalleryPage> {
         'total': AchievementsService.all.length,
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
-    } catch (_) {}
+    } catch (e) { if (kDebugMode) debugPrint('Achievements: $e'); }
   }
 
   Future<void> _refresh() async {

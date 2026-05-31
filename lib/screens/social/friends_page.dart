@@ -2,6 +2,7 @@ import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -42,16 +43,20 @@ class _FriendsPageState extends State<FriendsPage>
     if (user == null) {
       return;
     }
-    final aff = AffectionService.instance;
-    await FirebaseFirestore.instance.collection('users').doc(_myUid).set({
-      'uid': _myUid,
-      'name': user.displayName ?? user.email?.split('@').first ?? 'Darling',
-      'photoUrl': user.photoURL ?? '',
-      'email': user.email ?? '',
-      'xp': aff.points,
-      'level': aff.levelName,
-      'updatedAt': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
+    try {
+      final aff = AffectionService.instance;
+      await FirebaseFirestore.instance.collection('users').doc(_myUid).set({
+        'uid': _myUid,
+        'name': user.displayName ?? user.email?.split('@').first ?? 'Darling',
+        'photoUrl': user.photoURL ?? '',
+        'email': user.email ?? '',
+        'xp': aff.points,
+        'level': aff.levelName,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    } catch (e) {
+      if (kDebugMode) debugPrint('Friends: $e');
+    }
   }
 
   Future<void> _load() async {

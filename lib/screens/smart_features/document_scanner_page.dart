@@ -96,7 +96,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
         maxHeight: 1920,
         imageQuality: 85,
       );
-      if (picked != null && mounted) {
+      if (picked != null) {
         final file = File(picked.path);
         final bytes = await file.readAsBytes();
         final text = bytes.isNotEmpty
@@ -106,6 +106,8 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
           _textCtrl.text = text;
         });
         HapticFeedback.mediumImpact();
+        if (!context.mounted) return;
+        // ignore: use_build_context_synchronously
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text('Image captured~ Add the text content below',
               style: GoogleFonts.outfit(color: Colors.white)),

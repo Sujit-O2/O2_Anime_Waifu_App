@@ -1,6 +1,7 @@
 import 'package:anime_waifu/services/financial/investment_companion_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -52,30 +53,39 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
     if (_nameCtrl.text.trim().isEmpty || amount <= 0) return;
     HapticFeedback.mediumImpact();
     setState(() => _saving = true);
-    await _service.createPortfolio(
-      name: _nameCtrl.text.trim(),
-      description: 'Tracked from Investment Companion',
-      type: _portfolioType,
-      initialInvestment: amount,
-      holdings: const [],
-    );
-    _nameCtrl.clear();
-    _amountCtrl.clear();
-    if (mounted) setState(() => _saving = false);
+    try {
+      await _service.createPortfolio(
+        name: _nameCtrl.text.trim(),
+        description: 'Tracked from Investment Companion',
+        type: _portfolioType,
+        initialInvestment: amount,
+        holdings: const [],
+      );
+      _nameCtrl.clear();
+      _amountCtrl.clear();
+    } catch (e) {
+      if (kDebugMode) debugPrint('InvestmentCompanion: $e');
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   Future<void> _addWatch() async {
     if (_symbolCtrl.text.trim().isEmpty) return;
     HapticFeedback.selectionClick();
     final symbol = _symbolCtrl.text.trim().toUpperCase();
-    await _service.addToWatchlist(
-      symbol: symbol,
-      name: symbol,
-      type: 'Stock',
-      exchange: 'Manual',
-    );
-    _symbolCtrl.clear();
-    if (mounted) setState(() {});
+    try {
+      await _service.addToWatchlist(
+        symbol: symbol,
+        name: symbol,
+        type: 'Stock',
+        exchange: 'Manual',
+      );
+      _symbolCtrl.clear();
+      if (mounted) setState(() {});
+    } catch (e) {
+      if (kDebugMode) debugPrint('InvestmentCompanion: $e');
+    }
   }
 
   @override
