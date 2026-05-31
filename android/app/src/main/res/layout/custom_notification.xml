@@ -10,7 +10,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:scaleType="centerCrop"
-        android:src="@drawable/z2s"
+        android:src="@drawable/zt_bg3"
         android:alpha="0.35" />
 
     <!-- Dark gradient overlay -->
