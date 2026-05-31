@@ -157,13 +157,15 @@ class UserProfileService {
   /// Check if profile setup has been completed.
   Future<bool> isSetupComplete() async {
     final prefs = await SharedPreferences.getInstance();
-    // Also consider setup complete if user has a name stored
+    // Already completed via flag
     if (prefs.getBool('profile_setup_complete') == true) return true;
+    // Already loaded with a name
     if (_name.isNotEmpty) return true;
-    // Check Firestore for existing profile
+    // Check Firestore for existing profile OR chat history (existing users)
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user != null) {
+        // Check if profile doc exists with a name
         final doc = await FirebaseFirestore.instance
             .collection('users')
             .doc(user.uid)
@@ -174,6 +176,12 @@ class UserProfileService {
           final data = doc.data()!;
           if ((data['name']?.toString() ?? '').isNotEmpty) return true;
         }
+        // Check if user has chat history (existing user, never set up profile)
+        final chatDoc = await FirebaseFirestore.instance
+            .collection('chats')
+            .doc(user.uid)
+            .get();
+        if (chatDoc.exists) return true;
       }
     } catch (_) {}
     return false;
