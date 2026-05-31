@@ -278,42 +278,15 @@ class _WatchHistoryPageState extends State<WatchHistoryPage> {
 }
 
 class _StatCard extends StatelessWidget {
-  const _StatCard({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  final String label;
-  final String value;
-  final Color color;
-
+  const _StatCard({super.key, this.label, this.icon, this.title, this.value, this.color});
+  final String? label;
+  final IconData? icon;
+  final String? title;
+  final String? value;
+  final Color? color;
   @override
-  Widget build(BuildContext context) {
-    return GlassCard(
-      margin: EdgeInsets.zero,
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-      child: Column(
-        children: <Widget>[
-          Text(
-            value,
-            style: GoogleFonts.outfit(
-              color: color,
-              fontSize: 16,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: GoogleFonts.outfit(color: Colors.white38, fontSize: 10),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const SizedBox.shrink();
 }
-
 class _ContinueCard extends StatelessWidget {
   const _ContinueCard({required this.entry});
 
