@@ -62,7 +62,7 @@ void callbackDispatcher() {
         final prefs = await SharedPreferences.getInstance();
 
         // Check if true background check-ins are enabled
-        final enabled = prefs.getBool(_bgEnabledPrefKey) ?? false;
+        final enabled = prefs.getBool(_bgEnabledPrefKey) ?? true;
         if (!enabled) {
           if (kDebugMode)
             debugPrint(
@@ -194,6 +194,20 @@ void callbackDispatcher() {
           await prefs.setInt(_lastBgSuccessEpochMsKey, nowEpochMs);
           await prefs.setString(_lastBgMessageKey, aiMessage.toString());
           await prefs.remove(_lastBgErrorKey);
+
+          // 5. Save to pending messages queue so it shows in notification history when app resumes
+          try {
+            final pendingRaw = prefs.getString('pending_proactive_messages') ?? '[]';
+            final pendingList = (jsonDecode(pendingRaw) as List).cast<dynamic>();
+            pendingList.add({
+              'role': 'assistant',
+              'content': aiMessage,
+              'ts': DateTime.now().toIso8601String(),
+            });
+            if (pendingList.length > 50) pendingList.removeRange(0, pendingList.length - 50);
+            await prefs.setString('pending_proactive_messages', jsonEncode(pendingList));
+          } catch (_) {}
+
           return Future.value(true);
         } else {
           throw Exception('API returned status: ${resp?.statusCode}');

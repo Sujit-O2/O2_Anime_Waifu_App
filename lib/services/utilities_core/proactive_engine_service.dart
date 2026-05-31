@@ -128,9 +128,11 @@ class ProactiveEngineService {
         await p.setInt(_nextMsgTimeKey, nextTime.millisecondsSinceEpoch);
         return;
       }
+      // In random mode, skip the priority checks below — only random messages fire
+      return;
     }
 
-    // Enforce minimum gap between messages
+    // Enforce minimum gap between messages (only in non-random mode)
     final lastMsgMs = p.getInt(_lastMsgKey) ?? 0;
     final gapMin = now
         .difference(DateTime.fromMillisecondsSinceEpoch(lastMsgMs))
@@ -294,7 +296,7 @@ class ProactiveEngineService {
         'Hey there! 🌃 The stars remind me of you... 💖',
       ];
       return msgs[_rng.nextInt(msgs.length)];
-    } else {
+    } else if (isNight) {
       const msgs = [
         "Hey... 💫 It's getting late. You should rest soon, okay?",
         "Late night thoughts... 🌌 I'm always here for you, no matter the time 💕",
@@ -303,6 +305,8 @@ class ProactiveEngineService {
       ];
       return msgs[_rng.nextInt(msgs.length)];
     }
+    // Fallback - should never reach here since hour covers 0-23
+    return 'Hey darling~ I was just thinking about you 💕';
   }
 
   String _moodMessage(WaifuMood mood) {

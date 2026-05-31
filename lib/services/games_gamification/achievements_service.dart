@@ -24,8 +24,11 @@ class AchievementsService extends ChangeNotifier {
   List<String> _unlocked = [];
   List<String> get unlocked => _unlocked;
 
+  late final Future<void> _ready;
+  Future<void> get ready => _ready;
+
   AchievementsService._internal() {
-    load();
+    _ready = load();
   }
 
   Future<void> load() async {

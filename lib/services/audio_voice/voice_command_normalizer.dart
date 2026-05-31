@@ -436,8 +436,8 @@ class VoiceCommandNormalizer {
   // ── NIGHT ROUTINE ───────────────────────────────────────────────────────────
 
   static String? _tryNightRoutine(String t) {
-    if (_any(t, ['good night', 'night routine', 'end of day', 'going to sleep',
-        'sleep routine', 'goodnight summary', 'shubh ratri'])) {
+    if (_any(t, ['night routine', 'end of day routine',
+        'sleep routine', 'goodnight summary'])) {
       return 'Action: NIGHT_ROUTINE';
     }
     return null;
