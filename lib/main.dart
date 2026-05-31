@@ -28,6 +28,7 @@ import 'package:anime_waifu/screens/media/anime_recommender_page.dart';
 import 'package:anime_waifu/screens/media/hianime_webview_page.dart';
 import 'package:anime_waifu/screens/media/manga_section_page.dart';
 import 'package:anime_waifu/screens/media/web_streamers_hub_page.dart';
+import 'package:gif_view/gif_view.dart';
 import 'package:anime_waifu/screens/rituals/morning_greeting_card.dart';
 import 'package:anime_waifu/screens/utilities/advanced_settings_page.dart';
 import 'package:anime_waifu/screens/utilities/animated_splash_screen.dart';

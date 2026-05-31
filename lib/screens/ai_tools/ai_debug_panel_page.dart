@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:gif_view/gif_view.dart';
 
 class AiDebugPanelPage extends StatefulWidget {
   const AiDebugPanelPage({super.key});
@@ -288,11 +289,9 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
           Positioned.fill(
             child: Opacity(
               opacity: 0.10,
-              child: Image.asset(
+              child: GifView.asset(
                 'assets/gif/debug_area.gif',
                 fit: BoxFit.cover,
-                filterQuality: FilterQuality.low,
-                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
               ),
             ),
           ),

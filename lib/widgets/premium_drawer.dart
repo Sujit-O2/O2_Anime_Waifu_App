@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:gif_view/gif_view.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// PREMIUM NAVIGATION DRAWER — v2 Enhanced UI
@@ -343,11 +344,9 @@ class _ProfileHeader extends StatelessWidget {
           child: Stack(
             children: [
               Positioned.fill(
-                child: Image.asset(
+                child: GifView.asset(
                   'assets/gif/sidebar_top.gif',
                   fit: BoxFit.cover,
-                  filterQuality: FilterQuality.low,
-                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                 ),
               ),
               Container(

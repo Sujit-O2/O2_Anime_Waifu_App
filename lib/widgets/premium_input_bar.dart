@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════════════
-/// PREMIUM CHAT INPUT BAR — v12.02
+/// PREMIUM CHAT INPUT BAR — v13.02
 /// Glassmorphism design with frosted blur, neon glow border, morphing button
 /// ═══════════════════════════════════════════════════════════════════════════
 
