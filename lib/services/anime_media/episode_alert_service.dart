@@ -46,7 +46,11 @@ class EpisodeAlertService {
     final prefs = await SharedPreferences.getInstance();
     final alerts = <EpisodeAlert>[];
 
-    for (final anime in followed) {
+    // Fetch all anime in parallel with staggered delays
+    final futures = followed.asMap().entries.map((entry) async {
+      final i = entry.key;
+      final anime = entry.value;
+      await Future.delayed(Duration(milliseconds: i * 400));
       try {
         final resp = await http.get(
           Uri.parse('https://api.jikan.moe/v4/anime/${anime.malId}'),
@@ -66,30 +70,21 @@ class EpisodeAlertService {
               newEpisode: currentEps,
               previousEpisode: anime.lastKnownEpisode,
             ));
-
-            // Update the last known episode count
             anime.lastKnownEpisode = currentEps;
           }
-
-          // Update airing status
           anime.isAiring = status == 'Currently Airing';
         }
-
-        // Rate limiting
-        await Future.delayed(const Duration(milliseconds: 400));
       } catch (e) {
         if (kDebugMode) debugPrint('Alert check failed for ${anime.title}: $e');
       }
-    }
+    });
+    await Future.wait(futures);
 
-    // Save updated followed list and alerts
     await _saveFollowed(followed);
     if (alerts.isNotEmpty) {
       await _saveAlerts(alerts);
     }
-
     await prefs.setString(_lastCheckKey, DateTime.now().toIso8601String());
-
     return alerts;
   }
 

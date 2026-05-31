@@ -78,7 +78,7 @@ class MonetizationService {
     if (kDebugMode)
       debugPrint(
           '[Monetization] Spent $amount coins on $purpose (unlimited mode)');
-    return true;
+    return wallet.coins >= 0;
   }
 
   // ===== IN-APP PURCHASES =====

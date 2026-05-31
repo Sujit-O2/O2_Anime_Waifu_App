@@ -159,7 +159,7 @@ Respond with ONLY the tip, nothing else.''';
         'Remember to take breaks and stay hydrated, Darling~ 💕',
         'You\'re doing amazing! Keep pushing forward today~ ⭐',
         'Don\'t forget to smile today — it suits you, Darling~ 🌸',
-        'Every small step counts. I\'m proud of you~ ✨',
+        'Every small step counts. Keep going~ ✨',
         'Today is full of possibilities! Let\'s make it count, Darling~ 🔥',
       ];
       return tips[DateTime.now().millisecondsSinceEpoch % tips.length];

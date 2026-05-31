@@ -107,7 +107,7 @@ class DownloadService {
                 await File('${epDir.path}/segment_$i.ts')
                     .writeAsBytes(tsResp.bodyBytes);
               }
-            } catch (_) {}
+            } catch (e) { if (kDebugMode) debugPrint('Download segment failed: $e'); }
             onProgress?.call((i + 1) / tsUrls.length);
           }
         }
