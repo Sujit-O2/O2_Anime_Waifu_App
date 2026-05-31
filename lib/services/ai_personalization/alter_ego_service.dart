@@ -13,7 +13,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// ─────────────────────────────────────────────────────────────────────────────
 class AlterEgoService {
   static final AlterEgoService instance = AlterEgoService._();
-  AlterEgoService._() { _load(); }
+  AlterEgoService._() { _ready = _load(); }
+
+  /// Awaits until the mode has finished loading from SharedPreferences.
+  late final Future<void> _ready;
+  Future<void> get ready => _ready;
 
   static const _modeKey = 'alter_ego_mode_v1';
   static const _autoKey = 'alter_ego_auto_v1';

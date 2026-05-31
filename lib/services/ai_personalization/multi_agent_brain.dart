@@ -4,6 +4,7 @@ import 'package:anime_waifu/services/utilities_core/presence_message_generator.d
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 import 'package:anime_waifu/services/memory_context/memory_timeline_service.dart';
 import 'package:anime_waifu/services/memory_context/conversation_thread_memory.dart';
+import 'package:anime_waifu/services/utilities_core/proactive_engine_service.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// MultiAgentBrainService
@@ -21,7 +22,15 @@ import 'package:anime_waifu/services/memory_context/conversation_thread_memory.d
 /// ─────────────────────────────────────────────────────────────────────────────
 class MultiAgentBrainService {
   static final MultiAgentBrainService instance = MultiAgentBrainService._();
-  MultiAgentBrainService._();
+  MultiAgentBrainService._() {
+    _removeProactiveListener = ProactiveEngineService.instance.addListener(
+      (msg, trigger) {
+        // Proactive trigger received — could influence planning
+      },
+    );
+  }
+
+  late final void Function() _removeProactiveListener;
 
   static const _planKey = 'mab_next_plan_v1';
   static DateTime? _lastCallTime;
@@ -50,7 +59,7 @@ class MultiAgentBrainService {
 
     // Cost guard: max 30 calls per hour
     _callCount++;
-    if (_callCount > _maxCallsPerHour) {
+    if (_callCount >= _maxCallsPerHour) {
       // Reset counter every hour
       final now = DateTime.now();
       if (_lastCallTime != null && 
@@ -219,6 +228,10 @@ class MultiAgentBrainService {
     final hint = hints[_nextPlan];
     if (hint == null) return '';
     return '\n// [PLANNER HINT]: $hint\n';
+  }
+
+  void dispose() {
+    _removeProactiveListener();
   }
 }
 

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 /// ─────────────────────────────────────────────────────────────────────────────
 /// AttentionFocusSystem
 ///
@@ -130,7 +132,7 @@ class AttentionFocusSystem {
       'You\'re taking ages to reply… are you okay?',
       '…Am I talking to myself right now? 😑',
     ];
-    return reactions[DateTime.now().second % reactions.length];
+    return reactions[math.Random().nextInt(reactions.length)];
   }
 
   // ── Metrics ───────────────────────────────────────────────────────────────

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -233,8 +234,7 @@ class AICopilotService {
     }
 
     final selectedSuggestion = suggestions.isNotEmpty
-        ? suggestions[(suggestions.length * DateTime.now().millisecond) %
-            suggestions.length]
+        ? suggestions[math.Random().nextInt(suggestions.length)]
         : 'Hi there! How\'s your day going?';
 
     return ProactiveSuggestion(

@@ -13,7 +13,11 @@ import 'package:flutter/material.dart';
 /// ─────────────────────────────────────────────────────────────────────────────
 class PersonalityEngine extends ChangeNotifier {
   static final PersonalityEngine instance = PersonalityEngine._();
-  PersonalityEngine._() { _init(); }
+  PersonalityEngine._() { _ready = _init(); }
+
+  /// Awaits until the engine has finished loading from Firestore.
+  late final Future<void> _ready;
+  Future<void> get ready => _ready;
 
   // ── Traits (0 – 100) ───────────────────────────────────────────────────────
   double _affection    = 60;   // how much she cares right now

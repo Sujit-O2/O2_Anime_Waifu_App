@@ -15,6 +15,8 @@ class EmotionalAIService {
   EmotionalAIService._internal();
 
   late SharedPreferences _prefs;
+  // NOTE: DateTime keys can collide if two states are recorded in the same millisecond.
+  // This is acceptable here as emotional states are non-critical and collisions are rare.
   final Map<DateTime, EmotionalState> _emotionalHistory = {};
   final Map<String, ComfortResponse> _comfortResponses = {};
 
