@@ -263,7 +263,7 @@ class PersonalityEvolutionService {
       final data = {
         'traits': _traits.map((k, v) => MapEntry(k.name, v)),
         'interactionHistory':
-            _interactionHistory.take(500).map((r) => r.toJson()).toList(),
+            _interactionHistory.take(2000).map((r) => r.toJson()).toList(),
         'behaviorPatterns': _behaviorPatterns,
         'totalInteractions': _totalInteractions,
         'lastEvolution': _lastEvolution?.toIso8601String(),
@@ -284,7 +284,7 @@ class PersonalityEvolutionService {
 
         _traits.clear();
         (data['traits'] as Map<String, dynamic>).forEach((k, v) {
-          final trait = PersonalityTrait.values.firstWhere((t) => t.name == k);
+          final trait = PersonalityTrait.values.firstWhere((t) => t.name == k, orElse: () => PersonalityTrait.playfulness);
           _traits[trait] = (v as num).toDouble();
         });
 

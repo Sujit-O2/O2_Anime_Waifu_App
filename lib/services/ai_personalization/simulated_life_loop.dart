@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 
@@ -154,7 +155,7 @@ class SimulatedLifeLoop {
   }
 
   String _pick(List<String> opts) =>
-      opts[DateTime.now().millisecond % opts.length];
+      opts[math.Random().nextInt(opts.length)];
 }
 
 enum LifeState {
