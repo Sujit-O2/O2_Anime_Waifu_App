@@ -13,6 +13,7 @@ import 'package:http/http.dart' as http;
 class TtsService {
   final AudioPlayer _player = AudioPlayer();
   final FlutterTts _flutterTts = FlutterTts();
+  StreamSubscription? _playerCompleteSub;
   double _speedMultiplier = 1.0;
 
   /// Set playback speed multiplier (0.5 - 2.0)
@@ -32,7 +33,7 @@ class TtsService {
   bool _fallbackVoiceConfigured = false;
   String _fallbackVoiceSignature = '';
 
-  static const Duration _ttsRequestTimeout = Duration(seconds: 18);
+  static const Duration _ttsRequestTimeout = Duration(seconds: 25);
 
   String get _effectiveApiKey {
     if (_apiKeyOverride.trim().isNotEmpty) return _apiKeyOverride.trim();
@@ -68,16 +69,17 @@ class TtsService {
     String? voiceOverride,
   }) {
     // Reset or set API key override
-    if (apiKeyOverride == null) {
+    // Treat null OR empty string the same: reset to use .env key
+    if (apiKeyOverride == null || apiKeyOverride.trim().isEmpty) {
       _apiKeyOverride = ''; // Reset to use .env key
-    } else if (apiKeyOverride.trim().isNotEmpty) {
+    } else {
       _apiKeyOverride = apiKeyOverride.trim();
     }
     
     // Reset or set model override
-    if (modelOverride == null) {
+    if (modelOverride == null || modelOverride.trim().isEmpty) {
       _modelOverride = ''; // Reset to default
-    } else if (modelOverride.trim().isNotEmpty) {
+    } else {
       _modelOverride = modelOverride.trim();
     }
     
@@ -88,7 +90,7 @@ class TtsService {
   }
 
   TtsService() {
-    _player.onPlayerComplete.listen((_) {
+    _playerCompleteSub = _player.onPlayerComplete.listen((_) {
       _notifyComplete(_playerSessionId);
     });
 
@@ -133,7 +135,10 @@ class TtsService {
         .toList();
 
     if (keys.isEmpty) {
-      if (kDebugMode) debugPrint('❌ TTS: API key is missing or empty');
+      if (kDebugMode) {
+        debugPrint('⚠️ TTS: No API key configured. Set API_KEY in .env or dev settings.');
+        debugPrint('❌ TTS: API key is missing or empty. _apiKeyOverride="$_apiKeyOverride", dotenv.env["API_KEY"]="${dotenv.env['API_KEY']}"');
+      }
       return null;
     }
 
@@ -171,8 +176,11 @@ class TtsService {
           return response.bodyBytes;
         } else {
           if (kDebugMode) {
+            final bodyPreview = response.body.length > 300
+                ? response.body.substring(0, 300)
+                : response.body;
             debugPrint(
-              '❌ TTS: API Error (Key ${i + 1}/${keys.length}): ${response.statusCode} - ${response.body.substring(0, response.body.length > 200 ? 200 : response.body.length)}');
+              '❌ TTS: API Error (Key ${i + 1}/${keys.length}): ${response.statusCode} - $bodyPreview');
           }
         }
       } on TimeoutException catch (_) {
@@ -384,6 +392,8 @@ class TtsService {
     _completionGuard?.cancel();
     _completionGuard = null;
     _activeSessionId = 0;
+    await _playerCompleteSub?.cancel();
+    _playerCompleteSub = null;
     try {
       await _player.dispose();
     } catch (_) {}
