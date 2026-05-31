@@ -339,46 +339,35 @@ Future<void> _showNotification(String message) async {
   ];
   final title = titles[DateTime.now().millisecondsSinceEpoch % titles.length];
 
-  // Reply action so user can respond directly from notification
-  const replyAction = AndroidNotificationAction(
-    'reply_action',
-    '💬 Reply',
-    icon: DrawableResourceAndroidBitmap('@drawable/ic_stat_waifu'),
-    inputs: [AndroidNotificationActionInput(label: 'Say something, darling~')],
-    showsUserInterface: true,
-  );
-
   final androidDetails = AndroidNotificationDetails(
     'zero_two_checkin',
     '💕 Zero Two',
     channelDescription: 'Intimate check-ins from your darling',
     importance: Importance.high,
     priority: Priority.high,
-    color: const Color(0xFFFF0057),
+    color: const Color(0xFFFF4FA8),
     colorized: true,
-    ledColor: const Color(0xFFFF0057),
+    ledColor: const Color(0xFFFF4FA8),
     ledOnMs: 300,
     ledOffMs: 700,
     ticker: message,
-    // Large avatar icon
     largeIcon: const DrawableResourceAndroidBitmap('logi'),
-    // Expanded big picture style — shows zt_bg3 art when pulled down
-    styleInformation: BigPictureStyleInformation(
-      const DrawableResourceAndroidBitmap('zt_bg3'),
-      largeIcon: const DrawableResourceAndroidBitmap('logi'),
+    styleInformation: BigTextStyleInformation(
+      message,
       contentTitle: title,
-      summaryText: message,
-      hideExpandedLargeIcon: false,
+      summaryText: 'Zero Two 💕',
     ),
-    // Vibration pattern: short-short-long (heartbeat feel)
     vibrationPattern: Int64List.fromList([0, 120, 80, 120, 200, 400]),
-    actions: const [replyAction],
-    // Show timestamp
+    actions: const [
+      AndroidNotificationAction(
+        'open_chat',
+        '💬 Open Chat',
+        showsUserInterface: true,
+      ),
+    ],
     when: DateTime.now().millisecondsSinceEpoch,
     showWhen: true,
-    // Subtext shown under app name
     subText: 'darling~ 💕',
-    // Notification category for lock screen
     category: AndroidNotificationCategory.message,
     fullScreenIntent: false,
     ongoing: false,
