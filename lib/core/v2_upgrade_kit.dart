@@ -632,7 +632,7 @@ class WaifuCommentary extends StatelessWidget {
       <String, _CommentaryConfig>{
     'achievement': const _CommentaryConfig(
       icon: Icons.workspace_premium,
-      title: 'Zero Two Is Proud',
+      title: 'Zero Two Is Impressed',
       message:
           'You have real momentum right now, darling. Keep stacking wins while the spark is hot.',
       gradient: V2Theme.primaryGradient,

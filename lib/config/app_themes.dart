@@ -290,6 +290,8 @@ class AppThemes {
     _styleCache.clear();
   }
 
+  // These caches should be cleared when the theme or custom accent color changes.
+  // The customAccentColor setter already handles clearing them.
   static final Map<AppThemeMode, ThemeData> _themeCache = {};
   static final Map<AppThemeMode, ThemeData> _lightThemeCache = {};
   static final Map<AppThemeMode, ThemeStyle> _styleCache = {};
@@ -846,19 +848,22 @@ class AppThemes {
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: panelMuted,
+        backgroundColor: Colors.white.withValues(alpha: 0.06),
         selectedColor: effectivePrimary.withValues(alpha: 0.22),
         disabledColor: onSurface.withValues(alpha: 0.04),
-        side: BorderSide(color: outline),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        side: BorderSide(color: outline.withValues(alpha: 0.25)),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
         ),
         labelStyle: textTheme.bodySmall?.copyWith(
           color: onSurfaceMuted,
           fontWeight: FontWeight.w600,
+          fontSize: 12,
         ),
         showCheckmark: false,
+        elevation: 0,
+        pressElevation: 2,
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(

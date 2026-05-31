@@ -202,14 +202,14 @@ class SettingsProvider extends ChangeNotifier {
     if (devTtsModelOverride.trim().isNotEmpty) {
       return devTtsModelOverride.trim();
     }
-    return 'canopylabs/orpheus-arabic-saudi';
+    return 'canopylabs/orpheus-v1-english';
   }
 
   String get effectiveTtsVoice {
     if (devTtsVoiceOverride.trim().isNotEmpty) {
       return devTtsVoiceOverride.trim();
     }
-    return 'aisha';
+    return 'autumn';
   }
 
   ImageProvider imageProviderFor({
@@ -345,10 +345,10 @@ class SettingsProvider extends ChangeNotifier {
     } else {
       // Default favorites
       customFavorites = [
-        {'name': 'Voice Call', 'icon': 'call_rounded', 'color': '0xFF00E676', 'action': 'voice_call'},
         {'name': 'Cloud Videos', 'icon': 'cloud_queue_rounded', 'color': '0xFF00BCD4', 'action': 'cloud_videos', 'badge': 'HD'},
         {'name': 'Manga Reader', 'icon': 'menu_book_rounded', 'color': '0xFFBB52FF', 'action': 'manga'},
         {'name': 'Music Player', 'icon': 'music_note_rounded', 'color': '0xFF1DE9B6', 'action': 'music'},
+        {'name': 'Movies', 'icon': 'movie_outlined', 'color': '0xFFFF9800', 'action': 'movie_recommender'},
       ];
     }
     notifyListeners();

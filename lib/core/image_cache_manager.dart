@@ -24,10 +24,10 @@ class ImageCacheManager {
   bool _isInitialized = false;
 
   // Configuration
-  static const int maxMemoryCacheSize = 60;
-  static const Duration memoryCacheDuration = Duration(hours: 12);
-  static const Duration diskCacheDuration = Duration(days: 3);
-  static const int maxDiskCacheObjects = 40;
+  static const int maxMemoryCacheSize = 25; // reduced from 60
+  static const Duration memoryCacheDuration = Duration(hours: 6);
+  static const Duration diskCacheDuration = Duration(days: 2);
+  static const int maxDiskCacheObjects = 30; // reduced from 40
 
   /// Initialize cache manager
   Future<void> initialize() async {
@@ -256,6 +256,7 @@ class ImageCacheManager {
   Timer? _cleanupTimer;
 
   void startAutoCleanup({Duration interval = const Duration(hours: 1)}) {
+    _cleanupTimer?.cancel();
     _cleanupTimer = Timer.periodic(interval, (_) {
       cleanupExpiredCache();
     });
