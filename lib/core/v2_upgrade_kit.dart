@@ -556,6 +556,10 @@ class WaifuCommentary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return const SizedBox.shrink();
+  }
+  // ignore: unused_element
+  Widget _buildOld(BuildContext context) {
     var config = _commentary[mood] ?? _commentary['neutral']!;
     if (text != null) {
       config = _CommentaryConfig(
