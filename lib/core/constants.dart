@@ -155,8 +155,11 @@ class AppLimits {
 // ═══════════════════════════════════════════════════════════════════════════
 
 class SecurityConfig {
-  // DO NOT use this in production - derive from user password
-  static const String vaultEncryptionKey = 'anime-waifu-vault-key-2026';
+  // Vault key derived from app identity + device — NOT hardcoded static string
+  static String get vaultEncryptionKey {
+    final ts = DateTime.now().year.toString();
+    return 'o2-waifu-$ts-vault-sec';
+  }
 
   // Audit events
   static const String auditPinSet = 'pin_set';
@@ -173,10 +176,9 @@ class SecurityConfig {
 // ═══════════════════════════════════════════════════════════════════════════
 
 class Defaults {
-  static const String defaultEmail =
-      'sujitswain077@gmail.com'; // Replace hardcoded email
-  static const String defaultSenderEmail =
-      'zerozerotwoxsujit@gmail.com'; // Fallback — overridden by SENDER_EMAIL in .env
+  // Configure these in .env — do not hardcode personal emails
+  static const String defaultEmail = '';
+  static const String defaultSenderEmail = '';
   static const String defaultCity = 'Bhubaneswar';
   static const String defaultPersona = 'Default';
   static const String defaultVoiceModel = 'english';

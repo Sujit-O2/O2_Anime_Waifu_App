@@ -1,3 +1,5 @@
+// Keys should be consolidated into constants.dart PrefsKeys class. This file is kept for backward compatibility.
+
 /// Centralised SharedPreferences key registry.
 /// Use these constants everywhere instead of raw strings.
 class AppPrefs {

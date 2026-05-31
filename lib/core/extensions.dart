@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 
 import 'constants.dart';
@@ -116,7 +118,8 @@ extension DateTimeExtensions on DateTime {
     if (isToday) return 'Today';
     if (isYesterday) return 'Yesterday';
     if (isTomorrow) return 'Tomorrow';
-    return 'MMM d, yyyy'.toString();
+    final months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return '${months[month - 1]} $day, $year';
   }
 
   /// Format time only
@@ -176,16 +179,6 @@ extension DateTimeExtensions on DateTime {
 // ============================================================================
 
 extension ListExtensions<T> on List<T> {
-  /// Check if list is empty
-  bool get isEmpty {
-    return length == 0;
-  }
-
-  /// Check if list is not empty
-  bool get isNotEmpty {
-    return length > 0;
-  }
-
   /// Get first element or null
   T? get firstOrNull {
     return isEmpty ? null : first;
@@ -445,7 +438,7 @@ extension DurationExtensions on Duration {
 extension DoubleExtensions on double {
   /// Round to decimal places
   double roundToDecimals(int decimals) {
-    final mod = 10.0 * decimals;
+    final mod = pow(10, decimals).toDouble();
     return (this * mod).round() / mod;
   }
 
@@ -462,7 +455,7 @@ extension DoubleExtensions on double {
 extension IntExtensions on int {
   /// Format as currency
   String toCurrency() {
-    return '${AppearanceConstants.paddingSmall.toStringAsFixed(0)}$this';
+    return '₹$this';
   }
 
   /// Check if number is even
