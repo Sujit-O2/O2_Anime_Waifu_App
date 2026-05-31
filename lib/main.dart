@@ -370,7 +370,10 @@ void _registerLazyPlatformServices() {
         callbackDispatcher,
         isInDebugMode: false,
       );
-      await proactive_worker.syncProactiveBackgroundSchedule();
+      // Auto-enable background proactive on every startup
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('true_background_proactive_enabled', true);
+      await proactive_worker.configureProactiveBackgroundTask(enabled: true);
     } catch (e) {
       if (kDebugMode) debugPrint('Workmanager bootstrap failed: $e');
     }
@@ -4392,15 +4395,13 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
           _wakeWordEnabledByUser,
     );
 
-    // Auto-enable WorkManager fallback if we have an API key and proactive is on
-    if (apiKey.isNotEmpty && _proactiveEnabled) {
+    // Always enable WorkManager for background notifications
+    if (apiKey.isNotEmpty) {
       try {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setBool('true_background_proactive_enabled', true);
         await proactive_worker.configureProactiveBackgroundTask(
           enabled: true,
-          interval:
-              Duration(seconds: _proactiveIntervalSeconds.clamp(900, 86400)),
         );
       } catch (e) {
         if (kDebugMode) debugPrint('WorkManager auto-enable failed: $e');

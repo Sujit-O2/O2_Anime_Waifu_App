@@ -33,9 +33,9 @@ class ProactiveEngineService {
   static const _minGapMin         = 30;   // min gap between any proactive msg
   static const _checkIntervalSec  = 60;   // how often we check conditions
   
-  // Random interval config (1-5 hours)
-  static const _minIntervalHours = 1;
-  static const _maxIntervalHours = 5;
+  // Random interval config (0-3 hours)
+  static const _minIntervalHours = 0.5;
+  static const _maxIntervalHours = 3;
   static const _randomIntervalKey = 'pe2_use_random_interval';
   static const _nextMsgTimeKey = 'pe2_next_msg_time';
 

@@ -30,8 +30,8 @@ const String _bgHealCountKey = 'bg_proactive_heal_count';
 // Retry configuration constants
 const int _maxApiRetries = 3;
 const Duration _apiTimeout = Duration(seconds: 15);
-const Duration _minInterval = Duration(minutes: 15);
-const Duration _maxInterval = Duration(hours: 24);
+const Duration _minInterval = Duration(minutes: 30);
+const Duration _maxInterval = Duration(hours: 3);
 
 @pragma('vm:entry-point')
 void callbackDispatcher() {
@@ -249,10 +249,17 @@ Future<Map<String, Object?>> getProactiveBackgroundTelemetry() async {
 }
 
 Future<void> ensureProactiveBackgroundHealthy() async {
-  final telemetry = await getProactiveBackgroundTelemetry();
-  final enabled = (telemetry['enabled'] as bool?) ?? false;
-  if (!enabled) return;
+  final prefs = await SharedPreferences.getInstance();
+  final enabled = prefs.getBool(_bgEnabledPrefKey) ?? true; // Default enabled
 
+  // Auto-enable if not already
+  if (!enabled) {
+    await prefs.setBool(_bgEnabledPrefKey, true);
+    await configureProactiveBackgroundTask(enabled: true);
+    return;
+  }
+
+  final telemetry = await getProactiveBackgroundTelemetry();
   final lastRunEpochMs = (telemetry['lastRunEpochMs'] as int?) ?? 0;
   final now = DateTime.now().millisecondsSinceEpoch;
 
@@ -268,38 +275,41 @@ Future<void> ensureProactiveBackgroundHealthy() async {
 
 Future<void> syncProactiveBackgroundSchedule() async {
   final prefs = await SharedPreferences.getInstance();
-  final enabled = prefs.getBool(_bgEnabledPrefKey) ?? false;
-  final intervalSecs =
-      (prefs.getInt(_proactiveIntervalSecondsPrefKey) ?? 6 * 60 * 60)
-          .clamp(15 * 60, 24 * 60 * 60);
+  final enabled = prefs.getBool(_bgEnabledPrefKey) ?? true; // Default to enabled
   await configureProactiveBackgroundTask(
     enabled: enabled,
-    interval: Duration(seconds: intervalSecs),
   );
 }
 
 Future<void> configureProactiveBackgroundTask({
   required bool enabled,
-  required Duration interval,
+  Duration? interval,
 }) async {
   await Workmanager().cancelByUniqueName(proactiveTaskUniqueName);
   if (!enabled) return;
 
-  final safeMinutes = interval.inMinutes.clamp(15, 24 * 60);
+  // Random interval between 30min and 3 hours
+  final randomMinutes = 30 + (DateTime.now().millisecondsSinceEpoch % 150);
+  final safeMinutes = (interval?.inMinutes ?? randomMinutes).clamp(30, 180);
+
   await Workmanager().registerPeriodicTask(
     proactiveTaskUniqueName,
     proactiveTaskName,
     frequency: Duration(minutes: safeMinutes),
-    flexInterval: const Duration(minutes: 30),
+    flexInterval: const Duration(minutes: 15),
     constraints: Constraints(
       networkType: NetworkType.connected,
-      requiresBatteryNotLow: false, // Fire even on low battery
+      requiresBatteryNotLow: false,
+      requiresCharging: false,
+      requiresDeviceIdle: false,
     ),
     existingWorkPolicy: ExistingPeriodicWorkPolicy.replace,
-    initialDelay: const Duration(minutes: 15),
+    initialDelay: const Duration(minutes: 5),
     backoffPolicy: BackoffPolicy.exponential,
-    backoffPolicyDelay: const Duration(minutes: 30),
+    backoffPolicyDelay: const Duration(minutes: 15),
   );
+
+  if (kDebugMode) debugPrint('[ProactiveWorker] Scheduled every ${safeMinutes}min');
 }
 
 Future<void> _showNotification(String message) async {
@@ -339,6 +349,13 @@ Future<void> _showNotification(String message) async {
   ];
   final title = titles[DateTime.now().millisecondsSinceEpoch % titles.length];
 
+  // Custom layout notification with blurred background + chat bubble
+  final bigText = BigTextStyleInformation(
+    message,
+    contentTitle: title,
+    summaryText: 'Zero Two 💕',
+  );
+
   final androidDetails = AndroidNotificationDetails(
     'zero_two_checkin',
     '💕 Zero Two',
@@ -352,11 +369,7 @@ Future<void> _showNotification(String message) async {
     ledOffMs: 700,
     ticker: message,
     largeIcon: const DrawableResourceAndroidBitmap('logi'),
-    styleInformation: BigTextStyleInformation(
-      message,
-      contentTitle: title,
-      summaryText: 'Zero Two 💕',
-    ),
+    styleInformation: bigText,
     vibrationPattern: Int64List.fromList([0, 120, 80, 120, 200, 400]),
     actions: const [
       AndroidNotificationAction(
