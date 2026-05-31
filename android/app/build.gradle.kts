@@ -47,13 +47,10 @@ android {
 
     defaultConfig {
         applicationId = "com.example.anime_waifu"
-        minSdkVersion(24)  // Required by flutter_inappwebview (WebView APIs)
+        minSdkVersion(24)
         targetSdkVersion(37)
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        // Only ship arm64-v8a — covers 99%+ of modern Android devices.
-        // Drops x86_64 (emulators) and armeabi-v7a (32-bit, pre-2016 phones).
-        // This alone cuts native lib size by ~2/3 (~70MB saved).
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
@@ -67,19 +64,17 @@ android {
         }
         release {
             signingConfig = signingConfigs.getByName("debug")
-            // Temporarily disabled due to memory constraints
             isMinifyEnabled = false
             isShrinkResources = false
             ndk {
                 debugSymbolLevel = "NONE"
             }
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
         }
     }
 }
+
+// mobile_scanner: use Play Services dynamic download instead of bundled ML Kit model (~8-15MB saved)
+project.ext.set("dev.steenbakker.mobile_scanner.useUnbundled", "true")
 
 kotlin {
     compilerOptions {
