@@ -328,94 +328,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
     );
   }
 
-  Widget drawerPulseStat({
-    required String label,
-    required String value,
-    required IconData icon,
-    required Color color,
-  }) {
-    return Expanded(
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 3),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          gradient: LinearGradient(
-            colors: [
-              color.withValues(alpha: 0.08),
-              Colors.white.withValues(alpha: 0.04),
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          border: Border.all(
-            color: color.withValues(alpha: 0.3),
-            width: 1.5,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: color.withValues(alpha: 0.15),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-              spreadRadius: -2,
-            )
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    color.withValues(alpha: 0.3),
-                    color.withValues(alpha: 0.15),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(10),
-                boxShadow: [
-                  BoxShadow(
-                    color: color.withValues(alpha: 0.4),
-                    blurRadius: 8,
-                    spreadRadius: -1,
-                  ),
-                ],
-              ),
-              child: Icon(icon, color: color, size: 20),
-            ),
-            const SizedBox(height: 10),
-            ShaderMask(
-              shaderCallback: (bounds) => LinearGradient(
-                colors: [color, color.withValues(alpha: 0.7)],
-              ).createShader(bounds),
-              child: Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.outfit(
-                  color: Colors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0.5,
-                ),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: GoogleFonts.outfit(
-                color: Colors.white54,
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 0.8,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+
 
   // ═══ STAT ITEM ═══
   Widget _statItem(IconData icon, String value, String label, Color color) {
@@ -445,73 +358,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
     );
   }
 
-  // ═══ QUICK TOGGLE ═══
-  Widget _quickToggle(
-      IconData icon, String label, bool value, Function(bool) onToggle) {
-    return GestureDetector(
-      onTap: () => onToggle(!value),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
-          color: value ? primary.withValues(alpha: 0.2) : tokens.panel,
-          border: Border.all(
-            color: value
-                ? primary.withValues(alpha: 0.4)
-                : tokens.outline.withValues(alpha: 0.3),
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 14, color: value ? primary : tokens.textMuted),
-            const SizedBox(width: 4),
-            Text(label,
-                style: GoogleFonts.outfit(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: value ? primary : tokens.textMuted,
-                )),
-          ],
-        ),
-      ),
-    );
-  }
 
-  // ═══ ACTION BUTTON ═══
-  Widget _actionBtn(IconData icon, String label, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          gradient: LinearGradient(
-            colors: [
-              primary.withValues(alpha: 0.1),
-              Colors.transparent,
-            ],
-          ),
-          border: Border.all(
-            color: primary.withValues(alpha: 0.2),
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: primary, size: 18),
-            const SizedBox(width: 8),
-            Text(label,
-                style: GoogleFonts.outfit(
-                  color: colors.onSurface,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                )),
-          ],
-        ),
-      ),
-    );
-  }
 
   // ═══ HELPER METHODS FOR CUSTOM FAVORITES ═══
   IconData _getIconFromString(String iconName) {
@@ -545,19 +392,6 @@ extension _MainDrawerExtension on _ChatHomePageState {
 
   void _handleFavoriteAction(String action) {
     switch (action) {
-      case 'voice_call':
-        Navigator.push(
-            context,
-            MaterialPageRoute(
-                builder: (_) => WaifuVoiceCallScreen(
-                      waifuImageAsset: _chatImageAsset,
-                      waifuName: _selectedPersona == 'Default'
-                          ? 'Zero Two'
-                          : _selectedPersona,
-                      onMicPressed: () =>
-                          unawaited(_startContinuousListening()),
-                    )));
-        break;
       case 'cloud_videos':
         updateState(() => _navIndex = 12);
         break;
@@ -622,23 +456,119 @@ extension _MainDrawerExtension on _ChatHomePageState {
     final tiles = <Widget>[];
     for (var i = 0; i < _customFavorites.length; i++) {
       final fav = _customFavorites[i];
-      final name = fav['name'] as String;
-      final iconName = fav['icon'] as String;
-      final colorVal =
-          int.tryParse(fav['color'] as String? ?? '0xFFFF9800') ?? 0xFFFF9800;
+      final name = (fav['name'] as String?) ?? 'Unknown';
+      final iconName = (fav['icon'] as String?) ?? 'star_rounded';
+      final colorRaw = fav['color'];
+      final colorVal = colorRaw is int
+          ? colorRaw
+          : int.tryParse(colorRaw?.toString() ?? '') ?? 0xFFFF9800;
       final color = Color(colorVal);
       final badge = fav['badge'] as String?;
-      final action = fav['action'] as String?;
+      final action = (fav['action'] as String?) ?? '';
 
-      tiles.add(drawerTile(
-        name,
-        _getIconFromString(iconName),
-        color,
-        () => _handleFavoriteAction(action ?? ''),
+      if (action.isEmpty) continue;
+
+      tiles.add(_favoriteTile(
+        name: name,
+        iconName: iconName,
+        color: color,
+        index: i,
+        onTap: () => _handleFavoriteAction(action),
         badge: badge,
       ));
     }
+    if (tiles.isEmpty) {
+      tiles.add(
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+          child: Text(
+            'No shortcuts added yet.\nTap below to customize!',
+            textAlign: TextAlign.center,
+            style: GoogleFonts.outfit(
+              color: colors.onSurface.withValues(alpha: 0.5),
+              fontSize: 13,
+            ),
+          ),
+        ),
+      );
+    }
     return tiles;
+  }
+
+  Widget _favoriteTile({
+    required String name,
+    required String iconName,
+    required Color color,
+    required int index,
+    required VoidCallback onTap,
+    String? badge,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: color.withValues(alpha: 0.08),
+            border: Border.all(color: color.withValues(alpha: 0.2)),
+          ),
+          child: Row(
+            children: [
+              Icon(_getIconFromString(iconName), color: color, size: 20),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  name,
+                  style: GoogleFonts.outfit(
+                    color: colors.onSurface,
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
+              if (badge != null && badge.isNotEmpty)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    badge,
+                    style: GoogleFonts.outfit(
+                      color: color,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              const SizedBox(width: 8),
+              GestureDetector(
+                onTap: () async {
+                  final currentFavs =
+                      List<Map<String, dynamic>>.from(_customFavorites);
+                  if (index >= 0 && index < currentFavs.length) {
+                    currentFavs.removeAt(index);
+                    await _sp.setCustomFavorites(currentFavs);
+                    _triggerRebuild();
+                  }
+                },
+                child: Icon(
+                  Icons.close_rounded,
+                  color: Colors.redAccent.withValues(alpha: 0.6),
+                  size: 16,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _availableFeatureChip(
@@ -703,49 +633,9 @@ extension _MainDrawerExtension on _ChatHomePageState {
     );
   }
 
-  Widget _favoriteItem(
-      String name, String iconName, String colorStr, int index) {
-    final colorVal = int.tryParse(colorStr) ?? 0xFFFF9800;
-    final color = Color(colorVal);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        color: color.withValues(alpha: 0.1),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        children: [
-          Icon(_getIconFromString(iconName), color: color, size: 20),
-          const SizedBox(width: 12),
-          Expanded(
-              child: Text(name,
-                  style: GoogleFonts.outfit(
-                      color: colors.onSurface, fontWeight: FontWeight.w500))),
-          IconButton(
-            icon: Icon(Icons.delete_outline,
-                color: Colors.redAccent.withValues(alpha: 0.7), size: 20),
-            onPressed: () async {
-              await _sp.removeFavorite(index);
-              _triggerRebuild();
-            },
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(),
-          ),
-        ],
-      ),
-    );
-  }
 
   void _showFavoritesCustomizationDialog(BuildContext context) {
     final availableFeatures = [
-      {
-        'name': 'Voice Call',
-        'icon': 'call_rounded',
-        'color': '0xFF4CAF50',
-        'action': 'voice_call'
-      },
       {
         'name': 'Videos',
         'icon': 'cloud_queue_rounded',
@@ -1435,7 +1325,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      'v12.02',
+                                      'v13.02',
                                       style: GoogleFonts.jetBrainsMono(
                                         color: primary,
                                         fontSize: 10,
@@ -1665,23 +1555,9 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                       Colors.deepPurpleAccent,
                                       () => Navigator.pushNamed(
                                           context, '/ai-art-generator'),
-                                      badge: 'NEW'),
-                                  drawerTile(
-                                      'AI Video',
-                                      Icons.videocam_rounded,
-                                      Colors.deepPurple,
-                                      () => Navigator.pushNamed(
-                                          context, '/video-gen'),
-                                      badge: 'NEW'),
-                                  drawerTile(
-                                      'AI Audio',
-                                      Icons.music_note_rounded,
-                                      Colors.purpleAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/audio-gen'),
-                                      badge: 'NEW'),
-                                  drawerTile(
-                                      'Writing Helper',
+                                       badge: 'NEW'),
+                                   drawerTile(
+                                       'Writing Helper',
                                       Icons.edit_note_rounded,
                                       Colors.lightBlueAccent,
                                       () => Navigator.pushNamed(

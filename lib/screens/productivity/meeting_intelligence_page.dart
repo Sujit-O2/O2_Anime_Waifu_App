@@ -103,6 +103,7 @@ class _MeetingIntelligencePageState extends State<MeetingIntelligencePage> {
       ),
     );
     if (date == null) return null;
+    if (!ctx.mounted) return null;
     final time = await showTimePicker(
       context: ctx,
       initialTime: TimeOfDay.fromDateTime(initial),

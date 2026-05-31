@@ -21,6 +21,9 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
   bool _showConfirm = false;
   String? _deletionStatus;
   int _deletedCollections = 0;
+  int _countdown = 5;
+  String _confirmText = '';
+  bool _countdownDone = false;
 
   @override
   void initState() {
@@ -29,6 +32,21 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     )..forward();
+  }
+
+  void _startCountdown() {
+    _countdown = 5;
+    _countdownDone = false;
+    Future.doWhile(() async {
+      await Future.delayed(const Duration(seconds: 1));
+      if (!mounted) return false;
+      setState(() => _countdown--);
+      if (_countdown <= 0) {
+        setState(() => _countdownDone = true);
+        return false;
+      }
+      return true;
+    });
   }
 
   @override
@@ -40,8 +58,11 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
   Future<void> _deleteAllData() async {
     if (!_showConfirm) {
       setState(() => _showConfirm = true);
+      _startCountdown();
       return;
     }
+
+    if (!_countdownDone || _confirmText != 'DELETE') return;
 
     setState(() {
       _isDeleting = true;
@@ -203,8 +224,33 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
               const SizedBox(height: 10),
 
               // Delete Button
+              if (_showConfirm) ...[
+                const SizedBox(height: 12),
+                Text(
+                  'Type "DELETE" to confirm (available in ${_countdown}s):',
+                  style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  onChanged: (v) => setState(() => _confirmText = v),
+                  style: GoogleFonts.outfit(color: Colors.white, fontSize: 14),
+                  decoration: InputDecoration(
+                    hintText: 'DELETE',
+                    hintStyle: GoogleFonts.outfit(color: Colors.white38),
+                    filled: true,
+                    fillColor: Colors.white.withValues(alpha: 0.06),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
               ElevatedButton.icon(
-                onPressed: _isDeleting ? null : _deleteAllData,
+                onPressed: (_isDeleting || !_showConfirm || !_countdownDone || _confirmText != 'DELETE')
+                    ? null
+                    : _deleteAllData,
                 icon: Icon(_showConfirm ? Icons.warning : Icons.delete),
                 label: Text(_showConfirm
                     ? '⚠️  Confirm: This cannot be undone!'

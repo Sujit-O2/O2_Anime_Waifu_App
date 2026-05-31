@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/games_gamification/achievements_service.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
@@ -304,10 +305,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                         );
                         if (confirm == true) {
-                          await FirebaseAuth.instance.signOut();
-                          if (mounted) {
-                            Navigator.of(context).popUntil((r) => r.isFirst);
-                          }
+                          try {
+                            await FirebaseAuth.instance.signOut();
+                          } catch (_) {}
+                          try {
+                            final prefs = await SharedPreferences.getInstance();
+                            await prefs.clear();
+                          } catch (_) {}
+                          if (!context.mounted) return;
+                          Navigator.of(context).popUntil((r) => r.isFirst);
                         }
                       },
                       icon: const Icon(Icons.logout_rounded,

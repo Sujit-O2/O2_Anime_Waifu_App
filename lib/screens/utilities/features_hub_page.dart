@@ -142,7 +142,7 @@ import 'package:anime_waifu/screens/utilities/voice_emotion_detector_page.dart';
 import 'package:anime_waifu/screens/utilities/voice_notes_page.dart';
 import 'package:anime_waifu/screens/utilities/waifu_dev_mode_page.dart';
 // ── Settings ──
-import 'package:anime_waifu/screens/utilities/waifu_voice_call_screen.dart';
+// Voice call screen removed per user request
 // ── New Mega Features ──
 import 'package:anime_waifu/screens/utilities/waifu_xp_level_page.dart';
 import 'package:anime_waifu/screens/utilities/workflow_engine_page.dart';
@@ -150,7 +150,7 @@ import 'package:anime_waifu/screens/utilities/workout_planner_page.dart';
 import 'package:anime_waifu/screens/utilities/year_in_review_page.dart';
 import 'package:anime_waifu/screens/utilities/zero_two_calendar_page.dart';
 import 'package:anime_waifu/screens/utilities/zero_two_facts_page.dart';
-import 'package:anime_waifu/screens/wellness/../wellness/mood_tracking_page.dart';
+import 'package:anime_waifu/screens/wellness/mood_tracking_page.dart';
 import 'package:anime_waifu/screens/wellness/breathing_page.dart';
 import 'package:anime_waifu/screens/wellness/focus_mode_page.dart';
 import 'package:anime_waifu/screens/wellness/habit_tracker_page.dart';
@@ -191,7 +191,6 @@ import 'package:anime_waifu/screens/educational/debate_critical_thinking_page.da
 import 'package:anime_waifu/screens/creative/art_direction_page.dart';
 import 'package:anime_waifu/screens/creative/collaborative_storytelling_page.dart';
 import 'package:anime_waifu/screens/creative/game_master_page.dart';
-import 'package:anime_waifu/screens/creative/music_composition_page.dart';
 
 // ── Wellness Advanced ──
 import 'package:anime_waifu/screens/wellness_advanced/hydration_nutrition_page.dart';
@@ -815,10 +814,6 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                 icon: Icons.trending_up_rounded,
                 builder: (_) => const RelationshipEvolutionPage()),
             _HubItem(
-                label: 'Voice Call',
-                icon: Icons.phone_rounded,
-                builder: (_) => const WaifuVoiceCallScreen()),
-            _HubItem(
                 label: 'Memory Timeline',
                 icon: Icons.timeline_rounded,
                 builder: (_) => const MemoryTimelinePage()),
@@ -1273,10 +1268,6 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                 label: 'Game Master',
                 icon: Icons.casino_rounded,
                 builder: (_) => const GameMasterPage()),
-            _HubItem(
-                label: 'Music Composition',
-                icon: Icons.music_note_rounded,
-                builder: (_) => const MusicCompositionPage()),
           ],
         ),
 
@@ -1822,58 +1813,7 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
     required int totalItems,
     required int visibleItems,
   }) {
-    return Column(
-      children: [
-        WaifuCommentary(mood: commentaryMood),
-        const SizedBox(height: 8),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: StatCard(
-                  title: 'Categories',
-                  value: '${_categories.length}',
-                  icon: Icons.dashboard_customize_rounded,
-                  color: V2Theme.primaryColor,
-                ),
-              ),
-              Expanded(
-                child: StatCard(
-                  title: 'Features',
-                  value: '$totalItems',
-                  icon: Icons.grid_view_rounded,
-                  color: V2Theme.secondaryColor,
-                ),
-              ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: StatCard(
-                  title: 'Visible',
-                  value: '$visibleItems',
-                  icon: Icons.visibility_rounded,
-                  color: Colors.orangeAccent,
-                ),
-              ),
-              Expanded(
-                child: StatCard(
-                  title: 'Open Section',
-                  value: _expandedIdx == null ? 'None' : '${_expandedIdx! + 1}',
-                  icon: Icons.unfold_more_rounded,
-                  color: Colors.lightGreenAccent,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
+    return const SizedBox.shrink();
   }
 
   Widget _buildCategoryCard(_HubCategory cat, int idx) {
