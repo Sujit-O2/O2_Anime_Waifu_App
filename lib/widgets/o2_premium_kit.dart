@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
-/// O2 PREMIUM UI KIT — v12.02
+/// O2 PREMIUM UI KIT — v13.02
 /// Ultra-premium glassmorphism, neon glow, shimmer, depth effects
 /// All widgets are RepaintBoundary-wrapped and GPU-friendly.
 /// ═══════════════════════════════════════════════════════════════════════════

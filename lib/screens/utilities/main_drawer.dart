@@ -946,11 +946,9 @@ extension _MainDrawerExtension on _ChatHomePageState {
                       fit: StackFit.expand,
                       children: [
                         // Static cover image to keep drawer motion smooth
-                        Image.asset(
+                        GifView.asset(
                           'assets/gif/sidebar_top.gif',
                           fit: BoxFit.cover,
-                          alignment:
-                              const Alignment(0, -0.2), // Focus on face/eyes
                         ),
 
                         // Deep Vignette + Fade to Black (seamless merge)
