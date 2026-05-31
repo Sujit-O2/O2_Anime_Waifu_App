@@ -18,8 +18,6 @@ import 'package:anime_waifu/screens/ai_tools/writing_helper_page.dart';
 import 'package:anime_waifu/screens/games/ai_story_game_page.dart';
 import 'package:anime_waifu/screens/games/anime_quiz_page.dart';
 import 'package:anime_waifu/screens/games/anime_wordle_page.dart';
-import 'package:anime_waifu/screens/games/boss_battle_page.dart';
-import 'package:anime_waifu/screens/games/daily_couple_challenge_page.dart';
 import 'package:anime_waifu/screens/games/draw_lots_page.dart';
 import 'package:anime_waifu/screens/games/gacha_collector_page.dart';
 import 'package:anime_waifu/screens/games/global_quest_board_page.dart';
@@ -36,9 +34,7 @@ import 'package:anime_waifu/screens/games/tic_tac_toe_page.dart';
 import 'package:anime_waifu/screens/games/truth_or_dare_page.dart';
 import 'package:anime_waifu/screens/games/twenty_questions_page.dart';
 import 'package:anime_waifu/screens/games/virtual_date_page.dart';
-import 'package:anime_waifu/screens/games/waifu_tier_list_page.dart';
 import 'package:anime_waifu/screens/games/word_association_page.dart';
-import 'package:anime_waifu/screens/games/word_puzzle_page.dart';
 import 'package:anime_waifu/screens/games/would_you_rather_page.dart';
 import 'package:anime_waifu/screens/games/orbital_strike_page.dart';
 import 'package:anime_waifu/screens/games/battle_cry_page.dart';
@@ -300,7 +296,6 @@ class AppRouter {
   static const String anniversary = '/anniversary';
   static const String appIconPicker = '/app-icon-picker';
   static const String bookRecommender = '/book-recommender';
-  static const String bossBattle = '/boss-battle';
   static const String breathing = '/breathing';
   static const String bucketList = '/bucket-list';
   static const String characterDatabase = '/character-database';
@@ -314,7 +309,6 @@ class AppRouter {
   static const String countdownTimer = '/countdown-timer';
   static const String dailyAffirmations = '/daily-affirmations';
   static const String dailyChallenge = '/daily-challenge';
-  static const String dailyCoupleChallenge = '/daily-couple-challenge';
   static const String dailyHoroscope = '/daily-horoscope';
   static const String dailyLoveLetter = '/daily-love-letter';
   static const String dailyTrivia = '/daily-trivia';
@@ -392,13 +386,11 @@ class AppRouter {
   static const String virtualGiftShop = '/virtual-gift-shop';
   static const String voiceCall = '/voice-call';
   static const String voiceNotes = '/voice-notes';
-  static const String waifuTierList = '/waifu-tier-list';
   static const String watchHistory = '/watch-history';
   static const String watchlist = '/watchlist';
   static const String webStreamersHub = '/web-streamers-hub';
   static const String wellnessReminders = '/wellness-reminders';
   static const String wordAssociation = '/word-association';
-  static const String wordPuzzle = '/word-puzzle';
   static const String workoutPlanner = '/workout-planner';
   static const String wouldYouRather = '/would-you-rather';
   static const String writingHelper = '/writing-helper';
@@ -566,7 +558,6 @@ class AppRouter {
         anniversary: (_) => const AnniversaryPage(),
         appIconPicker: (_) => const AppIconPickerPage(),
         bookRecommender: (_) => const BookRecommenderPage(),
-        bossBattle: (_) => const BossBattlePage(),
         breathing: (_) => const BreathingExercisePage(),
         bucketList: (_) => const BucketListPage(),
         // characterDatabase requires args — use MaterialPageRoute directly
@@ -582,7 +573,6 @@ class AppRouter {
         countdownTimer: (_) => const CountdownTimerPage(),
         dailyAffirmations: (_) => const DailyAffirmationsPage(),
         dailyChallenge: (_) => const DailyChallengePage(),
-        dailyCoupleChallenge: (_) => const DailyCoupleChallengePage(),
         dailyHoroscope: (_) => const DailyHoroscopePage(),
         dailyLoveLetter: (_) => const DailyLoveLetterPage(),
         dailyTrivia: (_) => const DailyTriviaPage(),
@@ -660,13 +650,11 @@ class AppRouter {
         virtualGiftShop: (_) => const VirtualGiftShopPage(),
         voiceCall: (_) => const WaifuVoiceCallScreen(),
         voiceNotes: (_) => const VoiceNotesPage(),
-        waifuTierList: (_) => const WaifuTierListPage(),
         watchHistory: (_) => const WatchHistoryPage(),
         watchlist: (_) => const WatchlistPage(),
         webStreamersHub: (_) => const WebStreamersHubPage(),
         wellnessReminders: (_) => const WellnessRemindersPage(),
         wordAssociation: (_) => const WordAssociationPage(),
-        wordPuzzle: (_) => const WordPuzzlePage(),
         workoutPlanner: (_) => const WorkoutPlannerPage(),
         wouldYouRather: (_) => const WouldYouRatherPage(),
         writingHelper: (_) => const WritingHelperPage(),

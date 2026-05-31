@@ -104,10 +104,6 @@ class _ComprehensiveFeaturesHubState extends State<ComprehensiveFeaturesHub> {
     _Feature('Anime Quiz', Icons.quiz_rounded, AppRouter.animeQuiz, 'Games'),
     _Feature(
         'Anime Wordle', Icons.grid_on_rounded, AppRouter.animeWordle, 'Games'),
-    _Feature(
-        'Boss Battle', Icons.shield_rounded, AppRouter.bossBattle, 'Games'),
-    _Feature('Daily Couple Challenge', Icons.favorite_rounded,
-        AppRouter.dailyCoupleChallenge, 'Games'),
     _Feature('Draw Lots', Icons.casino_rounded, AppRouter.drawLots, 'Games'),
     _Feature('Gacha Collector', Icons.card_giftcard_rounded,
         AppRouter.gachaCollector, 'Games'),
@@ -138,12 +134,8 @@ class _ComprehensiveFeaturesHubState extends State<ComprehensiveFeaturesHub> {
         AppRouter.twentyQuestions, 'Games'),
     _Feature(
         'Virtual Date', Icons.favorite_rounded, AppRouter.virtualDate, 'Games'),
-    _Feature('Waifu Tier List', Icons.format_list_numbered_rounded,
-        AppRouter.waifuTierList, 'Games'),
     _Feature('Word Association', Icons.text_fields_rounded,
         AppRouter.wordAssociation, 'Games'),
-    _Feature(
-        'Word Puzzle', Icons.extension_rounded, AppRouter.wordPuzzle, 'Games'),
     _Feature('Would You Rather', Icons.compare_arrows_rounded,
         AppRouter.wouldYouRather, 'Games'),
 

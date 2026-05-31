@@ -17,7 +17,7 @@ class DrawLotsPage extends StatefulWidget {
 
 class _DrawLotsPageState extends State<DrawLotsPage>
     with SingleTickerProviderStateMixin {
-  final List<String> _options = <String>['Option 1', 'Option 2', 'Option 3'];
+  final List<String> _options = <String>[];
   final TextEditingController _textCtrl = TextEditingController();
   final Random _rng = Random();
 

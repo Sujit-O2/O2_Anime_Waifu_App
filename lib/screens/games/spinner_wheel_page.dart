@@ -14,16 +14,7 @@ class SpinnerWheelPage extends StatefulWidget {
 
 class _SpinnerWheelPageState extends State<SpinnerWheelPage>
     with SingleTickerProviderStateMixin {
-  final List<String> _options = [
-    'Zero Two ??',
-    'Hiro ??',
-    'Ichigo ??',
-    'Goro ??',
-    'Miku ??',
-    'Zorome ?',
-    'Kokoro ??',
-    'Futoshi ??',
-  ];
+  final List<String> _options = [];
   final _textCtrl = TextEditingController();
   late AnimationController _spinCtrl;
   late Animation<double> _spinAnim;

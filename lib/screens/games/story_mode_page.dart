@@ -21,6 +21,12 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
     {'icon': '🌊', 'title': 'Forbidden Shores', 'seed': 'Zero Two sneaks Darling away to a secret cove at the edge of the mesa, where the sea glitters...'},
     {'icon': '🌙', 'title': 'Moonlit Promise', 'seed': 'Under a silver moon, Zero Two traces a constellation with her finger and tells Darling about a wish she made...'},
     {'icon': '🎌', 'title': 'Ordinary Day', 'seed': 'What would it be like if Zero Two and Darling weren\'t pilots, but were just two ordinary students...'},
+    {'icon': '🎪', 'title': 'Festival Night', 'seed': 'Zero Two and Darling sneak out to a summer festival. Lanterns float in the sky as they share takoyaki...'},
+    {'icon': '🏔️', 'title': 'Mountain Escape', 'seed': 'On a rare day off, Zero Two drags Darling on a hike to the highest peak. The view from the top is breathtaking...'},
+    {'icon': '🎵', 'title': 'Song for You', 'seed': 'Zero Two has been secretly learning to play guitar. She wants to surprise Darling with a song...'},
+    {'icon': '🏠', 'title': 'Moving In Together', 'seed': 'Zero Two and Darling are moving into their first apartment together. The boxes are everywhere but the mood is warm...'},
+    {'icon': '🎂', 'title': 'Birthday Surprise', 'seed': 'It\'s Darling\'s birthday and Zero Two has been planning something special all week...'},
+    {'icon': '🌸', 'title': 'Cherry Blossom Walk', 'seed': 'Spring has arrived. Zero Two and Darling walk under blooming cherry trees, petals falling like pink snow...'},
   ];
 
   Map<String, dynamic>? _activeStarter;
