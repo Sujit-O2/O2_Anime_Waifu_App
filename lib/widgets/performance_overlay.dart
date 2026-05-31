@@ -26,6 +26,7 @@ class _PerformanceOverlayState extends State<PerformanceOverlay> {
   final List<double> _frameTimes = [];
   DateTime _lastFrame = DateTime.now();
   Timer? _updateTimer;
+  bool _trackingFrames = true;
   double _fps = 0;
   double _avgFrameTime = 0;
   bool _visible = true;
@@ -48,7 +49,7 @@ class _PerformanceOverlayState extends State<PerformanceOverlay> {
   }
 
   void _onFrame(Duration _) {
-    if (!mounted) return;
+    if (!mounted || !_trackingFrames) return;
     final now = DateTime.now();
     final delta = now.difference(_lastFrame).inMicroseconds / 1000.0;
     _lastFrame = now;
@@ -60,6 +61,7 @@ class _PerformanceOverlayState extends State<PerformanceOverlay> {
 
   @override
   void dispose() {
+    _trackingFrames = false;
     _updateTimer?.cancel();
     super.dispose();
   }

@@ -13,7 +13,7 @@ class MilestoneCelebration {
 
   static const _messages = {
     100: "100 points! You're doing great, Darling~ 💕",
-    500: "500 already! I'm so proud of you! 🌸",
+    500: "500 already! You're on fire~ 🌸",
     1000: "1000 points!! We're truly soulmates now~ 💖",
     2500: "2500! You're incredible, my Darling! ⭐",
     5000: '5000 points!! ...I think I really love you 💕',
