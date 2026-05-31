@@ -881,9 +881,11 @@ extension _MainDebugExtension on _ChatHomePageState {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            GifView.asset(
+            Image.asset(
               'assets/gif/debug_area.gif',
               fit: BoxFit.cover,
+              filterQuality: FilterQuality.low,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
             ),
             Container(
               decoration: BoxDecoration(

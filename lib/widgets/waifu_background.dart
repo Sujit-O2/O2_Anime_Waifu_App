@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/material.dart';
-import 'package:gif_view/gif_view.dart';
+
 
 enum WaifuBgType { sfw, action, waifuGif }
 
@@ -137,27 +137,13 @@ class _WaifuBackgroundState extends State<WaifuBackground>
           child: RepaintBoundary(
             child: Opacity(
               opacity: widget.opacity,
-              child: _assetPath.endsWith('.gif')
-                  ? GifView.asset(
-                      _assetPath,
-                      fit: BoxFit.cover,
-                    )
-                  : Image.asset(
-                      _assetPath,
-                      fit: BoxFit.cover,
-                      alignment: const Alignment(0, -0.05),
-                      cacheWidth: 720,
-                      filterQuality: FilterQuality.low,
-                      frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-                        if (wasSynchronouslyLoaded) return child;
-                        return AnimatedOpacity(
-                          opacity: frame == null ? 0 : 1,
-                          duration: const Duration(milliseconds: 280),
-                          curve: Curves.easeOut,
-                          child: child,
-                        );
-                      },
-                    ),
+              child: Image.asset(
+                _assetPath,
+                fit: BoxFit.cover,
+                alignment: const Alignment(0, -0.05),
+                filterQuality: FilterQuality.low,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              ),
             ),
           ),
         ),
