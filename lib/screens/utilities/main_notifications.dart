@@ -93,7 +93,7 @@ extension _MainNotificationsExtension on _ChatHomePageState {
                 const SizedBox(width: 8),
                 _notifStatChip(
                   Icons.mark_chat_unread_rounded,
-                  '${_notifHistory.length}',
+                  '0',
                   'Unread',
                   Colors.orangeAccent,
                 ),

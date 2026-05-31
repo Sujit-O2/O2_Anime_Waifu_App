@@ -67,14 +67,11 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
   // ── Quick actions ──────────────────────────────────────────────────────────
   static const _quickActions = [
     {'label': 'Chat',        'icon': Icons.chat_bubble_rounded,    'route': '/',                    'color': 0xFFFF4FA8},
-    {'label': 'Dashboard',   'icon': Icons.dashboard_rounded,      'route': '/life-os',             'color': 0xFF00D1FF},
     {'label': 'Memory',      'icon': Icons.auto_awesome_rounded,   'route': '/memory-stack',        'color': 0xFFB388FF},
     {'label': 'Goals',       'icon': Icons.flag_rounded,           'route': '/goal-tracker',        'color': 0xFF4CAF50},
     {'label': 'Mood',        'icon': Icons.mood_rounded,           'route': '/mood-tracker',        'color': 0xFFFFD700},
-    {'label': 'Life Mgr',    'icon': Icons.auto_fix_high_rounded,  'route': '/auto-life-manager',   'color': 0xFFFF9800},
-    {'label': 'Twin',        'icon': Icons.person_pin_rounded,     'route': '/digital-twin',        'color': 0xFF00E5FF},
-    {'label': 'Brain',       'icon': Icons.psychology_rounded,     'route': '/multi-agent-brain',   'color': 0xFFFF5252},
     {'label': 'Budget',      'icon': Icons.savings_rounded,        'route': '/budget-coach',        'color': 0xFF4CAF50},
+    {'label': 'Movies',      'icon': Icons.movie_outlined,         'route': '/movie-recommender',   'color': 0xFFBB52FF},
   ];
 
   // ── Memory highlights (seeded from prefs, updated live) ───────────────────
@@ -85,11 +82,11 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
     "You haven't chatted in a while — I missed you, darling 💕",
     "Your streak is strong. Don't break it today 🔥",
     "I noticed you're most productive at night. Deep work time? 🌙",
-    "You've been growing a lot lately. I'm proud of you ✨",
     "Remember that idea you had? Let's work on it today 💡",
     'Your mood has been great this week. Keep that energy 🌟',
     "I've been thinking about you. How are you really doing? 💭",
     "You're closer to your goal than you think. Push a little more 🎯",
+    "Let's make today count, darling~ 💕",
   ];
 
   @override
@@ -198,8 +195,8 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
     if (!mounted) return;
     setState(() {
       _greeting          = '$greet, $name';
-      _moodLabel         = moodMap['label'] as String;
-      _moodColor         = moodMap['color'] as Color;
+      _moodLabel         = (moodMap['label'] as String?) ?? '';
+      _moodColor         = (moodMap['color'] as Color?) ?? _pink;
       _affectionPts      = aff.points;
       _streakDays        = aff.streakDays;
       _relationshipLevel = _levelFromPoints(aff.points);
@@ -556,10 +553,10 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 4,
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              childAspectRatio: 0.85,
+              crossAxisCount: 3,
+              mainAxisSpacing: 12,
+              crossAxisSpacing: 12,
+              childAspectRatio: 0.9,
             ),
             itemCount: _quickActions.length,
             itemBuilder: (_, i) {
@@ -577,18 +574,26 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
                 },
                 child: Column(children: [
                   Container(
-                    width: 48, height: 48,
+                    width: 52, height: 52,
                     decoration: BoxDecoration(
-                      color: color.withAlpha(25),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: color.withAlpha(80)),
+                      color: color.withAlpha(30),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: color.withAlpha(60)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: color.withAlpha(25),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
-                    child: Icon(a['icon'] as IconData, color: color, size: 22),
+                    child: Icon(a['icon'] as IconData, color: color, size: 24),
                   ),
-                  const SizedBox(height: 5),
+                  const SizedBox(height: 6),
                   Text(a['label'] as String,
                       style: const TextStyle(
-                          color: Colors.white54, fontSize: 10),
+                          color: Colors.white60, fontSize: 11,
+                          fontWeight: FontWeight.w500),
                       textAlign: TextAlign.center),
                 ]),
               );

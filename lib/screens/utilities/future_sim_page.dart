@@ -65,7 +65,7 @@ class _FutureSimPageState extends State<FutureSimPage> with TickerProviderStateM
         'streak': streak,
         'goalsActive': goalCount,
         'growth': streak >= 7 ? '📈 Exponential Growth' : streak >= 3 ? '📊 Steady Progress' : '📉 Needs Improvement',
-        'personality': streak >= 7 ? 'Disciplined & focused — your future self is proud!' : streak >= 3 ? 'Making progress but inconsistent. Try building streaks.' : 'Not enough data yet. Start building daily habits!',
+        'personality': streak >= 7 ? 'Disciplined & focused — keep this momentum going!' : streak >= 3 ? 'Making progress but inconsistent. Try building streaks.' : 'Not enough data yet. Start building daily habits!',
         'skills': projectedXp > 2000 ? ['Leadership', 'Coding mastery', 'Self-discipline'] : projectedXp > 1000 ? ['Consistency', 'Problem-solving'] : ['Getting started'],
       };
     });

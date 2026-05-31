@@ -19,6 +19,10 @@ class _MovieRecommenderPageState extends State<MovieRecommenderPage>
   String _selectedGenre = 'Action';
   final _searchCtrl = TextEditingController();
   late AnimationController _fadeCtrl;
+  final Map<String, List<Map<String, dynamic>>> _cache = {};
+  int _currentPage = 1;
+  bool _hasMore = true;
+  static const _pageSize = 10;
 
   static const _genres = [
     'Action',
@@ -47,21 +51,58 @@ class _MovieRecommenderPageState extends State<MovieRecommenderPage>
   }
 
   Future<void> _load(String query) async {
+    // Check cache first
+    if (_cache.containsKey(query) && _cache[query]!.isNotEmpty) {
+      if (mounted) {
+        setState(() {
+          _movies = _cache[query]!;
+          _hasMore = _movies.length >= _pageSize;
+        });
+        _fadeCtrl.reset();
+        _fadeCtrl.forward();
+      }
+      return;
+    }
+
     setState(() {
       _loading = true;
       _movies = [];
+      _currentPage = 1;
+      _hasMore = true;
     });
     _fadeCtrl.reset();
     try {
-      // Use JikanAPI: search anime movies
       final results = await FreeApisService.instance.searchAnimeMovies(query);
       if (mounted) {
-        setState(() => _movies = results);
+        // Cache full results, show first page
+        _cache[query] = results;
+        setState(() {
+          _movies = results.take(_pageSize).toList();
+          _hasMore = results.length > _pageSize;
+        });
         _fadeCtrl.forward();
       }
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  void _loadMore() {
+    if (!mounted) return;
+    if (_loading || !_hasMore) return;
+    final query = '${_selectedGenre.toLowerCase()} anime movie';
+    final allResults = _cache[query];
+    if (allResults == null) return;
+
+    final nextStart = _currentPage * _pageSize;
+    final nextItems = allResults.skip(nextStart).take(_pageSize).toList();
+    if (nextItems.isEmpty) return;
+
+    setState(() {
+      _movies.addAll(nextItems);
+      _currentPage++;
+      _hasMore = _movies.length < allResults.length;
+    });
   }
 
   @override
@@ -226,8 +267,38 @@ class _MovieRecommenderPageState extends State<MovieRecommenderPage>
                             mainAxisSpacing: 12,
                             crossAxisSpacing: 12,
                           ),
-                          itemCount: _movies.length,
-                          itemBuilder: (ctx, i) => _buildCard(_movies[i]),
+                          itemCount: _movies.length + (_hasMore ? 1 : 0),
+                          itemBuilder: (ctx, i) {
+                            if (i == _movies.length) {
+                              // Load more button
+                              return GestureDetector(
+                                onTap: _loadMore,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.purpleAccent.withValues(alpha: 0.08),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: Colors.purpleAccent.withValues(alpha: 0.3)),
+                                  ),
+                                  child: Center(
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(Icons.add_circle_outline_rounded,
+                                            color: Colors.purpleAccent, size: 28),
+                                        const SizedBox(height: 6),
+                                        Text('Load More',
+                                            style: GoogleFonts.outfit(
+                                                color: Colors.purpleAccent,
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600)),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }
+                            return _buildCard(_movies[i]);
+                          },
                         ),
                       ),
           ),
@@ -281,7 +352,7 @@ class _MovieRecommenderPageState extends State<MovieRecommenderPage>
                       color: Colors.amberAccent, size: 12),
                   const SizedBox(width: 3),
                   Text(
-                    (movie['score'] as double).toStringAsFixed(1),
+                    (movie['score'] as num).toDouble().toStringAsFixed(1),
                     style: GoogleFonts.outfit(
                         color: Colors.amberAccent, fontSize: 11),
                   ),
@@ -350,7 +421,7 @@ class _MovieRecommenderPageState extends State<MovieRecommenderPage>
                           const Icon(Icons.star_rounded,
                               color: Colors.amberAccent, size: 16),
                           const SizedBox(width: 4),
-                          Text((movie['score'] as double).toStringAsFixed(1),
+                          Text((movie['score'] as num).toDouble().toStringAsFixed(1),
                               style: GoogleFonts.outfit(
                                   color: Colors.amberAccent, fontSize: 14)),
                         ]),

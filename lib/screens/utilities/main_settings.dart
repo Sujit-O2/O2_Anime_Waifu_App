@@ -313,14 +313,12 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                         label: Text('Manual',
                                             style: GoogleFonts.outfit(
                                               color: !_proactiveRandomEnabled
-                                                  ? Colors.black
+                                                  ? Colors.white
                                                   : Colors.white70,
                                               fontSize: 12,
                                               fontWeight: FontWeight.w600,
                                             )),
                                         selected: !_proactiveRandomEnabled,
-                                        selectedColor: Colors.redAccent,
-                                        backgroundColor: Colors.white10,
                                         onSelected: (selected) {
                                           if (selected) {
                                             _setProactiveTimingMode(false);
@@ -331,14 +329,12 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                         label: Text('Random',
                                             style: GoogleFonts.outfit(
                                               color: _proactiveRandomEnabled
-                                                  ? Colors.black
+                                                  ? Colors.white
                                                   : Colors.white70,
                                               fontSize: 12,
                                               fontWeight: FontWeight.w600,
                                             )),
                                         selected: _proactiveRandomEnabled,
-                                        selectedColor: Colors.redAccent,
-                                        backgroundColor: Colors.white10,
                                         onSelected: (selected) {
                                           if (selected) {
                                             _setProactiveTimingMode(true);
@@ -508,14 +504,12 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                 label: Text('Groq Whisper',
                                     style: GoogleFonts.outfit(
                                       color: _sttProvider == 'groq'
-                                          ? Colors.black
+                                          ? Colors.white
                                           : Colors.white70,
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
                                     )),
                                 selected: _sttProvider == 'groq',
-                                selectedColor: Colors.cyanAccent,
-                                backgroundColor: Colors.white10,
                                 onSelected: (sel) {
                                   if (sel) _setSttProvider('groq');
                                 },
@@ -524,14 +518,12 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                 label: Text('Gladia Streaming',
                                     style: GoogleFonts.outfit(
                                       color: _sttProvider == 'gladia'
-                                          ? Colors.black
+                                          ? Colors.white
                                           : Colors.white70,
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
                                     )),
                                 selected: _sttProvider == 'gladia',
-                                selectedColor: Colors.tealAccent,
-                                backgroundColor: Colors.white10,
                                 onSelected: (sel) {
                                   if (sel) _setSttProvider('gladia');
                                 },
@@ -709,8 +701,6 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                         ),
                                       ),
                                       selected: _dualVoiceSecondary == voice,
-                                      selectedColor: Colors.cyanAccent,
-                                      backgroundColor: Colors.white10,
                                       onSelected: (selected) {
                                         if (selected) {
                                           _setDualVoiceSecondary(voice);
@@ -820,14 +810,12 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                       label: Text(p,
                                           style: GoogleFonts.outfit(
                                             color: _selectedPersona == p
-                                                ? Colors.black
+                                                ? Colors.white
                                                 : Colors.white70,
                                             fontSize: 11,
                                             fontWeight: FontWeight.w700,
                                           )),
                                       selected: _selectedPersona == p,
-                                      selectedColor: Colors.pinkAccent,
-                                      backgroundColor: Colors.white10,
                                       onSelected: (sel) {
                                         if (sel) _setPersona(p);
                                       },
@@ -1804,10 +1792,17 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         );
                         if (confirmed == true) {
                           try {
+                            await FirebaseAuth.instance.signOut();
+                          } catch (e) {
+                            if (kDebugMode) debugPrint('Firebase signOut error: $e');
+                          }
+                          try {
                             final prefs = await SharedPreferences.getInstance();
                             await prefs.clear();
                           } catch (_) {}
-                          await FirebaseAuth.instance.signOut();
+                          if (!context.mounted) return;
+                          // ignore: use_build_context_synchronously
+                          Navigator.of(context).popUntil((r) => r.isFirst);
                         }
                       },
                       child: Container(
