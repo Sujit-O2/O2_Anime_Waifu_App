@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'budget_coach_service.dart';
@@ -81,7 +82,7 @@ class BankSmsService {
 
       return detectedTransactions;
     } catch (e) {
-      print('Error syncing transactions: $e');
+      debugPrint('Error syncing transactions: $e');
       return [];
     }
   }

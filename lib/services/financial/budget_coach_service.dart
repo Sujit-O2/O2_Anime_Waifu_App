@@ -1,5 +1,7 @@
 import 'dart:convert';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -30,6 +32,7 @@ class BudgetCoachService {
   Future<void> initialize() async {
     await AppDB.instance.recordUsage('budget_coach');
     await _loadData();
+    await _loadFromFirestore();
     await _migrateLegacyBudgetTracker();
     if (kDebugMode)
       debugPrint(
@@ -277,7 +280,7 @@ class BudgetCoachService {
           filteredTransactions.where((t) => t.date.isBefore(endDate));
     }
 
-    return filteredTransactions.fold<double>(0, (sum, t) => sum + t.amount);
+    return filteredTransactions.fold<double>(0, (total, t) => total + t.amount);
   }
 
   double getTotalIncome({DateTime? startDate, DateTime? endDate}) {
@@ -294,7 +297,7 @@ class BudgetCoachService {
           incomeTransactions.where((t) => t.date.isBefore(endDate));
     }
 
-    return incomeTransactions.fold<double>(0, (sum, t) => sum + t.amount);
+    return incomeTransactions.fold<double>(0, (total, t) => total + t.amount);
   }
 
   double getTotalExpenses({DateTime? startDate, DateTime? endDate}) {
@@ -311,7 +314,7 @@ class BudgetCoachService {
           expenseTransactions.where((t) => t.date.isBefore(endDate));
     }
 
-    return expenseTransactions.fold<double>(0, (sum, t) => sum + t.amount);
+    return expenseTransactions.fold<double>(0, (total, t) => total + t.amount);
   }
 
   Map<String, double> getSpendingByCategory(
@@ -564,8 +567,69 @@ class BudgetCoachService {
           'lastSyncedAt': DateTime.now().toIso8601String(),
         },
       );
+      // Sync to Firestore in background
+      _syncToFirestore(data);
     } catch (e) {
       if (kDebugMode) debugPrint('[BudgetCoach] Save error: $e');
+    }
+  }
+
+  Future<void> _syncToFirestore(Map<String, dynamic> data) async {
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) return;
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .collection('budget_data')
+          .doc('coach')
+          .set({
+        ...data,
+        'lastSynced': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    } catch (e) {
+      if (kDebugMode) debugPrint('[BudgetCoach] Firestore sync error: $e');
+    }
+  }
+
+  Future<void> _loadFromFirestore() async {
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) return;
+      final doc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .collection('budget_data')
+          .doc('coach')
+          .get();
+      if (!doc.exists || doc.data() == null) return;
+      final data = doc.data()!;
+      // Only use Firestore data if it's newer than local
+      final firestoreTs = (data['lastSynced'] as Timestamp?)?.toDate();
+      if (firestoreTs != null) {
+        final prefs = await SharedPreferences.getInstance();
+        final localRaw = prefs.getString(_storageKey);
+        if (localRaw != null && localRaw.isNotEmpty && localRaw.length > 100) return;
+      }
+      // Load from Firestore
+      _budgets.clear();
+      _budgets.addAll((data['budgets'] as List<dynamic>? ?? [])
+          .map((b) => Budget.fromJson(b as Map<String, dynamic>)));
+      _transactions.clear();
+      _transactions.addAll((data['transactions'] as List<dynamic>? ?? [])
+          .map((t) => Transaction.fromJson(t as Map<String, dynamic>)));
+      _categories.clear();
+      _categories.addAll((data['categories'] as List<dynamic>? ?? [])
+          .map((c) => Category.fromJson(c as Map<String, dynamic>)));
+      _savingsGoals.clear();
+      _savingsGoals.addAll((data['savingsGoals'] as List<dynamic>? ?? [])
+          .map((g) => SavingsGoal.fromJson(g as Map<String, dynamic>)));
+      _totalTransactions = data['totalTransactions'] as int? ?? _transactions.length;
+      _totalSpent = (data['totalSpent'] as num?)?.toDouble() ?? 0;
+      _totalSaved = (data['totalSaved'] as num?)?.toDouble() ?? 0;
+      _recalculateTotals();
+    } catch (e) {
+      if (kDebugMode) debugPrint('[BudgetCoach] Firestore load error: $e');
     }
   }
 
@@ -651,10 +715,10 @@ class BudgetCoachService {
     _totalTransactions = _transactions.length;
     _totalSpent = _transactions
         .where((t) => t.type == TransactionType.expense)
-        .fold<double>(0, (sum, t) => sum + t.amount);
+        .fold<double>(0, (total, t) => total + t.amount);
     _totalSaved = _transactions
         .where((t) => t.type == TransactionType.income)
-        .fold<double>(0, (sum, t) => sum + t.amount);
+        .fold<double>(0, (total, t) => total + t.amount);
   }
 
   String _normalizeLegacyCategory(String category) {

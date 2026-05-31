@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:excel/excel.dart';
@@ -34,7 +35,7 @@ class StatementImportService {
         return _parseCsv(lines);
       }
     } catch (e) {
-      print('Error importing statement: $e');
+      debugPrint('Error importing statement: $e');
       return [];
     }
   }
@@ -55,7 +56,7 @@ class StatementImportService {
         if (tx != null) transactions.add(tx);
       }
     } catch (e) {
-      print('PDF Parse Error: $e');
+      debugPrint('PDF Parse Error: $e');
     }
     return transactions;
   }
@@ -75,7 +76,7 @@ class StatementImportService {
         }
       }
     } catch (e) {
-      print('Excel Parse Error: $e');
+      debugPrint('Excel Parse Error: $e');
     }
     return transactions;
   }

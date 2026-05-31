@@ -99,7 +99,7 @@ class SmartNotificationService {
 
   String _todayStr() {
     final n = DateTime.now();
-    return '${n.year}-${n.month}-${n.day}';
+    return '${n.year}-${n.month.toString().padLeft(2, '0')}-${n.day.toString().padLeft(2, '0')}';
   }
 
   /// Returns a map of notification payloads to schedule.

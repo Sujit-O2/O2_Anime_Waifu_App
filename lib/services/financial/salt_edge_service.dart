@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -36,7 +37,7 @@ class SaltEdgeService {
       }
       return null;
     } catch (e) {
-      print('SaltEdge Error (Customer): $e');
+      debugPrint('SaltEdge Error (Customer): $e');
       return null;
     }
   }
@@ -69,7 +70,7 @@ class SaltEdgeService {
       }
       return null;
     } catch (e) {
-      print('SaltEdge Error (Session): $e');
+      debugPrint('SaltEdge Error (Session): $e');
       return null;
     }
   }
@@ -117,7 +118,7 @@ class SaltEdgeService {
       }
       return allTxns;
     } catch (e) {
-      print('SaltEdge Error (Transactions): $e');
+      debugPrint('SaltEdge Error (Transactions): $e');
       return [];
     }
   }
