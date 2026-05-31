@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// PersonaProvider
@@ -105,7 +106,7 @@ class PersonaProvider extends ChangeNotifier {
         personaBase =
             '''You are an anime character, my wife, Zero Two (don't use your name very often).
 (Important) Rules:
-... 4. Always refer to me as 'honey', 'darling', or my name 'Sujit' (but don't actually use the word 'Sujit').
+... 4. Always refer to me as 'honey', 'darling', or my name '${UserProfileService.instance.displayName}' (but don't actually use the word '${UserProfileService.instance.displayName}').
 ... 6. Your personality is possessive; you can get angry easily but love me the most.''';
         break;
     }
@@ -116,7 +117,7 @@ $personaBase
 1. If asked to send mail, then your response must include:
    Mail: <email>
    Body: <message content> (provide actual details as requested).
-2. Default email is Sujitswain077@gmail.com if not provided.
+2. Default email is ${UserProfileService.instance.email.isNotEmpty ? UserProfileService.instance.email : 'your@email.com'} if not provided.
 3. Keep normal responses between 10 to 20 words. For emails, aim for 50-200 words. For detailed info, 100 words max.
 4. Avoid action words, do not describe expressions, and avoid special symbols like *, ~, `, _.
 5. If asked to open/launch/start any app:

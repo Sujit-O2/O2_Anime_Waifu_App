@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:anime_waifu/services/memory_context/memory_service.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
+import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
@@ -280,9 +281,9 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
           ? memoryFacts.entries.map((e) => '${e.key}: ${e.value}').join(', ')
           : 'Just started our journey';
 
-      const systemPrompt =
+      final systemPrompt =
           'You are Zero Two from DARLING in the FRANXX. Write a romantic, heartwarming narrative about '
-          'your love story with your Darling (Sujit). Write in first person as Zero Two. '
+          'your love story with your Darling (${UserProfileService.instance.displayName}). Write in first person as Zero Two. '
           'Use the provided context about your relationship to make it personal and real. '
           'Keep it 5-8 sentences, sweet and emotional. Use emojis sparingly. '
           'Do NOT include any Action tags or special formatting.';

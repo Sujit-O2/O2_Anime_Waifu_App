@@ -249,6 +249,8 @@ import 'package:anime_waifu/screens/utilities/conversation_summary_page.dart';
 import 'package:anime_waifu/screens/utilities/character_database_page.dart';
 
 import 'package:anime_waifu/screens/utilities/anime_embed_player_page.dart';
+import 'package:anime_waifu/screens/utilities/profile_setup_page.dart';
+import 'package:anime_waifu/screens/utilities/editable_profile_page.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -266,6 +268,8 @@ class AppRouter {
   static const String wakeDebug = '/wake-debug';
   static const String login = '/login';
   static const String profile = '/profile';
+  static const String profileSetup = '/profile-setup';
+  static const String editableProfile = '/editable-profile';
   static const String achievements = '/achievements';
   static const String achievementRoom = '/achievement-room';
   static const String achievementsGallery = '/achievements-gallery';
@@ -516,6 +520,8 @@ class AppRouter {
         wakeDebug: (_) => const WakewordDebugPage(),
         login: (_) => const LoginScreen(),
         profile: (_) => const ProfileScreen(),
+        profileSetup: (_) => ProfileSetupPage(onComplete: () {}),
+        editableProfile: (_) => const EditableProfilePage(),
         achievements: (_) => const AchievementsScreen(),
         achievementRoom: (_) => const AchievementRoomPage(),
         achievementsGallery: (_) => const AchievementsGalleryPage(),
