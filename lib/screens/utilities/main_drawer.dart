@@ -1413,6 +1413,18 @@ extension _MainDrawerExtension on _ChatHomePageState {
                             index: 1, child: seeAllFeaturesButton()),
 
                         const SizedBox(height: 12),
+
+                        // ═══ MY PROFILE ═══
+                        _DrawerStaggerItem(
+                            index: 2,
+                            child: drawerTile(
+                                'My Profile',
+                                Icons.person_rounded,
+                                Colors.pinkAccent,
+                                () => Navigator.pushNamed(
+                                    context, '/editable-profile'))),
+
+                        const SizedBox(height: 4),
                         Divider(
                             color: Colors.white.withValues(alpha: 0.06),
                             height: 1,

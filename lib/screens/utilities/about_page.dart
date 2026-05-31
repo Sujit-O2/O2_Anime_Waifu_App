@@ -524,7 +524,9 @@ extension _AboutPageExtension on _ChatHomePageState {
               _buildModernDevChip(
                 Icons.code,
                 'Dev By',
-                'Sujit 02',
+                UserProfileService.instance.displayName.isNotEmpty
+                    ? UserProfileService.instance.displayName
+                    : 'Developer',
                 Colors.pinkAccent,
               ),
               const SizedBox(width: 10),
@@ -919,7 +921,9 @@ extension _AboutPageExtension on _ChatHomePageState {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Sujit O2',
+                      UserProfileService.instance.displayName.isNotEmpty
+                          ? UserProfileService.instance.displayName
+                          : 'Developer',
                       style: GoogleFonts.outfit(
                         color: Colors.white,
                         fontSize: 15,

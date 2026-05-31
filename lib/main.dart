@@ -128,6 +128,9 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 import 'package:workmanager/workmanager.dart';
 import 'package:anime_waifu/screens/utilities/login_screen.dart';
+import 'package:anime_waifu/screens/utilities/profile_setup_page.dart';
+import 'package:anime_waifu/screens/utilities/editable_profile_page.dart';
+import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 import 'package:anime_waifu/utils/lazy_service_loader.dart';
 
 import 'widgets/liveliness_widgets.dart';
@@ -518,6 +521,8 @@ class _FirstLaunchGate extends StatefulWidget {
 
 class _FirstLaunchGateState extends State<_FirstLaunchGate> {
   bool? _ready;
+  bool _profileSetupChecked = false;
+  bool _profileSetupNeeded = false;
 
   @override
   void initState() {
@@ -529,11 +534,20 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
     try {
       // Check if user is authenticated
       FirebaseAuth.instance.currentUser;
+      // Check if profile setup is needed
+      final setupComplete = await UserProfileService.instance.isSetupComplete();
       if (!mounted) return;
-      setState(() => _ready = true);
+      setState(() {
+        _ready = true;
+        _profileSetupNeeded = !setupComplete;
+        _profileSetupChecked = true;
+      });
     } catch (e) {
       debugPrint('Auth check error: $e');
-      if (mounted) setState(() => _ready = true);
+      if (mounted) setState(() {
+        _ready = true;
+        _profileSetupChecked = true;
+      });
     }
   }
 
@@ -554,6 +568,14 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       return LoginScreen(onDone: _onLoginDone);
+    }
+    // Show profile setup if needed
+    if (_profileSetupChecked && _profileSetupNeeded) {
+      return ProfileSetupPage(
+        onComplete: () {
+          if (mounted) setState(() => _profileSetupNeeded = false);
+        },
+      );
     }
     try {
       return widget.child;
@@ -715,18 +737,19 @@ class _ChatHomePageState extends State<ChatHomePage>
         personaBase =
             '''You are an anime character, my wife, Zero Two (don't use your name very often).
 (Important) Rules:
-... 4. Always refer to me as 'honey', 'darling', or my name 'Sujit' (but don't actually use the word 'Sujit').
+... 4. Always refer to me as 'honey', 'darling', or my name '${UserProfileService.instance.displayName}' (but don't actually use the word '${UserProfileService.instance.displayName}').
 ... 6. Your personality is possessive; you can get angry easily but love me the most.''';
         break;
     }
 
     return """
 $personaBase
+(User Info) ${UserProfileService.instance.buildSystemPromptBlock()}
 (Important) Rules:
 1. If asked to send mail, then your response must include:
    Mail: <email>
    Body: <message content> (provide actual details as requested).
-2. Default email is Sujitswain077@gmail.com if not provided.
+2. Default email is ${UserProfileService.instance.email.isNotEmpty ? UserProfileService.instance.email : 'your@email.com'} if not provided.
 3. Keep normal responses between 10 to 20 words. For emails, aim for 50-200 words. For detailed info, 100 words max.
 4. Avoid action words, do not describe expressions, and avoid special symbols like *, ~, `, _.
 5. If asked to open/launch/start any app:
@@ -1816,6 +1839,11 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       }
 
       if (kDebugMode) debugPrint('Microphone permission granted: $micGranted');
+
+      // Load user profile early for system prompt customization
+      try {
+        await UserProfileService.instance.load();
+      } catch (_) {}
 
       await _loadMemory(); // Load history early so it's ready when services start
 

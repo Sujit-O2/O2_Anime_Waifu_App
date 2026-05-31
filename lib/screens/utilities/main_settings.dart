@@ -64,6 +64,17 @@ extension _MainSettingsExtension on _ChatHomePageState {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                  _settingsSectionCard('ACCOUNT', [
+                    _buildToolShortcut(
+                      icon: Icons.person_rounded,
+                      label: 'My Profile',
+                      subtitle: 'View and edit your personal info',
+                      color: Colors.pinkAccent,
+                      onTap: () => Navigator.pushNamed(context, '/editable-profile'),
+                    ),
+                    const SizedBox(height: 16),
+                  ]),
+                  const SizedBox(height: 16),
                   Container(
                     margin: const EdgeInsets.only(bottom: 12),
                     padding: const EdgeInsets.all(16),

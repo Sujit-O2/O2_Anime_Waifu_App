@@ -1,5 +1,6 @@
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/memory_context/enhanced_memory_service.dart';
+import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/services.dart';
@@ -20,7 +21,7 @@ class _EnhancedMemoryPageState extends State<EnhancedMemoryPage> {
   bool _saving = false;
 
   static const _quickFacts = [
-    {'key': 'Name', 'value': 'Sujit'},
+    {'key': 'Name', 'value': 'Darling'},
     {'key': 'Favorite anime', 'value': 'Darling in the FranXX'},
     {'key': 'Hobby', 'value': 'Coding'},
     {'key': 'Goal', 'value': 'Build something amazing'},
@@ -178,7 +179,7 @@ class _EnhancedMemoryPageState extends State<EnhancedMemoryPage> {
                             style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontSize: 13),
                             cursorColor: primary,
                             onSubmitted: (_) => _save(),
-                            decoration: InputDecoration(hintText: 'Value (e.g. Sujit)', hintStyle: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12), isDense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10)),
+                            decoration: InputDecoration(hintText: 'Value (e.g. ${UserProfileService.instance.displayName})', hintStyle: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12), isDense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10)),
                           )),
                           const SizedBox(width: 8),
                           GestureDetector(
