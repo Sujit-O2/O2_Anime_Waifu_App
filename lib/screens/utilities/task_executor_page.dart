@@ -27,6 +27,12 @@ class _TaskExecutorPageState extends State<TaskExecutorPage> {
     {'cmd': 'Start coding session', 'icon': '💻', 'steps': ['Open IDE', 'Set focus timer 25min', 'Block distractions', 'Start Pomodoro']},
   ];
 
+  @override
+  void initState() {
+    super.initState();
+    _loadHistory();
+  }
+
   void _execute(String command) async {
     if (command.trim().isEmpty) return;
     setState(() => _executing = true);
@@ -63,6 +69,24 @@ class _TaskExecutorPageState extends State<TaskExecutorPage> {
   Future<void> _saveHistory() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('task_executor_history', jsonEncode(_history.take(30).toList()));
+  }
+
+  Future<void> _loadHistory() async {
+    final prefs = await SharedPreferences.getInstance();
+    final data = prefs.getString('task_executor_history');
+    if (data == null || data.isEmpty) return;
+    try {
+      final List<dynamic> decoded = jsonDecode(data);
+      if (!mounted) return;
+      setState(() {
+        _history.clear();
+        for (final item in decoded) {
+          if (item is Map<String, dynamic>) {
+            _history.add(item);
+          }
+        }
+      });
+    } catch (_) {}
   }
 
   

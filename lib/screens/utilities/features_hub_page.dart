@@ -3,11 +3,7 @@ import 'dart:math';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
-import 'package:anime_waifu/screens/admin/admin_hub_page.dart';
 // ── Recommendations ──
-import 'package:anime_waifu/screens/admin/admin_panel_page.dart';
-import 'package:anime_waifu/screens/admin/discord_integration_panel_page.dart';
-import 'package:anime_waifu/screens/admin/user_analytics_dashboard_page.dart';
 import 'package:anime_waifu/screens/ai_tools/ai_art_generator_page.dart';
 import 'package:anime_waifu/screens/ai_tools/ai_debug_panel_page.dart';
 import 'package:anime_waifu/screens/ai_tools/ai_personality_modes_page.dart';
@@ -25,7 +21,6 @@ import 'package:anime_waifu/screens/games/anime_quiz_page.dart';
 import 'package:anime_waifu/screens/games/anime_wordle_page.dart';
 import 'package:anime_waifu/screens/games/draw_lots_page.dart';
 import 'package:anime_waifu/screens/games/gacha_collector_page.dart';
-import 'package:anime_waifu/screens/games/global_quest_board_page.dart';
 import 'package:anime_waifu/screens/games/love_quiz_page.dart';
 import 'package:anime_waifu/screens/games/mini_games_page.dart';
 import 'package:anime_waifu/screens/games/never_have_i_ever_page.dart';
@@ -44,21 +39,15 @@ import 'package:anime_waifu/screens/games/would_you_rather_page.dart';
 import 'package:anime_waifu/screens/media/anime_calendar_page.dart';
 //import 'package:anime_waifu/screens/games/anime_matchmaker_page.dart'; // File not found
 import 'package:anime_waifu/screens/media/anime_matchmaker_page.dart';
-import 'package:anime_waifu/screens/media/anime_ost_page.dart';
 import 'package:anime_waifu/screens/media/anime_recommender_page.dart';
-import 'package:anime_waifu/screens/media/anime_watch_party_page.dart';
-import 'package:anime_waifu/screens/media/downloads_page.dart';
 import 'package:anime_waifu/screens/media/episode_alerts_page.dart';
-import 'package:anime_waifu/screens/media/hianime_webview_page.dart';
 // ── Anime & Media ──
 import 'package:anime_waifu/screens/media/manga_section_page.dart';
 import 'package:anime_waifu/screens/media/watch_history_page.dart';
-import 'package:anime_waifu/screens/media/watchlist_page.dart';
 import 'package:anime_waifu/screens/media/web_streamers_hub_page.dart';
 import 'package:anime_waifu/screens/utilities/music_player_page.dart';
 import 'package:anime_waifu/screens/rituals/checkin_streak_page.dart';
 import 'package:anime_waifu/screens/rituals/daily_affirmations_page.dart';
-import 'package:anime_waifu/screens/rituals/daily_challenge_page.dart';
 import 'package:anime_waifu/screens/rituals/daily_horoscope_page.dart';
 import 'package:anime_waifu/screens/rituals/daily_love_letter_page.dart';
 import 'package:anime_waifu/screens/rituals/daily_trivia_page.dart';
@@ -91,11 +80,9 @@ import 'package:anime_waifu/screens/utilities/book_recommender_page.dart';
 import 'package:anime_waifu/screens/utilities/chat_analytics_page.dart';
 import 'package:anime_waifu/screens/utilities/chat_share_export_page.dart';
 import 'package:anime_waifu/screens/utilities/chat_statistics_page.dart';
-import 'package:anime_waifu/screens/utilities/clipboard_manager_page.dart';
 import 'package:anime_waifu/screens/utilities/cloud_sync_page.dart';
 import 'package:anime_waifu/screens/utilities/code_reviewer_page.dart';
 import 'package:anime_waifu/screens/utilities/conversation_summary_page.dart';
-import 'package:anime_waifu/screens/utilities/countdown_timer_page.dart';
 import 'package:anime_waifu/screens/utilities/day_recap_page.dart';
 import 'package:anime_waifu/screens/utilities/digital_clone_page.dart';
 import 'package:anime_waifu/screens/utilities/dream_journal_page.dart';
@@ -113,7 +100,6 @@ import 'package:anime_waifu/screens/utilities/mal_sync_page.dart';
 import 'package:anime_waifu/screens/utilities/movie_recommender_page.dart';
 // ── Tools & Productivity ──
 import 'package:anime_waifu/screens/utilities/notes_pad_page.dart';
-import 'package:anime_waifu/screens/utilities/package_tracker_page.dart';
 // ── Real-Life Tools ──
 import 'package:anime_waifu/screens/utilities/parking_spot_saver_page.dart';
 import 'package:anime_waifu/screens/utilities/password_generator_page.dart';
@@ -135,7 +121,6 @@ import 'package:anime_waifu/screens/utilities/task_executor_page.dart';
 import 'package:anime_waifu/screens/utilities/thought_capture_page.dart';
 import 'package:anime_waifu/screens/utilities/time_machine_page.dart';
 import 'package:anime_waifu/screens/utilities/voice_emotion_detector_page.dart';
-import 'package:anime_waifu/screens/utilities/voice_notes_page.dart';
 import 'package:anime_waifu/screens/utilities/waifu_dev_mode_page.dart';
 // ── Settings ──
 // Voice call screen removed per user request
@@ -148,18 +133,12 @@ import 'package:anime_waifu/screens/utilities/zero_two_calendar_page.dart';
 import 'package:anime_waifu/screens/utilities/zero_two_facts_page.dart';
 import 'package:anime_waifu/screens/wellness/mood_tracking_page.dart';
 import 'package:anime_waifu/screens/wellness/breathing_page.dart';
-import 'package:anime_waifu/screens/wellness/focus_mode_page.dart';
 import 'package:anime_waifu/screens/wellness/habit_tracker_page.dart';
 import 'package:anime_waifu/screens/wellness/medication_reminder_page.dart';
 import 'package:anime_waifu/screens/wellness/mood_tracker_page.dart';
-import 'package:anime_waifu/screens/wellness/pomodoro_page.dart';
 import 'package:anime_waifu/screens/wellness/sleep_mode_page.dart';
 import 'package:anime_waifu/screens/wellness/study_timer_page.dart';
 import 'package:anime_waifu/screens/wellness/wellness_reminders_page.dart';
-// ── Media Gallery ──
-import 'package:anime_waifu/screens/utilities/image_pack_page.dart';
-import 'package:anime_waifu/screens/utilities/anime_sticker_sheet.dart';
-
 // ── Social (Extended) ──
 import 'package:anime_waifu/screens/social/gift_intelligence_page.dart';
 import 'package:anime_waifu/screens/social/conflict_resolution_page.dart';
@@ -197,7 +176,6 @@ import 'package:anime_waifu/screens/wellness_advanced/sleep_tracking_page.dart';
 // ── Memory & AI ──
 import 'package:anime_waifu/screens/memory_ai/voice_clone_training_page.dart';
 import 'package:anime_waifu/screens/memory_ai/enhanced_dream_journal_page.dart';
-import 'package:anime_waifu/screens/memory_ai/relationship_heatmap_page.dart';
 import 'package:anime_waifu/screens/memory_ai/smart_photo_memory_page.dart';
 import 'package:anime_waifu/screens/memory_ai/conversation_bookmarks_page.dart';
 import 'package:anime_waifu/screens/memory_ai/emotion_memory_timeline_page.dart';
@@ -470,10 +448,6 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                 icon: Icons.local_fire_department_outlined,
                 builder: (_) => const CheckinStreakPage()),
             _HubItem(
-                label: 'Daily Challenge',
-                icon: Icons.flag_rounded,
-                builder: (_) => const DailyChallengePage()),
-            _HubItem(
                 label: 'Daily Horoscope',
                 icon: Icons.auto_awesome_rounded,
                 builder: (_) => const DailyHoroscopePage()),
@@ -576,10 +550,6 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                 icon: Icons.nights_stay_outlined,
                 builder: (_) => const DreamJournalPage()),
             _HubItem(
-                label: 'Voice Notes',
-                icon: Icons.mic_rounded,
-                builder: (_) => const VoiceNotesPage()),
-            _HubItem(
                 label: 'Goal Tracker',
                 icon: Icons.track_changes_outlined,
                 builder: (_) => const GoalTrackerPage()),
@@ -588,10 +558,6 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                 icon: Icons.check_circle_outline,
                 builder: (_) => const HabitTrackerPage()),
             _HubItem(
-                label: 'Pomodoro',
-                icon: Icons.timer_outlined,
-                builder: (_) => const PomodoroPage()),
-            _HubItem(
                 label: 'Study Timer',
                 icon: Icons.school_rounded,
                 builder: (_) => const StudyTimerPage()),
@@ -599,10 +565,6 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                 label: 'Bucket List',
                 icon: Icons.checklist_outlined,
                 builder: (_) => const SharedBucketListPage()),
-            _HubItem(
-                label: 'Countdown Timer',
-                icon: Icons.timer_rounded,
-                builder: (_) => const CountdownTimerPage()),
           ],
         ),
 
@@ -668,10 +630,6 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                 icon: Icons.quiz_rounded,
                 builder: (_) => const AnimeQuizGamePage()),
             _HubItem(
-                label: 'Anime OST',
-                icon: Icons.music_note_rounded,
-                builder: (_) => const AnimeOstPage()),
-            _HubItem(
                 label: 'Music Player',
                 icon: Icons.play_circle_rounded,
                 builder: (_) => const MusicPlayerPage()),
@@ -680,30 +638,13 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                 icon: Icons.calendar_month_rounded,
                 builder: (_) => const AnimeCalendarPage()),
             _HubItem(
-                label: 'Watch Party',
-                icon: Icons.live_tv_rounded,
-                builder: (_) => const AnimeWatchPartyPage()),
-            _HubItem(
                 label: 'Matchmaker',
                 icon: Icons.favorite_rounded,
                 builder: (_) => const AnimeMatchmakerPage()),
             _HubItem(
-                label: 'HiAnime Portal',
-                icon: Icons.movie_filter_rounded,
-                builder: (_) =>
-                    const HiAnimeWebviewPage(source: AnimeWebSource.hianime)),
-            _HubItem(
-                label: 'Watchlist',
-                icon: Icons.bookmark_outlined,
-                builder: (_) => const WatchlistPage()),
-            _HubItem(
                 label: 'Watch History',
                 icon: Icons.history_rounded,
                 builder: (_) => const WatchHistoryPage()),
-            _HubItem(
-                label: 'Downloads',
-                icon: Icons.download_rounded,
-                builder: (_) => const DownloadsPage()),
             _HubItem(
                 label: 'MAL Sync',
                 icon: Icons.sync_rounded,
@@ -734,10 +675,6 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                 label: 'Friends',
                 icon: Icons.people_outline,
                 builder: (_) => const FriendsPage()),
-            _HubItem(
-                label: 'Global Quests',
-                icon: Icons.explore_outlined,
-                builder: (_) => const GlobalQuestBoardPage()),
             _HubItem(
                 label: 'Pinned Messages',
                 icon: Icons.push_pin_outlined,
@@ -873,10 +810,6 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                 icon: Icons.psychology_alt_rounded,
                 builder: (_) => const SecondBrainPage()),
             _HubItem(
-                label: 'Focus Mode',
-                icon: Icons.center_focus_strong_rounded,
-                builder: (_) => const FocusModePage()),
-            _HubItem(
                 label: 'Thought Capture',
                 icon: Icons.lightbulb_rounded,
                 builder: (_) => const ThoughtCapturePage()),
@@ -926,10 +859,6 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                 label: 'Life Sim',
                 icon: Icons.favorite_rounded,
                 builder: (_) => const LifeSimPage()),
-            _HubItem(
-                label: 'Analytics',
-                icon: Icons.insights_rounded,
-                builder: (_) => const UserAnalyticsDashboardPage()),
           ],
         ),
 
@@ -1065,17 +994,9 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                 icon: Icons.medication_rounded,
                 builder: (_) => const MedicationReminderPage()),
             _HubItem(
-                label: 'Package Tracker',
-                icon: Icons.local_shipping_rounded,
-                builder: (_) => const PackageTrackerPage()),
-            _HubItem(
                 label: 'Emergency SOS',
                 icon: Icons.sos_rounded,
                 builder: (_) => const EmergencySosPage()),
-            _HubItem(
-                label: 'Clipboard',
-                icon: Icons.content_paste_rounded,
-                builder: (_) => const ClipboardManagerPage()),
             _HubItem(
                 label: 'Bill Splitter',
                 icon: Icons.receipt_long_rounded,
@@ -1096,32 +1017,6 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                 label: 'Geofence Zones',
                 icon: Icons.my_location_rounded,
                 builder: (_) => const GeofencingSettingsPage()),
-          ],
-        ),
-
-        // ── 🖼️ MEDIA GALLERY ─────────────────────────────────────────────
-        _HubCategory(
-          title: 'Media Gallery',
-          emoji: '🖼️',
-          description: 'GIFs, images, wallpapers, and sticker collections',
-          color: Colors.deepPurpleAccent,
-          items: [
-            _HubItem(
-                label: 'Sticker Pack',
-                icon: Icons.auto_awesome_rounded,
-                builder: (_) => const AnimeStickerSheet()),
-            _HubItem(
-                label: 'Image Packs',
-                icon: Icons.photo_library_rounded,
-                builder: (_) => const ImagePackPage()),
-            _HubItem(
-                label: 'Wallpapers',
-                icon: Icons.wallpaper_rounded,
-                builder: (_) => const ImagePackPage()),
-            _HubItem(
-                label: 'Sticker Gallery',
-                icon: Icons.emoji_emotions_rounded,
-                builder: (_) => const AnimeStickerSheet()),
           ],
         ),
 
@@ -1293,10 +1188,6 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                 icon: Icons.nightlight_round,
                 builder: (_) => const EnhancedDreamJournalPage()),
             _HubItem(
-                label: 'Relationship Heatmap',
-                icon: Icons.thermostat_rounded,
-                builder: (_) => const RelationshipHeatmapPage()),
-            _HubItem(
                 label: 'Smart Photo Memory',
                 icon: Icons.photo_camera_rounded,
                 builder: (_) => const SmartPhotoMemoryPage()),
@@ -1392,41 +1283,6 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
           ],
         ),
 
-        // ── ⚙️ ADMIN HUB (YOUR CONTROL CENTER) ────────────────────────────────
-        _HubCategory(
-          title: 'Admin Control',
-          emoji: '⚙️',
-          description: 'Your exclusive admin dashboard & control center',
-          color: Colors.deepOrangeAccent,
-          items: [
-            _HubItem(
-                label: 'Admin Hub (All Tools)',
-                icon: Icons.admin_panel_settings_rounded,
-                builder: (_) => const AdminHubPage()),
-          ],
-        ),
-
-        // ── 🚀 ENTERPRISE SERVICES ────────────────────────────────────
-        _HubCategory(
-          title: 'Enterprise Services',
-          emoji: '🚀',
-          description: 'Admin tools, webhooks, and advanced features',
-          color: Colors.purpleAccent,
-          items: [
-            _HubItem(
-                label: 'Admin Dashboard',
-                icon: Icons.admin_panel_settings_rounded,
-                builder: (_) => const AdminPanelPage()),
-            _HubItem(
-                label: 'Discord Webhooks',
-                icon: Icons.webhook_rounded,
-                builder: (_) => const DiscordIntegrationPanelPage()),
-            _HubItem(
-                label: 'Achievement System',
-                icon: Icons.emoji_events_rounded,
-                builder: (_) => const AchievementsGalleryPage()),
-          ],
-        ),
       ];
 
   void _toggle(int idx) =>
@@ -1506,7 +1362,7 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
             top: 0,
             left: 0,
             right: 0,
-            height: 200,
+            height: 140,
             child: Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(

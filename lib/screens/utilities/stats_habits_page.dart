@@ -18,9 +18,6 @@ class StatsAndHabitsPage extends StatefulWidget {
 class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  int _totalMessages = 0;
-  int _userMessages = 0;
-  int _aiMessages = 0;
   Map<String, int> _topicCounts = {};
 
   // Habits
@@ -29,7 +26,9 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
   @override
   void initState() {
     super.initState();
-    unawaited(AppDB.instance.recordUsage('stats_habits'));
+    try {
+      unawaited(AppDB.instance.recordUsage('stats_habits'));
+    } catch (_) {}
     _tabController = TabController(length: 2, vsync: this);
     _loadStats();
     _loadHabits();
@@ -44,8 +43,6 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
   Future<void> _loadStats() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs.getStringList('conversation_memory') ?? [];
-    int userMsg = 0;
-    int aiMsg = 0;
 
     // Simple topic keyword counting
     final topics = {
@@ -61,7 +58,6 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
         final map = jsonDecode(s) as Map<String, dynamic>;
         final msg = ChatMessage.fromJson(map);
         if (msg.role == 'user') {
-          userMsg++;
           final text = msg.content.toLowerCase();
           if (text.contains('anime') ||
               text.contains('manga') ||
@@ -90,17 +86,12 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
               text.contains('what')) {
             topics['help'] = topics['help']! + 1;
           }
-        } else if (msg.role == 'assistant') {
-          aiMsg++;
         }
       } catch (_) {}
     }
 
     if (mounted) {
       setState(() {
-        _totalMessages = saved.length;
-        _userMessages = userMsg;
-        _aiMessages = aiMsg;
         // Filter out zero count topics and sort
         _topicCounts = Map.fromEntries(
             topics.entries.where((e) => e.value > 0).toList()
@@ -238,15 +229,6 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            _StatBox('Total Msgs', '$_totalMessages', Colors.blue),
-            _StatBox('You', '$_userMessages', Colors.green),
-            _StatBox('Zero Two', '$_aiMessages', Colors.pink),
-          ],
-        ),
-        const SizedBox(height: 30),
         Text('Relationship status',
             style: GoogleFonts.outfit(color: Colors.white54, fontSize: 16)),
         const SizedBox(height: 10),
@@ -403,37 +385,6 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
         children: [
           _buildStatsTab(),
           _buildHabitsTab(),
-        ],
-      ),
-    );
-  }
-}
-
-class _StatBox extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color color;
-
-  const _StatBox(this.label, this.value, this.color);
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 100,
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withValues(alpha: 0.5)),
-      ),
-      child: Column(
-        children: [
-          Text(value,
-              style: GoogleFonts.outfit(
-                  fontSize: 24, fontWeight: FontWeight.bold, color: color)),
-          const SizedBox(height: 4),
-          Text(label,
-              style: GoogleFonts.outfit(fontSize: 12, color: Colors.white70)),
         ],
       ),
     );

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 
@@ -205,5 +206,36 @@ class DocumentScannerService {
       breakdown[doc.docType] = (breakdown[doc.docType] ?? 0) + 1;
     }
     return breakdown;
+  }
+
+  Future<String> scanImageFromBytes(Uint8List imageBytes) async {
+    try {
+      final base64Image = base64Encode(imageBytes);
+      final result = await ApiService().sendConversation([
+        {
+          'role': 'system',
+          'content':
+              'You are an OCR text extraction tool. Extract ALL text visible in the image. Return only the extracted text, preserving line breaks and formatting. If no text is found, say "No text detected in this image."'
+        },
+        {
+          'role': 'user',
+          'content': [
+            {
+              'type': 'text',
+              'text': 'Extract all text from this image:'
+            },
+            {
+              'type': 'image_url',
+              'image_url': {
+                'url': 'data:image/jpeg;base64,$base64Image'
+              }
+            }
+          ]
+        }
+      ]);
+      return result;
+    } catch (_) {
+      return 'Failed to scan image. Please try again.';
+    }
   }
 }

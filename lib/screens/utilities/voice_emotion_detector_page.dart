@@ -102,53 +102,70 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
       _transcription = '';
     });
 
-    _speech.listen(onResult: (val) async {
-      if (val.finalResult) {
-        final text = val.recognizedWords;
-        setState(() {
-          _status = '🧠 Analyzing emotion via API...';
-          _isListening = false;
-          _transcription = text;
-        });
-
-        // Use efficient cloud API for sentiment instead of 300MB ONNX
-        final api = ApiService();
-        final aiResult = await api.sendConversation([
-          {
-            'role': 'system',
-            'content':
-                'You are a precise emotion detector. Analyze this text and output ONLY valid JSON without markdown: {"sentiment": "POSITIVE|NEGATIVE|NEUTRAL", "confidence": 0.0-1.0}'
-          },
-          {'role': 'user', 'content': text}
-        ]);
-
-        String sent = 'NEUTRAL';
-        double conf = 0.5;
-        try {
-          final clean =
-              aiResult.replaceAll('```json', '').replaceAll('```', '').trim();
-          final decoded = jsonDecode(clean);
-          sent = decoded['sentiment']?.toString().toUpperCase() ?? 'NEUTRAL';
-          if (sent != 'POSITIVE' && sent != 'NEGATIVE') sent = 'NEUTRAL';
-          conf = (decoded['confidence'] ?? 0.5).toDouble();
-        } catch (e) {
-          if (kDebugMode) debugPrint('Sentiment parse error: $e');
-        }
-
-        if (!mounted) return;
-        setState(() {
-          _emotion = sent;
-          _confidence = conf;
-          _status = 'Analysis complete';
-          _history.insert(0, {
-            'text': _transcription,
-            'emotion': _emotion,
-            'confidence': _confidence,
-            'time': DateTime.now().toIso8601String(),
+    final started = await _speech.listen(
+      onResult: (val) async {
+        if (val.finalResult) {
+          final text = val.recognizedWords;
+          if (!mounted) return;
+          setState(() {
+            _status = '🧠 Analyzing emotion via API...';
+            _isListening = false;
+            _transcription = text;
           });
-        });
-      }
-    });
+
+          try {
+            final api = ApiService();
+            final aiResult = await api.sendConversation([
+              {
+                'role': 'system',
+                'content':
+                    'You are a precise emotion detector. Analyze this text and output ONLY valid JSON without markdown: {"sentiment": "POSITIVE|NEGATIVE|NEUTRAL", "confidence": 0.0-1.0}'
+              },
+              {'role': 'user', 'content': text}
+            ]);
+
+            String sent = 'NEUTRAL';
+            double conf = 0.5;
+            try {
+              final clean =
+                  aiResult.replaceAll('```json', '').replaceAll('```', '').trim();
+              final decoded = jsonDecode(clean);
+              sent = decoded['sentiment']?.toString().toUpperCase() ?? 'NEUTRAL';
+              if (sent != 'POSITIVE' && sent != 'NEGATIVE') sent = 'NEUTRAL';
+              conf = (decoded['confidence'] ?? 0.5).toDouble();
+            } catch (e) {
+              if (kDebugMode) debugPrint('Sentiment parse error: $e');
+            }
+
+            if (!mounted) return;
+            setState(() {
+              _emotion = sent;
+              _confidence = conf;
+              _status = 'Analysis complete';
+              _history.insert(0, {
+                'text': _transcription,
+                'emotion': _emotion,
+                'confidence': _confidence,
+                'time': DateTime.now().toIso8601String(),
+              });
+            });
+          } catch (e) {
+            if (!mounted) return;
+            setState(() {
+              _status = 'API error: ${e.toString()}';
+              _isListening = false;
+            });
+          }
+        }
+      },
+    );
+
+    if (started != true && mounted) {
+      setState(() {
+        _isListening = false;
+        _status = 'Failed to start listening. Check microphone permission.';
+      });
+    }
   }
 
   @override

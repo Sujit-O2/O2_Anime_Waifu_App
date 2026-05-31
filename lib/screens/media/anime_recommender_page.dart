@@ -119,7 +119,8 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
 
   Widget _buildLoadingGrid() {
     return GridView.builder(
-      physics: const AlwaysScrollableScrollPhysics(),
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
@@ -268,7 +269,8 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
           ),
         ),
         child: SafeArea(
-          child: Column(children: [
+          child: SingleChildScrollView(
+            child: Column(children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
               child: Column(
@@ -519,12 +521,12 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
           const SizedBox(height: 10),
 
             // Anime grid
-            Expanded(
-              child: _loading
+            _loading
                   ? _buildLoadingGrid()
                   : _animeList.isEmpty
                       ? ListView(
-                          physics: const AlwaysScrollableScrollPhysics(),
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
                           padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
                           children: [
                             EmptyState(
@@ -547,7 +549,8 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
                           child: FadeTransition(
                             opacity: _fadeCtrl,
                             child: GridView.builder(
-                              physics: const AlwaysScrollableScrollPhysics(),
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
                               padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                               gridDelegate:
                                   const SliverGridDelegateWithFixedCrossAxisCount(
@@ -564,8 +567,8 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
                             ),
                           ),
                         ),
-            ),
-          ]),
+            ]),
+          ),
         ),
       ),
     );
