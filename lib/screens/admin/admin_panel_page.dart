@@ -37,7 +37,8 @@ class _AdminPanelPageState extends State<AdminPanelPage>
 
   Future<void> _loadDashboard() async {
     try {
-      // getSystemHealth is not available - use placeholder
+      // TODO: Replace with real backend health check endpoint.
+      // getSystemHealth is not available - this is a placeholder stub.
       if (mounted) {
         setState(() {
           _systemHealth = {'status': 'online'};

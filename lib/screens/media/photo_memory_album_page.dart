@@ -477,7 +477,7 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
           TextButton(
             onPressed: () async {
               await _service.clearAllMemories();
-              if (!mounted) return;
+              if (!context.mounted) return;
               Navigator.pop(context);
               setState(() {});
               ScaffoldMessenger.of(context).showSnackBar(

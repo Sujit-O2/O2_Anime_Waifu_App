@@ -13,6 +13,7 @@ class EmotionalAiPage extends StatefulWidget {
 }
 
 class _EmotionalAiPageState extends State<EmotionalAiPage> {
+  // EmotionalAIService() uses a factory constructor that returns a singleton.
   final _service = EmotionalAIService();
   final _inputCtrl = TextEditingController();
   bool _loading = true;
@@ -64,9 +65,14 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
     HapticFeedback.mediumImpact();
     setState(() => _analyzing = true);
     final detected = await _service.detectEmotion(text);
-    final comfort = await _service.getComfortResponse(detected.primaryEmotion);
-    final strategies = await _service.getCopingStrategies(detected.primaryEmotion);
-    final recs = await _service.getAnimeRecommendationForMood(detected.primaryEmotion);
+    final results = await Future.wait([
+      _service.getComfortResponse(detected.primaryEmotion),
+      _service.getCopingStrategies(detected.primaryEmotion),
+      _service.getAnimeRecommendationForMood(detected.primaryEmotion),
+    ]);
+    final comfort = results[0] as String;
+    final strategies = results[1] as List<CopingStrategy>;
+    final recs = results[2] as List<String>;
     final trend = await _service.getEmotionalTrend();
     final breakdown = await _service.getEmotionalBreakdown();
     if (mounted) {

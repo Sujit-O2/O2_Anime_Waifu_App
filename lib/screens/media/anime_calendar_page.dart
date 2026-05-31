@@ -47,17 +47,24 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
   Future<void> _loadSchedule() async {
     setState(() => _loading = true);
     try {
-      for (final day in _days) {
-        final resp = await http.get(
-          Uri.parse('https://api.jikan.moe/v4/schedules?filter=$day&limit=20'),
-          headers: {'User-Agent': 'AnimeWaifuApp/3.0'},
-        ).timeout(const Duration(seconds: 10));
-        if (resp.statusCode == 200) {
-          final data = jsonDecode(resp.body)['data'] as List? ?? [];
-          _schedule[day] = data.map((e) => Map<String, dynamic>.from(e as Map)).toList();
-        }
-        await Future.delayed(const Duration(milliseconds: 350));
-      }
+      // Fetch all days in parallel with staggered delays for Jikan rate limit
+      final futures = _days.asMap().entries.map((entry) async {
+        final i = entry.key;
+        final day = entry.value;
+        await Future.delayed(Duration(milliseconds: i * 350));
+        try {
+          final resp = await http.get(
+            Uri.parse('https://api.jikan.moe/v4/schedules?filter=$day&limit=20'),
+            headers: {'User-Agent': 'AnimeWaifuApp/3.0'},
+          ).timeout(const Duration(seconds: 10));
+          if (resp.statusCode == 200) {
+            final data = jsonDecode(resp.body)['data'] as List? ?? [];
+            _schedule[day] = data.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+            if (mounted) setState(() {});
+          }
+        } catch (_) {}
+      });
+      await Future.wait(futures);
     } catch (_) {}
     if (mounted) setState(() => _loading = false);
   }
