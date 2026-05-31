@@ -35,6 +35,12 @@ class CacheManager {
         createdAt: DateTime.now(),
       );
 
+      // Enforce max cache size — evict oldest entries until under limit
+      if (_cache.length >= _maxCacheSize) {
+        final oldestKey = _cache.keys.first;
+        _cache.remove(oldestKey);
+      }
+
       _cache[key] = entry;
       await _prefs.setString(_cacheKey, jsonEncode(_serializeCache()));
       if (kDebugMode) debugPrint('✅ Cached: $key (TTL: ${ttl.inHours}h)');

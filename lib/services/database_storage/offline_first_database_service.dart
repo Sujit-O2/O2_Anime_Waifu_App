@@ -23,6 +23,7 @@ class OfflineFirstDatabaseService {
   Future<void> initialize() async {
     _prefs = await SharedPreferences.getInstance();
     await _loadLocalData();
+    await _loadPendingSyncs();
     if (kDebugMode) debugPrint('[OfflineDB] Service initialized');
   }
 
@@ -125,6 +126,7 @@ class OfflineFirstDatabaseService {
       errors: [],
     );
 
+    final toRemove = <SyncRecord>[];
     for (final sync in _pendingSyncs) {
       try {
         // Simulate cloud sync operation
@@ -149,9 +151,12 @@ class OfflineFirstDatabaseService {
 
         // Remove after 5 failed attempts
         if (sync.syncAttempts >= 5) {
-          _pendingSyncs.remove(sync);
+          toRemove.add(sync);
         }
       }
+    }
+    for (final s in toRemove) {
+      _pendingSyncs.remove(s);
     }
 
     _pendingSyncs.removeWhere((s) => s.isSynced);
@@ -237,7 +242,15 @@ class OfflineFirstDatabaseService {
 
   // ===== INTERNAL HELPERS =====
   Future<void> _addPendingSync(LocalRecord record) async {
-    _pendingSyncs.add(record as SyncRecord);
+    _pendingSyncs.add(SyncRecord(
+      collection: record.collection,
+      docId: record.docId,
+      data: record.data,
+      timestamp: record.timestamp,
+      isSynced: record.isSynced,
+      syncAttempts: record.syncAttempts,
+      operation: record.operation,
+    ));
     await _savePendingSyncs();
   }
 
@@ -283,18 +296,17 @@ class OfflineFirstDatabaseService {
     await _prefs.setStringList('pending_syncs', data);
   }
 
-  // Future<void> _loadPendingSyncs() async {
-  //   // Placeholder for pending syncs load
-  //   final data = _prefs.getStringList('pending_syncs') ?? [];
-  //   _pendingSyncs.clear();
-  //   for (final item in data) {
-  //     try {
-  //       _pendingSyncs.add(SyncRecord.fromJson(jsonDecode(item)));
-  //     } catch (e) {
-  //       debugPrint('[OfflineDB] Error loading sync: $e');
-  //     }
-  //   }
-  // }
+  Future<void> _loadPendingSyncs() async {
+    final data = _prefs.getStringList('pending_syncs') ?? [];
+    _pendingSyncs.clear();
+    for (final item in data) {
+      try {
+        _pendingSyncs.add(SyncRecord.fromJson(jsonDecode(item)));
+      } catch (e) {
+        if (kDebugMode) debugPrint('[OfflineDB] Error loading sync: $e');
+      }
+    }
+  }
 
   /// Get statistics
   Future<Map<String, dynamic>> getStatistics() async {

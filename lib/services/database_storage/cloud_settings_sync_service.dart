@@ -331,7 +331,12 @@ class CloudSettingsSyncService {
 
   String _calculateChecksum(Map<String, dynamic> data) {
     final json = jsonEncode(data);
-    return json.hashCode.toString();
+    var hash = 0x811c9dc5;
+    for (var i = 0; i < json.length; i++) {
+      hash ^= json.codeUnitAt(i);
+      hash = (hash * 0x01000193) & 0xFFFFFFFF;
+    }
+    return '${hash.toRadixString(16)}_${json.length}';
   }
 
   bool _verifyChecksum(Map<String, dynamic> data, dynamic checksum) {

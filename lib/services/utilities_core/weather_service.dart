@@ -133,8 +133,10 @@ class WeatherService {
   static String _parseOpenWeather(Map<String, dynamic> data) {
     final name = data['name']?.toString() ?? 'Your Location';
     final main = data['main'] as Map<String, dynamic>? ?? const {};
-    final weather =
-        (data['weather'] as List?)?.first as Map<String, dynamic>? ?? const {};
+    final weatherList = data['weather'] as List?;
+    final weather = (weatherList != null && weatherList.isNotEmpty)
+        ? weatherList.first as Map<String, dynamic>
+        : const {};
     final temp = (main['temp'] as num?)?.toStringAsFixed(1) ?? '?';
     final feels = (main['feels_like'] as num?)?.toStringAsFixed(1) ?? '?';
     final humidity = main['humidity']?.toString() ?? '?';
@@ -144,9 +146,10 @@ class WeatherService {
   }
 
   static String _parseWttr(Map<String, dynamic> data) {
-    final current =
-        (data['current_condition'] as List?)?.first as Map<String, dynamic>? ??
-            const {};
+    final currentList = data['current_condition'] as List?;
+    final current = (currentList != null && currentList.isNotEmpty)
+        ? currentList.first as Map<String, dynamic>
+        : const {};
     final nearestArea =
         (data['nearest_area'] as List?)?.first as Map<String, dynamic>? ??
             const {};

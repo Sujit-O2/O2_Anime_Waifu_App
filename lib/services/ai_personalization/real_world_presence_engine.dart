@@ -69,6 +69,11 @@ class RealWorldPresenceEngine {
     _pollTimer = null;
   }
 
+  void dispose() {
+    stopPolling();
+    _contextStream.close();
+  }
+
   Future<void> _poll() async {
     final app      = await _getForegroundApp();
     final music    = await _getMusicInfo();

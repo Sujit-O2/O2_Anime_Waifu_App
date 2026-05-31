@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/models/chat_message.dart';
 
@@ -18,7 +19,7 @@ class LocalCacheService {
       final encoded = jsonEncode(toSave.map((m) => m.toJson()).toList());
       await prefs.setString(_cacheKey, encoded);
     } catch (e) {
-      // Silently fail
+      debugPrint('[LocalCacheService] Failed to save messages: $e');
     }
   }
 

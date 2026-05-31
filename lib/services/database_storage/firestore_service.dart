@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 
 import 'package:anime_waifu/models/chat_message.dart';
+import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/security_privacy/secure_encryption_service.dart';
 
 /// Single cloud-storage service. All per-user data lives here.
@@ -55,8 +56,8 @@ class FirestoreService {
     return _db.collection(collection).doc(uid);
   }
 
-  // Uses SecureEncryption for strong encryption instead of weak XOR
-  static const String _encryptionPassword = 'anime-waifu-vault-key-2026';
+  // Uses SecureEncryption for strong encryption
+  static String get _encryptionPassword => SecurityConfig.vaultEncryptionKey;
 
   // ─────────────────────────────────────────────────────────────────────────
   // CHAT HISTORY
@@ -71,9 +72,17 @@ class FirestoreService {
     _lastSaveAt = now;
     await init();
     try {
+      // Chunk messages to avoid 1 MiB Firestore document limit
+      const chunkSize = 500;
+      final jsonMessages = messages.map((m) => m.toJson()).toList();
+      // Save only the most recent chunk as the main document
+      final recentChunk = jsonMessages.length > chunkSize
+          ? jsonMessages.sublist(jsonMessages.length - chunkSize)
+          : jsonMessages;
       await _doc('chats').set({
         'updatedAt': FieldValue.serverTimestamp(),
-        'messages': messages.map((m) => m.toJson()).toList(),
+        'messages': recentChunk,
+        'totalMessages': jsonMessages.length,
       });
     } catch (e) {
       if (kDebugMode) debugPrint('saveChatHistory: $e');
@@ -184,7 +193,7 @@ class FirestoreService {
       if (kDebugMode) debugPrint('verifyPin: $e');
       await _logAuditEvent('pin_verification_error', {'error': e.toString()});
     }
-    return true;
+    return false;
   }
 
   Future<List<Map<String, String>>> getSecretNotes() async {
