@@ -23,8 +23,6 @@ import 'package:anime_waifu/screens/ai_tools/writing_helper_page.dart';
 import 'package:anime_waifu/screens/games/ai_story_game_page.dart';
 import 'package:anime_waifu/screens/games/anime_quiz_page.dart';
 import 'package:anime_waifu/screens/games/anime_wordle_page.dart';
-import 'package:anime_waifu/screens/games/boss_battle_page.dart';
-import 'package:anime_waifu/screens/games/daily_couple_challenge_page.dart';
 import 'package:anime_waifu/screens/games/draw_lots_page.dart';
 import 'package:anime_waifu/screens/games/gacha_collector_page.dart';
 import 'package:anime_waifu/screens/games/global_quest_board_page.dart';
@@ -41,9 +39,7 @@ import 'package:anime_waifu/screens/games/tic_tac_toe_page.dart';
 import 'package:anime_waifu/screens/games/truth_or_dare_page.dart';
 import 'package:anime_waifu/screens/games/twenty_questions_page.dart';
 import 'package:anime_waifu/screens/games/virtual_date_page.dart';
-import 'package:anime_waifu/screens/games/waifu_tier_list_page.dart';
 import 'package:anime_waifu/screens/games/word_association_page.dart';
-import 'package:anime_waifu/screens/games/word_puzzle_page.dart';
 import 'package:anime_waifu/screens/games/would_you_rather_page.dart';
 import 'package:anime_waifu/screens/media/anime_calendar_page.dart';
 //import 'package:anime_waifu/screens/games/anime_matchmaker_page.dart'; // File not found
@@ -372,10 +368,6 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
           color: Colors.pinkAccent,
           items: [
             _HubItem(
-                label: 'Boss Battle',
-                icon: Icons.security_rounded,
-                builder: (_) => const BossBattlePage()),
-            _HubItem(
                 label: 'Anime Wordle',
                 icon: Icons.grid_view_rounded,
                 builder: (_) => const AnimeWordlePage()),
@@ -428,10 +420,6 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                 icon: Icons.quiz_outlined,
                 builder: (_) => const LoveQuizPage()),
             _HubItem(
-                label: 'Waifu Tier List',
-                icon: Icons.format_list_numbered_rounded,
-                builder: (_) => const WaifuTierListPage()),
-            _HubItem(
                 label: '20 Questions',
                 icon: Icons.help_rounded,
                 builder: (_) => const TwentyQuestionsPage()),
@@ -447,14 +435,6 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                 label: 'Roleplay',
                 icon: Icons.theater_comedy_outlined,
                 builder: (_) => const RoleplayScenarioPage()),
-            _HubItem(
-                label: 'Word Puzzle',
-                icon: Icons.extension_rounded,
-                builder: (_) => const WordPuzzlePage()),
-            _HubItem(
-                label: 'Couple Challenge',
-                icon: Icons.favorite_rounded,
-                builder: (_) => const DailyCoupleChallengePage()),
           ],
         ),
 
