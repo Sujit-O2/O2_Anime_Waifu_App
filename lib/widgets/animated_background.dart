@@ -209,15 +209,15 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
   int _particleCountForTheme(AppThemeMode mode) {
     switch (AppThemes.getParticleType(mode)) {
       case ParticleType.rain:
-        return 8; // Rain is CPU-heavy with line draws
+        return 4; // Rain is CPU-heavy with line draws
       case ParticleType.snow:
-        return 10;
+        return 5;
       case ParticleType.stars:
-        return 12; // Stars are cheap (static, just twinkling)
+        return 6; // Stars are cheap (static, just twinkling)
       case ParticleType.bubbles:
-        return 10;
+        return 5;
       default:
-        return 14;
+        return 7;
     }
   }
 
@@ -298,8 +298,7 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
                           // Frame budget check: skip expensive update if behind
                           final now = DateTime.now();
                           final elapsed = now.difference(_lastFrameTime);
-                          if (elapsed.inMilliseconds > 16) {
-                            // ~120fps budget
+                          if (elapsed.inMilliseconds > 32) { // ~30fps for particles
                             _lastFrameTime = now;
                             final size = Size(
                                 constraints.maxWidth, constraints.maxHeight);
@@ -308,14 +307,12 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
                             }
                           }
 
-                          return RepaintBoundary(
-                            child: CustomPaint(
-                              painter: ParticlePainter(
-                                  particles, _controller.value, primary, pType),
-                              size: Size.infinite,
-                              isComplex: true,
-                              willChange: true,
-                            ),
+                          return CustomPaint(
+                            painter: ParticlePainter(
+                                particles, _controller.value, primary, pType),
+                            size: Size.infinite,
+                            isComplex: true,
+                            willChange: true,
                           );
                         },
                       ),

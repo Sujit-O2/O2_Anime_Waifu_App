@@ -43,10 +43,6 @@ class AppTextStyles {
       color: Colors.white, fontSize: 16, fontWeight: FontWeight.w600);
   static final TextStyle outfit18White700 = GoogleFonts.outfit(
       color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700);
-
-  static void init() {
-    // Force initialization at app startup
-  }
 }
 
 /// Image caching configuration

@@ -156,7 +156,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
 
   @override
   Widget build(BuildContext context) {
-    final accent = widget.accentColor ?? const Color(0xFFFF0057);
+    final accent = widget.accentColor ?? Theme.of(context).colorScheme.primary;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),

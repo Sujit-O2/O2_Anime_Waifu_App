@@ -87,75 +87,79 @@ class _ConnectivityBannerState extends State<ConnectivityBanner>
 
   @override
   Widget build(BuildContext context) {
-    return Positioned(
-      top: 0,
-      left: 0,
-      right: 0,
-      child: SlideTransition(
-        position: _slide,
-        child: SafeArea(
-          bottom: false,
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              color: _isOffline
-                  ? const Color(0xCC2D1B1B)
-                  : const Color(0xCC2D1020),
-              border: Border.all(
-                color: _isOffline
-                    ? Colors.redAccent.withValues(alpha: 0.4)
-                    : Colors.pinkAccent.withValues(alpha: 0.5),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: (_isOffline ? Colors.redAccent : Colors.pinkAccent)
-                      .withValues(alpha: 0.2),
-                  blurRadius: 16,
-                  spreadRadius: 0,
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  _isOffline
-                      ? Icons.wifi_off_rounded
-                      : Icons.wifi_rounded,
-                  color: _isOffline ? Colors.redAccent : Colors.pinkAccent,
-                  size: 18,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    _isOffline
-                        ? 'No internet connection — using offline mode'
-                        : 'Back online ✨',
-                    style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
+    return Stack(
+      children: [
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: SlideTransition(
+            position: _slide,
+            child: SafeArea(
+              bottom: false,
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  color: _isOffline
+                      ? const Color(0xCC2D1B1B)
+                      : const Color(0xCC2D1020),
+                  border: Border.all(
+                    color: _isOffline
+                        ? Colors.redAccent.withValues(alpha: 0.4)
+                        : Colors.pinkAccent.withValues(alpha: 0.5),
                   ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: (_isOffline ? Colors.redAccent : Colors.pinkAccent)
+                          .withValues(alpha: 0.2),
+                      blurRadius: 16,
+                      spreadRadius: 0,
+                    ),
+                  ],
                 ),
-                if (_isOffline)
-                  GestureDetector(
-                    onTap: () => Connectivity().checkConnectivity().then((results) {
-                      final online = results.any((r) => r != ConnectivityResult.none);
-                      _setOffline(!online);
-                    }),
-                    child: const Icon(
-                      Icons.refresh_rounded,
-                      color: Colors.white54,
+                child: Row(
+                  children: [
+                    Icon(
+                      _isOffline
+                          ? Icons.wifi_off_rounded
+                          : Icons.wifi_rounded,
+                      color: _isOffline ? Colors.redAccent : Colors.pinkAccent,
                       size: 18,
                     ),
-                  ),
-              ],
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        _isOffline
+                            ? 'No internet connection — using offline mode'
+                            : 'Back online ✨',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    if (_isOffline)
+                      GestureDetector(
+                        onTap: () => Connectivity().checkConnectivity().then((results) {
+                          final online = results.any((r) => r != ConnectivityResult.none);
+                          _setOffline(!online);
+                        }),
+                        child: const Icon(
+                          Icons.refresh_rounded,
+                          color: Colors.white54,
+                          size: 18,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
-      ),
+      ],
     );
   }
 }

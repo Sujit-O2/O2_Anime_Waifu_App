@@ -39,6 +39,8 @@ class LazyServiceLoader {
       eagerError: false,
     ).then((_) {
       if (kDebugMode) debugPrint('✅ All services loaded');
+    }).catchError((e) {
+      if (kDebugMode) debugPrint('⚠️ Background service loading error: $e');
     });
   }
 }

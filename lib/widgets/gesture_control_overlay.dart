@@ -94,6 +94,7 @@ class _GestureControlOverlayState extends State<GestureControlOverlay> with Widg
     final rng = Random();
     final fortune = _fortunes[rng.nextInt(_fortunes.length)];
 
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(

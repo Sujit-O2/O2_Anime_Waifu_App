@@ -26,8 +26,28 @@ class _ReactivePulseState extends State<ReactivePulse>
   void initState() {
     super.initState();
     _pulseController = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 1500))
-      ..repeat(reverse: true);
+        vsync: this, duration: const Duration(milliseconds: 1500));
+    _updateAnimation();
+  }
+
+  @override
+  void didUpdateWidget(ReactivePulse oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isSpeaking != oldWidget.isSpeaking ||
+        widget.isListening != oldWidget.isListening) {
+      _updateAnimation();
+    }
+  }
+
+  void _updateAnimation() {
+    if (widget.isSpeaking || widget.isListening) {
+      if (!_pulseController.isAnimating) {
+        _pulseController.repeat(reverse: true);
+      }
+    } else {
+      _pulseController.stop();
+      _pulseController.reset();
+    }
   }
 
   @override
@@ -75,5 +95,3 @@ class _ReactivePulseState extends State<ReactivePulse>
     );
   }
 }
-
-
