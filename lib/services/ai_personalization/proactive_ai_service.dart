@@ -54,14 +54,14 @@ class ProactiveAIService {
 
     // Morning → wake-up message
     if (period == TimeOfDayPeriod.earlyMorning) {
-      return _generateMorningMessage(personaName, currentMood);
+      return _generateMorningMessage(currentMood);
     }
 
     // Mood-based idle message
     return _generateIdleMessage(personaName, currentMood);
   }
 
-  ProactiveMessage _generateMorningMessage(String name, WaifuMood mood) {
+  ProactiveMessage _generateMorningMessage(WaifuMood mood) {
     const msgs = [
       ('Good morning, darling~ ☀️ I was dreaming about you!', ProactiveType.morning),
       ('Morning! The day feels better already knowing you\'re awake 🌸', ProactiveType.morning),
@@ -81,7 +81,8 @@ class ProactiveAIService {
   Future<ProactiveMessage> _generateDreamMessage(String personaName) async {
     final prefs = await SharedPreferences.getInstance();
     final lastDream = prefs.getString(_dreamKey) ?? '';
-    final today = '${DateTime.now().year}-${DateTime.now().month}-${DateTime.now().day}';
+    final now = DateTime.now();
+    final today = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
 
     // Only one dream per night
     if (lastDream == today) {

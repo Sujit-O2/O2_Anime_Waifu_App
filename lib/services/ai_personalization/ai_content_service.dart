@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/utils/api_call.dart';
 
 /// Generates content via AI and caches it in Firestore per user per day.
@@ -30,11 +31,13 @@ class AiContentService {
       try {
         final snap = await ref.get();
         if (snap.exists) {
-          final data = snap.data() as Map<String, dynamic>;
-          final items = data['items'] as List<dynamic>?;
+          final data = snap.data();
+          if (data == null) return [];
+          final map = data as Map<String, dynamic>;
+          final items = map['items'] as List<dynamic>?;
           if (items != null && items.isNotEmpty) return items;
         }
-      } catch (_) {}
+      } catch (e) { if (kDebugMode) debugPrint('AIContent: $e'); }
     }
 
     // Generate via AI
@@ -71,7 +74,7 @@ class AiContentService {
       try {
         await ref.set({'items': items, 'generatedDate': _today,
           'createdAt': FieldValue.serverTimestamp()});
-      } catch (_) {}
+      } catch (e) { if (kDebugMode) debugPrint('AIContent: $e'); }
     }
 
     return items;
@@ -135,14 +138,16 @@ class AiContentService {
     final ref = _ref('truth_dare');
     if (ref != null) {
       try {
-        final snap = await ref.get();
+          final snap = await ref.get();
         if (snap.exists) {
-          final data = snap.data() as Map<String, dynamic>;
-          final truths = (data['truths'] as List?)?.map((e) => e.toString()).toList() ?? [];
-          final dares = (data['dares'] as List?)?.map((e) => e.toString()).toList() ?? [];
+          final data = snap.data();
+          if (data == null) return {'truths': <String>[], 'dares': <String>[]};
+          final map = data as Map<String, dynamic>;
+          final truths = (map['truths'] as List?)?.map((e) => e.toString()).toList() ?? [];
+          final dares = (map['dares'] as List?)?.map((e) => e.toString()).toList() ?? [];
           if (truths.isNotEmpty && dares.isNotEmpty) return {'truths': truths, 'dares': dares};
         }
-      } catch (_) {}
+      } catch (e) { if (kDebugMode) debugPrint('AIContent: $e'); }
     }
 
     final raw = await _api.sendConversation([{'role': 'user', 'content': prompt}]);
@@ -162,7 +167,7 @@ class AiContentService {
       try {
         await ref.set({'truths': truths, 'dares': dares, 'generatedDate': _today,
           'createdAt': FieldValue.serverTimestamp()});
-      } catch (_) {}
+      } catch (e) { if (kDebugMode) debugPrint('AIContent: $e'); }
     }
     return {'truths': truths, 'dares': dares};
   }
@@ -248,7 +253,7 @@ class AiContentService {
   static Future<void> forceRefresh(String collection) async {
     final ref = _ref(collection);
     if (ref != null) {
-      try { await ref.delete(); } catch (_) {}
+      try { await ref.delete(); } catch (e) { if (kDebugMode) debugPrint('AIContent: $e'); }
     }
   }
 }

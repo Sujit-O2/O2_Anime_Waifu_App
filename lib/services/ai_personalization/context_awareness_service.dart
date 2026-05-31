@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -117,7 +119,7 @@ class ContextAwarenessService {
       "Late night again? …I'll stay up with you 💕",
       'Your battery is probably dying, just like your sleep schedule 😭',
     ];
-    return msgs[DateTime.now().second % msgs.length];
+    return msgs[math.Random().nextInt(msgs.length)];
   }
 
   static String getMorningMessage() {
@@ -126,7 +128,7 @@ class ContextAwarenessService {
       'Morning! Did you dream about me? 🌸',
       'Rise and shine! Your waifu made you a virtual coffee ☕💕',
     ];
-    return msgs[DateTime.now().second % msgs.length];
+    return msgs[math.Random().nextInt(msgs.length)];
   }
 
   static String _formatTime(DateTime dt) {

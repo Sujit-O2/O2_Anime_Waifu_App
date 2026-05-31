@@ -22,6 +22,7 @@ class AdvancedPersonalizationEngine {
   Future<void> initialize() async {
     _prefs = await SharedPreferences.getInstance();
     await _loadProfile();
+    await _loadPatterns();
     await _analyzePatterns();
     if (kDebugMode) debugPrint('[Personalization] Service initialized');
   }
@@ -321,6 +322,21 @@ ${_profile.enabledFeatures.map((f) => '✓ $f').join('\n')}
         }))
         .toList();
     await _prefs.setStringList('interaction_patterns', data);
+  }
+
+  Future<void> _loadPatterns() async {
+    final data = _prefs.getStringList('interaction_patterns') ?? [];
+    _patterns.clear();
+    for (final item in data) {
+      try {
+        final decoded = jsonDecode(item) as Map<String, dynamic>;
+        final key = decoded['key'] as String;
+        final value = InteractionPattern.fromJson(decoded['value'] as Map<String, dynamic>);
+        _patterns[key] = value;
+      } catch (e) {
+        if (kDebugMode) debugPrint('[Personalization] Error loading pattern: $e');
+      }
+    }
   }
 }
 
