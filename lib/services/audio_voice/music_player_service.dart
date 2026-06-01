@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'package:just_audio/just_audio.dart';
 import 'package:on_audio_query/on_audio_query.dart';
@@ -40,6 +41,7 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
   MusicPlayerService._();
 
   final AudioPlayer _player = AudioPlayer();
+  final List<StreamSubscription<dynamic>> _subscriptions = [];
   OnAudioQuery? _queryInstance;
   OnAudioQuery get _query => _queryInstance ??= OnAudioQuery();
 
@@ -107,10 +109,10 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
     songList.value = _songs;
     _groupSongsByFolder();
 
-    _player.positionStream.listen((pos) => position.value = pos);
-    _player.durationStream.listen((dur) => duration.value = dur ?? Duration.zero);
-    _player.playbackEventStream.listen(_broadcastState);
-    _player.playerStateStream.listen((state) {
+    _subscriptions.add(_player.positionStream.listen((pos) => position.value = pos));
+    _subscriptions.add(_player.durationStream.listen((dur) => duration.value = dur ?? Duration.zero));
+    _subscriptions.add(_player.playbackEventStream.listen(_broadcastState));
+    _subscriptions.add(_player.playerStateStream.listen((state) {
       isPlaying.value = state.playing;
       if (state.processingState == ProcessingState.completed) {
         if (isRepeat.value) {
@@ -120,7 +122,7 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
           skipToNext();
         }
       }
-    });
+    }));
   }
 
   void _broadcastState(PlaybackEvent event) {
@@ -335,6 +337,8 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
   }
 
   void dispose() {
+    for (final sub in _subscriptions) { sub.cancel(); }
+    _subscriptions.clear();
     _player.dispose();
   }
 }

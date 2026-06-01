@@ -70,6 +70,7 @@ class _AutoLifeManagerPageState extends State<AutoLifeManagerPage> {
     final p = await SharedPreferences.getInstance();
     final raw = p.getString('alm_schedule');
     final active = p.getBool('alm_active') ?? false;
+    if (!mounted) return;
     setState(() {
       _managerActive = active;
       if (raw != null) {

@@ -145,7 +145,9 @@ $_zeroTwoSystemExtra''';
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);
-        final aiMessage = data['choices'][0]['message']['content'];
+        final choices = (data['choices'] as List?) ?? [];
+        if (choices.isEmpty) return;
+        final aiMessage = choices[0]['message']['content'];
         // Send via Local Notifications (Assume there's an existing NotificationService we can use, 
         // or we bypass and just throw a raw Android Intent using a dummy plugin, but since the app uses
         // local_auth or home_widget, we can push a broadcast or save it to unread_alerts).

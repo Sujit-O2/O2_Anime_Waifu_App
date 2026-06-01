@@ -163,7 +163,7 @@ class EnhancedUserProfileService {
     _profile.moodHistory[DateTime.now().toString()] = mood;
     
     // Keep last 30 moods
-    if (_profile.moodHistory.length > 30) {
+    if (_profile.moodHistory.length > 30 && _profile.moodHistory.isNotEmpty) {
       _profile.moodHistory.remove(_profile.moodHistory.keys.first);
     }
 

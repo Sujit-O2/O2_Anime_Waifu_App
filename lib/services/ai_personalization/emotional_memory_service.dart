@@ -16,6 +16,8 @@ class EmotionalMemoryService {
 
   static const int _maxMemories    = 80;
   static const int _contextLimit   = 6;   // max memories injected per prompt
+  DateTime? _lastPruneTime;
+  bool _pruneInProgress = false;
 
   CollectionReference<Map<String, dynamic>>? get _col {
     final uid = FirebaseAuth.instance.currentUser?.uid;
@@ -143,6 +145,10 @@ class EmotionalMemoryService {
 
   // ── Prune old low-importance memories ─────────────────────────────────────
   Future<void> _pruneIfNeeded() async {
+    if (_pruneInProgress) return;
+    final now = DateTime.now();
+    if (_lastPruneTime != null && now.difference(_lastPruneTime!) < const Duration(minutes: 5)) return;
+    _pruneInProgress = true;
     try {
       final snap = await _col?.orderBy('timestamp', descending: false).get();
       if (snap == null || snap.docs.length <= _maxMemories) return;
@@ -150,7 +156,9 @@ class EmotionalMemoryService {
           .where((d) => (d.data()['pinned'] as bool?) != true)
           .take(snap.docs.length - _maxMemories);
       for (final doc in toDelete) { await doc.reference.delete(); }
+      _lastPruneTime = now;
     } catch (_) {}
+    finally { _pruneInProgress = false; }
   }
 }
 

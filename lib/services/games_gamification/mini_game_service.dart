@@ -234,10 +234,9 @@ class MiniGameService {
 
   static String playTTT(String input) {
     if (_tttBoard == null) return "Say 'tic tac toe' to start!";
+    final cleaned = input.trim().replaceAll(RegExp(r'[^0-9]'), '');
     final move = int.tryParse(
-        input.trim().replaceAll(RegExp(r'[^0-9]'), '').isNotEmpty
-            ? input.trim().replaceAll(RegExp(r'[^0-9]'), '')[0]
-            : '');
+        cleaned.isNotEmpty ? cleaned[0] : '');
     if (move == null || move < 1 || move > 9) {
       return 'Say a number between 1 and 9 for your move! 😤';
     }

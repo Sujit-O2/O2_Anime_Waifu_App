@@ -8,6 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:path_provider/path_provider.dart';
+import 'dart:io';
 
 // Platform interface for Flutter plugin access
 class _PlatformBindings {
@@ -185,7 +187,11 @@ void callbackDispatcher() {
         if (resp != null && resp.statusCode == 200) {
           final data = (jsonDecode(resp.body) as Map<String, dynamic>)
               .cast<String, dynamic>();
-          final aiMessage = data['choices'][0]['message']['content'] as String;
+          final choices = data['choices'] as List?;
+          if (choices == null || choices.isEmpty) {
+            throw Exception('API response missing choices');
+          }
+          final aiMessage = choices[0]['message']['content'] as String;
           if (kDebugMode)
             debugPrint('[ProactiveWorker] Generated message: $aiMessage');
 
@@ -194,19 +200,6 @@ void callbackDispatcher() {
           await prefs.setInt(_lastBgSuccessEpochMsKey, nowEpochMs);
           await prefs.setString(_lastBgMessageKey, aiMessage.toString());
           await prefs.remove(_lastBgErrorKey);
-
-          // 5. Save to pending messages queue so it shows in notification history when app resumes
-          try {
-            final pendingRaw = prefs.getString('pending_proactive_messages') ?? '[]';
-            final pendingList = (jsonDecode(pendingRaw) as List).cast<dynamic>();
-            pendingList.add({
-              'role': 'assistant',
-              'content': aiMessage,
-              'ts': DateTime.now().toIso8601String(),
-            });
-            if (pendingList.length > 50) pendingList.removeRange(0, pendingList.length - 50);
-            await prefs.setString('pending_proactive_messages', jsonEncode(pendingList));
-          } catch (_) {}
 
           return Future.value(true);
         } else {
@@ -320,13 +313,15 @@ Future<void> _showNotification(String message) async {
 
   await flutterLocalNotificationsPlugin.initialize(
     settings: const InitializationSettings(android: initializationSettingsAndroid),
-    onDidReceiveNotificationResponse: null,
+    onDidReceiveNotificationResponse: (details) {
+      // Tap opens the app
+    },
   );
 
   const AndroidNotificationChannel channel = AndroidNotificationChannel(
     'zero_two_checkin',
-    '💕 Zero Two',
-    description: 'Intimate check-ins from your darling',
+    'Zero Two Messages',
+    description: 'Messages and check-ins from your waifu',
     importance: Importance.high,
     playSound: true,
     enableVibration: true,
@@ -339,58 +334,76 @@ Future<void> _showNotification(String message) async {
           AndroidFlutterLocalNotificationsPlugin>()
       ?.createNotificationChannel(channel);
 
-  // Pick a flirty title variant
   final titles = [
-    '💋 Zero Two',
-    '🌸 Your Darling',
-    '💕 Zero Two misses you',
-    '😏 Zero Two',
-    '🔥 Zero Two',
+    'Zero Two',
+    'Your Darling',
+    'Zero Two misses you',
+    'Zero Two',
+    'Zero Two',
   ];
   final title = titles[DateTime.now().millisecondsSinceEpoch % titles.length];
 
-  // Custom layout notification with blurred background + chat bubble
   final bigText = BigTextStyleInformation(
     message,
     contentTitle: title,
-    summaryText: 'Zero Two 💕',
+    summaryText: 'Zero Two',
   );
 
   final androidDetails = AndroidNotificationDetails(
     'zero_two_checkin',
-    '💕 Zero Two',
-    channelDescription: 'Intimate check-ins from your darling',
+    'Zero Two Messages',
+    channelDescription: 'Messages and check-ins from your waifu',
     importance: Importance.high,
     priority: Priority.high,
     color: const Color(0xFFFF4FA8),
-    colorized: true,
     ledColor: const Color(0xFFFF4FA8),
     ledOnMs: 300,
     ledOffMs: 700,
     ticker: message,
-    largeIcon: const DrawableResourceAndroidBitmap('logi'),
     styleInformation: bigText,
     vibrationPattern: Int64List.fromList([0, 120, 80, 120, 200, 400]),
-    actions: const [
-      AndroidNotificationAction(
-        'open_chat',
-        '💬 Open Chat',
-        showsUserInterface: true,
-      ),
-    ],
     when: DateTime.now().millisecondsSinceEpoch,
     showWhen: true,
-    subText: 'darling~ 💕',
     category: AndroidNotificationCategory.message,
-    fullScreenIntent: false,
     ongoing: false,
     autoCancel: true,
   );
 
+  final notifId = DateTime.now().millisecondsSinceEpoch.remainder(100000);
   await flutterLocalNotificationsPlugin.show(
-    id: 1001,
+    id: notifId,
     title: title,
     body: message,
     notificationDetails: NotificationDetails(android: androidDetails),
   );
+
+  // Store to notification history
+  await _saveToNotifHistory(title, message);
+}
+
+Future<void> _saveToNotifHistory(String title, String message) async {
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final entry = {
+      'msg': message,
+      'title': title,
+      'ts': DateTime.now().toIso8601String(),
+      'source': 'background',
+    };
+    final raw = prefs.getStringList('notif_history') ?? [];
+    raw.insert(0, jsonEncode(entry));
+    if (raw.length > 100) raw.removeLast();
+    await prefs.setStringList('notif_history', raw);
+
+    // Also save to pending queue for in-app display
+    final pendingRaw = prefs.getString('pending_proactive_messages') ?? '[]';
+    final pendingList = (jsonDecode(pendingRaw) as List).cast<dynamic>();
+    pendingList.add({
+      'role': 'assistant',
+      'content': message,
+      'ts': DateTime.now().toIso8601String(),
+    });
+    if (pendingList.length > 50) pendingList.removeRange(0, pendingList.length - 50);
+    await prefs.setString('pending_proactive_messages', jsonEncode(pendingList));
+  } catch (_) {}
 }

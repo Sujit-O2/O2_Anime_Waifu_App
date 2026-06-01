@@ -84,6 +84,7 @@ class _PoemGeneratorPageState extends State<PoemGeneratorPage> with SingleTicker
   void _copy() {
     if (_poem.isEmpty) return;
     Clipboard.setData(ClipboardData(text: _poem));
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text('Poem copied!', style: GoogleFonts.outfit()),
       backgroundColor: Colors.pinkAccent,

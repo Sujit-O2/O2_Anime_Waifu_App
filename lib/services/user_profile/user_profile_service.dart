@@ -43,11 +43,14 @@ class UserProfileService {
 
   /// Load profile from Firestore, fallback to SharedPreferences cache.
   Future<void> load() async {
+    // Always load local cache first (survives reinstall if same device)
+    await _loadLocal();
+
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) return;
 
-      // Try Firestore first
+      // Try Firestore — if it has data, overwrite local and re-cache
       final doc = await FirebaseFirestore.instance
           .collection('users')
           .doc(user.uid)
@@ -57,29 +60,20 @@ class UserProfileService {
 
       if (doc.exists && doc.data() != null) {
         final data = doc.data()!;
-        _name = data['name']?.toString() ?? '';
-        _gender = data['gender']?.toString() ?? '';
-        _location = data['location']?.toString() ?? '';
-        _email = data['email']?.toString() ?? user.email ?? '';
-        _bio = data['bio']?.toString() ?? '';
-        _avatarUrl = data['avatarUrl']?.toString() ?? '';
+        _name = data['name']?.toString() ?? _name;
+        _gender = data['gender']?.toString() ?? _gender;
+        _location = data['location']?.toString() ?? _location;
+        _email = data['email']?.toString() ?? _email;
+        _bio = data['bio']?.toString() ?? _bio;
+        _avatarUrl = data['avatarUrl']?.toString() ?? _avatarUrl;
         final dobStr = data['dob']?.toString();
         if (dobStr != null && dobStr.isNotEmpty) {
-          _dob = DateTime.tryParse(dobStr);
+          _dob = DateTime.tryParse(dobStr) ?? _dob;
         }
-        // Cache locally
         await _saveLocal();
-        return;
-      }
-
-      // Fallback to SharedPreferences
-      await _loadLocal();
-      if (_name.isEmpty) {
-        _email = user.email ?? '';
       }
     } catch (e) {
       if (kDebugMode) debugPrint('UserProfileService.load error: $e');
-      await _loadLocal();
     }
   }
 
@@ -159,8 +153,11 @@ class UserProfileService {
     final prefs = await SharedPreferences.getInstance();
     // Already completed via flag
     if (prefs.getBool('profile_setup_complete') == true) return true;
-    // Already loaded with a name
-    if (_name.isNotEmpty) return true;
+    // Already loaded with a name (from Firestore or local cache)
+    if (_name.isNotEmpty) {
+      await markSetupComplete();
+      return true;
+    }
     // Check Firestore for existing profile OR chat history (existing users)
     try {
       final user = FirebaseAuth.instance.currentUser;
@@ -174,14 +171,21 @@ class UserProfileService {
             .get();
         if (doc.exists && doc.data() != null) {
           final data = doc.data()!;
-          if ((data['name']?.toString() ?? '').isNotEmpty) return true;
+          if ((data['name']?.toString() ?? '').isNotEmpty) {
+            // Cache locally so we never ask again
+            await markSetupComplete();
+            return true;
+          }
         }
         // Check if user has chat history (existing user, never set up profile)
         final chatDoc = await FirebaseFirestore.instance
             .collection('chats')
             .doc(user.uid)
             .get();
-        if (chatDoc.exists) return true;
+        if (chatDoc.exists) {
+          await markSetupComplete();
+          return true;
+        }
       }
     } catch (_) {}
     return false;

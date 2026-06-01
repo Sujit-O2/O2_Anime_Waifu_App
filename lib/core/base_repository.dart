@@ -315,6 +315,7 @@ class MessageRepository extends BaseRepository<Map<String, dynamic>> {
 /// Offline Repository Implementation
 /// Can work with local cache when offline
 class OfflineCapableRepository<T> extends BaseRepository<T> {
+  static const int _maxOfflineCacheSize = 100;
   final Map<String, T> _offlineCache = {};
   bool _isOnline = true;
 
@@ -342,6 +343,15 @@ class OfflineCapableRepository<T> extends BaseRepository<T> {
   @override
   Future<Result<String>> create(T item) async {
     if (!_isOnline) {
+      // Evict oldest entries if cache is full
+      if (_offlineCache.length >= _maxOfflineCacheSize) {
+        final keysToRemove = _offlineCache.keys
+            .take(_offlineCache.length - _maxOfflineCacheSize + 1)
+            .toList();
+        for (final key in keysToRemove) {
+          _offlineCache.remove(key);
+        }
+      }
       // Create locally with temporary ID
       final tempId = 'offline_${DateTime.now().millisecondsSinceEpoch}';
       _offlineCache[tempId] = item;

@@ -73,7 +73,12 @@ class ProactiveEngineService {
 
   Future<void> _initNotifications() async {
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
-    const initSettings = InitializationSettings(android: android);
+    const ios = DarwinInitializationSettings(
+      requestAlertPermission: false,
+      requestBadgePermission: false,
+      requestSoundPermission: false,
+    );
+    const initSettings = InitializationSettings(android: android, iOS: ios);
     await _notif.initialize(settings: initSettings);
     _notifReady = true;
   }
