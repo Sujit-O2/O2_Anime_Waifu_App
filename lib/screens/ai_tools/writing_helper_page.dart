@@ -79,6 +79,7 @@ class _WritingHelperPageState extends State<WritingHelperPage>
   Future<void> _generate() async {
     final topic = _inputCtrl.text.trim();
     if (topic.isEmpty) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text('Enter a topic, Darling!', style: GoogleFonts.outfit(color: Colors.white)),
         backgroundColor: Colors.pinkAccent, behavior: SnackBarBehavior.floating,
@@ -117,6 +118,7 @@ class _WritingHelperPageState extends State<WritingHelperPage>
     if (_result.isEmpty) return;
     Clipboard.setData(ClipboardData(text: _result));
     HapticFeedback.lightImpact();
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text('Copied to clipboard~ 📋', style: GoogleFonts.outfit(color: Colors.white)),
       backgroundColor: Colors.purpleAccent.withValues(alpha: 0.9),

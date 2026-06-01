@@ -60,6 +60,7 @@ class _CognitiveLoadDetectorPageState extends State<CognitiveLoadDetectorPage>
 
   Future<void> _load() async {
     final p = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
       _loadScore = p.getDouble('cld_score') ?? 0.35;
       _monitoring = p.getBool('cld_monitoring') ?? false;

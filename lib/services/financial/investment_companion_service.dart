@@ -323,6 +323,7 @@ class InvestmentCompanionService {
   }
 
   String getFinancialConcept(String conceptTitle) {
+    if (_concepts.isEmpty) return 'No financial concepts available.';
     final concept = _concepts.firstWhere(
       (c) => c.title.toLowerCase() == conceptTitle.toLowerCase(),
       orElse: () => _concepts.first,

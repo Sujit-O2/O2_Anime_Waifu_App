@@ -628,17 +628,23 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer> {
   Duration _pos = Duration.zero;
   Duration _total = Duration.zero;
   bool _downloading = false;
+  final List<StreamSubscription<dynamic>> _subscriptions = [];
 
   @override
   void initState() {
     super.initState();
-    _player.onPlayerStateChanged.listen((s) { if (mounted) setState(() => _state = s); });
-    _player.onPositionChanged.listen((p) { if (mounted) setState(() => _pos = p); });
-    _player.onDurationChanged.listen((d) { if (mounted) setState(() => _total = d); });
+    _subscriptions.add(_player.onPlayerStateChanged.listen((s) { if (mounted) setState(() => _state = s); }));
+    _subscriptions.add(_player.onPositionChanged.listen((p) { if (mounted) setState(() => _pos = p); }));
+    _subscriptions.add(_player.onDurationChanged.listen((d) { if (mounted) setState(() => _total = d); }));
   }
 
   @override
-  void dispose() { _player.dispose(); super.dispose(); }
+  void dispose() {
+    for (final sub in _subscriptions) { sub.cancel(); }
+    _subscriptions.clear();
+    _player.dispose();
+    super.dispose();
+  }
 
   Source get _src => widget.url.startsWith('/')
       ? DeviceFileSource(widget.url)
@@ -656,6 +662,7 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer> {
           : (await http.get(Uri.parse(widget.url))).bodyBytes;
       final dir = await getExternalStorageDirectory() ?? await getTemporaryDirectory();
       final file = File('${dir.path}/o2_music_${DateTime.now().millisecondsSinceEpoch}.mp3');
+      if (!mounted) return;
       await file.writeAsBytes(bytes);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -767,6 +774,7 @@ class _InlineVideoPlayerState extends State<_InlineVideoPlayer> {
           : (await http.get(Uri.parse(widget.url))).bodyBytes;
       final dir = await getExternalStorageDirectory() ?? await getTemporaryDirectory();
       final file = File('${dir.path}/o2_video_${DateTime.now().millisecondsSinceEpoch}.mp4');
+      if (!mounted) return;
       await file.writeAsBytes(bytes);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(

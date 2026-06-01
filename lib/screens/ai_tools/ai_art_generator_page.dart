@@ -178,6 +178,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                       const SizedBox(width: 8),
                       GestureDetector(
                         onTap: () {
+                          if (!mounted) return;
                           setState(() => _gallery.remove(art));
                           Navigator.pop(ctx);
                           HapticFeedback.lightImpact();

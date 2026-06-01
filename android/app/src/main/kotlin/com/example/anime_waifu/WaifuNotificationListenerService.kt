@@ -85,7 +85,7 @@ class WaifuNotificationListenerService : NotificationListenerService() {
                 newArray.put(array.get(i))
             }
             prefs.edit().putString("list", newArray.toString()).apply()
-        } catch (e: Exception) {}
+        } catch (e: Exception) { Log.e("WaifuNotif", "Error saving recent notification: ${e.message}") }
     }
 
     companion object {
@@ -103,7 +103,7 @@ class WaifuNotificationListenerService : NotificationListenerService() {
                         "text" to obj.getString("text")
                     ))
                 }
-            } catch (e: Exception) {}
+            } catch (e: Exception) { Log.e("WaifuNotif", "Error reading recent notifications: ${e.message}") }
             return list.reversed()
         }
 
@@ -120,10 +120,10 @@ class WaifuNotificationListenerService : NotificationListenerService() {
                         "pkg" to obj.getString("pkg"),
                         "title" to obj.getString("title"),
                         "text" to obj.getString("text"),
-                        "time" to obj.getString("time")
+                        "time" to obj.getLong("time").toString()
                     ))
                 }
-            } catch (e: Exception) {}
+            } catch (e: Exception) { Log.e("WaifuNotif", "Error reading pending transactions: ${e.message}") }
             return list.reversed()
         }
         

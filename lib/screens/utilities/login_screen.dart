@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 
 class LoginScreen extends StatefulWidget {
   final VoidCallback? onDone;
@@ -15,16 +14,16 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen>
     with TickerProviderStateMixin {
-  static final GoogleSignIn _googleSignIn = GoogleSignIn(scopes: ['email']);
-
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
 
   late final AnimationController _enterCtrl;
   late final AnimationController _pulseCtrl;
+  late final AnimationController _floatCtrl;
   late final Animation<double> _cardSlide;
   late final Animation<double> _heroFade;
   late final Animation<double> _pulse;
+  late final Animation<double> _float;
 
   bool _loading = false;
   bool _obscure = true;
@@ -40,7 +39,7 @@ class _LoginScreenState extends State<LoginScreen>
     ));
 
     _enterCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 900));
+        vsync: this, duration: const Duration(milliseconds: 1100));
     _cardSlide = CurvedAnimation(
         parent: _enterCtrl,
         curve: const Interval(0.3, 1.0, curve: Curves.easeOutCubic));
@@ -54,6 +53,12 @@ class _LoginScreenState extends State<LoginScreen>
     _pulse = Tween<double>(begin: 0.6, end: 1.0)
         .animate(CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
 
+    _floatCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 4000))
+      ..repeat(reverse: true);
+    _float = Tween<double>(begin: -8, end: 8)
+        .animate(CurvedAnimation(parent: _floatCtrl, curve: Curves.easeInOut));
+
     _enterCtrl.forward();
   }
 
@@ -63,13 +68,16 @@ class _LoginScreenState extends State<LoginScreen>
     _passCtrl.dispose();
     _enterCtrl.dispose();
     _pulseCtrl.dispose();
+    _floatCtrl.dispose();
     super.dispose();
   }
 
-  // ── Auth methods ──────────────────────────────────────────────────────────
+  // ── Auth ───────────────────────────────────────────────────────────────────
 
-  Future<void> _signIn() async {
-    if (_emailCtrl.text.trim().isEmpty || _passCtrl.text.trim().isEmpty) {
+  Future<void> _submit() async {
+    final email = _emailCtrl.text.trim();
+    final pass = _passCtrl.text.trim();
+    if (email.isEmpty || pass.isEmpty) {
       setState(() => _error = 'Please fill in all fields.');
       return;
     }
@@ -77,76 +85,44 @@ class _LoginScreenState extends State<LoginScreen>
     try {
       if (_isSignUp) {
         await FirebaseAuth.instance.createUserWithEmailAndPassword(
-            email: _emailCtrl.text.trim(), password: _passCtrl.text.trim());
+            email: email, password: pass);
       } else {
         await FirebaseAuth.instance.signInWithEmailAndPassword(
-            email: _emailCtrl.text.trim(), password: _passCtrl.text.trim());
+            email: email, password: pass);
       }
       if (mounted) widget.onDone?.call();
     } on FirebaseAuthException catch (e) {
-      if (mounted) {
-        String msg = e.message ?? 'Authentication failed.';
-        if (e.code == 'weak-password') msg = 'Password is too weak.';
-        if (e.code == 'email-already-in-use') msg = 'Account already exists. Try signing in.';
-        if (e.code == 'user-not-found') msg = 'No account found. Try signing up.';
-        if (e.code == 'wrong-password') msg = 'Wrong password.';
-        if (e.code == 'invalid-email') msg = 'Invalid email address.';
-        setState(() => _error = msg);
-      }
+      if (!mounted) return;
+      String msg = e.message ?? 'Authentication failed.';
+      if (e.code == 'weak-password') msg = 'Password is too weak (min 6 chars).';
+      if (e.code == 'email-already-in-use') msg = 'Account already exists. Sign in instead.';
+      if (e.code == 'user-not-found') msg = 'No account found. Sign up instead.';
+      if (e.code == 'wrong-password') msg = 'Wrong password.';
+      if (e.code == 'invalid-email') msg = 'Invalid email address.';
+      if (e.code == 'network-request-failed') msg = 'No internet connection.';
+      setState(() => _error = msg);
     } catch (_) {
-      if (mounted) setState(() => _error = 'Unexpected error.');
+      if (mounted) setState(() => _error = 'Something went wrong. Try again.');
     } finally {
       _setLoading(false);
     }
-  }
-
-  Future<void> _signInWithGoogle() async {
-    _setLoading(true);
-    try {
-      try { await _googleSignIn.signOut(); } catch (_) {}
-      final user = await _googleSignIn.signIn();
-      if (user == null) { _setLoading(false); return; }
-      final auth = await user.authentication;
-      await FirebaseAuth.instance.signInWithCredential(
-          GoogleAuthProvider.credential(
-              accessToken: auth.accessToken, idToken: auth.idToken));
-      if (mounted) widget.onDone?.call();
-    } on FirebaseAuthException catch (e) {
-      if (mounted) setState(() => _error = e.message ?? 'Google sign-in failed.');
-    } catch (e) {
-      final msg = e.toString();
-      if (mounted) setState(() => _error = msg.contains('network') ? 'Network error.' : 'Google sign-in failed.');
-    } finally {
-      _setLoading(false);
-    }
-  }
-
-  Future<void> _signInAnonymously() async {
-    _setLoading(true);
-    try {
-      await FirebaseAuth.instance.signInAnonymously();
-    } catch (_) {}
-    if (mounted) widget.onDone?.call();
   }
 
   Future<void> _resetPassword() async {
-    if (_emailCtrl.text.trim().isEmpty) {
+    final email = _emailCtrl.text.trim();
+    if (email.isEmpty) {
       setState(() => _error = 'Enter your email to reset password.');
       return;
     }
     _setLoading(true);
     try {
-      await FirebaseAuth.instance
-          .sendPasswordResetEmail(email: _emailCtrl.text.trim());
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
       if (mounted) {
         setState(() => _error = null);
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Password reset email sent!',
-                style: GoogleFonts.outfit()),
-            backgroundColor: Colors.green.shade700,
-          ),
-        );
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('Reset email sent!', style: GoogleFonts.outfit()),
+          backgroundColor: Colors.green.shade700,
+        ));
       }
     } on FirebaseAuthException catch (e) {
       if (mounted) setState(() => _error = e.message ?? 'Reset failed.');
@@ -177,7 +153,7 @@ class _LoginScreenState extends State<LoginScreen>
             height: size.height,
             child: Stack(
               children: [
-                // ── Full-bleed character art ──────────────────────────────────
+                // ── Character art ────────────────────────────────────
                 FadeTransition(
                   opacity: _heroFade,
                   child: SizedBox.expand(
@@ -198,7 +174,7 @@ class _LoginScreenState extends State<LoginScreen>
                   ),
                 ),
 
-                // ── Gradient fade — top subtle, bottom heavy ──────────────────
+                // ── Gradient overlay ─────────────────────────────────
                 Container(
                   decoration: const BoxDecoration(
                     gradient: LinearGradient(
@@ -215,7 +191,7 @@ class _LoginScreenState extends State<LoginScreen>
                   ),
                 ),
 
-                // ── Animated neon glow orbs ───────────────────────────────────
+                // ── Glow orbs ───────────────────────────────────────
                 AnimatedBuilder(
                   animation: _pulse,
                   builder: (_, __) => Stack(children: [
@@ -229,42 +205,85 @@ class _LoginScreenState extends State<LoginScreen>
                       right: -30,
                       child: _glowOrb(const Color(0xFF00D1FF), 160, _pulse.value * 0.12),
                     ),
+                    Positioned(
+                      top: size.height * 0.35,
+                      right: size.width * 0.15,
+                      child: _glowOrb(const Color(0xFFAA00FF), 100, _pulse.value * 0.10),
+                    ),
                   ]),
                 ),
 
-                // ── Top badge ────────────────────────────────────────────────
+                // ── Top badge + branding ─────────────────────────────
                 SafeArea(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                     child: FadeTransition(
                       opacity: _heroFade,
-                      child: Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(20),
-                              color: Colors.white.withValues(alpha: 0.08),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  width: 6, height: 6,
-                                  decoration: const BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Color(0xFF00FF88),
-                                  ),
+                          Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  color: Colors.white.withValues(alpha: 0.08),
+                                  border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
                                 ),
-                                const SizedBox(width: 6),
-                                Text('NEURAL CORE ONLINE',
-                                    style: GoogleFonts.jetBrainsMono(
-                                      color: Colors.white.withValues(alpha: 0.6),
-                                      fontSize: 9,
-                                      letterSpacing: 1.5,
-                                    )),
-                              ],
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      width: 6, height: 6,
+                                      decoration: const BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: Color(0xFF00FF88),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text('NEURAL CORE ONLINE',
+                                        style: GoogleFonts.jetBrainsMono(
+                                          color: Colors.white.withValues(alpha: 0.6),
+                                          fontSize: 9,
+                                          letterSpacing: 1.5,
+                                        )),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+                          // Floating Zero Two logo
+                          AnimatedBuilder(
+                            animation: _float,
+                            builder: (_, child) => Transform.translate(
+                              offset: Offset(0, _float.value),
+                              child: child,
+                            ),
+                            child: ShaderMask(
+                              shaderCallback: (b) => const LinearGradient(
+                                colors: [Color(0xFFFF0057), Color(0xFFFF6BA8), Color(0xFFAA00FF)],
+                              ).createShader(b),
+                              child: Text(
+                                '02',
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white,
+                                  fontSize: 64,
+                                  fontWeight: FontWeight.w900,
+                                  height: 1.0,
+                                  letterSpacing: -2,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'O2-WAIFU',
+                            style: GoogleFonts.jetBrainsMono(
+                              color: Colors.white.withValues(alpha: 0.3),
+                              fontSize: 11,
+                              letterSpacing: 6,
                             ),
                           ),
                         ],
@@ -273,7 +292,33 @@ class _LoginScreenState extends State<LoginScreen>
                   ),
                 ),
 
-                // ── Bottom login card ─────────────────────────────────────────
+                // ── Feature pills (floating) ─────────────────────────
+                Positioned(
+                  top: size.height * 0.42,
+                  left: 20,
+                  child: FadeTransition(
+                    opacity: _heroFade,
+                    child: _featurePill(Icons.auto_awesome, 'AI Companion'),
+                  ),
+                ),
+                Positioned(
+                  top: size.height * 0.48,
+                  right: 24,
+                  child: FadeTransition(
+                    opacity: _heroFade,
+                    child: _featurePill(Icons.psychology, 'Smart Memory'),
+                  ),
+                ),
+                Positioned(
+                  top: size.height * 0.55,
+                  left: 32,
+                  child: FadeTransition(
+                    opacity: _heroFade,
+                    child: _featurePill(Icons.favorite, 'Always Yours'),
+                  ),
+                ),
+
+                // ── Login card ──────────────────────────────────────
                 Positioned(
                   left: 0, right: 0, bottom: 0,
                   child: AnimatedBuilder(
@@ -298,6 +343,27 @@ class _LoginScreenState extends State<LoginScreen>
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           boxShadow: [BoxShadow(color: color.withValues(alpha: alpha), blurRadius: size * 0.8, spreadRadius: size * 0.3)],
+        ),
+      );
+
+  Widget _featurePill(IconData icon, String text) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          color: Colors.white.withValues(alpha: 0.06),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 13, color: const Color(0xFFFF0057).withValues(alpha: 0.7)),
+            const SizedBox(width: 6),
+            Text(text, style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.4),
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+            )),
+          ],
         ),
       );
 
@@ -334,7 +400,7 @@ class _LoginScreenState extends State<LoginScreen>
                 Center(
                   child: Container(
                     width: 40, height: 4,
-                    margin: const EdgeInsets.only(bottom: 24),
+                    margin: const EdgeInsets.only(bottom: 20),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(2),
                       color: Colors.white.withValues(alpha: 0.15),
@@ -343,27 +409,44 @@ class _LoginScreenState extends State<LoginScreen>
                 ),
 
                 // Title
-                ShaderMask(
-                  shaderCallback: (b) => const LinearGradient(
-                    colors: [Color(0xFFFF0057), Color(0xFFFF6BA8)],
-                  ).createShader(b),
-                  child: Text(_isSignUp ? 'Create account,' : 'Welcome back,',
-                      style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 28,
-                        fontWeight: FontWeight.w800,
-                        height: 1.1,
-                      )),
+                Row(
+                  children: [
+                    Container(
+                      width: 4, height: 28,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(2),
+                        gradient: const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0xFFFF0057), Color(0xFFAA00FF)],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(_isSignUp ? 'Create Account' : 'Welcome Back',
+                            style: GoogleFonts.outfit(
+                              color: Colors.white,
+                              fontSize: 24,
+                              fontWeight: FontWeight.w800,
+                              height: 1.1,
+                            )),
+                        const SizedBox(height: 2),
+                        Text(_isSignUp ? 'Join Zero Two now' : 'Darling, I missed you',
+                            style: GoogleFonts.outfit(
+                              color: Colors.white.withValues(alpha: 0.4),
+                              fontSize: 13,
+                              fontWeight: FontWeight.w400,
+                            )),
+                      ],
+                    ),
+                  ],
                 ),
-                Text(_isSignUp ? 'Darling 💕' : 'Darling 💕',
-                    style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.45),
-                      fontSize: 16,
-                      fontWeight: FontWeight.w400,
-                    )),
-                const SizedBox(height: 28),
+                const SizedBox(height: 24),
 
-                // Email field
+                // Email
                 _field(
                   controller: _emailCtrl,
                   hint: 'Email address',
@@ -372,7 +455,7 @@ class _LoginScreenState extends State<LoginScreen>
                 ),
                 const SizedBox(height: 12),
 
-                // Password field
+                // Password
                 _field(
                   controller: _passCtrl,
                   hint: 'Password',
@@ -387,7 +470,7 @@ class _LoginScreenState extends State<LoginScreen>
                   ),
                 ),
 
-                // Forgot password (only in sign-in mode)
+                // Forgot password
                 if (!_isSignUp)
                   Align(
                     alignment: Alignment.centerRight,
@@ -405,19 +488,19 @@ class _LoginScreenState extends State<LoginScreen>
                     ),
                   ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 18),
 
                 // Error
                 if (_error != null) ...[
                   _errorBanner(),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
                 ],
 
-                // Sign in / Sign up button
-                _primaryButton(_isSignUp ? 'CREATE ACCOUNT' : 'SIGN IN', _signIn),
-                const SizedBox(height: 16),
+                // Submit button
+                _primaryButton(_isSignUp ? 'CREATE ACCOUNT' : 'SIGN IN', _submit),
+                const SizedBox(height: 14),
 
-                // Toggle sign in / sign up
+                // Toggle
                 Center(
                   child: GestureDetector(
                     onTap: () => setState(() {
@@ -447,32 +530,10 @@ class _LoginScreenState extends State<LoginScreen>
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
-
-                // Divider
-                Row(children: [
-                  Expanded(child: Divider(color: Colors.white.withValues(alpha: 0.08))),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    child: Text('or continue with',
-                        style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.25),
-                            fontSize: 12)),
-                  ),
-                  Expanded(child: Divider(color: Colors.white.withValues(alpha: 0.08))),
-                ]),
-                const SizedBox(height: 16),
-
-                // Google + Guest row
-                Row(children: [
-                  Expanded(child: _googleButton()),
-                  const SizedBox(width: 12),
-                  Expanded(child: _guestButton()),
-                ]),
 
                 const SizedBox(height: 20),
                 Center(
-                  child: Text('v14.02 · O2-WAIFU',
+                  child: Text('v14.0.2 · O2-WAIFU',
                       style: GoogleFonts.jetBrainsMono(
                         color: Colors.white.withValues(alpha: 0.12),
                         fontSize: 9,
@@ -580,75 +641,6 @@ class _LoginScreenState extends State<LoginScreen>
                         fontWeight: FontWeight.w800,
                         letterSpacing: 2,
                         color: Colors.white)),
-          ),
-        ),
-      );
-
-  Widget _googleButton() => SizedBox(
-        height: 52,
-        child: ElevatedButton(
-          onPressed: _loading ? null : _signInWithGoogle,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.white.withValues(alpha: 0.06),
-            foregroundColor: Colors.white,
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-              side: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              RichText(
-                text: const TextSpan(
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
-                  children: [
-                    TextSpan(text: 'G', style: TextStyle(color: Color(0xFF4285F4))),
-                    TextSpan(text: 'o', style: TextStyle(color: Color(0xFFEA4335))),
-                    TextSpan(text: 'o', style: TextStyle(color: Color(0xFFFBBC05))),
-                    TextSpan(text: 'g', style: TextStyle(color: Color(0xFF4285F4))),
-                    TextSpan(text: 'l', style: TextStyle(color: Color(0xFF34A853))),
-                    TextSpan(text: 'e', style: TextStyle(color: Color(0xFFEA4335))),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text('Google',
-                  style: GoogleFonts.outfit(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white.withValues(alpha: 0.8))),
-            ],
-          ),
-        ),
-      );
-
-  Widget _guestButton() => SizedBox(
-        height: 52,
-        child: ElevatedButton(
-          onPressed: _loading ? null : _signInAnonymously,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.white.withValues(alpha: 0.04),
-            foregroundColor: Colors.white,
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(14),
-              side: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.person_outline_rounded,
-                  size: 16, color: Colors.white.withValues(alpha: 0.5)),
-              const SizedBox(width: 6),
-              Text('Guest',
-                  style: GoogleFonts.outfit(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.white.withValues(alpha: 0.5))),
-            ],
           ),
         ),
       );

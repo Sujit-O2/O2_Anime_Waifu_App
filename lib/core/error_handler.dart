@@ -228,7 +228,7 @@ class Result<T> {
         );
       }
     }
-    return Result.failure(error!);
+    return Result.failure(error ?? AppException(message: 'Unknown error'));
   }
 
   /// Bind the result to another operation

@@ -106,8 +106,8 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
         if (scenId != null) {
           if (!mounted) return;
           setState(() {
-            _selected = _scenarios.firstWhere((s) => s.id == scenId,
-                orElse: () => _scenarios[0]);
+            _selected = _scenarios.isNotEmpty ? _scenarios.firstWhere((s) => s.id == scenId,
+                orElse: () => _scenarios[0]) : null;
             _storyMessages = (data['messages'] as List<dynamic>)
                 .map((e) => Map<String, String>.from(e as Map))
                 .toList();

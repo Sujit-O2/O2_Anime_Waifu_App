@@ -50,6 +50,7 @@ class SettingsProvider extends ChangeNotifier {
   static const String _proactiveRandomIntervalPrefKey = 'proactive_random_interval_v1';
 
   Future<SharedPreferences>? _prefsFuture;
+  final ImagePicker _imagePicker = ImagePicker();
 
   Future<SharedPreferences> _prefs() {
     return _prefsFuture ??= SharedPreferences.getInstance();
@@ -570,8 +571,7 @@ class SettingsProvider extends ChangeNotifier {
 
   Future<void> pickImageFromGallery({required bool forChatImage}) async {
     try {
-      final picker = ImagePicker();
-      final picked = await picker.pickImage(
+      final picked = await _imagePicker.pickImage(
         source: ImageSource.gallery,
         imageQuality: 92,
       );

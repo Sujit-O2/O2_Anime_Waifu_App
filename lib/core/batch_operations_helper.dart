@@ -133,8 +133,7 @@ class BatchOperationsHelper {
     if (_operationCount == 0) return;
 
     try {
-      final batchFuture = _currentBatch.commit();
-      _pendingBatches.add(batchFuture);
+      await _currentBatch.commit();
 
       if (kDebugMode) debugPrint('📤 Batch operations flushed ($_operationCount operations)');
 

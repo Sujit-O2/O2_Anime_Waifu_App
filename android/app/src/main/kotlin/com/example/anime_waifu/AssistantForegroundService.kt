@@ -39,6 +39,7 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import org.json.JSONArray
 import org.json.JSONObject
+import com.example.anime_waifu.ThemeColorManager
 
 class AssistantForegroundService : Service() {
     private data class PendingCommand(
@@ -48,8 +49,8 @@ class AssistantForegroundService : Service() {
 
     companion object {
         private const val CHANNEL_ID = "assistant_mode_channel_silent_v3"
-        private const val MESSAGE_CHANNEL_ID = "assistant_background_alert_v4"
-        private const val WAKE_VIBRATE_CHANNEL_ID = "assistant_wake_vibrate_only_v1"
+        private const val MESSAGE_CHANNEL_ID = "assistant_wake_event_channel_alert_v4"
+        private const val WAKE_VIBRATE_CHANNEL_ID = "assistant_wake_event_channel_vibrate_v1"
         private const val NOTIFICATION_ID = 2002
         private const val WAKE_EVENT_NOTIFICATION_ID = 2003
         private const val TAG = "AssistantService"
@@ -599,7 +600,7 @@ class AssistantForegroundService : Service() {
             )
             .setOngoing(true)
             .setContentIntent(pendingIntent)
-            .setColor(0xFFFF4081.toInt())
+            .setColor(ThemeColorManager.getNotificationColors(this).accentColor)
             .setColorized(true)
             .setPriority(NotificationCompat.PRIORITY_MIN)
             .setOnlyAlertOnce(true)
@@ -718,12 +719,12 @@ class AssistantForegroundService : Service() {
             .setLargeIcon(largeIcon)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
-            .setColor(0xFFFF4081.toInt())   // Hot pink
+            .setColor(ThemeColorManager.getNotificationColors(this).accentColor)
             .setColorized(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setOnlyAlertOnce(false)
             .setDefaults(NotificationCompat.DEFAULT_VIBRATE)
-            .setLights(0xFFFF4081.toInt(), 400, 600)  // Pink LED: 400ms on / 600ms off
+            .setLights(ThemeColorManager.getNotificationColors(this).accentColor, 400, 600)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .addAction(
@@ -1751,7 +1752,7 @@ class AssistantForegroundService : Service() {
             .setStyle(NotificationCompat.BigTextStyle().bigText(content))
             .setSmallIcon(R.drawable.ic_stat_waifu)
             .setOngoing(true)
-            .setColor(0xFFFF5252.toInt())
+            .setColor(ThemeColorManager.getNotificationColors(this).accentColor)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
         safeNotify(manager, NOTIFICATION_ID, notification)
@@ -1778,7 +1779,7 @@ class AssistantForegroundService : Service() {
             ).apply {
                 description = "Check-ins and wake replies from Zero Two"
                 enableLights(true)
-                lightColor = android.graphics.Color.RED
+                lightColor = ThemeColorManager.getNotificationColors(this@AssistantForegroundService).accentColor
                 enableVibration(true)
                 vibrationPattern = longArrayOf(0L, 180L, 120L, 180L)
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
@@ -1793,7 +1794,7 @@ class AssistantForegroundService : Service() {
             ).apply {
                 description = "Wake detection alerts with vibration only"
                 enableLights(true)
-                lightColor = android.graphics.Color.RED
+                lightColor = ThemeColorManager.getNotificationColors(this@AssistantForegroundService).accentColor
                 enableVibration(true)
                 vibrationPattern = longArrayOf(0L, 180L, 120L, 180L)
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC

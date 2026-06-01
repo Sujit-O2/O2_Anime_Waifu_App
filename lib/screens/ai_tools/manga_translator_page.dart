@@ -218,6 +218,7 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
                   const Spacer(),
                   GestureDetector(
                     onTap: () { Clipboard.setData(ClipboardData(text: _translation!));
+                      if (!mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('Copied!'))); },
                     child: const Icon(Icons.copy, color: Colors.teal, size: 16)),

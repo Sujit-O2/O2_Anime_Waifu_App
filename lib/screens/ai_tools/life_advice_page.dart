@@ -66,6 +66,7 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
   Future<void> _getAdvice() async {
     final q = _ctrl.text.trim();
     if (q.isEmpty) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text('Tell me what\'s on your mind, Darling~', style: GoogleFonts.outfit(color: Colors.white)),
         backgroundColor: Colors.cyanAccent.shade700, behavior: SnackBarBehavior.floating,
@@ -104,6 +105,7 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
     if (_advice.isEmpty) return;
     Clipboard.setData(ClipboardData(text: _advice));
     HapticFeedback.lightImpact();
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text('Advice copied~ 📋', style: GoogleFonts.outfit(color: Colors.white)),
       backgroundColor: Colors.cyanAccent.shade700, behavior: SnackBarBehavior.floating,

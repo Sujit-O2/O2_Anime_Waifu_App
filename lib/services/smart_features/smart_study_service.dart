@@ -197,6 +197,7 @@ Respond with ONLY the summary, no other text.''';
     final weakTopics = <String, int>{};
     for (final result in _quizResults) {
       if (result.percentage < 70) {
+        if (_quizzes.isEmpty) continue;
         final quiz = _quizzes.firstWhere(
           (q) => q.id == result.quizId,
           orElse: () => _quizzes.first,

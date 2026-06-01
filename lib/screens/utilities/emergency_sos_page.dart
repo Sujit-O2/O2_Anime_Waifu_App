@@ -496,7 +496,10 @@ class _EmergencySosPageState extends State<EmergencySosPage>
                           color: Colors.redAccent.withValues(alpha: 0.15)),
                       child: Center(
                           child: Text(
-                              e.value['name'].toString()[0].toUpperCase(),
+                              (e.value['name'].toString().isNotEmpty
+                                  ? e.value['name'].toString()[0]
+                                  : '?')
+                                  .toUpperCase(),
                               style: GoogleFonts.outfit(
                                   color: Colors.redAccent,
                                   fontWeight: FontWeight.w800)))),

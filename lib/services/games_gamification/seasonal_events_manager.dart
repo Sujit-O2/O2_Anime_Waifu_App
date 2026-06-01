@@ -34,7 +34,7 @@ class SeasonalEventsManager {
     final now = DateTime.now();
     return _seasons.firstWhere(
       (s) => s.startDate.isBefore(now) && s.endDate.isAfter(now),
-      orElse: () => _seasons.first,
+      orElse: () => _seasons.isEmpty ? throw Exception('No seasons defined') : _seasons.first,
     );
   }
 
@@ -118,7 +118,7 @@ class SeasonalEventsManager {
     final event = _campaigns[eventId];
     final userProgress = _userProgress[userId];
 
-    if (event != null && userProgress != null && userProgress.events[eventId]?.claimed == true) {
+    if (event != null && userProgress != null && userProgress.events[eventId]?.claimed == true && event.rewards.isNotEmpty) {
       final baseReward = event.rewards.first;
       final bonusMultiplier = 1.0 + (event.completions * 0.01);
 

@@ -357,6 +357,9 @@ ${trend.emotionalStability > 0.7 ? '✓ Your emotional state is stable and healt
 
     if (emotion == 'sadness' && intensity > 0.5) {
       final recs = await getAnimeRecommendationForMood('sadness');
+      if (recs.isEmpty) {
+        return 'I sense you might need some comfort. I\'m here for you.';
+      }
       return 'I sense you might need some comfort. How about watching ${recs.first}?';
     }
 

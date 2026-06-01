@@ -68,6 +68,7 @@ class _LiveScreenIntelligencePageState extends State<LiveScreenIntelligencePage>
 
   Future<void> _loadState() async {
     final p = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() => _active = p.getBool('lsi_active') ?? false);
     if (_active) _startScanning();
   }

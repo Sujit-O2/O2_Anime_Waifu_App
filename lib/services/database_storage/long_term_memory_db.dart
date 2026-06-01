@@ -66,7 +66,9 @@ AI: $aiResponse
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);
-        final result = data['choices'][0]['message']['content'].toString().trim();
+        final choices = (data['choices'] as List?) ?? [];
+        if (choices.isEmpty) return;
+        final result = choices[0]['message']['content'].toString().trim();
         
         if (result != 'NONE' && result.isNotEmpty && !result.toLowerCase().startsWith('none')) {
           final db = await database;
