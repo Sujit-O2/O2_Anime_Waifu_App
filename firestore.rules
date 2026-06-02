@@ -108,6 +108,10 @@ service cloud.firestore {
     match /users/{userId}/moodEntries/{entry} {
       allow read, write: if isOwner(userId);
     }
+
+    match /users/{userId}/profile/{doc} {
+      allow read, write: if isOwner(userId);
+    }
     
     match /users/{userId}/conversationSummaries/{summary} {
       allow read, write: if isOwner(userId);
