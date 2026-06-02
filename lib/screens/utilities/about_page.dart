@@ -533,7 +533,7 @@ extension _AboutPageExtension on _ChatHomePageState {
               _buildModernDevChip(
                 Icons.new_releases,
                 'Version',
-                'v14.02',
+                'v15.02',
                 Colors.cyanAccent,
               ),
             ],

@@ -1325,7 +1325,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      'v14.02',
+                                      'v15.02',
                                       style: GoogleFonts.jetBrainsMono(
                                         color: primary,
                                         fontSize: 10,
