@@ -703,13 +703,13 @@ class WakeWordService {
   // ── Logging ───────────────────────────────────────────────────────────────
   void _log(String msg) {
     // ignore: avoid_print
-    if (kDebugMode) debugPrint('[WakeWord] $msg');
+    debugPrint('[WakeWord] $msg');
   }
 
   void _logV(String msg) {
     if (enableDebugLogging) {
       // ignore: avoid_print
-      if (kDebugMode) debugPrint('[WakeWord] $msg');
+      debugPrint('[WakeWord] $msg');
     }
   }
 }

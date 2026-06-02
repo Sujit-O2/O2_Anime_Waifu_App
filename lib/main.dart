@@ -1875,29 +1875,23 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       await _loadDevConfig();
       // Respect the user's saved wake word preference — no force-reset.
       await _loadWakePreferences();
-      if (kDebugMode)
-        debugPrint('Wake word enabled by user: $_wakeWordEnabledByUser');
+      debugPrint('Wake word enabled by user: $_wakeWordEnabledByUser');
 
       await _loadAssistantMode();
 
       if (micGranted && _wakeWordEnabledByUser) {
-        if (kDebugMode) debugPrint('=== STARTUP: Initializing wake word ===');
+        debugPrint('=== STARTUP: Initializing wake word ===');
         await _initWakeWord();
-        if (kDebugMode) debugPrint('Wake word ready: $_wakeWordReady');
+        debugPrint('Wake word ready: $_wakeWordReady');
         if (_wakeWordReady) {
-          if (kDebugMode)
-            debugPrint('=== STARTUP: Starting wake word listening ===');
+          debugPrint('=== STARTUP: Starting wake word listening ===');
           await _ensureWakeWordActive();
-          if (kDebugMode) debugPrint('=== STARTUP: Wake word active ===');
+          debugPrint('=== STARTUP: Wake word active ===');
         } else {
-          if (kDebugMode)
-            debugPrint('=== STARTUP: Wake word initialization failed ===');
+          debugPrint('=== STARTUP: Wake word initialization failed ===');
         }
       } else {
-        if (kDebugMode) {
-          debugPrint(
-              '=== STARTUP: Skipping wake word (micGranted=$micGranted, enabled=$_wakeWordEnabledByUser) ===');
-        }
+        debugPrint('=== STARTUP: Skipping wake word (micGranted=$micGranted, enabled=$_wakeWordEnabledByUser) ===');
         await _wakeWordService.stop();
       }
       unawaited(_drainPendingProactiveMessages());
@@ -2754,43 +2748,38 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
 
   Future<void> _initWakeWord() async {
     if (_isDisposed || _wakeWordReady || _wakeInitInProgress) {
+      debugPrint('_initWakeWord: skipped (disposed=$_isDisposed ready=$_wakeWordReady inProgress=$_wakeInitInProgress)');
       return;
     }
     if (!_wakeWordEnabledByUser) {
+      debugPrint('_initWakeWord: skipped (user disabled)');
       return;
     }
     final hasMic = await _ensureMicPermission(requestIfNeeded: false);
     if (!hasMic) {
-      // Intentionally NOT setting _wakeWordReady = false to prevent UI flap on transient background permission errors
+      debugPrint('_initWakeWord: skipped (no mic permission)');
       return;
     }
     _wakeInitInProgress = true;
     try {
-      // ignore: avoid_print
-      if (kDebugMode)
-        debugPrint('_initWakeWord: Starting ONNX wake word initialization...');
+      debugPrint('_initWakeWord: Starting ONNX wake word initialization...');
       await _wakeWordService.init(_onWakeWordDetected);
       _wakeWordReady = true;
       _wakeInitRetryTimer?.cancel();
       _wakeInitRetryCount = 0;
-      // ignore: avoid_print
-      if (kDebugMode) debugPrint('_initWakeWord: SUCCESS');
+      debugPrint('_initWakeWord: SUCCESS');
     } catch (e, st) {
-      // Intentionally NOT setting _wakeWordReady = false to prevent UI flap during crash loops
-      // ignore: avoid_print
-      if (kDebugMode) debugPrint('_initWakeWord: FAILED - $e\n$st');
+      debugPrint('_initWakeWord: FAILED - $e\n$st');
 
-      // Retry after delay (with max retry limit)
       _wakeInitRetryCount++;
       if (_wakeInitRetryCount > _maxWakeInitRetries) {
-        if (kDebugMode) debugPrint('_initWakeWord: Max retries ($_maxWakeInitRetries) reached, giving up');
+        debugPrint('_initWakeWord: Max retries ($_maxWakeInitRetries) reached, giving up');
         return;
       }
       _wakeInitRetryTimer?.cancel();
       _wakeInitRetryTimer = Timer(const Duration(seconds: 8), () {
         if (mounted && !_wakeWordReady) {
-          // ignore: avoid_print
-          if (kDebugMode) debugPrint('_initWakeWord: Retrying after 8 seconds (attempt $_wakeInitRetryCount/$_maxWakeInitRetries)');
+          debugPrint('_initWakeWord: Retrying after 8 seconds (attempt $_wakeInitRetryCount/$_maxWakeInitRetries)');
           unawaited(_initWakeWord());
         }
       });
@@ -3063,11 +3052,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     // cover all real STT usage (wake→STT sets _suspendWakeWord, auto-listen
     // sets _isAutoListening, etc.)
     if (_isSpeaking || _isBusy || _isAutoListening) {
-      // ignore: avoid_print
-      if (kDebugMode) {
-        debugPrint(
-            '[WakeGuard] Blocked: speaking=$_isSpeaking busy=$_isBusy autoListen=$_isAutoListening');
-      }
+      debugPrint('[WakeGuard] Blocked: speaking=$_isSpeaking busy=$_isBusy autoListen=$_isAutoListening');
       if (_wakeWordService.isRunning) {
         await _wakeWordService.stop();
       }
@@ -3077,8 +3062,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     // Auto-clear suspend flag when no audio flow is active — prevents
     // the flag from getting stuck after a wake→STT→response cycle.
     if (_suspendWakeWord) {
-      // ignore: avoid_print
-      if (kDebugMode) debugPrint('[WakeGuard] Auto-clearing _suspendWakeWord');
+      debugPrint('[WakeGuard] Auto-clearing _suspendWakeWord');
       _suspendWakeWord = false;
     }
 
@@ -3088,16 +3072,12 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
 
     final hasMic = await _ensureMicPermission(requestIfNeeded: false);
     if (!hasMic) {
-      // ignore: avoid_print
-      if (kDebugMode) debugPrint('[WakeGuard] No mic permission');
-      // Intentionally NOT setting _wakeWordReady = false to prevent the UI icon from randomly flapping
-      // if the OS temporarily hides microphone permission during background checks.
+      debugPrint('[WakeGuard] No mic permission');
       return;
     }
 
     if (!_wakeWordReady) {
-      // ignore: avoid_print
-      if (kDebugMode) debugPrint('[WakeGuard] Initializing wake word...');
+      debugPrint('[WakeGuard] Initializing wake word...');
       await _initWakeWord();
       if (!_wakeWordReady) {
         // ignore: avoid_print
@@ -3107,15 +3087,11 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     }
 
     try {
-      // ignore: avoid_print
-      if (kDebugMode) debugPrint('[WakeGuard] Starting wake word service...');
+      debugPrint('[WakeGuard] Starting wake word service...');
       await _wakeWordService.start();
-      // ignore: avoid_print
-      if (kDebugMode) debugPrint('[WakeGuard] Wake word service started OK');
+      debugPrint('[WakeGuard] Wake word service started OK');
     } catch (e) {
-      // Intentionally NOT setting _wakeWordReady = false to prevent UI flap on transient start errors.
-      // ignore: avoid_print
-      if (kDebugMode) debugPrint('Wake word start error: $e');
+      debugPrint('Wake word start error: $e');
       _wakeInitRetryTimer?.cancel();
       _wakeInitRetryTimer = Timer(const Duration(seconds: 4), () {
         if (mounted && !_isDisposed) {

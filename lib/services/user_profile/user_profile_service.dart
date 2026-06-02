@@ -50,27 +50,32 @@ class UserProfileService {
       if (user == null) return;
 
       // Try Firestore — if it has data, overwrite local and re-cache
-      final doc = await FirebaseFirestore.instance
-          .collection('users')
-          .doc(user.uid)
-          .collection('profile')
-          .doc('info')
-          .get();
+      try {
+        final doc = await FirebaseFirestore.instance
+            .collection('users')
+            .doc(user.uid)
+            .collection('profile')
+            .doc('info')
+            .get()
+            .timeout(const Duration(seconds: 5));
 
-      if (doc.exists) {
-        final data = doc.data();
-        if (data == null) return;
-        _name = data['name']?.toString() ?? _name;
-        _gender = data['gender']?.toString() ?? _gender;
-        _location = data['location']?.toString() ?? _location;
-        _email = data['email']?.toString() ?? _email;
-        _bio = data['bio']?.toString() ?? _bio;
-        _avatarUrl = data['avatarUrl']?.toString() ?? _avatarUrl;
-        final dobStr = data['dob']?.toString();
-        if (dobStr != null && dobStr.isNotEmpty) {
-          _dob = DateTime.tryParse(dobStr) ?? _dob;
+        if (doc.exists) {
+          final data = doc.data();
+          if (data == null) return;
+          _name = data['name']?.toString() ?? _name;
+          _gender = data['gender']?.toString() ?? _gender;
+          _location = data['location']?.toString() ?? _location;
+          _email = data['email']?.toString() ?? _email;
+          _bio = data['bio']?.toString() ?? _bio;
+          _avatarUrl = data['avatarUrl']?.toString() ?? _avatarUrl;
+          final dobStr = data['dob']?.toString();
+          if (dobStr != null && dobStr.isNotEmpty) {
+            _dob = DateTime.tryParse(dobStr) ?? _dob;
+          }
+          await _saveLocal();
         }
-        await _saveLocal();
+      } catch (e) {
+        debugPrint('UserProfileService.load Firestore error: $e');
       }
     } catch (e) {
       debugPrint('UserProfileService.load error: $e');
@@ -158,70 +163,47 @@ class UserProfileService {
       await markSetupComplete();
       return true;
     }
-    // Check Firestore for existing profile OR chat history (existing users)
+    // Check Firestore with a SHORT timeout — if it hangs, assume existing user
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user != null) {
-        // 1. Check if profile doc exists with a name
-        final doc = await FirebaseFirestore.instance
-            .collection('users')
-            .doc(user.uid)
-            .collection('profile')
-            .doc('info')
-            .get();
-        if (doc.exists) {
-          final data = doc.data();
-          if (data != null && (data['name']?.toString() ?? '').isNotEmpty) {
-            _name = data['name']?.toString() ?? '';
-            _gender = data['gender']?.toString() ?? '';
-            _location = data['location']?.toString() ?? '';
-            _email = data['email']?.toString() ?? '';
-            _bio = data['bio']?.toString() ?? '';
-            _avatarUrl = data['avatarUrl']?.toString() ?? '';
-            final dobStr = data['dob']?.toString();
+        var docExists = false;
+        Map<String, dynamic>? docData;
+        try {
+          final doc = await FirebaseFirestore.instance
+              .collection('users')
+              .doc(user.uid)
+              .collection('profile')
+              .doc('info')
+              .get()
+              .timeout(const Duration(seconds: 5));
+          docExists = doc.exists;
+          docData = doc.data();
+        } catch (_) {
+          // Timeout or permission error — assume existing user
+          await markSetupComplete();
+          return true;
+        }
+        if (docExists) {
+          if (docData != null) {
+            _name = docData['name']?.toString() ?? '';
+            _gender = docData['gender']?.toString() ?? '';
+            _location = docData['location']?.toString() ?? '';
+            _email = docData['email']?.toString() ?? '';
+            _bio = docData['bio']?.toString() ?? '';
+            _avatarUrl = docData['avatarUrl']?.toString() ?? '';
+            final dobStr = docData['dob']?.toString();
             if (dobStr != null && dobStr.isNotEmpty) {
               _dob = DateTime.tryParse(dobStr);
             }
             await _saveLocal();
-            await markSetupComplete();
-            return true;
           }
-          // Profile doc exists but no name — still an existing user, skip setup
-          await markSetupComplete();
-          return true;
-        }
-        // 2. Check if user has chat history (top-level 'chats' collection)
-        final chatDoc = await FirebaseFirestore.instance
-            .collection('chats')
-            .doc(user.uid)
-            .get();
-        if (chatDoc.exists) {
-          await _saveLocal();
-          await markSetupComplete();
-          return true;
-        }
-        // 3. Check if user has settings saved (another sign of existing user)
-        final settingsDoc = await FirebaseFirestore.instance
-            .collection('settings')
-            .doc(user.uid)
-            .get();
-        if (settingsDoc.exists) {
-          await markSetupComplete();
-          return true;
-        }
-        // 4. Check if user has vault data
-        final vaultDoc = await FirebaseFirestore.instance
-            .collection('vault')
-            .doc(user.uid)
-            .get();
-        if (vaultDoc.exists) {
           await markSetupComplete();
           return true;
         }
       }
     } catch (e) {
       debugPrint('UserProfileService.isSetupComplete error: $e');
-      // On error, assume existing user to avoid blocking them
       await markSetupComplete();
       return true;
     }

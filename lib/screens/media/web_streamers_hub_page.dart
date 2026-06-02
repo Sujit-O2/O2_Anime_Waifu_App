@@ -396,6 +396,20 @@ const List<_StreamerSite> _sites = <_StreamerSite>[
     group: 'Anime',
   ),
   _StreamerSite(
+    name: 'AniKoto',
+    source: AnimeWebSource.anikoto,
+    color: Color(0xFF7C4DFF),
+    description: 'Free anime streaming with sub & dub in a sleek player.',
+    group: 'Anime',
+  ),
+  _StreamerSite(
+    name: 'AniKoto.to',
+    source: AnimeWebSource.anikotoTo,
+    color: Color(0xFF7C4DFF),
+    description: 'AniKoto mirror — sub & dub streaming.',
+    group: 'Anime',
+  ),
+  _StreamerSite(
     name: 'AnimePahe',
     source: AnimeWebSource.animepahe,
     color: Colors.lightBlueAccent,
