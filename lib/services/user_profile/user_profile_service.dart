@@ -171,10 +171,8 @@ class UserProfileService {
         Map<String, dynamic>? docData;
         try {
           final doc = await FirebaseFirestore.instance
-              .collection('users')
+              .collection('profiles')
               .doc(user.uid)
-              .collection('profile')
-              .doc('info')
               .get()
               .timeout(const Duration(seconds: 5));
           docExists = doc.exists;
