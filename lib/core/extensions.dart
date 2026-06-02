@@ -216,7 +216,7 @@ extension ListExtensions<T> on List<T> {
   }
 
   /// Reverse list
-  List<T> reversed() {
+  List<T> reversedList() {
     return toList().reversed.toList();
   }
 
@@ -250,21 +250,6 @@ extension MapExtensions<K, V> on Map<K, V> {
   /// Get value or default
   V? getOrDefault(K key, V? defaultValue) {
     return containsKey(key) ? this[key] : defaultValue;
-  }
-
-  /// Check if map is empty
-  bool get isEmpty {
-    return length == 0;
-  }
-
-  /// Check if map is not empty
-  bool get isNotEmpty {
-    return length > 0;
-  }
-
-  /// Convert to JSON string
-  String toJsonString() {
-    return toString();
   }
 
   /// Merge with another map
@@ -456,26 +441,6 @@ extension IntExtensions on int {
   /// Format as currency
   String toCurrency() {
     return '₹$this';
-  }
-
-  /// Check if number is even
-  bool get isEven {
-    return this % 2 == 0;
-  }
-
-  /// Check if number is odd
-  bool get isOdd {
-    return this % 2 != 0;
-  }
-
-  /// Check if number is positive
-  bool get isPositive {
-    return this > 0;
-  }
-
-  /// Check if number is negative
-  bool get isNegative {
-    return this < 0;
   }
 
   /// Convert to duration

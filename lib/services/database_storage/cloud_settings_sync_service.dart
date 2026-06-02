@@ -106,7 +106,8 @@ class CloudSettingsSyncService {
         return null;
       }
 
-      final data = doc.data()!;
+      final data = doc.data();
+      if (data == null) return null;
       final settings = data['settings'] as Map<String, dynamic>;
       final checksum = data['checksum'];
 
@@ -138,17 +139,10 @@ class CloudSettingsSyncService {
     if (!_syncEnabled) return;
 
     try {
-      await _db.collection('user_settings_sync').doc(userId).update({
+      await _db.collection('user_settings_sync').doc(userId).set({
         'settings.$settingKey': value,
         'lastUpdate': DateTime.now().toIso8601String(),
-      }).catchError((_) async {
-        // Create if doesn't exist
-        await _db.collection('user_settings_sync').doc(userId).set({
-          'userId': userId,
-          'settings': {settingKey: value},
-          'lastUpdate': DateTime.now().toIso8601String(),
-        });
-      });
+      }, SetOptions(merge: true));
 
       if (kDebugMode) debugPrint('✅ Setting synced: $settingKey');
     } catch (e) {

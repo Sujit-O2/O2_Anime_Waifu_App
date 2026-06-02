@@ -129,7 +129,8 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
               .doc(user.uid)
               .get();
       if (snap.exists) {
-        final Map<String, dynamic> data = snap.data()!;
+        final Map<String, dynamic>? data = snap.data();
+        if (data == null) return;
         for (final _NotifItem item in _items) {
           if (data.containsKey(item.title)) {
             item.enabled = data[item.title] as bool? ?? item.enabled;

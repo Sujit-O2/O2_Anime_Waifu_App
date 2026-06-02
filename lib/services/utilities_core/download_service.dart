@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 /// Download Service — saves manga chapters and anime episodes for offline use.
 class DownloadService {
   static const String _downloadsKey = 'offline_downloads';
+  static bool _downloading = false;
 
   /// Download a manga chapter (list of image URLs).
   static Future<DownloadItem?> downloadMangaChapter({
@@ -20,6 +21,11 @@ class DownloadService {
     Function(double)? onProgress,
   }) async {
     try {
+      while (_downloading) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+      _downloading = true;
+
       final dir = await _getDownloadDir();
       final chapterDir = Directory('${dir.path}/manga/$mangaId/$chapterId');
       await chapterDir.create(recursive: true);
@@ -29,7 +35,8 @@ class DownloadService {
 
       for (int i = 0; i < totalImages; i++) {
         final imgUrl = imageUrls[i];
-        final ext = imgUrl.split('.').last.split('?').first;
+        final urlParts = imgUrl.split('?').first.split('.');
+        final ext = urlParts.length > 1 ? urlParts.last : 'bin';
         final filePath = '${chapterDir.path}/page_${i + 1}.$ext';
 
         final resp = await http.get(Uri.parse(imgUrl), headers: {
@@ -58,6 +65,8 @@ class DownloadService {
     } catch (e) {
       if (kDebugMode) debugPrint('Download failed: $e');
       return null;
+    } finally {
+      _downloading = false;
     }
   }
 

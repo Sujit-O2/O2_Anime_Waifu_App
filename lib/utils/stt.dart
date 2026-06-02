@@ -40,13 +40,13 @@ class SpeechService {
   bool _hadVoiceSignal = false;
 
   // ── Timing constants ───────────────────────────────────────────────────────
-  static const Duration _maxListenDuration = Duration(seconds: 50);
-  static const Duration _silenceStopAfter = Duration(milliseconds: 3000);
+  static const Duration _maxListenDuration = Duration(seconds: 20);
+  static const Duration _silenceStopAfter = Duration(milliseconds: 2000);
   static const Duration _minListenBeforeSilenceCheck =
-      Duration(milliseconds: 1000);
-  static const Duration _noSpeechAbortAfter = Duration(seconds: 4);
+      Duration(milliseconds: 800);
+  static const Duration _noSpeechAbortAfter = Duration(seconds: 3);
   static const double _voiceThresholdDb =
-      -28.0; // Stricter background noise ignoring
+      -22.0; // Stricter — ignore background noise, only detect real voice
   static const Duration _transcriptionTimeout = Duration(seconds: 8);
   static const int _minUsefulAudioBytes = 1024;
 

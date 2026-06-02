@@ -1461,7 +1461,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                     _buildAboutRow(
                         icon: Icons.tag_rounded,
                         label: 'Version',
-                         value: '9.0.2 (LEO)',
+                         value: '15.0.2',
                         color: Colors.cyanAccent),
                     _buildAboutRow(
                         icon: Icons.code_rounded,
@@ -1692,18 +1692,14 @@ extension _MainSettingsExtension on _ChatHomePageState {
                             await prefs.remove(PrefsKeys.proactiveEnabled);
                           } catch (_) {}
                           if (!context.mounted) return;
-                          try {
-                            Navigator.of(context).pushAndRemoveUntil(
-                              MaterialPageRoute(
-                                builder: (_) => LoginScreen(onDone: () {}),
-                              ),
-                              (route) => false,
-                            );
-                          } catch (_) {
-                            if (context.mounted) {
-                              Navigator.of(context).popUntil((r) => r.isFirst);
-                            }
-                          }
+                          // ignore: use_build_context_synchronously (mounted check above)
+                          final nav = Navigator.of(context);
+                          nav.pushAndRemoveUntil(
+                            MaterialPageRoute(
+                              builder: (_) => LoginScreen(onDone: () {}),
+                            ),
+                            (route) => false,
+                          );
                         }
                       },
                       child: Container(
@@ -1751,34 +1747,27 @@ extension _MainSettingsExtension on _ChatHomePageState {
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(7),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(icon, color: color, size: 16),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(7),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(8),
             ),
-            const SizedBox(width: 14),
-            Text(label,
-                style: GoogleFonts.outfit(
-                    color: Colors.white70,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500)),
-            const Spacer(),
-            Text(value,
-                style: GoogleFonts.outfit(
-                    color: color, fontSize: 12, fontWeight: FontWeight.w700)),
-          ],
-        ),
+            child: Icon(icon, color: color, size: 16),
+          ),
+          const SizedBox(width: 14),
+          Text(label,
+              style: GoogleFonts.outfit(
+                  color: Colors.white70,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500)),
+          const Spacer(),
+          Text(value,
+              style: GoogleFonts.outfit(
+                  color: color, fontSize: 12, fontWeight: FontWeight.w700)),
+        ],
       ),
     );
   }
@@ -1860,50 +1849,45 @@ extension _MainSettingsExtension on _ChatHomePageState {
             highlightColor: color.withValues(alpha: 0.05),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.04),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: color.withValues(alpha: 0.15),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(icon, color: color, size: 18),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.15),
+                      shape: BoxShape.circle,
                     ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            label,
-                            style: GoogleFonts.outfit(
-                              color: Colors.white,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                            ),
+                    child: Icon(icon, color: color, size: 18),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          label,
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
                           ),
-                          const SizedBox(height: 2),
-                          Text(
-                            subtitle,
-                            style: GoogleFonts.outfit(
-                              color: Colors.white54,
-                              fontSize: 11,
-                            ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          subtitle,
+                          style: GoogleFonts.outfit(
+                            color: Colors.white54,
+                            fontSize: 11,
                           ),
-                        ],
-                      ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
                     ),
-                    const Icon(Icons.chevron_right_rounded,
-                        color: Colors.white24, size: 20),
-                  ],
-                ),
+                  ),
+                  const Icon(Icons.chevron_right_rounded,
+                      color: Colors.white24, size: 20),
+                ],
               ),
             ),
           ),
@@ -1969,7 +1953,19 @@ extension _MainSettingsExtension on _ChatHomePageState {
               borderRadius: BorderRadius.circular(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: children,
+                children: [
+                  for (int i = 0; i < children.length; i++) ...[
+                    if (i > 0)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Divider(
+                          height: 1,
+                          color: tokens.outline.withValues(alpha: 0.3),
+                        ),
+                      ),
+                    children[i],
+                  ],
+                ],
               ),
             ),
           ),
@@ -2602,12 +2598,12 @@ extension _MainSettingsExtension on _ChatHomePageState {
       final theme = Theme.of(context);
       final tokens = context.appTokens;
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         child: InkWell(
           onTap: () => onChanged(!value),
           borderRadius: BorderRadius.circular(14),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
               color: value
                   ? activeColor.withValues(alpha: 0.06)
@@ -2618,10 +2614,10 @@ extension _MainSettingsExtension on _ChatHomePageState {
               children: [
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 220),
-                  width: 38,
-                  height: 38,
+                  width: 36,
+                  height: 36,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(10),
                     gradient: value
                         ? LinearGradient(
                             colors: [
@@ -2665,30 +2661,6 @@ extension _MainSettingsExtension on _ChatHomePageState {
                   ),
                 ),
                 const SizedBox(width: 10),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: value
-                        ? activeColor.withValues(alpha: 0.14)
-                        : tokens.panelMuted,
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(
-                      color: value
-                          ? activeColor.withValues(alpha: 0.28)
-                          : tokens.outline,
-                    ),
-                  ),
-                  child: Text(
-                    value ? 'On' : 'Off',
-                    style: GoogleFonts.outfit(
-                      color: value ? activeColor : tokens.textSoft,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
                 Switch(
                   value: value,
                   onChanged: onChanged,

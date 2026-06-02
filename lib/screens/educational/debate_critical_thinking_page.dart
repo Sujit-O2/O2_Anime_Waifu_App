@@ -111,7 +111,7 @@ class _DebateCriticalThinkingPageState
         bottom: TabBar(
           controller: _tabs,
           labelColor: cs.onError,
-          unselectedLabelColor: cs.onError.withAlpha(153),
+          unselectedLabelColor: cs.onError.withValues(alpha: 153 / 255.0),
           indicatorColor: cs.onError,
           tabs: const [
             Tab(text: 'Topics'),
@@ -372,7 +372,7 @@ class _Tag extends StatelessWidget {
       ),
       child: Text(label,
           style: GoogleFonts.outfit(
-              fontSize: 11, color: cs.onSurface.withAlpha(180))),
+              fontSize: 11, color: cs.onSurface.withValues(alpha: 180 / 255.0))),
     );
   }
 }
@@ -554,7 +554,7 @@ class _ArgumentCardState extends State<_ArgumentCard> {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: color.withAlpha(30),
+                      color: color.withValues(alpha: 30 / 255.0),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -569,7 +569,7 @@ class _ArgumentCardState extends State<_ArgumentCard> {
                     _expanded
                         ? Icons.expand_less_rounded
                         : Icons.expand_more_rounded,
-                    color: cs.onSurface.withAlpha(153),
+                    color: cs.onSurface.withValues(alpha: 153 / 255.0),
                   ),
                 ],
               ),
@@ -632,7 +632,7 @@ class _TipsTab extends StatelessWidget {
                         Icon(Icons.psychology_outlined,
                             size: 18,
                             color:
-                                cs.onTertiaryContainer.withAlpha(180)),
+                                cs.onTertiaryContainer.withValues(alpha: 180 / 255.0)),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(tip,

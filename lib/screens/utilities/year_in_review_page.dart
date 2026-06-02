@@ -18,7 +18,7 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
   int _achievementsUnlocked = 0;
   String _levelName = '';
   DateTime? _anniversaryDate;
-  int _daysTogther = 0;
+  int _daysTogether = 0;
 
   @override
   void initState() {
@@ -46,6 +46,7 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
             .get();
         _totalMessages = msgSnap.docs.length;
 
+        if (!mounted) return;
         final achSnap = await FirebaseFirestore.instance
             .collection('achievements')
             .doc(user.uid)
@@ -55,6 +56,7 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
           _achievementsUnlocked = unlocked;
         }
 
+        if (!mounted) return;
         final profile = await FirebaseFirestore.instance
             .collection('profiles')
             .doc(user.uid)
@@ -63,7 +65,7 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
           _anniversaryDate =
               DateTime.tryParse(profile['anniversaryDate']?.toString() ?? '');
           if (_anniversaryDate != null) {
-            _daysTogther = DateTime.now().difference(_anniversaryDate!).inDays;
+            _daysTogether = DateTime.now().difference(_anniversaryDate!).inDays;
           }
         }
       } catch (_) {}
@@ -147,8 +149,8 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
                 _bigStat('🏆', '$_achievementsUnlocked',
                     'Achievements unlocked', Colors.purpleAccent),
                 const SizedBox(height: 10),
-                if (_daysTogther > 0)
-                  _bigStat('💕', '$_daysTogther days', 'Together with Zero Two',
+                if (_daysTogether > 0)
+                  _bigStat('💕', '$_daysTogether days', 'Together with Zero Two',
                       Colors.redAccent),
 
                 const SizedBox(height: 20),

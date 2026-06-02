@@ -17,6 +17,7 @@ const _allProviders = [
   'WaifuWeatherTimeWidgetProvider',
   'WaifuActionsHubWidgetProvider',
   'WaifuQuoteBannerWidgetProvider',
+  'WaifuWatchProgressWidgetProvider',
 ];
 
 class HomeWidgetService {

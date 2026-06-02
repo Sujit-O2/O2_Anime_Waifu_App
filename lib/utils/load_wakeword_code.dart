@@ -63,20 +63,18 @@ class WakeWordService {
   static const int _targetFrames = 96; // 0.96 sec at 100 frames/sec
 
   // ── Multi-threshold confirmation engine ──────────────────────────────────
-  // ULTRA STRICT: Requires near-perfect confidence across multiple
-  // consecutive frames with almost zero variance. Only clear, deliberate
-  // "Zero Two" utterances will trigger detection.
-  static const double _fastPassThreshold = 0.99999;
-  static const double _detectFloor = 0.998;
+  // Balanced: strict enough to avoid false triggers, loose enough for noisy areas
+  static const double _fastPassThreshold = 0.999;
+  static const double _detectFloor = 0.990;
   static const int _confirmWindow = 8;
-  static const int _confirmQuorum = 8;
-  static const double _varianceCap = 0.0005;
+  static const int _confirmQuorum = 5;
+  static const double _varianceCap = 0.002;
   final Float64List _confirmBuf = Float64List(_confirmWindow);
   int _confirmCount = 0;
   int _confirmWriteIndex = 0;
 
   // ── Energy gate ────────────────────────────────────────────────────────────
-  static const double _energyFloor = 0.015; // Higher RMS threshold for better noise rejection
+  static const double _energyFloor = 0.008; // Lower threshold for noisy environments
 
   // ── Cooldown after a trigger ──────────────────────────────────────────────
   static const Duration _cooldown = Duration(seconds: 4);

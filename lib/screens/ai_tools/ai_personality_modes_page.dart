@@ -114,9 +114,6 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
 
   Future<void> _load() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
-    if (!mounted) {
-      return;
-    }
     if (!mounted) return;
     setState(() => _activeMode = prefs.getString(_modeKey) ?? 'waifu');
   }
@@ -128,9 +125,6 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
     HapticFeedback.mediumImpact();
     await prefs.setString(_modeKey, id);
     await prefs.setString(_promptKey, mode['prompt']?.toString() ?? '');
-    if (!mounted) {
-      return;
-    }
     if (!mounted) return;
     setState(() => _activeMode = id);
     showSuccessSnackbar(context, '${mode['name']} is now active.');

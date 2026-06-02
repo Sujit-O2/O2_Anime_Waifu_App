@@ -184,7 +184,13 @@ class EmotionalMemory {
   });
 
   factory EmotionalMemory.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
-    final d = doc.data()!;
+    final d = doc.data();
+    if (d == null) {
+      return EmotionalMemory(
+        id: doc.id, text: '', emotion: MemoryEmotion.neutral,
+        importance: 0.0, waifuId: 'zero_two', pinned: false,
+      );
+    }
     final emotionStr = d['emotion'] as String? ?? 'neutral';
     final emotion = MemoryEmotion.values.firstWhere(
       (e) => e.name == emotionStr,

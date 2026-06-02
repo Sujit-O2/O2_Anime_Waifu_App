@@ -69,13 +69,16 @@ class FirestoreService {
     // Rate-limit writes: max once per 3 seconds to reduce Firestore costs
     final now = DateTime.now();
     if (now.difference(_lastSaveAt).inSeconds < 3) return;
-    _lastSaveAt = now;
     await init();
+    _lastSaveAt = now;
     try {
       // Chunk messages to avoid 1 MiB Firestore document limit
       const chunkSize = 500;
       final jsonMessages = messages.map((m) => m.toJson()).toList();
       // Save only the most recent chunk as the main document
+      if (jsonMessages.length > chunkSize) {
+        if (kDebugMode) debugPrint('⚠️ Chat history truncated: keeping last $chunkSize of ${jsonMessages.length} messages');
+      }
       final recentChunk = jsonMessages.length > chunkSize
           ? jsonMessages.sublist(jsonMessages.length - chunkSize)
           : jsonMessages;
@@ -164,13 +167,17 @@ class FirestoreService {
 
   Future<void> setPin(String pin) async {
     await init();
-    final encrypted = SecureEncryption.encrypt(pin, _encryptionPassword);
-    await _doc('vault').set({
-      'pin': encrypted,
-      'pin_updated_at': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
-    await _logAuditEvent(
-        'pin_set', {'uid': FirebaseAuth.instance.currentUser?.uid});
+    try {
+      final encrypted = SecureEncryption.encrypt(pin, _encryptionPassword);
+      await _doc('vault').set({
+        'pin': encrypted,
+        'pin_updated_at': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+      await _logAuditEvent(
+          'pin_set', {'uid': FirebaseAuth.instance.currentUser?.uid});
+    } catch (e) {
+      if (kDebugMode) debugPrint('setPin: $e');
+    }
   }
 
   Future<bool> verifyPin(String pin) async {
@@ -223,37 +230,55 @@ class FirestoreService {
     return [];
   }
 
+  static bool _savingNotes = false;
+
   Future<void> saveSecretNote(String title, String content) async {
     await init();
-    final notes = await getSecretNotes();
-    notes.add({
-      'id': DateTime.now().millisecondsSinceEpoch.toString(),
-      'title': title,
-      'content': content,
-      'ts': DateTime.now().toIso8601String(),
-    });
-    final encrypted =
-        SecureEncryption.encrypt(jsonEncode(notes), _encryptionPassword);
-    await _doc('vault').set({
-      'notes': encrypted,
-      'notes_updated_at': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
-    await _logAuditEvent(
-        'secret_note_created', {'uid': FirebaseAuth.instance.currentUser?.uid});
+    if (_savingNotes) return;
+    _savingNotes = true;
+    try {
+      final notes = await getSecretNotes();
+      notes.add({
+        'id': DateTime.now().millisecondsSinceEpoch.toString(),
+        'title': title,
+        'content': content,
+        'ts': DateTime.now().toIso8601String(),
+      });
+      final encrypted =
+          SecureEncryption.encrypt(jsonEncode(notes), _encryptionPassword);
+      await _doc('vault').set({
+        'notes': encrypted,
+        'notes_updated_at': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+      await _logAuditEvent(
+          'secret_note_created', {'uid': FirebaseAuth.instance.currentUser?.uid});
+    } catch (e) {
+      if (kDebugMode) debugPrint('saveSecretNote: $e');
+    } finally {
+      _savingNotes = false;
+    }
   }
 
   Future<void> deleteSecretNote(String id) async {
     await init();
-    final notes = await getSecretNotes();
-    notes.removeWhere((n) => n['id'] == id);
-    final encrypted =
-        SecureEncryption.encrypt(jsonEncode(notes), _encryptionPassword);
-    await _doc('vault').set({
-      'notes': encrypted,
-      'notes_updated_at': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
-    await _logAuditEvent('secret_note_deleted',
-        {'uid': FirebaseAuth.instance.currentUser?.uid, 'note_id': id});
+    if (_savingNotes) return;
+    _savingNotes = true;
+    try {
+      final notes = await getSecretNotes();
+      notes.removeWhere((n) => n['id'] == id);
+      final encrypted =
+          SecureEncryption.encrypt(jsonEncode(notes), _encryptionPassword);
+      await _doc('vault').set({
+        'notes': encrypted,
+        'notes_updated_at': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+      await _logAuditEvent('secret_note_deleted',
+          {'uid': FirebaseAuth.instance.currentUser?.uid, 'note_id': id});
+    } catch (e) {
+      if (kDebugMode) debugPrint('deleteSecretNote: $e');
+    } finally {
+      _savingNotes = false;
+    }
   }
 
   Future<void> clearSecretNotes() async {
@@ -424,7 +449,11 @@ class FirestoreService {
 
   Future<void> clearMemoryFacts() async {
     await init();
-    await _doc('memory').delete();
+    try {
+      await _doc('memory').delete();
+    } catch (e) {
+      if (kDebugMode) debugPrint('clearMemoryFacts: $e');
+    }
   }
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -504,7 +533,11 @@ class FirestoreService {
 
   Future<void> clearMoodEntries() async {
     await init();
-    await _doc('mood').delete();
+    try {
+      await _doc('mood').delete();
+    } catch (e) {
+      if (kDebugMode) debugPrint('clearMoodEntries: $e');
+    }
   }
 
   // ─────────────────────────────────────────────────────────────────────────

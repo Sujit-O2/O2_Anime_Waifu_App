@@ -755,7 +755,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
         '/v1_1/${widget.cloudName}/resources/search',
       );
       final response = await http.post(uri,
-          headers: headers, body: jsonEncode(bodyMap));
+          headers: headers, body: jsonEncode(bodyMap)).timeout(const Duration(seconds: 15));
       if (response.statusCode < 200 || response.statusCode >= 300) {
         throw Exception(
             'Cloudinary Search HTTP ${response.statusCode}: ${response.body}');
@@ -790,7 +790,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
           '/v1_1/${widget.cloudName}/resources/video/upload',
           queryParams,
         );
-        final response = await http.get(uri, headers: fallbackHeaders);
+        final response = await http.get(uri, headers: fallbackHeaders).timeout(const Duration(seconds: 15));
         if (response.statusCode < 200 || response.statusCode >= 300) break;
         final decoded = jsonDecode(response.body);
         if (decoded is! Map<String, dynamic>) break;

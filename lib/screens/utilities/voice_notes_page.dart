@@ -236,6 +236,7 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
                                   color: Colors.white24, fontSize: 13)),
                         ]))
                   : GridView.builder(
+                      key: const ValueKey('voice_notes_grid'),
                       padding: const EdgeInsets.all(16),
                       gridDelegate:
                           const SliverGridDelegateWithFixedCrossAxisCount(

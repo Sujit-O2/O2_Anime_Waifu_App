@@ -427,7 +427,7 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
             ],
           ),
           const SizedBox(height: 12),
-          ...calendar.map<Map<String, String>>((e) => Map<String, String>.from(e as Map)).map((item) {
+          ...calendar.map<Map<String, String>>((e) => Map<String, String>.from(e as Map? ?? {})).map((item) {
             return Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Row(
@@ -493,7 +493,7 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
             ],
           ),
           const SizedBox(height: 12),
-          ...tasks.map<Map<String, String>>((e) => Map<String, String>.from(e as Map)).map((task) {
+          ...tasks.map<Map<String, String>>((e) => Map<String, String>.from(e as Map? ?? {})).map((task) {
             final priorityColor = _priorityColor(task['priority'] ?? 'low');
             return Container(
               margin: const EdgeInsets.only(bottom: 8),

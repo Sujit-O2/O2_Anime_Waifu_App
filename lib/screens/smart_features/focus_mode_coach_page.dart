@@ -52,6 +52,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
     final stats = await _service.getFocusStats();
     final dailyFocus = await _service.getDailyFocusTime(7);
     final quote = await _service.getMotivationalQuote();
+    if (!mounted) return;
     setState(() {
       _sessionHistory = history;
       _stats = stats;
@@ -65,6 +66,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
     final session = await _service.getActiveSession();
     if (session != null && session.endTime == null) {
       if (session.isPaused) {
+        if (!mounted) return;
         setState(() {
           _activeSession = session;
           _goal = session.goal;
@@ -74,6 +76,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
         });
       } else {
         final elapsed = DateTime.now().difference(session.startTime).inSeconds - session.actualTime;
+        if (!mounted) return;
         setState(() {
           _activeSession = session;
           _goal = session.goal;
@@ -90,6 +93,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_activeSession != null && !_activeSession!.isPaused) {
+        if (!mounted) return;
         setState(() {
           _elapsedSeconds++;
           _remainingSeconds = (_activeSession!.plannedDuration - _elapsedSeconds).clamp(0, _activeSession!.plannedDuration);
@@ -109,6 +113,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
       duration: Duration(minutes: _selectedDuration),
     );
     final session = await _service.getActiveSession();
+    if (!mounted) return;
     setState(() {
       _activeSession = session;
       _elapsedSeconds = 0;
@@ -121,6 +126,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
     HapticFeedback.selectionClick();
     await _service.pauseSession();
     _timer?.cancel();
+    if (!mounted) return;
     setState(() {
       _activeSession = _activeSession?.copyWith(isPaused: true);
     });
@@ -130,6 +136,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
     HapticFeedback.selectionClick();
     await _service.resumeSession();
     final session = await _service.getActiveSession();
+    if (!mounted) return;
     setState(() {
       _activeSession = session;
     });
@@ -141,6 +148,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
     _timer?.cancel();
     await _service.endFocusSession();
     await _loadData();
+    if (!mounted) return;
     setState(() {
       _activeSession = null;
       _elapsedSeconds = 0;
@@ -153,6 +161,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
     _timer?.cancel();
     await _service.endFocusSession();
     await _loadData();
+    if (!mounted) return;
     setState(() {
       _activeSession = null;
       _elapsedSeconds = 0;

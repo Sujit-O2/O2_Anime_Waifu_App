@@ -92,11 +92,11 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
         headers: <String, String>{'User-Agent': 'AnimeWaifuApp/3.0'},
       ).timeout(const Duration(seconds: 10));
       if (resp.statusCode == 200) {
-        final data = jsonDecode(resp.body)['data'] as List<dynamic>;
+        final data = (jsonDecode(resp.body)['data'] as List<dynamic>?) ?? [];
         if (mounted) {
           setState(() {
             _results = data
-                .map((item) => Map<String, dynamic>.from(item as Map))
+                .map((item) => Map<String, dynamic>.from(item as Map? ?? {}))
                 .toList();
             _loading = false;
           });
@@ -122,7 +122,7 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
         headers: <String, String>{'User-Agent': 'AnimeWaifuApp/3.0'},
       ).timeout(const Duration(seconds: 10));
       if (resp.statusCode == 200) {
-        final data = jsonDecode(resp.body)['data'] as Map<String, dynamic>;
+        final data = (jsonDecode(resp.body)['data'] as Map<String, dynamic>?) ?? {};
         if (mounted) {
           setState(() {
             _openings[malId] =
@@ -451,10 +451,8 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
 }
 
 class _StatCard extends StatelessWidget {
-  const _StatCard({super.key, this.label, this.icon, this.title, this.value, this.color});
+  const _StatCard({this.label, this.value, this.color});
   final String? label;
-  final IconData? icon;
-  final String? title;
   final String? value;
   final Color? color;
   @override

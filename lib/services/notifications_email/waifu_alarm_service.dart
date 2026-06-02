@@ -80,7 +80,7 @@ class WaifuAlarmService {
       );
       await intent.launch();
     } catch (e) {
-      if (kDebugMode) debugPrint('Error launching app from alarm: \$e');
+      if (kDebugMode) debugPrint('Error launching app from alarm: $e');
     }
   }
 }

@@ -3,14 +3,20 @@ import 'package:path/path.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
+import 'dart:async';
 import 'dart:convert';
 
 class LongTermMemoryDb {
   static Database? _database;
+  static Completer<Database>? _dbCompleter;
 
   static Future<Database> get database async {
     if (_database != null) return _database!;
-    _database = await _initDB();
+    _dbCompleter ??= Completer<Database>();
+    if (!_dbCompleter!.isCompleted) {
+      _database = await _initDB();
+      _dbCompleter!.complete(_database);
+    }
     return _database!;
   }
 
@@ -62,7 +68,7 @@ AI: $aiResponse
           'temperature': 0.1,
           'max_tokens': 50,
         }),
-      );
+      ).timeout(const Duration(seconds: 15));
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);

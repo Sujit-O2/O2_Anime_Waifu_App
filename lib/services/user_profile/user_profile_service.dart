@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
@@ -58,8 +57,9 @@ class UserProfileService {
           .doc('info')
           .get();
 
-      if (doc.exists && doc.data() != null) {
-        final data = doc.data()!;
+      if (doc.exists) {
+        final data = doc.data();
+        if (data == null) return;
         _name = data['name']?.toString() ?? _name;
         _gender = data['gender']?.toString() ?? _gender;
         _location = data['location']?.toString() ?? _location;
@@ -169,8 +169,9 @@ class UserProfileService {
             .collection('profile')
             .doc('info')
             .get();
-        if (doc.exists && doc.data() != null) {
-          final data = doc.data()!;
+        if (doc.exists) {
+          final data = doc.data();
+          if (data == null) return false;
           if ((data['name']?.toString() ?? '').isNotEmpty) {
             // Cache locally so we never ask again
             await markSetupComplete();

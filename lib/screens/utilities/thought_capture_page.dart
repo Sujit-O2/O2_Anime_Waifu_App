@@ -329,6 +329,7 @@ class _ThoughtCapturePageState extends State<ThoughtCapturePage>
     return SliverPadding(
       padding: const EdgeInsets.only(top: 16, bottom: 100),
       sliver: SliverList(
+          key: const ValueKey('thoughts_list'),
           delegate: SliverChildBuilderDelegate((context, index) {
         final thought = _filteredThoughts[index];
         return AnimatedEntry(

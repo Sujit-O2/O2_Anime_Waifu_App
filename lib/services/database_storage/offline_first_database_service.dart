@@ -18,6 +18,7 @@ class OfflineFirstDatabaseService {
   final Map<String, LocalRecord> _localStore = {};
   final List<SyncRecord> _pendingSyncs = [];
   bool _isOnline = true;
+  bool _isSyncing = false;
   DateTime _lastSyncTime = DateTime.now();
 
   Future<void> initialize() async {
@@ -119,6 +120,17 @@ class OfflineFirstDatabaseService {
       );
     }
 
+    if (_isSyncing) {
+      return SyncResult(
+        success: false,
+        synced: 0,
+        failed: _pendingSyncs.length,
+        errors: ['Sync already in progress'],
+      );
+    }
+
+    _isSyncing = true;
+
     var result = SyncResult(
       success: true,
       synced: 0,
@@ -162,6 +174,7 @@ class OfflineFirstDatabaseService {
     _pendingSyncs.removeWhere((s) => s.isSynced);
     _lastSyncTime = DateTime.now();
     await _savePendingSyncs();
+    _isSyncing = false;
 
     return result;
   }

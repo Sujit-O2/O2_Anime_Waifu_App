@@ -205,15 +205,17 @@ class InvestmentCompanionService {
       currentPrice: newPrice,
     );
 
-    // Update portfolio value
+    // Recalculate portfolio value from scratch to avoid drift
     final portfolioIndex =
         _portfolios.indexWhere((p) => p.id == investment.portfolioId);
     if (portfolioIndex != -1) {
       final portfolio = _portfolios[portfolioIndex];
-      final priceChange =
-          (newPrice - investment.purchasePrice) * investment.quantity;
+      double total = 0;
+      for (final inv in _investments.where((i) => i.portfolioId == portfolio.id)) {
+        total += inv.quantity * inv.currentPrice;
+      }
       _portfolios[portfolioIndex] = portfolio.copyWith(
-        currentValue: portfolio.currentValue + priceChange,
+        currentValue: total,
         lastUpdated: DateTime.now(),
       );
     }
@@ -252,7 +254,21 @@ class InvestmentCompanionService {
   }
 
   String getPortfolioPerformance(String portfolioId) {
-    final portfolio = _portfolios.firstWhere((p) => p.id == portfolioId);
+    final portfolio = _portfolios.firstWhere(
+      (p) => p.id == portfolioId,
+      orElse: () => Portfolio(
+        id: '',
+        name: 'Unknown',
+        description: '',
+        type: PortfolioType.stocks,
+        initialInvestment: 0,
+        currentValue: 0,
+        holdings: [],
+        createdAt: DateTime.now(),
+        lastUpdated: DateTime.now(),
+      ),
+    );
+    if (portfolio.id.isEmpty) return 'Portfolio not found.';
     final gainLoss = portfolio.currentValue - portfolio.initialInvestment;
     final gainLossPercent = portfolio.initialInvestment > 0
         ? (gainLoss / portfolio.initialInvestment * 100)
@@ -279,7 +295,22 @@ class InvestmentCompanionService {
   }
 
   String getInvestmentAnalysis(String investmentId) {
-    final investment = _investments.firstWhere((i) => i.id == investmentId);
+    final investment = _investments.firstWhere(
+      (i) => i.id == investmentId,
+      orElse: () => Investment(
+        id: '',
+        portfolioId: '',
+        symbol: '',
+        name: 'Unknown',
+        type: '',
+        quantity: 0,
+        purchasePrice: 0,
+        currentPrice: 0,
+        purchaseDate: DateTime.now(),
+        createdAt: DateTime.now(),
+      ),
+    );
+    if (investment.id.isEmpty) return 'Investment not found.';
     final gainLoss = (investment.currentPrice - investment.purchasePrice) *
         investment.quantity;
     final gainLossPercent = investment.purchasePrice > 0

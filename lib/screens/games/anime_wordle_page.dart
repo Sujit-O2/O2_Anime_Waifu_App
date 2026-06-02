@@ -99,7 +99,7 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
       final int seed = today.year * 10000 + today.month * 100 + today.day;
       final Random rng = Random(seed);
       final http.Response resp = await http.get(Uri.parse(
-          'https://api.jikan.moe/v4/top/anime?page=${rng.nextInt(5) + 1}&limit=25'));
+          'https://api.jikan.moe/v4/top/anime?page=${rng.nextInt(5) + 1}&limit=25')).timeout(const Duration(seconds: 15));
       if (resp.statusCode == 200) {
         final List<dynamic> list =
             (jsonDecode(resp.body)['data'] as List<dynamic>?) ?? <dynamic>[];
@@ -145,7 +145,7 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
     }
     try {
       final http.Response resp = await http.get(Uri.parse(
-          'https://api.jikan.moe/v4/anime?q=${Uri.encodeComponent(q)}&limit=5'));
+          'https://api.jikan.moe/v4/anime?q=${Uri.encodeComponent(q)}&limit=5')).timeout(const Duration(seconds: 15));
       if (resp.statusCode == 200) {
         final List<dynamic> list =
             (jsonDecode(resp.body)['data'] as List<dynamic>?) ?? <dynamic>[];

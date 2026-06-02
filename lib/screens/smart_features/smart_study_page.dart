@@ -1202,8 +1202,7 @@ class _QuizResultView extends StatelessWidget {
 }
 
 class _StatCard extends StatelessWidget {
-  const _StatCard({super.key, this.title, this.label, this.value, this.icon, this.color});
-  final String? title;
+  const _StatCard({this.label, this.value, this.icon, this.color});
   final String? label;
   final String? value;
   final IconData? icon;

@@ -155,30 +155,30 @@ class AppDB {
     }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
-  /// Call on every screen open — increments usageCount, updates lastUsed, updates streak.
+  /// Call on every screen open — increments usageCount, updates lastUsed, updates streak atomically.
   Future<void> recordUsage(String featureId) async {
-    final current = await featureStats(featureId);
-    final lastUsed = current['lastUsed'] as int? ?? 0;
-    final now = DateTime.now().millisecondsSinceEpoch;
-    final lastDate = DateTime.fromMillisecondsSinceEpoch(lastUsed);
-    final today = DateTime.now();
-    final daysSinceLast = today.difference(lastDate).inDays;
-    int streak = current['streakDays'] as int? ?? 0;
-    if (daysSinceLast == 1) streak++;
-    else if (daysSinceLast > 1) streak = 1;
-    // same day: keep streak
-
     final db = await _database;
-    await db.insert('feature_stats', {
-      'featureId': featureId,
-      'usageCount': (current['usageCount'] as int? ?? 0) + 1,
-      'lastUsed': now,
-      'streakDays': streak,
-      'bestScore': current['bestScore'] as int? ?? 0,
-      'level': current['level'] as int? ?? 1,
-      'totalPlayed': current['totalPlayed'] as int? ?? 0,
-      'extraJson': jsonEncode(current['extraJson'] ?? {}),
-    }, conflictAlgorithm: ConflictAlgorithm.replace);
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final today = DateTime.now();
+
+    await db.rawInsert('''
+      INSERT INTO feature_stats (featureId, usageCount, lastUsed, streakDays, bestScore, level, totalPlayed, extraJson)
+      VALUES (?, 1, ?, 1, 0, 1, 0, '{}')
+      ON CONFLICT(featureId) DO UPDATE SET
+        usageCount = usageCount + 1,
+        lastUsed = ?,
+        streakDays = CASE
+          WHEN julianday(?, 'unixepoch', 'localtime') - julianday(lastUsed / 1000, 'unixepoch', 'localtime') = 1 THEN streakDays + 1
+          WHEN julianday(?, 'unixepoch', 'localtime') - julianday(lastUsed / 1000, 'unixepoch', 'localtime') > 1 THEN 1
+          ELSE streakDays
+        END
+    ''', [
+      featureId,
+      now,
+      now,
+      '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}',
+      '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}',
+    ]);
   }
 
   Future<int> usageCount(String featureId) async {

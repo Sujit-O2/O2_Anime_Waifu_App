@@ -63,6 +63,7 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
   }
 
   Future<void> _initModels() async {
+    if (!mounted) return;
     setState(() => _status = 'Initializing cloud sentiment engine...');
     bool available = await _speech.initialize(onStatus: (s) {
       if (s == 'notListening' && _isListening) {
@@ -70,11 +71,13 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
         setState(() => _isListening = false);
       }
     }, onError: (e) {
+      if (!mounted) return;
       setState(() {
         _isListening = false;
         _status = 'Mic error: ${e.errorMsg}';
       });
     });
+    if (!mounted) return;
     setState(() {
       _modelsLoaded = available;
       _status = available

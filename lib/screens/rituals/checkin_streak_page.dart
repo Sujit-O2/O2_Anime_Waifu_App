@@ -49,7 +49,8 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
           .doc(user.uid)
           .get();
       if (snap.exists) {
-        final data = snap.data()!;
+        final data = snap.data();
+        if (data == null) return;
         final history = (data['history'] as List<dynamic>? ?? [])
             .map((e) => DateTime.parse(e as String))
             .toList();

@@ -131,14 +131,12 @@ class BatchOperationsHelper {
   /// Flush current batch
   Future<void> _flushBatch() async {
     if (_operationCount == 0) return;
-
+    final batchToCommit = _currentBatch;
+    _currentBatch = _firestore.batch();
+    _operationCount = 0;
     try {
-      await _currentBatch.commit();
-
+      await batchToCommit.commit();
       if (kDebugMode) debugPrint('📤 Batch operations flushed ($_operationCount operations)');
-
-      _currentBatch = _firestore.batch();
-      _operationCount = 0;
     } catch (e) {
       if (kDebugMode) debugPrint('❌ Error flushing batch: $e');
       rethrow;
@@ -267,16 +265,20 @@ class BatchOperationsHelper {
       for (final op in operations) {
         switch (op.type) {
           case OperationType.set:
-            batch.set(
-              firestore.collection(op.collection).doc(op.documentId),
-              op.data!,
-            );
+            if (op.data != null) {
+              batch.set(
+                firestore.collection(op.collection).doc(op.documentId),
+                op.data!,
+              );
+            }
             break;
           case OperationType.update:
-            batch.update(
-              firestore.collection(op.collection).doc(op.documentId),
-              op.data!,
-            );
+            if (op.data != null) {
+              batch.update(
+                firestore.collection(op.collection).doc(op.documentId),
+                op.data!,
+              );
+            }
             break;
           case OperationType.delete:
             batch.delete(

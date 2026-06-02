@@ -34,6 +34,7 @@ class LocalCacheService {
           .map((m) => ChatMessage.fromJson(m as Map<String, dynamic>))
           .toList();
     } catch (e) {
+      debugPrint('[LocalCacheService] Failed to load messages: $e');
       return [];
     }
   }

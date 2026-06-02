@@ -70,7 +70,6 @@ class _PoemGeneratorPageState extends State<PoemGeneratorPage> with SingleTicker
       ]);
       if (!mounted) return;
       HapticFeedback.heavyImpact();
-      if (!mounted) return;
       setState(() => _poem = reply.trim());
       AffectionService.instance.addPoints(3);
     } catch (e) {

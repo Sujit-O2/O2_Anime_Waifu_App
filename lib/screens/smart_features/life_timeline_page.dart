@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/smart_features/life_timeline_service.dart';
@@ -58,6 +59,7 @@ class _LifeTimelinePageState extends State<LifeTimelinePage>
         _animCtrl.forward();
       }
     } catch (e) {
+      if (kDebugMode) debugPrint('[LifeTimeline] Load error: $e');
       if (mounted) setState(() => _loading = false);
     }
   }

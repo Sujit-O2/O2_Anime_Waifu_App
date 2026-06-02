@@ -59,7 +59,7 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
           ).timeout(const Duration(seconds: 10));
           if (resp.statusCode == 200) {
             final data = jsonDecode(resp.body)['data'] as List? ?? [];
-            _schedule[day] = data.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+            _schedule[day] = data.map((e) => Map<String, dynamic>.from(e as Map? ?? {})).toList();
             if (mounted) setState(() {});
           }
         } catch (_) {}

@@ -360,7 +360,7 @@ class GlassCard extends StatelessWidget {
 
     final content = AnimatedContainer(
       duration: const Duration(milliseconds: 220),
-      margin: margin,
+      margin: onTap != null ? EdgeInsets.zero : margin,
       child: cardBody,
     );
 
@@ -556,6 +556,8 @@ class WaifuCommentary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // TODO: Widget is dead code - returns SizedBox.shrink() unconditionally.
+    // Original implementation preserved in _buildOld() below but never called.
     return const SizedBox.shrink();
   }
   // ignore: unused_element
@@ -953,8 +955,6 @@ class StatCard extends StatefulWidget {
 
 class _StatCardState extends State<StatCard> with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  late final Animation<double> _scaleAnimation;
-  late final Animation<double> _fadeAnimation;
 
   @override
   void initState() {
@@ -962,14 +962,6 @@ class _StatCardState extends State<StatCard> with SingleTickerProviderStateMixin
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 600),
-    );
-    _scaleAnimation = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeOutBack,
-    );
-    _fadeAnimation = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeIn,
     );
     _controller.forward();
   }
@@ -982,6 +974,8 @@ class _StatCardState extends State<StatCard> with SingleTickerProviderStateMixin
 
   @override
   Widget build(BuildContext context) {
+    // TODO: Widget is dead code - returns SizedBox.shrink() unconditionally.
+    // Animation setup is initialized but unused since build() is a no-op.
     return const SizedBox.shrink();
   }
 }
@@ -1221,6 +1215,8 @@ class FeaturePageV2 extends StatelessWidget {
                         children: <Widget>[
                           Text(
                             title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: theme.colorScheme.onSurface,
                               fontSize: 16,
@@ -1231,6 +1227,8 @@ class FeaturePageV2 extends StatelessWidget {
                           if (subtitle != null)
                             Text(
                               subtitle!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: tokens.textSoft,
                                 fontSize: 11,

@@ -164,9 +164,6 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
       return tb.compareTo(ta);
     });
 
-    if (!mounted) {
-      return;
-    }
     if (!mounted) return;
     setState(() {
       _selectedDate = date;

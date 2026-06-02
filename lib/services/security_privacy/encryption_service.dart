@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
@@ -9,12 +10,16 @@ class EncryptionService {
   factory EncryptionService() => _instance;
   EncryptionService._internal();
 
-  static const String _magicKey = 'ZeroTwo_Encryption_Service_2026';
+  // TODO: Replace with flutter_secure_storage biometric-gated key
+  static String _getKey() {
+    final deviceInfo = 'o2-waifu-${Platform.operatingSystem}-vault-sec-v2';
+    return deviceInfo;
+  }
 
   /// Encrypt data using simple XOR + SHA256 hashing
   String encryptData(String plainText, {String? customKey}) {
     try {
-      final key = customKey ?? _magicKey;
+      final key = customKey ?? _getKey();
       final keyBytes = utf8.encode(key);
       final textBytes = utf8.encode(plainText);
       
@@ -44,7 +49,7 @@ class EncryptionService {
   /// Decrypt data
   String decryptData(String encryptedText, {String? customKey}) {
     try {
-      final key = customKey ?? _magicKey;
+      final key = customKey ?? _getKey();
       final keyBytes = utf8.encode(key);
       
       // Decode from base64
@@ -71,7 +76,7 @@ class EncryptionService {
   /// Hash sensitive data (one-way encryption)
   String hashData(String data) {
     try {
-      final hash = sha256.convert(utf8.encode(data + _magicKey));
+      final hash = sha256.convert(utf8.encode(data + _getKey()));
       if (kDebugMode) debugPrint('✅ Data hashed');
       return hash.toString();
     } catch (e) {
@@ -93,27 +98,27 @@ class EncryptionService {
 
   /// Encrypt API key
   String encryptApiKey(String apiKey) {
-    return encryptData(apiKey, customKey: 'api_key_$_magicKey');
+    return encryptData(apiKey, customKey: 'api_key_${_getKey()}');
   }
 
   /// Decrypt API key
   String decryptApiKey(String encryptedKey) {
-    return decryptData(encryptedKey, customKey: 'api_key_$_magicKey');
+    return decryptData(encryptedKey, customKey: 'api_key_${_getKey()}');
   }
 
   /// Encrypt user email
   String encryptEmail(String email) {
-    return encryptData(email, customKey: 'email_$_magicKey');
+    return encryptData(email, customKey: 'email_${_getKey()}');
   }
 
   /// Decrypt user email
   String decryptEmail(String encryptedEmail) {
-    return decryptData(encryptedEmail, customKey: 'email_$_magicKey');
+    return decryptData(encryptedEmail, customKey: 'email_${_getKey()}');
   }
 
   /// Encrypt password
   String encryptPassword(String password) {
-    return encryptData(password, customKey: 'pwd_$_magicKey');
+    return encryptData(password, customKey: 'pwd_${_getKey()}');
   }
 
   /// Create password hash (for verification)
@@ -131,7 +136,7 @@ class EncryptionService {
     try {
       final timestamp = DateTime.now().millisecondsSinceEpoch.toString();
       final random = DateTime.now().microsecond.toString();
-      final combined = timestamp + random + _magicKey;
+      final combined = timestamp + random + _getKey();
       final hash = sha256.convert(utf8.encode(combined));
       return hash.toString().substring(0, length);
     } catch (e) {

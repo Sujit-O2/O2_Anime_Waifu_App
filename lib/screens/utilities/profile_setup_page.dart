@@ -2,8 +2,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/config/app_themes.dart';
-import 'package:anime_waifu/core/providers/app_providers.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
 
@@ -92,6 +90,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
         email: _emailCtrl.text.trim(),
       );
       await UserProfileService.instance.markSetupComplete();
+      if (!mounted) return;
       widget.onComplete();
     } catch (e) {
       if (mounted) {
@@ -107,7 +106,6 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final tokens = context.appTokens;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,

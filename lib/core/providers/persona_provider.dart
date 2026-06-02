@@ -12,6 +12,8 @@ import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 class PersonaProvider extends ChangeNotifier {
   static const String _personaPrefKey = 'selected_persona_v1';
   static const String _sleepModePrefKey = 'sleep_mode_enabled_v1';
+  static const String _customRulesPrefKey = 'custom_rules_v1';
+  static const String _waifuPromptOverridePrefKey = 'waifu_prompt_override_v1';
 
   String _selectedPersona = 'Default';
   bool _sleepModeEnabled = false;
@@ -36,6 +38,8 @@ class PersonaProvider extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     _selectedPersona = prefs.getString(_personaPrefKey) ?? 'Default';
     _sleepModeEnabled = prefs.getBool(_sleepModePrefKey) ?? false;
+    _customRules = prefs.getString(_customRulesPrefKey) ?? '';
+    _waifuPromptOverride = prefs.getString(_waifuPromptOverridePrefKey) ?? '';
     notifyListeners();
   }
 
@@ -53,12 +57,18 @@ class PersonaProvider extends ChangeNotifier {
     await prefs.setBool(_sleepModePrefKey, enabled);
   }
 
-  void setCustomRules(String rules) {
+  Future<void> setCustomRules(String rules) async {
     _customRules = rules;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_customRulesPrefKey, rules);
   }
 
-  void setWaifuPromptOverride(String prompt) {
+  Future<void> setWaifuPromptOverride(String prompt) async {
     _waifuPromptOverride = prompt;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_waifuPromptOverridePrefKey, prompt);
   }
 
   /// Builds the full system prompt for the LLM API call.

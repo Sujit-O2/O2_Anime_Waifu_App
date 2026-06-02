@@ -37,6 +37,7 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
       _loading = true;
       _meal = null;
     });
+    if (!mounted) return;
     _fadeCtrl.reset();
     try {
       final meal = await FreeApisService.instance.getRandomMeal();

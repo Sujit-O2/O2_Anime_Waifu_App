@@ -157,9 +157,11 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
                             ),
                             const SizedBox(height: 12),
                             Text(_profile.name.isNotEmpty ? _profile.name : 'No name set',
-                              style: GoogleFonts.outfit(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700)),
+                              style: GoogleFonts.outfit(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
+                              maxLines: 1, overflow: TextOverflow.ellipsis),
                             if (_profile.location.isNotEmpty)
-                              Text(_profile.location, style: GoogleFonts.outfit(color: Colors.white54, fontSize: 13)),
+                              Text(_profile.location, style: GoogleFonts.outfit(color: Colors.white54, fontSize: 13),
+                                maxLines: 1, overflow: TextOverflow.ellipsis),
                           ],
                         ),
                       ),

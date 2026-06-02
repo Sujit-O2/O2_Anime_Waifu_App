@@ -129,13 +129,37 @@ class StatementImportService {
   List<Transaction> _parseCsv(List<String> lines) {
     final List<Transaction> transactions = [];
     for (var line in lines) {
-      final tx = _parseLine(line.replaceAll(',', ' '));
+      final tx = _parseLine(_smartCsvReplace(line));
       if (tx != null) transactions.add(tx);
     }
     return transactions;
   }
 
+  String _smartCsvReplace(String line) {
+    final result = StringBuffer();
+    bool inQuotes = false;
+    for (int i = 0; i < line.length; i++) {
+      final c = line[i];
+      if (c == '"') {
+        inQuotes = !inQuotes;
+      } else if (c == ',' && !inQuotes) {
+        result.write(' ');
+      } else {
+        result.write(c);
+      }
+    }
+    return result.toString();
+  }
+
   DateTime? _tryParseDate(String input) {
+    // Match ISO 8601 YYYY-MM-DD (with optional time)
+    final iso = RegExp(r'(\d{4})-(\d{1,2})-(\d{1,2})').firstMatch(input);
+    if (iso != null) {
+      int year = int.parse(iso.group(1)!);
+      int month = int.parse(iso.group(2)!);
+      int day = int.parse(iso.group(3)!);
+      return DateTime(year, month, day);
+    }
     // Matches DD-MM-YYYY or DD/MM/YYYY
     final dmy = RegExp(r'(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})').firstMatch(input);
     if (dmy != null) {

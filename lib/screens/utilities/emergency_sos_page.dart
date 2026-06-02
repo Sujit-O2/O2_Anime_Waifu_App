@@ -269,7 +269,8 @@ class _EmergencySosPageState extends State<EmergencySosPage>
 
   @override
   Widget build(BuildContext context) {
-    return FeaturePageV2(
+    return SafeArea(
+      child: FeaturePageV2(
       title: 'EMERGENCY SOS',
       subtitle: '${_contacts.length} emergency contacts',
       onBack: () => Navigator.pop(context),
@@ -524,6 +525,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
                 ]),
               )),
         ]),
+      ),
       ),
     );
   }

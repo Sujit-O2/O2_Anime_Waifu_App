@@ -64,7 +64,6 @@ class GeofencingService {
       return;
     }
 
-
     // Load Zones
     final homeLat = prefs.getDouble('geofence_home_lat');
     final homeLng = prefs.getDouble('geofence_home_lng');
@@ -141,7 +140,7 @@ $_zeroTwoSystemExtra''';
           'temperature': 0.8,
           'max_tokens': 100,
         }),
-      );
+      ).timeout(const Duration(seconds: 15));
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);

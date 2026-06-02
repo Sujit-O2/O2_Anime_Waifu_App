@@ -70,15 +70,11 @@ class MonetizationService {
 
   Future<bool> spendCoins(int amount, String purpose) async {
     // ✅ UNLIMITED COINS FOR ALL USERS (Free Access Mode)
-    final wallet = await getUserWallet();
-    // Allow unlimited spending - no coin requirement
-    wallet.coins -= amount;
-    if (wallet.coins < 0) wallet.coins = 0; // Prevent negative
-    await _saveWallet(wallet);
-    if (kDebugMode)
-      debugPrint(
-          '[Monetization] Spent $amount coins on $purpose (unlimited mode)');
-    return wallet.coins >= 0;
+    // Skip deduction entirely in unlimited mode
+    if (kDebugMode) {
+      debugPrint('[Monetization] Skipped spending $amount coins on $purpose (unlimited mode)');
+    }
+    return true;
   }
 
   // ===== IN-APP PURCHASES =====

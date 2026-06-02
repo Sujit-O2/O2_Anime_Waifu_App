@@ -80,7 +80,7 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
     if (raw == null || !mounted) {
       return;
     }
-    final decoded = (jsonDecode(raw) as List<dynamic>)
+    final decoded = ((jsonDecode(raw) as List<dynamic>?) ?? [])
         .map((item) => item.toString())
         .toSet();
     if (!mounted) return;
@@ -106,7 +106,7 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
     }
     return _matches.where((match) {
       final query = _searchQuery.toLowerCase();
-      final common = (match['common'] as List<String>).join(' ').toLowerCase();
+      final common = (match['common'] as List<String>? ?? []).join(' ').toLowerCase();
       return match['name'].toString().toLowerCase().contains(query) ||
           match['bio'].toString().toLowerCase().contains(query) ||
           common.contains(query);
@@ -288,7 +288,7 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
   Widget _matchCard(Map<String, dynamic> match) {
     final name = match['name'].toString();
     final requested = _requested.contains(name);
-    final common = (match['common'] as List<String>).cast<String>();
+    final common = (match['common'] as List<String>? ?? []).cast<String>();
 
     return GlassCard(
       child: Column(

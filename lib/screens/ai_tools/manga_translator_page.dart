@@ -221,7 +221,11 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
                       if (!mounted) return;
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('Copied!'))); },
-                    child: const Icon(Icons.copy, color: Colors.teal, size: 16)),
+                    child: const SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Icon(Icons.copy, color: Colors.teal, size: 16),
+                    )),
                 ]),
                 const SizedBox(height: 8),
                 SelectableText(_translation!,

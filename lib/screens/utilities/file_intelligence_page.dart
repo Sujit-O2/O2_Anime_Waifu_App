@@ -70,6 +70,7 @@ class _FileIntelligencePageState extends State<FileIntelligencePage> {
       setState(() => _analyzing = true);
 
       final content = await file.readAsString();
+      if (!mounted) return;
       final ext = path.split('.').last;
 
       // Generate summary via API
@@ -87,6 +88,7 @@ class _FileIntelligencePageState extends State<FileIntelligencePage> {
         }
       ]);
 
+      if (!mounted) return;
       final lines = content.split('\n').length;
       final res = {
         'type': 'file',

@@ -161,6 +161,7 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
                   final active = r == _rarity;
                   final c = _rarityColor(r);
                   return Expanded(
+                    key: ValueKey('rarity_${r.name}'),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 400),
                       margin: const EdgeInsets.symmetric(horizontal: 2),

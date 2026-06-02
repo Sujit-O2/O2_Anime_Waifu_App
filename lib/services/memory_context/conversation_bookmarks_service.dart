@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -57,7 +58,7 @@ class ConversationBookmarksService {
 
     await _saveBookmarks();
     
-    if (kDebugMode) debugPrint('[Bookmarks] Added: ${bookmark.messageText.substring(0, 30)}...');
+    if (kDebugMode) debugPrint('[Bookmarks] Added: ${bookmark.messageText.substring(0, math.min(30, bookmark.messageText.length))}...');
     return bookmark;
   }
 

@@ -60,7 +60,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
         });
       }
     } catch (e) {
-      // Firebase failed — try local fallback
+      if (kDebugMode) debugPrint('[ZTDiary] Firebase load failed, trying local: $e');
       await _loadLocal();
     }
     if (mounted) setState(() => _loading = false);
