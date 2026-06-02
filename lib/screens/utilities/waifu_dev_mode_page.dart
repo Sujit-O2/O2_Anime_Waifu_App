@@ -40,6 +40,7 @@ class _WaifuDevModePageState extends State<WaifuDevModePage> {
   Future<void> _runCode() async {
     final code = _codeCtrl.text.trim();
     if (code.isEmpty) return;
+    if (!mounted) return;
     setState(() {
       _running = true;
       _outputCtrl.text = '⏳ Compiling via Wandbox...';
@@ -117,6 +118,7 @@ class _WaifuDevModePageState extends State<WaifuDevModePage> {
   Future<void> _explainCode() async {
     final code = _codeCtrl.text.trim();
     if (code.isEmpty) return;
+    if (!mounted) return;
     setState(() {
       _explaining = true;
       _waifuReaction = '🤔 Let me read your code...';
@@ -150,6 +152,7 @@ class _WaifuDevModePageState extends State<WaifuDevModePage> {
     final code = _codeCtrl.text.trim();
     final output = _outputCtrl.text.trim();
     if (code.isEmpty) return;
+    if (!mounted) return;
     setState(() {
       _explaining = true;
       _waifuReaction = '🔍 Let me find the bugs...';

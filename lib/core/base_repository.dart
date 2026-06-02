@@ -44,7 +44,9 @@ abstract class BaseRepository<T> {
         return Result.success(null);
       }
 
-      final item = fromFirestore(snapshot.data() as Map<String, dynamic>);
+      final data = snapshot.data();
+      if (data == null) return Result.success(null);
+      final item = fromFirestore(data);
       return Result.success(item);
     } catch (e, stackTrace) {
       return Result.failure(ErrorHandler.handleException(e, stackTrace));
@@ -124,7 +126,12 @@ abstract class BaseRepository<T> {
       final snapshot = await query.get();
 
       final items = snapshot.docs
-          .map((doc) => fromFirestore(doc.data() as Map<String, dynamic>))
+          .map((doc) {
+            final data = doc.data();
+            if (data == null) return null;
+            return fromFirestore(data as Map<String, dynamic>);
+          })
+          .whereType<T>()
           .toList();
 
       return Result.success(items);
@@ -190,7 +197,9 @@ abstract class BaseRepository<T> {
         if (!snapshot.exists) {
           return Result.success(null);
         }
-        final item = fromFirestore(snapshot.data() as Map<String, dynamic>);
+        final data = snapshot.data();
+        if (data == null) return Result.success(null);
+        final item = fromFirestore(data);
         return Result.success(item);
       } catch (e, stackTrace) {
         return Result.failure(ErrorHandler.handleException(e, stackTrace));

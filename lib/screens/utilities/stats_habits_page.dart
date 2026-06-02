@@ -222,7 +222,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
           ),
         ],
       ),
-    );
+    ).then((_) => tc.dispose());
   }
 
   Widget _buildStatsTab() {

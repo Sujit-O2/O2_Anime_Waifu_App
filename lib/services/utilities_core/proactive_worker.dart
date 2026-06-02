@@ -8,8 +8,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
-import 'package:path_provider/path_provider.dart';
-import 'dart:io';
 
 // Platform interface for Flutter plugin access
 class _PlatformBindings {

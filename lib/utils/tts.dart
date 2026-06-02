@@ -145,7 +145,7 @@ class TtsService {
     if (kDebugMode) debugPrint('🔑 TTS: Found ${keys.length} API key(s)');
 
     // Shuffle for random rotation
-    keys.shuffle();
+    final shuffledKeys = List<String>.of(keys)..shuffle();
 
     final url = Uri.parse('https://api.groq.com/openai/v1/audio/speech');
     final bodyData = {
@@ -157,8 +157,8 @@ class TtsService {
 
     if (kDebugMode) debugPrint('🌐 TTS: Calling Groq API with model: $_effectiveModel, voice: $_effectiveVoice');
 
-    for (int i = 0; i < keys.length; i++) {
-      final key = keys[i];
+    for (int i = 0; i < shuffledKeys.length; i++) {
+      final key = shuffledKeys[i];
       try {
         final response = await http
             .post(
@@ -172,7 +172,7 @@ class TtsService {
             .timeout(_ttsRequestTimeout);
 
         if (response.statusCode == 200) {
-          if (kDebugMode) debugPrint('✅ TTS: API success with key ${i + 1}/${keys.length}');
+          if (kDebugMode) debugPrint('✅ TTS: API success with key ${i + 1}/${shuffledKeys.length}');
           return response.bodyBytes;
         } else {
           if (kDebugMode) {
@@ -180,17 +180,17 @@ class TtsService {
                 ? response.body.substring(0, 300)
                 : response.body;
             debugPrint(
-              '❌ TTS: API Error (Key ${i + 1}/${keys.length}): ${response.statusCode} - $bodyPreview');
+              '❌ TTS: API Error (Key ${i + 1}/${shuffledKeys.length}): ${response.statusCode} - $bodyPreview');
           }
         }
       } on TimeoutException catch (_) {
-        if (kDebugMode) debugPrint('⏱️ TTS: API request timeout (Key ${i + 1}/${keys.length})');
+        if (kDebugMode) debugPrint('⏱️ TTS: API request timeout (Key ${i + 1}/${shuffledKeys.length})');
       } catch (e) {
-        if (kDebugMode) debugPrint('❌ TTS: API Exception (Key ${i + 1}/${keys.length}): $e');
+        if (kDebugMode) debugPrint('❌ TTS: API Exception (Key ${i + 1}/${shuffledKeys.length}): $e');
       }
     }
 
-    if (kDebugMode) debugPrint('❌ TTS: All ${keys.length} API key(s) failed.');
+    if (kDebugMode) debugPrint('❌ TTS: All ${shuffledKeys.length} API key(s) failed.');
     return null;
   }
 

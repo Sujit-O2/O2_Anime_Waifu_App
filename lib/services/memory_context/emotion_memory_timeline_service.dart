@@ -297,7 +297,10 @@ class EmotionalMemory {
         timestamp: DateTime.parse(json['timestamp']),
         description: json['description'],
         emotion:
-            EmotionType.values.firstWhere((e) => e.name == json['emotion']),
+            EmotionType.values.firstWhere(
+              (e) => e.name == json['emotion'],
+              orElse: () => EmotionType.happy,
+            ),
         intensity: (json['intensity'] as num).toDouble(),
         trigger: json['trigger'],
         tags: List<String>.from(json['tags']),

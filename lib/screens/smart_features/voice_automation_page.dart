@@ -123,7 +123,7 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
   Future<void> _processCommand(String text) async {
     if (text.trim().isEmpty) return;
     final result = await _service.processVoiceCommand(text);
-    final actionType = result['actionType'] as String;
+    final actionType = result['actionType'] as String? ?? 'unknown';
     final params =
         Map<String, dynamic>.from(result['parameters'] as Map? ?? {});
 

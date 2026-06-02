@@ -48,22 +48,23 @@ class AppTextStyles {
 /// Image caching configuration
 class ImageCacheConfig {
   static void configure() {
-    final imageCache = ImageCache();
-    imageCache.maximumSize = 100; // Max 100 images
-    imageCache.maximumSizeBytes = 100 * 1024 * 1024; // 100 MB max
+    PaintingBinding.instance.imageCache.maximumSize = 100; // Max 100 images
+    PaintingBinding.instance.imageCache.maximumSizeBytes = 50 * 1024 * 1024; // 50 MB max
   }
 }
 
 /// Performance monitoring helper
 class PerformanceMonitor {
   static final Map<String, Stopwatch> _timers = {};
+  static const int _maxTimers = 100;
 
   static void start(String label) {
+    if (_timers.length >= _maxTimers) return;
     _timers[label] = Stopwatch()..start();
   }
 
   static void stop(String label) {
-    final timer = _timers[label];
+    final timer = _timers.remove(label);
     if (timer != null) {
       timer.stop();
       if (timer.elapsedMilliseconds > 16) {
@@ -71,7 +72,6 @@ class PerformanceMonitor {
         if (kDebugMode)
           debugPrint('⚠️ JANK: $label took ${timer.elapsedMilliseconds}ms');
       }
-      _timers.remove(label);
     }
   }
 }

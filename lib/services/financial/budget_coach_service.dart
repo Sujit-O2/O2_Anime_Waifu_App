@@ -602,8 +602,9 @@ class BudgetCoachService {
           .collection('budget_data')
           .doc('coach')
           .get();
-      if (!doc.exists || doc.data() == null) return;
-      final data = doc.data()!;
+      if (!doc.exists) return;
+      final data = doc.data();
+      if (data == null) return;
       // Only use Firestore data if it's newer than local
       final firestoreTs = (data['lastSynced'] as Timestamp?)?.toDate();
       if (firestoreTs != null) {

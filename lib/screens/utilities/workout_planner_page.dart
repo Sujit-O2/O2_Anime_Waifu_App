@@ -94,9 +94,6 @@ class _WorkoutPlannerPageState extends State<WorkoutPlannerPage> {
     try {
       final List<Map<String, dynamic>> exercises =
           await AiContentService.getWorkouts();
-      if (!mounted) {
-        return;
-      }
       if (!mounted) return;
       setState(() {
         _exercises = exercises;
@@ -105,9 +102,6 @@ class _WorkoutPlannerPageState extends State<WorkoutPlannerPage> {
       });
       await _saveCache();
     } catch (_) {
-      if (!mounted) {
-        return;
-      }
       if (!mounted) return;
       setState(() => _loading = false);
     }

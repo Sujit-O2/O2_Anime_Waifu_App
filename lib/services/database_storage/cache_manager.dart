@@ -10,7 +10,7 @@ class CacheManager {
   CacheManager._internal();
 
   static const String _cacheKey = 'cache_data';
-  static const int _maxCacheSize = 100 * 1024 * 1024; // 100 MB
+  static const int _maxCacheEntries = 200;
   static const Duration _defaultTTL = Duration(hours: 24);
 
   late SharedPreferences _prefs;
@@ -18,7 +18,22 @@ class CacheManager {
 
   Future<void> initialize() async {
     _prefs = await SharedPreferences.getInstance();
-    if (kDebugMode) debugPrint('✅ Cache Manager initialized');
+    final raw = _prefs.getString(_cacheKey);
+    if (raw != null && raw.isNotEmpty) {
+      try {
+        final map = jsonDecode(raw) as Map<String, dynamic>;
+        for (final entry in map.entries) {
+          final v = entry.value as Map<String, dynamic>;
+          _cache[entry.key] = CacheEntry(
+            key: entry.key,
+            value: v['value'] as String,
+            expiresAt: DateTime.parse(v['expiresAt'] as String),
+            createdAt: DateTime.parse(v['createdAt'] as String),
+          );
+        }
+      } catch (_) {}
+    }
+    if (kDebugMode) debugPrint('✅ Cache Manager initialized with ${_cache.length} entries');
   }
 
   /// Cache data with TTL
@@ -36,7 +51,7 @@ class CacheManager {
       );
 
       // Enforce max cache size — evict oldest entries until under limit
-      if (_cache.length >= _maxCacheSize) {
+      if (_cache.length >= _maxCacheEntries) {
         final oldestKey = _cache.keys.first;
         _cache.remove(oldestKey);
       }
@@ -159,8 +174,8 @@ class CacheManager {
     return CacheStats(
       entriesCount: _cache.length,
       totalSizeBytes: totalSize,
-      maxSizeBytes: _maxCacheSize,
-      usagePercentage: totalSize > 0 ? (totalSize / _maxCacheSize) * 100 : 0,
+      maxSizeBytes: _maxCacheEntries,
+      usagePercentage: totalSize > 0 ? (totalSize / _maxCacheEntries) * 100 : 0,
     );
   }
 

@@ -46,7 +46,9 @@ class RobustHttpClient {
         if (attempts >= _maxRetries) rethrow;
         await Future.delayed(Duration(milliseconds: 500 * attempts));
       } catch (e) {
-        rethrow;
+        attempts++;
+        if (attempts >= _maxRetries) rethrow;
+        await Future.delayed(Duration(milliseconds: 1000 * attempts));
       }
     }
     throw Exception('Max retries exceeded for \$url');
@@ -75,7 +77,9 @@ class RobustHttpClient {
         if (attempts >= _maxRetries) rethrow;
         await Future.delayed(Duration(milliseconds: 500 * attempts));
       } catch (e) {
-        rethrow;
+        attempts++;
+        if (attempts >= _maxRetries) rethrow;
+        await Future.delayed(Duration(milliseconds: 1000 * attempts));
       }
     }
     throw Exception('Max retries exceeded for \$url');

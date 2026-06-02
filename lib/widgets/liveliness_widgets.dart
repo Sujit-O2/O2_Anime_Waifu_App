@@ -727,7 +727,9 @@ class _EnhancedTypingIndicatorState extends State<EnhancedTypingIndicator>
     while (mounted) {
       for (int i = 0; i < 3; i++) {
         if (!mounted) break;
-        unawaited(_dotCtrls[i].forward().then((_) => _dotCtrls[i].reverse()));
+        unawaited(_dotCtrls[i].forward().then((_) {
+          if (mounted) _dotCtrls[i].reverse();
+        }));
         await Future.delayed(Duration(milliseconds: (speed * 0.6).round()));
       }
       await Future.delayed(Duration(milliseconds: speed + 100));

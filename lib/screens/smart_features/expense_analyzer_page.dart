@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -96,6 +97,7 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
         _animCtrl.forward();
       }
     } catch (e) {
+      if (kDebugMode) debugPrint('[ExpenseAnalyzer] Load error: $e');
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -118,6 +120,7 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
         _showAddExpenseSheet();
       }
     } catch (e) {
+      if (kDebugMode) debugPrint('[ExpenseAnalyzer] Receipt scan error: $e');
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -491,6 +494,7 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
       ),
     );
     if (picked != null) {
+      if (!mounted) return;
       setState(() {
         _selectedMonth = picked.month;
         _selectedYear = picked.year;

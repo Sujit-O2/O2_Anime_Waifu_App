@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -303,7 +304,6 @@ class _GamesHubPageState extends State<GamesHubPage> {
     );
   }
 
-  Widget _buildStatCard(String title, String value, IconData icon, Color color, String subtitle) => const SizedBox.shrink();
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1509,7 +1509,7 @@ Rules: exactly 4 options, correct answer must be one of the options, no duplicat
       });
       _startTimer();
     } catch (e) {
-      // Fallback to local questions
+      if (kDebugMode) debugPrint('[MiniGames] Trivia load error: $e');
       if (!mounted) return;
       final fb = _fallbackQuestions[Random().nextInt(_fallbackQuestions.length)];
       setState(() {

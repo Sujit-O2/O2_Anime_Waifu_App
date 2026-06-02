@@ -126,6 +126,7 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
           });
           _fadeCtrl.forward();
         } else {
+          if (!mounted) return;
           setState(() => _error =
               'Translation service unavailable. Try a different language pair or check your internet connection.');
         }

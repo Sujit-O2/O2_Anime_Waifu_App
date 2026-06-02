@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -659,7 +660,7 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer> {
     try {
       final bytes = widget.url.startsWith('/')
           ? await File(widget.url).readAsBytes()
-          : (await http.get(Uri.parse(widget.url))).bodyBytes;
+          : (await http.get(Uri.parse(widget.url)).timeout(const Duration(seconds: 15))).bodyBytes;
       final dir = await getExternalStorageDirectory() ?? await getTemporaryDirectory();
       final file = File('${dir.path}/o2_music_${DateTime.now().millisecondsSinceEpoch}.mp3');
       if (!mounted) return;
@@ -771,7 +772,7 @@ class _InlineVideoPlayerState extends State<_InlineVideoPlayer> {
     try {
       final bytes = widget.url.startsWith('/')
           ? await File(widget.url).readAsBytes()
-          : (await http.get(Uri.parse(widget.url))).bodyBytes;
+          : (await http.get(Uri.parse(widget.url)).timeout(const Duration(seconds: 15))).bodyBytes;
       final dir = await getExternalStorageDirectory() ?? await getTemporaryDirectory();
       final file = File('${dir.path}/o2_video_${DateTime.now().millisecondsSinceEpoch}.mp4');
       if (!mounted) return;

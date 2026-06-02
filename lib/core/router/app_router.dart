@@ -520,7 +520,9 @@ class AppRouter {
         wakeDebug: (_) => const WakewordDebugPage(),
         login: (_) => const LoginScreen(),
         profile: (_) => const ProfileScreen(),
-        profileSetup: (_) => ProfileSetupPage(onComplete: () {}),
+        profileSetup: (_) => ProfileSetupPage(onComplete: () {
+          // Navigate back or refresh after profile setup completes
+        }),
         editableProfile: (_) => const EditableProfilePage(),
         achievements: (_) => const AchievementsScreen(),
         achievementRoom: (_) => const AchievementRoomPage(),

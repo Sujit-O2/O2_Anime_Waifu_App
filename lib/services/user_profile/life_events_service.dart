@@ -47,7 +47,8 @@ class LifeEventsService {
         });
       } else {
         // Update last chat date and total days
-        final d = snap.data()!;
+        final d = snap.data();
+        if (d == null) return;
         final lastMs = (d['lastChatDate'] as Timestamp?)?.toDate();
         if (lastMs != null) {
           final today = DateTime.now();
@@ -92,7 +93,9 @@ class LifeEventsService {
     try {
       final snap = await _doc?.get();
       if (snap == null || !snap.exists) return null;
-      return LifeEventData.fromMap(snap.data()!);
+      final data = snap.data();
+      if (data == null) return null;
+      return LifeEventData.fromMap(data);
     } catch (_) {
       return null;
     }
@@ -201,7 +204,8 @@ class LifeEvent {
   const LifeEvent({required this.id, required this.type, required this.description, this.date});
 
   factory LifeEvent.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
-    final d = doc.data()!;
+    final d = doc.data();
+    if (d == null) return LifeEvent(id: doc.id, type: LifeEventType.milestone, description: '');
     final typeStr = d['type'] as String? ?? 'milestone';
     return LifeEvent(
       id:          doc.id,

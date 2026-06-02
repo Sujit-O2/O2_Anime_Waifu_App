@@ -117,11 +117,10 @@ class _StatsGrid extends StatelessWidget {
 }
 
 class _StatCard extends StatelessWidget {
-  const _StatCard(this.title, this.value, this.icon, {this.color, super.key});
+  const _StatCard(this.title, this.value, this.icon);
   final String title;
   final String value;
   final IconData icon;
-  final Color? color;
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();
 }

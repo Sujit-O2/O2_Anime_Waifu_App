@@ -145,6 +145,7 @@ class _WorkflowEnginePageState extends State<WorkflowEnginePage> {
       } else if (lower.contains('timer')) {
         final match = RegExp(r'(\d+)min').firstMatch(lower);
         final mins = match != null ? match.group(1) : '25';
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text('⏱ OS Timer starting: $mins minutes'),
           backgroundColor: Colors.greenAccent,

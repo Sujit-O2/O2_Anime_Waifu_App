@@ -82,7 +82,8 @@ class _FriendsPageState extends State<FriendsPage>
           );
           _friends = friendDocs
               .where((doc) => doc.exists)
-              .map((doc) => doc.data()!)
+              .map((doc) => doc.data())
+              .whereType<Map<String, dynamic>>()
               .toList();
         }
 
@@ -97,7 +98,8 @@ class _FriendsPageState extends State<FriendsPage>
           );
           _requests = reqDocs
               .where((doc) => doc.exists)
-              .map((doc) => doc.data()!)
+              .map((doc) => doc.data())
+              .whereType<Map<String, dynamic>>()
               .toList();
         }
       }

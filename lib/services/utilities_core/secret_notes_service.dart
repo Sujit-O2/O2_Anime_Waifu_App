@@ -1,4 +1,6 @@
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 /// Secret notes service — delegates to Firestore for cloud-synced,
 /// per-user, PIN-locked storage. Public API is unchanged so existing UI works.
@@ -13,8 +15,12 @@ class SecretNotesService {
       FirestoreService().verifyPin(pin);
 
   static Future<void> clearPin() async {
-    // Reset pin in Firestore vault by setting to null
-    await FirestoreService().setPin('');
+    try {
+      await FirebaseFirestore.instance
+          .collection('vault')
+          .doc(FirebaseAuth.instance.currentUser?.uid ?? '')
+          .update({'pin': FieldValue.delete()});
+    } catch (_) {}
   }
 
   // ── Notes ──────────────────────────────────────────────────────────────────

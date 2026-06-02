@@ -111,7 +111,7 @@ class _LanguageLearningPageState extends State<LanguageLearningPage>
         bottom: TabBar(
           controller: _tabs,
           labelColor: cs.onPrimary,
-          unselectedLabelColor: cs.onPrimary.withAlpha(153),
+          unselectedLabelColor: cs.onPrimary.withValues(alpha: 153 / 255.0),
           indicatorColor: cs.onPrimary,
           tabs: const [
             Tab(text: 'Courses'),
@@ -338,7 +338,7 @@ class _CourseCard extends StatelessWidget {
                         Text(
                             '${course.level.name[0].toUpperCase()}${course.level.name.substring(1)} • ${course.conversationsCompleted} conversations',
                             style: GoogleFonts.outfit(
-                                color: cs.onSurface.withAlpha(153),
+                                color: cs.onSurface.withValues(alpha: 153 / 255.0),
                                 fontSize: 12)),
                       ],
                     ),
@@ -361,7 +361,7 @@ class _CourseCard extends StatelessWidget {
                       '${course.currentLesson}/${course.totalLessons}',
                       style: GoogleFonts.outfit(
                           fontSize: 12,
-                          color: cs.onSurface.withAlpha(153))),
+                          color: cs.onSurface.withValues(alpha: 153 / 255.0))),
                 ],
               ),
               const SizedBox(height: 8),
@@ -395,7 +395,7 @@ class _Chip extends StatelessWidget {
       ),
       child: Text(label,
           style: GoogleFonts.outfit(
-              fontSize: 11, color: cs.onSurface.withAlpha(180))),
+              fontSize: 11, color: cs.onSurface.withValues(alpha: 180 / 255.0))),
     );
   }
 }
@@ -575,7 +575,7 @@ class _TipsTab extends StatelessWidget {
                       children: [
                         Icon(Icons.lightbulb_outline_rounded,
                             size: 18,
-                            color: cs.onPrimaryContainer.withAlpha(180)),
+                            color: cs.onPrimaryContainer.withValues(alpha: 180 / 255.0)),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(tip,

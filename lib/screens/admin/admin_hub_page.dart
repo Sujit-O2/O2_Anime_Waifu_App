@@ -84,7 +84,7 @@ class _AdminHubPageState extends State<AdminHubPage> {
     final tokens = context.appTokens;
     final selectedCategory = _categories[_selectedCategory];
     final selectedItems =
-        (selectedCategory['items'] as List).cast<Map<String, dynamic>>();
+        ((selectedCategory['items'] as List?) ?? []).cast<Map<String, dynamic>>();
     return FeaturePageV2(
       title: 'Admin Hub',
       subtitle: 'System control, monitoring, and integrations',
@@ -131,7 +131,7 @@ class _AdminHubPageState extends State<AdminHubPage> {
                       border:
                           Border.all(color: colors.primary.withValues(alpha: 0.28)),
                     ),
-                    child: Icon(selectedCategory['icon'] as IconData,
+                    child: Icon(selectedCategory['icon'] as IconData? ?? Icons.admin_panel_settings,
                         color: colors.primary, size: 24),
                   ),
                   const SizedBox(width: 14),
@@ -140,7 +140,7 @@ class _AdminHubPageState extends State<AdminHubPage> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          selectedCategory['title'] as String,
+                          selectedCategory['title'] as String? ?? '',
                           style: GoogleFonts.outfit(
                             color: colors.onSurface,
                             fontSize: 16,
@@ -211,7 +211,7 @@ class _AdminHubPageState extends State<AdminHubPage> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(
-                          cat['icon'] as IconData,
+                          cat['icon'] as IconData? ?? Icons.extension,
                           color:
                               isSelected ? colors.primary : tokens.textMuted,
                           size: 20,
@@ -277,7 +277,7 @@ class _AdminHubPageState extends State<AdminHubPage> {
             ),
           );
         } else if (item['callback'] != null) {
-          (item['callback'] as VoidCallback)();
+          (item['callback'] as VoidCallback?)?.call();
         }
       },
       child: GlassCard(
@@ -301,7 +301,7 @@ class _AdminHubPageState extends State<AdminHubPage> {
                 ],
               ),
               child: Icon(
-                item['icon'] as IconData,
+                item['icon'] as IconData? ?? Icons.extension,
                 color: colors.primary,
                 size: 24,
               ),
@@ -312,7 +312,7 @@ class _AdminHubPageState extends State<AdminHubPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    item['label'] as String,
+                    item['label'] as String? ?? '',
                     style: GoogleFonts.outfit(
                       color: colors.onSurface,
                       fontSize: 14.5,
@@ -321,7 +321,7 @@ class _AdminHubPageState extends State<AdminHubPage> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    item['description'] as String,
+                    item['description'] as String? ?? '',
                     style: GoogleFonts.outfit(
                       color: tokens.textMuted,
                       fontSize: 11.5,

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -110,6 +111,7 @@ class _BossBattlePageState extends State<BossBattlePage> with TickerProviderStat
         _loadOfflineQuestion();
       }
     } catch (e) {
+      if (kDebugMode) debugPrint('[BossBattle] Question load error: $e');
       _loadOfflineQuestion();
     }
     if (mounted) setState(() => _loading = false);

@@ -20,7 +20,6 @@ class _LoginScreenState extends State<LoginScreen>
   late final AnimationController _enterCtrl;
   late final AnimationController _pulseCtrl;
   late final AnimationController _floatCtrl;
-  late final Animation<double> _cardSlide;
   late final Animation<double> _heroFade;
   late final Animation<double> _pulse;
   late final Animation<double> _float;
@@ -40,9 +39,6 @@ class _LoginScreenState extends State<LoginScreen>
 
     _enterCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 1100));
-    _cardSlide = CurvedAnimation(
-        parent: _enterCtrl,
-        curve: const Interval(0.3, 1.0, curve: Curves.easeOutCubic));
     _heroFade = CurvedAnimation(
         parent: _enterCtrl,
         curve: const Interval(0.0, 0.6, curve: Curves.easeOut));
@@ -148,10 +144,12 @@ class _LoginScreenState extends State<LoginScreen>
       child: Scaffold(
         backgroundColor: const Color(0xFF08000F),
         resizeToAvoidBottomInset: true,
-        body: SingleChildScrollView(
-          child: SizedBox(
-            height: size.height,
-            child: Stack(
+        body: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            child: SizedBox(
+              height: size.height,
+              child: Stack(
               children: [
                 // ── Character art ────────────────────────────────────
                 FadeTransition(
@@ -321,19 +319,13 @@ class _LoginScreenState extends State<LoginScreen>
                 // ── Login card ──────────────────────────────────────
                 Positioned(
                   left: 0, right: 0, bottom: 0,
-                  child: AnimatedBuilder(
-                    animation: _cardSlide,
-                    builder: (_, child) => Transform.translate(
-                      offset: Offset(0, 60 * (1 - _cardSlide.value)),
-                      child: Opacity(opacity: _cardSlide.value, child: child),
-                    ),
-                    child: _buildCard(size),
-                  ),
+                  child: _buildCard(size),
                 ),
               ],
             ),
           ),
         ),
+      ),
       ),
     );
   }
@@ -533,7 +525,7 @@ class _LoginScreenState extends State<LoginScreen>
 
                 const SizedBox(height: 20),
                 Center(
-                  child: Text('v14.0.2 · O2-WAIFU',
+                  child: Text('v15.0.2 · O2-WAIFU',
                       style: GoogleFonts.jetBrainsMono(
                         color: Colors.white.withValues(alpha: 0.12),
                         fontSize: 9,

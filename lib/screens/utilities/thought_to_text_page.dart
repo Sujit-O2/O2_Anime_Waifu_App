@@ -48,6 +48,7 @@ class _ThoughtToTextPageState extends State<ThoughtToTextPage> {
   Future<void> _loadHistory() async {
     final p = await SharedPreferences.getInstance();
     final raw = p.getStringList('t2t_history') ?? [];
+    if (!mounted) return;
     setState(() {
       _history.addAll(raw.map((e) {
         final parts = e.split('|||');

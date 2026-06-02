@@ -99,6 +99,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
       if (picked != null) {
         final file = File(picked.path);
         final bytes = await file.readAsBytes();
+        if (!mounted) return;
         setState(() {
           _isScanning = true;
         });
@@ -494,7 +495,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
       (t) => t['value'] == type,
       orElse: () => _docTypes.last,
     );
-    return match['icon'] as IconData;
+    return match['icon'] as IconData? ?? Icons.help;
   }
 
   String _getDocTypeLabel(String type) {
@@ -502,7 +503,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
       (t) => t['value'] == type,
       orElse: () => _docTypes.last,
     );
-    return match['label'] as String;
+    return match['label'] as String? ?? '';
   }
 
   String _formatDate(DateTime dt) {
@@ -680,13 +681,13 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                         const Icon(Icons.arrow_drop_down, color: Colors.white54),
                     items: _docTypes.map((t) {
                       return DropdownMenuItem<String>(
-                        value: t['value'] as String,
+                        value: t['value'] as String? ?? '',
                         child: Row(
                           children: [
-                            Icon(t['icon'] as IconData,
+                            Icon(t['icon'] as IconData? ?? Icons.help,
                                 color: Colors.white54, size: 16),
                             const SizedBox(width: 10),
-                            Text(t['label'] as String,
+                            Text(t['label'] as String? ?? '',
                                 style: GoogleFonts.outfit(
                                     color: Colors.white70, fontSize: 13)),
                           ],

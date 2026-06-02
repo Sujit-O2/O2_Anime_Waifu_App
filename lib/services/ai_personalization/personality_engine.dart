@@ -201,7 +201,8 @@ class PersonalityEngine extends ChangeNotifier {
     try {
       final snap = await _doc?.get();
       if (snap == null || !snap.exists) return;
-      final d = snap.data()!;
+      final d = snap.data();
+      if (d == null) return;
       _affection   = ((d['affection']   as num?)?.toDouble()  ?? 60).clamp(0, 100);
       _jealousy    = ((d['jealousy']    as num?)?.toDouble()  ?? 20).clamp(0, 100);
       _trust       = ((d['trust']       as num?)?.toDouble()  ?? 50).clamp(0, 100);

@@ -610,13 +610,12 @@ class _StatsRow extends StatelessWidget {
 }
 
 class _StatCard extends StatelessWidget {
-  const _StatCard({super.key, this.icon, this.label, this.value, this.color, this.gradient, this.title});
+  const _StatCard({this.icon, this.label, this.value, this.color, this.gradient});
   final IconData? icon;
   final String? label;
   final String? value;
   final Color? color;
   final LinearGradient? gradient;
-  final String? title;
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();
 }

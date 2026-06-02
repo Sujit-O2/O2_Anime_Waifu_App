@@ -278,10 +278,8 @@ class _WatchHistoryPageState extends State<WatchHistoryPage> {
 }
 
 class _StatCard extends StatelessWidget {
-  const _StatCard({super.key, this.label, this.icon, this.title, this.value, this.color});
+  const _StatCard({this.label, this.value, this.color});
   final String? label;
-  final IconData? icon;
-  final String? title;
   final String? value;
   final Color? color;
   @override

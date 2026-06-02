@@ -30,7 +30,7 @@ class SaltEdgeService {
         body: jsonEncode({
           'data': {'identifier': email}
         }),
-      );
+      ).timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
         return jsonDecode(response.body)['data']['id'];
@@ -59,7 +59,7 @@ class SaltEdgeService {
             }
           }
         }),
-      );
+      ).timeout(const Duration(seconds: 15));
 
       if (response.statusCode == 200) {
         final url = jsonDecode(response.body)['data']['connect_url'];
@@ -82,7 +82,7 @@ class SaltEdgeService {
       final connectionsResponse = await http.get(
         Uri.parse('$_baseUrl/connections?customer_id=$customerId'),
         headers: _headers,
-      );
+      ).timeout(const Duration(seconds: 15));
       
       if (connectionsResponse.statusCode != 200) return [];
       
@@ -96,7 +96,7 @@ class SaltEdgeService {
         final accountsResponse = await http.get(
           Uri.parse('$_baseUrl/accounts?connection_id=$connectionId'),
           headers: _headers,
-        );
+        ).timeout(const Duration(seconds: 15));
         
         if (accountsResponse.statusCode != 200) continue;
         final accounts = jsonDecode(accountsResponse.body)['data'] as List;
@@ -108,7 +108,7 @@ class SaltEdgeService {
           final txnsResponse = await http.get(
             Uri.parse('$_baseUrl/transactions?account_id=$accountId'),
             headers: _headers,
-          );
+          ).timeout(const Duration(seconds: 15));
           
           if (txnsResponse.statusCode == 200) {
             final txnsData = jsonDecode(txnsResponse.body)['data'] as List;

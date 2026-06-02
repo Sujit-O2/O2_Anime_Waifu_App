@@ -298,7 +298,8 @@ class _StarFieldPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_StarFieldPainter old) => true;
+  bool shouldRepaint(covariant _StarFieldPainter old) =>
+      old.stars != stars || old.twinkle != twinkle || old.tappedIdx != tappedIdx;
 }
 
 // ── Page State ────────────────────────────────────────────────────────────────

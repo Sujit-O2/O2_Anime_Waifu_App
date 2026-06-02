@@ -244,6 +244,7 @@ class _WaifuXpLevelPageState extends State<WaifuXpLevelPage>
           GestureDetector(
             onTap: () async {
               await service.completeQuest(q.id);
+              if (!mounted) return;
               _loadXp();
             },
             child: Container(

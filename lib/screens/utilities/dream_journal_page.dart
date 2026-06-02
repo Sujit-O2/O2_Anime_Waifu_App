@@ -200,7 +200,10 @@ class _DreamJournalPageState extends State<DreamJournalPage>
                   )),
                 ]),
               )),
-    );
+    ).then((_) {
+      titleCtrl.dispose();
+      bodyCtrl.dispose();
+    });
   }
 
   String _date(int ms) {

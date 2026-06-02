@@ -112,6 +112,7 @@ class _TaskExecutorPageState extends State<TaskExecutorPage> {
         SizedBox(
           height: 40,
           child: ListView.builder(
+            key: const ValueKey('task_presets'),
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             itemCount: _presets.length,
@@ -143,6 +144,7 @@ class _TaskExecutorPageState extends State<TaskExecutorPage> {
                   Text('Tell me what to do — I\'ll execute it', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 12)),
                 ]))
               : ListView.builder(
+                  key: const ValueKey('task_history'),
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   itemCount: _history.length,
                   itemBuilder: (_, i) {

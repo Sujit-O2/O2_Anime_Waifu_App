@@ -1,3 +1,4 @@
+import 'dart:async' as dart_async;
 import 'package:flutter/foundation.dart';
 
 /// Error message constants
@@ -84,7 +85,9 @@ class ErrorHandler {
   /// Handle network exceptions
   static AppException handleNetworkException(
       dynamic error, StackTrace? stackTrace) {
-    if (error is TimeoutException) {
+    if (error is dart_async.TimeoutException) {
+      return TimeoutException(message: error.message ?? 'Request timed out');
+    } else if (error is TimeoutException) {
       return TimeoutException();
     } else if (error is NetworkException) {
       return error;
@@ -159,12 +162,12 @@ class ErrorHandler {
   /// Log error to console (development only)
   static void logError(AppException exception) {
     if (kDebugMode) {
-      if (kDebugMode) debugPrint('❌ ERROR: ${exception.message}');
+      debugPrint('❌ ERROR: ${exception.message}');
       if (exception.code != null) {
-        if (kDebugMode) debugPrint('Code: ${exception.code}');
+        debugPrint('Code: ${exception.code}');
       }
       if (exception.stackTrace != null) {
-        if (kDebugMode) debugPrint('${exception.stackTrace}');
+        debugPrint('${exception.stackTrace}');
       }
     }
   }
@@ -175,9 +178,9 @@ class ErrorHandler {
     String context,
   ) {
     if (kDebugMode) {
-      if (kDebugMode) debugPrint('❌ ERROR in $context: ${exception.message}');
+      debugPrint('❌ ERROR in $context: ${exception.message}');
       if (exception.stackTrace != null) {
-        if (kDebugMode) debugPrint('${exception.stackTrace}');
+        debugPrint('${exception.stackTrace}');
       }
     }
   }
@@ -243,12 +246,12 @@ class Result<T> {
         );
       }
     }
-    return Result.failure(error!);
+    return Result.failure(error ?? AppException(message: 'Unknown error'));
   }
 
   /// Get error message or null
   String? getErrorMessage() =>
-      isSuccess ? null : ErrorHandler.getUserMessage(error!);
+      isSuccess ? null : (error != null ? ErrorHandler.getUserMessage(error!) : 'An unexpected error occurred');
 }
 
 /// Safe async wrapper

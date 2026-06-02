@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/services/ai_personalization/ai_content_service.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
+import 'package:anime_waifu/services/user_profile/affection_service.dart';
 
 class ZeroTwoFactsPage extends StatefulWidget {
   const ZeroTwoFactsPage({super.key});
@@ -52,8 +53,7 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
 
   Future<void> _loadAffection() async {
     try {
-      // AffectionService stores affection data - use a safe default
-      setState(() => _affectionLevel = 250); // Default affection level
+      setState(() => _affectionLevel = AffectionService.instance.points);
       _initializeUnlocks();
     } catch (_) {}
   }

@@ -20,6 +20,7 @@ class SmartPhotoMemoryService {
 
   final List<PhotoMemory> _memories = [];
   bool _isInitialized = false;
+  static bool _saving = false;
 
   static const String _storageKey = 'photo_memories_v1';
   static const int _maxMemories = 500;
@@ -48,27 +49,36 @@ class SmartPhotoMemoryService {
   }) async {
     await initialize();
 
-    final memory = PhotoMemory(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      imagePath: imagePath,
-      aiCaption: aiCaption,
-      userNote: userNote,
-      detectedMood: detectedMood ?? MoodType.neutral,
-      timestamp: DateTime.now(),
-      isFavorite: false,
-    );
-
-    _memories.insert(0, memory); // Add to beginning (most recent first)
-
-    // Limit total memories
-    if (_memories.length > _maxMemories) {
-      _memories.removeLast();
+    while (_saving) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
     }
+    _saving = true;
 
-    await _saveMemories();
+    try {
+      final memory = PhotoMemory(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        imagePath: imagePath,
+        aiCaption: aiCaption,
+        userNote: userNote,
+        detectedMood: detectedMood ?? MoodType.neutral,
+        timestamp: DateTime.now(),
+        isFavorite: false,
+      );
 
-    if (kDebugMode) debugPrint('[PhotoMemory] Added memory: ${memory.id}');
-    return memory;
+      _memories.insert(0, memory); // Add to beginning (most recent first)
+
+      // Limit total memories
+      if (_memories.length > _maxMemories) {
+        _memories.removeLast();
+      }
+
+      await _saveMemories();
+
+      if (kDebugMode) debugPrint('[PhotoMemory] Added memory: ${memory.id}');
+      return memory;
+    } finally {
+      _saving = false;
+    }
   }
 
   /// Generate AI caption for a photo

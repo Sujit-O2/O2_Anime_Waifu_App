@@ -20,7 +20,7 @@ class ImageCacheManager {
   final Map<String, CachedImage> _memoryCache = {};
 
   // Cache manager (disk cache)
-  late CacheManager _cacheManager;
+  CacheManager? _cacheManager;
   bool _isInitialized = false;
 
   // Configuration
@@ -119,7 +119,7 @@ class ImageCacheManager {
   /// Get from disk cache
   Future<Uint8List?> _getFromDiskOrNetworkCache(String url) async {
     try {
-      final file = await _cacheManager.getSingleFile(url);
+      final file = await _cacheManager!.getSingleFile(url);
       final data = await file.readAsBytes();
       return data;
     } catch (e) {
@@ -138,7 +138,7 @@ class ImageCacheManager {
   Future<void> clearDiskCache() async {
     if (!_isInitialized) return;
     try {
-      await _cacheManager.emptyCache();
+      await _cacheManager?.emptyCache();
       if (kDebugMode) debugPrint('✅ Disk cache cleared');
     } catch (e) {
       if (kDebugMode) debugPrint('❌ Error clearing disk cache: $e');
@@ -212,7 +212,7 @@ class ImageCacheManager {
         await initialize();
       }
       _memoryCache.remove(imageUrl);
-      await _cacheManager.removeFile(imageUrl);
+      await _cacheManager?.removeFile(imageUrl);
       if (kDebugMode) debugPrint('✅ Image removed from cache: $imageUrl');
     } catch (e) {
       if (kDebugMode) debugPrint('❌ Error removing image: $e');
@@ -258,7 +258,7 @@ class ImageCacheManager {
   void startAutoCleanup({Duration interval = const Duration(hours: 1)}) {
     _cleanupTimer?.cancel();
     _cleanupTimer = Timer.periodic(interval, (_) {
-      cleanupExpiredCache();
+      if (_isInitialized) cleanupExpiredCache();
     });
     if (kDebugMode)
       debugPrint(

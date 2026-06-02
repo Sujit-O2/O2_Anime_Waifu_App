@@ -149,7 +149,11 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
         return;
       }
 
-      final data = snap.data()!;
+      final data = snap.data();
+      if (data == null) {
+        _snack('No cloud backup found.');
+        return;
+      }
       final prefs = await SharedPreferences.getInstance();
 
       if (data['dream_journal'] != null) {

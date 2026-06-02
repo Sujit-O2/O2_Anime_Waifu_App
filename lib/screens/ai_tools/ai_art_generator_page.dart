@@ -161,8 +161,8 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                       GestureDetector(
                         onTap: () => _downloadImage(art),
                         child: Container(
-                          width: 34,
-                          height: 34,
+                          width: 44,
+                          height: 44,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: Colors.black54,
@@ -184,8 +184,8 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                           HapticFeedback.lightImpact();
                         },
                         child: Container(
-                          width: 34,
-                          height: 34,
+                          width: 44,
+                          height: 44,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: Colors.redAccent.withValues(alpha: 0.7),
@@ -202,8 +202,8 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                       GestureDetector(
                         onTap: () => Navigator.pop(ctx),
                         child: Container(
-                          width: 34,
-                          height: 34,
+                          width: 44,
+                          height: 44,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: Colors.black54,
@@ -510,8 +510,8 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                                           HapticFeedback.lightImpact();
                                         },
                                         child: Container(
-                                          width: 28,
-                                          height: 28,
+                                          width: 44,
+                                          height: 44,
                                           decoration: BoxDecoration(
                                             shape: BoxShape.circle,
                                             color: Colors.black54,

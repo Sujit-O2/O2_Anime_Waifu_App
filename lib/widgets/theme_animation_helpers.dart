@@ -512,7 +512,7 @@ class _TypewriterTextState extends State<TypewriterText> {
 
 /// SkeletonBox — a simple skeleton loading placeholder with shimmer effect.
 /// Use instead of CircularProgressIndicator for modern loading states.
-class SkeletonBox extends StatelessWidget {
+class SkeletonBox extends StatefulWidget {
   final double width;
   final double height;
   final double radius;
@@ -525,17 +525,42 @@ class SkeletonBox extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0.3, end: 0.6),
+  State<SkeletonBox> createState() => _SkeletonBoxState();
+}
+
+class _SkeletonBoxState extends State<SkeletonBox>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+  late final Animation<double> _anim;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
       duration: const Duration(milliseconds: 1200),
-      curve: Curves.easeInOut,
-      builder: (_, val, __) => Container(
-        width: width,
-        height: height,
+    )..repeat(reverse: true);
+    _anim = Tween<double>(begin: 0.3, end: 0.6).animate(
+      CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _anim,
+      builder: (_, __) => Container(
+        width: widget.width,
+        height: widget.height,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(radius),
-          color: Colors.white.withValues(alpha: val * 0.08),
+          borderRadius: BorderRadius.circular(widget.radius),
+          color: Colors.white.withValues(alpha: _anim.value * 0.08),
         ),
       ),
     );

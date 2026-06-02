@@ -47,7 +47,7 @@ class SmoothAnimations {
       curve: curve,
       builder: (context, value, child) {
         return Transform.translate(
-          offset: Offset(value.dx * 100, value.dy * 100),
+          offset: Offset(value.dx, value.dy),
           child: child,
         );
       },

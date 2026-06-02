@@ -108,9 +108,6 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
           <String, String>{'role': 'user', 'content': prompt},
         ],
       );
-      if (!mounted) {
-        return;
-      }
       if (!mounted) return;
       setState(() {
         _result = reply;

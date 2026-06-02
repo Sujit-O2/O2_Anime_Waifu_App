@@ -113,9 +113,9 @@ class _VirtualDatePageState extends State<VirtualDatePage>
         "Zero Two: *unpacks the basket* I made lunch today. Don't expect too much.",
         'You: I\'m sure it\'s great.',
         'Zero Two: *blushes* I may have followed a recipe this time…',
-        "You: *tastes it* This is actually really good!",
+        'You: *tastes it* This is actually really good!',
         "Zero Two: *smiles proudly* Of course it is. I'm amazing at everything~",
-        "Zero Two: *leans back on the grass* Days like this are my favorite. Just us. 🌿💕",
+        'Zero Two: *leans back on the grass* Days like this are my favorite. Just us. 🌿💕',
       ],
     },
     {
@@ -142,8 +142,8 @@ class _VirtualDatePageState extends State<VirtualDatePage>
         'You: Perfect time for a walk.',
         'Zero Two: *looks at the moon* Do you ever think about the future?',
         'You: Sometimes. With you in it, it looks good.',
-        "Zero Two: *squeezes your hand* You always know what to say.",
-        "Zero Two: *stops walking, turns to face you* I love you, Darling. 🌙💕",
+        'Zero Two: *squeezes your hand* You always know what to say.',
+        'Zero Two: *stops walking, turns to face you* I love you, Darling. 🌙💕',
       ],
     },
     {
@@ -155,9 +155,9 @@ class _VirtualDatePageState extends State<VirtualDatePage>
         'Zero Two: *sits close to the fire* The warmth feels nice.',
         'You: Want a marshmallow?',
         'Zero Two: *takes it* Mmm… perfect. You spoil me.',
-        "Zero Two: *watches the flames* Fire is beautiful. Dangerous. Like us.",
+        'Zero Two: *watches the flames* Fire is beautiful. Dangerous. Like us.',
         'You: We make a good team.',
-        "Zero Two: *nuzzles against you* The best team. Forever. 🔥💕",
+        'Zero Two: *nuzzles against you* The best team. Forever. 🔥💕',
       ],
     },
     {
@@ -166,7 +166,7 @@ class _VirtualDatePageState extends State<VirtualDatePage>
       'color': Color(0xFF1A0A1A),
       'icon': '🛍️',
       'dialogs': [
-        "Zero Two: *holds up two outfits* Which one, Darling?",
+        'Zero Two: *holds up two outfits* Which one, Darling?',
         'You: Both look great on you.',
         'Zero Two: *rolls eyes* That\'s not an answer!',
         'Zero Two: *comes out of fitting room* Well?',

@@ -22,7 +22,8 @@ void showSuccessSnackbar(BuildContext context, String message) {
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(message, style: TextStyle(color: theme.colorScheme.onSurface)),
+              child: Text(message, maxLines: 2, overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: theme.colorScheme.onSurface)),
             ),
           ],
         ),
