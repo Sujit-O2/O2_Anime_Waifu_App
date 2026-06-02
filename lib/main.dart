@@ -526,6 +526,7 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
   bool _profileSetupChecked = false;
   bool _profileSetupNeeded = false;
   StreamSubscription<User?>? _authSub;
+  bool _checkingAuth = false;
 
   @override
   void initState() {
@@ -545,6 +546,8 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
   }
 
   Future<void> _checkAuth() async {
+    if (_checkingAuth) return;
+    _checkingAuth = true;
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) {
@@ -555,6 +558,7 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
       await UserProfileService.instance.load();
       // Check if profile setup is needed
       final setupComplete = await UserProfileService.instance.isSetupComplete();
+      debugPrint('Profile setup complete: $setupComplete, name: "${UserProfileService.instance.name}"');
       if (!mounted) return;
       setState(() {
         _ready = true;
@@ -567,6 +571,8 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
         _ready = true;
         _profileSetupChecked = true;
       });
+    } finally {
+      _checkingAuth = false;
     }
   }
 
