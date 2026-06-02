@@ -105,9 +105,9 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
   void _updateWave() {
     if (!widget.isListening) return;
     for (int i = 0; i < _waveBars.length; i++) {
-      _waveBars[i] = 0.1 + _random.nextDouble() * 0.9;
+      final target = 0.1 + _random.nextDouble() * 0.9;
+      _waveBars[i] += (target - _waveBars[i]) * 0.3;
     }
-    // No setState here — waveform reads directly from _waveBars via AnimatedBuilder
   }
 
   @override
@@ -171,33 +171,39 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
   }
 
   Widget _buildGlassBar(Color accent) {
-    final glowOpacity = widget.isListening ? 0.6 : (_hasText ? 0.45 : 0.2);
-    return Container(
+    final glowOpacity = widget.isListening ? 0.4 : (_hasText ? 0.35 : 0.15);
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: accent.withValues(alpha: glowOpacity * 0.5),
-            blurRadius: 16,
-            spreadRadius: -4,
+            color: widget.isListening
+                ? accent.withValues(alpha: glowOpacity * 0.6)
+                : accent.withValues(alpha: glowOpacity * 0.3),
+            blurRadius: widget.isListening ? 20 : 14,
+            spreadRadius: widget.isListening ? -2 : -4,
           ),
         ],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-          child: Container(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(24),
-              color: Colors.white.withValues(alpha: 0.06),
+              color: widget.isListening
+                  ? accent.withValues(alpha: 0.06)
+                  : Colors.white.withValues(alpha: 0.06),
               border: Border.all(
                 color: widget.isListening
-                    ? accent.withValues(alpha: 0.9)
+                    ? accent.withValues(alpha: 0.7)
                     : _hasText
-                        ? accent.withValues(alpha: 0.5)
-                        : Colors.white.withValues(alpha: 0.12),
-                width: 1.5,
+                        ? accent.withValues(alpha: 0.4)
+                        : Colors.white.withValues(alpha: 0.1),
+                width: widget.isListening ? 1.8 : 1.2,
               ),
             ),
             child: Row(
@@ -339,21 +345,23 @@ Widget _buildTextField() {
       child: AnimatedBuilder(
         animation: _waveCtrl,
         builder: (_, __) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: List.generate(_waveBars.length, (i) {
+              final height = 6 + _waveBars[i] * 30;
+              final isCenter = (i - _waveBars.length ~/ 2).abs() < 3;
+              final color = isCenter
+                  ? accent
+                  : accent.withValues(alpha: 0.5 + _waveBars[i] * 0.3);
               return Container(
                 width: 3,
-                height: 4 + _waveBars[i] * 32,
+                height: height,
+                margin: const EdgeInsets.symmetric(horizontal: 1.5),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(2),
-                  gradient: LinearGradient(
-                    begin: Alignment.bottomCenter,
-                    end: Alignment.topCenter,
-                    colors: [accent, accent.withValues(alpha: 0.3)],
-                  ),
+                  color: color,
                 ),
               );
             }),
