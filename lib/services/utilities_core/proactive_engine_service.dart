@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -217,18 +218,29 @@ class ProactiveEngineService {
     }
     // Push notification (when app is backgrounded)
     if (_notifReady) {
+      // Load the large icon image
+      final ByteData largeIconAsset = await rootBundle.load('assets/img/front.png');
+      final Uint8List largeIconBytes = largeIconAsset.buffer.asUint8List();
+
       await _notif.show(
         id: trigger.index,
         title: 'Zero Two 💕',
         body: msg,
-        notificationDetails: const NotificationDetails(
+        notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
             'proactive_channel',
             'Zero Two Messages',
             channelDescription: 'Proactive messages from Zero Two',
-            importance: Importance.high,
+            importance: Importance.max,
             priority: Priority.high,
-            icon: '@mipmap/ic_launcher',
+            icon: '@drawable/ic_stat_waifu',
+            largeIcon: ByteArrayAndroidBitmap(largeIconBytes),
+            styleInformation: BigPictureStyleInformation(
+              ByteArrayAndroidBitmap(largeIconBytes),
+              hideContentTitle: false,
+              contentTitle: 'Zero Two 💕',
+              summaryText: msg,
+            ),
           ),
         ),
       );

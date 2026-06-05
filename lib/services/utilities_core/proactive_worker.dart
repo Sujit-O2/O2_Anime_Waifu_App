@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/services.dart';
 
 // Platform interface for Flutter plugin access
 class _PlatformBindings {
@@ -341,24 +342,28 @@ Future<void> _showNotification(String message) async {
   ];
   final title = titles[DateTime.now().millisecondsSinceEpoch % titles.length];
 
-  final bigText = BigTextStyleInformation(
-    message,
-    contentTitle: title,
-    summaryText: 'Zero Two',
-  );
+  // Load the large icon image
+  final ByteData largeIconAsset = await rootBundle.load('assets/img/front.png');
+  final Uint8List largeIconBytes = largeIconAsset.buffer.asUint8List();
 
   final androidDetails = AndroidNotificationDetails(
     'zero_two_checkin',
     'Zero Two Messages',
     channelDescription: 'Messages and check-ins from your waifu',
-    importance: Importance.high,
+    importance: Importance.max, // Changed to max importance for visual impact
     priority: Priority.high,
     color: const Color(0xFFFF4FA8),
     ledColor: const Color(0xFFFF4FA8),
     ledOnMs: 300,
     ledOffMs: 700,
     ticker: message,
-    styleInformation: bigText,
+    largeIcon: ByteArrayAndroidBitmap(largeIconBytes), // Add large icon
+    styleInformation: BigPictureStyleInformation( // Add BigPictureStyle
+      ByteArrayAndroidBitmap(largeIconBytes),
+      hideContentTitle: false,
+      contentTitle: title,
+      summaryText: message, // Use the full message for summary text
+    ),
     vibrationPattern: Int64List.fromList([0, 120, 80, 120, 200, 400]),
     when: DateTime.now().millisecondsSinceEpoch,
     showWhen: true,

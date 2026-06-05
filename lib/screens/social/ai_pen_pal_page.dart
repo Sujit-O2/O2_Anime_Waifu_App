@@ -1,0 +1,366 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/widgets/premium_ui_kit.dart';
+
+class AiPenPalPage extends StatefulWidget {
+  const AiPenPalPage({super.key});
+  @override
+  State<AiPenPalPage> createState() => _AiPenPalPageState();
+}
+
+class _AiPenPalPageState extends State<AiPenPalPage> {
+  List<Map<String, dynamic>> _letters = [];
+  final _nameCtrl = TextEditingController();
+  final _messageCtrl = TextEditingController();
+  String _selectedCharacter = 'Zero Two';
+  bool _composing = false;
+
+  static const _characters = [
+    {'name': 'Zero Two', 'emoji': '💜', 'color': 0xFFFF0057},
+    {'name': 'Rem', 'emoji': '💙', 'color': 0xFF2196F3},
+    {'name': 'Miku', 'emoji': '🤍', 'color': 0xFF00BCD4},
+    {'name': 'Hinata', 'emoji': '🧡', 'color': 0xFFFF6D00},
+    {'name': 'Makise', 'emoji': '❤️', 'color': 0xFFF44336},
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLetters();
+  }
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _messageCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadLetters() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString('penpal_letters') ?? '[]';
+    try {
+      final decoded = jsonDecode(raw) as List;
+      _letters = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
+      _letters.sort((a, b) => (b['time'] as int).compareTo(a['time'] as int));
+    } catch (_) {}
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _saveLetters() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('penpal_letters', jsonEncode(_letters));
+  }
+
+  void _sendLetter() {
+    if (_messageCtrl.text.trim().isEmpty) return;
+    HapticFeedback.mediumImpact();
+
+    final char = _characters.firstWhere((c) => c['name'] == _selectedCharacter);
+    final letter = {
+      'from': _nameCtrl.text.trim().isEmpty ? 'Anonymous' : _nameCtrl.text.trim(),
+      'to': _selectedCharacter,
+      'message': _messageCtrl.text.trim(),
+      'emoji': char['emoji'],
+      'color': char['color'],
+      'time': DateTime.now().millisecondsSinceEpoch,
+      'isAI': false,
+    };
+
+    setState(() {
+      _letters.insert(0, letter);
+      _composing = false;
+    });
+    _messageCtrl.clear();
+    _saveLetters();
+
+    // AI auto-reply after a delay
+    Future.delayed(const Duration(seconds: 2), () {
+      if (!mounted) return;
+      final replies = [
+        'Thank you for your letter! It means so much to me. 💜',
+        'I read your letter with a smile! Let\'s keep writing to each other. ✉️',
+        'Your words touch my heart. I\'ll treasure this always. 💕',
+        'I was waiting for your letter! Here\'s my reply with love. 🌸',
+        'Every letter from you makes my day brighter. Keep writing! ☀️',
+      ];
+      final reply = {
+        'from': _selectedCharacter,
+        'to': _nameCtrl.text.trim().isEmpty ? 'Anonymous' : _nameCtrl.text.trim(),
+        'message': replies[DateTime.now().millisecond % replies.length],
+        'emoji': char['emoji'],
+        'color': char['color'],
+        'time': DateTime.now().millisecondsSinceEpoch,
+        'isAI': true,
+      };
+      setState(() => _letters.insert(0, reply));
+      _saveLetters();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.appTokens;
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [tokens.panelMuted, tokens.panel, tokens.panelMuted],
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              _buildHeader(tokens, theme),
+              _buildCharacterSelector(tokens, theme),
+              Expanded(child: _buildLettersList(tokens)),
+              if (_composing) _buildComposeArea(tokens, theme) else _buildComposeButton(tokens, theme),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(AppDesignTokens tokens, ThemeData theme) {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          IconButton(
+            onPressed: () => Navigator.pop(context),
+            icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
+          ),
+          const SizedBox(width: 8),
+          Icon(Icons.mail_outline, color: theme.colorScheme.primary, size: 24),
+          const SizedBox(width: 8),
+          Text(
+            'AI Pen Pal',
+            style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800),
+          ),
+          const Spacer(),
+          Text('${_letters.length} letters', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCharacterSelector(AppDesignTokens tokens, ThemeData theme) {
+    return SizedBox(
+      height: 44,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        itemCount: _characters.length,
+        itemBuilder: (_, i) {
+          final c = _characters[i];
+          final selected = _selectedCharacter == c['name'];
+          return GestureDetector(
+            onTap: () => setState(() => _selectedCharacter = c['name'] as String),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                color: selected ? Color(c['color'] as int).withValues(alpha: 0.2) : tokens.panelElevated,
+                border: Border.all(
+                  color: selected ? Color(c['color'] as int) : tokens.outline,
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(c['emoji'] as String, style: const TextStyle(fontSize: 16)),
+                  const SizedBox(width: 6),
+                  Text(c['name'] as String, style: GoogleFonts.outfit(
+                    color: selected ? Color(c['color'] as int) : tokens.textSoft,
+                    fontSize: 12, fontWeight: FontWeight.w600,
+                  )),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildLettersList(AppDesignTokens tokens) {
+    if (_letters.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.mail_outline, size: 64, color: tokens.textMuted),
+            const SizedBox(height: 12),
+            Text('No letters yet', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 16)),
+            const SizedBox(height: 4),
+            Text('Write your first letter to $_selectedCharacter!', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
+          ],
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: _letters.length,
+      itemBuilder: (_, i) {
+        final letter = _letters[i];
+        final time = DateTime.fromMillisecondsSinceEpoch(letter['time'] as int);
+        final isAI = letter['isAI'] as bool;
+        final charColor = Color(letter['color'] as int);
+
+        return GlassCard(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(letter['emoji'] ?? '', style: const TextStyle(fontSize: 20)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${letter['from']} → ${letter['to']}',
+                          style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 13),
+                        ),
+                        Text(
+                          '${time.day}/${time.month}/${time.year} • ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
+                          style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: isAI ? charColor.withValues(alpha: 0.15) : const Color(0xFF4CAF50).withValues(alpha: 0.15),
+                    ),
+                    child: Text(
+                      isAI ? 'Reply' : 'You',
+                      style: GoogleFonts.outfit(
+                        color: isAI ? charColor : const Color(0xFF4CAF50),
+                        fontSize: 10, fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  color: isAI ? charColor.withValues(alpha: 0.08) : tokens.panelMuted,
+                  border: Border.all(color: isAI ? charColor.withValues(alpha: 0.2) : tokens.outline),
+                ),
+                child: Text(
+                  letter['message'] ?? '',
+                  style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14, height: 1.5),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildComposeButton(AppDesignTokens tokens, ThemeData theme) {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: PremiumButton(
+        text: 'Write a Letter',
+        icon: Icons.edit,
+        onPressed: () => setState(() => _composing = true),
+        width: double.infinity,
+      ),
+    );
+  }
+
+  Widget _buildComposeArea(AppDesignTokens tokens, ThemeData theme) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: tokens.panelElevated,
+        border: Border(top: BorderSide(color: tokens.outline)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Text('To: $_selectedCharacter', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12, fontWeight: FontWeight.w600)),
+              const Spacer(),
+              GestureDetector(
+                onTap: () => setState(() => _composing = false),
+                child: Icon(Icons.close, color: tokens.textMuted, size: 20),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _nameCtrl,
+            style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 13),
+            decoration: InputDecoration(
+              hintText: 'Your name (optional)',
+              hintStyle: GoogleFonts.outfit(color: tokens.textMuted),
+              border: InputBorder.none,
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _messageCtrl,
+                  maxLines: 3,
+                  minLines: 1,
+                  style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14),
+                  decoration: InputDecoration(
+                    hintText: 'Write your letter...',
+                    hintStyle: GoogleFonts.outfit(color: tokens.textMuted),
+                    border: InputBorder.none,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              GestureDetector(
+                onTap: _sendLetter,
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      colors: [theme.colorScheme.primary, theme.colorScheme.primary.withValues(alpha: 0.8)],
+                    ),
+                  ),
+                  child: const Icon(Icons.send, color: Colors.white, size: 20),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
