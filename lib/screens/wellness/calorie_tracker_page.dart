@@ -1,0 +1,317 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/widgets/premium_ui_kit.dart';
+
+class CalorieTrackerPage extends StatefulWidget {
+  const CalorieTrackerPage({super.key});
+  @override
+  State<CalorieTrackerPage> createState() => _CalorieTrackerPageState();
+}
+
+class _CalorieTrackerPageState extends State<CalorieTrackerPage> {
+  final _foodCtrl = TextEditingController();
+  final _calCtrl = TextEditingController();
+  List<Map<String, dynamic>> _foods = [];
+  int _dailyGoal = 2000;
+
+  static const _mealTypes = ['🌅 Breakfast', '☀️ Lunch', '🌙 Dinner', '🍎 Snack'];
+  int _selectedMeal = 0;
+
+  int get _totalCalories => _foods.fold(0, (sum, f) => sum + (f['calories'] as int));
+
+  @override
+  void initState() {
+    super.initState();
+    _loadFoods();
+  }
+
+  @override
+  void dispose() {
+    _foodCtrl.dispose();
+    _calCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadFoods() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString('calorie_entries') ?? '[]';
+    final today = DateTime.now().toIso8601String().substring(0, 10);
+    try {
+      final decoded = jsonDecode(raw) as List;
+      _foods = decoded
+          .map((e) => Map<String, dynamic>.from(e))
+          .where((f) => (f['date'] as String?)?.startsWith(today) == true)
+          .toList();
+    } catch (_) {}
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _saveFoods() async {
+    final prefs = await SharedPreferences.getInstance();
+    final all = prefs.getString('calorie_entries') ?? '[]';
+    List<Map<String, dynamic>> allFoods = [];
+    try {
+      allFoods = (jsonDecode(all) as List).map((e) => Map<String, dynamic>.from(e)).toList();
+    } catch (_) {}
+    // Remove today's entries
+    final today = DateTime.now().toIso8601String().substring(0, 10);
+    allFoods.removeWhere((f) => (f['date'] as String?)?.startsWith(today) == true);
+    allFoods.addAll(_foods);
+    await prefs.setString('calorie_entries', jsonEncode(allFoods));
+  }
+
+  void _addFood() {
+    if (_foodCtrl.text.trim().isEmpty || _calCtrl.text.trim().isEmpty) return;
+    HapticFeedback.mediumImpact();
+    final cals = int.tryParse(_calCtrl.text.trim()) ?? 0;
+    setState(() {
+      _foods.add({
+        'name': _foodCtrl.text.trim(),
+        'calories': cals,
+        'meal': _mealTypes[_selectedMeal],
+        'date': DateTime.now().toIso8601String().substring(0, 10),
+        'time': DateTime.now().millisecondsSinceEpoch,
+      });
+    });
+    _foodCtrl.clear();
+    _calCtrl.clear();
+    _saveFoods();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.appTokens;
+    final theme = Theme.of(context);
+    final progress = (_totalCalories / _dailyGoal).clamp(0.0, 1.0);
+
+    return Scaffold(
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [tokens.panelMuted, tokens.panel, tokens.panelMuted],
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              _buildHeader(tokens, theme),
+              _buildCalorieSummary(tokens, theme, progress),
+              _buildMealSelector(tokens, theme),
+              _buildAddFood(tokens, theme),
+              Expanded(child: _buildFoodList(tokens, theme)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(AppDesignTokens tokens, ThemeData theme) {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          IconButton(
+            onPressed: () => Navigator.pop(context),
+            icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
+          ),
+          const SizedBox(width: 8),
+          Icon(Icons.restaurant, color: theme.colorScheme.primary, size: 24),
+          const SizedBox(width: 8),
+          Text('Calorie Tracker', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCalorieSummary(AppDesignTokens tokens, ThemeData theme, double progress) {
+    return GlassCard(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      glow: true,
+      child: Column(
+        children: [
+          SizedBox(
+            width: 120,
+            height: 120,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                SizedBox(
+                  width: 120,
+                  height: 120,
+                  child: CircularProgressIndicator(
+                    value: progress,
+                    strokeWidth: 10,
+                    backgroundColor: tokens.panelMuted,
+                    valueColor: AlwaysStoppedAnimation(
+                      progress > 1.0 ? const Color(0xFFFF0057) : theme.colorScheme.primary,
+                    ),
+                  ),
+                ),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('$_totalCalories', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 28, fontWeight: FontWeight.w800)),
+                    Text('/ $_dailyGoal kcal', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _macroItem('Remaining', '${_dailyGoal - _totalCalories}', const Color(0xFF4CAF50), tokens),
+              _macroItem('Eaten', '$_totalCalories', theme.colorScheme.primary, tokens),
+              _macroItem('Goal', '$_dailyGoal', const Color(0xFFFFEB3B), tokens),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _macroItem(String label, String value, Color color, AppDesignTokens tokens) {
+    return Column(
+      children: [
+        Text(value, style: GoogleFonts.outfit(color: color, fontSize: 18, fontWeight: FontWeight.w800)),
+        Text(label, style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10)),
+      ],
+    );
+  }
+
+  Widget _buildMealSelector(AppDesignTokens tokens, ThemeData theme) {
+    return SizedBox(
+      height: 40,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        itemCount: _mealTypes.length,
+        itemBuilder: (_, i) {
+          final selected = _selectedMeal == i;
+          return GestureDetector(
+            onTap: () => setState(() => _selectedMeal = i),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                color: selected ? theme.colorScheme.primary.withValues(alpha: 0.2) : tokens.panelElevated,
+                border: Border.all(color: selected ? theme.colorScheme.primary : tokens.outline),
+              ),
+              child: Text(_mealTypes[i], style: GoogleFonts.outfit(
+                color: selected ? theme.colorScheme.primary : tokens.textSoft, fontSize: 12, fontWeight: FontWeight.w600,
+              )),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildAddFood(AppDesignTokens tokens, ThemeData theme) {
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 3,
+            child: TextField(
+              controller: _foodCtrl,
+              style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14),
+              decoration: InputDecoration(
+                hintText: 'Food name',
+                hintStyle: GoogleFonts.outfit(color: tokens.textMuted),
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                filled: true,
+                fillColor: tokens.panelElevated,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            flex: 2,
+            child: TextField(
+              controller: _calCtrl,
+              keyboardType: TextInputType.number,
+              style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14),
+              decoration: InputDecoration(
+                hintText: 'kcal',
+                hintStyle: GoogleFonts.outfit(color: tokens.textMuted),
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                filled: true,
+                fillColor: tokens.panelElevated,
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: _addFood,
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(colors: [theme.colorScheme.primary, theme.colorScheme.primary.withValues(alpha: 0.8)]),
+              ),
+              child: const Icon(Icons.add, color: Colors.white, size: 22),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFoodList(AppDesignTokens tokens, ThemeData theme) {
+    if (_foods.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.restaurant_menu, size: 48, color: tokens.textMuted),
+            const SizedBox(height: 8),
+            Text('No food logged today', style: GoogleFonts.outfit(color: tokens.textMuted)),
+          ],
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      itemCount: _foods.length,
+      itemBuilder: (_, i) {
+        final food = _foods[_foods.length - 1 - i];
+        return GlassCard(
+          margin: const EdgeInsets.only(bottom: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            children: [
+              Text(food['meal']?.toString().substring(0, 2) ?? '🍽', style: const TextStyle(fontSize: 20)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(food['name'] ?? '', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w600, fontSize: 14)),
+                    Text(food['meal'] ?? '', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
+                  ],
+                ),
+              ),
+              Text('${food['calories']} kcal', style: GoogleFonts.outfit(color: theme.colorScheme.primary, fontWeight: FontWeight.w700, fontSize: 14)),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

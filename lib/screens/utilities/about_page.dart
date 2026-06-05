@@ -8,6 +8,7 @@ extension _AboutPageExtension on _ChatHomePageState {
           child: Image.asset(
             'assets/gif/background_of_about_section_blurry.gif',
             fit: BoxFit.cover,
+            alignment: Alignment.center,
             filterQuality: FilterQuality.low,
             errorBuilder: (_, __, ___) => const SizedBox.shrink(),
           ),
@@ -120,11 +121,11 @@ extension _AboutPageExtension on _ChatHomePageState {
                                     _AboutAnimatedItem(
                                       index: 8,
                                       child: _buildSectionTitle(
-                                        'WHAT\'S NEW IN V13.02',
+                                        'WHAT\'S NEW IN V2.0',
                                       ),
                                     ),
                                     const SizedBox(height: 12),
-                                     _AboutAnimatedItem(
+                                    _AboutAnimatedItem(
                                       index: 9,
                                       child: _buildV2FeaturesCard(),
                                     ),
@@ -524,16 +525,14 @@ extension _AboutPageExtension on _ChatHomePageState {
               _buildModernDevChip(
                 Icons.code,
                 'Dev By',
-                UserProfileService.instance.displayName.isNotEmpty
-                    ? UserProfileService.instance.displayName
-                    : 'Developer',
+                'Sujit 02',
                 Colors.pinkAccent,
               ),
               const SizedBox(width: 10),
               _buildModernDevChip(
                 Icons.new_releases,
                 'Version',
-                'v15.02',
+                'v11.0.2',
                 Colors.cyanAccent,
               ),
             ],
@@ -921,9 +920,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      UserProfileService.instance.displayName.isNotEmpty
-                          ? UserProfileService.instance.displayName
-                          : 'Developer',
+                      'Sujit O2',
                       style: GoogleFonts.outfit(
                         color: Colors.white,
                         fontSize: 15,

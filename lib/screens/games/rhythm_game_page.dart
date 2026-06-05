@@ -1,0 +1,319 @@
+import 'dart:async';
+import 'dart:math';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/widgets/premium_ui_kit.dart';
+
+class RhythmGamePage extends StatefulWidget {
+  const RhythmGamePage({super.key});
+  @override
+  State<RhythmGamePage> createState() => _RhythmGamePageState();
+}
+
+class _RhythmGamePageState extends State<RhythmGamePage>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _noteCtrl;
+  int _score = 0;
+  int _combo = 0;
+  int _maxCombo = 0;
+  int _lives = 5;
+  bool _playing = false;
+  bool _gameOver = false;
+  Timer? _spawnTimer;
+  final List<_Note> _notes = [];
+  final _rng = Random();
+  int _level = 1;
+
+  static const _lanes = 4;
+  static const _laneColors = [
+    Color(0xFFFF0057),
+    Color(0xFF2196F3),
+    Color(0xFF4CAF50),
+    Color(0xFFFFEB3B),
+  ];
+  static const _laneIcons = [
+    Icons.favorite,
+    Icons.bolt,
+    Icons.star,
+    Icons.diamond,
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _noteCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 2))..repeat();
+  }
+
+  @override
+  void dispose() {
+    _noteCtrl.dispose();
+    _spawnTimer?.cancel();
+    super.dispose();
+  }
+
+  void _startGame() {
+    setState(() {
+      _score = 0;
+      _combo = 0;
+      _maxCombo = 0;
+      _lives = 5;
+      _playing = true;
+      _gameOver = false;
+      _notes.clear();
+      _level = 1;
+    });
+    _spawnTimer?.cancel();
+    _spawnTimer = Timer.periodic(const Duration(milliseconds: 800), (_) => _spawnNote());
+  }
+
+  void _spawnNote() {
+    if (!_playing || _gameOver) return;
+    final lane = _rng.nextInt(_lanes);
+    final speed = max(1.0, 2.5 - _level * 0.15);
+    setState(() {
+      _notes.add(_Note(lane: lane, progress: 0, speed: speed));
+    });
+  }
+
+  void _hitNote(int lane) {
+    if (!_playing || _gameOver) return;
+    HapticFeedback.mediumImpact();
+
+    final hitZone = _notes.where((n) => n.lane == lane && n.progress > 0.7 && n.progress < 0.95).toList();
+    if (hitZone.isNotEmpty) {
+      hitZone.sort((a, b) => b.progress.compareTo(a.progress));
+      final hit = hitZone.first;
+      setState(() {
+        _notes.remove(hit);
+        _combo++;
+        _maxCombo = max(_maxCombo, _combo);
+        final multiplier = (_combo ~/ 5) + 1;
+        _score += 10 * multiplier;
+        _level = 1 + _score ~/ 100;
+      });
+    } else {
+      setState(() {
+        _combo = 0;
+        _lives--;
+        if (_lives <= 0) _endGame();
+      });
+    }
+  }
+
+  void _endGame() {
+    _playing = false;
+    _gameOver = true;
+    _spawnTimer?.cancel();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.appTokens;
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [tokens.panelMuted, tokens.panel],
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              _buildHUD(tokens, theme),
+              Expanded(child: _buildLaneArea(tokens, theme)),
+              _buildHitZone(tokens, theme),
+              const SizedBox(height: 16),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHUD(AppDesignTokens tokens, ThemeData theme) {
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          _hudItem('Score', '$_score', theme.colorScheme.primary, tokens),
+          _hudItem('Combo', '$_combo', const Color(0xFFFFEB3B), tokens),
+          _hudItem('Level', '$_level', const Color(0xFF4CAF50), tokens),
+          _hudItem('Lives', '❤️' * _lives, const Color(0xFFFF0057), tokens),
+        ],
+      ),
+    );
+  }
+
+  Widget _hudItem(String label, String value, Color color, AppDesignTokens tokens) {
+    return Column(
+      children: [
+        Text(label, style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10, fontWeight: FontWeight.w600)),
+        const SizedBox(height: 2),
+        Text(value, style: GoogleFonts.outfit(color: color, fontSize: 16, fontWeight: FontWeight.w800)),
+      ],
+    );
+  }
+
+  Widget _buildLaneArea(AppDesignTokens tokens, ThemeData theme) {
+    if (_gameOver) {
+      return Center(
+        child: GlassCard(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.music_off, size: 48, color: tokens.textMuted),
+              const SizedBox(height: 16),
+              Text('Game Over', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 24, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 8),
+              Text('Score: $_score | Max Combo: $_maxCombo', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 14)),
+              const SizedBox(height: 20),
+              PremiumButton(text: 'Play Again', icon: Icons.replay, onPressed: _startGame),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (ctx, constraints) {
+        final laneWidth = constraints.maxWidth / _lanes;
+        return GestureDetector(
+          onTap: () {
+            if (!_playing) _startGame();
+          },
+          child: Stack(
+            children: [
+              // Lane dividers
+              ...List.generate(_lanes - 1, (i) {
+                return Positioned(
+                  left: laneWidth * (i + 1),
+                  top: 0,
+                  bottom: 0,
+                  child: Container(width: 1, color: tokens.outline.withValues(alpha: 0.3)),
+                );
+              }),
+              // Notes
+              ..._notes.map((note) {
+                final x = laneWidth * note.lane + laneWidth / 2 - 20;
+                final y = note.progress * constraints.maxHeight;
+                return Positioned(
+                  left: x,
+                  top: y,
+                  child: AnimatedBuilder(
+                    animation: _noteCtrl,
+                    builder: (_, __) {
+                      note.progress += note.speed * 0.02;
+                      if (note.progress > 1.0) {
+                        WidgetsBinding.instance.addPostFrameCallback((_) {
+                          if (mounted) {
+                            setState(() {
+                              _notes.remove(note);
+                              _combo = 0;
+                              _lives--;
+                              if (_lives <= 0) _endGame();
+                            });
+                          }
+                        });
+                      }
+                      return Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: _laneColors[note.lane].withValues(alpha: 0.8),
+                          boxShadow: [
+                            BoxShadow(
+                              color: _laneColors[note.lane].withValues(alpha: 0.4),
+                              blurRadius: 12,
+                              spreadRadius: 2,
+                            ),
+                          ],
+                        ),
+                        child: Icon(_laneIcons[note.lane], color: Colors.white, size: 20),
+                      );
+                    },
+                  ),
+                );
+              }),
+              // Lane labels
+              ...List.generate(_lanes, (i) {
+                return Positioned(
+                  left: laneWidth * i,
+                  bottom: 8,
+                  child: SizedBox(
+                    width: laneWidth,
+                    child: Center(
+                      child: Icon(_laneIcons[i], color: _laneColors[i].withValues(alpha: 0.4), size: 24),
+                    ),
+                  ),
+                );
+              }),
+              if (!_playing)
+                Center(
+                  child: GlassCard(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.music_note, size: 48, color: theme.colorScheme.primary),
+                        const SizedBox(height: 12),
+                        Text('Rhythm Arena', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 8),
+                        Text('Tap lanes to hit notes!', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13)),
+                        const SizedBox(height: 16),
+                        PremiumButton(text: 'Start', icon: Icons.play_arrow, onPressed: _startGame),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildHitZone(AppDesignTokens tokens, ThemeData theme) {
+    return Row(
+      children: List.generate(_lanes, (i) {
+        return Expanded(
+          child: GestureDetector(
+            onTap: () => _hitNote(i),
+            child: Container(
+              height: 60,
+              margin: const EdgeInsets.symmetric(horizontal: 4),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    _laneColors[i].withValues(alpha: 0.3),
+                    _laneColors[i].withValues(alpha: 0.1),
+                  ],
+                ),
+                border: Border.all(color: _laneColors[i].withValues(alpha: 0.5), width: 1.5),
+              ),
+              child: Icon(_laneIcons[i], color: _laneColors[i], size: 24),
+            ),
+          ),
+        );
+      }),
+    );
+  }
+}
+
+class _Note {
+  final int lane;
+  double progress;
+  final double speed;
+  _Note({required this.lane, required this.progress, required this.speed});
+}

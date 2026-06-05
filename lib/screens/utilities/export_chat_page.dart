@@ -1,0 +1,227 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/providers/chat_provider.dart';
+import 'package:anime_waifu/widgets/premium_ui_kit.dart';
+
+class ExportChatPage extends StatefulWidget {
+  const ExportChatPage({super.key});
+  @override
+  State<ExportChatPage> createState() => _ExportChatPageState();
+}
+
+class _ExportChatPageState extends State<ExportChatPage> {
+  String _format = 'Text';
+  bool _includeTimestamps = true;
+  bool _includeUserLabels = true;
+
+  static const _formats = ['Text', 'Markdown', 'JSON'];
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.appTokens;
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [tokens.panelMuted, tokens.panel, tokens.panelMuted],
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              _buildHeader(tokens, theme),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    children: [
+                      _buildFormatSelector(tokens, theme),
+                      const SizedBox(height: 12),
+                      _buildOptions(tokens, theme),
+                      const SizedBox(height: 20),
+                      _buildExportPreview(tokens),
+                      const SizedBox(height: 20),
+                      PremiumButton(
+                        text: 'Copy to Clipboard',
+                        icon: Icons.copy,
+                        onPressed: _exportChat,
+                        width: double.infinity,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(AppDesignTokens tokens, ThemeData theme) {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          IconButton(
+            onPressed: () => Navigator.pop(context),
+            icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
+          ),
+          const SizedBox(width: 8),
+          Icon(Icons.ios_share, color: theme.colorScheme.primary, size: 24),
+          const SizedBox(width: 8),
+          Text('Export Chat', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFormatSelector(AppDesignTokens tokens, ThemeData theme) {
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Export Format', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 14)),
+          const SizedBox(height: 8),
+          ..._formats.map((f) {
+            final selected = _format == f;
+            return GestureDetector(
+              onTap: () => setState(() => _format = f),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                margin: const EdgeInsets.only(bottom: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  color: selected ? theme.colorScheme.primary.withValues(alpha: 0.15) : null,
+                  border: Border.all(color: selected ? theme.colorScheme.primary : tokens.outline),
+                ),
+                child: Row(
+                  children: [
+                    Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                        color: selected ? theme.colorScheme.primary : tokens.textMuted, size: 18),
+                    const SizedBox(width: 10),
+                    Text(f, style: GoogleFonts.outfit(color: selected ? theme.colorScheme.primary : tokens.textSoft, fontSize: 14)),
+                  ],
+                ),
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOptions(AppDesignTokens tokens, ThemeData theme) {
+    return GlassCard(
+      child: Column(
+        children: [
+          _optionRow('Include timestamps', _includeTimestamps, (v) => setState(() => _includeTimestamps = v), tokens, theme),
+          const Divider(color: Colors.white12),
+          _optionRow('Include labels', _includeUserLabels, (v) => setState(() => _includeUserLabels = v), tokens, theme),
+        ],
+      ),
+    );
+  }
+
+  Widget _optionRow(String label, bool value, Function(bool) onChanged, AppDesignTokens tokens, ThemeData theme) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 14)),
+          Switch(
+            value: value,
+            onChanged: onChanged,
+            activeColor: theme.colorScheme.primary,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildExportPreview(AppDesignTokens tokens) {
+    return GlassCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Preview', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 14)),
+          const SizedBox(height: 8),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: Colors.black.withValues(alpha: 0.3)),
+            child: Text(
+              _generatePreview(),
+              style: GoogleFonts.firaCode(color: const Color(0xFF4CAF50), fontSize: 11),
+              maxLines: 10,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _generatePreview() {
+    try {
+      final messages = context.read<ChatProvider>().messages;
+      final preview = messages.take(5);
+      final buffer = StringBuffer();
+      for (final m in preview) {
+        if (_includeTimestamps) buffer.write('[${m.timestamp}] ');
+        if (_includeUserLabels) buffer.write('${m.role == "user" ? "You" : "Zero Two"}: ');
+        buffer.writeln(m.content);
+      }
+      return buffer.toString().isEmpty ? 'No messages to export.' : buffer.toString();
+    } catch (_) {
+      return 'No messages to export.';
+    }
+  }
+
+  void _exportChat() {
+    try {
+      final messages = context.read<ChatProvider>().messages;
+      final buffer = StringBuffer();
+
+      if (_format == 'JSON') {
+        buffer.writeln('[');
+        for (int i = 0; i < messages.length; i++) {
+          final m = messages[i];
+          buffer.write('  {');
+          buffer.write('"text": "${m.content}", ');
+          buffer.write('"role": "${m.role}"');
+          if (_includeTimestamps) buffer.write(', "time": "${m.timestamp}"');
+          buffer.write('}');
+          if (i < messages.length - 1) buffer.writeln(',');
+          else buffer.writeln();
+        }
+        buffer.write(']');
+      } else {
+        for (final m in messages) {
+          if (_includeTimestamps) buffer.write('[${m.timestamp}] ');
+          if (_includeUserLabels) buffer.write('${m.role == "user" ? "You" : "Zero Two"}: ');
+          buffer.writeln(m.content);
+          buffer.writeln();
+        }
+      }
+
+      Clipboard.setData(ClipboardData(text: buffer.toString()));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Chat exported to clipboard!', style: GoogleFonts.outfit()), backgroundColor: const Color(0xFF4CAF50)),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e', style: GoogleFonts.outfit()), backgroundColor: const Color(0xFFFF0057)),
+      );
+    }
+  }
+}

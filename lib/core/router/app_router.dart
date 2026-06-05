@@ -1,6 +1,5 @@
 import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/debug/wakeword_debug.dart';
-import 'package:anime_waifu/models/manga_models.dart';
 
 import 'package:anime_waifu/screens/ai_tools/ai_art_generator_page.dart';
 import 'package:anime_waifu/screens/ai_tools/ai_debug_panel_page.dart';
@@ -45,37 +44,15 @@ import 'package:anime_waifu/screens/games/berserker_fury_page.dart';
 import 'package:anime_waifu/screens/games/null_zone_page.dart';
 import 'package:anime_waifu/screens/games/mass_resurgence_page.dart';
 import 'package:anime_waifu/screens/games/final_judgment_page.dart';
-import 'package:anime_waifu/screens/games/ultimates_hub_page.dart';
-import 'package:anime_waifu/screens/utilities/digital_twin_page.dart';
-import 'package:anime_waifu/screens/utilities/thought_to_text_page.dart';
+
 import 'package:anime_waifu/screens/utilities/future_simulation_page.dart';
-import 'package:anime_waifu/screens/utilities/live_screen_intelligence_page.dart';
-import 'package:anime_waifu/screens/utilities/personality_evolution_v2_page.dart';
-import 'package:anime_waifu/screens/utilities/cognitive_load_detector_page.dart';
-import 'package:anime_waifu/screens/utilities/auto_workflow_builder_page.dart';
-import 'package:anime_waifu/screens/utilities/life_pattern_analyzer_page.dart';
 import 'package:anime_waifu/screens/utilities/multi_agent_brain_page.dart';
-import 'package:anime_waifu/screens/utilities/reality_overlay_page.dart';
-import 'package:anime_waifu/screens/utilities/auto_life_manager_page.dart';
 import 'package:anime_waifu/screens/utilities/life_os_dashboard.dart';
-import 'package:anime_waifu/screens/utilities/smart_onboarding.dart';
-import 'package:anime_waifu/screens/smart_features/document_scanner_page.dart';
-import 'package:anime_waifu/screens/smart_features/expense_analyzer_page.dart';
-import 'package:anime_waifu/screens/smart_features/focus_mode_coach_page.dart';
-import 'package:anime_waifu/screens/smart_features/inbox_copilot_page.dart';
-import 'package:anime_waifu/screens/smart_features/knowledge_search_page.dart';
-import 'package:anime_waifu/screens/smart_features/life_timeline_page.dart';
-import 'package:anime_waifu/screens/smart_features/decision_helper_page.dart';
-import 'package:anime_waifu/screens/smart_features/smart_daily_briefing_page.dart';
-import 'package:anime_waifu/screens/smart_features/smart_study_page.dart';
-import 'package:anime_waifu/screens/smart_features/voice_automation_page.dart';
 // animated_splash_screen.dart requires args — use MaterialPageRoute
 import 'package:anime_waifu/screens/media/anime_calendar_page.dart';
-// anime_embed_player_page.dart requires constructor args — use MaterialPageRoute
 import 'package:anime_waifu/screens/media/anime_matchmaker_page.dart';
 import 'package:anime_waifu/screens/media/anime_recommender_page.dart';
 import 'package:anime_waifu/screens/media/episode_alerts_page.dart';
-import 'package:anime_waifu/screens/media/manga_reader_page.dart';
 import 'package:anime_waifu/screens/media/manga_section_page.dart';
 import 'package:anime_waifu/screens/media/watch_history_page.dart';
 import 'package:anime_waifu/screens/media/web_streamers_hub_page.dart';
@@ -106,49 +83,18 @@ import 'package:anime_waifu/screens/social/memory_wall_page.dart';
 import 'package:anime_waifu/screens/social/relationship_evolution_page.dart';
 import 'package:anime_waifu/screens/social/relationship_level_map_page.dart';
 import 'package:anime_waifu/screens/social/relationship_timeline_page.dart';
-import 'package:anime_waifu/screens/social/gift_intelligence_page.dart';
-import 'package:anime_waifu/screens/social/conflict_resolution_page.dart';
-import 'package:anime_waifu/screens/social/long_distance_relationship_page.dart';
-import 'package:anime_waifu/screens/social/social_event_planner_page.dart';
-import 'package:anime_waifu/screens/travel/travel_planner_page.dart';
-import 'package:anime_waifu/screens/productivity/academic_research_page.dart';
-import 'package:anime_waifu/screens/productivity/meeting_intelligence_page.dart';
 import 'package:anime_waifu/screens/financial/budget_coach_page.dart';
-import 'package:anime_waifu/screens/financial/investment_companion_page.dart';
-import 'package:anime_waifu/screens/productivity/code_review_helper_page.dart';
-import 'package:anime_waifu/screens/productivity/project_management_page.dart';
-import 'package:anime_waifu/screens/educational/language_learning_page.dart';
-import 'package:anime_waifu/screens/educational/personalized_learning_page.dart';
-import 'package:anime_waifu/screens/educational/skill_gap_analyzer_page.dart';
-import 'package:anime_waifu/screens/educational/debate_critical_thinking_page.dart';
-import 'package:anime_waifu/screens/creative/art_direction_page.dart';
-import 'package:anime_waifu/screens/creative/collaborative_storytelling_page.dart';
-import 'package:anime_waifu/screens/creative/game_master_page.dart';
-import 'package:anime_waifu/screens/wellness_advanced/hydration_nutrition_page.dart';
 import 'package:anime_waifu/screens/wellness_advanced/stress_detection_page.dart';
 import 'package:anime_waifu/screens/wellness_advanced/meditation_guide_page.dart';
 import 'package:anime_waifu/screens/wellness_advanced/sleep_tracking_page.dart';
-import 'package:anime_waifu/screens/memory_ai/voice_clone_training_page.dart';
 import 'package:anime_waifu/screens/memory_ai/enhanced_dream_journal_page.dart';
-
-import 'package:anime_waifu/screens/memory_ai/smart_photo_memory_page.dart';
-import 'package:anime_waifu/screens/memory_ai/conversation_bookmarks_page.dart';
 import 'package:anime_waifu/screens/memory_ai/emotion_memory_timeline_page.dart';
 import 'package:anime_waifu/screens/ai_advanced/personality_evolution_page.dart';
 import 'package:anime_waifu/screens/ai_advanced/semantic_memory_page.dart';
-import 'package:anime_waifu/screens/ai_advanced/conversation_mode_page.dart';
-import 'package:anime_waifu/screens/ai_advanced/emotional_memory_page.dart';
 import 'package:anime_waifu/screens/ai_advanced/smart_reply_page.dart';
-import 'package:anime_waifu/screens/ai_advanced/enhanced_memory_page.dart';
 import 'package:anime_waifu/screens/ai_advanced/ai_copilot_page.dart';
-import 'package:anime_waifu/screens/ai_advanced/alter_ego_page.dart';
 import 'package:anime_waifu/screens/ai_advanced/voice_emotion_page.dart';
-import 'package:anime_waifu/screens/ai_advanced/ai_content_page.dart';
-import 'package:anime_waifu/screens/ai_advanced/emotional_ai_page.dart';
-import 'package:anime_waifu/screens/ai_advanced/emotional_recovery_page.dart';
 import 'package:anime_waifu/screens/ai_advanced/self_reflection_page.dart';
-import 'package:anime_waifu/screens/social_advanced/contacts_lookup_page.dart';
-import 'package:anime_waifu/screens/social_advanced/social_features_page.dart';
 import 'package:anime_waifu/screens/utilities/advanced_settings_page.dart';
 import 'package:anime_waifu/screens/utilities/anime_section_page.dart';
 
@@ -170,7 +116,6 @@ import 'package:anime_waifu/screens/utilities/cloud_sync_page.dart';
 import 'package:anime_waifu/screens/utilities/code_reviewer_page.dart';
 import 'package:anime_waifu/screens/utilities/commands_page.dart';
 import 'package:anime_waifu/screens/utilities/comprehensive_features_hub.dart';
-// conversation_summary_page.dart requires constructor args — use MaterialPageRoute
 import 'package:anime_waifu/screens/utilities/date_night_planner_page.dart';
 import 'package:anime_waifu/screens/utilities/day_recap_page.dart';
 import 'package:anime_waifu/screens/utilities/digital_clone_page.dart';
@@ -178,7 +123,6 @@ import 'package:anime_waifu/screens/utilities/dream_journal_page.dart';
 import 'package:anime_waifu/screens/utilities/dream_mode_page.dart';
 import 'package:anime_waifu/screens/utilities/emergency_sos_page.dart';
 import 'package:anime_waifu/screens/utilities/error_memory_page.dart';
-import 'package:anime_waifu/screens/utilities/features_hub_page.dart';
 import 'package:anime_waifu/screens/utilities/file_intelligence_page.dart';
 import 'package:anime_waifu/screens/utilities/future_sim_page.dart';
 import 'package:anime_waifu/screens/utilities/gacha_page.dart';
@@ -189,7 +133,6 @@ import 'package:anime_waifu/screens/utilities/goal_tracker_page.dart';
 import 'package:anime_waifu/screens/utilities/kaomoji_picker_page.dart';
 import 'package:anime_waifu/screens/utilities/knowledge_graph_page.dart';
 import 'package:anime_waifu/screens/utilities/life_sim_page.dart';
-import 'package:anime_waifu/screens/utilities/login_screen.dart';
 import 'package:anime_waifu/screens/utilities/love_letter_page.dart';
 import 'package:anime_waifu/screens/utilities/mal_sync_page.dart';
 import 'package:anime_waifu/screens/utilities/movie_recommender_page.dart';
@@ -241,15 +184,7 @@ import 'package:anime_waifu/screens/wellness/mood_tracking_page.dart';
 import 'package:anime_waifu/screens/wellness/sleep_mode_page.dart';
 import 'package:anime_waifu/screens/wellness/study_timer_page.dart';
 import 'package:anime_waifu/screens/wellness/wellness_reminders_page.dart';
-import 'package:anime_waifu/services/anime_media/manga_service.dart';
-import 'package:anime_waifu/screens/utilities/premium_settings_page.dart';
-import 'package:anime_waifu/screens/media/photo_memory_album_page.dart';
-import 'package:anime_waifu/screens/utilities/data_vault_page.dart';
-import 'package:anime_waifu/screens/utilities/conversation_summary_page.dart';
-import 'package:anime_waifu/screens/utilities/character_database_page.dart';
 
-import 'package:anime_waifu/screens/utilities/anime_embed_player_page.dart';
-import 'package:anime_waifu/screens/utilities/profile_setup_page.dart';
 import 'package:anime_waifu/screens/utilities/editable_profile_page.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -266,9 +201,7 @@ class AppRouter {
 
   // ── Route Names ─────────────────────────────────────────────────────────
   static const String wakeDebug = '/wake-debug';
-  static const String login = '/login';
   static const String profile = '/profile';
-  static const String profileSetup = '/profile-setup';
   static const String editableProfile = '/editable-profile';
   static const String achievements = '/achievements';
   static const String achievementRoom = '/achievement-room';
@@ -277,7 +210,6 @@ class AppRouter {
   static const String aiArtGenerator = '/ai-art-generator';
   static const String aiImageJournal = '/ai-image-journal';
 
-  static const String splash = '/splash';
   static const String animeCalendar = '/anime-calendar';
   static const String animeMatchmaker = '/anime-matchmaker';
   static const String animeQuiz = '/anime-quiz';
@@ -289,32 +221,27 @@ class AppRouter {
   static const String bookRecommender = '/book-recommender';
   static const String breathing = '/breathing';
   static const String bucketList = '/bucket-list';
-  static const String characterDatabase = '/character-database';
   static const String chatAnalytics = '/chat-analytics';
   static const String chatStatistics = '/chat-statistics';
   static const String checkinStreak = '/checkin-streak';
   static const String cloudSync = '/cloud-sync';
   static const String commands = '/commands';
   static const String comprehensiveFeaturesHub = '/comprehensive-features-hub';
-  static const String conversationSummary = '/conversation-summary';
   static const String dailyAffirmations = '/daily-affirmations';
   static const String dailyHoroscope = '/daily-horoscope';
   static const String dailyLoveLetter = '/daily-love-letter';
   static const String dailyTrivia = '/daily-trivia';
-  static const String dataVault = '/data-vault';
   static const String dateNightPlanner = '/date-night-planner';
   static const String drawLots = '/draw-lots';
   static const String dreamInterpreter = '/dream-interpreter';
   static const String dreamJournal = '/dream-journal';
   static const String episodeAlerts = '/episode-alerts';
-  static const String featuresHub = '/features-hub';
   static const String fortuneCookie = '/fortune-cookie';
   static const String friends = '/friends';
   static const String gachaCollector = '/gacha-collector';
   static const String goalTracker = '/goal-tracker';
   static const String gratitudeJournal = '/gratitude-journal';
   static const String habitTracker = '/habit-tracker';
-  static const String hub = '/hub';
 
   static const String kaomojiPicker = '/kaomoji-picker';
   static const String languageTranslator = '/language-translator';
@@ -389,6 +316,7 @@ class AppRouter {
 
   static const String emergencySos = '/emergency-sos';
   static const String medicationReminder = '/medication-reminder';
+  static const String characterDatabase = '/character-database';
 
   static const String parkingSpotSaver = '/parking-spot-saver';
   static const String passwordGenerator = '/password-generator';
@@ -431,51 +359,18 @@ class AppRouter {
   static const String gacha = '/gacha';
   static const String geofencingSettings = '/geofencing-settings';
   static const String memoryVault = '/memory-vault';
-  static const String mangaReader = '/manga-reader';
-  static const String giftIntelligence = '/gift-intelligence';
-  static const String conflictResolution = '/conflict-resolution';
-  static const String longDistanceRelationship = '/long-distance-relationship';
-  static const String socialEventPlanner = '/social-event-planner';
-  static const String travelPlanner = '/travel-planner';
-  static const String academicResearch = '/academic-research';
-  static const String meetingIntelligence = '/meeting-intelligence';
   static const String budgetCoach = '/budget-coach';
-  static const String investmentCompanion = '/investment-companion';
-  static const String codeReviewHelper = '/code-review-helper';
-  static const String projectManagement = '/project-management';
-  static const String languageLearning = '/language-learning';
-  static const String personalizedLearning = '/personalized-learning';
-  static const String skillGapAnalyzer = '/skill-gap-analyzer';
-  static const String debateCriticalThinking = '/debate-critical-thinking';
-  static const String artDirection = '/art-direction';
-  static const String collaborativeStorytelling = '/collaborative-storytelling';
-  static const String gameMaster = '/game-master';
-  static const String hydrationNutrition = '/hydration-nutrition';
   static const String stressDetection = '/stress-detection';
   static const String meditationGuide = '/meditation-guide';
   static const String sleepTracking = '/sleep-tracking';
-  static const String voiceCloneTraining = '/voice-clone-training';
   static const String enhancedDreamJournal = '/enhanced-dream-journal';
-
-  static const String smartPhotoMemory = '/smart-photo-memory';
-  static const String conversationBookmarks = '/conversation-bookmarks';
   static const String emotionMemoryTimeline = '/emotion-memory-timeline';
   static const String personalityEvolution = '/personality-evolution';
   static const String semanticMemory = '/semantic-memory';
-  static const String conversationMode = '/conversation-mode';
-  static const String emotionalMemory = '/emotional-memory';
   static const String smartReply = '/smart-reply';
-  static const String enhancedMemory = '/enhanced-memory';
   static const String aiCopilot = '/ai-copilot';
-  static const String alterEgo = '/alter-ego';
   static const String voiceEmotion = '/voice-emotion';
-  static const String aiContent = '/ai-content';
-  static const String emotionalAi = '/emotional-ai';
-  static const String emotionalRecovery = '/emotional-recovery';
   static const String selfReflection = '/self-reflection';
-  static const String contactsLookup = '/contacts-lookup';
-  static const String socialFeatures = '/social-features';
-  static const String ultimatesHub = '/ultimates-hub';
   static const String orbitalStrike = '/orbital-strike';
   static const String battleCry = '/battle-cry';
   static const String guardianSummon = '/guardian-summon';
@@ -486,43 +381,14 @@ class AppRouter {
   static const String nullZone = '/null-zone';
   static const String massResurgence = '/mass-resurgence';
   static const String finalJudgment = '/final-judgment';
-  static const String digitalTwin = '/digital-twin';
-  static const String thoughtToText = '/thought-to-text';
   static const String futureSimulation = '/future-simulation';
-  static const String liveScreenIntelligence = '/live-screen-intelligence';
-  static const String personalityEvolutionV2 = '/personality-evolution-v2';
-  static const String cognitiveLoadDetector = '/cognitive-load-detector';
-  static const String autoWorkflowBuilder = '/auto-workflow-builder';
-  static const String lifePatternAnalyzer = '/life-pattern-analyzer';
   static const String multiAgentBrain = '/multi-agent-brain';
-  static const String realityOverlay = '/reality-overlay';
-  static const String autoLifeManager = '/auto-life-manager';
   static const String lifeOs = '/life-os';
-  static const String onboarding = '/onboarding';
-
-  // ── Smart Features Routes ──────────────────────────────────────────────
-  static const String smartDailyBriefing = '/smart-daily-briefing';
-  static const String inboxCopilot = '/inbox-copilot';
-  static const String voiceAutomation = '/voice-automation';
-  static const String documentScanner = '/document-scanner';
-  static const String knowledgeSearch = '/knowledge-search';
-  static const String focusModeCoach = '/focus-mode-coach';
-  static const String expenseAnalyzer = '/expense-analyzer';
-  static const String lifeTimeline = '/life-timeline';
-  static const String decisionHelper = '/decision-helper';
-  static const String smartStudy = '/smart-study';
-  static const String premiumSettings = '/premium-settings';
-  static const String photoMemoryAlbum = '/photo-memory-album';
-  static const String animeEmbedPlayer = '/anime-embed-player';
 
   // ── Route Map ───────────────────────────────────────────────────────────
   static Map<String, WidgetBuilder> get routes => {
         wakeDebug: (_) => const WakewordDebugPage(),
-        login: (_) => const LoginScreen(),
         profile: (_) => const ProfileScreen(),
-        profileSetup: (_) => ProfileSetupPage(onComplete: () {
-          // Navigate back or refresh after profile setup completes
-        }),
         editableProfile: (_) => const EditableProfilePage(),
         achievements: (_) => const AchievementsScreen(),
         achievementRoom: (_) => const AchievementRoomPage(),
@@ -541,7 +407,6 @@ class AppRouter {
         bookRecommender: (_) => const BookRecommenderPage(),
         breathing: (_) => const BreathingExercisePage(),
         bucketList: (_) => const BucketListPage(),
-        // characterDatabase requires args — use MaterialPageRoute directly
         chatAnalytics: (_) => const ChatAnalyticsPage(),
         chatStatistics: (context) => ChatStatisticsPage(
               messages: context.read<ChatProvider>().messages,
@@ -550,26 +415,21 @@ class AppRouter {
         cloudSync: (_) => const CloudSyncPage(),
         commands: (_) => const CommandsPage(),
         comprehensiveFeaturesHub: (_) => const ComprehensiveFeaturesHub(),
-        // conversationSummary requires args — use MaterialPageRoute directly
         dailyAffirmations: (_) => const DailyAffirmationsPage(),
         dailyHoroscope: (_) => const DailyHoroscopePage(),
         dailyLoveLetter: (_) => const DailyLoveLetterPage(),
         dailyTrivia: (_) => const DailyTriviaPage(),
-        // 🔐 Firebase Cleanup: Hidden - only via About page easter egg (6-7 clicks)
-        // dataVault: (_) => const DataVaultPage(),
         dateNightPlanner: (_) => const DateNightPlannerPage(),
         drawLots: (_) => const DrawLotsPage(),
         dreamInterpreter: (_) => const DreamInterpreterPage(),
         dreamJournal: (_) => const DreamJournalPage(),
         episodeAlerts: (_) => const EpisodeAlertsPage(),
-        featuresHub: (_) => const FeaturesHubPage(),
         fortuneCookie: (_) => const FortuneCookiePage(),
         friends: (_) => const FriendsPage(),
         gachaCollector: (_) => const GachaCollectorPage(),
         goalTracker: (_) => const GoalTrackerPage(),
         gratitudeJournal: (_) => const GratitudeJournalPage(),
         habitTracker: (_) => const HabitTrackerPage(),
-        // hub requires args — use MaterialPageRoute directly
         kaomojiPicker: (_) => const KaomojiPickerPage(),
         languageTranslator: (_) => const LanguageTranslatorPage(),
         lateNightMode: (_) => const LateNightModePage(),
@@ -682,71 +542,21 @@ class AppRouter {
         gacha: (_) => const GachaPage(),
         geofencingSettings: (_) => const GeofencingSettingsPage(),
         memoryVault: (_) => const MemoryVaultPage(),
-        AppRouter.mangaReader: (context) {
-          final args = ModalRoute.of(context)!.settings.arguments
-              as Map<String, dynamic>?;
-          final chapter = args?['chapter'];
-          if (chapter == null || chapter is! ChapterItem) {
-            return const Scaffold(
-                body: Center(child: Text('Invalid manga chapter')));
-          }
-          return MangaReaderPage(
-            chapter: chapter,
-            mangaTitle: args?['mangaTitle'] as String? ?? 'Manga',
-          );
-        },
-        // New explicit routes for orphans
         AppRouter.morningGreetingCard: (_) =>
             MorningGreetingCard(onDismiss: () {}),
-        // Social & Travel Services
-        AppRouter.giftIntelligence: (_) => const GiftIntelligencePage(),
-        AppRouter.conflictResolution: (_) => const ConflictResolutionPage(),
-        AppRouter.longDistanceRelationship: (_) =>
-            const LongDistanceRelationshipPage(),
-        AppRouter.socialEventPlanner: (_) => const SocialEventPlannerPage(),
-        AppRouter.travelPlanner: (_) => const TravelPlannerPage(),
-        AppRouter.academicResearch: (_) => const AcademicResearchPage(),
-        AppRouter.meetingIntelligence: (_) => const MeetingIntelligencePage(),
         AppRouter.budgetCoach: (_) => const BudgetCoachPage(),
-        AppRouter.investmentCompanion: (_) => const InvestmentCompanionPage(),
-        AppRouter.codeReviewHelper: (_) => const CodeReviewHelperPage(),
-        AppRouter.projectManagement: (_) => const ProjectManagementPage(),
-        AppRouter.languageLearning: (_) => const LanguageLearningPage(),
-        AppRouter.personalizedLearning: (_) => const PersonalizedLearningPage(),
-        AppRouter.skillGapAnalyzer: (_) => const SkillGapAnalyzerPage(),
-        AppRouter.debateCriticalThinking: (_) =>
-            const DebateCriticalThinkingPage(),
-        AppRouter.artDirection: (_) => const ArtDirectionPage(),
-        AppRouter.collaborativeStorytelling: (_) =>
-            const CollaborativeStorytellingPage(),
-        AppRouter.gameMaster: (_) => const GameMasterPage(),
-        AppRouter.hydrationNutrition: (_) => const HydrationNutritionPage(),
         AppRouter.stressDetection: (_) => const StressDetectionPage(),
         AppRouter.meditationGuide: (_) => const MeditationGuidePage(),
         AppRouter.sleepTracking: (_) => const SleepTrackingPage(),
-        AppRouter.voiceCloneTraining: (_) => const VoiceCloneTrainingPage(),
         AppRouter.enhancedDreamJournal: (_) => const EnhancedDreamJournalPage(),
-        AppRouter.smartPhotoMemory: (_) => const SmartPhotoMemoryPage(),
-        AppRouter.conversationBookmarks: (_) =>
-            const ConversationBookmarksPage(),
         AppRouter.emotionMemoryTimeline: (_) =>
             const EmotionMemoryTimelinePage(),
         AppRouter.personalityEvolution: (_) => const PersonalityEvolutionPage(),
         AppRouter.semanticMemory: (_) => const SemanticMemoryPage(),
-        AppRouter.conversationMode: (_) => const ConversationModePage(),
-        AppRouter.emotionalMemory: (_) => const EmotionalMemoryPage(),
         AppRouter.smartReply: (_) => const SmartReplyPage(),
-        AppRouter.enhancedMemory: (_) => const EnhancedMemoryPage(),
         AppRouter.aiCopilot: (_) => const AiCopilotPage(),
-        AppRouter.alterEgo: (_) => const AlterEgoPage(),
         AppRouter.voiceEmotion: (_) => const VoiceEmotionPage(),
-        AppRouter.aiContent: (_) => const AiContentPage(),
-        AppRouter.emotionalAi: (_) => const EmotionalAiPage(),
-        AppRouter.emotionalRecovery: (_) => const EmotionalRecoveryPage(),
         AppRouter.selfReflection: (_) => const SelfReflectionPage(),
-        AppRouter.contactsLookup: (_) => const ContactsLookupPage(),
-        AppRouter.socialFeatures: (_) => const SocialFeaturesPage(),
-        AppRouter.ultimatesHub: (_) => const UltimatesHubPage(),
         AppRouter.orbitalStrike: (_) => const OrbitalStrikePage(),
         AppRouter.battleCry: (_) => const BattleCryPage(),
         AppRouter.guardianSummon: (_) => const GuardianSummonPage(),
@@ -757,66 +567,14 @@ class AppRouter {
         AppRouter.nullZone: (_) => const NullZonePage(),
         AppRouter.massResurgence: (_) => const MassResurgencePage(),
         AppRouter.finalJudgment: (_) => const FinalJudgmentPage(),
-        AppRouter.digitalTwin: (_) => const DigitalTwinPage(),
-        AppRouter.thoughtToText: (_) => const ThoughtToTextPage(),
         AppRouter.futureSimulation: (_) => const FutureSimulationPage(),
-        AppRouter.liveScreenIntelligence: (_) =>
-            const LiveScreenIntelligencePage(),
-        AppRouter.personalityEvolutionV2: (_) =>
-            const PersonalityEvolutionV2Page(),
-        AppRouter.cognitiveLoadDetector: (_) =>
-            const CognitiveLoadDetectorPage(),
-        AppRouter.autoWorkflowBuilder: (_) => const AutoWorkflowBuilderPage(),
-        AppRouter.lifePatternAnalyzer: (_) => const LifePatternAnalyzerPage(),
         AppRouter.multiAgentBrain: (_) => const MultiAgentBrainPage(),
-        AppRouter.realityOverlay: (_) => const RealityOverlayPage(),
-        AppRouter.autoLifeManager: (_) => const AutoLifeManagerPage(),
         AppRouter.lifeOs: (_) => const LifeOsDashboard(),
-        AppRouter.onboarding: (_) => const SmartOnboarding(),
-
-        // ── Smart Features Routes ──────────────────────────────────────
-        AppRouter.smartDailyBriefing: (_) => const SmartDailyBriefingPage(),
-        AppRouter.inboxCopilot: (_) => const InboxCopilotPage(),
-        AppRouter.voiceAutomation: (_) => const VoiceAutomationPage(),
-        AppRouter.documentScanner: (_) => const DocumentScannerPage(),
-        AppRouter.knowledgeSearch: (_) => const KnowledgeSearchPage(),
-        AppRouter.focusModeCoach: (_) => const FocusModeCoachPage(),
-        AppRouter.expenseAnalyzer: (_) => const ExpenseAnalyzerPage(),
-        AppRouter.lifeTimeline: (_) => const LifeTimelinePage(),
-        AppRouter.decisionHelper: (_) => const DecisionHelperPage(),
-        AppRouter.smartStudy: (_) => const SmartStudyPage(),
-        AppRouter.premiumSettings: (_) => const PremiumSettingsPage(),
-        AppRouter.photoMemoryAlbum: (_) => const PhotoMemoryAlbumPage(),
-        AppRouter.dataVault: (_) => const DataVaultPage(),
-        AppRouter.conversationSummary: (_) => const ConversationSummaryPage(),
       };
 
   /// Premium page transition that makes navigation feel smooth and modern.
   /// Uses a slide + fade combo with a spring curve for buttery page switches.
   static Route<dynamic>? onGenerateRoute(RouteSettings settings) {
-    // Handle routes that require constructor arguments
-    if (settings.name == AppRouter.animeEmbedPlayer) {
-      final args = settings.arguments as Map<String, dynamic>? ?? {};
-      return MaterialPageRoute<void>(
-        settings: settings,
-        builder: (_) => AnimeEmbedPlayerPage(
-          animeTitle: args['animeTitle'] as String? ?? '',
-          malId: args['malId'] as String? ?? '',
-          episodeNumber: args['episodeNumber'] as int? ?? 1,
-          subOrDub: args['subOrDub'] as String? ?? 'sub',
-        ),
-      );
-    }
-    if (settings.name == AppRouter.characterDatabase) {
-      final args = settings.arguments as Map<String, dynamic>? ?? {};
-      return MaterialPageRoute<void>(
-        settings: settings,
-        builder: (_) => CharacterDatabasePage(
-          animeId: args['animeId'] as String? ?? '',
-          animeTitle: args['animeTitle'] as String? ?? '',
-        ),
-      );
-    }
     final builder = routes[settings.name];
     if (builder == null) {
       return onUnknownRoute(settings);
