@@ -12,9 +12,14 @@ class CardBattlePage extends StatefulWidget {
 }
 
 class _CardBattlePageState extends State<CardBattlePage>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late AnimationController _ctrl;
   late Animation<double> _glowAnim;
+  late AnimationController _orbCtrl;
+  late Animation<double> _orbScale;
+  late Animation<double> _orbOpacity;
+  late AnimationController _energyPulseCtrl;
+  late Animation<double> _energyPulse;
   int _playerHP = 100;
   int _enemyHP = 100;
   int _playerEnergy = 3;
@@ -48,12 +53,28 @@ class _CardBattlePageState extends State<CardBattlePage>
         if (s == AnimationStatus.dismissed) _ctrl.forward();
       });
     _ctrl.forward();
+
+    _orbCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat(reverse: true);
+    _orbScale = Tween<double>(begin: 0.8, end: 1.2).animate(
+      CurvedAnimation(parent: _orbCtrl, curve: Curves.easeInOut),
+    );
+    _orbOpacity = Tween<double>(begin: 0.15, end: 0.45).animate(
+      CurvedAnimation(parent: _orbCtrl, curve: Curves.easeInOut),
+    );
+
+    _energyPulseCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 600))..repeat(reverse: true);
+    _energyPulse = Tween<double>(begin: 0.7, end: 1.0).animate(
+      CurvedAnimation(parent: _energyPulseCtrl, curve: Curves.easeInOut),
+    );
+
     _dealCards();
   }
 
   @override
   void dispose() {
     _ctrl.dispose();
+    _orbCtrl.dispose();
+    _energyPulseCtrl.dispose();
     super.dispose();
   }
 
@@ -183,19 +204,25 @@ class _CardBattlePageState extends State<CardBattlePage>
   }
 
   Widget _buildHPBar(String label, int hp, Color color, AppDesignTokens tokens) {
+    final hpRatio = hp / 100;
+    final gradientColors = hpRatio > 0.5
+        ? [color, Color.lerp(color, const Color(0xFF4CAF50), 0.4)!]
+        : hpRatio > 0.25
+            ? [color, Color.lerp(color, const Color(0xFFFFEB3B), 0.3)!]
+            : [color, const Color(0xFFFF0057)];
     return Column(
       children: [
         Text(label, style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12, fontWeight: FontWeight.w600)),
         const SizedBox(height: 4),
         SizedBox(
-          width: 100,
+          width: 120,
           child: ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: LinearProgressIndicator(
-              value: hp / 100,
+              value: hpRatio,
               minHeight: 10,
               backgroundColor: tokens.panelElevated,
-              valueColor: AlwaysStoppedAnimation(color),
+              valueColor: AlwaysStoppedAnimation(gradientColors.first),
             ),
           ),
         ),
@@ -208,35 +235,59 @@ class _CardBattlePageState extends State<CardBattlePage>
     return Expanded(
       flex: 2,
       child: Center(
-        child: AnimatedBuilder(
-          animation: _glowAnim,
-          builder: (_, __) => Container(
-            width: 120,
-            height: 120,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                colors: [
-                  theme.colorScheme.primary.withValues(alpha: 0.3 * _glowAnim.value),
-                  theme.colorScheme.primary.withValues(alpha: 0.05),
-                ],
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.2 * _glowAnim.value),
-                  blurRadius: 40,
-                  spreadRadius: 10,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            AnimatedBuilder(
+              animation: _orbCtrl,
+              builder: (_, __) => Transform.scale(
+                scale: _orbScale.value,
+                child: Container(
+                  width: 160,
+                  height: 160,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        theme.colorScheme.primary.withValues(alpha: _orbOpacity.value),
+                        theme.colorScheme.primary.withValues(alpha: 0.02),
+                      ],
+                    ),
+                  ),
                 ),
-              ],
+              ),
             ),
-            child: Icon(
-              _gameOver ? Icons.emoji_events : Icons.shield,
-              size: 60,
-              color: _gameOver
-                  ? (_playerHP > 0 ? const Color(0xFFFFD700) : theme.colorScheme.error)
-                  : theme.colorScheme.primary,
+            AnimatedBuilder(
+              animation: _glowAnim,
+              builder: (_, __) => Container(
+                width: 120,
+                height: 120,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: RadialGradient(
+                    colors: [
+                      theme.colorScheme.primary.withValues(alpha: 0.3 * _glowAnim.value),
+                      theme.colorScheme.primary.withValues(alpha: 0.05),
+                    ],
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: theme.colorScheme.primary.withValues(alpha: 0.2 * _glowAnim.value),
+                      blurRadius: 40,
+                      spreadRadius: 10,
+                    ),
+                  ],
+                ),
+                child: Icon(
+                  _gameOver ? Icons.emoji_events : Icons.shield,
+                  size: 60,
+                  color: _gameOver
+                      ? (_playerHP > 0 ? const Color(0xFFFFD700) : theme.colorScheme.error)
+                      : theme.colorScheme.primary,
+                ),
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -259,9 +310,23 @@ class _CardBattlePageState extends State<CardBattlePage>
             ),
           ),
           if (_playerTurn && !_gameOver)
-            Text(
-              '⚡ $_playerEnergy',
-              style: GoogleFonts.outfit(color: const Color(0xFFFFEB3B), fontWeight: FontWeight.w700, fontSize: 13),
+            AnimatedBuilder(
+              animation: _energyPulse,
+              builder: (_, child) {
+                final isLow = _playerEnergy <= 1;
+                return Transform.scale(
+                  scale: isLow ? _energyPulse.value : 1.0,
+                  child: child,
+                );
+              },
+              child: Text(
+                '⚡ $_playerEnergy',
+                style: GoogleFonts.outfit(
+                  color: _playerEnergy <= 1 ? const Color(0xFFFF0057) : const Color(0xFFFFEB3B),
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+              ),
             ),
         ],
       ),
@@ -291,41 +356,53 @@ class _CardBattlePageState extends State<CardBattlePage>
           final card = _playerHand[i];
           return GestureDetector(
             onTap: () => _playCard(i),
-            child: AnimatedContainer(
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(begin: 0, end: 0),
               duration: const Duration(milliseconds: 200),
-              width: 100,
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    card.color.withValues(alpha: 0.3),
-                    card.color.withValues(alpha: 0.1),
+              builder: (_, tilt, child) => Transform(
+                alignment: Alignment.center,
+                transform: Matrix4.identity()
+                  ..setEntry(3, 2, 0.001)
+                  ..rotateX(tilt * 0.05)
+                  ..rotateY(tilt * 0.03),
+                child: child,
+              ),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: 100,
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      card.color.withValues(alpha: 0.3),
+                      card.color.withValues(alpha: 0.1),
+                    ],
+                  ),
+                  border: Border.all(color: card.color.withValues(alpha: 0.5), width: 1.5),
+                  boxShadow: [
+                    BoxShadow(color: card.color.withValues(alpha: 0.2), blurRadius: 12, offset: const Offset(0, 4)),
                   ],
                 ),
-                border: Border.all(color: card.color.withValues(alpha: 0.5), width: 1.5),
-                boxShadow: [
-                  BoxShadow(color: card.color.withValues(alpha: 0.2), blurRadius: 12, offset: const Offset(0, 4)),
-                ],
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(card.icon, color: card.color, size: 28),
-                  const SizedBox(height: 6),
-                  Text(
-                    card.name,
-                    style: GoogleFonts.outfit(color: card.color, fontWeight: FontWeight.w700, fontSize: 11),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    card.damage > 0 ? '${card.damage} DMG' : '+30 HP',
-                    style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10),
-                  ),
-                ],
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(card.icon, color: card.color, size: 28),
+                    const SizedBox(height: 6),
+                    Text(
+                      card.name,
+                      style: GoogleFonts.outfit(color: card.color, fontWeight: FontWeight.w700, fontSize: 11),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      card.damage > 0 ? '${card.damage} DMG' : '+30 HP',
+                      style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10),
+                    ),
+                  ],
+                ),
               ),
             ),
           );

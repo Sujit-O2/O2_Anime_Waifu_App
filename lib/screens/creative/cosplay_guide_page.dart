@@ -41,7 +41,21 @@ class _CosplayGuidePageState extends State<CosplayGuidePage> {
                 child: ListView.builder(
                   padding: const EdgeInsets.all(16),
                   itemCount: _characters.length,
-                  itemBuilder: (_, i) => _buildCharacterCard(_characters[i], tokens, theme),
+                  itemBuilder: (_, i) {
+                    return TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0.0, end: 1.0),
+                      duration: Duration(milliseconds: 400 + i * 80),
+                      curve: Curves.easeOutCubic,
+                      builder: (_, opacity, child) => Opacity(
+                        opacity: opacity,
+                        child: Transform.translate(
+                          offset: Offset(0, 20 * (1 - opacity)),
+                          child: child,
+                        ),
+                      ),
+                      child: _buildCharacterCard(_characters[i], tokens, theme),
+                    );
+                  },
                 ),
               ),
             ],
@@ -61,8 +75,15 @@ class _CosplayGuidePageState extends State<CosplayGuidePage> {
             icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
           ),
           const SizedBox(width: 8),
-          Icon(Icons.checkroom, color: theme.colorScheme.primary, size: 24),
-          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              color: theme.colorScheme.primary.withValues(alpha: 0.12),
+            ),
+            child: Icon(Icons.checkroom, color: theme.colorScheme.primary, size: 20),
+          ),
+          const SizedBox(width: 10),
           Text('Cosplay Guide', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
         ],
       ),
@@ -82,7 +103,11 @@ class _CosplayGuidePageState extends State<CosplayGuidePage> {
             children: [
               Container(
                 width: 50, height: 50,
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: color.withValues(alpha: 0.15)),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  gradient: LinearGradient(colors: [color.withValues(alpha: 0.2), color.withValues(alpha: 0.08)]),
+                  border: Border.all(color: color.withValues(alpha: 0.3)),
+                ),
                 child: Center(child: Text(char['name'][0], style: GoogleFonts.outfit(color: color, fontSize: 24, fontWeight: FontWeight.w800))),
               ),
               const SizedBox(width: 12),
@@ -114,7 +139,11 @@ class _CosplayGuidePageState extends State<CosplayGuidePage> {
             children: (char['parts'] as List).map((p) {
               return Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: color.withValues(alpha: 0.1)),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  color: color.withValues(alpha: 0.1),
+                  border: Border.all(color: color.withValues(alpha: 0.2)),
+                ),
                 child: Text(p as String, style: GoogleFonts.outfit(color: color, fontSize: 11)),
               );
             }).toList(),

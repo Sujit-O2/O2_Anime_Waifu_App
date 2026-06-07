@@ -1,5 +1,5 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/config/app_themes.dart';
@@ -11,17 +11,33 @@ class BatterySaverPage extends StatefulWidget {
   State<BatterySaverPage> createState() => _BatterySaverPageState();
 }
 
-class _BatterySaverPageState extends State<BatterySaverPage> {
+class _BatterySaverPageState extends State<BatterySaverPage>
+    with TickerProviderStateMixin {
   bool _reducedAnimations = false;
   bool _darkWallpaper = true;
   bool _autoBrightness = true;
   bool _backgroundSync = false;
   bool _particleEffects = true;
 
+  late AnimationController _glowPulseCtrl;
+  late AnimationController _scanLineCtrl;
+  late AnimationController _ringCtrl;
+
   @override
   void initState() {
     super.initState();
+    _glowPulseCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 2))..repeat(reverse: true);
+    _scanLineCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat();
+    _ringCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 8))..repeat();
     _loadSettings();
+  }
+
+  @override
+  void dispose() {
+    _glowPulseCtrl.dispose();
+    _scanLineCtrl.dispose();
+    _ringCtrl.dispose();
+    super.dispose();
   }
 
   Future<void> _loadSettings() async {
@@ -43,6 +59,10 @@ class _BatterySaverPageState extends State<BatterySaverPage> {
     await prefs.setBool('saver_bg_sync', _backgroundSync);
     await prefs.setBool('saver_particles', _particleEffects);
   }
+
+  int get _activeCount => [_reducedAnimations, _darkWallpaper, !_backgroundSync, !_particleEffects].where((b) => b).length;
+  int get _savings => _activeCount * 8;
+  bool get _isLowBattery => _savings < 16;
 
   @override
   Widget build(BuildContext context) {
@@ -118,39 +138,100 @@ class _BatterySaverPageState extends State<BatterySaverPage> {
   }
 
   Widget _buildBatteryEstimate(AppDesignTokens tokens, ThemeData theme) {
-    final activeCount = [_reducedAnimations, _darkWallpaper, !_backgroundSync, !_particleEffects].where((b) => b).length;
-    final savings = activeCount * 8;
+    final color = _isLowBattery ? const Color(0xFFFF0057) : const Color(0xFF4CAF50);
 
     return GlassCard(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       glow: true,
+      glowColor: color,
       child: Row(
         children: [
-          SizedBox(
-            width: 60, height: 60,
-            child: Stack(
-              alignment: Alignment.center,
+          _buildCircularBatteryIndicator(color, tokens),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CircularProgressIndicator(
-                  value: activeCount / 5,
-                  strokeWidth: 6,
-                  backgroundColor: tokens.panelMuted,
-                  valueColor: const AlwaysStoppedAnimation(Color(0xFF4CAF50)),
-                ),
-                Icon(Icons.battery_std, color: const Color(0xFF4CAF50), size: 28),
+                Text('~$_savings% battery saved', style: GoogleFonts.outfit(color: color, fontWeight: FontWeight.w800, fontSize: 18)),
+                Text('$_activeCount/5 optimizations active', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
               ],
             ),
           ),
-          const SizedBox(width: 16),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('~$savings% battery saved', style: GoogleFonts.outfit(color: const Color(0xFF4CAF50), fontWeight: FontWeight.w800, fontSize: 18)),
-              Text('$activeCount/5 optimizations active', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
-            ],
-          ),
         ],
       ),
+    );
+  }
+
+  Widget _buildCircularBatteryIndicator(Color color, AppDesignTokens tokens) {
+    return AnimatedBuilder(
+      animation: Listenable.merge([_glowPulseCtrl, _ringCtrl]),
+      builder: (_, __) {
+        final pulseValue = _glowPulseCtrl.value;
+        final glowAlpha = _isLowBattery ? 0.2 + pulseValue * 0.3 : 0.0;
+
+        return Stack(
+          alignment: Alignment.center,
+          children: [
+            if (_isLowBattery)
+              Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: color.withValues(alpha: glowAlpha),
+                      blurRadius: 20 + pulseValue * 10,
+                      spreadRadius: pulseValue * 5,
+                    ),
+                  ],
+                ),
+              ),
+            SizedBox(
+              width: 72,
+              height: 72,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Transform.rotate(
+                    angle: _ringCtrl.value * 2 * pi,
+                    child: CustomPaint(
+                      size: const Size(72, 72),
+                      painter: _ScanningArcPainter(
+                        progress: _activeCount / 5,
+                        color: color,
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 56,
+                    height: 56,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        CircularProgressIndicator(
+                          value: _activeCount / 5,
+                          strokeWidth: 5,
+                          backgroundColor: tokens.panelMuted,
+                          valueColor: AlwaysStoppedAnimation(color),
+                          strokeCap: StrokeCap.round,
+                        ),
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.battery_std, color: color, size: 18),
+                            Text('$_savings%', style: GoogleFonts.outfit(color: color, fontSize: 11, fontWeight: FontWeight.w800)),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -196,4 +277,42 @@ class _BatterySaverPageState extends State<BatterySaverPage> {
       ),
     );
   }
+}
+
+class _ScanningArcPainter extends CustomPainter {
+  final double progress;
+  final Color color;
+
+  _ScanningArcPainter({required this.progress, required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = size.width / 2;
+
+    final bgPaint = Paint()
+      ..color = color.withValues(alpha: 0.06)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+
+    canvas.drawCircle(center, radius, bgPaint);
+
+    final sweepAngle = 2 * pi * progress;
+    final arcPaint = Paint()
+      ..color = color.withValues(alpha: 0.15)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      -pi / 2,
+      sweepAngle,
+      false,
+      arcPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _ScanningArcPainter old) => old.progress != progress;
 }

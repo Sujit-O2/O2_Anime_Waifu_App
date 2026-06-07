@@ -11,7 +11,8 @@ class DrawingDuelPage extends StatefulWidget {
   State<DrawingDuelPage> createState() => _DrawingDuelPageState();
 }
 
-class _DrawingDuelPageState extends State<DrawingDuelPage> {
+class _DrawingDuelPageState extends State<DrawingDuelPage>
+    with TickerProviderStateMixin {
   final List<Offset?> _points = [];
   int _playerScore = 0;
   int _aiScore = 0;
@@ -21,6 +22,10 @@ class _DrawingDuelPageState extends State<DrawingDuelPage> {
   String _currentPrompt = '';
   Color _currentColor = Colors.white;
   double _brushSize = 4;
+  late AnimationController _timerPulseCtrl;
+  late Animation<double> _timerPulse;
+  late AnimationController _canvasGlowCtrl;
+  late Animation<double> _canvasGlow;
 
   static const _prompts = [
     'Cat', 'House', 'Tree', 'Sun', 'Car', 'Fish', 'Star', 'Heart',
@@ -36,12 +41,22 @@ class _DrawingDuelPageState extends State<DrawingDuelPage> {
   @override
   void initState() {
     super.initState();
+    _timerPulseCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 600))..repeat(reverse: true);
+    _timerPulse = Tween<double>(begin: 1.0, end: 1.1).animate(
+      CurvedAnimation(parent: _timerPulseCtrl, curve: Curves.easeInOut),
+    );
+    _canvasGlowCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 2))..repeat(reverse: true);
+    _canvasGlow = Tween<double>(begin: 0.2, end: 0.5).animate(
+      CurvedAnimation(parent: _canvasGlowCtrl, curve: Curves.easeInOut),
+    );
     _startRound();
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _timerPulseCtrl.dispose();
+    _canvasGlowCtrl.dispose();
     super.dispose();
   }
 
@@ -173,16 +188,25 @@ class _DrawingDuelPageState extends State<DrawingDuelPage> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           _scoreChip('You', _playerScore, theme.colorScheme.primary, tokens),
-          GlassCard(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            child: Text(
-              '⏱ $_timeLeft',
-              style: GoogleFonts.outfit(
-                color: _timeLeft <= 10 ? const Color(0xFFFF0057) : tokens.onSurface,
-                fontWeight: FontWeight.w700,
-                fontSize: 14,
-              ),
-            ),
+          AnimatedBuilder(
+            animation: _timerPulse,
+            builder: (_, child) {
+              final isLow = _timeLeft <= 10;
+              return Transform.scale(
+                scale: isLow ? _timerPulse.value : 1.0,
+                child: GlassCard(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  child: Text(
+                    '⏱ $_timeLeft',
+                    style: GoogleFonts.outfit(
+                      color: isLow ? const Color(0xFFFF0057) : tokens.onSurface,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              );
+            },
           ),
           _scoreChip('Zero Two', _aiScore, const Color(0xFFFF0057), tokens),
         ],
@@ -227,31 +251,39 @@ class _DrawingDuelPageState extends State<DrawingDuelPage> {
   }
 
   Widget _buildCanvas(AppDesignTokens tokens, ThemeData theme) {
-    return GestureDetector(
-      onPanStart: (d) {
-        setState(() {
-          _points.add(d.localPosition);
-        });
-      },
-      onPanUpdate: (d) {
-        setState(() => _points.add(d.localPosition));
-      },
-      onPanEnd: (_) => setState(() => _points.add(null)),
-      child: Container(
-        margin: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          color: tokens.panelMuted,
-          border: Border.all(color: tokens.outlineStrong, width: 1.5),
-          boxShadow: [
-            BoxShadow(color: tokens.shadowColor, blurRadius: 16, offset: const Offset(0, 8)),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: CustomPaint(
-            painter: _DrawPainter(points: _points, color: _currentColor, brushSize: _brushSize),
-            size: Size.infinite,
+    return AnimatedBuilder(
+      animation: _canvasGlow,
+      builder: (_, child) => GestureDetector(
+        onPanStart: (d) {
+          setState(() {
+            _points.add(d.localPosition);
+          });
+        },
+        onPanUpdate: (d) {
+          setState(() => _points.add(d.localPosition));
+        },
+        onPanEnd: (_) => setState(() => _points.add(null)),
+        child: Container(
+          margin: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            color: tokens.panelMuted,
+            border: Border.all(color: theme.colorScheme.primary.withValues(alpha: _canvasGlow.value), width: 1.5),
+            boxShadow: [
+              BoxShadow(color: tokens.shadowColor, blurRadius: 16, offset: const Offset(0, 8)),
+              BoxShadow(
+                color: theme.colorScheme.primary.withValues(alpha: _canvasGlow.value * 0.3),
+                blurRadius: 24,
+                spreadRadius: 4,
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: CustomPaint(
+              painter: _DrawPainter(points: _points, color: _currentColor, brushSize: _brushSize),
+              size: Size.infinite,
+            ),
           ),
         ),
       ),

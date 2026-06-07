@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -12,11 +13,13 @@ class CalorieTrackerPage extends StatefulWidget {
   State<CalorieTrackerPage> createState() => _CalorieTrackerPageState();
 }
 
-class _CalorieTrackerPageState extends State<CalorieTrackerPage> {
+class _CalorieTrackerPageState extends State<CalorieTrackerPage>
+    with SingleTickerProviderStateMixin {
   final _foodCtrl = TextEditingController();
   final _calCtrl = TextEditingController();
   List<Map<String, dynamic>> _foods = [];
-  int _dailyGoal = 2000;
+  final int _dailyGoal = 2000;
+  late AnimationController _progressCtrl;
 
   static const _mealTypes = ['🌅 Breakfast', '☀️ Lunch', '🌙 Dinner', '🍎 Snack'];
   int _selectedMeal = 0;
@@ -26,13 +29,15 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage> {
   @override
   void initState() {
     super.initState();
-    _loadFoods();
+    _progressCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200));
+    _loadFoods().then((_) => _progressCtrl.forward());
   }
 
   @override
   void dispose() {
     _foodCtrl.dispose();
     _calCtrl.dispose();
+    _progressCtrl.dispose();
     super.dispose();
   }
 
@@ -57,7 +62,6 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage> {
     try {
       allFoods = (jsonDecode(all) as List).map((e) => Map<String, dynamic>.from(e)).toList();
     } catch (_) {}
-    // Remove today's entries
     final today = DateTime.now().toIso8601String().substring(0, 10);
     allFoods.removeWhere((f) => (f['date'] as String?)?.startsWith(today) == true);
     allFoods.addAll(_foods);
@@ -136,33 +140,52 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage> {
       glow: true,
       child: Column(
         children: [
-          SizedBox(
-            width: 120,
-            height: 120,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                SizedBox(
-                  width: 120,
-                  height: 120,
-                  child: CircularProgressIndicator(
-                    value: progress,
-                    strokeWidth: 10,
-                    backgroundColor: tokens.panelMuted,
-                    valueColor: AlwaysStoppedAnimation(
-                      progress > 1.0 ? const Color(0xFFFF0057) : theme.colorScheme.primary,
-                    ),
-                  ),
-                ),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
+          AnimatedBuilder(
+            animation: _progressCtrl,
+            builder: (_, __) {
+              final animProgress = Curves.easeOutCubic.transform(_progressCtrl.value) * progress;
+              final ringColor = progress > 1.0 ? const Color(0xFFFF0057) : theme.colorScheme.primary;
+              return SizedBox(
+                width: 120,
+                height: 120,
+                child: Stack(
+                  alignment: Alignment.center,
                   children: [
-                    Text('$_totalCalories', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 28, fontWeight: FontWeight.w800)),
-                    Text('/ $_dailyGoal kcal', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
+                    Container(
+                      width: 130,
+                      height: 130,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: ringColor.withValues(alpha: 0.15 + sin(_progressCtrl.value * pi) * 0.05),
+                            blurRadius: 24,
+                            spreadRadius: 4,
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
+                      width: 120,
+                      height: 120,
+                      child: CircularProgressIndicator(
+                        value: animProgress,
+                        strokeWidth: 10,
+                        backgroundColor: tokens.panelMuted,
+                        valueColor: AlwaysStoppedAnimation(ringColor),
+                      ),
+                    ),
+                    Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('$_totalCalories', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 28, fontWeight: FontWeight.w800)),
+                        Text('/ $_dailyGoal kcal', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
+                      ],
+                    ),
                   ],
                 ),
-              ],
-            ),
+              );
+            },
           ),
           const SizedBox(height: 12),
           Row(
@@ -206,6 +229,9 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage> {
                 borderRadius: BorderRadius.circular(20),
                 color: selected ? theme.colorScheme.primary.withValues(alpha: 0.2) : tokens.panelElevated,
                 border: Border.all(color: selected ? theme.colorScheme.primary : tokens.outline),
+                boxShadow: selected ? [
+                  BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.15), blurRadius: 8),
+                ] : null,
               ),
               child: Text(_mealTypes[i], style: GoogleFonts.outfit(
                 color: selected ? theme.colorScheme.primary : tokens.textSoft, fontSize: 12, fontWeight: FontWeight.w600,
@@ -263,6 +289,9 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: LinearGradient(colors: [theme.colorScheme.primary, theme.colorScheme.primary.withValues(alpha: 0.8)]),
+                boxShadow: [
+                  BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.3), blurRadius: 12, offset: const Offset(0, 4)),
+                ],
               ),
               child: const Icon(Icons.add, color: Colors.white, size: 22),
             ),
@@ -291,24 +320,35 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage> {
       itemCount: _foods.length,
       itemBuilder: (_, i) {
         final food = _foods[_foods.length - 1 - i];
-        return GlassCard(
-          margin: const EdgeInsets.only(bottom: 6),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          child: Row(
-            children: [
-              Text(food['meal']?.toString().substring(0, 2) ?? '🍽', style: const TextStyle(fontSize: 20)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(food['name'] ?? '', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w600, fontSize: 14)),
-                    Text(food['meal'] ?? '', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
-                  ],
+        return TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0.0, end: 1.0),
+          duration: Duration(milliseconds: 350 + i * 60),
+          curve: Curves.easeOutCubic,
+          builder: (_, value, child) {
+            return Transform.translate(
+              offset: Offset(20 * (1 - value), 0),
+              child: Opacity(opacity: value, child: child),
+            );
+          },
+          child: GlassCard(
+            margin: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                Text(food['meal']?.toString().substring(0, 2) ?? '🍽', style: const TextStyle(fontSize: 20)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(food['name'] ?? '', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w600, fontSize: 14)),
+                      Text(food['meal'] ?? '', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
+                    ],
+                  ),
                 ),
-              ),
-              Text('${food['calories']} kcal', style: GoogleFonts.outfit(color: theme.colorScheme.primary, fontWeight: FontWeight.w700, fontSize: 14)),
-            ],
+                Text('${food['calories']} kcal', style: GoogleFonts.outfit(color: theme.colorScheme.primary, fontWeight: FontWeight.w700, fontSize: 14)),
+              ],
+            ),
           ),
         );
       },

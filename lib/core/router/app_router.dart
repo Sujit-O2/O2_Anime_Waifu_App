@@ -20,7 +20,7 @@ import 'package:anime_waifu/screens/games/anime_wordle_page.dart';
 import 'package:anime_waifu/screens/games/draw_lots_page.dart';
 import 'package:anime_waifu/screens/games/gacha_collector_page.dart';
 import 'package:anime_waifu/screens/games/love_quiz_page.dart';
-import 'package:anime_waifu/screens/games/mini_games_page.dart';
+import 'package:anime_waifu/screens/games/mini_games_page.dart' hide MemoryMatchPage;
 import 'package:anime_waifu/screens/games/never_have_i_ever_page.dart';
 import 'package:anime_waifu/screens/games/relationship_trivia_page.dart';
 import 'package:anime_waifu/screens/games/rock_paper_scissors_page.dart';
@@ -44,6 +44,46 @@ import 'package:anime_waifu/screens/games/berserker_fury_page.dart';
 import 'package:anime_waifu/screens/games/null_zone_page.dart';
 import 'package:anime_waifu/screens/games/mass_resurgence_page.dart';
 import 'package:anime_waifu/screens/games/final_judgment_page.dart';
+
+// ── New Batch 1 Screens ───────────────────────────────────────────────────
+import 'package:anime_waifu/screens/games/card_battle_page.dart';
+import 'package:anime_waifu/screens/games/rhythm_game_page.dart';
+import 'package:anime_waifu/screens/games/drawing_duel_page.dart';
+import 'package:anime_waifu/screens/ai_tools/code_generator_page.dart';
+import 'package:anime_waifu/screens/ai_tools/journaling_assistant_page.dart';
+import 'package:anime_waifu/screens/ai_tools/multi_turn_reasoning_page.dart';
+import 'package:anime_waifu/screens/social/chat_cards_page.dart';
+import 'package:anime_waifu/screens/social/collaborative_playlist_page.dart';
+import 'package:anime_waifu/screens/social/ai_pen_pal_page.dart';
+import 'package:anime_waifu/screens/social/love_calculator_page.dart';
+import 'package:anime_waifu/screens/wellness/calorie_tracker_page.dart';
+import 'package:anime_waifu/screens/wellness/workout_timer_page.dart';
+import 'package:anime_waifu/screens/wellness/health_dashboard_page.dart';
+import 'package:anime_waifu/screens/wellness/sleep_story_page.dart';
+import 'package:anime_waifu/screens/wellness/focus_timer_page.dart';
+import 'package:anime_waifu/screens/financial/subscription_tracker_page.dart';
+import 'package:anime_waifu/screens/financial/goal_progress_board_page.dart';
+import 'package:anime_waifu/screens/financial/smart_invoice_page.dart';
+import 'package:anime_waifu/screens/financial/expense_split_page.dart';
+import 'package:anime_waifu/screens/creative/cosplay_guide_page.dart';
+import 'package:anime_waifu/screens/creative/voice_acting_script_page.dart';
+import 'package:anime_waifu/screens/creative/meme_generator_page.dart';
+import 'package:anime_waifu/screens/creative/story_brancher_page.dart';
+import 'package:anime_waifu/screens/utilities/chat_search_page.dart';
+import 'package:anime_waifu/screens/utilities/export_chat_page.dart';
+import 'package:anime_waifu/screens/utilities/battery_saver_page.dart';
+import 'package:anime_waifu/screens/utilities/daily_streak_rewards_page.dart';
+import 'package:anime_waifu/screens/utilities/habit_streak_page.dart';
+import 'package:anime_waifu/screens/utilities/mood_wallpaper_page.dart';
+import 'package:anime_waifu/screens/utilities/life_countdown_page.dart';
+
+// ── New Batch 2 Screens ───────────────────────────────────────────────────
+import 'package:anime_waifu/screens/games/escape_room_page.dart';
+import 'package:anime_waifu/screens/games/memory_match_page.dart';
+import 'package:anime_waifu/screens/games/whack_a_mole_page.dart';
+import 'package:anime_waifu/screens/ai_advanced/ai_therapist_page.dart';
+import 'package:anime_waifu/screens/ai_advanced/ai_chef_page.dart';
+import 'package:anime_waifu/screens/ai_advanced/ai_fashion_stylist_page.dart';
 
 import 'package:anime_waifu/screens/utilities/future_simulation_page.dart';
 import 'package:anime_waifu/screens/utilities/multi_agent_brain_page.dart';
@@ -385,6 +425,46 @@ class AppRouter {
   static const String multiAgentBrain = '/multi-agent-brain';
   static const String lifeOs = '/life-os';
 
+  // ── New Batch 1 Routes ──────────────────────────────────────────────────
+  static const String cardBattle = '/card-battle';
+  static const String rhythmGame = '/rhythm-game';
+  static const String drawingDuel = '/drawing-duel';
+  static const String codeGenerator = '/code-generator';
+  static const String journalingAssistant = '/journaling-assistant';
+  static const String multiTurnReasoning = '/multi-turn-reasoning';
+  static const String chatCards = '/chat-cards';
+  static const String collaborativePlaylist = '/collaborative-playlist';
+  static const String aiPenPal = '/ai-pen-pal';
+  static const String loveCalculator = '/love-calculator';
+  static const String calorieTracker = '/calorie-tracker';
+  static const String workoutTimer = '/workout-timer';
+  static const String healthDashboard = '/health-dashboard';
+  static const String sleepStory = '/sleep-story';
+  static const String focusTimer = '/focus-timer';
+  static const String subscriptionTracker = '/subscription-tracker';
+  static const String goalProgressBoard = '/goal-progress-board';
+  static const String smartInvoice = '/smart-invoice';
+  static const String expenseSplit = '/expense-split';
+  static const String cosplayGuide = '/cosplay-guide';
+  static const String voiceActingScript = '/voice-acting-script';
+  static const String memeGenerator = '/meme-generator';
+  static const String storyBrancher = '/story-brancher';
+  static const String chatSearch = '/chat-search';
+  static const String exportChat = '/export-chat';
+  static const String batterySaver = '/battery-saver';
+  static const String dailyStreakRewards = '/daily-streak-rewards';
+  static const String habitStreak = '/habit-streak';
+  static const String moodWallpaper = '/mood-wallpaper';
+  static const String lifeCountdown = '/life-countdown';
+
+  // ── New Batch 2 Routes ──────────────────────────────────────────────────
+  static const String escapeRoom = '/escape-room';
+  static const String memoryMatch = '/memory-match';
+  static const String whackAMole = '/whack-a-mole';
+  static const String aiTherapist = '/ai-therapist';
+  static const String aiChef = '/ai-chef';
+  static const String aiFashionStylist = '/ai-fashion-stylist';
+
   // ── Route Map ───────────────────────────────────────────────────────────
   static Map<String, WidgetBuilder> get routes => {
         wakeDebug: (_) => const WakewordDebugPage(),
@@ -570,6 +650,46 @@ class AppRouter {
         AppRouter.futureSimulation: (_) => const FutureSimulationPage(),
         AppRouter.multiAgentBrain: (_) => const MultiAgentBrainPage(),
         AppRouter.lifeOs: (_) => const LifeOsDashboard(),
+
+        // ── New Batch 1 Route Mappings ────────────────────────────────────
+        AppRouter.cardBattle: (_) => const CardBattlePage(),
+        AppRouter.rhythmGame: (_) => const RhythmGamePage(),
+        AppRouter.drawingDuel: (_) => const DrawingDuelPage(),
+        AppRouter.codeGenerator: (_) => const CodeGeneratorPage(),
+        AppRouter.journalingAssistant: (_) => const JournalingAssistantPage(),
+        AppRouter.multiTurnReasoning: (_) => const MultiTurnReasoningPage(),
+        AppRouter.chatCards: (_) => const ChatCardsPage(),
+        AppRouter.collaborativePlaylist: (_) => const CollaborativePlaylistPage(),
+        AppRouter.aiPenPal: (_) => const AiPenPalPage(),
+        AppRouter.loveCalculator: (_) => const LoveCalculatorPage(),
+        AppRouter.calorieTracker: (_) => const CalorieTrackerPage(),
+        AppRouter.workoutTimer: (_) => const WorkoutTimerPage(),
+        AppRouter.healthDashboard: (_) => const HealthDashboardPage(),
+        AppRouter.sleepStory: (_) => const SleepStoryPage(),
+        AppRouter.focusTimer: (_) => const FocusTimerPage(),
+        AppRouter.subscriptionTracker: (_) => const SubscriptionTrackerPage(),
+        AppRouter.goalProgressBoard: (_) => const GoalProgressBoardPage(),
+        AppRouter.smartInvoice: (_) => const SmartInvoicePage(),
+        AppRouter.expenseSplit: (_) => const ExpenseSplitPage(),
+        AppRouter.cosplayGuide: (_) => const CosplayGuidePage(),
+        AppRouter.voiceActingScript: (_) => const VoiceActingScriptPage(),
+        AppRouter.memeGenerator: (_) => const MemeGeneratorPage(),
+        AppRouter.storyBrancher: (_) => const StoryBrancherPage(),
+        AppRouter.chatSearch: (_) => const ChatSearchPage(),
+        AppRouter.exportChat: (_) => const ExportChatPage(),
+        AppRouter.batterySaver: (_) => const BatterySaverPage(),
+        AppRouter.dailyStreakRewards: (_) => const DailyStreakRewardsPage(),
+        AppRouter.habitStreak: (_) => const HabitStreakPage(),
+        AppRouter.moodWallpaper: (_) => const MoodWallpaperPage(),
+        AppRouter.lifeCountdown: (_) => const LifeCountdownPage(),
+
+        // ── New Batch 2 Route Mappings ────────────────────────────────────
+        AppRouter.escapeRoom: (_) => const EscapeRoomPage(),
+        AppRouter.memoryMatch: (_) => const MemoryMatchPage(),
+        AppRouter.whackAMole: (_) => const WhackAMolePage(),
+        AppRouter.aiTherapist: (_) => const AiTherapistPage(),
+        AppRouter.aiChef: (_) => const AiChefPage(),
+        AppRouter.aiFashionStylist: (_) => const AiFashionStylistPage(),
       };
 
   /// Premium page transition that makes navigation feel smooth and modern.

@@ -13,8 +13,12 @@ class RhythmGamePage extends StatefulWidget {
 }
 
 class _RhythmGamePageState extends State<RhythmGamePage>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late AnimationController _noteCtrl;
+  late AnimationController _comboGlowCtrl;
+  late Animation<double> _comboGlow;
+  late AnimationController _hitPulseCtrl;
+  late Animation<double> _hitPulse;
   int _score = 0;
   int _combo = 0;
   int _maxCombo = 0;
@@ -44,11 +48,21 @@ class _RhythmGamePageState extends State<RhythmGamePage>
   void initState() {
     super.initState();
     _noteCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 2))..repeat();
+    _comboGlowCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800))..repeat(reverse: true);
+    _comboGlow = Tween<double>(begin: 0.3, end: 1.0).animate(
+      CurvedAnimation(parent: _comboGlowCtrl, curve: Curves.easeInOut),
+    );
+    _hitPulseCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 150));
+    _hitPulse = Tween<double>(begin: 1.0, end: 1.15).animate(
+      CurvedAnimation(parent: _hitPulseCtrl, curve: Curves.easeOutBack),
+    );
   }
 
   @override
   void dispose() {
     _noteCtrl.dispose();
+    _comboGlowCtrl.dispose();
+    _hitPulseCtrl.dispose();
     _spawnTimer?.cancel();
     super.dispose();
   }
@@ -143,7 +157,7 @@ class _RhythmGamePageState extends State<RhythmGamePage>
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           _hudItem('Score', '$_score', theme.colorScheme.primary, tokens),
-          _hudItem('Combo', '$_combo', const Color(0xFFFFEB3B), tokens),
+          _hudItem('Combo', '$_combo', const Color(0xFFFFEB3B), tokens, glow: _combo >= 5),
           _hudItem('Level', '$_level', const Color(0xFF4CAF50), tokens),
           _hudItem('Lives', '❤️' * _lives, const Color(0xFFFF0057), tokens),
         ],
@@ -151,13 +165,31 @@ class _RhythmGamePageState extends State<RhythmGamePage>
     );
   }
 
-  Widget _hudItem(String label, String value, Color color, AppDesignTokens tokens) {
-    return Column(
-      children: [
-        Text(label, style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 2),
-        Text(value, style: GoogleFonts.outfit(color: color, fontSize: 16, fontWeight: FontWeight.w800)),
-      ],
+  Widget _hudItem(String label, String value, Color color, AppDesignTokens tokens, {bool glow = false}) {
+    return AnimatedBuilder(
+      animation: _comboGlow,
+      builder: (_, child) => Column(
+        children: [
+          Text(label, style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 2),
+          glow
+              ? Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    boxShadow: [
+                      BoxShadow(
+                        color: color.withValues(alpha: 0.3 * _comboGlow.value),
+                        blurRadius: 12,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                  ),
+                  child: Text(value, style: GoogleFonts.outfit(color: color, fontSize: 20, fontWeight: FontWeight.w800)),
+                )
+              : Text(value, style: GoogleFonts.outfit(color: color, fontSize: 16, fontWeight: FontWeight.w800)),
+        ],
+      ),
     );
   }
 
@@ -282,31 +314,47 @@ class _RhythmGamePageState extends State<RhythmGamePage>
   }
 
   Widget _buildHitZone(AppDesignTokens tokens, ThemeData theme) {
-    return Row(
-      children: List.generate(_lanes, (i) {
-        return Expanded(
-          child: GestureDetector(
-            onTap: () => _hitNote(i),
-            child: Container(
-              height: 60,
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    _laneColors[i].withValues(alpha: 0.3),
-                    _laneColors[i].withValues(alpha: 0.1),
-                  ],
+    return AnimatedBuilder(
+      animation: _hitPulse,
+      builder: (_, __) => Row(
+        children: List.generate(_lanes, (i) {
+          return Expanded(
+            child: GestureDetector(
+              onTap: () {
+                _hitPulseCtrl.forward(from: 0);
+                _hitNote(i);
+              },
+              child: Transform.scale(
+                scale: _hitPulse.value,
+                child: Container(
+                  height: 60,
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        _laneColors[i].withValues(alpha: 0.3),
+                        _laneColors[i].withValues(alpha: 0.1),
+                      ],
+                    ),
+                    border: Border.all(color: _laneColors[i].withValues(alpha: 0.5), width: 1.5),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _laneColors[i].withValues(alpha: 0.15),
+                        blurRadius: 8,
+                        spreadRadius: 1,
+                      ),
+                    ],
+                  ),
+                  child: Icon(_laneIcons[i], color: _laneColors[i], size: 24),
                 ),
-                border: Border.all(color: _laneColors[i].withValues(alpha: 0.5), width: 1.5),
               ),
-              child: Icon(_laneIcons[i], color: _laneColors[i], size: 24),
             ),
-          ),
-        );
-      }),
+          );
+        }),
+      ),
     );
   }
 }

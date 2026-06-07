@@ -83,11 +83,6 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
     _saveSubs();
   }
 
-  void _deleteSub(int idx) {
-    setState(() => _subscriptions.removeAt(idx));
-    _saveSubs();
-  }
-
   @override
   Widget build(BuildContext context) {
     final tokens = context.appTokens;
@@ -127,8 +122,15 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
             icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
           ),
           const SizedBox(width: 8),
-          Icon(Icons.subscriptions, color: theme.colorScheme.primary, size: 24),
-          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              color: theme.colorScheme.primary.withValues(alpha: 0.12),
+            ),
+            child: Icon(Icons.subscriptions, color: theme.colorScheme.primary, size: 20),
+          ),
+          const SizedBox(width: 10),
           Text('Subscriptions', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
         ],
       ),
@@ -144,14 +146,22 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
         children: [
           Column(
             children: [
-              Text('\$$_totalMonthly', style: GoogleFonts.outfit(color: theme.colorScheme.primary, fontSize: 28, fontWeight: FontWeight.w800)),
+              TweenAnimationBuilder<int>(
+                tween: Tween(begin: 0, end: _totalMonthly),
+                duration: const Duration(milliseconds: 600),
+                builder: (_, v, __) => Text('\$$v', style: GoogleFonts.outfit(color: theme.colorScheme.primary, fontSize: 28, fontWeight: FontWeight.w800)),
+              ),
               Text('Monthly', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
             ],
           ),
           Container(width: 1, height: 40, color: tokens.outline),
           Column(
             children: [
-              Text('\$$_totalYearly', style: GoogleFonts.outfit(color: const Color(0xFFFF0057), fontSize: 28, fontWeight: FontWeight.w800)),
+              TweenAnimationBuilder<int>(
+                tween: Tween(begin: 0, end: _totalYearly),
+                duration: const Duration(milliseconds: 600),
+                builder: (_, v, __) => Text('\$$v', style: GoogleFonts.outfit(color: const Color(0xFFFF0057), fontSize: 28, fontWeight: FontWeight.w800)),
+              ),
               Text('Yearly', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
             ],
           ),
@@ -179,7 +189,8 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
           final selected = _selectedCat == i;
           return GestureDetector(
             onTap: () => setState(() => _selectedCat = i),
-            child: Container(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
               margin: const EdgeInsets.symmetric(horizontal: 4),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(
@@ -249,6 +260,7 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: LinearGradient(colors: [theme.colorScheme.primary, theme.colorScheme.primary.withValues(alpha: 0.8)]),
+                boxShadow: [BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 2))],
               ),
               child: const Icon(Icons.add, color: Colors.white, size: 22),
             ),
@@ -264,8 +276,12 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.subscriptions, size: 48, color: tokens.textMuted),
-            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: tokens.panelElevated),
+              child: Icon(Icons.subscriptions, size: 32, color: tokens.textMuted),
+            ),
+            const SizedBox(height: 12),
             Text('No subscriptions tracked', style: GoogleFonts.outfit(color: tokens.textMuted)),
           ],
         ),

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -12,12 +13,15 @@ class JournalingAssistantPage extends StatefulWidget {
   State<JournalingAssistantPage> createState() => _JournalingAssistantPageState();
 }
 
-class _JournalingAssistantPageState extends State<JournalingAssistantPage> {
+class _JournalingAssistantPageState extends State<JournalingAssistantPage> with TickerProviderStateMixin {
   final _entryCtrl = TextEditingController();
   List<Map<String, dynamic>> _entries = [];
   String _selectedMood = '';
   bool _showPrompts = false;
   int _streak = 0;
+
+  late AnimationController _moodBreathCtrl;
+  late AnimationController _entryAnimCtrl;
 
   static const _moods = ['😊', '😌', '😔', '😤', '😰', '🥰', '🤔', '😴'];
   static const _prompts = [
@@ -34,12 +38,16 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> {
   @override
   void initState() {
     super.initState();
+    _moodBreathCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat(reverse: true);
+    _entryAnimCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 600))..forward();
     _loadEntries();
   }
 
   @override
   void dispose() {
     _entryCtrl.dispose();
+    _moodBreathCtrl.dispose();
+    _entryAnimCtrl.dispose();
     super.dispose();
   }
 
@@ -188,18 +196,7 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> {
 
   Widget _buildEntriesList(AppDesignTokens tokens) {
     if (_entries.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.book_outlined, size: 64, color: tokens.textMuted),
-            const SizedBox(height: 12),
-            Text('No entries yet', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 16)),
-            const SizedBox(height: 4),
-            Text('Start journaling to build your streak!', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
-          ],
-        ),
-      );
+      return _buildEmptyState(tokens);
     }
 
     return ListView.builder(
@@ -208,37 +205,85 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> {
       itemBuilder: (_, i) {
         final entry = _entries[i];
         final time = DateTime.fromMillisecondsSinceEpoch(entry['time'] as int);
-        return Dismissible(
-          key: Key('${entry['time']}'),
-          onDismissed: (_) => _deleteEntry(i),
-          background: Container(
-            alignment: Alignment.centerRight,
-            padding: const EdgeInsets.only(right: 20),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: const Color(0xFFFF0057).withValues(alpha: 0.2)),
-            child: const Icon(Icons.delete, color: Color(0xFFFF0057)),
+        return SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0.3, 0),
+            end: Offset.zero,
+          ).animate(CurvedAnimation(
+            parent: _entryAnimCtrl,
+            curve: Interval((i / _entries.length).clamp(0, 0.8), 1.0, curve: Curves.easeOutCubic),
+          )),
+          child: Dismissible(
+            key: Key('${entry['time']}'),
+            onDismissed: (_) => _deleteEntry(i),
+            background: Container(
+              alignment: Alignment.centerRight,
+              padding: const EdgeInsets.only(right: 20),
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: const Color(0xFFFF0057).withValues(alpha: 0.2)),
+              child: const Icon(Icons.delete, color: Color(0xFFFF0057)),
+            ),
+            child: GlassCard(
+              margin: const EdgeInsets.only(bottom: 8),
+              padding: const EdgeInsets.all(14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text(entry['mood'] ?? '', style: const TextStyle(fontSize: 20)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          '${time.day}/${time.month}/${time.year} • ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
+                          style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(entry['text'] ?? '', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14)),
+                ],
+              ),
+            ),
           ),
-          child: GlassCard(
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Text(entry['mood'] ?? '', style: const TextStyle(fontSize: 20)),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        '${time.day}/${time.month}/${time.year} • ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
-                        style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11),
+        );
+      },
+    );
+  }
+
+  Widget _buildEmptyState(AppDesignTokens tokens) {
+    return AnimatedBuilder(
+      animation: _moodBreathCtrl,
+      builder: (context, _) {
+        return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  for (int i = 0; i < 4; i++)
+                    Transform.translate(
+                      offset: Offset(
+                        sin(_moodBreathCtrl.value * 2 * pi + i * pi / 2) * 20,
+                        cos(_moodBreathCtrl.value * 2 * pi + i * pi / 2) * 15,
+                      ),
+                      child: Opacity(
+                        opacity: 0.1 + 0.05 * sin(_moodBreathCtrl.value * 2 * pi + i),
+                        child: Text(
+                          ['📖', '✨', '🌸', '💭'][i],
+                          style: const TextStyle(fontSize: 28),
+                        ),
                       ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(entry['text'] ?? '', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14)),
-              ],
-            ),
+                  Icon(Icons.book_outlined, size: 64, color: tokens.textMuted),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text('No entries yet', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 16, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 4),
+              Text('Start journaling to build your streak!', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
+            ],
           ),
         );
       },
@@ -255,29 +300,47 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Mood selector
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: _moods.map((m) {
               final selected = _selectedMood == m;
               return GestureDetector(
                 onTap: () => setState(() => _selectedMood = m),
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: selected ? theme.colorScheme.primary.withValues(alpha: 0.2) : null,
-                    border: selected ? Border.all(color: theme.colorScheme.primary, width: 2) : null,
-                  ),
-                  child: Text(m, style: TextStyle(fontSize: selected ? 26 : 20)),
+                child: AnimatedBuilder(
+                  animation: _moodBreathCtrl,
+                  builder: (context, child) {
+                    final breathScale = 1.0 + (_moodBreathCtrl.value * 0.06);
+                    final isBreathing = selected;
+                    return Transform.scale(
+                      scale: isBreathing ? breathScale : 1.0,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 250),
+                        curve: Curves.easeOutCubic,
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        padding: const EdgeInsets.all(6),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: selected ? theme.colorScheme.primary.withValues(alpha: 0.2) : null,
+                          border: selected ? Border.all(color: theme.colorScheme.primary, width: 2) : null,
+                          boxShadow: selected
+                              ? [
+                                  BoxShadow(
+                                    color: theme.colorScheme.primary.withValues(alpha: 0.3 * _moodBreathCtrl.value),
+                                    blurRadius: 12,
+                                    spreadRadius: 2,
+                                  ),
+                                ]
+                              : null,
+                        ),
+                        child: Text(m, style: TextStyle(fontSize: selected ? 26 : 20)),
+                      ),
+                    );
+                  },
                 ),
               );
             }).toList(),
           ),
           const SizedBox(height: 8),
-          // Prompt toggle
           GestureDetector(
             onTap: () => setState(() => _showPrompts = !_showPrompts),
             child: Container(
@@ -297,7 +360,6 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> {
             ),
           ),
           const SizedBox(height: 8),
-          // Text input + send
           Row(
             children: [
               Expanded(
@@ -325,6 +387,9 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> {
                     gradient: LinearGradient(
                       colors: [theme.colorScheme.primary, theme.colorScheme.primary.withValues(alpha: 0.8)],
                     ),
+                    boxShadow: [
+                      BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 2)),
+                    ],
                   ),
                   child: const Icon(Icons.send, color: Colors.white, size: 20),
                 ),

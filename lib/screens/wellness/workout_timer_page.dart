@@ -16,10 +16,10 @@ class _WorkoutTimerPageState extends State<WorkoutTimerPage>
   late AnimationController _pulseCtrl;
   Timer? _timer;
   int _workSeconds = 30;
-  int _restSeconds = 10;
+  final int _restSeconds = 10;
   int _currentSeconds = 30;
   int _rounds = 0;
-  int _totalRounds = 8;
+  final int _totalRounds = 8;
   bool _isWork = true;
   bool _running = false;
   bool _paused = false;
@@ -164,48 +164,56 @@ class _WorkoutTimerPageState extends State<WorkoutTimerPage>
       child: Center(
         child: AnimatedBuilder(
           animation: _pulseCtrl,
-          builder: (_, __) => Container(
-            width: 200,
-            height: 200,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: (isWork ? theme.colorScheme.primary : const Color(0xFF4CAF50)).withValues(alpha: 0.1 + _pulseCtrl.value * 0.1),
-              border: Border.all(
-                color: (isWork ? theme.colorScheme.primary : const Color(0xFF4CAF50)).withValues(alpha: 0.5 + _pulseCtrl.value * 0.3),
-                width: 3,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: (isWork ? theme.colorScheme.primary : const Color(0xFF4CAF50)).withValues(alpha: 0.2 * _pulseCtrl.value),
-                  blurRadius: 40,
-                  spreadRadius: 10,
+          builder: (_, __) {
+            final activeColor = isWork ? theme.colorScheme.primary : const Color(0xFF4CAF50);
+            return Container(
+              width: 200,
+              height: 200,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: activeColor.withValues(alpha: 0.1 + _pulseCtrl.value * 0.1),
+                border: Border.all(
+                  color: activeColor.withValues(alpha: 0.5 + _pulseCtrl.value * 0.3),
+                  width: 3,
                 ),
-              ],
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  isWork ? 'WORK' : 'REST',
-                  style: GoogleFonts.outfit(
-                    color: isWork ? theme.colorScheme.primary : const Color(0xFF4CAF50),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 2,
+                boxShadow: [
+                  BoxShadow(
+                    color: activeColor.withValues(alpha: 0.2 * _pulseCtrl.value),
+                    blurRadius: 40 + _pulseCtrl.value * 10,
+                    spreadRadius: 10 + _pulseCtrl.value * 5,
                   ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}',
-                  style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 48, fontWeight: FontWeight.w800),
-                ),
-                Text(
-                  'Round ${_rounds + 1}/$_totalRounds',
-                  style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13),
-                ),
-              ],
-            ),
-          ),
+                  BoxShadow(
+                    color: activeColor.withValues(alpha: 0.08),
+                    blurRadius: 80,
+                    spreadRadius: 20,
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    isWork ? 'WORK' : 'REST',
+                    style: GoogleFonts.outfit(
+                      color: isWork ? theme.colorScheme.primary : const Color(0xFF4CAF50),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 2,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}',
+                    style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 48, fontWeight: FontWeight.w800),
+                  ),
+                  Text(
+                    'Round ${_rounds + 1}/$_totalRounds',
+                    style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13),
+                  ),
+                ],
+              ),
+            );
+          },
         ),
       ),
     );
@@ -219,20 +227,30 @@ class _WorkoutTimerPageState extends State<WorkoutTimerPage>
         children: List.generate(_totalRounds, (i) {
           final completed = i < _rounds;
           final current = i == _rounds;
-          return Container(
-            width: 12,
-            height: 12,
+          return AnimatedContainer(
+            duration: const Duration(milliseconds: 300),
+            width: completed || current ? 14 : 12,
+            height: completed || current ? 14 : 12,
             margin: const EdgeInsets.symmetric(horizontal: 4),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: completed
-                  ? const Color(0xFF4CAF50)
+              gradient: completed
+                  ? const LinearGradient(colors: [Color(0xFF4CAF50), Color(0xFF66BB6A)])
                   : current
-                      ? theme.colorScheme.primary
-                      : tokens.panelElevated,
+                      ? LinearGradient(colors: [theme.colorScheme.primary, theme.colorScheme.primary.withValues(alpha: 0.7)])
+                      : null,
+              color: (!completed && !current) ? tokens.panelElevated : null,
               border: Border.all(
-                color: completed ? const Color(0xFF4CAF50) : tokens.outline,
+                color: completed ? const Color(0xFF4CAF50) : current ? theme.colorScheme.primary : tokens.outline,
+                width: completed ? 2 : 1,
               ),
+              boxShadow: (completed || current) ? [
+                BoxShadow(
+                  color: (completed ? const Color(0xFF4CAF50) : theme.colorScheme.primary).withValues(alpha: 0.3),
+                  blurRadius: 8,
+                  spreadRadius: 1,
+                ),
+              ] : null,
             ),
           );
         }),
@@ -270,6 +288,9 @@ class _WorkoutTimerPageState extends State<WorkoutTimerPage>
               shape: BoxShape.circle,
               color: color.withValues(alpha: 0.15),
               border: Border.all(color: color, width: 2),
+              boxShadow: [
+                BoxShadow(color: color.withValues(alpha: 0.2), blurRadius: 16, spreadRadius: 2),
+              ],
             ),
             child: Icon(icon, color: color, size: 28),
           ),
@@ -328,18 +349,29 @@ class _WorkoutTimerPageState extends State<WorkoutTimerPage>
       itemCount: _workouts.length,
       itemBuilder: (_, i) {
         final w = _workouts[i];
-        return GlassCard(
-          margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            children: [
-              Text(w['icon'] as String, style: const TextStyle(fontSize: 24)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(w['name'] as String, style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w600, fontSize: 14)),
-              ),
-              Text('${w['duration']}s', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13)),
-            ],
+        return TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0.0, end: 1.0),
+          duration: Duration(milliseconds: 300 + i * 60),
+          curve: Curves.easeOutCubic,
+          builder: (_, value, child) {
+            return Transform.translate(
+              offset: Offset(0, 15 * (1 - value)),
+              child: Opacity(opacity: value, child: child),
+            );
+          },
+          child: GlassCard(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: Row(
+              children: [
+                Text(w['icon'] as String, style: const TextStyle(fontSize: 24)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(w['name'] as String, style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w600, fontSize: 14)),
+                ),
+                Text('${w['duration']}s', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13)),
+              ],
+            ),
           ),
         );
       },

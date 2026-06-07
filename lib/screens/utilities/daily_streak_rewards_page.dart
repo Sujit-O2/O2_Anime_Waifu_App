@@ -12,12 +12,14 @@ class DailyStreakRewardsPage extends StatefulWidget {
   State<DailyStreakRewardsPage> createState() => _DailyStreakRewardsPageState();
 }
 
-class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage> {
+class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage>
+    with SingleTickerProviderStateMixin {
   int _currentStreak = 0;
   int _longestStreak = 0;
   int _totalCheckins = 0;
   List<bool> _weekCheckins = List.filled(7, false);
   DateTime? _lastCheckin;
+  late AnimationController _streakPulseCtrl;
 
   static const _rewards = [
     {'days': 3, 'title': 'Bronze Badge', 'emoji': '🥉', 'color': 0xFFCD7F32},
@@ -31,7 +33,14 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage> {
   @override
   void initState() {
     super.initState();
+    _streakPulseCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 2))..repeat(reverse: true);
     _loadData();
+  }
+
+  @override
+  void dispose() {
+    _streakPulseCtrl.dispose();
+    super.dispose();
   }
 
   Future<void> _loadData() async {
@@ -68,7 +77,7 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage> {
         _lastCheckin!.year == now.year &&
         _lastCheckin!.month == now.month &&
         _lastCheckin!.day == now.day) {
-      return; // Already checked in today
+      return;
     }
 
     HapticFeedback.heavyImpact();
@@ -147,8 +156,15 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage> {
             icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
           ),
           const SizedBox(width: 8),
-          Icon(Icons.local_fire_department, color: theme.colorScheme.primary, size: 24),
-          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              color: theme.colorScheme.primary.withValues(alpha: 0.12),
+            ),
+            child: Icon(Icons.local_fire_department, color: theme.colorScheme.primary, size: 20),
+          ),
+          const SizedBox(width: 10),
           Text('Daily Streak', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
         ],
       ),
@@ -156,22 +172,38 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage> {
   }
 
   Widget _buildStreakCard(AppDesignTokens tokens, ThemeData theme) {
-    return GlassCard(
-      glow: true,
-      child: Column(
-        children: [
-          Text('🔥 $_currentStreak', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 56, fontWeight: FontWeight.w900)),
-          Text('Day Streak', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 14)),
-          const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _statItem('Best', '$_longestStreak', tokens),
-              _statItem('Total', '$_totalCheckins', tokens),
-              _statItem('Rank', _getRank(), tokens),
-            ],
-          ),
-        ],
+    return AnimatedBuilder(
+      animation: _streakPulseCtrl,
+      builder: (_, __) => GlassCard(
+        glow: true,
+        glowColor: _currentStreak > 0 ? const Color(0xFFFF6D00) : theme.colorScheme.primary,
+        child: Column(
+          children: [
+            TweenAnimationBuilder<int>(
+              tween: Tween(begin: 0, end: _currentStreak),
+              duration: const Duration(milliseconds: 800),
+              curve: Curves.easeOutCubic,
+              builder: (_, value, __) => Text(
+                '🔥 $value',
+                style: GoogleFonts.outfit(
+                  color: tokens.onSurface,
+                  fontSize: 56,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+            Text('Day Streak', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 14)),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _statItem('Best', '$_longestStreak', tokens),
+                _statItem('Total', '$_totalCheckins', tokens),
+                _statItem('Rank', _getRank(), tokens),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -207,7 +239,8 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage> {
             children: [
               Text(days[i], style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
               const SizedBox(height: 4),
-              Container(
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 300),
                 width: 32, height: 32,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
@@ -215,6 +248,7 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage> {
                   border: Border.all(
                     color: done ? const Color(0xFF4CAF50) : today ? theme.colorScheme.primary : tokens.outline,
                   ),
+                  boxShadow: done ? [BoxShadow(color: const Color(0xFF4CAF50).withValues(alpha: 0.3), blurRadius: 6)] : null,
                 ),
                 child: done
                     ? const Icon(Icons.check, color: Colors.white, size: 16)
@@ -246,9 +280,12 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage> {
         const SizedBox(height: 8),
         ..._rewards.map((r) {
           final unlocked = _currentStreak >= (r['days'] as int);
+          final rewardColor = Color(r['color'] as int);
           return GlassCard(
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            glow: unlocked,
+            glowColor: rewardColor,
             child: Row(
               children: [
                 Text(r['emoji'] as String, style: TextStyle(fontSize: 28, color: unlocked ? null : Colors.white30)),
@@ -266,7 +303,7 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage> {
                   ),
                 ),
                 if (unlocked)
-                  const Icon(Icons.check_circle, color: Color(0xFF4CAF50), size: 24)
+                  Icon(Icons.check_circle, color: rewardColor, size: 24)
                 else
                   Icon(Icons.lock_outline, color: tokens.textMuted, size: 20),
               ],

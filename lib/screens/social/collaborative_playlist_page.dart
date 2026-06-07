@@ -12,11 +12,13 @@ class CollaborativePlaylistPage extends StatefulWidget {
   State<CollaborativePlaylistPage> createState() => _CollaborativePlaylistPageState();
 }
 
-class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage> {
+class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
+    with SingleTickerProviderStateMixin {
   final _songCtrl = TextEditingController();
   final _artistCtrl = TextEditingController();
   List<Map<String, dynamic>> _songs = [];
   String _sortBy = 'recent';
+  late AnimationController _listAnimCtrl;
 
   static final _playlistThemes = [
     <String, dynamic>{'name': 'Romance', 'emoji': '💕', 'color': 0xFFFF0057},
@@ -30,6 +32,7 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage> {
   @override
   void initState() {
     super.initState();
+    _listAnimCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 600))..forward();
     _loadSongs();
   }
 
@@ -37,6 +40,7 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage> {
   void dispose() {
     _songCtrl.dispose();
     _artistCtrl.dispose();
+    _listAnimCtrl.dispose();
     super.dispose();
   }
 
@@ -166,6 +170,9 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage> {
               borderRadius: BorderRadius.circular(20),
               color: Color(t['color'] as int).withValues(alpha: 0.15),
               border: Border.all(color: Color(t['color'] as int).withValues(alpha: 0.4)),
+              boxShadow: [
+                BoxShadow(color: Color(t['color'] as int).withValues(alpha: 0.1), blurRadius: 8, offset: const Offset(0, 2)),
+              ],
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -226,6 +233,9 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage> {
                 gradient: LinearGradient(
                   colors: [theme.colorScheme.primary, theme.colorScheme.primary.withValues(alpha: 0.8)],
                 ),
+                boxShadow: [
+                  BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.3), blurRadius: 12, offset: const Offset(0, 4)),
+                ],
               ),
               child: const Icon(Icons.add, color: Colors.white, size: 22),
             ),
@@ -244,13 +254,17 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage> {
           final labels = {'recent': 'Recent', 'likes': 'Most Liked', 'alpha': 'A-Z'};
           return GestureDetector(
             onTap: () => setState(() => _sortBy = s),
-            child: Container(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
               margin: const EdgeInsets.only(right: 8),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
                 color: selected ? theme.colorScheme.primary.withValues(alpha: 0.2) : null,
                 border: Border.all(color: selected ? theme.colorScheme.primary : tokens.outline),
+                boxShadow: selected ? [
+                  BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.15), blurRadius: 8),
+                ] : null,
               ),
               child: Text(labels[s]!, style: GoogleFonts.outfit(color: selected ? theme.colorScheme.primary : tokens.textMuted, fontSize: 11, fontWeight: FontWeight.w600)),
             ),
@@ -275,64 +289,79 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage> {
       );
     }
 
-    return ListView.builder(
-      padding: const EdgeInsets.all(12),
-      itemCount: _sortedSongs.length,
-      itemBuilder: (_, i) {
-        final song = _sortedSongs[i];
-        return Dismissible(
-          key: Key('${song['time']}'),
-          onDismissed: (_) => _removeSong(i),
-          background: Container(
-            alignment: Alignment.centerRight,
-            padding: const EdgeInsets.only(right: 20),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: const Color(0xFFFF0057).withValues(alpha: 0.2)),
-            child: const Icon(Icons.delete, color: Color(0xFFFF0057)),
-          ),
-          child: GlassCard(
-            margin: const EdgeInsets.only(bottom: 6),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    color: tokens.panelMuted,
+    return AnimatedBuilder(
+      animation: _listAnimCtrl,
+      builder: (_, __) {
+        return ListView.builder(
+          padding: const EdgeInsets.all(12),
+          itemCount: _sortedSongs.length,
+          itemBuilder: (_, i) {
+            final song = _sortedSongs[i];
+            final staggerDelay = (i / _sortedSongs.length).clamp(0.0, 0.7);
+            final itemProgress = (_listAnimCtrl.value - staggerDelay).clamp(0.0, 1.0);
+            final slideOffset = (1 - Curves.easeOutCubic.transform(itemProgress)) * 30;
+
+            return Transform.translate(
+              offset: Offset(0, slideOffset),
+              child: Opacity(
+                opacity: itemProgress,
+                child: Dismissible(
+                  key: Key('${song['time']}'),
+                  onDismissed: (_) => _removeSong(i),
+                  background: Container(
+                    alignment: Alignment.centerRight,
+                    padding: const EdgeInsets.only(right: 20),
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: const Color(0xFFFF0057).withValues(alpha: 0.2)),
+                    child: const Icon(Icons.delete, color: Color(0xFFFF0057)),
                   ),
-                  child: Center(
-                    child: Text('${i + 1}', style: GoogleFonts.outfit(color: tokens.textMuted, fontWeight: FontWeight.w700)),
+                  child: GlassCard(
+                    margin: const EdgeInsets.only(bottom: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(10),
+                            color: tokens.panelMuted,
+                          ),
+                          child: Center(
+                            child: Text('${i + 1}', style: GoogleFonts.outfit(color: tokens.textMuted, fontWeight: FontWeight.w700)),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(song['title'] ?? '', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w600, fontSize: 14)),
+                              Text('${song['artist']} • by ${song['addedBy']}', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
+                            ],
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: () => _likeSong(i),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                (song['liked'] as bool) ? Icons.favorite : Icons.favorite_border,
+                                color: (song['liked'] as bool) ? const Color(0xFFFF0057) : tokens.textMuted,
+                                size: 18,
+                              ),
+                              const SizedBox(width: 4),
+                              Text('${song['likes']}', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(song['title'] ?? '', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w600, fontSize: 14)),
-                      Text('${song['artist']} • by ${song['addedBy']}', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
-                    ],
-                  ),
-                ),
-                GestureDetector(
-                  onTap: () => _likeSong(i),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        (song['liked'] as bool) ? Icons.favorite : Icons.favorite_border,
-                        color: (song['liked'] as bool) ? const Color(0xFFFF0057) : tokens.textMuted,
-                        size: 18,
-                      ),
-                      const SizedBox(width: 4),
-                      Text('${song['likes']}', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+              ),
+            );
+          },
         );
       },
     );
