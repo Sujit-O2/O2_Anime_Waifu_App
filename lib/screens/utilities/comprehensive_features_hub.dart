@@ -27,6 +27,11 @@ class _ComprehensiveFeaturesHubState extends State<ComprehensiveFeaturesHub> {
       color: Colors.purple,
     ),
     _FeatureCategory(
+      name: 'New',
+      icon: Icons.fiber_new_rounded,
+      color: Colors.green,
+    ),
+    _FeatureCategory(
       name: 'AI Tools',
       icon: Icons.psychology_rounded,
       color: Colors.blue,
@@ -91,6 +96,17 @@ class _ComprehensiveFeaturesHubState extends State<ComprehensiveFeaturesHub> {
         AppRouter.relationshipCoach, 'AI Tools'),
     _Feature('Writing Helper', Icons.create_rounded, AppRouter.writingHelper,
         'AI Tools'),
+    _Feature('Code Generator', Icons.code_rounded, AppRouter.codeGenerator,
+        'AI Tools', isNew: true),
+    _Feature('Journaling Assistant', Icons.book_rounded,
+        AppRouter.journalingAssistant, 'AI Tools', isNew: true),
+    _Feature('Multi-Turn Reasoning', Icons.psychology_rounded,
+        AppRouter.multiTurnReasoning, 'AI Tools', isNew: true),
+    _Feature('AI Therapist', Icons.health_and_safety_rounded,
+        AppRouter.aiTherapist, 'AI Tools', isNew: true),
+    _Feature('AI Chef', Icons.restaurant_rounded, AppRouter.aiChef, 'AI Tools', isNew: true),
+    _Feature('AI Fashion Stylist', Icons.checkroom_rounded,
+        AppRouter.aiFashionStylist, 'AI Tools', isNew: true),
     _Feature('Code Reviewer', Icons.code_rounded, AppRouter.codeReviewer,
         'AI Tools'),
     _Feature('Digital Clone', Icons.person_outline_rounded,
@@ -136,6 +152,16 @@ class _ComprehensiveFeaturesHubState extends State<ComprehensiveFeaturesHub> {
         AppRouter.wordAssociation, 'Games'),
     _Feature('Would You Rather', Icons.compare_arrows_rounded,
         AppRouter.wouldYouRather, 'Games'),
+    _Feature('Card Battle', Icons.style_rounded, AppRouter.cardBattle, 'Games', isNew: true),
+    _Feature('Rhythm Game', Icons.music_note_rounded, AppRouter.rhythmGame,
+        'Games', isNew: true),
+    _Feature('Drawing Duel', Icons.brush_rounded, AppRouter.drawingDuel,
+        'Games', isNew: true),
+    _Feature('Escape Room', Icons.meeting_room_rounded, AppRouter.escapeRoom,
+        'Games', isNew: true),
+    _Feature('Memory Match', Icons.grid_view_rounded, AppRouter.memoryMatch,
+        'Games', isNew: true),
+    _Feature('Whack-a-Mole', Icons.adb_rounded, AppRouter.whackAMole, 'Games', isNew: true),
 
     // ── Media ───────────────────────────────────────────────────────────
     _Feature('Anime Calendar', Icons.calendar_today_rounded,
@@ -209,6 +235,13 @@ class _ComprehensiveFeaturesHubState extends State<ComprehensiveFeaturesHub> {
         AppRouter.relationshipLevelMap, 'Social'),
     _Feature('Relationship Timeline', Icons.timeline_rounded,
         AppRouter.relationshipTimeline, 'Social'),
+    _Feature('Chat Cards', Icons.dashboard_rounded, AppRouter.chatCards,
+        'Social', isNew: true),
+    _Feature('Collaborative Playlist', Icons.queue_music_rounded,
+        AppRouter.collaborativePlaylist, 'Social', isNew: true),
+    _Feature('AI Pen Pal', Icons.mail_rounded, AppRouter.aiPenPal, 'Social', isNew: true),
+    _Feature('Love Calculator', Icons.favorite_rounded,
+        AppRouter.loveCalculator, 'Social', isNew: true),
 
     // ── Utilities ───────────────────────────────────────────────────────
     _Feature('Advanced Settings', Icons.settings_rounded,
@@ -340,6 +373,36 @@ class _ComprehensiveFeaturesHubState extends State<ComprehensiveFeaturesHub> {
         AppRouter.zeroTwoCalendar, 'Utilities'),
     _Feature('Zero Two Facts', Icons.info_rounded, AppRouter.zeroTwoFacts,
         'Utilities'),
+    _Feature('Chat Search', Icons.search_rounded, AppRouter.chatSearch,
+        'Utilities', isNew: true),
+    _Feature('Export Chat', Icons.file_download_rounded, AppRouter.exportChat,
+        'Utilities', isNew: true),
+    _Feature('Battery Saver', Icons.battery_saver_rounded,
+        AppRouter.batterySaver, 'Utilities', isNew: true),
+    _Feature('Daily Streak Rewards', Icons.local_fire_department_rounded,
+        AppRouter.dailyStreakRewards, 'Utilities', isNew: true),
+    _Feature('Habit Streak', Icons.check_circle_rounded, AppRouter.habitStreak,
+        'Utilities', isNew: true),
+    _Feature('Mood Wallpaper', Icons.wallpaper_rounded, AppRouter.moodWallpaper,
+        'Utilities', isNew: true),
+    _Feature('Life Countdown', Icons.hourglass_bottom_rounded,
+        AppRouter.lifeCountdown, 'Utilities', isNew: true),
+    _Feature('Subscription Tracker', Icons.subscriptions_rounded,
+        AppRouter.subscriptionTracker, 'Utilities', isNew: true),
+    _Feature('Goal Progress Board', Icons.flag_rounded,
+        AppRouter.goalProgressBoard, 'Utilities', isNew: true),
+    _Feature('Smart Invoice', Icons.receipt_rounded, AppRouter.smartInvoice,
+        'Utilities', isNew: true),
+    _Feature('Expense Split', Icons.group_rounded, AppRouter.expenseSplit,
+        'Utilities', isNew: true),
+    _Feature('Cosplay Guide', Icons.checkroom_rounded, AppRouter.cosplayGuide,
+        'Utilities', isNew: true),
+    _Feature('Voice Acting Script', Icons.mic_rounded,
+        AppRouter.voiceActingScript, 'Utilities', isNew: true),
+    _Feature('Meme Generator', Icons.emoji_emotions_rounded,
+        AppRouter.memeGenerator, 'Utilities', isNew: true),
+    _Feature('Story Brancher', Icons.account_tree_rounded,
+        AppRouter.storyBrancher, 'Utilities', isNew: true),
 
     // ── Wellness ────────────────────────────────────────────────────────
     _Feature('Breathing Exercise', Icons.air_rounded, AppRouter.breathing,
@@ -360,6 +423,16 @@ class _ComprehensiveFeaturesHubState extends State<ComprehensiveFeaturesHub> {
         AppRouter.wellnessReminders, 'Wellness'),
     _Feature('Workout Planner', Icons.fitness_center_rounded,
         AppRouter.workoutPlanner, 'Wellness'),
+    _Feature('Calorie Tracker', Icons.restaurant_rounded,
+        AppRouter.calorieTracker, 'Wellness', isNew: true),
+    _Feature('Workout Timer', Icons.timer_rounded, AppRouter.workoutTimer,
+        'Wellness', isNew: true),
+    _Feature('Health Dashboard', Icons.dashboard_rounded,
+        AppRouter.healthDashboard, 'Wellness', isNew: true),
+    _Feature('Sleep Story', Icons.nights_stay_rounded, AppRouter.sleepStory,
+        'Wellness', isNew: true),
+    _Feature('Focus Timer', Icons.timer_rounded, AppRouter.focusTimer,
+        'Wellness', isNew: true),
   ];
 
   List<_Feature> get _filteredFeatures {
@@ -368,7 +441,11 @@ class _ComprehensiveFeaturesHubState extends State<ComprehensiveFeaturesHub> {
     // Filter by category
     if (_selectedCategory > 0) {
       final categoryName = _categories[_selectedCategory].name;
-      features = features.where((f) => f.category == categoryName).toList();
+      if (categoryName == 'New') {
+        features = features.where((f) => f.isNew).toList();
+      } else {
+        features = features.where((f) => f.category == categoryName).toList();
+      }
     }
 
     // Filter by search
@@ -516,39 +593,63 @@ class _ComprehensiveFeaturesHubState extends State<ComprehensiveFeaturesHub> {
       margin: EdgeInsets.zero,
       padding: const EdgeInsets.all(14),
       onTap: () => Navigator.pushNamed(context, feature.route),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: Stack(
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  theme.colorScheme.primary.withValues(alpha: 0.2),
-                  theme.colorScheme.tertiary.withValues(alpha: 0.2),
-                ],
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      theme.colorScheme.primary.withValues(alpha: 0.2),
+                      theme.colorScheme.tertiary.withValues(alpha: 0.2),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(
+                  feature.icon,
+                  color: theme.colorScheme.primary,
+                  size: 24,
+                ),
               ),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Icon(
-              feature.icon,
-              color: theme.colorScheme.primary,
-              size: 24,
-            ),
+              const SizedBox(height: 10),
+              Text(
+                feature.name,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.outfit(
+                  color: theme.colorScheme.onSurface,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 10),
-          Text(
-            feature.name,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.outfit(
-              color: theme.colorScheme.onSurface,
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
+          if (feature.isNew)
+            Positioned(
+              top: 0,
+              right: 0,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: Colors.green,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  'NEW',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white,
+                    fontSize: 9,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -572,6 +673,7 @@ class _Feature {
   final IconData icon;
   final String route;
   final String category;
+  final bool isNew;
 
-  _Feature(this.name, this.icon, this.route, this.category);
+  _Feature(this.name, this.icon, this.route, this.category, {this.isNew = false});
 }

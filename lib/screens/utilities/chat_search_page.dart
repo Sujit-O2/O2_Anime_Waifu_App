@@ -66,9 +66,25 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
               if (_query.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                  child: Text(
-                    '${_results.length} result${_results.length == 1 ? '' : 's'} found',
-                    style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          color: theme.colorScheme.primary.withValues(alpha: 0.15),
+                        ),
+                        child: Text(
+                          '${_results.length}',
+                          style: GoogleFonts.outfit(color: theme.colorScheme.primary, fontSize: 11, fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'result${_results.length == 1 ? '' : 's'} found',
+                        style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12),
+                      ),
+                    ],
                   ),
                 ),
               Expanded(child: _buildResults(tokens)),
@@ -89,8 +105,15 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
             icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
           ),
           const SizedBox(width: 8),
-          Icon(Icons.search, color: theme.colorScheme.primary, size: 24),
-          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              color: theme.colorScheme.primary.withValues(alpha: 0.12),
+            ),
+            child: Icon(Icons.search, color: theme.colorScheme.primary, size: 20),
+          ),
+          const SizedBox(width: 10),
           Text('Chat Search', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
         ],
       ),
@@ -111,6 +134,15 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
             hintText: 'Search your conversations...',
             hintStyle: GoogleFonts.outfit(color: tokens.textMuted),
             prefixIcon: Icon(Icons.search, color: tokens.textMuted, size: 20),
+            suffixIcon: _query.isNotEmpty
+                ? IconButton(
+                    icon: Icon(Icons.clear, color: tokens.textMuted, size: 18),
+                    onPressed: () {
+                      _searchCtrl.clear();
+                      _search('');
+                    },
+                  )
+                : null,
             border: InputBorder.none,
             contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           ),
@@ -125,9 +157,16 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.search, size: 48, color: tokens.textMuted),
-            const SizedBox(height: 8),
-            Text('Type to search your chats', style: GoogleFonts.outfit(color: tokens.textMuted)),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: tokens.panelElevated,
+              ),
+              child: Icon(Icons.search, size: 32, color: tokens.textMuted),
+            ),
+            const SizedBox(height: 12),
+            Text('Type to search your chats', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 14)),
           ],
         ),
       );
@@ -135,7 +174,14 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
 
     if (_results.isEmpty) {
       return Center(
-        child: Text('No results for "$_query"', style: GoogleFonts.outfit(color: tokens.textMuted)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('🔍', style: TextStyle(fontSize: 40)),
+            const SizedBox(height: 8),
+            Text('No results for "$_query"', style: GoogleFonts.outfit(color: tokens.textMuted)),
+          ],
+        ),
       );
     }
 
@@ -144,38 +190,57 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
       itemCount: _results.length,
       itemBuilder: (_, i) {
         final result = _results[i];
-        return GlassCard(
-          margin: const EdgeInsets.only(bottom: 8),
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(
-                    result['isUser'] ? Icons.person : Icons.smart_toy,
-                    size: 14,
-                    color: result['isUser'] ? const Color(0xFF4CAF50) : const Color(0xFFFF0057),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    result['isUser'] ? 'You' : 'Zero Two',
-                    style: GoogleFonts.outfit(
-                      color: result['isUser'] ? const Color(0xFF4CAF50) : const Color(0xFFFF0057),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
+        return TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0.0, end: 1.0),
+          duration: Duration(milliseconds: 300 + i * 50),
+          curve: Curves.easeOutCubic,
+          builder: (_, opacity, child) => Opacity(
+            opacity: opacity,
+            child: Transform.translate(
+              offset: Offset(0, 15 * (1 - opacity)),
+              child: child,
+            ),
+          ),
+          child: GlassCard(
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: (result['isUser'] ? const Color(0xFF4CAF50) : const Color(0xFFFF0057)).withValues(alpha: 0.15),
+                      ),
+                      child: Icon(
+                        result['isUser'] ? Icons.person : Icons.smart_toy,
+                        size: 12,
+                        color: result['isUser'] ? const Color(0xFF4CAF50) : const Color(0xFFFF0057),
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-              Text(
-                result['text'] ?? '',
-                style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 13, height: 1.4),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
+                    const SizedBox(width: 6),
+                    Text(
+                      result['isUser'] ? 'You' : 'Zero Two',
+                      style: GoogleFonts.outfit(
+                        color: result['isUser'] ? const Color(0xFF4CAF50) : const Color(0xFFFF0057),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  result['text'] ?? '',
+                  style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 13, height: 1.4),
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
           ),
         );
       },

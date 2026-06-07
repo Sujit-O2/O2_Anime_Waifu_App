@@ -1550,6 +1550,48 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                       Colors.amberAccent,
                                       () => Navigator.pushNamed(
                                           context, '/spinner-wheel')),
+                                  drawerTile(
+                                      'Card Battle',
+                                      Icons.style_rounded,
+                                      Colors.purpleAccent,
+                                      () => Navigator.pushNamed(
+                                          context, AppRouter.cardBattle),
+                                      badge: 'NEW'),
+                                  drawerTile(
+                                      'Rhythm Game',
+                                      Icons.music_note_rounded,
+                                      Colors.cyanAccent,
+                                      () => Navigator.pushNamed(
+                                          context, AppRouter.rhythmGame),
+                                      badge: 'NEW'),
+                                  drawerTile(
+                                      'Drawing Duel',
+                                      Icons.brush_rounded,
+                                      Colors.orangeAccent,
+                                      () => Navigator.pushNamed(
+                                          context, AppRouter.drawingDuel),
+                                      badge: 'NEW'),
+                                  drawerTile(
+                                      'Escape Room',
+                                      Icons.meeting_room_rounded,
+                                      Colors.redAccent,
+                                      () => Navigator.pushNamed(
+                                          context, AppRouter.escapeRoom),
+                                      badge: 'NEW'),
+                                  drawerTile(
+                                      'Memory Match',
+                                      Icons.grid_view_rounded,
+                                      Colors.greenAccent,
+                                      () => Navigator.pushNamed(
+                                          context, AppRouter.memoryMatch),
+                                      badge: 'NEW'),
+                                  drawerTile(
+                                      'Whack-a-Mole',
+                                      Icons.adb_rounded,
+                                      Colors.amberAccent,
+                                      () => Navigator.pushNamed(
+                                          context, AppRouter.whackAMole),
+                                      badge: 'NEW'),
                                 ],
                                 badge: 'Play')),
 
@@ -1599,20 +1641,90 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                       () => Navigator.pushNamed(
                                           context, '/smart-reply'),
                                       badge: 'AI'),
-                                  drawerTile(
-                                      'AI Copilot',
-                                      Icons.assistant_rounded,
-                                      Colors.amberAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/ai-copilot'),
-                                      badge: 'GPT'),
-                                  drawerTile(
-                                      'Future Sim',
-                                      Icons.timeline_rounded,
-                                      Colors.purpleAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/future-simulation'),
-                                      badge: 'SIM'),
+                                   drawerTile(
+                                       'AI Copilot',
+                                       Icons.assistant_rounded,
+                                       Colors.amberAccent,
+                                       () => Navigator.pushNamed(
+                                           context, '/ai-copilot'),
+                                       badge: 'GPT'),
+                                   drawerTile(
+                                       'Future Sim',
+                                       Icons.timeline_rounded,
+                                       Colors.purpleAccent,
+                                       () => Navigator.pushNamed(
+                                           context, '/future-simulation'),
+                                       badge: 'SIM'),
+                                   drawerTile(
+                                       'Code Generator',
+                                       Icons.code_rounded,
+                                       Colors.greenAccent,
+                                       () => Navigator.pushNamed(
+                                           context, AppRouter.codeGenerator),
+                                       badge: 'NEW'),
+                                   drawerTile(
+                                       'AI Journal',
+                                       Icons.book_rounded,
+                                       Colors.tealAccent,
+                                       () => Navigator.pushNamed(
+                                           context, AppRouter.journalingAssistant),
+                                       badge: 'NEW'),
+                                   drawerTile(
+                                       'AI Therapist',
+                                       Icons.health_and_safety_rounded,
+                                       Colors.pinkAccent,
+                                       () => Navigator.pushNamed(
+                                           context, AppRouter.aiTherapist),
+                                       badge: 'NEW'),
+                                   drawerTile(
+                                       'AI Chef',
+                                       Icons.restaurant_rounded,
+                                       Colors.orangeAccent,
+                                       () => Navigator.pushNamed(
+                                           context, AppRouter.aiChef),
+                                       badge: 'NEW'),
+                                   drawerTile(
+                                       'AI Fashion',
+                                       Icons.checkroom_rounded,
+                                       Colors.purpleAccent,
+                                       () => Navigator.pushNamed(
+                                           context, AppRouter.aiFashionStylist),
+                                       badge: 'NEW'),
+                                   drawerTile(
+                                       'Story Brancher',
+                                       Icons.account_tree_rounded,
+                                       Colors.cyanAccent,
+                                       () => Navigator.pushNamed(
+                                           context, AppRouter.storyBrancher),
+                                       badge: 'NEW'),
+                                   drawerTile(
+                                       'Meme Generator',
+                                       Icons.emoji_emotions_rounded,
+                                       Colors.yellowAccent,
+                                       () => Navigator.pushNamed(
+                                           context, AppRouter.memeGenerator),
+                                       badge: 'NEW'),
+                                   drawerTile(
+                                       'Cosplay Guide',
+                                       Icons.checkroom_rounded,
+                                       Colors.redAccent,
+                                       () => Navigator.pushNamed(
+                                           context, AppRouter.cosplayGuide),
+                                       badge: 'NEW'),
+                                   drawerTile(
+                                       'Voice Scripts',
+                                       Icons.mic_rounded,
+                                       Colors.indigoAccent,
+                                       () => Navigator.pushNamed(
+                                           context, AppRouter.voiceActingScript),
+                                       badge: 'NEW'),
+                                   drawerTile(
+                                       'Reasoning',
+                                       Icons.psychology_rounded,
+                                       Colors.deepPurpleAccent,
+                                       () => Navigator.pushNamed(
+                                           context, AppRouter.multiTurnReasoning),
+                                       badge: 'AI'),
                                 ],
                                 badge: 'AI')),
 
@@ -1730,6 +1842,48 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                       Colors.tealAccent,
                                       () => Navigator.pushNamed(
                                           context, '/goal-tracker')),
+                                  drawerTile(
+                                      'Calorie Tracker',
+                                      Icons.restaurant_rounded,
+                                      Colors.orangeAccent,
+                                      () => Navigator.pushNamed(
+                                          context, AppRouter.calorieTracker),
+                                      badge: 'NEW'),
+                                  drawerTile(
+                                      'Workout Timer',
+                                      Icons.timer_rounded,
+                                      Colors.redAccent,
+                                      () => Navigator.pushNamed(
+                                          context, AppRouter.workoutTimer),
+                                      badge: 'NEW'),
+                                  drawerTile(
+                                      'Health Dashboard',
+                                      Icons.dashboard_rounded,
+                                      Colors.cyanAccent,
+                                      () => Navigator.pushNamed(
+                                          context, AppRouter.healthDashboard),
+                                      badge: 'NEW'),
+                                  drawerTile(
+                                      'Sleep Stories',
+                                      Icons.nights_stay_rounded,
+                                      Colors.indigoAccent,
+                                      () => Navigator.pushNamed(
+                                          context, AppRouter.sleepStory),
+                                      badge: 'NEW'),
+                                  drawerTile(
+                                      'Focus Timer',
+                                      Icons.timer_rounded,
+                                      Colors.greenAccent,
+                                      () => Navigator.pushNamed(
+                                          context, AppRouter.focusTimer),
+                                      badge: 'NEW'),
+                                  drawerTile(
+                                      'Habit Streak',
+                                      Icons.local_fire_department_rounded,
+                                      Colors.amberAccent,
+                                      () => Navigator.pushNamed(
+                                          context, AppRouter.habitStreak),
+                                      badge: 'NEW'),
                                 ],
                                 badge: 'Health')),
 
@@ -1839,14 +1993,123 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                       Colors.orangeAccent,
                                       () => Navigator.pushNamed(
                                           context, '/pinned-messages')),
-                                  drawerTile(
-                                      'Chat Export',
-                                      Icons.ios_share_rounded,
-                                      Colors.blueAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/chat-export')),
+                                   drawerTile(
+                                       'Chat Export',
+                                       Icons.ios_share_rounded,
+                                       Colors.blueAccent,
+                                       () => Navigator.pushNamed(
+                                           context, '/chat-export')),
+                                   drawerTile(
+                                       'Chat Search',
+                                       Icons.search_rounded,
+                                       Colors.tealAccent,
+                                       () => Navigator.pushNamed(
+                                           context, AppRouter.chatSearch),
+                                       badge: 'NEW'),
+                                   drawerTile(
+                                       'Export Chat',
+                                       Icons.file_download_rounded,
+                                       Colors.blueAccent,
+                                       () => Navigator.pushNamed(
+                                           context, AppRouter.exportChat),
+                                       badge: 'NEW'),
+                                   drawerTile(
+                                       'Battery Saver',
+                                       Icons.battery_saver_rounded,
+                                       Colors.greenAccent,
+                                       () => Navigator.pushNamed(
+                                           context, AppRouter.batterySaver),
+                                       badge: 'NEW'),
+                                   drawerTile(
+                                       'Streak Rewards',
+                                       Icons.local_fire_department_rounded,
+                                       Colors.amberAccent,
+                                       () => Navigator.pushNamed(
+                                           context, AppRouter.dailyStreakRewards),
+                                       badge: 'NEW'),
+                                   drawerTile(
+                                       'Mood Wallpaper',
+                                       Icons.wallpaper_rounded,
+                                       Colors.purpleAccent,
+                                       () => Navigator.pushNamed(
+                                           context, AppRouter.moodWallpaper),
+                                       badge: 'NEW'),
+                                   drawerTile(
+                                       'Life Countdown',
+                                       Icons.hourglass_bottom_rounded,
+                                       Colors.cyanAccent,
+                                       () => Navigator.pushNamed(
+                                           context, AppRouter.lifeCountdown),
+                                       badge: 'NEW'),
                                 ],
                                 badge: 'Tools')),
+
+                        // ── SOCIAL & CONNECT ───────────────────────────────────────
+                        _DrawerStaggerItem(
+                            index: 14,
+                            child: hubAccordion(
+                                'Social & Connect',
+                                Icons.people_rounded,
+                                Colors.pinkAccent,
+                                [
+                                  drawerTile(
+                                      'Chat Cards',
+                                      Icons.dashboard_rounded,
+                                      Colors.pinkAccent,
+                                      () => Navigator.pushNamed(
+                                          context, AppRouter.chatCards),
+                                      badge: 'NEW'),
+                                  drawerTile(
+                                      'Playlists',
+                                      Icons.queue_music_rounded,
+                                      Colors.purpleAccent,
+                                      () => Navigator.pushNamed(
+                                          context, AppRouter.collaborativePlaylist),
+                                      badge: 'NEW'),
+                                  drawerTile(
+                                      'AI Pen Pal',
+                                      Icons.mail_rounded,
+                                      Colors.cyanAccent,
+                                      () => Navigator.pushNamed(
+                                          context, AppRouter.aiPenPal),
+                                      badge: 'NEW'),
+                                  drawerTile(
+                                      'Love Calculator',
+                                      Icons.favorite_rounded,
+                                      Colors.redAccent,
+                                      () => Navigator.pushNamed(
+                                          context, AppRouter.loveCalculator),
+                                      badge: 'NEW'),
+                                  drawerTile(
+                                      'Subscriptions',
+                                      Icons.subscriptions_rounded,
+                                      Colors.amberAccent,
+                                      () => Navigator.pushNamed(
+                                          context, AppRouter.subscriptionTracker),
+                                      badge: 'NEW'),
+                                  drawerTile(
+                                      'Goal Board',
+                                      Icons.flag_rounded,
+                                      Colors.greenAccent,
+                                      () => Navigator.pushNamed(
+                                          context, AppRouter.goalProgressBoard),
+                                      badge: 'NEW'),
+                                  drawerTile(
+                                      'Smart Invoice',
+                                      Icons.receipt_rounded,
+                                      Colors.blueAccent,
+                                      () => Navigator.pushNamed(
+                                          context, AppRouter.smartInvoice),
+                                      badge: 'NEW'),
+                                  drawerTile(
+                                      'Split Bills',
+                                      Icons.group_rounded,
+                                      Colors.orangeAccent,
+                                      () => Navigator.pushNamed(
+                                          context, AppRouter.expenseSplit),
+                                      badge: 'NEW'),
+                                ],
+                                badge: 'Social')),
 
                         // ── ⚙️ SETTINGS ─────────────────────────────────────────
                         _DrawerStaggerItem(

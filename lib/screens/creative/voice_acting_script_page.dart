@@ -124,8 +124,15 @@ class _VoiceActingScriptPageState extends State<VoiceActingScriptPage> {
             icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
           ),
           const SizedBox(width: 8),
-          Icon(Icons.mic, color: theme.colorScheme.primary, size: 24),
-          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              color: theme.colorScheme.primary.withValues(alpha: 0.12),
+            ),
+            child: Icon(Icons.mic, color: theme.colorScheme.primary, size: 20),
+          ),
+          const SizedBox(width: 10),
           Text('Voice Acting Script', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
         ],
       ),
@@ -142,7 +149,8 @@ class _VoiceActingScriptPageState extends State<VoiceActingScriptPage> {
           final selected = _selectedGenre == _genres[i];
           return GestureDetector(
             onTap: () => setState(() => _selectedGenre = _genres[i]),
-            child: Container(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
               margin: const EdgeInsets.only(right: 8),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
@@ -186,7 +194,17 @@ class _VoiceActingScriptPageState extends State<VoiceActingScriptPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('📜 Generated Script', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 14)),
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: theme.colorScheme.primary.withValues(alpha: 0.12)),
+                    child: Icon(Icons.movie_creation, size: 14, color: theme.colorScheme.primary),
+                  ),
+                  const SizedBox(width: 8),
+                  Text('Generated Script', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 14)),
+                ],
+              ),
               GestureDetector(
                 onTap: () {
                   Clipboard.setData(ClipboardData(text: _generatedScript));
@@ -194,7 +212,11 @@ class _VoiceActingScriptPageState extends State<VoiceActingScriptPage> {
                     SnackBar(content: Text('Script copied!', style: GoogleFonts.outfit()), backgroundColor: const Color(0xFF4CAF50)),
                   );
                 },
-                child: Icon(Icons.copy, color: tokens.textMuted, size: 18),
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: tokens.panelElevated),
+                  child: Icon(Icons.copy, color: tokens.textMuted, size: 16),
+                ),
               ),
             ],
           ),

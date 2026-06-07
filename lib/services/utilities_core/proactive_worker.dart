@@ -360,7 +360,6 @@ Future<void> _showNotification(String message) async {
     largeIcon: ByteArrayAndroidBitmap(largeIconBytes), // Add large icon
     styleInformation: BigPictureStyleInformation( // Add BigPictureStyle
       ByteArrayAndroidBitmap(largeIconBytes),
-      hideContentTitle: false,
       contentTitle: title,
       summaryText: message, // Use the full message for summary text
     ),

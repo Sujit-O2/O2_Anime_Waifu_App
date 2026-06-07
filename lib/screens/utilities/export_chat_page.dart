@@ -75,8 +75,15 @@ class _ExportChatPageState extends State<ExportChatPage> {
             icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
           ),
           const SizedBox(width: 8),
-          Icon(Icons.ios_share, color: theme.colorScheme.primary, size: 24),
-          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              color: theme.colorScheme.primary.withValues(alpha: 0.12),
+            ),
+            child: Icon(Icons.ios_share, color: theme.colorScheme.primary, size: 20),
+          ),
+          const SizedBox(width: 10),
           Text('Export Chat', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
         ],
       ),
@@ -124,7 +131,7 @@ class _ExportChatPageState extends State<ExportChatPage> {
       child: Column(
         children: [
           _optionRow('Include timestamps', _includeTimestamps, (v) => setState(() => _includeTimestamps = v), tokens, theme),
-          const Divider(color: Colors.white12),
+          Divider(color: tokens.outline),
           _optionRow('Include labels', _includeUserLabels, (v) => setState(() => _includeUserLabels = v), tokens, theme),
         ],
       ),
@@ -153,12 +160,22 @@ class _ExportChatPageState extends State<ExportChatPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Preview', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 14)),
+          Row(
+            children: [
+              Icon(Icons.preview, size: 16, color: tokens.textMuted),
+              const SizedBox(width: 6),
+              Text('Preview', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 14)),
+            ],
+          ),
           const SizedBox(height: 8),
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: Colors.black.withValues(alpha: 0.3)),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              color: Colors.black.withValues(alpha: 0.3),
+              border: Border.all(color: tokens.outline),
+            ),
             child: Text(
               _generatePreview(),
               style: GoogleFonts.firaCode(color: const Color(0xFF4CAF50), fontSize: 11),

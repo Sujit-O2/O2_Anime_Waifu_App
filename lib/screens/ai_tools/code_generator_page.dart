@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -13,19 +15,109 @@ class CodeGeneratorPage extends StatefulWidget {
   State<CodeGeneratorPage> createState() => _CodeGeneratorPageState();
 }
 
-class _CodeGeneratorPageState extends State<CodeGeneratorPage> {
+class _CodeGeneratorPageState extends State<CodeGeneratorPage> with TickerProviderStateMixin {
   final _promptCtrl = TextEditingController();
   String _selectedLang = 'Dart';
   String _generatedCode = '';
   bool _loading = false;
   bool _copied = false;
 
+  late AnimationController _typewriterCtrl;
+  late AnimationController _emptyStateCtrl;
+  String _displayedCode = '';
+  int _typewriterIndex = 0;
+
   static const _languages = ['Dart', 'Python', 'JavaScript', 'TypeScript', 'Rust', 'Go', 'Java', 'C++', 'Swift', 'Kotlin'];
+
+  @override
+  void initState() {
+    super.initState();
+    _typewriterCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1));
+    _emptyStateCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 8))..repeat();
+  }
 
   @override
   void dispose() {
     _promptCtrl.dispose();
+    _typewriterCtrl.dispose();
+    _emptyStateCtrl.dispose();
     super.dispose();
+  }
+
+  void _startTypewriter(String code) {
+    _typewriterIndex = 0;
+    _displayedCode = '';
+    _typewriterCtrl.stop();
+
+    final timer = Timer.periodic(const Duration(milliseconds: 12), (t) {
+      if (!mounted || _typewriterIndex >= code.length) {
+        t.cancel();
+        if (mounted) setState(() => _displayedCode = code);
+        return;
+      }
+      final chunkSize = code.length > 200 ? 3 : 1;
+      final end = (_typewriterIndex + chunkSize).clamp(0, code.length);
+      setState(() => _displayedCode = code.substring(0, end));
+      _typewriterIndex = end;
+    });
+
+    _typewriterCtrl.addListener(() {
+      if (_typewriterCtrl.status == AnimationStatus.dismissed) timer.cancel();
+    });
+    _typewriterCtrl.forward(from: 0);
+  }
+
+  List<TextSpan> _highlightSyntax(String code, BuildContext context) {
+    final keywords = {'import', 'class', 'final', 'void', 'return', 'if', 'else', 'for', 'while', 'async', 'await', 'switch', 'case', 'break', 'const', 'var', 'int', 'double', 'String', 'bool', 'List', 'Map', 'Set', 'Future', 'Stream', 'Widget', 'State', 'override', 'static', 'this', 'super', 'new', 'try', 'catch', 'throw', 'true', 'false', 'null'};
+    final typeKeywords = {'int', 'double', 'String', 'bool', 'List', 'Map', 'Set', 'Future', 'Stream', 'Widget', 'State', 'dynamic', 'Object', 'var', 'final', 'const'};
+
+    final spans = <TextSpan>[];
+    final buffer = StringBuffer();
+    final chars = code.split('');
+
+    for (int i = 0; i < chars.length; i++) {
+      buffer.write(chars[i]);
+    }
+
+    final regex = RegExp(r'''(\b\w+\b|"[^"]*"|'[^']*'|//.*|/\*[\s\S]*?\*/|\d+\.?\d*|[{}\[\]();,.:])''');
+    final matches = regex.allMatches(code);
+
+    int lastEnd = 0;
+    for (final match in matches) {
+      if (match.start > lastEnd) {
+        spans.add(TextSpan(text: code.substring(lastEnd, match.start)));
+      }
+      final word = match.group(0)!;
+
+      Color color = const Color(0xFF4CAF50);
+      if (word.startsWith('//') || word.startsWith('/*')) {
+        color = const Color(0xFF6A9955);
+      } else if (word.startsWith('"') || word.startsWith("'")) {
+        color = const Color(0xFFCE9178);
+      } else if (keywords.contains(word)) {
+        if (typeKeywords.contains(word)) {
+          color = const Color(0xFF4EC9B0);
+        } else if (word == 'return' || word == 'await' || word == 'async') {
+          color = const Color(0xFFC586C0);
+        } else {
+          color = const Color(0xFF569CD6);
+        }
+      } else if (RegExp(r'^\d+\.?\d*$').hasMatch(word)) {
+        color = const Color(0xFFB5CEA8);
+      } else if (word == '{' || word == '}' || word == '(' || word == ')' || word == '[' || word == ']') {
+        color = const Color(0xFFFFD700);
+      } else if (word == 'true' || word == 'false' || word == 'null') {
+        color = const Color(0xFF569CD6);
+      }
+
+      spans.add(TextSpan(text: word, style: TextStyle(color: color)));
+      lastEnd = match.end;
+    }
+    if (lastEnd < code.length) {
+      spans.add(TextSpan(text: code.substring(lastEnd)));
+    }
+
+    return spans.isEmpty ? [TextSpan(text: code)] : spans;
   }
 
   Future<void> _generate() async {
@@ -33,6 +125,7 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> {
     setState(() {
       _loading = true;
       _generatedCode = '';
+      _displayedCode = '';
     });
     HapticFeedback.mediumImpact();
 
@@ -61,11 +154,14 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> {
         final data = jsonDecode(resp.body);
         final content = data['choices']?[0]?['message']?['content'] ?? '// No code generated';
         setState(() => _generatedCode = content);
+        _startTypewriter(content);
       } else {
         setState(() => _generatedCode = '// Error: Failed to generate code\n// Status: ${resp.statusCode}');
+        _startTypewriter(_generatedCode);
       }
     } catch (e) {
       setState(() => _generatedCode = '// Error: $e');
+      _startTypewriter(_generatedCode);
     } finally {
       setState(() => _loading = false);
     }
@@ -108,6 +204,7 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> {
                       _buildGenerateButton(tokens, theme),
                       const SizedBox(height: 16),
                       if (_generatedCode.isNotEmpty) _buildCodeOutput(tokens, theme),
+                      if (_generatedCode.isEmpty && !_loading) _buildEmptyState(tokens, theme),
                     ],
                   ),
                 ),
@@ -152,7 +249,8 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> {
           return GestureDetector(
             onTap: () => setState(() => _selectedLang = lang),
             child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeOutCubic,
               margin: const EdgeInsets.only(right: 8),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
@@ -161,7 +259,14 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> {
                 color: selected ? null : tokens.panelElevated,
                 border: Border.all(
                   color: selected ? theme.colorScheme.primary : tokens.outline,
+                  width: selected ? 1.5 : 1,
                 ),
+                boxShadow: selected
+                    ? [
+                        BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.4), blurRadius: 12, spreadRadius: -2),
+                        BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.15), blurRadius: 20, spreadRadius: 0),
+                      ]
+                    : null,
               ),
               child: Text(
                 lang,
@@ -202,6 +307,52 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> {
       isLoading: _loading,
       onPressed: _loading ? null : _generate,
       width: double.infinity,
+    );
+  }
+
+  Widget _buildEmptyState(AppDesignTokens tokens, ThemeData theme) {
+    return AnimatedBuilder(
+      animation: _emptyStateCtrl,
+      builder: (context, child) {
+        return Container(
+          padding: const EdgeInsets.all(32),
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    for (int i = 0; i < 6; i++)
+                      Transform.translate(
+                        offset: Offset(
+                          sin((_emptyStateCtrl.value * 2 * pi) + (i * pi / 3)) * 40,
+                          cos((_emptyStateCtrl.value * 2 * pi) + (i * pi / 3)) * 30,
+                        ),
+                        child: Opacity(
+                          opacity: 0.15 + 0.1 * sin((_emptyStateCtrl.value * 2 * pi) + i),
+                          child: Text(
+                            ['{', '}', '<', '>', '/', ';'][i],
+                            style: GoogleFonts.firaCode(
+                              fontSize: 28 + (i * 3).toDouble(),
+                              color: theme.colorScheme.primary,
+                              fontWeight: FontWeight.w300,
+                            ),
+                          ),
+                        ),
+                      ),
+                    Icon(Icons.code, size: 48, color: tokens.textMuted.withValues(alpha: 0.5)),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                Text('Ready to generate code', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 16, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 4),
+                Text('Describe what you need and watch the magic happen', style: GoogleFonts.outfit(color: tokens.textMuted.withValues(alpha: 0.7), fontSize: 12)),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -248,14 +399,25 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> {
           const SizedBox(height: 12),
           Container(
             width: double.infinity,
+            constraints: const BoxConstraints(maxHeight: 400),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               color: Colors.black.withValues(alpha: 0.4),
+              border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.1)),
             ),
-            child: SelectableText(
-              _generatedCode,
-              style: GoogleFonts.firaCode(color: const Color(0xFF4CAF50), fontSize: 12),
+            child: SingleChildScrollView(
+              child: _displayedCode.isNotEmpty
+                  ? RichText(
+                      text: TextSpan(
+                        children: _highlightSyntax(_displayedCode, context),
+                        style: GoogleFonts.firaCode(fontSize: 12),
+                      ),
+                    )
+                  : SelectableText(
+                      _generatedCode,
+                      style: GoogleFonts.firaCode(color: const Color(0xFF4CAF50), fontSize: 12),
+                    ),
             ),
           ),
         ],

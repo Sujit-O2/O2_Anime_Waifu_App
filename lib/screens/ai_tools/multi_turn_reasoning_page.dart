@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -13,17 +14,29 @@ class MultiTurnReasoningPage extends StatefulWidget {
   State<MultiTurnReasoningPage> createState() => _MultiTurnReasoningPageState();
 }
 
-class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> {
+class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with TickerProviderStateMixin {
   final _inputCtrl = TextEditingController();
   final _scrollCtrl = ScrollController();
   final List<Map<String, String>> _messages = [];
   bool _loading = false;
   int _turnCount = 0;
 
+  late AnimationController _emptyStateCtrl;
+  late AnimationController _bubbleSlideCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _emptyStateCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 10))..repeat();
+    _bubbleSlideCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 400));
+  }
+
   @override
   void dispose() {
     _inputCtrl.dispose();
     _scrollCtrl.dispose();
+    _emptyStateCtrl.dispose();
+    _bubbleSlideCtrl.dispose();
     super.dispose();
   }
 
@@ -39,6 +52,7 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> {
       _loading = true;
     });
     _turnCount++;
+    _bubbleSlideCtrl.forward(from: 0);
     _scrollToBottom();
 
     try {
@@ -68,6 +82,7 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> {
         final data = jsonDecode(resp.body);
         final content = data['choices']?[0]?['message']?['content'] ?? 'No response generated.';
         setState(() => _messages.add({'role': 'assistant', 'content': content}));
+        _bubbleSlideCtrl.forward(from: 0);
       } else {
         setState(() => _messages.add({'role': 'assistant', 'content': 'Error: Failed to get response (${resp.statusCode})'}));
       }
@@ -170,22 +185,7 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> {
 
   Widget _buildMessages(AppDesignTokens tokens) {
     if (_messages.isEmpty) {
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.lightbulb_outline, size: 64, color: tokens.textMuted),
-            const SizedBox(height: 12),
-            Text('Complex questions, broken down', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 16, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 8),
-            Text(
-              'Ask anything that benefits from step-by-step reasoning.',
-              style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      );
+      return _buildEmptyState(tokens);
     }
 
     return ListView.builder(
@@ -198,51 +198,114 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> {
         }
         final msg = _messages[i];
         final isUser = msg['role'] == 'user';
-        return _buildMessageBubble(msg['content']!, isUser, tokens);
+        return _buildMessageBubble(msg['content']!, isUser, tokens, i);
       },
     );
   }
 
-  Widget _buildMessageBubble(String text, bool isUser, AppDesignTokens tokens) {
-    return Align(
-      alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.85),
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          gradient: isUser
-              ? LinearGradient(colors: [const Color(0xFFFF0057).withValues(alpha: 0.2), const Color(0xFFAA00FF).withValues(alpha: 0.15)])
-              : null,
-          color: isUser ? null : tokens.panelElevated,
-          border: Border.all(
-            color: isUser ? const Color(0xFFFF0057).withValues(alpha: 0.3) : tokens.outline,
+  Widget _buildEmptyState(AppDesignTokens tokens) {
+    return AnimatedBuilder(
+      animation: _emptyStateCtrl,
+      builder: (context, _) {
+        return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  for (int i = 0; i < 5; i++)
+                    Transform.translate(
+                      offset: Offset(
+                        sin(_emptyStateCtrl.value * 2 * pi + i * pi / 2.5) * 35,
+                        cos(_emptyStateCtrl.value * 2 * pi + i * pi / 2.5) * 25,
+                      ),
+                      child: Opacity(
+                        opacity: 0.12 + 0.06 * sin(_emptyStateCtrl.value * 2 * pi + i),
+                        child: Icon(
+                          [Icons.help_outline, Icons.psychology, Icons.lightbulb_outline, Icons.arrow_forward_ios, Icons.check_circle_outline][i],
+                          size: 24,
+                          color: tokens.textMuted,
+                        ),
+                      ),
+                    ),
+                  Icon(Icons.lightbulb_outline, size: 64, color: tokens.textMuted),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text('Complex questions, broken down', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 16, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 8),
+              Text(
+                'Ask anything that benefits from step-by-step reasoning.',
+                style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12),
+                textAlign: TextAlign.center,
+              ),
+            ],
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (!isUser)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Row(
-                  children: [
-                    Icon(Icons.smart_toy, size: 14, color: tokens.textMuted),
-                    const SizedBox(width: 4),
-                    Text('Reasoning Chain', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10, fontWeight: FontWeight.w600)),
-                  ],
+        );
+      },
+    );
+  }
+
+  Widget _buildMessageBubble(String text, bool isUser, AppDesignTokens tokens, int index) {
+    final theme = Theme.of(context);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.0, end: 1.0),
+      duration: Duration(milliseconds: 400 + (index.isEven ? 0 : 100)),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) {
+        return Transform.translate(
+          offset: Offset(isUser ? 20 * (1 - value) : -20 * (1 - value), 0),
+          child: Opacity(opacity: value, child: child),
+        );
+      },
+      child: Align(
+        alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
+        child: Container(
+          constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.85),
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            gradient: isUser
+                ? LinearGradient(colors: [const Color(0xFFFF0057).withValues(alpha: 0.2), const Color(0xFFAA00FF).withValues(alpha: 0.15)])
+                : null,
+            color: isUser ? null : tokens.panelElevated,
+            border: Border.all(
+              color: isUser ? const Color(0xFFFF0057).withValues(alpha: 0.3) : tokens.outline,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: (isUser ? const Color(0xFFFF0057) : theme.colorScheme.primary).withValues(alpha: 0.08),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (!isUser)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    children: [
+                      Icon(Icons.smart_toy, size: 14, color: tokens.textMuted),
+                      const SizedBox(width: 4),
+                      Text('Reasoning Chain', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10, fontWeight: FontWeight.w600)),
+                    ],
+                  ),
+                ),
+              SelectableText(
+                text,
+                style: GoogleFonts.outfit(
+                  color: tokens.onSurface,
+                  fontSize: 14,
+                  height: 1.5,
                 ),
               ),
-            SelectableText(
-              text,
-              style: GoogleFonts.outfit(
-                color: tokens.onSurface,
-                fontSize: 14,
-                height: 1.5,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -308,6 +371,9 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> {
                 gradient: LinearGradient(
                   colors: [theme.colorScheme.primary, theme.colorScheme.primary.withValues(alpha: 0.8)],
                 ),
+                boxShadow: [
+                  BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 2)),
+                ],
               ),
               child: _loading
                   ? const Padding(

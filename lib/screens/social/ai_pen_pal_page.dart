@@ -12,12 +12,14 @@ class AiPenPalPage extends StatefulWidget {
   State<AiPenPalPage> createState() => _AiPenPalPageState();
 }
 
-class _AiPenPalPageState extends State<AiPenPalPage> {
+class _AiPenPalPageState extends State<AiPenPalPage>
+    with SingleTickerProviderStateMixin {
   List<Map<String, dynamic>> _letters = [];
   final _nameCtrl = TextEditingController();
   final _messageCtrl = TextEditingController();
   String _selectedCharacter = 'Zero Two';
   bool _composing = false;
+  late AnimationController _envelopeCtrl;
 
   static const _characters = [
     {'name': 'Zero Two', 'emoji': '💜', 'color': 0xFFFF0057},
@@ -30,6 +32,7 @@ class _AiPenPalPageState extends State<AiPenPalPage> {
   @override
   void initState() {
     super.initState();
+    _envelopeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1500))..repeat(reverse: true);
     _loadLetters();
   }
 
@@ -37,6 +40,7 @@ class _AiPenPalPageState extends State<AiPenPalPage> {
   void dispose() {
     _nameCtrl.dispose();
     _messageCtrl.dispose();
+    _envelopeCtrl.dispose();
     super.dispose();
   }
 
@@ -78,7 +82,6 @@ class _AiPenPalPageState extends State<AiPenPalPage> {
     _messageCtrl.clear();
     _saveLetters();
 
-    // AI auto-reply after a delay
     Future.delayed(const Duration(seconds: 2), () {
       if (!mounted) return;
       final replies = [
@@ -140,7 +143,15 @@ class _AiPenPalPageState extends State<AiPenPalPage> {
             icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
           ),
           const SizedBox(width: 8),
-          Icon(Icons.mail_outline, color: theme.colorScheme.primary, size: 24),
+          AnimatedBuilder(
+            animation: _envelopeCtrl,
+            builder: (_, __) {
+              return Transform.scale(
+                scale: 1.0 + _envelopeCtrl.value * 0.08,
+                child: Icon(Icons.mail_outline, color: theme.colorScheme.primary, size: 24),
+              );
+            },
+          ),
           const SizedBox(width: 8),
           Text(
             'AI Pen Pal',
@@ -175,6 +186,9 @@ class _AiPenPalPageState extends State<AiPenPalPage> {
                 border: Border.all(
                   color: selected ? Color(c['color'] as int) : tokens.outline,
                 ),
+                boxShadow: selected ? [
+                  BoxShadow(color: Color(c['color'] as int).withValues(alpha: 0.2), blurRadius: 12, spreadRadius: 1),
+                ] : null,
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -219,62 +233,76 @@ class _AiPenPalPageState extends State<AiPenPalPage> {
         final isAI = letter['isAI'] as bool;
         final charColor = Color(letter['color'] as int);
 
-        return GlassCard(
-          margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Text(letter['emoji'] ?? '', style: const TextStyle(fontSize: 20)),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${letter['from']} → ${letter['to']}',
-                          style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 13),
-                        ),
-                        Text(
-                          '${time.day}/${time.month}/${time.year} • ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
-                          style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(8),
-                      color: isAI ? charColor.withValues(alpha: 0.15) : const Color(0xFF4CAF50).withValues(alpha: 0.15),
-                    ),
-                    child: Text(
-                      isAI ? 'Reply' : 'You',
-                      style: GoogleFonts.outfit(
-                        color: isAI ? charColor : const Color(0xFF4CAF50),
-                        fontSize: 10, fontWeight: FontWeight.w700,
+        return TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0.0, end: 1.0),
+          duration: Duration(milliseconds: 400 + (i.clamp(0, 5) * 80)),
+          curve: Curves.easeOutCubic,
+          builder: (_, value, child) {
+            return Transform.translate(
+              offset: Offset(0, 15 * (1 - value)),
+              child: Opacity(opacity: value, child: child),
+            );
+          },
+          child: GlassCard(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(letter['emoji'] ?? '', style: const TextStyle(fontSize: 20)),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${letter['from']} → ${letter['to']}',
+                            style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 13),
+                          ),
+                          Text(
+                            '${time.day}/${time.month}/${time.year} • ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
+                            style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10),
+                          ),
+                        ],
                       ),
                     ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        color: isAI ? charColor.withValues(alpha: 0.15) : const Color(0xFF4CAF50).withValues(alpha: 0.15),
+                        boxShadow: [
+                          BoxShadow(color: (isAI ? charColor : const Color(0xFF4CAF50)).withValues(alpha: 0.1), blurRadius: 6),
+                        ],
+                      ),
+                      child: Text(
+                        isAI ? 'Reply' : 'You',
+                        style: GoogleFonts.outfit(
+                          color: isAI ? charColor : const Color(0xFF4CAF50),
+                          fontSize: 10, fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    color: isAI ? charColor.withValues(alpha: 0.08) : tokens.panelMuted,
+                    border: Border.all(color: isAI ? charColor.withValues(alpha: 0.2) : tokens.outline),
                   ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  color: isAI ? charColor.withValues(alpha: 0.08) : tokens.panelMuted,
-                  border: Border.all(color: isAI ? charColor.withValues(alpha: 0.2) : tokens.outline),
+                  child: Text(
+                    letter['message'] ?? '',
+                    style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14, height: 1.5),
+                  ),
                 ),
-                child: Text(
-                  letter['message'] ?? '',
-                  style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14, height: 1.5),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -353,6 +381,9 @@ class _AiPenPalPageState extends State<AiPenPalPage> {
                     gradient: LinearGradient(
                       colors: [theme.colorScheme.primary, theme.colorScheme.primary.withValues(alpha: 0.8)],
                     ),
+                    boxShadow: [
+                      BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.3), blurRadius: 12, offset: const Offset(0, 4)),
+                    ],
                   ),
                   child: const Icon(Icons.send, color: Colors.white, size: 20),
                 ),

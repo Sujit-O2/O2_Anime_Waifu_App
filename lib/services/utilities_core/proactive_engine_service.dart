@@ -81,6 +81,23 @@ class ProactiveEngineService {
     );
     const initSettings = InitializationSettings(android: android, iOS: ios);
     await _notif.initialize(settings: initSettings);
+
+    const AndroidNotificationChannel channel = AndroidNotificationChannel(
+      'zero_two_checkin',
+      'Zero Two Messages',
+      description: 'Proactive messages from Zero Two',
+      importance: Importance.max, // Matching AndroidNotificationDetails
+      playSound: true,
+      enableVibration: true,
+      enableLights: true,
+      ledColor: Color(0xFFFF4FA8), // Using the accent color for LED
+    );
+
+    await _notif
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>()
+        ?.createNotificationChannel(channel);
+
     _notifReady = true;
   }
 
@@ -228,19 +245,24 @@ class ProactiveEngineService {
         body: msg,
         notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
-            'proactive_channel',
-            'Zero Two Messages',
+          'zero_two_checkin',            'Zero Two Messages',
             channelDescription: 'Proactive messages from Zero Two',
             importance: Importance.max,
             priority: Priority.high,
             icon: '@drawable/ic_stat_waifu',
+            color: const Color(0xFFFF4FA8), // Added accent color
             largeIcon: ByteArrayAndroidBitmap(largeIconBytes),
+            ticker: msg, // Added ticker text
             styleInformation: BigPictureStyleInformation(
               ByteArrayAndroidBitmap(largeIconBytes),
-              hideContentTitle: false,
               contentTitle: 'Zero Two 💕',
               summaryText: msg,
             ),
+            vibrationPattern: Int64List.fromList([0, 120, 80, 120, 200, 400]), // Added vibration pattern
+            when: DateTime.now().millisecondsSinceEpoch, // Added notification time
+            showWhen: true, // Show notification time
+            category: AndroidNotificationCategory.message, // Added category
+            autoCancel: true, // Auto cancel on tap
           ),
         ),
       );

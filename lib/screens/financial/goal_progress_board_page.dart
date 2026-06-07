@@ -120,8 +120,15 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
             icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
           ),
           const SizedBox(width: 8),
-          Icon(Icons.flag, color: theme.colorScheme.primary, size: 24),
-          const SizedBox(width: 8),
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              color: theme.colorScheme.primary.withValues(alpha: 0.12),
+            ),
+            child: Icon(Icons.flag, color: theme.colorScheme.primary, size: 20),
+          ),
+          const SizedBox(width: 10),
           Text('Goal Board', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
           const Spacer(),
           if (_goals.isNotEmpty)
@@ -140,7 +147,6 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Column(
         children: [
-          // Icon picker
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: List.generate(_icons.length, (i) {
@@ -205,6 +211,7 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: LinearGradient(colors: [theme.colorScheme.primary, theme.colorScheme.primary.withValues(alpha: 0.8)]),
+                    boxShadow: [BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 2))],
                   ),
                   child: const Icon(Icons.add, color: Colors.white, size: 22),
                 ),
@@ -222,8 +229,12 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.flag_outlined, size: 48, color: tokens.textMuted),
-            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: tokens.panelElevated),
+              child: Icon(Icons.flag_outlined, size: 32, color: tokens.textMuted),
+            ),
+            const SizedBox(height: 12),
             Text('No goals yet', style: GoogleFonts.outfit(color: tokens.textMuted)),
             Text('Set your first goal above!', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
           ],
@@ -299,12 +310,17 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
                 const SizedBox(height: 10),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: LinearProgressIndicator(
-                    value: progress.clamp(0, 1),
-                    minHeight: 8,
-                    backgroundColor: tokens.panelMuted,
-                    valueColor: AlwaysStoppedAnimation(
-                      completed ? const Color(0xFF4CAF50) : theme.colorScheme.primary,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0.0, end: progress.clamp(0, 1)),
+                    duration: const Duration(milliseconds: 800),
+                    curve: Curves.easeOutCubic,
+                    builder: (_, value, __) => LinearProgressIndicator(
+                      value: value,
+                      minHeight: 8,
+                      backgroundColor: tokens.panelMuted,
+                      valueColor: AlwaysStoppedAnimation(
+                        completed ? const Color(0xFF4CAF50) : theme.colorScheme.primary,
+                      ),
                     ),
                   ),
                 ),

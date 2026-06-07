@@ -12,8 +12,10 @@ class ChatCardsPage extends StatefulWidget {
   State<ChatCardsPage> createState() => _ChatCardsPageState();
 }
 
-class _ChatCardsPageState extends State<ChatCardsPage> {
+class _ChatCardsPageState extends State<ChatCardsPage>
+    with SingleTickerProviderStateMixin {
   List<Map<String, dynamic>> _cards = [];
+  late AnimationController _staggerCtrl;
 
   static const _cardTemplates = [
     {'title': 'Love Note', 'icon': '💌', 'gradient': [0xFFFF0057, 0xFFFF6090]},
@@ -27,7 +29,15 @@ class _ChatCardsPageState extends State<ChatCardsPage> {
   @override
   void initState() {
     super.initState();
+    _staggerCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
     _loadCards();
+    _staggerCtrl.forward();
+  }
+
+  @override
+  void dispose() {
+    _staggerCtrl.dispose();
+    super.dispose();
   }
 
   Future<void> _loadCards() async {
@@ -59,7 +69,7 @@ class _ChatCardsPageState extends State<ChatCardsPage> {
           decoration: InputDecoration(
             hintText: 'Write your message...',
             hintStyle: GoogleFonts.outfit(color: Colors.white38),
-            border: OutlineInputBorder(borderSide: BorderSide(color: Colors.white24)),
+            border: const OutlineInputBorder(borderSide: BorderSide(color: Colors.white24)),
           ),
         ),
         actions: [
@@ -163,29 +173,47 @@ class _ChatCardsPageState extends State<ChatCardsPage> {
         itemBuilder: (_, i) {
           final t = _cardTemplates[i];
           final colors = (t['gradient'] as List).map((c) => Color(c as int)).toList();
-          return GestureDetector(
-            onTap: () => _createCard(t),
-            child: Container(
-              width: 80,
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
-                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors),
-                boxShadow: [BoxShadow(color: colors[0].withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 4))],
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(t['icon'] as String, style: const TextStyle(fontSize: 24)),
-                  const SizedBox(height: 4),
-                  Text(
-                    t['title'] as String,
-                    style: GoogleFonts.outfit(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700),
-                    textAlign: TextAlign.center,
+          final staggerDelay = (i / _cardTemplates.length).clamp(0.0, 1.0);
+          final itemProgress = (_staggerCtrl.value - staggerDelay * 0.5).clamp(0.0, 1.0);
+          final slideOffset = (1 - Curves.easeOutBack.transform(itemProgress)) * 40;
+
+          return AnimatedBuilder(
+            animation: _staggerCtrl,
+            builder: (_, __) {
+              return Transform.translate(
+                offset: Offset(slideOffset, 0),
+                child: Opacity(
+                  opacity: itemProgress,
+                  child: GestureDetector(
+                    onTap: () => _createCard(t),
+                    child: Container(
+                      width: 80,
+                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: colors),
+                        boxShadow: [
+                          BoxShadow(color: colors[0].withValues(alpha: 0.3), blurRadius: 8, offset: const Offset(0, 4)),
+                          BoxShadow(color: colors[0].withValues(alpha: 0.15), blurRadius: 20, offset: const Offset(0, 2), spreadRadius: 2),
+                        ],
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(t['icon'] as String, style: const TextStyle(fontSize: 24)),
+                          const SizedBox(height: 4),
+                          Text(
+                            t['title'] as String,
+                            style: GoogleFonts.outfit(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                ],
-              ),
-            ),
+                ),
+              );
+            },
           );
         },
       ),
@@ -213,55 +241,66 @@ class _ChatCardsPageState extends State<ChatCardsPage> {
       itemBuilder: (_, i) {
         final card = _cards[i];
         final colors = (card['gradient'] as List).map((c) => Color(c as int)).toList();
-        return GlassCard(
-          margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Text(card['icon'] ?? '', style: const TextStyle(fontSize: 28)),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(card['title'] ?? '', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 16)),
-                        Text('From: ${card['from']}', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
-                      ],
+        return TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0.0, end: 1.0),
+          duration: Duration(milliseconds: 400 + i * 100),
+          curve: Curves.easeOutCubic,
+          builder: (_, value, child) {
+            return Transform.translate(
+              offset: Offset(0, 20 * (1 - value)),
+              child: Opacity(opacity: value, child: child),
+            );
+          },
+          child: GlassCard(
+            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(card['icon'] ?? '', style: const TextStyle(fontSize: 28)),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(card['title'] ?? '', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 16)),
+                          Text('From: ${card['from']}', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  gradient: LinearGradient(colors: colors.map((c) => c.withValues(alpha: 0.15)).toList()),
+                  ],
                 ),
-                child: Text(card['message'] ?? '', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14, height: 1.5)),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  IconButton(
-                    onPressed: () => _shareCard(card),
-                    icon: Icon(Icons.share, color: tokens.textMuted, size: 18),
+                const SizedBox(height: 10),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    gradient: LinearGradient(colors: colors.map((c) => c.withValues(alpha: 0.15)).toList()),
                   ),
-                  IconButton(
-                    onPressed: () {
-                      setState(() => _cards.removeAt(i));
-                      _saveCards();
-                    },
-                    icon: Icon(Icons.delete_outline, color: tokens.textMuted, size: 18),
-                  ),
-                ],
-              ),
-            ],
+                  child: Text(card['message'] ?? '', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14, height: 1.5)),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    IconButton(
+                      onPressed: () => _shareCard(card),
+                      icon: Icon(Icons.share, color: tokens.textMuted, size: 18),
+                    ),
+                    IconButton(
+                      onPressed: () {
+                        setState(() => _cards.removeAt(i));
+                        _saveCards();
+                      },
+                      icon: Icon(Icons.delete_outline, color: tokens.textMuted, size: 18),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         );
       },

@@ -10,10 +10,13 @@ class MemeGeneratorPage extends StatefulWidget {
   State<MemeGeneratorPage> createState() => _MemeGeneratorPageState();
 }
 
-class _MemeGeneratorPageState extends State<MemeGeneratorPage> {
+class _MemeGeneratorPageState extends State<MemeGeneratorPage>
+    with SingleTickerProviderStateMixin {
   final _topCtrl = TextEditingController();
   final _bottomCtrl = TextEditingController();
   int _selectedTemplate = 0;
+  late AnimationController _shareAnimCtrl;
+  bool _shareAnimating = false;
 
   static const _templates = [
     {'name': 'Surprised', 'emoji': '😮', 'color': 0xFFFF0057, 'bg': 0xFF1A0025},
@@ -27,10 +30,24 @@ class _MemeGeneratorPageState extends State<MemeGeneratorPage> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _shareAnimCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
+  }
+
+  @override
   void dispose() {
     _topCtrl.dispose();
     _bottomCtrl.dispose();
+    _shareAnimCtrl.dispose();
     super.dispose();
+  }
+
+  void _triggerShareAnimation() {
+    setState(() => _shareAnimating = true);
+    _shareAnimCtrl.forward(from: 0).then((_) {
+      if (mounted) setState(() => _shareAnimating = false);
+    });
   }
 
   @override
@@ -94,6 +111,13 @@ class _MemeGeneratorPageState extends State<MemeGeneratorPage> {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           color: Color(template['bg'] as int),
+          boxShadow: [
+            BoxShadow(
+              color: Color(template['color'] as int).withValues(alpha: 0.15),
+              blurRadius: 20,
+              spreadRadius: 2,
+            ),
+          ],
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -101,30 +125,44 @@ class _MemeGeneratorPageState extends State<MemeGeneratorPage> {
             if (_topCtrl.text.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
-                  _topCtrl.text.toUpperCase(),
-                  style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
-                    shadows: [Shadow(color: Colors.black, blurRadius: 4)],
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 200),
+                  child: Text(
+                    _topCtrl.text.toUpperCase(),
+                    key: ValueKey('top_${_topCtrl.text}'),
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w900,
+                      shadows: const [Shadow(color: Colors.black, blurRadius: 4)],
+                    ),
+                    textAlign: TextAlign.center,
                   ),
-                  textAlign: TextAlign.center,
                 ),
               ),
-            Text(template['emoji'] as String, style: const TextStyle(fontSize: 72)),
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0.8, end: 1.0),
+              duration: const Duration(milliseconds: 400),
+              curve: Curves.elasticOut,
+              builder: (_, scale, child) => Transform.scale(scale: scale, child: child),
+              child: Text(template['emoji'] as String, style: const TextStyle(fontSize: 72)),
+            ),
             if (_bottomCtrl.text.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  _bottomCtrl.text.toUpperCase(),
-                  style: GoogleFonts.outfit(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
-                    shadows: [Shadow(color: Colors.black, blurRadius: 4)],
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 200),
+                  child: Text(
+                    _bottomCtrl.text.toUpperCase(),
+                    key: ValueKey('bot_${_bottomCtrl.text}'),
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w900,
+                      shadows: const [Shadow(color: Colors.black, blurRadius: 4)],
+                    ),
+                    textAlign: TextAlign.center,
                   ),
-                  textAlign: TextAlign.center,
                 ),
               ),
           ],
@@ -145,24 +183,37 @@ class _MemeGeneratorPageState extends State<MemeGeneratorPage> {
           final selected = _selectedTemplate == i;
           return GestureDetector(
             onTap: () => setState(() => _selectedTemplate = i),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              width: 56,
-              margin: const EdgeInsets.symmetric(horizontal: 4),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                color: Color(t['bg'] as int),
-                border: Border.all(
-                  color: selected ? Color(t['color'] as int) : Colors.transparent,
-                  width: 2,
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 1.0, end: selected ? 1.15 : 1.0),
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.elasticOut,
+              builder: (_, scale, child) => Transform.scale(scale: scale, child: child),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: 56,
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  color: Color(t['bg'] as int),
+                  border: Border.all(
+                    color: selected ? Color(t['color'] as int) : Colors.transparent,
+                    width: 2,
+                  ),
+                  boxShadow: selected ? [
+                    BoxShadow(
+                      color: Color(t['color'] as int).withValues(alpha: 0.3),
+                      blurRadius: 8,
+                      spreadRadius: 1,
+                    ),
+                  ] : null,
                 ),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(t['emoji'] as String, style: const TextStyle(fontSize: 20)),
-                  Text(t['name'] as String, style: GoogleFonts.outfit(color: Colors.white70, fontSize: 8)),
-                ],
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(t['emoji'] as String, style: const TextStyle(fontSize: 20)),
+                    Text(t['name'] as String, style: GoogleFonts.outfit(color: Colors.white70, fontSize: 8)),
+                  ],
+                ),
               ),
             ),
           );
@@ -231,19 +282,70 @@ class _MemeGeneratorPageState extends State<MemeGeneratorPage> {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: PremiumButton(
-              text: 'Share',
-              icon: Icons.share,
-              onPressed: () {
-                Clipboard.setData(ClipboardData(text: memeText));
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Copied! Paste anywhere to share.', style: GoogleFonts.outfit()), backgroundColor: const Color(0xFF2196F3)),
-                );
-              },
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                PremiumButton(
+                  text: 'Share',
+                  icon: Icons.share,
+                  onPressed: () {
+                    _triggerShareAnimation();
+                    Clipboard.setData(ClipboardData(text: memeText));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Copied! Paste anywhere to share.', style: GoogleFonts.outfit()), backgroundColor: const Color(0xFF2196F3)),
+                    );
+                  },
+                ),
+                if (_shareAnimating)
+                  AnimatedBuilder(
+                    animation: _shareAnimCtrl,
+                    builder: (_, __) {
+                      return CustomPaint(
+                        size: const Size(200, 50),
+                        painter: _ShareRipplePainter(
+                          progress: _shareAnimCtrl.value,
+                          color: theme.colorScheme.primary,
+                        ),
+                      );
+                    },
+                  ),
+              ],
             ),
           ),
         ],
       ),
     );
   }
+}
+
+class _ShareRipplePainter extends CustomPainter {
+  final double progress;
+  final Color color;
+
+  _ShareRipplePainter({required this.progress, required this.color});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final maxRadius = size.width * 0.4;
+
+    for (int i = 0; i < 3; i++) {
+      final delay = i * 0.15;
+      final t = (progress - delay).clamp(0.0, 1.0);
+      if (t <= 0) continue;
+
+      final radius = maxRadius * Curves.easeOut.transform(t);
+      final opacity = (1.0 - t) * 0.4;
+
+      final paint = Paint()
+        ..color = color.withValues(alpha: opacity)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2;
+
+      canvas.drawCircle(center, radius, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ShareRipplePainter old) => old.progress != progress;
 }
