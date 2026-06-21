@@ -340,7 +340,8 @@ class SettingsProvider extends ChangeNotifier {
         customFavorites = List<Map<String, dynamic>>.from(
           (jsonDecode(json) as List).map((e) => Map<String, dynamic>.from(e))
         );
-      } catch (_) {
+      } catch (e) {
+        if (kDebugMode) debugPrint('[Settings] loadCustomFavorites parse failed: $e');
         customFavorites = [];
       }
     } else {
@@ -582,11 +583,21 @@ class SettingsProvider extends ChangeNotifier {
       final prefs = await _prefs();
 
       if (forChatImage) {
+        // Evict OLD cached image before replacing
+        final oldPath = customChatImagePath;
+        if (oldPath != null) {
+          PaintingBinding.instance.imageCache.evict(FileImage(File(oldPath)));
+        }
         customChatImagePath = path;
         chatImageFromSystem = true;
         await prefs.setString(_customChatImagePathPrefKey, path);
         await prefs.setBool(_chatImageFromSystemPrefKey, true);
       } else {
+        // Evict OLD cached icon before replacing
+        final oldPath = customAppIconPath;
+        if (oldPath != null) {
+          PaintingBinding.instance.imageCache.evict(FileImage(File(oldPath)));
+        }
         customAppIconPath = path;
         appIconFromCustom = true;
         await prefs.setString(_customAppIconPathPrefKey, path);
@@ -600,6 +611,10 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   Future<void> resetCustomImages() async {
+    // Capture OLD paths BEFORE nullifying so we can evict them
+    final oldChatPath = customChatImagePath;
+    final oldIconPath = customAppIconPath;
+
     customChatImagePath = null;
     chatImageFromSystem = false;
     customAppIconPath = null;
@@ -610,12 +625,25 @@ class SettingsProvider extends ChangeNotifier {
     await prefs.remove(_customAppIconPathPrefKey);
     await prefs.setBool(_chatImageFromSystemPrefKey, false);
     await prefs.setBool(_appIconFromCustomPrefKey, false);
-    evictImageCaches();
+
+    // Evict OLD cached images explicitly (evictImageCaches checks current nulls)
+    if (oldChatPath != null && File(oldChatPath).existsSync()) {
+      PaintingBinding.instance.imageCache.evict(FileImage(File(oldChatPath)));
+    }
+    if (oldIconPath != null && File(oldIconPath).existsSync()) {
+      PaintingBinding.instance.imageCache.evict(FileImage(File(oldIconPath)));
+    }
   }
 
   void evictImageCaches() {
-    PaintingBinding.instance.imageCache.clear();
-    PaintingBinding.instance.imageCache.clearLiveImages();
+    // Only evict the specific changed images, not the entire cache
+    // This prevents flickering of chat bubbles, backgrounds, and avatars
+    if (customChatImagePath != null && File(customChatImagePath!).existsSync()) {
+      PaintingBinding.instance.imageCache.evict(FileImage(File(customChatImagePath!)));
+    }
+    if (customAppIconPath != null && File(customAppIconPath!).existsSync()) {
+      PaintingBinding.instance.imageCache.evict(FileImage(File(customAppIconPath!)));
+    }
   }
 
   /// Apply dev config overrides. Call after user updates dev panel.

@@ -132,13 +132,14 @@ class BatchOperationsHelper {
   Future<void> _flushBatch() async {
     if (_operationCount == 0) return;
     final batchToCommit = _currentBatch;
+    final count = _operationCount;
     _currentBatch = _firestore.batch();
     _operationCount = 0;
     try {
       await batchToCommit.commit();
-      if (kDebugMode) debugPrint('📤 Batch operations flushed ($_operationCount operations)');
+      if (kDebugMode) debugPrint('📤 Batch operations flushed ($count operations)');
     } catch (e) {
-      if (kDebugMode) debugPrint('❌ Error flushing batch: $e');
+      if (kDebugMode) debugPrint('❌ Error flushing batch ($count operations): $e');
       rethrow;
     }
   }

@@ -132,6 +132,7 @@ import 'package:anime_waifu/screens/utilities/profile_setup_page.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 import 'package:anime_waifu/utils/lazy_service_loader.dart';
 
+import 'widgets/error_boundary.dart';
 import 'widgets/liveliness_widgets.dart';
 
 part 'screens/utilities/about_page.dart';
@@ -207,15 +208,21 @@ Future<void> _bootstrapAllServices() async {
   unawaited(() async {
     try {
       await PerformanceMonitoringService.logAppLaunch();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Bootstrap] PerformanceMonitoring failed: $e');
+    }
     // ⚡ Adaptive performance engine — battery/frame-aware quality scaling
     try {
       await AdaptivePerformanceEngine().initialize();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Bootstrap] AdaptivePerformanceEngine failed: $e');
+    }
     // 📍 Geo Intelligence — location clustering, geo-fencing, heatmaps
     try {
       await GeoIntelligenceService().initialize();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Bootstrap] GeoIntelligenceService failed: $e');
+    }
     try {
       final orchestrator = MegaPowerfulServicesOrchestrator();
       await orchestrator.initializeAll();
@@ -308,7 +315,9 @@ Future<void> _runDailyStorageMaintenance() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(lastResultKey, 'error: $e');
-    } catch (_) {}
+    } catch (e2) {
+      if (kDebugMode) debugPrint('[StorageMaintenance] Failed to record error: $e2');
+    }
   }
 }
 
@@ -321,12 +330,14 @@ Future<void> _pruneOldTempFiles(
   for (final entity in entities) {
     if (entity is! File) continue;
     try {
-      final stat = entity.statSync();
+      final stat = await entity.stat();
       final age = now.difference(stat.modified);
       if (age > maxAge) {
-        entity.deleteSync();
+        await entity.delete();
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[StorageMaintenance] Temp file delete failed: $e');
+    }
   }
 }
 
@@ -492,20 +503,22 @@ class _VoiceAiAppState extends State<VoiceAiApp> {
       builder: (context, themeProv, _) {
         if (!_themeSynced) _syncThemeNotifiers();
 
-        return MaterialApp(
-          title: 'Zero Two',
-          debugShowCheckedModeBanner: false,
-          showPerformanceOverlay: false,
-          showSemanticsDebugger: false,
-          themeMode: themeProv.materialThemeMode,
-          theme: AppThemes.getLightTheme(themeProv.mode),
-          darkTheme: AppThemes.getDarkTheme(themeProv.mode),
-          routes: AppRouter.routes,
-          onGenerateRoute: AppRouter.onGenerateRoute,
-          home: AnimatedSplashScreen(
-            nextScreen: _FirstLaunchGate(
-                child: AppLockWrapper(
-                    key: appLockKey, child: const ChatHomePage())),
+        return ErrorBoundary(
+          child: MaterialApp(
+            title: 'Zero Two',
+            debugShowCheckedModeBanner: false,
+            showPerformanceOverlay: false,
+            showSemanticsDebugger: false,
+            themeMode: themeProv.materialThemeMode,
+            theme: AppThemes.getLightTheme(themeProv.mode),
+            darkTheme: AppThemes.getDarkTheme(themeProv.mode),
+            routes: AppRouter.routes,
+            onGenerateRoute: AppRouter.onGenerateRoute,
+            home: AnimatedSplashScreen(
+              nextScreen: _FirstLaunchGate(
+                  child: AppLockWrapper(
+                      key: appLockKey, child: const ChatHomePage())),
+            ),
           ),
         );
       },
@@ -1105,20 +1118,14 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   VoidCallback? _removeProactiveListener;
   bool _drainPendingInProgress = false;
   final math.Random _proactiveRandom = math.Random();
-  final List<int> _proactiveRandomIntervalOptionsSeconds = const [
-    2700, // 45m
-    5400, // 1.5h
-    10800, // 3h
-    18000, // 5h
-    28800, // 8h
-  ];
+  // Uses AppLimits.proactiveRandomIntervals (single source of truth)
   Duration get _idleDuration => Duration(seconds: _idleDurationSeconds);
   Duration get _proactiveInterval =>
       Duration(seconds: _proactiveIntervalSeconds);
   Duration get _nextProactiveDelay {
     if (!_proactiveRandomEnabled) return _proactiveInterval;
-    final nextSeconds = _proactiveRandomIntervalOptionsSeconds[_proactiveRandom
-        .nextInt(_proactiveRandomIntervalOptionsSeconds.length)];
+    final nextSeconds = AppLimits.proactiveRandomIntervals[_proactiveRandom
+        .nextInt(AppLimits.proactiveRandomIntervals.length)];
     return Duration(seconds: nextSeconds);
   }
 
@@ -1795,8 +1802,10 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         _showInAppNotificationPopup(msg);
       }
       try {
-        await _speakAssistantText(msg);
-      } catch (_) {}
+      await _speakAssistantText(msg);
+    } catch (e) {
+      if (kDebugMode) debugPrint('[ProactiveEngine] TTS failed: $e');
+    }
       if (kDebugMode) debugPrint('[ProactiveEngine] $trigger → $msg');
     });
     // Start the proactive engine so random time messages and notifications work
@@ -1867,7 +1876,9 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       // Load user profile early for system prompt customization
       try {
         await UserProfileService.instance.load();
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[Startup] UserProfileService load failed: $e');
+      }
 
       await _loadMemory(); // Load history early so it's ready when services start
 
@@ -2620,7 +2631,9 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     try {
       final decoded = jsonDecode(raw);
       if (decoded is List) return decoded;
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint("[Component] error: ${e}");
+    }
     return const [];
   }
 
@@ -2836,7 +2849,9 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         if (keywordIndex >= 0 && keywordIndex < loaded.length) {
           wakeName = loaded[keywordIndex];
         }
-      } catch (_) {}
+      } catch (e) {
+      if (kDebugMode) debugPrint("[Component] error: ${e}");
+    }
 
       // Show overlay on wake word regardless of which screen is active
       bool isBackground = _appLifecycleState != AppLifecycleState.resumed;
@@ -3248,7 +3263,9 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
           _waifuPromptOverride = profile['promptOverride'] as String? ?? '';
         });
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint("[Component] error: ${e}");
+    }
   }
 
   void _showAchievementPopup(String title) {
@@ -6135,7 +6152,9 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       if (mounted && label != _currentMoodLabel) {
         setState(() => _currentMoodLabel = label);
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint("[Component] error: ${e}");
+    }
   }
 
   /// Triggers floating particle animation based on message emotion

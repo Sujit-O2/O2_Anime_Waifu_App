@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:ui';
 
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -43,7 +44,8 @@ class V2Storage {
           (mapKey, value) => MapEntry(mapKey.toString(), value),
         );
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[V2Storage] getMap parse failed: $e');
       return null;
     }
 
@@ -556,12 +558,6 @@ class WaifuCommentary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // TODO: Widget is dead code - returns SizedBox.shrink() unconditionally.
-    // Original implementation preserved in _buildOld() below but never called.
-    return const SizedBox.shrink();
-  }
-  // ignore: unused_element
-  Widget _buildOld(BuildContext context) {
     var config = _commentary[mood] ?? _commentary['neutral']!;
     if (text != null) {
       config = _CommentaryConfig(
@@ -974,9 +970,57 @@ class _StatCardState extends State<StatCard> with SingleTickerProviderStateMixin
 
   @override
   Widget build(BuildContext context) {
-    // TODO: Widget is dead code - returns SizedBox.shrink() unconditionally.
-    // Animation setup is initialized but unused since build() is a no-op.
-    return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final tokens = context.appTokens;
+    return SlideTransition(
+      position: Tween<Offset>(
+        begin: const Offset(0, 0.15),
+        end: Offset.zero,
+      ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic)),
+      child: FadeTransition(
+        opacity: CurvedAnimation(parent: _controller, curve: Curves.easeOut),
+        child: GlassCard(
+          margin: EdgeInsets.zero,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: widget.color.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(widget.icon, color: widget.color, size: 18),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                widget.value,
+                style: TextStyle(
+                  color: theme.colorScheme.onSurface,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 2),
+              Text(
+                widget.title,
+                style: TextStyle(
+                  color: tokens.textMuted,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 
