@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/utilities_core/presence_message_generator.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
@@ -94,7 +95,9 @@ class MultiAgentBrainService {
 
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_planKey, plan);
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[MultiAgent] _runPlanner save failed: $e');
+    }
   }
 
   String _localPlan(String user, String ai) {
@@ -161,7 +164,9 @@ class MultiAgentBrainService {
           );
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[MultiAgent] _runMemoryCurator failed: $e');
+    }
   }
 
   bool _isWorthStoring(String message) {
@@ -189,7 +194,9 @@ class MultiAgentBrainService {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('mab_critic_note', note);
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[MultiAgent] _runCriticAgent failed: $e');
+    }
   }
 
   // ── 4. Mood Manager ───────────────────────────────────────────────────────
@@ -208,7 +215,9 @@ class MultiAgentBrainService {
       } else {
         await pe.onUserInteracted();
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[MultiAgent] _runMoodManager failed: $e');
+    }
   }
 
   // ── Helpers ───────────────────────────────────────────────────────────────

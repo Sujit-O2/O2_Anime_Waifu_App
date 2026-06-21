@@ -194,7 +194,8 @@ class VoiceCloneTrainingService {
     if (_activeProfileId == null) return null;
     try {
       return _profiles.firstWhere((p) => p.id == _activeProfileId);
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[VoiceClone] getActiveProfile failed: $e');
       return null;
     }
   }
@@ -206,7 +207,8 @@ class VoiceCloneTrainingService {
   VoiceProfile? getProfile(String id) {
     try {
       return _profiles.firstWhere((p) => p.id == id);
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[VoiceClone] getProfile failed: $e');
       return null;
     }
   }

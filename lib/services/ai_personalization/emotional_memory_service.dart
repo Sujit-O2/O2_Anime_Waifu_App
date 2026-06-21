@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// EmotionalMemoryService
@@ -47,28 +48,36 @@ class EmotionalMemoryService {
         'pinned':     false,
       });
       await _pruneIfNeeded();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[EmotionalMem] saveMemory failed: $e');
+    }
   }
 
   // ── Update importance ──────────────────────────────────────────────────────
   Future<void> setImportance(String docId, double importance) async {
     try {
       await _col?.doc(docId).update({'importance': importance.clamp(0.0, 1.0)});
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[EmotionalMem] setImportance failed: $e');
+    }
   }
 
   /// "Remember this forever" — pins to max importance
   Future<void> pinMemory(String docId) async {
     try {
       await _col?.doc(docId).update({'importance': 1.0, 'pinned': true});
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[EmotionalMem] pinMemory failed: $e');
+    }
   }
 
   /// "Forget this" — deletes the memory
   Future<void> forgetMemory(String docId) async {
     try {
       await _col?.doc(docId).delete();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[EmotionalMem] forgetMemory failed: $e');
+    }
   }
 
   // ── Load memories ──────────────────────────────────────────────────────────
@@ -80,7 +89,8 @@ class EmotionalMemoryService {
           .limit(100)
           .get();
       return snap?.docs.map((d) => EmotionalMemory.fromDoc(d)).toList() ?? [];
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[EmotionalMem] getAllMemories failed: $e');
       return [];
     }
   }
@@ -93,7 +103,8 @@ class EmotionalMemoryService {
           .limit(_contextLimit)
           .get();
       return snap?.docs.map((d) => EmotionalMemory.fromDoc(d)).toList() ?? [];
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[EmotionalMem] getTopMemories failed: $e');
       return [];
     }
   }
@@ -110,7 +121,8 @@ class EmotionalMemoryService {
       }
       buf.writeln();
       return buf.toString();
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[EmotionalMem] buildMemoryContextBlock failed: $e');
       return '';
     }
   }
@@ -157,7 +169,9 @@ class EmotionalMemoryService {
           .take(snap.docs.length - _maxMemories);
       for (final doc in toDelete) { await doc.reference.delete(); }
       _lastPruneTime = now;
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[EmotionalMem] _pruneIfNeeded failed: $e');
+    }
     finally { _pruneInProgress = false; }
   }
 }

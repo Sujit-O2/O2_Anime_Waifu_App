@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
@@ -26,7 +27,8 @@ class ContextAwarenessService {
     try {
       final level = await _platform.invokeMethod<int>('getBatteryLevel');
       return level;
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[ContextAwareness] _getBatteryLevel failed: $e');
       return null;
     }
   }

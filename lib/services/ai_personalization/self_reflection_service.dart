@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
@@ -31,7 +32,9 @@ class SelfReflectionService {
       try {
         _model = UserBehaviourModel.fromJson(
             jsonDecode(raw) as Map<String, dynamic>);
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[SelfReflection] loadModel failed: $e');
+      }
     }
   }
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
@@ -210,7 +211,9 @@ class PersonalityEngine extends ChangeNotifier {
       _dependency  = ((d['dependency']  as num?)?.toDouble()  ?? 30).clamp(0, 100);
       final lastMs = d['lastDriftMs'] as int?;
       if (lastMs != null) _lastDriftDate = DateTime.fromMillisecondsSinceEpoch(lastMs);
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[PersonalityEngine] _load failed: $e');
+    }
   }
 
   Future<void> _save() async {
@@ -224,7 +227,9 @@ class PersonalityEngine extends ChangeNotifier {
         'lastDriftMs': (_lastDriftDate ?? DateTime.now()).millisecondsSinceEpoch,
         'updatedAt':   FieldValue.serverTimestamp(),
       });
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[PersonalityEngine] _save failed: $e');
+    }
   }
 }
 

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -264,8 +265,12 @@ class RagEmbeddingService {
   }
 
   Future<String?> _getApiKey() async {
+    // Try dotenv first (primary source)
+    final envKey = dotenv.env['API_KEY'];
+    if (envKey != null && envKey.isNotEmpty) return envKey;
+    // Fallback to SharedPreferences dev override
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString('api_key');
+    return prefs.getString('dev_api_key_override');
   }
 
   // ── STATS ──────────────────────────────────────────────────────────────────
