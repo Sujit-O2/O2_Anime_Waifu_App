@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:anime_waifu/services/smart_features/document_scanner_service.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 class DocumentScannerPage extends StatefulWidget {
@@ -129,7 +130,8 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                   RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ));
           }
-        } catch (_) {
+        } catch (e) {
+          if (kDebugMode) debugPrint('[DocScanner] scanImageFromBytes failed: $e');
           if (mounted) {
             setState(() {
               _isScanning = false;
@@ -147,7 +149,8 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
           }
         }
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[DocScanner] _pickImage failed: $e');
       if (mounted) {
         setState(() => _isScanning = false);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -207,7 +210,8 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ));
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[DocScanner] _scanAndAnalyze AI failed: $e');
       if (mounted) {
         await DocumentScannerService.instance.addDocument(
           title: title,
