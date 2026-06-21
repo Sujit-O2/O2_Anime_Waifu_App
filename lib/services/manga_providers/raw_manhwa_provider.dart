@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:http/http.dart' as http;
 import 'package:html/parser.dart' show parse;
 import 'package:anime_waifu/models/manga_models.dart';
@@ -22,7 +23,7 @@ class RawManhwaProvider implements MangaProvider {
       final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
       return _parseMadaraList(resp.body);
-    } catch (_) { return []; }
+    } catch (e) { if (kDebugMode) debugPrint('[RawManhwa] failed: $e'); return []; }
   }
 
   @override
@@ -32,7 +33,7 @@ class RawManhwaProvider implements MangaProvider {
       final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
       return _parseMadaraList(resp.body);
-    } catch (_) { return []; }
+    } catch (e) { if (kDebugMode) debugPrint('[RawManhwa] failed: $e'); return []; }
   }
 
   @override
@@ -43,7 +44,7 @@ class RawManhwaProvider implements MangaProvider {
       final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
       return _parseMadaraList(resp.body);
-    } catch (_) { return []; }
+    } catch (e) { if (kDebugMode) debugPrint('[RawManhwa] failed: $e'); return []; }
   }
 
   @override
@@ -82,7 +83,7 @@ class RawManhwaProvider implements MangaProvider {
         ));
       }
       return chapters;
-    } catch (_) { return []; }
+    } catch (e) { if (kDebugMode) debugPrint('[RawManhwa] failed: $e'); return []; }
   }
 
   @override
@@ -106,7 +107,7 @@ class RawManhwaProvider implements MangaProvider {
         }
       }
       return ChapterPages(chapterId: chapterId, pageUrls: pageUrls);
-    } catch (_) { return null; }
+    } catch (e) { if (kDebugMode) debugPrint('[RawManhwa] getChapterPages failed: $e'); return null; }
   }
 
   @override

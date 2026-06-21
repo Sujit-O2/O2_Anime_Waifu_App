@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/models/manga_models.dart';
 import 'package:anime_waifu/services/utilities_core/robust_http_client.dart';
 import 'package:anime_waifu/services/manga_providers/manga_provider.dart';
@@ -34,7 +35,8 @@ class MadaraGenericProvider implements MangaProvider {
       final resp = await RobustHttpClient.get(uri, headers: _headers);
       if (resp.statusCode != 200) return [];
       return _regexScrapeMangaList(resp.body);
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[$providerName] searchManga failed: $e');
       return [];
     }
   }
@@ -46,7 +48,8 @@ class MadaraGenericProvider implements MangaProvider {
       final resp = await RobustHttpClient.get(uri, headers: _headers);
       if (resp.statusCode != 200) return [];
       return _regexScrapeMangaList(resp.body);
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[$providerName] getTrending failed: $e');
       return [];
     }
   }
@@ -58,7 +61,8 @@ class MadaraGenericProvider implements MangaProvider {
       final resp = await RobustHttpClient.get(uri, headers: _headers);
       if (resp.statusCode != 200) return [];
       return _regexScrapeMangaList(resp.body);
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[$providerName] getByTag failed: $e');
       return [];
     }
   }
@@ -89,7 +93,8 @@ class MadaraGenericProvider implements MangaProvider {
           pageCount: 0,
         );
       }).toList();
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[$providerName] getChapters failed: $e');
       return [];
     }
   }
@@ -128,7 +133,8 @@ class MadaraGenericProvider implements MangaProvider {
         }
       }
       return ChapterPages(chapterId: chapterId, pageUrls: urls);
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[$providerName] getChapterPages failed: $e');
       return null;
     }
   }

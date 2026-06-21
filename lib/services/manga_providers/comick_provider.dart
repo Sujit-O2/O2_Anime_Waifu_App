@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:http/http.dart' as http;
 import 'package:anime_waifu/models/manga_models.dart';
 import 'package:anime_waifu/services/manga_providers/manga_provider.dart';
@@ -21,7 +22,8 @@ class ComickProvider implements MangaProvider {
       if (resp.statusCode != 200) return [];
       final List<dynamic> data = jsonDecode(resp.body);
       return data.map((e) => _fromComick(e as Map<String, dynamic>)).toList();
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[ComicK] searchManga failed: $e');
       return [];
     }
   }
@@ -35,7 +37,8 @@ class ComickProvider implements MangaProvider {
       if (resp.statusCode != 200) return [];
       final List<dynamic> data = jsonDecode(resp.body);
       return data.map((e) => _fromComick(e as Map<String, dynamic>)).toList();
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[ComicK] getTrending failed: $e');
       return [];
     }
   }
@@ -49,7 +52,8 @@ class ComickProvider implements MangaProvider {
       if (resp.statusCode != 200) return [];
       final List<dynamic> data = jsonDecode(resp.body);
       return data.map((e) => _fromComick(e as Map<String, dynamic>)).toList();
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[ComicK] getByTag failed: $e');
       return [];
     }
   }
@@ -81,7 +85,8 @@ class ComickProvider implements MangaProvider {
           pageCount: c['group_reclass'] != null ? 0 : 0,
         );
       }).toList();
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[ComicK] getChapters failed: $e');
       return [];
     }
   }
@@ -102,7 +107,8 @@ class ComickProvider implements MangaProvider {
           .cast<String>()
           .toList();
       return ChapterPages(chapterId: chapterId, pageUrls: pageUrls);
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[ComicK] getChapterPages failed: $e');
       return null;
     }
   }

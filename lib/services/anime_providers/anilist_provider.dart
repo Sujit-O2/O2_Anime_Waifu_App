@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:http/http.dart' as http;
 
 import 'package:anime_waifu/models/anime_models.dart';
@@ -36,7 +37,8 @@ class AniListProvider implements AnimeProvider {
       final page = json['data']?['Page'] as Map<String, dynamic>? ?? {};
       final media = page['media'] as List? ?? [];
       return media.whereType<Map<String, dynamic>>().map(_fromAniList).toList();
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[AniList] _gql failed: $e');
       return [];
     }
   }
@@ -119,7 +121,8 @@ class AniListProvider implements AnimeProvider {
           title: 'Episode ${index + 1}',
         ),
       );
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[AniList] getEpisodes failed: $e');
       return [];
     }
   }
@@ -162,7 +165,8 @@ class AniListProvider implements AnimeProvider {
       );
 
       return _hianime.getVideoSourcesForType(targetEpisode.id, type: type);
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[AniList] getVideoSourcesForType failed: $e');
       return [];
     }
   }
