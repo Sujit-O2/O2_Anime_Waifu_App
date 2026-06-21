@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/core/constants.dart';
@@ -58,6 +59,51 @@ class FirestoreService {
 
   // Uses SecureEncryption for strong encryption
   static String get _encryptionPassword => SecurityConfig.vaultEncryptionKey;
+
+  // ── PIN Rate Limiting (anti-brute-force, persisted across cold starts) ──
+  static int _pinAttempts = 0;
+  static DateTime? _pinLockoutUntil;
+  static const int _maxPinAttempts = 5;
+  static const Duration _pinLockoutDuration = Duration(minutes: 5);
+  static const String _pinAttemptsKey = 'pin_attempts_v1';
+  static const String _pinLockoutKey = 'pin_lockout_until_v1';
+  static bool _pinRateLimitLoaded = false;
+
+  static Future<void> _loadPinRateLimitState() async {
+    if (_pinRateLimitLoaded) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      _pinAttempts = prefs.getInt(_pinAttemptsKey) ?? 0;
+      final lockoutMs = prefs.getInt(_pinLockoutKey);
+      if (lockoutMs != null) {
+        _pinLockoutUntil = DateTime.fromMillisecondsSinceEpoch(lockoutMs);
+        // If lockout expired, reset
+        if (DateTime.now().isAfter(_pinLockoutUntil!)) {
+          _pinAttempts = 0;
+          _pinLockoutUntil = null;
+          await prefs.remove(_pinLockoutKey);
+        }
+      }
+      _pinRateLimitLoaded = true;
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Firestore] _loadPinRateLimitState failed: $e');
+      _pinRateLimitLoaded = true;
+    }
+  }
+
+  static Future<void> _savePinRateLimitState() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_pinAttemptsKey, _pinAttempts);
+      if (_pinLockoutUntil != null) {
+        await prefs.setInt(_pinLockoutKey, _pinLockoutUntil!.millisecondsSinceEpoch);
+      } else {
+        await prefs.remove(_pinLockoutKey);
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Firestore] _savePinRateLimitState failed: $e');
+    }
+  }
 
   // ─────────────────────────────────────────────────────────────────────────
   // CHAT HISTORY
@@ -168,7 +214,7 @@ class FirestoreService {
   Future<void> setPin(String pin) async {
     await init();
     try {
-      final encrypted = SecureEncryption.encrypt(pin, _encryptionPassword);
+      final encrypted = SecureEncryption.encryptData(pin, _encryptionPassword);
       await _doc('vault').set({
         'pin': encrypted,
         'pin_updated_at': FieldValue.serverTimestamp(),
@@ -181,20 +227,60 @@ class FirestoreService {
   }
 
   Future<bool> verifyPin(String pin) async {
+    await _loadPinRateLimitState();
+
+    // Check if currently locked out from too many failed attempts
+    if (_pinLockoutUntil != null && DateTime.now().isBefore(_pinLockoutUntil!)) {
+      if (kDebugMode) {
+        final remaining = _pinLockoutUntil!.difference(DateTime.now()).inSeconds;
+        debugPrint('verifyPin: locked out — try again in ${remaining}s');
+      }
+      return false;
+    }
+    // Reset lockout if expired
+    if (_pinLockoutUntil != null && DateTime.now().isAfter(_pinLockoutUntil!)) {
+      _pinAttempts = 0;
+      _pinLockoutUntil = null;
+      await _savePinRateLimitState();
+    }
+
     await init();
     try {
       final snap = await _doc('vault').get();
       if (snap.exists) {
         final data = snap.data() as Map<String, dynamic>?;
         final stored = data?['pin'] as String?;
-        if (stored == null || stored.isEmpty) return true;
+        if (stored == null || stored.isEmpty) {
+          _pinAttempts = 0;
+          return true;
+        }
         final decrypted = SecureEncryption.decrypt(stored, _encryptionPassword);
         final verified = (decrypted ?? '') == pin;
-        if (!verified) {
-          await _logAuditEvent('pin_verification_failed',
-              {'uid': FirebaseAuth.instance.currentUser?.uid});
+        if (verified) {
+          _pinAttempts = 0; // Reset on success
+          await _savePinRateLimitState();
+          return true;
+        } else {
+          _pinAttempts++;
+          await _savePinRateLimitState();
+          if (kDebugMode) {
+            debugPrint('verifyPin: failed attempt $_pinAttempts/$_maxPinAttempts');
+          }
+          if (_pinAttempts >= _maxPinAttempts) {
+            _pinLockoutUntil = DateTime.now().add(_pinLockoutDuration);
+            await _savePinRateLimitState();
+            if (kDebugMode) {
+              debugPrint('verifyPin: LOCKED OUT for $_pinLockoutDuration — '
+                  '$_maxPinAttempts failed attempts');
+            }
+          }
+          await _logAuditEvent('pin_verification_failed', {
+            'uid': FirebaseAuth.instance.currentUser?.uid,
+            'attempts': _pinAttempts,
+            'locked': _pinAttempts >= _maxPinAttempts,
+          });
+          return false;
         }
-        return verified;
       }
     } catch (e) {
       if (kDebugMode) debugPrint('verifyPin: $e');
@@ -231,10 +317,14 @@ class FirestoreService {
   }
 
   static bool _savingNotes = false;
+  static bool _deletingNotes = false;
 
   Future<void> saveSecretNote(String title, String content) async {
     await init();
-    if (_savingNotes) return;
+    if (_savingNotes || _deletingNotes) {
+      if (kDebugMode) debugPrint('saveSecretNote: skipped — another vault operation in progress');
+      return;
+    }
     _savingNotes = true;
     try {
       final notes = await getSecretNotes();
@@ -245,7 +335,7 @@ class FirestoreService {
         'ts': DateTime.now().toIso8601String(),
       });
       final encrypted =
-          SecureEncryption.encrypt(jsonEncode(notes), _encryptionPassword);
+          SecureEncryption.encryptData(jsonEncode(notes), _encryptionPassword);
       await _doc('vault').set({
         'notes': encrypted,
         'notes_updated_at': FieldValue.serverTimestamp(),
@@ -261,13 +351,16 @@ class FirestoreService {
 
   Future<void> deleteSecretNote(String id) async {
     await init();
-    if (_savingNotes) return;
-    _savingNotes = true;
+    if (_savingNotes || _deletingNotes) {
+      if (kDebugMode) debugPrint('deleteSecretNote: skipped — another vault operation in progress');
+      return;
+    }
+    _deletingNotes = true;
     try {
       final notes = await getSecretNotes();
       notes.removeWhere((n) => n['id'] == id);
       final encrypted =
-          SecureEncryption.encrypt(jsonEncode(notes), _encryptionPassword);
+          SecureEncryption.encryptData(jsonEncode(notes), _encryptionPassword);
       await _doc('vault').set({
         'notes': encrypted,
         'notes_updated_at': FieldValue.serverTimestamp(),
@@ -277,7 +370,7 @@ class FirestoreService {
     } catch (e) {
       if (kDebugMode) debugPrint('deleteSecretNote: $e');
     } finally {
-      _savingNotes = false;
+      _deletingNotes = false;
     }
   }
 

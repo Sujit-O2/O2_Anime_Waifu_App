@@ -95,10 +95,16 @@ import 'package:anime_waifu/services/utilities_core/proactive_worker.dart'
     show callbackDispatcher;
 import 'package:anime_waifu/services/utilities_core/quote_service.dart';
 import 'package:anime_waifu/services/utilities_core/weather_service.dart';
+import 'package:anime_waifu/services/utilities_core/offline_mode_service.dart';
+import 'package:anime_waifu/services/utilities_core/conversation_search_service.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/utils/load_wakeword_code.dart';
 import 'package:anime_waifu/utils/stt.dart';
 import 'package:anime_waifu/utils/tts.dart';
+import 'package:anime_waifu/utils/app_haptics.dart';
+import 'package:anime_waifu/utils/chat_pagination_helper.dart';
+import 'package:anime_waifu/widgets/dismissible_message.dart';
+import 'package:anime_waifu/widgets/empty_chat_state.dart';
 import 'package:anime_waifu/services/utilities_core/adaptive_performance_engine.dart';
 import 'package:anime_waifu/services/utilities_core/geo_intelligence_service.dart';
 import 'package:anime_waifu/widgets/app_lock_wrapper.dart';
@@ -5952,7 +5958,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
                               ),
                             )
                           else
-                            _buildEmptyChatState()
+                            const EmptyChatState()
                         ],
                       )
                     : Builder(builder: (context) {

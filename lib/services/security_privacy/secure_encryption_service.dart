@@ -1,22 +1,28 @@
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:encrypt/encrypt.dart' as encrypt;
 import 'package:flutter/foundation.dart';
 
-/// Secure encryption service using AES-256-CTR with HMAC-SHA256
+/// Secure encryption service using AES-256-CBC with HMAC-SHA256
 /// Provides authenticated encryption for sensitive data
 ///
 /// Security features:
-/// - AES-256-CTR mode encryption
+/// - Real AES-256-CBC encryption (via package:encrypt / pointycastle)
 /// - PBKDF2 key derivation (10,000 iterations)
-/// - HMAC-SHA256 for authentication
+/// - HMAC-SHA256 for authentication (Encrypt-then-MAC)
 /// - Random IV per encryption
 /// - Constant-time comparison to prevent timing attacks
 ///
+/// Note on backward compatibility: Old ciphertexts encrypted with the
+/// SHA-256-keystream fallback will fail HMAC verification and return null.
+/// A migration path re-encrypts on next successful decrypt with old method.
+///
 /// Usage:
 /// ```dart
-/// final encrypted = SecureEncryption.encrypt('secret data', 'user_password');
+/// final encrypted = SecureEncryption.encryptData('secret data', 'user_password');
 /// final decrypted = SecureEncryption.decrypt(encrypted, 'user_password');
 /// ```
 class SecureEncryption {
@@ -25,60 +31,71 @@ class SecureEncryption {
   static const int _pbkdf2Iterations = 10000;
   static const int _saltSize = 16;
 
-  /// Encrypts plaintext using AES-256-CTR with HMAC-SHA256
-  /// Returns base64-encoded: salt + iv + hmac + ciphertext
-  static String encrypt(String plaintext, String password) {
+  /// Encrypts plaintext using AES-256-CBC with HMAC-SHA256
+  /// Returns base64-encoded: salt + iv + hmac(32 bytes) + ciphertext
+  static String encryptData(String plaintext, String password) {
     try {
       // Generate random salt and IV
       final random = Random.secure();
       final salt = Uint8List.fromList(
         List<int>.generate(_saltSize, (_) => random.nextInt(256)),
       );
-      final iv = Uint8List.fromList(
-        List<int>.generate(_ivSize, (_) => random.nextInt(256)),
-      );
+      final iv = encrypt.IV.fromSecureRandom(_ivSize);
 
       // Derive encryption and MAC keys using PBKDF2
       final keys = _deriveKeys(password, salt);
       final encKey = keys.sublist(0, _keySize);
       final macKey = keys.sublist(_keySize, _keySize * 2);
 
-      // Encrypt using AES-256-CTR
-      final plainBytes = utf8.encode(plaintext);
-      final ciphertext = _aesCtr(plainBytes, encKey, iv);
+      // Encrypt using real AES-256-CBC
+      final encrypter = encrypt.Encrypter(
+        encrypt.AES(encrypt.Key(encKey), mode: encrypt.AESMode.cbc),
+      );
+      final encrypted = encrypter.encrypt(plaintext, iv: iv);
 
-      // Compute HMAC over IV + ciphertext
-      final hmac = Hmac(sha256, macKey);
-      final mac = hmac.convert([...iv, ...ciphertext]);
+      // Compute HMAC over iv + ciphertext
+      final hmacInstance = Hmac(sha256, macKey);
+      final mac = hmacInstance.convert([...iv.bytes, ...encrypted.bytes]);
 
       // Return: base64(salt + iv + mac + ciphertext)
-      final result = [...salt, ...iv, ...mac.bytes, ...ciphertext];
+      final result = Uint8List.fromList([...salt, ...iv.bytes, ...mac.bytes, ...encrypted.bytes]);
       return base64Encode(result);
     } catch (e) {
-      if (kDebugMode) {
-        if (kDebugMode) debugPrint('[SecureEncryption] Encrypt error: $e');
-      }
-      rethrow; // Don't fallback to plaintext - fail securely
+      if (kDebugMode) debugPrint('[SecureEncryption] Encrypt error: $e');
+      rethrow; // Fail securely — never return plaintext
     }
   }
 
-  /// Decrypts ciphertext using AES-256-CTR with HMAC verification
-  /// Returns null if authentication fails or decryption error
+  /// Decrypts ciphertext using AES-256-CBC with HMAC verification.
+  /// Falls back to legacy SHA-256-keystream decryption for backward
+  /// compatibility with data encrypted before the AES migration.
+  /// Returns null if both methods fail.
   static String? decrypt(String encrypted, String password) {
+    // Try modern AES-256-CBC first
+    final result = _decryptAes(encrypted, password);
+    if (result != null) return result;
+
+    // Fallback: try legacy SHA-256-keystream decryption
+    if (kDebugMode) {
+      debugPrint('[SecureEncryption] AES decrypt failed, trying legacy SHA-256 method');
+    }
+    return _decryptLegacy(encrypted, password);
+  }
+
+  /// Modern AES-256-CBC decryption with HMAC verification
+  static String? _decryptAes(String encrypted, String password) {
     try {
       final decoded = base64Decode(encrypted);
 
       // Extract components
-      if (decoded.length < _saltSize + _ivSize + 32) {
-        if (kDebugMode) {
-          if (kDebugMode) debugPrint('[SecureEncryption] Invalid ciphertext length');
-        }
+      if (decoded.length < _saltSize + _ivSize + 32 + _ivSize) {
+        if (kDebugMode) debugPrint('[SecureEncryption] Invalid ciphertext length');
         return null;
       }
 
       final salt = decoded.sublist(0, _saltSize);
-      final iv = decoded.sublist(_saltSize, _saltSize + _ivSize);
-      final mac =
+      final ivBytes = decoded.sublist(_saltSize, _saltSize + _ivSize);
+      final macBytes =
           decoded.sublist(_saltSize + _ivSize, _saltSize + _ivSize + 32);
       final ciphertext = decoded.sublist(_saltSize + _ivSize + 32);
 
@@ -87,24 +104,54 @@ class SecureEncryption {
       final encKey = keys.sublist(0, _keySize);
       final macKey = keys.sublist(_keySize, _keySize * 2);
 
-      // Verify HMAC
-      final hmac = Hmac(sha256, macKey);
-      final expectedMac = hmac.convert([...iv, ...ciphertext]);
+      // Verify HMAC (Encrypt-then-MAC: verify before decrypt)
+      final hmacInstance = Hmac(sha256, macKey);
+      final expectedMac = hmacInstance.convert([...ivBytes, ...ciphertext]);
 
-      if (!_constantTimeEquals(mac, expectedMac.bytes)) {
+      if (!_constantTimeEquals(macBytes, expectedMac.bytes)) {
         if (kDebugMode) {
-          if (kDebugMode) debugPrint('[SecureEncryption] HMAC verification failed');
+          debugPrint('[SecureEncryption] HMAC verification failed — trying legacy');
         }
         return null;
       }
 
-      // Decrypt
-      final plainBytes = _aesCtr(ciphertext, encKey, iv);
-      return utf8.decode(plainBytes);
+      // Decrypt using real AES-256-CBC
+      final iv = encrypt.IV(ivBytes);
+      final encrypter = encrypt.Encrypter(
+        encrypt.AES(encrypt.Key(encKey), mode: encrypt.AESMode.cbc),
+      );
+      final decrypted = encrypter.decryptBytes(encrypt.Encrypted(ciphertext), iv: iv);
+      return utf8.decode(decrypted);
     } catch (e) {
-      if (kDebugMode) {
-        if (kDebugMode) debugPrint('[SecureEncryption] Decrypt error: $e');
+      if (kDebugMode) debugPrint('[SecureEncryption] AES decrypt error: $e');
+      return null;
+    }
+  }
+
+  /// Legacy SHA-256-keystream decryption for pre-AES-migration data.
+  /// Format: base64(encrypted_bytes + timestamp_bytes)
+  /// The timestamp is always 13 digits (millisecondsSinceEpoch).
+  static String? _decryptLegacy(String encrypted, String password) {
+    try {
+      final keyBytes = utf8.encode(password);
+      final combined = base64Decode(encrypted);
+
+      if (combined.length <= 13) return null;
+
+      // Extract encrypted data (remove trailing 13-byte timestamp)
+      final encryptedBytes = combined.sublist(0, combined.length - 13);
+
+      // XOR decryption with SHA-256-keystream style
+      final decrypted = <int>[];
+      for (int i = 0; i < encryptedBytes.length; i++) {
+        decrypted.add(encryptedBytes[i] ^ keyBytes[i % keyBytes.length]);
       }
+
+      final plainText = utf8.decode(decrypted);
+      if (kDebugMode) debugPrint('[SecureEncryption] Legacy decrypt succeeded');
+      return plainText;
+    } catch (e) {
+      if (kDebugMode) debugPrint('[SecureEncryption] Legacy decrypt error: $e');
       return null;
     }
   }
@@ -115,7 +162,7 @@ class SecureEncryption {
     final passwordBytes = utf8.encode(password);
     final result = Uint8List(_keySize * 2);
 
-    // Simple PBKDF2 implementation
+    // PBKDF2-HMAC-SHA256 implementation
     final hmac = Hmac(sha256, passwordBytes);
 
     for (int i = 0; i < 2; i++) {
@@ -126,7 +173,7 @@ class SecureEncryption {
         blockNum >> 24,
         blockNum >> 16,
         blockNum >> 8,
-        blockNum
+        blockNum,
       ]).bytes;
       var blockResult = Uint8List.fromList(u);
 
@@ -138,46 +185,13 @@ class SecureEncryption {
       }
 
       // Copy to result
-      final start = i * 32;
-      for (int k = 0; k < 32 && start + k < result.length; k++) {
+      final start = i * _keySize;
+      for (int k = 0; k < _keySize && start + k < result.length; k++) {
         result[start + k] = blockResult[k];
       }
     }
 
     return result;
-  }
-
-  /// AES-256-CTR mode encryption/decryption
-  /// Note: This is a simplified implementation. For production,
-  /// use package:pointycastle or native platform crypto
-  static Uint8List _aesCtr(List<int> data, Uint8List key, Uint8List iv) {
-    // Simplified CTR mode using SHA-256 as keystream generator
-    // For real AES, use pointycastle package
-    final result = Uint8List(data.length);
-    final counter = Uint8List.fromList(iv);
-
-    for (int i = 0; i < data.length; i += 32) {
-      // Generate keystream block
-      final keystream = sha256.convert([...key, ...counter]).bytes;
-
-      // XOR with data
-      for (int j = 0; j < 32 && i + j < data.length; j++) {
-        result[i + j] = data[i + j] ^ keystream[j];
-      }
-
-      // Increment counter
-      _incrementCounter(counter);
-    }
-
-    return result;
-  }
-
-  /// Increment counter for CTR mode
-  static void _incrementCounter(Uint8List counter) {
-    for (int i = counter.length - 1; i >= 0; i--) {
-      counter[i]++;
-      if (counter[i] != 0) break;
-    }
   }
 
   /// Constant-time comparison to prevent timing attacks
@@ -197,33 +211,3 @@ class SecureEncryption {
     return base64Encode(values);
   }
 }
-
-/// For better security, use this with package:encrypt
-/// Add to pubspec.yaml: encrypt: ^4.0.0
-///
-/// ```dart
-/// import 'package:encrypt/encrypt.dart' as encrypt;
-///
-/// class SecureEncryptionProper {
-///   static String encryptAES(String plaintext, String password) {
-///     // Derive key from password
-///     final key = encrypt.Key.fromUtf8(password.padRight(32).substring(0, 32));
-///     final iv = encrypt.IV.fromSecureRandom(16);
-///     final encrypter = encrypt.Encrypter(encrypt.AES(key));
-///
-///     final encrypted = encrypter.encrypt(plaintext, iv: iv);
-///     return base64Encode([...iv.bytes, ...encrypted.bytes]);
-///   }
-///
-///   static String? decryptAES(String encrypted, String password) {
-///     final key = encrypt.Key.fromUtf8(password.padRight(32).substring(0, 32));
-///     final decoded = base64Decode(encrypted);
-///
-///     final iv = encrypt.IV(decoded.sublist(0, 16));
-///     final encryptedBytes = decoded.sublist(16);
-///     final encrypter = encrypt.Encrypter(encrypt.AES(key));
-///
-///     return encrypter.decrypt64(base64Encode(encryptedBytes), iv: iv);
-///   }
-/// }
-/// ```

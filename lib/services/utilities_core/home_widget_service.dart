@@ -28,10 +28,14 @@ class HomeWidgetService {
   static Future<void> initialize() async {
     try {
       await HomeWidget.setAppGroupId(appGroupId);
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[HomeWidget] setAppGroupId failed: $e');
+    }
     try {
       await HomeWidget.registerInteractivityCallback(interactiveCallback);
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[HomeWidget] registerInteractivityCallback failed: $e');
+    }
   }
 
   /// Save a key-value pair

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:http/http.dart' as http;
 
 class NewsService {
@@ -32,7 +33,9 @@ class NewsService {
 
         return top5;
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[NewsService] getTopHeadlines failed: $e');
+    }
     return _fallbackHeadlines.join('\n');
   }
 }
