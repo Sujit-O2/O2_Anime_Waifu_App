@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/ai_personalization/ai_content_service.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/services/games_gamification/game_progress_db.dart';
 
 class LoveQuizPage extends StatefulWidget {
@@ -41,7 +42,8 @@ class _LoveQuizPageState extends State<LoveQuizPage>
     try {
       final list = await AiContentService.getLoveQuiz();
       if (mounted) { setState(() { _questions = list; _loading = false; }); _fadeCtrl.forward(); }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[LoveQuiz] _load failed: $e');
       if (mounted) setState(() => _loading = false);
     }
   }

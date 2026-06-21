@@ -1,6 +1,7 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -94,7 +95,9 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
       if (mounted) {
         setState(() {});
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[StoryGame] _loadHistory decode failed: $e');
+    }
   }
 
   Future<void> _saveHistory() async {
@@ -145,7 +148,8 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
       _storyLog.add(<String, dynamic>{'role': 'ai', 'text': response});
       _turnCount++;
       AffectionService.instance.addPoints(2);
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[StoryGame] _sendAction failed: $e');
       _storyLog.add(<String, dynamic>{
         'role': 'ai',
         'text': 'The story pauses. Something went wrong. Try again when ready.',

@@ -1,5 +1,6 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -114,7 +115,9 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
             _started = _storyMessages.isNotEmpty;
           });
         }
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[StoryAdventure] _loadStory failed: $e');
+      }
     }
   }
 

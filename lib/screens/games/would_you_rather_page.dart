@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/ai_personalization/ai_content_service.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 class WouldYouRatherPage extends StatefulWidget {
@@ -67,7 +68,8 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
         });
         _slideCtrl.forward();
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[WYR] _load failed: $e');
       if (mounted) {
         setState(() => _loading = false);
       }

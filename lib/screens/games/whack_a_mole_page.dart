@@ -66,6 +66,7 @@ class _WhackAMolePageState extends State<WhackAMolePage>
       _activeMole = -1;
     });
     _gameTimer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) { t.cancel(); return; }
       if (_timeLeft > 0) {
         setState(() => _timeLeft--);
       } else {
@@ -81,7 +82,7 @@ class _WhackAMolePageState extends State<WhackAMolePage>
     final speed = max(300, 800 - _level * 50);
 
     _moleTimer = Timer.periodic(Duration(milliseconds: speed), (t) {
-      if (!_playing) { t.cancel(); return; }
+      if (!mounted || !_playing) { t.cancel(); return; }
       setState(() {
         _activeMole = Random().nextInt(9);
       });

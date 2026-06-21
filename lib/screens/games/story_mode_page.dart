@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -63,7 +64,9 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
           _chapters = (data['chapters'] as List).map((e) => Map<String, dynamic>.from(e as Map)).toList();
         });
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[StoryMode] _loadLastStory failed: $e');
+    }
   }
 
   Future<void> _startStory(Map<String, dynamic> starter) async {
@@ -87,7 +90,8 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
         await Future.delayed(const Duration(milliseconds: 100));
         if (_scroll.hasClients) _scroll.animateTo(_scroll.position.maxScrollExtent, duration: const Duration(milliseconds: 400), curve: Curves.easeOut);
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[StoryMode] _continueStory failed: $e');
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -106,7 +110,9 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
         final ref = await FirebaseFirestore.instance.collection('users').doc(_uid).collection('storyChapters').add(data);
         _docId = ref.id;
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[StoryMode] _saveStory failed: $e');
+    }
   }
 
   @override

@@ -73,6 +73,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
     setState(() { _executing = true; });
     _executeCtrl.forward(from: 0);
     await Future.delayed(const Duration(milliseconds: 600));
+    if (!mounted) return;
     setState(() {
       target['dead'] = true;
       target['hp'] = 0;

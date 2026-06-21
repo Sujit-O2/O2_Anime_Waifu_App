@@ -1,6 +1,7 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
 import 'dart:math';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -109,7 +110,9 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
           _target = _AnimeTarget.fromJson(p);
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Wordle] _loadDailyAnime failed: $e');
+    }
     // Fallback: use hardcoded anime if API fails
     if (_target == null) {
       final fallbackAnime = [
@@ -154,7 +157,9 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
             .map((dynamic a) => _AnimeTarget.fromJson(a as Map<String, dynamic>))
             .toList());
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Wordle] _searchSuggestions failed: $e');
+    }
   }
 
   void _submitGuess(_AnimeTarget guess) {

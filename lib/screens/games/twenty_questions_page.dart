@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -50,14 +51,18 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage> with SingleTi
           _zerotwoWins = (snap['zerotwoWins'] as int?) ?? 0;
         });
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[TwentyQ] _loadStats failed: $e');
+    }
   }
 
   Future<void> _saveStats() async {
     try {
       await FirebaseFirestore.instance.collection('users').doc(_uid).collection('twentyQStats').doc('record')
           .set({'wins': _wins, 'zerotwoWins': _zerotwoWins, 'updatedAt': FieldValue.serverTimestamp()});
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[TwentyQ] _saveStats failed: $e');
+    }
   }
 
   Future<void> _startGame(String topic) async {
@@ -83,7 +88,8 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage> with SingleTi
           _loading = false;
         });
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[TwentyQ] _askQuestion failed: $e');
       if (mounted) setState(() => _loading = false);
     }
   }

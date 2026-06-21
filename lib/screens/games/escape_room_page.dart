@@ -98,6 +98,7 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
 
   void _startTimer() {
     _countdown = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) { t.cancel(); return; }
       if (_timer > 0 && !_escaped) {
         setState(() => _timer--);
       } else if (_timer <= 0) {
