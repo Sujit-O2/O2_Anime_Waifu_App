@@ -1690,7 +1690,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                             await prefs.remove(PrefsKeys.selectedPersona);
                             await prefs.remove(PrefsKeys.sleepModeEnabled);
                             await prefs.remove(PrefsKeys.proactiveEnabled);
-                          } catch (_) {}
+                          } catch (e) {
+                            if (kDebugMode) debugPrint('[Settings] Sign-out prefs cleanup failed: $e');
+                          }
                           if (!context.mounted) return;
                           // ignore: use_build_context_synchronously (mounted check above)
                           final nav = Navigator.of(context);

@@ -1,5 +1,6 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -66,7 +67,9 @@ class _DreamModePageState extends State<DreamModePage>
         if (!mounted) return;
         setState(() =>
             _dreams = (jsonDecode(raw) as List).cast<Map<String, dynamic>>());
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[DreamMode] _loadDreams failed: $e');
+      }
     }
   }
 

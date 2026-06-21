@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -307,11 +308,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         if (confirm == true) {
                           try {
                             await FirebaseAuth.instance.signOut();
-                          } catch (_) {}
+                          } catch (e) {
+                            if (kDebugMode) debugPrint('[Profile] signOut failed: $e');
+                          }
                           try {
                             final prefs = await SharedPreferences.getInstance();
                             await prefs.clear();
-                          } catch (_) {}
+                          } catch (e) {
+                            if (kDebugMode) debugPrint('[Profile] prefs.clear failed: $e');
+                          }
                           if (!context.mounted) return;
                           Navigator.of(context).popUntil((r) => r.isFirst);
                         }

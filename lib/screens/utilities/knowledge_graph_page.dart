@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -36,7 +37,9 @@ class _KnowledgeGraphPageState extends State<KnowledgeGraphPage> {
       try {
         if (!mounted) return;
         setState(() => _nodes = (jsonDecode(d) as List).cast<Map<String, dynamic>>());
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[KnowledgeGraph] _load failed: $e');
+      }
     }
   }
 

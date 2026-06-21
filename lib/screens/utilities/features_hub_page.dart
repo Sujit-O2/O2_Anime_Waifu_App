@@ -1649,7 +1649,33 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
     required int totalItems,
     required int visibleItems,
   }) {
-    return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    final tokens = context.appTokens;
+    return AnimatedEntry(
+      index: 0,
+      child: GlassCard(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.diamond_rounded, color: theme.colorScheme.primary, size: 20),
+                const SizedBox(width: 8),
+                Text('$visibleItems of $totalItems features',
+                    style: GoogleFonts.outfit(
+                        color: theme.colorScheme.onSurface,
+                        fontWeight: FontWeight.w700,
+                        fontSize: 15)),
+              ],
+            ),
+            const SizedBox(height: 8),
+            WaifuCommentary(mood: commentaryMood),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildCategoryCard(_HubCategory cat, int idx) {

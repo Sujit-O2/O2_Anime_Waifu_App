@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -60,7 +61,7 @@ class _HabitStreakPageState extends State<HabitStreakPage>
   Future<void> _loadHabits() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString('habit_streaks') ?? '[]';
-    try { _habits = (jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e)).toList(); } catch (_) {}
+    try { _habits = (jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e)).toList(); } catch (e) { if (kDebugMode) debugPrint('[HabitStreak] _loadHabits failed: $e'); }
     if (mounted) setState(() {});
   }
 

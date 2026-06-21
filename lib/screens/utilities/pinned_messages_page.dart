@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -56,7 +57,9 @@ class _PinnedMessagesPageState extends State<PinnedMessagesPage>
         setState(() => _pins =
             list.map((e) => Map<String, dynamic>.from(e as Map)).toList());
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[PinnedMessages] _load failed: $e');
+    }
     setState(() => _loading = false);
   }
 

@@ -1,5 +1,6 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -45,7 +46,7 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
 
   Future<void> _load() async {
     final p = await SharedPreferences.getInstance();
-    try { _history = (jsonDecode(p.getString('qr_history_data') ?? '[]') as List).cast<Map<String, dynamic>>(); } catch (_) {}
+    try { _history = (jsonDecode(p.getString('qr_history_data') ?? '[]') as List).cast<Map<String, dynamic>>(); } catch (e) { if (kDebugMode) debugPrint('[QR] _load failed: $e'); }
     if (!mounted) return;
     setState(() {});
   }
@@ -94,7 +95,7 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
     if (_scannedData == null) return;
     switch (_scannedType) {
       case 'url':
-        try { await launchUrl(Uri.parse(_scannedData!), mode: LaunchMode.externalApplication); } catch (_) {}
+        try { await launchUrl(Uri.parse(_scannedData!), mode: LaunchMode.externalApplication); } catch (e) { if (kDebugMode) debugPrint('[QR] launchUrl failed: $e'); }
         break;
       default:
         Clipboard.setData(ClipboardData(text: _scannedData!));

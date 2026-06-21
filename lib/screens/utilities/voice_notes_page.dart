@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -58,7 +59,8 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
           _loading = false;
         });
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[VoiceNotes] Load failed: $e');
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -85,17 +87,20 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
       await doc.set({
         'title': title,
         'content': content,
-        'ts': FieldValue.serverTimestamp()
-      });
-    } catch (_) {}
+        'ts': FieldValue.serverTimestamp()      });
+    } catch (e) {
+      if (kDebugMode) debugPrint('[VoiceNotes] Save failed: $e');
+    }
   }
+
 
   Future<void> _deleteNote(int i) async {
     final note = _notes[i];
     setState(() => _notes.removeAt(i));
-    try {
-      await _col.doc(note['id']?.toString() ?? '').delete();
-    } catch (_) {}
+    try {          await _col.doc(note['id']?.toString() ?? '').delete();
+        } catch (e) {
+          if (kDebugMode) debugPrint('[VoiceNotes] Delete failed: $e');
+        }
   }
 
   @override
