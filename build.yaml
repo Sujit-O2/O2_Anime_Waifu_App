@@ -1,0 +1,5 @@
+targets:
+  $default:
+    native_assets:
+      # Disable objective_c for Android builds - it's iOS/macOS only
+      objective_c: false

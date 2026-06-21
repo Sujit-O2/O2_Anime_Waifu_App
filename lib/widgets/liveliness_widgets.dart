@@ -722,22 +722,26 @@ class _EnhancedTypingIndicatorState extends State<EnhancedTypingIndicator>
     _startBounce();
   }
 
-  void _startBounce() async {
+  Timer? _bounceTimer;
+
+  void _startBounce() {
     final speed = _speedMs(widget.moodLabel);
-    while (mounted) {
+    _bounceTimer = Timer.periodic(Duration(milliseconds: speed + 100), (timer) async {
+      if (!mounted) { timer.cancel(); return; }
       for (int i = 0; i < 3; i++) {
-        if (!mounted) break;
+        if (!mounted) { timer.cancel(); return; }
         unawaited(_dotCtrls[i].forward().then((_) {
           if (mounted) _dotCtrls[i].reverse();
         }));
         await Future.delayed(Duration(milliseconds: (speed * 0.6).round()));
+        if (!mounted) { timer.cancel(); return; }
       }
-      await Future.delayed(Duration(milliseconds: speed + 100));
-    }
+    });
   }
 
   @override
   void dispose() {
+    _bounceTimer?.cancel();
     for (final c in _dotCtrls) {
       c.dispose();
     }

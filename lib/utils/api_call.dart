@@ -91,8 +91,11 @@ class ApiService {
     String? modelOverride,
   }) async {
     // Check response cache for duplicate rapid-fire requests
-    final cacheKey = messages.isNotEmpty
-        ? messages.last['content']?.toString().hashCode.toString() ?? ''
+    // Use a content hash of the last user message + model to avoid collisions
+    final lastContent = messages.isNotEmpty ? messages.last['content']?.toString() ?? '' : '';
+    final modelKey = modelOverride ?? _effectiveModel;
+    final cacheKey = lastContent.isNotEmpty
+        ? '${lastContent.hashCode}_${modelKey.hashCode}'
         : '';
     if (cacheKey.isNotEmpty) {
       final cached = _responseCache[cacheKey];
@@ -119,6 +122,7 @@ class ApiService {
 
     if (keys.isEmpty) {
       final lastUserMsg = messages.last['content']?.toString() ?? '';
+      if (kDebugMode) debugPrint('[API] No API keys configured — using offline fallback');
       return OfflineAiService.instance.generateLocalResponse(
         lastUserMsg,
         'Normal',
@@ -278,7 +282,7 @@ class ApiService {
         errors.add(Exception('Timeout with key ${idx + 1}'));
       } catch (e) {
         if (kDebugMode)
-          debugPrint('API Key ${idx + 1}/${keys.length} failed: $e');
+          debugPrint('API Key ${idx + 1}/${keys.length} failed: ${e.runtimeType}: $e');
         errors.add(e is Exception ? e : Exception(e.toString()));
       }
     }

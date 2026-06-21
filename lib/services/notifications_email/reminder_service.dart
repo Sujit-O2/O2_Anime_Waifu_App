@@ -86,7 +86,9 @@ class ReminderService {
   static Future<void> clearFired() async {
     final prefs = await SharedPreferences.getInstance();
     final all = await getAllReminders();
-    final pending = all.where((r) => !r.fired).toList();
+    final now = DateTime.now();
+    // Remove fired reminders AND expired reminders (past trigger time + 1hr grace)
+    final pending = all.where((r) => !r.fired && r.triggerAt.isAfter(now.subtract(const Duration(hours: 1)))).toList();
     await prefs.setString(
         _prefKey, jsonEncode(pending.map((r) => r.toJson()).toList()));
   }

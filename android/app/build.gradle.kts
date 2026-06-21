@@ -1,14 +1,14 @@
 plugins {
     id("com.android.application")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
     id("com.google.gms.google-services")
 }
 
 android {
     namespace = "com.example.anime_waifu"
-    compileSdk = 37
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
+
     buildFeatures {
         buildConfig = true
     }
@@ -16,7 +16,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-        // Desugaring support for Java APIs on older Android versions
         isCoreLibraryDesugaringEnabled = true
     }
 
@@ -31,10 +30,7 @@ android {
                 "META-INF/*.kotlin_module",
             )
         }
-        // Prevent duplicate native lib conflicts from ONNX/Firebase/etc
         jniLibs {
-            // false = AGP streams .so from APK at runtime (minSdk 24+ safe)
-            // avoids decompressing all native libs into heap during packaging
             useLegacyPackaging = false
             pickFirsts += setOf(
                 "lib/x86/libc++_shared.so",
@@ -47,8 +43,8 @@ android {
 
     defaultConfig {
         applicationId = "com.example.anime_waifu"
-        minSdkVersion(24)
-        targetSdkVersion(37)
+        minSdk = 24
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         ndk {
@@ -73,14 +69,15 @@ android {
     }
 }
 
-// mobile_scanner: use Play Services dynamic download instead of bundled ML Kit model (~8-15MB saved)
-project.ext.set("dev.steenbakker.mobile_scanner.useUnbundled", "true")
-
-kotlin {
+// Set Kotlin JVM target outside android block (required for AGP 9+ / Kotlin 2.x)
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
+
+// mobile_scanner: use Play Services dynamic download instead of bundled ML Kit model
+project.ext.set("dev.steenbakker.mobile_scanner.useUnbundled", "true")
 
 flutter {
     source = "../.."
@@ -90,8 +87,6 @@ dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     implementation("pl.droidsonroids.gif:android-gif-drawable:1.2.29")
     implementation("androidx.cardview:cardview:1.0.0")
-    // ONNX Runtime for on-device Whisper STT + Sentiment Analysis
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
-    // Gson for JSON parsing theme colors
     implementation("com.google.code.gson:gson:2.11.0")
 }

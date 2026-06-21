@@ -63,12 +63,12 @@ class WakeWordService {
   static const int _targetFrames = 96; // 0.96 sec at 100 frames/sec
 
   // ── Multi-threshold confirmation engine ──────────────────────────────────
-  // Balanced: strict enough to avoid false triggers, loose enough for noisy areas
-  static const double _fastPassThreshold = 0.999;
-  static const double _detectFloor = 0.990;
+  // Tuned for noisy environments: model outputs ~0.60–0.80 in noise, not 0.99+
+  static const double _fastPassThreshold = 0.85;
+  static const double _detectFloor = 0.60;
   static const int _confirmWindow = 8;
-  static const int _confirmQuorum = 5;
-  static const double _varianceCap = 0.002;
+  static const int _confirmQuorum = 4;
+  static const double _varianceCap = 0.015;
   final Float64List _confirmBuf = Float64List(_confirmWindow);
   int _confirmCount = 0;
   int _confirmWriteIndex = 0;
