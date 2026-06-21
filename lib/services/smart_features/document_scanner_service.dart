@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 
@@ -68,7 +69,8 @@ class DocumentScannerService {
       return decoded
           .map((e) => ScannedDocument.fromJson(e as Map<String, dynamic>))
           .toList();
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[DocScanner] _loadDocuments failed: $e');
       return [];
     }
   }
@@ -105,7 +107,8 @@ class DocumentScannerService {
       final summary = await ApiService()
           .sendConversation([{'role': 'user', 'content': prompt}]);
       return summary;
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[DocScanner] summarizeDocument failed: $e');
       return 'Unable to generate summary. Please try again.';
     }
   }
@@ -117,7 +120,8 @@ class DocumentScannerService {
       final result = await ApiService()
           .sendConversation([{'role': 'user', 'content': prompt}]);
       return result;
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[DocScanner] extractKeyInfo failed: $e');
       return 'Unable to extract key information. Please try again.';
     }
   }
@@ -138,7 +142,8 @@ class DocumentScannerService {
       final results = await Future.wait([summaryFuture, keyInfoFuture]);
       summary = results[0];
       keyInfo = results[1];
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[DocScanner] analyzeAndSaveDocument failed: $e');
       summary = 'Summary pending';
       keyInfo = 'Key info pending';
     }
@@ -166,7 +171,8 @@ class DocumentScannerService {
     final documents = await _loadDocuments();
     try {
       return documents.firstWhere((d) => d.id == id);
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[DocScanner] getDocumentById failed: $e');
       return null;
     }
   }
@@ -234,7 +240,8 @@ class DocumentScannerService {
         }
       ]);
       return result;
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[DocScanner] scanImageFromBytes failed: $e');
       return 'Failed to scan image. Please try again.';
     }
   }

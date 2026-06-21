@@ -495,7 +495,9 @@ class DiscordIntegrationManager {
         try {
           final user = DiscordUser.fromJson(jsonDecode(stored));
           _linkedUsers[user.appUserId] = user;
-        } catch (_) {}
+        } catch (e) {
+          if (kDebugMode) debugPrint('[Discord] Failed to load linked user: $e');
+        }
       }
     }
   }

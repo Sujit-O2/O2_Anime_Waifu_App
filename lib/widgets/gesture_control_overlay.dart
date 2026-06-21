@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sensors_plus/sensors_plus.dart';
@@ -81,8 +82,8 @@ class _GestureControlOverlayState extends State<GestureControlOverlay> with Widg
     }, onError: (_) {
       // Sensor unavailable on this device — silently degrade
     });
-    } catch (_) {
-      // Sensor API not available
+    } catch (e) {
+      if (kDebugMode) debugPrint('[GestureOverlay] shake detection init failed: $e');
     }
   }
 

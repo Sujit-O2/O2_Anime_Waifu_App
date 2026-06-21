@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -235,7 +236,8 @@ class RelationshipProgressionService {
       return RelationshipState.fromJson(
         jsonDecode(raw) as Map<String, dynamic>,
       );
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Relationship] _readLocalState failed: $e');
       return RelationshipState.initial();
     }
   }

@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
@@ -61,7 +62,9 @@ class LifeEventsService {
           }
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[LifeEvents] initializeIfNeeded failed: $e');
+    }
   }
 
   // ── Record "I love you" moment ─────────────────────────────────────────────
@@ -74,7 +77,9 @@ class LifeEventsService {
         await _doc?.update({'firstLoveYouDate': FieldValue.serverTimestamp()});
         await _saveEvent(LifeEventType.firstLoveYou, 'You said "I love you" for the first time 💕');
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[LifeEvents] recordFirstLoveYou failed: $e');
+    }
   }
 
   // ── Save custom event ──────────────────────────────────────────────────────
@@ -85,7 +90,9 @@ class LifeEventsService {
         'description': description,
         'date':        FieldValue.serverTimestamp(),
       });
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[LifeEvents] _saveEvent failed: $e');
+    }
   }
 
   // ── Load all milestones data ───────────────────────────────────────────────
@@ -96,7 +103,8 @@ class LifeEventsService {
       final data = snap.data();
       if (data == null) return null;
       return LifeEventData.fromMap(data);
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[LifeEvents] loadData failed: $e');
       return null;
     }
   }
@@ -106,7 +114,8 @@ class LifeEventsService {
     try {
       final snap = await _eventsCol?.orderBy('date', descending: true).limit(50).get();
       return snap?.docs.map((d) => LifeEvent.fromDoc(d)).toList() ?? [];
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[LifeEvents] loadAllEvents failed: $e');
       return [];
     }
   }
@@ -146,7 +155,8 @@ class LifeEventsService {
         }
       }
       return null;
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[LifeEvents] checkAndTriggerMilestone failed: $e');
       return null;
     }
   }

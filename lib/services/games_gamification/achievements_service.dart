@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 
@@ -121,7 +122,8 @@ class AchievementsService extends ChangeNotifier {
   static AchievementDef? getById(String id) {
     try {
       return all.firstWhere((a) => a.id == id);
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Achievements] getById failed: $e');
       return null;
     }
   }

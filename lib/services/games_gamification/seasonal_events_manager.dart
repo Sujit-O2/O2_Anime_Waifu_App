@@ -266,7 +266,9 @@ class SeasonalEventsManager {
         return List<Mission>.from(
           (jsonDecode(stored) as List).map((m) => Mission.fromJson(m))
         );
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[SeasonalEvents] getDailyMissions decode failed: $e');
+      }
     }
 
     final missions = [

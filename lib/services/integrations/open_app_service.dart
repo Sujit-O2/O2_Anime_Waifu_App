@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:permission_handler/permission_handler.dart';
@@ -77,7 +78,9 @@ class OpenAppService {
         return OpenAppActionResult(
             launched: true, assistantMessage: 'Opened ${_titleCase(appName)}.');
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] openAppByName failed for $appName: $e');
+    }
     return OpenAppActionResult(
         launched: false,
         assistantMessage:
@@ -127,7 +130,9 @@ class OpenAppService {
               launched: true,
               assistantMessage: 'Calling $number now~ 📞');
         }
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[OpenApp] makePhoneCall failed: $e');
+      }
     }
 
     // Fallback: open dialer with number pre-filled (user taps call)
@@ -139,7 +144,9 @@ class OpenAppService {
             launched: true,
             assistantMessage: 'Opening dialer for $number — tap call to dial~ 📞');
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] dialer launch failed: $e');
+    }
     return OpenAppActionResult(
         launched: false,
         assistantMessage: 'Could not open the dialer for $number.');
@@ -164,7 +171,9 @@ class OpenAppService {
         return OpenAppActionResult(
             launched: true, assistantMessage: 'Searching for "$query".');
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] webSearch failed: $e');
+    }
     return const OpenAppActionResult(
         launched: false, assistantMessage: 'Could not open the browser.');
   }
@@ -188,7 +197,9 @@ class OpenAppService {
         return OpenAppActionResult(
             launched: true, assistantMessage: 'Opening $url.');
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] openUrl failed: $e');
+    }
     return const OpenAppActionResult(
         launched: false, assistantMessage: 'Could not open that URL.');
   }
@@ -217,7 +228,9 @@ class OpenAppService {
       await launchUrl(mapsUri, mode: LaunchMode.externalApplication);
       return OpenAppActionResult(
           launched: true, assistantMessage: 'Opening maps for $place.');
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] mapsNavigate failed: $e');
+    }
     return OpenAppActionResult(
         launched: false, assistantMessage: 'Could not open maps for $place.');
   }
@@ -266,7 +279,9 @@ class OpenAppService {
             launched: true,
             assistantMessage: 'Alarm set $displayStr, Darling.');
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] setAlarm failed: $e');
+    }
     return OpenAppActionResult(
         launched: false,
         assistantMessage: 'Could not set alarm for $displayStr.');
@@ -316,7 +331,9 @@ class OpenAppService {
         return OpenAppActionResult(
             launched: true, assistantMessage: 'Timer set for $durationStr.');
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] setTimer failed: $e');
+    }
     return const OpenAppActionResult(
         launched: false, assistantMessage: 'Could not set timer.');
   }
@@ -335,7 +352,9 @@ class OpenAppService {
       await _nativeChannel.invokeMethod('shareText', {'text': text});
       return const OpenAppActionResult(
           launched: true, assistantMessage: 'Sharing that for you.');
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] shareText failed: $e');
+    }
     return const OpenAppActionResult(
         launched: false, assistantMessage: 'Could not open the share menu.');
   }
@@ -363,7 +382,9 @@ class OpenAppService {
           .invokeMethod<String>('openAppByName', {'query': 'calendar'});
       return const OpenAppActionResult(
           launched: true, assistantMessage: 'Opening calendar.');
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] openCalendar failed: $e');
+    }
     return const OpenAppActionResult(
         launched: false, assistantMessage: 'Could not open the calendar.');
   }
@@ -398,7 +419,9 @@ class OpenAppService {
             launched: true,
             assistantMessage: turnOn ? 'Flashlight on.' : 'Flashlight off.');
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] flashlight failed: $e');
+    }
     return OpenAppActionResult(
         launched: false,
         assistantMessage:
@@ -420,7 +443,9 @@ class OpenAppService {
         return OpenAppActionResult(
             launched: true, assistantMessage: '$emoji Battery is at $level%.');
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] batteryStatus failed: $e');
+    }
     return const OpenAppActionResult(
         launched: false, assistantMessage: 'Could not read battery level.');
   }
@@ -443,7 +468,9 @@ class OpenAppService {
       await _nativeChannel.invokeMethod('setVolume', {'level': level});
       return OpenAppActionResult(
           launched: true, assistantMessage: 'Volume set to $level%.');
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] volumeSet failed: $e');
+    }
     return const OpenAppActionResult(
         launched: false, assistantMessage: 'Could not change the volume.');
   }
@@ -461,7 +488,9 @@ class OpenAppService {
           assistantMessage: connected
               ? '📶 Connected to WiFi.'
               : '📵 Not connected to WiFi right now.');
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] wifiCheck failed: $e');
+    }
     return const OpenAppActionResult(
         launched: false, assistantMessage: 'Could not check WiFi status.');
   }
@@ -518,7 +547,9 @@ class OpenAppService {
                   ? 'Previous track.'
                   : 'Music control applied.';
       return OpenAppActionResult(launched: true, assistantMessage: msg);
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] musicControl failed: $e');
+    }
     return const OpenAppActionResult(
         launched: false, assistantMessage: 'Could not control music.');
   }
@@ -676,7 +707,9 @@ $reminderText''';
       await launchUrl(ytWeb, mode: LaunchMode.externalApplication);
       return OpenAppActionResult(
           launched: true, assistantMessage: 'Opening YouTube for "$query".');
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] youtubePlay failed: $e');
+    }
     return const OpenAppActionResult(
         launched: false, assistantMessage: 'Could not open YouTube.');
   }
@@ -707,7 +740,9 @@ $reminderText''';
         return const OpenAppActionResult(
             launched: true, assistantMessage: 'Opening WhatsApp.');
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] whatsapp failed: $e');
+    }
     return const OpenAppActionResult(
         launched: false,
         assistantMessage: 'Could not open WhatsApp. Is it installed?');
@@ -736,7 +771,9 @@ $reminderText''';
                 ? 'Opening DND settings. Toggle it on there, Darling.'
                 : 'Opening DND settings. Toggle it off there, Darling.');
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] dndToggle failed: $e');
+    }
     return const OpenAppActionResult(
         launched: false, assistantMessage: 'Could not open DND settings.');
   }
@@ -766,7 +803,9 @@ $reminderText''';
             launched: true,
             assistantMessage: 'Adding "$title" to your calendar.');
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] addCalendarEvent failed: $e');
+    }
     // Fallback: open calendar
     try {
       await _nativeChannel.invokeMethod<bool>(
@@ -776,7 +815,9 @@ $reminderText''';
           'category': 'android.intent.category.APP_CALENDAR'
         },
       );
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] calendar fallback failed: $e');
+    }
     return OpenAppActionResult(
         launched: true, assistantMessage: 'Opening calendar for "$title".');
   }
@@ -860,8 +901,9 @@ $reminderText''';
           return OpenAppActionResult(
               launched: true, assistantMessage: 'Translation: **$translated**');
         }
-      }
-    } catch (_) {}
+      }    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] translate failed: $e');
+    }
     return const OpenAppActionResult(
         launched: false,
         assistantMessage:
@@ -887,7 +929,9 @@ $reminderText''';
           launched: true,
           assistantMessage:
               '🍅 Pomodoro started! I\'ll remind you in $minutes minutes, Darling. Stay focused~ 💪');
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] pomodoro failed: $e');
+    }
     return OpenAppActionResult(
         launched: false,
         assistantMessage:
@@ -933,7 +977,8 @@ $reminderText''';
       return const OpenAppActionResult(
           launched: true,
           assistantMessage: 'Your clipboard is empty, Darling.');
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] clipboard failed: $e');
       return const OpenAppActionResult(
           launched: false,
           assistantMessage:
@@ -979,7 +1024,8 @@ $reminderText''';
       return OpenAppActionResult(
           launched: true,
           assistantMessage: 'Here are your recent notifications:\n$lines');
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] readNotifications failed: $e');
       return const OpenAppActionResult(
           launched: false,
           assistantMessage:
@@ -1004,7 +1050,8 @@ $reminderText''';
       }
       return const OpenAppActionResult(
           launched: true, assistantMessage: 'No messages found, Darling.');
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] readSms failed: $e');
       return const OpenAppActionResult(
           launched: false,
           assistantMessage:
@@ -1035,11 +1082,10 @@ $reminderText''';
       return OpenAppActionResult(
           launched: true,
           assistantMessage:
-              'I couldn\'t find anyone named "$name" in your contacts.');
-    } catch (_) {
+              'I couldn\'t find anyone named "$name" in your contacts.');    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] contactLookup failed: $e');
       return const OpenAppActionResult(
-          launched: false,
-          assistantMessage: 'I need contacts permission to look that up.');
+          launched: false, assistantMessage: 'I need contacts permission to look that up.');
     }
   }
 
@@ -1100,13 +1146,17 @@ $reminderText''';
     try {
       final w = await WeatherService.getWeather('Bhubaneswar');
       weatherInfo = w;
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] morningRoutine weather failed: $e');
+    }
 
     String quoteInfo = '';
     try {
       final q = QuoteService.getDailyQuote();
       quoteInfo = '\n\nQuote for today: "$q"';
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] morningRoutine quote failed: $e');
+    }
 
     // Reward for checking in morning
     await AffectionService.instance.addPoints(10);
