@@ -8,6 +8,7 @@ import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/utilities_core/home_widget_service.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// Manages the affection/relationship system.
 /// Data is cached locally and merged with Firestore on sign-in.

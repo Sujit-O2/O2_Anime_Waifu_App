@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 class AppThemeNotifier extends ChangeNotifier {
   static final AppThemeNotifier instance = AppThemeNotifier._();

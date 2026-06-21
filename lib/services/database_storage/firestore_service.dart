@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/security_privacy/secure_encryption_service.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// Single cloud-storage service. All per-user data lives here.
 /// Collections:

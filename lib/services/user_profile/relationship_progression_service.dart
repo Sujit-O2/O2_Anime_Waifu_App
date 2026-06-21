@@ -9,6 +9,7 @@ import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/utilities_core/presence_message_generator.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// Tracks trust and milestone progression across the relationship.
 /// The state is cached locally and synced into Firestore.

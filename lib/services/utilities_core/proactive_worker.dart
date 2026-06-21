@@ -9,6 +9,7 @@ import 'package:workmanager/workmanager.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/services.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 // Platform interface for Flutter plugin access
 class _PlatformBindings {

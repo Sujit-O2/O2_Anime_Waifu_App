@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 enum ThemeVisualMode { system, light, dark }
 

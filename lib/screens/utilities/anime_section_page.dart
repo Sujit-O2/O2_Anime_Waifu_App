@@ -21,6 +21,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'anime_player_page.dart';
 import 'character_database_page.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// Main Anime browsing page — 4 servers, search, trending, visual effects.
 class AnimeSectionPage extends StatefulWidget {

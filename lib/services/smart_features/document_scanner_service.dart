@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/utils/api_call.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 class ScannedDocument {
   final String id;

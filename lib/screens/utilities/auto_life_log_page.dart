@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// Auto Life Log v2 — Automatic activity tracking with animated cards,
 /// timeline visualization, stats overview, and Zero Two context.

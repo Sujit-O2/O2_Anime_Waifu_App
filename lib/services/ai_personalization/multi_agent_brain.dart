@@ -6,6 +6,7 @@ import 'package:anime_waifu/services/ai_personalization/personality_engine.dart'
 import 'package:anime_waifu/services/memory_context/memory_timeline_service.dart';
 import 'package:anime_waifu/services/memory_context/conversation_thread_memory.dart';
 import 'package:anime_waifu/services/utilities_core/proactive_engine_service.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// MultiAgentBrainService

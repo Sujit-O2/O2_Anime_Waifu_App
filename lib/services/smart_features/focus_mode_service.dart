@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/utils/api_call.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 class FocusSession {
   final String id;

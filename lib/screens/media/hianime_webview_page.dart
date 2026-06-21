@@ -7,6 +7,7 @@ import 'package:anime_waifu/core/constants.dart';
 
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 enum AnimeWebSource {
   hianime,

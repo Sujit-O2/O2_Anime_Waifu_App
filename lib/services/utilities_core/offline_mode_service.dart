@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:math' as math;
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// Offline Mode Service
 /// Provides fallback responses when API is unavailable

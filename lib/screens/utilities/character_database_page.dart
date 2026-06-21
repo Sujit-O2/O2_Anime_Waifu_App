@@ -9,6 +9,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:anime_waifu/widgets/app_cached_image.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// Character Database — view characters and voice actors for any anime.
 /// Uses Jikan API anime/{id}/characters endpoint.

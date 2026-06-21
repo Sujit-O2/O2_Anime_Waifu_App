@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// MyAnimeList Sync using Jikan API.
 /// Requires NO API Key or OAuth login — just a username!

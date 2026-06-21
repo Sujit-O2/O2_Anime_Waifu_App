@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// Persistent HTTP client for connection pooling — reuses TCP connections
 /// across API calls, eliminating handshake overhead per request.

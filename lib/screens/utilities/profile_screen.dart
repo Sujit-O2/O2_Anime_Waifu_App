@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/games_gamification/achievements_service.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});

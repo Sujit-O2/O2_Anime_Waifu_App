@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// System Command Brain / Task Executor — Let AI execute system-level tasks.
 /// Create files, run scripts, manage projects, open apps.

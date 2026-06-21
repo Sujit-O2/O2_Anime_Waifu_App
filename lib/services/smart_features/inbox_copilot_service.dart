@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
 
 import '../../utils/api_call.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 class InboxCopilotService {
   static final InboxCopilotService instance = InboxCopilotService._internal();

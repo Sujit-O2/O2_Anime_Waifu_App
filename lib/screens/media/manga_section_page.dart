@@ -15,6 +15,7 @@ import 'package:anime_waifu/core/constants.dart';
 import 'manga_detail_page.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// Real MangaDex Genre UUIDs — no more fake IDs
 const _mdxGenres = {

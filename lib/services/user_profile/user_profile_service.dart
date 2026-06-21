@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// User profile data stored in Firestore and cached locally.
 /// Populated on first login via ProfileSetupPage, editable via ProfilePage.

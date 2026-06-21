@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// Plugin System v2 — Community-extensible command/API framework with
 /// animated cards, search, and Zero Two context.

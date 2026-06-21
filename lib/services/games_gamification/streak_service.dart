@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// Tracks daily watching/reading streaks for gamification.
 class StreakService {
