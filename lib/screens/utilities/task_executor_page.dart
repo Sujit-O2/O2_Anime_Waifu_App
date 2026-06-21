@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -83,13 +84,14 @@ class _TaskExecutorPageState extends State<TaskExecutorPage> {
         for (final item in decoded) {
           if (item is Map<String, dynamic>) {
             _history.add(item);
-          }
-        }
+          }        }
       });
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[TaskExecutor] History load failed: $e');
+    }
   }
 
-  
+
 
   @override
   void dispose() {

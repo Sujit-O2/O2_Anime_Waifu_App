@@ -1,5 +1,6 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -49,7 +50,9 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
       if (!mounted) return;
       setState(() => _spots =
           (jsonDecode(raw) as List).cast<Map<String, dynamic>>());
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[ParkingSaver] _load failed: $e');
+    }
   }
 
   Future<void> _save() async {
@@ -74,7 +77,9 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
           locationSettings:
               const LocationSettings(accuracy: LocationAccuracy.high));
       if (mounted) setState(() => _currentPos = pos);
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[ParkingSaver] _getCurrentLocation failed: $e');
+    }
   }
 
   Future<void> _saveSpot() async {
@@ -123,7 +128,9 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
         final img = await picker.pickImage(
             source: ImageSource.camera, imageQuality: 70);
         if (img != null) photoPath = img.path;
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[ParkingSaver] pickImage failed: $e');
+      }
     }
 
     HapticFeedback.heavyImpact();

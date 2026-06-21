@@ -83,7 +83,8 @@ extension _MainNotificationsExtension on _ChatHomePageState {
                       return d.year == now.year &&
                           d.month == now.month &&
                           d.day == now.day;
-                    } catch (_) {
+                    } catch (e) {
+                      if (kDebugMode) debugPrint('[Notifications] Date parse failed: $e');
                       return false;
                     }
                   }).length}',
@@ -141,7 +142,9 @@ extension _MainNotificationsExtension on _ChatHomePageState {
                       DateTime? time;
                       try {
                         time = ts.isNotEmpty ? DateTime.parse(ts) : null;
-                      } catch (_) {}
+                      } catch (e) {
+                        if (kDebugMode) debugPrint('[Notifications] Date parse failed: $e');
+                      }
                       return Dismissible(
                         key: ValueKey(ts),
                         direction: DismissDirection.endToStart,

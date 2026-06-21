@@ -1,5 +1,6 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -65,7 +66,9 @@ class _NotesPadPageState extends State<NotesPadPage> {
         setState(() => _notes = list
             .map((e) => _Note.fromJson(e as Map<String, dynamic>))
             .toList());
-      } catch (_) {}
+      } catch (e) {
+      if (kDebugMode) debugPrint('[NotesPad] _load failed: $e');
+    }
     }
   }
 

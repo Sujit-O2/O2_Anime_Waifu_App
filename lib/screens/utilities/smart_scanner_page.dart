@@ -1,6 +1,7 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -35,7 +36,9 @@ class _SmartScannerPageState extends State<SmartScannerPage> {
       if (!mounted) return;
       setState(() =>
           _history = (jsonDecode(raw) as List).cast<Map<String, dynamic>>());
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[SmartScanner] _load failed: $e');
+    }
   }
 
   Future<void> _save() async {

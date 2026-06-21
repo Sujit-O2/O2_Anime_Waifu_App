@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -67,9 +68,11 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
           if (_anniversaryDate != null) {
             _daysTogether = DateTime.now().difference(_anniversaryDate!).inDays;
           }
-        }
-      } catch (_) {}
+        }      } catch (e) {
+        if (kDebugMode) debugPrint('[YearInReview] Load failed: $e');
+      }
     }
+
 
     if (!mounted) return;
     setState(() => _loading = false);

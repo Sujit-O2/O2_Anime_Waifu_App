@@ -1041,7 +1041,9 @@ extension _MainDebugExtension on _ChatHomePageState {
     for (final entity in entities) {
       try {
         entity.deleteSync(recursive: true);
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[Debug] Temp cleanup delete failed: $e');
+      }
     }
   }
 }

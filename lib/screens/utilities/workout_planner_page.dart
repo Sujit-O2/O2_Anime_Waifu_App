@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/ai_personalization/ai_content_service.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -67,7 +68,9 @@ class _WorkoutPlannerPageState extends State<WorkoutPlannerPage> {
               .map(int.tryParse)
               .whereType<int>(),
         );
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[WorkoutPlanner] Cache load failed: $e');
+    }
   }
 
   Future<void> _saveCache() async {

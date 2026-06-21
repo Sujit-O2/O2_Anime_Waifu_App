@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -51,7 +52,8 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
           _loading = false;
         });
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[SharedBucket] _loadItems failed: $e');
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -65,7 +67,9 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
     HapticFeedback.lightImpact();
     try {
       await doc.set({'text': text.trim(), 'done': false, 'ts': FieldValue.serverTimestamp()});
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[SharedBucket] _addItem failed: $e');
+    }
   }
 
   Future<void> _toggle(int i) async {
@@ -75,7 +79,9 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
     setState(() => _items[i] = {...item, 'done': newDone});
     try {
       await _col.doc(item['id']?.toString() ?? '').update({'done': newDone});
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[SharedBucket] _toggle failed: $e');
+    }
   }
 
   Future<void> _delete(int i) async {
@@ -83,7 +89,9 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
     setState(() => _items.removeAt(i));
     try {
       await _col.doc(item['id']?.toString() ?? '').delete();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[SharedBucket] _delete failed: $e');
+    }
   }
 
   @override

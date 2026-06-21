@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -357,7 +358,9 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
           final data = doc.data() ?? {};
           unlocked = Set<String>.from((data['unlocked'] as List? ?? []).cast<String>());
         }
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[StarMap] Firestore load failed: $e');
+      }
     }
 
     // Auto-unlock based on total messages

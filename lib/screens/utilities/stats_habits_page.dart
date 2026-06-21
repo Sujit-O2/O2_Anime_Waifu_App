@@ -28,7 +28,9 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
     super.initState();
     try {
       unawaited(AppDB.instance.recordUsage('stats_habits'));
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[StatsHabits] recordUsage failed: $e');
+    }
     _tabController = TabController(length: 2, vsync: this);
     _loadStats();
     _loadHabits();
@@ -87,7 +89,9 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
             topics['help'] = topics['help']! + 1;
           }
         }
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[StatsHabits] Topic parse failed: $e');
+      }
     }
 
     if (mounted) {

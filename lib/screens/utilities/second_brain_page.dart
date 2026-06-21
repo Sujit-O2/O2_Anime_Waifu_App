@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -33,7 +34,9 @@ class _SecondBrainPageState extends State<SecondBrainPage> {
       try {
         if (!mounted) return;
         setState(() => _notes = (jsonDecode(data) as List).cast<Map<String, dynamic>>());
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[SecondBrain] _load failed: $e');
+      }
     }
   }
 

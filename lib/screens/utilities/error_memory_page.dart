@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -50,7 +51,7 @@ class _ErrorMemoryPageState extends State<ErrorMemoryPage>
     final prefs = await SharedPreferences.getInstance();
     final data = prefs.getString('error_memory_v2');
     if (data != null && mounted) {
-      try { setState(() => _errors = (jsonDecode(data) as List).cast<Map<String, dynamic>>()); } catch (_) {}
+      try { setState(() => _errors = (jsonDecode(data) as List).cast<Map<String, dynamic>>()); } catch (e) { if (kDebugMode) debugPrint('[ErrorMemory] _load failed: $e'); }
     }
   }
 

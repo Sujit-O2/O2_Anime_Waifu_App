@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:async';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -59,11 +60,15 @@ class _EmergencySosPageState extends State<EmergencySosPage>
     try {
       _contacts = (jsonDecode(p.getString('sos_contacts_data') ?? '[]') as List)
           .cast<Map<String, dynamic>>();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[SOS] _load contacts failed: $e');
+    }
     try {
       _medInfo = Map<String, String>.from(
           jsonDecode(p.getString('sos_medical_info') ?? '{}'));
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[SOS] _load medInfo failed: $e');
+    }
     _shakeEnabled = p.getBool('sos_shake_enabled') ?? false;
     if (_shakeEnabled) _startShakeDetection();
     if (!mounted) return;
@@ -157,7 +162,9 @@ class _EmergencySosPageState extends State<EmergencySosPage>
             locationSettings: const LocationSettings(
                 accuracy: LocationAccuracy.high,
                 timeLimit: Duration(seconds: 5)));
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[SOS] getCurrentPosition failed: $e');
+      }
 
       final locationStr = pos != null
           ? 'https://www.google.com/maps?q=${pos.latitude},${pos.longitude}'
@@ -175,7 +182,9 @@ class _EmergencySosPageState extends State<EmergencySosPage>
             Uri.parse('sms:$phone?body=${Uri.encodeComponent(message)}');
         try {
           await launchUrl(smsUri);
-        } catch (_) {}
+        } catch (e) {
+          if (kDebugMode) debugPrint('[SOS] launchUrl for $phone failed: $e');
+        }
       }
 
       if (!mounted) return;

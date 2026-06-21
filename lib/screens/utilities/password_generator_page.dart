@@ -2,6 +2,7 @@ import 'dart:async' show unawaited;
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -107,14 +108,18 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
       _lower = config['lower'] as bool? ?? _lower;
       _numbers = config['numbers'] as bool? ?? _numbers;
       _symbols = config['symbols'] as bool? ?? _symbols;
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[PasswordGen] _load settings failed: $e');
+    }
 
     try {
       final decoded = jsonDecode(prefs.getString(_historyKey) ?? '[]') as List;
       _history = decoded
           .map((entry) => Map<String, dynamic>.from(entry as Map))
           .toList();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[PasswordGen] _load history failed: $e');
+    }
 
     if (mounted) {
       setState(() {});

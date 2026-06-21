@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -37,7 +38,9 @@ class _ZeroTwoCalendarPageState extends State<ZeroTwoCalendarPage> {
             .map((e) => _CalendarEvent.fromJson(e as Map<String, dynamic>))
             .toList();
       });
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Calendar] Events load failed: $e');
+    }
   }
 
   Future<void> _saveEvents() async {

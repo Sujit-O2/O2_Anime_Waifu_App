@@ -1,5 +1,6 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -55,7 +56,9 @@ class _PackageTrackerPageState extends State<PackageTrackerPage> {
       _packages =
           (jsonDecode(p.getString('package_tracker_data') ?? '[]') as List)
               .cast<Map<String, dynamic>>();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[PackageTracker] _load failed: $e');
+    }
     if (!mounted) return;
     setState(() {});
   }
