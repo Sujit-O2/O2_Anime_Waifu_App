@@ -4,22 +4,87 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.Rect
+import android.graphics.RectF
 import android.text.SpannableString
 import android.text.style.ForegroundColorSpan
 import androidx.core.app.NotificationCompat
 import android.os.Build
 
 /**
- * Professional notification styles for O2-WAIFU
- * Uses app icons, theme colors, BigPicture styles, and rich layouts
+ * Premium notification styles for O2-WAIFU
+ * Modern glassmorphic design with iOS-inspired aesthetics
  */
 object NotificationEnhancer {
 
-    private fun appIcon(context: Context) =
-        BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher)
+    private fun appIcon(context: Context): Bitmap {
+        val original = BitmapFactory.decodeResource(context.resources, R.mipmap.ic_launcher)
+        return createRoundedBitmap(original, 80)
+    }
 
     private fun waifuSmallIcon() = R.drawable.ic_stat_waifu
+    
+    private fun createRoundedBitmap(bitmap: Bitmap, cornerRadius: Int): Bitmap {
+        val output = Bitmap.createBitmap(bitmap.width, bitmap.height, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(output)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val rect = Rect(0, 0, bitmap.width, bitmap.height)
+        val rectF = RectF(rect)
+        
+        canvas.drawRoundRect(rectF, cornerRadius.toFloat(), cornerRadius.toFloat(), paint)
+        paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
+        canvas.drawBitmap(bitmap, rect, rect, paint)
+        
+        return output
+    }
+
+    fun createPremiumNotification(
+        context: Context,
+        channelId: String,
+        title: String,
+        message: String,
+        contentIntent: PendingIntent,
+        themeColors: ThemeColorManager.ThemeColors
+    ): NotificationCompat.Builder {
+        val collapsedView = android.widget.RemoteViews(context.packageName, R.layout.notification_custom)
+        val expandedView = android.widget.RemoteViews(context.packageName, R.layout.notification_custom_expanded)
+        
+        val icon = appIcon(context)
+        val timeStr = java.text.SimpleDateFormat("h:mm a", java.util.Locale.getDefault()).format(java.util.Date())
+        
+        // Collapsed view
+        collapsedView.setImageViewBitmap(R.id.notification_icon, icon)
+        collapsedView.setTextViewText(R.id.notification_title, title)
+        collapsedView.setTextViewText(R.id.notification_text, message)
+        collapsedView.setTextViewText(R.id.notification_time, "now")
+        
+        // Expanded view
+        expandedView.setImageViewBitmap(R.id.notification_icon_large, icon)
+        expandedView.setTextViewText(R.id.notification_title_expanded, title)
+        expandedView.setTextViewText(R.id.notification_text_expanded, message)
+        expandedView.setTextViewText(R.id.notification_time_expanded, timeStr)
+        expandedView.setOnClickPendingIntent(R.id.action_reply, contentIntent)
+        
+        return NotificationCompat.Builder(context, channelId)
+            .setSmallIcon(waifuSmallIcon())
+            .setCustomContentView(collapsedView)
+            .setCustomBigContentView(expandedView)
+            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+            .setContentIntent(contentIntent)
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setDefaults(NotificationCompat.DEFAULT_SOUND or NotificationCompat.DEFAULT_VIBRATE)
+            .setLights(themeColors.accentColor, 300, 500)
+            .setColor(themeColors.primaryColor)
+            .setGroup("zero_two_messages")
+            .setShowWhen(true)
+    }
 
     fun createInteractiveNotification(
         context: Context,
@@ -38,13 +103,15 @@ object NotificationEnhancer {
             .setSmallIcon(waifuSmallIcon())
             .setLargeIcon(largeIcon)
             .setColor(themeColors.primaryColor)
-            .setColorized(true)
+            .setColorized(false)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setStyle(NotificationCompat.BigTextStyle()
                 .bigText(message)
                 .setBigContentTitle(title))
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setAutoCancel(true)
+            .setShowWhen(true)
+            .setGroup("zero_two_messages")
 
         for ((actionLabel, pendingIntent) in actions) {
             builder.addAction(0, actionLabel, pendingIntent)
@@ -69,9 +136,10 @@ object NotificationEnhancer {
             .setLargeIcon(appIcon(context))
             .setOngoing(true)
             .setColor(themeColors.accentColor)
-            .setColorized(true)
+            .setColorized(false)
             .setProgress(100, progress, isIndeterminate)
             .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setShowWhen(true)
 
         if (cancelIntent != null) {
             builder.addAction(0, "Cancel", cancelIntent)
@@ -87,22 +155,20 @@ object NotificationEnhancer {
         summary: String,
         themeColors: ThemeColorManager.ThemeColors
     ): NotificationCompat.Builder {
-        val largeTitle = SpannableString(title).apply {
-            setSpan(ForegroundColorSpan(themeColors.accentColor), 0, title.length, 0)
-        }
-
         return NotificationCompat.Builder(context, channelId)
-            .setContentTitle(largeTitle)
+            .setContentTitle(title)
             .setContentText(summary)
             .setSmallIcon(waifuSmallIcon())
             .setLargeIcon(appIcon(context))
             .setColor(themeColors.primaryColor)
-            .setColorized(true)
+            .setColorized(false)
             .setStyle(NotificationCompat.BigTextStyle()
                 .setBigContentTitle(title)
                 .bigText(summary))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setShowWhen(true)
+            .setGroup("zero_two_messages")
     }
 
     fun createGroupedNotification(
@@ -119,11 +185,13 @@ object NotificationEnhancer {
             .setContentText(message)
             .setSmallIcon(waifuSmallIcon())
             .setLargeIcon(appIcon(context))
-            .setColor(themeColors.accentColor)
-            .setColorized(true)
+            .setColor(themeColors.primaryColor)
+            .setColorized(false)
             .setGroup(groupKey)
             .setGroupSummary(isGroupSummary)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setShowWhen(true)
+            .setAutoCancel(true)
     }
 
     fun createInboxNotification(
@@ -141,7 +209,7 @@ object NotificationEnhancer {
         }
 
         if (messages.size > 5) {
-            inboxStyle.setSummaryText("+${messages.size - 5} more messages")
+            inboxStyle.setSummaryText("+${messages.size - 5} more")
         }
 
         return NotificationCompat.Builder(context, channelId)
@@ -150,9 +218,12 @@ object NotificationEnhancer {
             .setSmallIcon(waifuSmallIcon())
             .setLargeIcon(appIcon(context))
             .setColor(themeColors.primaryColor)
-            .setColorized(true)
+            .setColorized(false)
             .setStyle(inboxStyle)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setShowWhen(true)
+            .setGroup("zero_two_messages")
+            .setGroupSummary(true)
     }
 
     fun createHeadsUpNotification(
@@ -169,12 +240,17 @@ object NotificationEnhancer {
             .setSmallIcon(waifuSmallIcon())
             .setLargeIcon(appIcon(context))
             .setColor(themeColors.accentColor)
-            .setColorized(true)
+            .setColorized(false)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
-            .setVibrate(longArrayOf(0, 250, 250, 250))
-            .setLights(themeColors.accentColor, 100, 100)
+            .setVibrate(longArrayOf(0, 200, 150, 200))
+            .setLights(themeColors.accentColor, 300, 500)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setShowWhen(true)
+            .setGroup("zero_two_messages")
+            .setStyle(NotificationCompat.BigTextStyle()
+                .bigText(message)
+                .setBigContentTitle(title))
 
         if (fullScreenIntent != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             builder.setFullScreenIntent(fullScreenIntent, true)
@@ -191,24 +267,25 @@ object NotificationEnhancer {
         timestamp: String,
         themeColors: ThemeColorManager.ThemeColors
     ): NotificationCompat.Builder {
-        val styledTitle = SpannableString(sender).apply {
-            setSpan(ForegroundColorSpan(themeColors.accentColor), 0, sender.length, 0)
+        val styledTitle = SpannableString("💕 $sender").apply {
+            setSpan(ForegroundColorSpan(themeColors.accentColor), 0, length, 0)
         }
 
+        val largeIcon = appIcon(context)
+        
         return NotificationCompat.Builder(context, channelId)
             .setContentTitle(styledTitle)
             .setContentText(message)
             .setSmallIcon(waifuSmallIcon())
-            .setLargeIcon(appIcon(context))
+            .setLargeIcon(largeIcon)
             .setSubText(timestamp)
             .setColor(themeColors.primaryColor)
-            .setColorized(true)
-            .setStyle(NotificationCompat.BigTextStyle()
-                .setBigContentTitle(sender)
-                .bigText(message))
+            .setColorized(false)  // Disable full colorization for cleaner look
+            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setShowWhen(true)
     }
 
     fun createReplyableNotification(
@@ -221,7 +298,7 @@ object NotificationEnhancer {
     ): NotificationCompat.Builder {
         val remoteInput = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             androidx.core.app.RemoteInput.Builder("quick_reply")
-                .setLabel("Reply...")
+                .setLabel("Reply to Zero Two...")
                 .build()
         } else {
             null
@@ -232,18 +309,20 @@ object NotificationEnhancer {
             .setContentText(message)
             .setSmallIcon(waifuSmallIcon())
             .setLargeIcon(appIcon(context))
-            .setColor(themeColors.accentColor)
-            .setColorized(true)
+            .setColor(themeColors.primaryColor)
+            .setColorized(false)
             .setStyle(NotificationCompat.BigTextStyle()
                 .setBigContentTitle(title)
                 .bigText(message))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setShowWhen(true)
+            .setGroup("zero_two_messages")
 
         if (remoteInput != null) {
             builder.addAction(
                 NotificationCompat.Action.Builder(
-                    0, "Reply", replyAction
+                    android.R.drawable.sym_action_chat, "💬 Reply", replyAction
                 ).addRemoteInput(remoteInput).build()
             )
         }
