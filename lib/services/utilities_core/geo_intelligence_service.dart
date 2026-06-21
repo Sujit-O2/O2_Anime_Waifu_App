@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:anime_waifu/core/constants.dart';
 import 'dart:convert';
 import 'package:anime_waifu/services/prefs_cache.dart';
 

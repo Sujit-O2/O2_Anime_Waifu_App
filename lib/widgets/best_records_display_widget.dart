@@ -4,7 +4,6 @@ import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// Displays lifetime records and high scores across the app.
