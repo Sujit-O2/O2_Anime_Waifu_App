@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -52,7 +53,9 @@ class _DreamInterpreterPageState extends State<DreamInterpreterPage> {
               .toList();
         });
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[DreamInterpreter] _loadHistory failed: $e');
+    }
   }
 
   Future<void> _interpret() async {
@@ -83,7 +86,9 @@ class _DreamInterpreterPageState extends State<DreamInterpreterPage> {
         _scroll.animateTo(0,
             duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
       }
-    } catch (_) {} finally {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[DreamInterpreter] _interpret failed: $e');
+    } finally {
       if (mounted) setState(() => _loading = false);
     }
   }

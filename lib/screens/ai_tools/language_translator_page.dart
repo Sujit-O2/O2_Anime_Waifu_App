@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/widgets/waifu_background.dart';
 
 class LanguageTranslatorPage extends StatefulWidget {
@@ -152,7 +153,8 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
           });
           _fadeCtrl.forward();
         }
-      } catch (_) {
+      } catch (e) {
+        if (kDebugMode) debugPrint('[Translator] _translate MyMemory fallback failed: $e');
         if (mounted) setState(() => _error = 'Network error. Please check your connection~');
       }
     }

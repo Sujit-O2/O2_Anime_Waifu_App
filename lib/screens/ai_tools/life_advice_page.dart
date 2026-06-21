@@ -1,5 +1,6 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -54,7 +55,7 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString('life_advice_history_v2');
     if (raw != null && mounted) {
-      try { setState(() => _history = (jsonDecode(raw) as List).cast<Map<String, dynamic>>()); } catch (_) {}
+      try { setState(() => _history = (jsonDecode(raw) as List).cast<Map<String, dynamic>>()); } catch (e) { if (kDebugMode) debugPrint('[LifeAdvice] _loadHistory parse failed: $e'); }
     }
   }
 

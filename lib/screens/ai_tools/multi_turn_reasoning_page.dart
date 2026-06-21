@@ -81,15 +81,21 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with Ti
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);
         final content = data['choices']?[0]?['message']?['content'] ?? 'No response generated.';
-        setState(() => _messages.add({'role': 'assistant', 'content': content}));
-        _bubbleSlideCtrl.forward(from: 0);
+        if (mounted) {
+          setState(() => _messages.add({'role': 'assistant', 'content': content}));
+          _bubbleSlideCtrl.forward(from: 0);
+        }
       } else {
-        setState(() => _messages.add({'role': 'assistant', 'content': 'Error: Failed to get response (${resp.statusCode})'}));
+        if (mounted) {
+          setState(() => _messages.add({'role': 'assistant', 'content': 'Error: Failed to get response (${resp.statusCode})'}));
+        }
       }
     } catch (e) {
-      setState(() => _messages.add({'role': 'assistant', 'content': 'Error: $e'}));
+      if (mounted) {
+        setState(() => _messages.add({'role': 'assistant', 'content': 'Error: $e'}));
+      }
     } finally {
-      setState(() => _loading = false);
+      if (mounted) setState(() => _loading = false);
       _scrollToBottom();
     }
   }

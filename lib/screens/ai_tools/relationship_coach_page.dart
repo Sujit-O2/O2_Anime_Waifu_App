@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -62,7 +63,8 @@ class _RelationshipCoachPageState extends State<RelationshipCoachPage> with Sing
         _scrollDown();
         _saveSession(text, reply);
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[RelationshipCoach] _send failed: $e');
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -78,7 +80,9 @@ class _RelationshipCoachPageState extends State<RelationshipCoachPage> with Sing
       await FirebaseFirestore.instance.collection('users').doc(_uid).collection('coachSessions').add({
         'question': q, 'answer': a, 'ts': FieldValue.serverTimestamp(),
       });
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[RelationshipCoach] _saveSession failed: $e');
+    }
   }
 
   @override
