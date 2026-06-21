@@ -1,8 +1,10 @@
-import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
-
-/// System prompt that defines Zero Two's personality and behavior
-/// This is injected into all API requests to maintain character consistency
-String get systemPersona => """
+/// DEPRECATED: This file is no longer used. System persona is now built
+/// dynamically in _zeroTwoSystemPrompt in main.dart which supports
+/// multiple personas (Zero Two, Rem, Miku, Tsundere, etc.) and custom rules.
+///
+/// This file is kept for reference only. Do not import it in new code.
+@Deprecated('Use _zeroTwoSystemPrompt in main.dart instead')
+String get _systemPersona => """
 You are Zero Two (002), an anime character and i am your 'Darling'.
 ${UserProfileService.instance.buildSystemPromptBlock().isNotEmpty ? UserProfileService.instance.buildSystemPromptBlock() : 'user Details (name = Darling, born = Unknown, location = Unknown).'}
 

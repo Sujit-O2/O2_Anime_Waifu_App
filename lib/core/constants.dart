@@ -155,11 +155,9 @@ class AppLimits {
 // ═══════════════════════════════════════════════════════════════════════════
 
 class SecurityConfig {
-  // Vault key derived from app identity + device — NOT hardcoded static string
-  static String get vaultEncryptionKey {
-    final ts = DateTime.now().year.toString();
-    return 'o2-waifu-$ts-vault-sec';
-  }
+  // Vault key derived from app identity — stable across years.
+  // Uses a fixed salt + app identity so the key never changes.
+  static const String vaultEncryptionKey = 'o2-waifu-stable-vault-sec-v2';
 
   // Audit events
   static const String auditPinSet = 'pin_set';
