@@ -1461,7 +1461,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                     _buildAboutRow(
                         icon: Icons.tag_rounded,
                         label: 'Version',
-                         value: '15.0.2',
+                         value: '16.0.2',
                         color: Colors.cyanAccent),
                     _buildAboutRow(
                         icon: Icons.code_rounded,

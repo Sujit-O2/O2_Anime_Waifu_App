@@ -1,7 +1,7 @@
 name: anime_waifu
 description: A Voice AI assistant with continuous listening, TTS, STT, and conversation memory.
 publish_to: "none"
-version: 15.0.2+1
+version: 16.0.2+3
 
 environment:
   sdk: ">=3.6.0 <4.0.0"
@@ -29,7 +29,7 @@ dependencies:
   url_launcher: ^6.3.2
   share_plus: ^13.1.0
   local_auth: ^3.0.1
-  flutter_contacts: 2.0.2
+  flutter_contacts: ^2.2.2
   just_audio: ^0.10.5
   on_audio_query: ^2.9.0
   audio_service: ^0.18.18
@@ -38,7 +38,7 @@ dependencies:
   cloud_firestore: ^6.3.0
 
   firebase_auth: ^6.4.0
-  google_sign_in: ^6.3.0
+  google_sign_in: ^7.2.0
   html: ^0.15.6
   cached_network_image: ^3.4.1
   flutter_cache_manager: ^3.3.1
@@ -50,7 +50,7 @@ dependencies:
   file_picker: ^12.0.0-beta.7
   connectivity_plus: ^7.1.1
   web_socket_channel: ^3.0.3
-  mobile_scanner: ^6.0.11
+  mobile_scanner: ^7.2.0
   qr_flutter: ^4.1.0
   android_intent_plus: ^6.0.0
 

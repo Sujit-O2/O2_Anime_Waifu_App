@@ -34,6 +34,15 @@ subprojects {
                 compileOptions.javaClass.getMethod("setTargetCompatibility", org.gradle.api.JavaVersion::class.java).invoke(compileOptions, javaVersion17)
             } catch (e: Exception) {
             }
+            // Force compileSdk >= 34 for plugins that declare a lower value (e.g. on_audio_query_android)
+            try {
+                val getCompileSdk = android.javaClass.getMethod("getCompileSdkVersion")
+                val currentSdk = getCompileSdk.invoke(android) as? Int ?: 0
+                if (currentSdk < 36) {
+                    android.javaClass.getMethod("compileSdkVersion", Int::class.java).invoke(android, 36)
+                }
+            } catch (e: Exception) {
+            }
         }
 
         // Disable lint task file locks on Windows that fatally interrupt Flutter plugin builds
