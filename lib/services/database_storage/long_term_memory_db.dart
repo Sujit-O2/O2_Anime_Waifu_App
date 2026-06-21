@@ -42,7 +42,7 @@ class LongTermMemoryDb {
   /// Silent background processor that analyzes the conversation for permanent facts
   static Future<void> extractAndSave(String userMessage, String aiResponse) async {
     try {
-      final apiKey = dotenv.env['GROQ_API_KEY'] ?? '';
+      final apiKey = dotenv.env['API_KEY'] ?? dotenv.env['GROQ_API_KEY'] ?? '';
       if (apiKey.isEmpty) return;
 
       final prompt = """

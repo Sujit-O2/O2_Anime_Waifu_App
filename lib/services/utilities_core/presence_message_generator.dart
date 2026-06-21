@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
@@ -89,7 +90,9 @@ class PresenceMessageGenerator {
         _addToCache(result);
         return result;
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[PresenceGenerator] generate failed: $e');
+    }
     return null;
   }
 

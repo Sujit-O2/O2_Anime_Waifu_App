@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:sensors_plus/sensors_plus.dart';
@@ -269,7 +270,9 @@ class AdaptivePerformanceEngine extends ChangeNotifier {
       } else {
         await prefs.remove('perf_override');
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[PerfEngine] _savePrefs failed: $e');
+    }
   }
 
   Future<void> _loadPrefs() async {
@@ -280,7 +283,9 @@ class AdaptivePerformanceEngine extends ChangeNotifier {
         _userOverride = true;
         _overrideTier = PerformanceTier.values[idx];
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[PerfEngine] _loadPrefs failed: $e');
+    }
   }
 
   @override

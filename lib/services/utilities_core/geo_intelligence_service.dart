@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 import 'dart:async';
 import 'dart:math' as math;
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
@@ -444,7 +445,9 @@ class GeoIntelligenceService {
           : _history;
       await prefs.setString(
           'geo_history', jsonEncode(recent.map((p) => p.toJson()).toList()));
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[GeoInt] _saveHistory failed: $e');
+    }
   }
 
   Future<void> _saveFences() async {
@@ -452,7 +455,9 @@ class GeoIntelligenceService {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(
           'geo_fences', jsonEncode(_fences.map((f) => f.toJson()).toList()));
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[GeoInt] _saveFences failed: $e');
+    }
   }
 
   Future<void> _loadFromPrefs() async {
@@ -472,7 +477,9 @@ class GeoIntelligenceService {
       }
 
       _recluster();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[GeoInt] _loadFromPrefs failed: $e');
+    }
   }
 
   // ── Dispose ───────────────────────────────────────────────────────────────

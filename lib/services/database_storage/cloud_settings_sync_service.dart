@@ -296,14 +296,31 @@ class CloudSettingsSyncService {
   }
 
   // ===== INTERNAL HELPERS =====
+  // Keys that must NEVER be backed up to cloud (sensitive data)
+  static const _sensitiveKeyPatterns = [
+    'dev_api_key',
+    'dev_tts_api_key',
+    'dev_brevo_api_key',
+    'dev_wake_key',
+    'app_lock',
+    'pin',
+    'vault',
+    'secret_',
+    'password',
+    'token',
+    'auth_',
+    'firebase_',
+    'api_key',
+  ];
+
   Map<String, dynamic> _collectAllSettings() {
     final settings = <String, dynamic>{};
 
-    // Collect all preferences
+    // Collect preferences, excluding sensitive keys
     for (final key in _prefs.getKeys()) {
-      if (!key.startsWith('_internal_')) {
-        settings[key] = _prefs.get(key);
-      }
+      if (key.startsWith('_internal_')) continue;
+      if (_sensitiveKeyPatterns.any((pattern) => key.toLowerCase().contains(pattern))) continue;
+      settings[key] = _prefs.get(key);
     }
 
     return settings;

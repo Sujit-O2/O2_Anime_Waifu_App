@@ -396,10 +396,14 @@ class TtsService {
     _playerCompleteSub = null;
     try {
       await _player.dispose();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('TTS player dispose error: $e');
+    }
     try {
       await _flutterTts.stop();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('TTS flutterTts stop error: $e');
+    }
   }
 }
 

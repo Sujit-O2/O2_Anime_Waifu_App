@@ -31,7 +31,9 @@ class CacheManager {
             createdAt: DateTime.parse(v['createdAt'] as String),
           );
         }
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[CacheManager] initialize decode failed: $e');
+      }
     }
     if (kDebugMode) debugPrint('✅ Cache Manager initialized with ${_cache.length} entries');
   }

@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:http/http.dart' as http;
 
 class ImageGenService {
@@ -51,7 +52,9 @@ class ImageGenService {
             return ImageGenResult(url: url, bytes: response.bodyBytes);
           }
         }
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[ImageGen] Model $model failed: $e');
+      }
 
       await Future.delayed(const Duration(milliseconds: 800));
     }

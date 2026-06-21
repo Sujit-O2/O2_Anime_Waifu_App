@@ -422,5 +422,7 @@ Future<void> _saveToNotifHistory(String title, String message) async {
     });
     if (pendingList.length > 50) pendingList.removeRange(0, pendingList.length - 50);
     await prefs.setString('pending_proactive_messages', jsonEncode(pendingList));
-  } catch (_) {}
+  } catch (e) {
+    if (kDebugMode) debugPrint('[ProactiveWorker] _saveToNotifHistory failed: $e');
+  }
 }

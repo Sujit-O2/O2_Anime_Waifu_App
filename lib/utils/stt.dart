@@ -171,7 +171,8 @@ class SpeechService {
           ),
           path: m4aPath,
         );
-      } catch (_) {
+      } catch (e) {
+        if (kDebugMode) debugPrint('[STT] AAC encoder failed, trying WAV: $e');
         activePath = wavPath;
         await _recorder.start(
           const RecordConfig(
@@ -293,7 +294,9 @@ class SpeechService {
     try {
       final f = File(targetPath);
       if (await f.exists()) fileLength = await f.length();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[STT] file size check failed: $e');
+    }
 
     final skipTranscription =
         !hadVoiceSignal && fileLength < (_minUsefulAudioBytes * 2);
@@ -337,7 +340,9 @@ class SpeechService {
 
     try {
       if (listening) await _recorder.stop();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[STT] cancelGroq recorder stop failed: $e');
+    }
 
     listening = false;
     _starting = false;
@@ -447,7 +452,9 @@ class SpeechService {
       try {
         final f = File(path);
         if (await f.exists()) await f.delete();
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[STT] _deleteFile failed: $e');
+      }
     });
   }
 
@@ -459,7 +466,9 @@ class SpeechService {
     _amplitudeSub = null;
     try {
       if (listening) await _recorder.stop();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[STT] dispose recorder stop failed: $e');
+    }
     listening = false;
     _starting = false;
     _stopping = false;

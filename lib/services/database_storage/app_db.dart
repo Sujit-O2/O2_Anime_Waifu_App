@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 
@@ -77,12 +78,18 @@ class AppDB {
 
   Future<List<dynamic>> getList(String key) async {
     final v = await get(key, defaultValue: '[]');
-    try { return jsonDecode(v!) as List; } catch (_) { return []; }
+    try { return jsonDecode(v!) as List; } catch (e) {
+      if (kDebugMode) debugPrint('[AppDB] getList decode failed: $e');
+      return [];
+    }
   }
 
   Future<Map<String, dynamic>> getMap(String key) async {
     final v = await get(key, defaultValue: '{}');
-    try { return jsonDecode(v!) as Map<String, dynamic>; } catch (_) { return {}; }
+    try { return jsonDecode(v!) as Map<String, dynamic>; } catch (e) {
+      if (kDebugMode) debugPrint('[AppDB] getMap decode failed: $e');
+      return {};
+    }
   }
 
   Future<void> set(String key, String value) async {
@@ -127,7 +134,8 @@ class AppDB {
     final row = Map<String, dynamic>.from(rows.first);
     try {
       row['extraJson'] = jsonDecode(row['extraJson'] as String? ?? '{}');
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[AppDB] featureStats extraJson decode failed: $e');
       row['extraJson'] = <String, dynamic>{};
     }
     return row;
@@ -197,7 +205,9 @@ class AppDB {
     final rows = await db.query('feature_stats', orderBy: 'usageCount DESC');
     return rows.map((r) {
       final m = Map<String, dynamic>.from(r);
-      try { m['extraJson'] = jsonDecode(m['extraJson'] as String? ?? '{}'); } catch (_) {}
+      try { m['extraJson'] = jsonDecode(m['extraJson'] as String? ?? '{}'); } catch (e) {
+        if (kDebugMode) debugPrint('[AppDB] allFeatureStats extraJson decode failed: $e');
+      }
       return m;
     }).toList();
   }

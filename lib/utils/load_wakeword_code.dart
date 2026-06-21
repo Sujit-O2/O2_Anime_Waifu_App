@@ -187,7 +187,9 @@ class WakeWordService {
     await stop();
     try {
       await _session?.close();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[WakeWord] session close failed: $e');
+    }
     _session = null;
     _initialized = false;
     _onDetected = null;
@@ -364,7 +366,9 @@ class WakeWordService {
       for (final v in outputs.values) {
         try {
           await v.dispose();
-        } catch (_) {}
+        } catch (e) {
+          if (kDebugMode) debugPrint('[WakeWord] output dispose failed: $e');
+        }
       }
 
       // Softmax
@@ -385,7 +389,9 @@ class WakeWordService {
       // Always release input tensor memory
       try {
         await input?.dispose();
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[WakeWord] input dispose failed: $e');
+      }
     }
   }
 
@@ -456,7 +462,9 @@ class WakeWordService {
     _log('🔊 "Zerotwo" DETECTED');
     try {
       _onDetected!(0);
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[WakeWord] onDetected callback failed: $e');
+    }
   }
 
   // ══════════════════════════════════════════════════════════════════════════
