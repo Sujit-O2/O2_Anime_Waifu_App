@@ -233,7 +233,9 @@ class GuildManagementSystem {
           if (post.guildId == guildId) {
             posts.add(post);
           }
-        } catch (_) {}
+        } catch (e) {
+          if (kDebugMode) debugPrint('[GuildSystem] getGuildAnnouncements decode failed: $e');
+        }
       }
     }
 

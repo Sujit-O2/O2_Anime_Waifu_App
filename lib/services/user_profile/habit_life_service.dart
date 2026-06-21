@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
@@ -36,7 +37,9 @@ class HabitLifeService {
     if (raw != null) {
       try {
         _model = HabitModel.fromJson(jsonDecode(raw) as Map<String, dynamic>);
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[HabitLife] _load failed: $e');
+      }
     }
   }
 

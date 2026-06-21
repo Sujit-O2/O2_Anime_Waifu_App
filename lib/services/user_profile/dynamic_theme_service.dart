@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 import 'dart:math';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
@@ -82,7 +83,8 @@ class DynamicThemeService {
 
       _cache[imageUrl] = palette;
       return palette;
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[DynamicTheme] extractColors failed: $e');
       return ColorPalette.fallback();
     }
   }

@@ -36,7 +36,9 @@ class BattleAndRaidSystem {
     if (stored != null) {
       try {
         return PlayerBattleStats.fromJson(jsonDecode(stored));
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[BattleSystem] getPlayerStats decode failed: $e');
+      }
     }
     return PlayerBattleStats.default_(userId);
   }
