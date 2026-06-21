@@ -16,7 +16,7 @@ class AppThemeNotifier extends ChangeNotifier {
   AppThemeVariant get current => _current;
 
   Future<void> load() async {
-    final SharedPreferences prefs = PrefsCache.instance.prefs;
+    final SharedPreferences prefs = PrefsCache.instance;
     final String? saved = prefs.getString(_key);
     if (saved != null) {
       _current = AppThemeVariant.values.firstWhere(
@@ -30,7 +30,7 @@ class AppThemeNotifier extends ChangeNotifier {
   Future<void> set(AppThemeVariant variant) async {
     _current = variant;
     notifyListeners();
-    final SharedPreferences prefs = PrefsCache.instance.prefs;
+    final SharedPreferences prefs = PrefsCache.instance;
     await prefs.setString(_key, variant.name);
   }
 }

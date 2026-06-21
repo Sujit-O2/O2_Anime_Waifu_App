@@ -20,7 +20,7 @@ class _ErrorBoundaryState extends State<ErrorBoundary> {
   static const int _maxRetries = 3;
 
   // Save the previous handler so we can chain to it and restore on dispose.
-  FlutterExceptionHandler? _previousHandler;
+  void Function(FlutterErrorDetails)? _previousHandler;
 
   @override
   void initState() {

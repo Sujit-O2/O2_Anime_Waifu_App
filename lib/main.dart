@@ -1163,6 +1163,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   bool _drainPendingInProgress = false;
   final math.Random _proactiveRandom = math.Random();
   // Uses AppLimits.proactiveRandomIntervals (single source of truth)
+  List<int> get _proactiveRandomIntervalOptionsSeconds => AppLimits.proactiveRandomIntervals;
   Duration get _idleDuration => Duration(seconds: _idleDurationSeconds);
   Duration get _proactiveInterval =>
       Duration(seconds: _proactiveIntervalSeconds);

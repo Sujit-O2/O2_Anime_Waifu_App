@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/ai_personalization/offline_ai_service.dart';
 import 'package:anime_waifu/services/database_storage/long_term_memory_db.dart';
 import 'package:flutter/foundation.dart';
