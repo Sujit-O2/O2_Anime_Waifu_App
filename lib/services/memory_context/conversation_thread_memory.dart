@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
@@ -34,7 +35,9 @@ class ConversationThreadMemory {
           _threads[t.topic] = t;
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[ThreadMemory] load failed: $e');
+    }
   }
 
   Future<void> _save() async {

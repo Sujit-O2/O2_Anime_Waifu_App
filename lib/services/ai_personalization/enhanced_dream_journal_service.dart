@@ -298,7 +298,8 @@ class EnhancedDreamJournalService {
   DreamEntry? getDream(String id) {
     try {
       return _dreams.firstWhere((d) => d.id == id);
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[DreamJournal] getDream failed: $e');
       return null;
     }
   }

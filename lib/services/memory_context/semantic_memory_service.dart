@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/services/ai_personalization/emotional_memory_service.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 
@@ -207,6 +208,7 @@ class SemanticMemoryService {
 
       return _formatMemoryBlock(selected.map((s) => s.memory).toList(), scored: selected);
     } catch (e) {
+      if (kDebugMode) debugPrint('[SemanticMemory] buildContextBlock failed: $e');
       return '';
     }
   }
@@ -337,7 +339,9 @@ class SemanticMemoryService {
         // Very small nudge so recalled memories slowly drift personality
         await pe.onUserInteracted(wasFlirty: wasFlirty, wasNice: wasNice && !wasFlirty);
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[SemanticMemory] _personalityFeedbackLoop failed: $e');
+    }
   }
 
   // ── RECALL REINFORCEMENT ────────────────────────────────────────────────────
@@ -355,7 +359,9 @@ class SemanticMemoryService {
           }
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[SemanticMemory] _personalityFeedbackLoop failed: $e');
+    }
   }
 
   // ── MEMORY CONSOLIDATOR ─────────────────────────────────────────────────────
@@ -398,7 +404,9 @@ class SemanticMemoryService {
       for (final id in toDelete.take(10)) {
         await EmotionalMemoryService.instance.forgetMemory(id);
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[SemanticMemory] _reinforceRecalledMemories failed: $e');
+    }
   }
 
   // ── MEMORY ANALYTICS ────────────────────────────────────────────────────────
@@ -414,7 +422,8 @@ class SemanticMemoryService {
       }
       return Map.fromEntries(
         freq.entries.toList()..sort((a, b) => b.value.compareTo(a.value)));
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[SemanticMemory] getTopicFrequency failed: $e');
       return {};
     }
   }
@@ -431,7 +440,8 @@ class SemanticMemoryService {
       buf.write('Right now I feel ${pe.mood.label}. ');
       buf.write(pe.personalitySummary);
       return buf.toString();
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[SemanticMemory] getPersonalitySummary failed: $e');
       return '';
     }
   }

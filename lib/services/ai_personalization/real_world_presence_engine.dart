@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
@@ -110,7 +111,8 @@ class RealWorldPresenceEngine {
       final pkg  = result?['package'] ?? '';
       final name = result?['appName'] ?? '';
       return (pkg, name);
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[PresenceEngine] _getForegroundApp failed: $e');
       return ('', '');
     }
   }
@@ -122,7 +124,8 @@ class RealWorldPresenceEngine {
       final title  = result?['title'] ?? '';
       final artist = result?['artist'] ?? '';
       return (title, artist);
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[PresenceEngine] _getMusicInfo failed: $e');
       return ('', '');
     }
   }
@@ -137,7 +140,8 @@ class RealWorldPresenceEngine {
         case 'IN_VEHICLE': return MotionState.inVehicle;
         default:          return MotionState.stationary;
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[PresenceEngine] _getMotionState failed: $e');
       return MotionState.stationary;
     }
   }
@@ -146,7 +150,8 @@ class RealWorldPresenceEngine {
     try {
       return await const MethodChannel('com.animewaifu/battery')
           .invokeMethod<int>('getBatteryLevel');
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[PresenceEngine] _getBattery failed: $e');
       return null;
     }
   }
@@ -155,7 +160,8 @@ class RealWorldPresenceEngine {
     try {
       return await const MethodChannel('com.animewaifu/battery')
           .invokeMethod<bool>('isCharging') ?? false;
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[PresenceEngine] _isCharging failed: $e');
       return false;
     }
   }

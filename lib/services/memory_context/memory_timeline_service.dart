@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
@@ -45,7 +46,9 @@ class MemoryTimelineService {
           (e) => TimelineEvent.fromJson(e as Map<String, dynamic>),
         ));
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[MemoryTimeline] load failed: $e');
+    }
   }
 
   Future<void> _save() async {
