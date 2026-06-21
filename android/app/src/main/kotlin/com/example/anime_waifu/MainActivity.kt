@@ -46,6 +46,9 @@ class MainActivity : AudioServiceFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
+        // Check battery optimization on first launch
+        checkBatteryOptimizationOnFirstLaunch()
+
         // Register wake-word audio capture EventChannel
         io.flutter.plugin.common.EventChannel(
             flutterEngine.dartExecutor.binaryMessenger,
@@ -612,6 +615,33 @@ class MainActivity : AudioServiceFragmentActivity() {
         return pm.isIgnoringBatteryOptimizations(packageName)
     }
 
+    private fun checkBatteryOptimizationOnFirstLaunch() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+        
+        val prefs = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
+        val hasAsked = prefs.getBoolean("battery_optimization_asked", false)
+        
+        if (!hasAsked && !isIgnoringBatteryOptimizations()) {
+            // Show prompt after 3 seconds to avoid interfering with splash
+            android.os.Handler(mainLooper).postDelayed({
+                showBatteryOptimizationDialog()
+                prefs.edit().putBoolean("battery_optimization_asked", true).apply()
+            }, 3000)
+        }
+    }
+
+    private fun showBatteryOptimizationDialog() {
+        val builder = android.app.AlertDialog.Builder(this)
+        builder.setTitle("Enable Background Notifications")
+        builder.setMessage("Zero Two wants to send you messages even when the app is closed. Please allow unrestricted battery usage for the best experience.")
+        builder.setPositiveButton("Enable") { _, _ ->
+            requestIgnoreBatteryOptimizations()
+        }
+        builder.setNegativeButton("Later", null)
+        builder.setCancelable(true)
+        builder.show()
+    }
+
     private fun requestIgnoreBatteryOptimizations() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
         if (isIgnoringBatteryOptimizations()) return
@@ -774,66 +804,74 @@ class MainActivity : AudioServiceFragmentActivity() {
 
     private fun ensureNotificationChannels() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val manager = getSystemService(NotificationManager::class.java)
+            val manager = getSystemService(NotificationManager::class.java) ?: return
             val themeColors = ThemeColorManager.getNotificationColors(this)
 
-            // Silent background service channel (no sound, no vibration)
-            val assistantChannel = NotificationChannel(
-                assistantChannelId,
-                "Assistant Mode",
-                NotificationManager.IMPORTANCE_LOW
-            ).apply {
-                description = "Background service keeping Zero Two alive. Silent."
-                setSound(null, null)
-                enableVibration(false)
-                enableLights(false)
+            // Only create channel if it doesn't exist (Android caches channels)
+            if (manager.getNotificationChannel(assistantChannelId) == null) {
+                val assistantChannel = NotificationChannel(
+                    assistantChannelId,
+                    "Assistant Mode",
+                    NotificationManager.IMPORTANCE_LOW
+                ).apply {
+                    description = "Background service keeping Zero Two alive"
+                    setSound(null, null)
+                    enableVibration(false)
+                    enableLights(false)
+                    setShowBadge(false)
+                }
+                manager.createNotificationChannel(assistantChannel)
             }
 
-            // Live status updates (listening indicator etc.) — silent
-            val assistantStatusChannel = NotificationChannel(
-                assistantStatusChannelId,
-                "Assistant Status",
-                NotificationManager.IMPORTANCE_LOW
-            ).apply {
-                description = "Live status while Zero Two is active. Silent, no vibration."
-                setSound(null, null)
-                enableVibration(false)
-                vibrationPattern = longArrayOf(0L)
-                enableLights(false)
+            if (manager.getNotificationChannel(assistantStatusChannelId) == null) {
+                val assistantStatusChannel = NotificationChannel(
+                    assistantStatusChannelId,
+                    "Assistant Status",
+                    NotificationManager.IMPORTANCE_LOW
+                ).apply {
+                    description = "Live status updates"
+                    setSound(null, null)
+                    enableVibration(false)
+                    vibrationPattern = longArrayOf(0L)
+                    enableLights(false)
+                    setShowBadge(false)
+                }
+                manager.createNotificationChannel(assistantStatusChannel)
             }
 
-            // Wake/message alerts — sound + theme accent LED
-            val wakeEventChannel = NotificationChannel(
-                wakeEventChannelId,
-                "Zero Two Messages 💕",
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "Zero Two check-ins and proactive messages with theme-colored LED."
-                setSound(notificationSoundUri(), notificationAudioAttributes())
-                enableVibration(true)
-                vibrationPattern = longArrayOf(0L, 150L, 100L, 150L, 100L, 250L)
-                enableLights(true)
-                lightColor = themeColors.accentColor  // Use theme accent for LED
+            if (manager.getNotificationChannel(wakeEventChannelId) == null) {
+                val wakeEventChannel = NotificationChannel(
+                    wakeEventChannelId,
+                    "💕 Zero Two Messages",
+                    NotificationManager.IMPORTANCE_HIGH
+                ).apply {
+                    description = "Messages and check-ins from Zero Two"
+                    setSound(notificationSoundUri(), notificationAudioAttributes())
+                    enableVibration(true)
+                    vibrationPattern = longArrayOf(0L, 150L, 100L, 150L)
+                    enableLights(true)
+                    lightColor = themeColors.accentColor
+                    setShowBadge(true)
+                }
+                manager.createNotificationChannel(wakeEventChannel)
             }
 
-            // Wake word detected — vibrate only + theme secondary LED
-            val wakeVibrateChannel = NotificationChannel(
-                wakeVibrateChannelId,
-                "Wake Word Detection 🎤",
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "Notifies when Zero Two hears her wake word with theme-colored LED."
-                setSound(null, null)
-                enableVibration(true)
-                vibrationPattern = longArrayOf(0L, 80L, 60L, 80L)
-                enableLights(true)
-                lightColor = themeColors.secondaryColor  // Use theme secondary for LED
+            if (manager.getNotificationChannel(wakeVibrateChannelId) == null) {
+                val wakeVibrateChannel = NotificationChannel(
+                    wakeVibrateChannelId,
+                    "🎤 Wake Word",
+                    NotificationManager.IMPORTANCE_HIGH
+                ).apply {
+                    description = "Wake word detection alerts"
+                    setSound(null, null)
+                    enableVibration(true)
+                    vibrationPattern = longArrayOf(0L, 80L, 60L, 80L)
+                    enableLights(true)
+                    lightColor = themeColors.secondaryColor
+                    setShowBadge(false)
+                }
+                manager.createNotificationChannel(wakeVibrateChannel)
             }
-
-            manager?.createNotificationChannel(assistantChannel)
-            manager?.createNotificationChannel(assistantStatusChannel)
-            manager?.createNotificationChannel(wakeEventChannel)
-            manager?.createNotificationChannel(wakeVibrateChannel)
         }
     }
 

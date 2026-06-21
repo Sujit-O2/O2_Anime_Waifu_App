@@ -701,43 +701,19 @@ class AssistantForegroundService : Service() {
         if (isAppInForeground()) return
 
         val manager = getSystemService(NotificationManager::class.java)
-        val pendingIntent = buildLaunchPendingIntent(random.nextInt())
-        val largeIcon = BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher)
-        val bgBitmap = BitmapFactory.decodeResource(resources, R.drawable.zt_bg2)
-
-        val notification = NotificationCompat.Builder(this, MESSAGE_CHANNEL_ID)
-            .setContentTitle("💗 Zero Two misses you~")
-            .setContentText(content)
-            .setStyle(
-                NotificationCompat.BigPictureStyle()
-                    .bigPicture(bgBitmap)
-                    .bigLargeIcon(null as android.graphics.Bitmap?)
-                    .setBigContentTitle("💗 Zero Two says:")
-                    .setSummaryText(content)
-            )
-            .setSmallIcon(R.drawable.ic_stat_waifu)
-            .setLargeIcon(largeIcon)
-            .setAutoCancel(true)
-            .setContentIntent(pendingIntent)
-            .setColor(ThemeColorManager.getNotificationColors(this).accentColor)
-            .setColorized(true)
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setOnlyAlertOnce(false)
-            .setDefaults(NotificationCompat.DEFAULT_VIBRATE)
-            .setLights(ThemeColorManager.getNotificationColors(this).accentColor, 400, 600)
-            .setCategory(NotificationCompat.CATEGORY_MESSAGE)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .addAction(
-                android.R.drawable.sym_action_chat,
-                "💬 Reply",
-                pendingIntent
-            )
-            .addAction(
-                android.R.drawable.ic_menu_view,
-                "Open App",
-                pendingIntent
-            )
-            .build()
+        val pendingIntent = buildLaunchPendingIntent(random.nextInt()) ?: return
+        val themeColors = ThemeColorManager.getNotificationColors(this)
+        
+        // Create premium custom notification with glassmorphic design
+        val notification = NotificationEnhancer.createPremiumNotification(
+            this,
+            MESSAGE_CHANNEL_ID,
+            "💕 Zero Two",
+            content,
+            pendingIntent,
+            themeColors
+        ).build()
+            
         val uniqueId = (System.currentTimeMillis() % Int.MAX_VALUE).toInt()
         safeNotify(manager, uniqueId, notification)
     }
