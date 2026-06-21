@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 
 class AiFashionStylistPage extends StatefulWidget {
@@ -71,14 +72,15 @@ class _AiFashionStylistPageState extends State<AiFashionStylistPage>
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);
-        setState(() => _result = data['choices']?[0]?['message']?['content'] ?? 'No suggestion.');
-        _resultRevealCtrl.forward();
+        if (mounted) setState(() => _result = data['choices']?[0]?['message']?['content'] ?? 'No suggestion.');
+        if (mounted) _resultRevealCtrl.forward();
       }
-    } catch (_) {
-      setState(() => _result = 'Let me think about the perfect look for you... 💜');
-      _resultRevealCtrl.forward();
+    } catch (e) {
+      if (kDebugMode) debugPrint('[FashionStylist] _getStyleAdvice failed: $e');
+      if (mounted) setState(() => _result = 'Let me think about the perfect look for you... 💜');
+      if (mounted) _resultRevealCtrl.forward();
     } finally {
-      setState(() => _loading = false);
+      if (mounted) setState(() => _loading = false);
     }
   }
 

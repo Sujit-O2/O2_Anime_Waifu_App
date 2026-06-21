@@ -1,6 +1,7 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -82,7 +83,9 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
       if (mounted) {
         setState(() {});
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[RelationshipAdvice] _loadHistory failed: $e');
+    }
   }
 
   Future<void> _saveHistory() async {

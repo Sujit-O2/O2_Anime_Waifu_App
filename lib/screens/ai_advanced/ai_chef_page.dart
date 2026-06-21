@@ -79,12 +79,12 @@ class _AiChefPageState extends State<AiChefPage> with TickerProviderStateMixin {
 
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);
-        setState(() => _generatedRecipe = data['choices']?[0]?['message']?['content'] ?? 'No recipe generated.');
+        if (mounted) setState(() => _generatedRecipe = data['choices']?[0]?['message']?['content'] ?? 'No recipe generated.');
       }
     } catch (e) {
-      setState(() => _generatedRecipe = 'Error: $e');
+      if (mounted) setState(() => _generatedRecipe = 'Error: $e');
     } finally {
-      setState(() => _loading = false);
+      if (mounted) setState(() => _loading = false);
     }
   }
 

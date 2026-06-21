@@ -153,17 +153,23 @@ class _CodeGeneratorPageState extends State<CodeGeneratorPage> with TickerProvid
       if (resp.statusCode == 200) {
         final data = jsonDecode(resp.body);
         final content = data['choices']?[0]?['message']?['content'] ?? '// No code generated';
-        setState(() => _generatedCode = content);
-        _startTypewriter(content);
+        if (mounted) {
+          setState(() => _generatedCode = content);
+          _startTypewriter(content);
+        }
       } else {
-        setState(() => _generatedCode = '// Error: Failed to generate code\n// Status: ${resp.statusCode}');
-        _startTypewriter(_generatedCode);
+        if (mounted) {
+          setState(() => _generatedCode = '// Error: Failed to generate code\n// Status: ${resp.statusCode}');
+          _startTypewriter(_generatedCode);
+        }
       }
     } catch (e) {
-      setState(() => _generatedCode = '// Error: $e');
-      _startTypewriter(_generatedCode);
+      if (mounted) {
+        setState(() => _generatedCode = '// Error: $e');
+        _startTypewriter(_generatedCode);
+      }
     } finally {
-      setState(() => _loading = false);
+      if (mounted) setState(() => _loading = false);
     }
   }
 

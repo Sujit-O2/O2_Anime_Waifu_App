@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -59,7 +60,9 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
       _entries = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
       _entries.sort((a, b) => (b['time'] as int).compareTo(a['time'] as int));
       _calculateStreak();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Journaling] _loadEntries failed: $e');
+    }
     if (mounted) setState(() {});
   }
 

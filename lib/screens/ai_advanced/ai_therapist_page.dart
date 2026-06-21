@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/config/app_themes.dart';
 
 class AiTherapistPage extends StatefulWidget {
@@ -96,16 +97,21 @@ class _AiTherapistPageState extends State<AiTherapistPage>
         final data = jsonDecode(resp.body);
         final content = data['choices']?[0]?['message']?['content'] ??
             'I\'m here for you. Can you tell me more?';
-        setState(
-            () => _messages.add({'role': 'assistant', 'content': content}));
+        if (mounted) {
+          setState(
+              () => _messages.add({'role': 'assistant', 'content': content}));
+        }
       }
-    } catch (_) {
-      setState(() => _messages.add({
-            'role': 'assistant',
-            'content': 'I\'m here. Take a deep breath with me. What\'s on your mind? 💜'
-          }));
+    } catch (e) {
+      if (kDebugMode) debugPrint('[AiTherapist] _send failed: $e');
+      if (mounted) {
+        setState(() => _messages.add({
+              'role': 'assistant',
+              'content': 'I\'m here. Take a deep breath with me. What\'s on your mind? 💜'
+            }));
+      }
     } finally {
-      setState(() => _loading = false);
+      if (mounted) setState(() => _loading = false);
       _scroll();
     }
   }
