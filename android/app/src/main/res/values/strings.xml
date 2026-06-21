@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">S-002</string>
+    <string name="app_name">Zero Two</string>
     <string name="widget_dashboard_description">Waifu companion dashboard with affection level and quick actions</string>
     <string name="widget_status_description">Real-time battery and memory monitor</string>
     <string name="widget_weather_description">Anime-themed time and weather display</string>

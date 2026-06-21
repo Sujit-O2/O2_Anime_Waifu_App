@@ -113,13 +113,15 @@ class WakeWordService {
     bool startImmediately = true,
   }) async {
     _onDetected = onDetected;
-    if (_initializing || _initialized) return;
+    if (_initializing || _initialized) {
+      _log('init: SKIP (initializing=$_initializing initialized=$_initialized)');
+      return;
+    }
     _initializing = true;
     try {
       _session = await _ort.createSessionFromAsset(_modelAsset);
       _initialized = true;
       _log('zerotwo_v1.onnx loaded ✅  [in=$_nMels×$_targetFrames → out=2]');
-      if (startImmediately) await start();
     } catch (e) {
       _initialized = false;
       _log('init FAILED: $e');
@@ -127,11 +129,18 @@ class WakeWordService {
     } finally {
       _initializing = false;
     }
+    if (startImmediately && _initialized) {
+      await start();
+    }
   }
 
   Future<void> start() async {
-    if (_initializing || _running) return;
+    if (_initializing || _running) {
+      _log('start: SKIP (initializing=$_initializing running=$_running)');
+      return;
+    }
     if (!_initialized || _session == null) {
+      _log('start: SKIP (initialized=$_initialized session=${_session != null})');
       if (_onDetected != null) await init(_onDetected!);
       return;
     }
