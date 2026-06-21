@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
@@ -47,7 +47,7 @@ class MemoryTimelineService {
         ));
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[MemoryTimeline] load failed: $e');
+      AppLogger.debug('MemoryTimeline', 'load failed: $e');
     }
   }
 

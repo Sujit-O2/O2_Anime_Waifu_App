@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
 
@@ -28,7 +28,7 @@ class BattleAndRaidSystem {
     _prefs = PrefsCache.instance;
     _initializeEnemyAI();
     _loadRaidCampaigns();
-    if (kDebugMode) debugPrint('[Battle System] Initialized');
+    AppLogger.debug('Battle System', 'Initialized');
   }
 
   // ===== PLAYER STATS =====
@@ -38,7 +38,7 @@ class BattleAndRaidSystem {
       try {
         return PlayerBattleStats.fromJson(jsonDecode(stored));
       } catch (e) {
-        if (kDebugMode) debugPrint('[BattleSystem] getPlayerStats decode failed: $e');
+        AppLogger.debug('BattleSystem', 'getPlayerStats decode failed: $e');
       }
     }
     return PlayerBattleStats.default_(userId);

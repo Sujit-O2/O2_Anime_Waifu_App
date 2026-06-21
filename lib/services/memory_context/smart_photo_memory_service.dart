@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 💕 Smart Photo Memory Album
@@ -32,11 +32,9 @@ class SmartPhotoMemoryService {
     try {
       await _loadMemories();
       _isInitialized = true;
-      if (kDebugMode)
-        debugPrint(
-            '[PhotoMemory] Initialized with ${_memories.length} memories');
+      AppLogger.debug('PhotoMemory', 'Initialized with ${_memories.length} memories');
     } catch (e) {
-      if (kDebugMode) debugPrint('[PhotoMemory] Init error: $e');
+      AppLogger.debug('PhotoMemory', 'Init error: $e');
     }
   }
 
@@ -74,7 +72,7 @@ class SmartPhotoMemoryService {
 
       await _saveMemories();
 
-      if (kDebugMode) debugPrint('[PhotoMemory] Added memory: ${memory.id}');
+      AppLogger.debug('PhotoMemory', 'Added memory: ${memory.id}');
       return memory;
     } finally {
       _saving = false;
@@ -478,7 +476,7 @@ class SmartPhotoMemoryService {
       final jsonList = _memories.map((m) => m.toJson()).toList();
       await prefs.setString(_storageKey, jsonEncode(jsonList));
     } catch (e) {
-      if (kDebugMode) debugPrint('[PhotoMemory] Save error: $e');
+      AppLogger.debug('PhotoMemory', 'Save error: $e');
     }
   }
 
@@ -495,7 +493,7 @@ class SmartPhotoMemoryService {
             .map((json) => PhotoMemory.fromJson(json as Map<String, dynamic>)));
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[PhotoMemory] Load error: $e');
+      AppLogger.debug('PhotoMemory', 'Load error: $e');
     }
   }
 

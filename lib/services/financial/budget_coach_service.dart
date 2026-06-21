@@ -34,9 +34,7 @@ class BudgetCoachService {
     await _loadData();
     await _loadFromFirestore();
     await _migrateLegacyBudgetTracker();
-    if (kDebugMode)
-      debugPrint(
-          '[BudgetCoach] Initialized with $_totalTransactions transactions');
+    AppLogger.debug('BudgetCoach', 'Initialized with $_totalTransactions transactions');
 
     // Initialize default categories if empty
     if (_categories.isEmpty) {
@@ -119,9 +117,7 @@ class BudgetCoachService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint(
-          '[BudgetCoach] Added transaction: $description (${_money(amount)})');
+    AppLogger.debug('BudgetCoach', 'Added transaction: $description (${_money(amount)})');
     return transaction;
   }
 
@@ -240,9 +236,7 @@ class BudgetCoachService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint(
-          '[BudgetCoach] Updated budget for $categoryName: ${_money(budget)}');
+    AppLogger.debug('BudgetCoach', 'Updated budget for $categoryName: ${_money(budget)}');
   }
 
   List<Transaction> getTransactionsByDateRange(DateTime start, DateTime end) {

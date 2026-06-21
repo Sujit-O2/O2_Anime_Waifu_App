@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'dart:math' as math;
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -52,7 +52,7 @@ class RagEmbeddingService {
     if (_lastRagCall != null) {
       final elapsed = DateTime.now().difference(_lastRagCall!).inSeconds;
       if (elapsed < _cooldownSeconds) {
-        if (kDebugMode) debugPrint('RAG: skipping (cooldown ${_cooldownSeconds - elapsed}s remaining)');
+        AppLogger.debug('General', 'RAG: skipping (cooldown ${_cooldownSeconds - elapsed}s remaining)');
         return '';
       }
     }
@@ -119,7 +119,7 @@ class RagEmbeddingService {
       buf.writeln();
       return buf.toString();
     } catch (e) {
-      if (kDebugMode) debugPrint('RAG context build failed: $e');
+      AppLogger.debug('General', 'RAG context build failed: $e');
       return '';
     }
   }
@@ -154,7 +154,7 @@ class RagEmbeddingService {
       await _saveStore(store);
       _cache = store;
     } catch (e) {
-      if (kDebugMode) debugPrint('RAG assistant ingest failed: $e');
+      AppLogger.debug('General', 'RAG assistant ingest failed: $e');
     }
   }
 
@@ -189,7 +189,7 @@ class RagEmbeddingService {
 
         await Future.delayed(const Duration(milliseconds: 300));
       } catch (e) {
-        if (kDebugMode) debugPrint('RAG bulk ingest error: $e');
+        AppLogger.debug('General', 'RAG bulk ingest error: $e');
       }
     }
   }
@@ -216,11 +216,11 @@ class RagEmbeddingService {
           return embeddingData.map<double>((e) => (e as num).toDouble()).toList();
         }
       } else {
-        if (kDebugMode) debugPrint('Embedding API ${resp.statusCode}');
+        AppLogger.debug('General', 'Embedding API ${resp.statusCode}');
       }
       return null;
     } catch (e) {
-      if (kDebugMode) debugPrint('Embedding API failed: $e');
+      AppLogger.debug('General', 'Embedding API failed: $e');
       return null;
     }
   }
@@ -249,7 +249,7 @@ class RagEmbeddingService {
       _cache = list.map((j) => RagChunk.fromJson(j as Map<String, dynamic>)).toList();
       return _cache!;
     } catch (e) {
-      if (kDebugMode) debugPrint('RAG store load failed: $e');
+      AppLogger.debug('General', 'RAG store load failed: $e');
       return [];
     }
   }
@@ -260,7 +260,7 @@ class RagEmbeddingService {
       final json = jsonEncode(store.map((c) => c.toJson()).toList());
       await prefs.setString(_storageKey, json);
     } catch (e) {
-      if (kDebugMode) debugPrint('RAG store save failed: $e');
+      AppLogger.debug('General', 'RAG store save failed: $e');
     }
   }
 

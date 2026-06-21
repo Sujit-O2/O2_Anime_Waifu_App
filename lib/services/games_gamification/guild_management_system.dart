@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
 
@@ -25,7 +25,7 @@ class GuildManagementSystem {
   Future<void> initialize() async {
     _prefs = PrefsCache.instance;
     await _loadGuilds();
-    if (kDebugMode) debugPrint('[Guild System] Initialized');
+    AppLogger.debug('Guild System', 'Initialized');
   }
 
   // ===== GUILD CREATION & MANAGEMENT =====
@@ -235,7 +235,7 @@ class GuildManagementSystem {
             posts.add(post);
           }
         } catch (e) {
-          if (kDebugMode) debugPrint('[GuildSystem] getGuildAnnouncements decode failed: $e');
+          AppLogger.debug('GuildSystem', 'getGuildAnnouncements decode failed: $e');
         }
       }
     }

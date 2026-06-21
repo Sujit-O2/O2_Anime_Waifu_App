@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
 
@@ -25,7 +25,7 @@ class TournamentManagementSystem {
 
   Future<void> initialize() async {
     _prefs = PrefsCache.instance;
-    if (kDebugMode) debugPrint('[Tournament System] Initialized');
+    AppLogger.debug('Tournament System', 'Initialized');
   }
 
   // ===== TOURNAMENT CREATION =====
@@ -301,7 +301,7 @@ class TournamentManagementSystem {
   Future<void> _distributePrizes(Tournament tournament) async {
     // Prizes distributed to participants based on placement
     final prizes = await getPrizeDistribution(tournament.tournamentId);
-    if (kDebugMode) debugPrint('[Tournament] Prizes distributed: $prizes');
+    AppLogger.debug('Tournament', 'Prizes distributed: $prizes');
   }
 
   Future<void> _saveTournaments() async {

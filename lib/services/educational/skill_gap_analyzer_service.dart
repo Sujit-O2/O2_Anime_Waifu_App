@@ -19,9 +19,7 @@ class SkillGapAnalyzerService {
 
   Future<void> initialize() async {
     await _loadData();
-    if (kDebugMode)
-      debugPrint(
-          '[SkillGapAnalyzer] Initialized with $_totalAssessments assessments');
+    AppLogger.debug('SkillGapAnalyzer', 'Initialized with $_totalAssessments assessments');
   }
 
   Future<SkillAssessment> createAssessment({
@@ -76,8 +74,7 @@ class SkillGapAnalyzerService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint('[SkillGapAnalyzer] Added score for $skillArea: $score');
+    AppLogger.debug('SkillGapAnalyzer', 'Added score for $skillArea: $score');
   }
 
   Future<void> _createSkillGap(
@@ -134,8 +131,7 @@ class SkillGapAnalyzerService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint('[SkillGapAnalyzer] Created learning goal: $title');
+    AppLogger.debug('SkillGapAnalyzer', 'Created learning goal: $title');
     return goal;
   }
 
@@ -155,8 +151,7 @@ class SkillGapAnalyzerService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint('[SkillGapAnalyzer] Updated goal progress: $goalId');
+    AppLogger.debug('SkillGapAnalyzer', 'Updated goal progress: $goalId');
   }
 
   Future<void> completeAssessment(String assessmentId) async {
@@ -172,8 +167,7 @@ class SkillGapAnalyzerService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint('[SkillGapAnalyzer] Completed assessment: $assessmentId');
+    AppLogger.debug('SkillGapAnalyzer', 'Completed assessment: $assessmentId');
   }
 
   String getSkillAnalysis(String assessmentId) {
