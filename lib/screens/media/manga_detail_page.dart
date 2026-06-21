@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:anime_waifu/core/constants.dart';
 
 import 'manga_reader_page.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
