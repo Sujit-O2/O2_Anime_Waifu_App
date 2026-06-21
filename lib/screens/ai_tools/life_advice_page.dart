@@ -52,7 +52,7 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
   }
 
   Future<void> _loadHistory() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString('life_advice_history_v2');
     if (raw != null && mounted) {
       try { setState(() => _history = (jsonDecode(raw) as List).cast<Map<String, dynamic>>()); } catch (e) { if (kDebugMode) debugPrint('[LifeAdvice] _loadHistory parse failed: $e'); }
@@ -60,7 +60,7 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
   }
 
   Future<void> _saveHistory() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('life_advice_history_v2', jsonEncode(_history.take(20).toList()));
   }
 

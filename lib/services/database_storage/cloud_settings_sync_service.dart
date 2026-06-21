@@ -1,8 +1,8 @@
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart'
-    show debugPrint, defaultTargetPlatform, kDebugMode;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Cloud Settings Synchronization Service
@@ -22,14 +22,13 @@ class CloudSettingsSyncService {
 
   Future<void> initialize() async {
     try {
-      _prefs = await SharedPreferences.getInstance();
+      _prefs = PrefsCache.instance;
       _db = FirebaseFirestore.instance;
       _syncEnabled = _prefs.getBool('cloud_sync_enabled') ?? false;
       _lastSyncTime = _getLastSyncTime();
-      if (kDebugMode)
-        debugPrint('[Cloud Settings Sync] Initialized (Sync: $_syncEnabled)');
+      AppLogger.debug('Cloud Settings Sync', 'Initialized (Sync: $_syncEnabled)');
     } catch (e) {
-      if (kDebugMode) debugPrint('[Cloud Settings Sync] Error: $e');
+      AppLogger.debug('Cloud Settings Sync', 'Error: $e');
     }
   }
 
@@ -43,10 +42,10 @@ class CloudSettingsSyncService {
       // Perform initial full backup
       await backupSettingsToCloud(userId);
 
-      if (kDebugMode) debugPrint('✅ Cloud sync enabled for user: $userId');
+      AppLogger.debug('General', '✅ Cloud sync enabled for user: $userId');
       return true;
     } catch (e) {
-      if (kDebugMode) debugPrint('[Cloud Settings Sync] Enable error: $e');
+      AppLogger.debug('Cloud Settings Sync', 'Enable error: $e');
       return false;
     }
   }
@@ -55,10 +54,10 @@ class CloudSettingsSyncService {
     try {
       _syncEnabled = false;
       await _prefs.setBool('cloud_sync_enabled', false);
-      if (kDebugMode) debugPrint('✅ Cloud sync disabled');
+      AppLogger.debug('General', '✅ Cloud sync disabled');
       return true;
     } catch (e) {
-      if (kDebugMode) debugPrint('[Cloud Settings Sync] Disable error: $e');
+      AppLogger.debug('Cloud Settings Sync', 'Disable error: $e');
       return false;
     }
   }
@@ -90,9 +89,9 @@ class CloudSettingsSyncService {
       await _prefs.setString(
           'cloud_settings_last_backup', _lastSyncTime!.toIso8601String());
 
-      if (kDebugMode) debugPrint('✅ Settings backed up to cloud');
+      AppLogger.debug('General', '✅ Settings backed up to cloud');
     } catch (e) {
-      if (kDebugMode) debugPrint('[Cloud Settings Sync] Backup error: $e');
+      AppLogger.debug('Cloud Settings Sync', 'Backup error: $e');
     }
   }
 
@@ -102,7 +101,7 @@ class CloudSettingsSyncService {
           await _db.collection('user_settings_backup').doc(userId).get();
 
       if (!doc.exists) {
-        if (kDebugMode) debugPrint('⚠️ No backup found for user: $userId');
+        AppLogger.debug('General', '⚠️ No backup found for user: $userId');
         return null;
       }
 
@@ -113,8 +112,7 @@ class CloudSettingsSyncService {
 
       // Verify integrity
       if (!_verifyChecksum(settings, checksum)) {
-        if (kDebugMode)
-          debugPrint('⚠️ Checksum mismatch - backup may be corrupted');
+        AppLogger.debug('General', '⚠️ Checksum mismatch - backup may be corrupted');
         return null;
       }
 
@@ -125,10 +123,10 @@ class CloudSettingsSyncService {
       await _prefs.setString(
           'cloud_settings_last_restore', _lastSyncTime!.toIso8601String());
 
-      if (kDebugMode) debugPrint('✅ Settings restored from cloud');
+      AppLogger.debug('General', '✅ Settings restored from cloud');
       return settings;
     } catch (e) {
-      if (kDebugMode) debugPrint('[Cloud Settings Sync] Restore error: $e');
+      AppLogger.debug('Cloud Settings Sync', 'Restore error: $e');
       return null;
     }
   }
@@ -144,9 +142,9 @@ class CloudSettingsSyncService {
         'lastUpdate': DateTime.now().toIso8601String(),
       }, SetOptions(merge: true));
 
-      if (kDebugMode) debugPrint('✅ Setting synced: $settingKey');
+      AppLogger.debug('General', '✅ Setting synced: $settingKey');
     } catch (e) {
-      if (kDebugMode) debugPrint('[Cloud Settings Sync] Sync error: $e');
+      AppLogger.debug('Cloud Settings Sync', 'Sync error: $e');
     }
   }
 
@@ -158,7 +156,7 @@ class CloudSettingsSyncService {
       final settings = doc['settings'] as Map<String, dynamic>;
       return settings[settingKey];
     } catch (e) {
-      if (kDebugMode) debugPrint('[Cloud Settings Sync] Fetch error: $e');
+      AppLogger.debug('Cloud Settings Sync', 'Fetch error: $e');
       return null;
     }
   }
@@ -187,8 +185,7 @@ class CloudSettingsSyncService {
 
       return conflicts;
     } catch (e) {
-      if (kDebugMode)
-        debugPrint('[Cloud Settings Sync] Conflict detection error: $e');
+      AppLogger.debug('Cloud Settings Sync', 'Conflict detection error: $e');
       return [];
     }
   }
@@ -215,11 +212,9 @@ class CloudSettingsSyncService {
         await _prefs.setDouble(key, value);
       }
 
-      if (kDebugMode)
-        debugPrint(
-            '✅ Conflict resolved: ${conflict.key} (using ${useLocal ? 'local' : 'cloud'})');
+      AppLogger.debug('General', '✅ Conflict resolved: ${conflict.key} (using ${useLocal ? 'local' : 'cloud'})');
     } catch (e) {
-      if (kDebugMode) debugPrint('[Cloud Settings Sync] Resolution error: $e');
+      AppLogger.debug('Cloud Settings Sync', 'Resolution error: $e');
     }
   }
 
@@ -235,8 +230,7 @@ class CloudSettingsSyncService {
 
       return devices;
     } catch (e) {
-      if (kDebugMode)
-        debugPrint('[Cloud Settings Sync] Device fetch error: $e');
+      AppLogger.debug('Cloud Settings Sync', 'Device fetch error: $e');
       return [];
     }
   }
@@ -260,10 +254,9 @@ class CloudSettingsSyncService {
         });
       });
 
-      if (kDebugMode) debugPrint('✅ Device registered: $deviceName');
+      AppLogger.debug('General', '✅ Device registered: $deviceName');
     } catch (e) {
-      if (kDebugMode)
-        debugPrint('[Cloud Settings Sync] Device registration error: $e');
+      AppLogger.debug('Cloud Settings Sync', 'Device registration error: $e');
     }
   }
 
@@ -275,7 +268,7 @@ class CloudSettingsSyncService {
       settings['format'] = 'json';
       return jsonEncode(settings);
     } catch (e) {
-      if (kDebugMode) debugPrint('[Cloud Settings Sync] Export error: $e');
+      AppLogger.debug('Cloud Settings Sync', 'Export error: $e');
       return '{}';
     }
   }
@@ -287,10 +280,10 @@ class CloudSettingsSyncService {
       settings.remove('format');
 
       await _applySettings(settings);
-      if (kDebugMode) debugPrint('✅ Settings imported from JSON');
+      AppLogger.debug('General', '✅ Settings imported from JSON');
       return true;
     } catch (e) {
-      if (kDebugMode) debugPrint('[Cloud Settings Sync] Import error: $e');
+      AppLogger.debug('Cloud Settings Sync', 'Import error: $e');
       return false;
     }
   }

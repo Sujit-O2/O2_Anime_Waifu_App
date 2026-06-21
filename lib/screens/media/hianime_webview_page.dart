@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
@@ -87,7 +88,7 @@ class _HiAnimeWebviewPageState extends State<HiAnimeWebviewPage> {
   }
 
   Future<void> _saveSession() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(_lastSourceKey, widget.source.name);
     if (widget.animeTitle != null && widget.animeTitle!.trim().isNotEmpty) {
       await prefs.setString(_lastQueryKey, widget.animeTitle!.trim());

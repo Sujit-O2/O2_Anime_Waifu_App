@@ -101,7 +101,7 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
         if (kDebugMode) debugPrint('HabitTracker load Firestore error: $e');
       }
     }
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString('habits_data') ?? '[]';
     try {
       _habits = (jsonDecode(raw) as List)
@@ -118,7 +118,7 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
 
   Future<void> _saveHabits() async {
     final encoded = jsonEncode(_habits);
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('habits_data', encoded);
     if (_uid != null) {
       try {

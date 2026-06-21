@@ -27,7 +27,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
   }
 
   Future<void> _restoreState() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (!mounted) {
       return;
     }
@@ -39,7 +39,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
   }
 
   Future<void> _persistState() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(_queryKey, _query);
     await prefs.setString(_filterKey, _filter);
   }

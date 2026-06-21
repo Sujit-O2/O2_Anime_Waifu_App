@@ -32,7 +32,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
   }
 
   Future<void> _loadSettings() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (!mounted) return;
     setState(() {
       _memoryLimit = prefs.getInt('flutter.advanced_memory_limit') ?? 15;
@@ -46,7 +46,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
 
   Future<void> _saveMemoryLimit(double value) async {
     HapticFeedback.selectionClick();
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (!mounted) return;
     setState(() => _memoryLimit = value.toInt());
     await prefs.setInt('flutter.advanced_memory_limit', _memoryLimit);
@@ -54,7 +54,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
 
   Future<void> _saveDebugLogs(bool value) async {
     HapticFeedback.selectionClick();
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (!mounted) return;
     setState(() => _debugLogs = value);
     await prefs.setBool('flutter.advanced_debug_logs', _debugLogs);
@@ -62,7 +62,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
 
   Future<void> _saveStrictWake(bool value) async {
     HapticFeedback.selectionClick();
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (!mounted) return;
     setState(() => _strictWake = value);
     await prefs.setBool('flutter.advanced_strict_wake', _strictWake);
@@ -108,7 +108,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
       ImageCacheManager().clearMemoryCache();
       ImageCacheManager().cleanupExpiredCache();
       await _refreshStorageMetrics();
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       await prefs.setInt(
           'storage_maintenance_last_run_epoch_ms', DateTime.now().millisecondsSinceEpoch);
     } finally {
@@ -132,7 +132,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
         }
       }
       await _refreshStorageMetrics();
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       await prefs.setInt(
           'storage_maintenance_last_run_epoch_ms', DateTime.now().millisecondsSinceEpoch);
     } finally {

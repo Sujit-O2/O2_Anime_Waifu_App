@@ -122,7 +122,7 @@ class ProactiveEngineService {
 
   /// Call this every time the user sends a chat message.
   Future<void> recordUserChat() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     await p.setInt(_lastChatKey, DateTime.now().millisecondsSinceEpoch);
   }
 
@@ -130,7 +130,7 @@ class ProactiveEngineService {
   Future<void> _check() async {
     if (!_running) return;
     try {
-      final p    = await SharedPreferences.getInstance();
+      final p    = PrefsCache.instance;
       final now  = DateTime.now();
       final hour = now.hour;
 

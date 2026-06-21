@@ -240,7 +240,7 @@ class HydrationNutritionService {
 
   Future<void> _saveData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final data = {
         'nutritionLogs':
             _nutritionLogs.take(50).map((l) => l.toJson()).toList(),
@@ -258,7 +258,7 @@ class HydrationNutritionService {
 
   Future<void> _loadData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {

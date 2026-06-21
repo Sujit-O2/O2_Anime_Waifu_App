@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 /// ✈️ Travel Planner Service
 /// 
@@ -384,7 +385,7 @@ class TravelPlannerService {
 
   Future<void> _saveData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final data = {
         'trips': _trips.take(_maxTrips).map((t) => t.toJson()).toList(),
         'destinations': _destinations.map((d) => d.toJson()).toList(),
@@ -400,7 +401,7 @@ class TravelPlannerService {
 
   Future<void> _loadData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final jsonString = prefs.getString(_storageKey);
       
       if (jsonString != null && jsonString.isNotEmpty) {

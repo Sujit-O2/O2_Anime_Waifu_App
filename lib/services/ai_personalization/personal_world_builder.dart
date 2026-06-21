@@ -1,6 +1,6 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
@@ -30,18 +30,18 @@ class PersonalWorldBuilder {
     if (_loaded) return;
     _loaded = true;
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final raw = prefs.getString(_worldKey);
       if (raw != null) {
         _world = WorldState.fromJson(jsonDecode(raw) as Map<String, dynamic>);
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[WorldBuilder] load failed: $e');
+      AppLogger.debug('WorldBuilder', 'load failed: $e');
     }
   }
 
   Future<void> _save() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(_worldKey, jsonEncode(_world.toJson()));
   }
 
@@ -317,7 +317,7 @@ class WorldObjects {
       coffeeTable, starMap, photoFrame, flowerVase, heartLamp,
       sharedDiary, starJar, galaxyClock];
     try { return all.firstWhere((o) => o.name == name); } catch (e) {
-      if (kDebugMode) debugPrint('[WorldBuilder] WorldObjects.fromName($name) failed: $e');
+      AppLogger.debug('WorldBuilder', 'WorldObjects.fromName($name) failed: $e');
       return null;
     }
   }

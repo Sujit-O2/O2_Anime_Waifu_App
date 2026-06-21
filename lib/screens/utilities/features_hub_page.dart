@@ -203,6 +203,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 // ─── Hub category model ──────────────────────────────────────────────────────
 class _HubCategory {
@@ -1289,13 +1290,13 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
       setState(() => _expandedIdx = _expandedIdx == idx ? null : idx);
 
   Future<void> _restoreHubPrefs() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (!mounted) return;
     setState(() => _query = prefs.getString(_hubQueryKey) ?? '');
   }
 
   Future<void> _saveHubPrefs() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(_hubQueryKey, _query);
   }
 

@@ -346,7 +346,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
   Future<void> _loadMilestones() async {
     setState(() => _loading = true);
 
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     _totalMessages = prefs.getInt('total_message_count') ?? 0;
 
     // Load unlocked milestones from Firestore

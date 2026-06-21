@@ -29,7 +29,7 @@ class _DigitalClonePageState extends State<DigitalClonePage> {
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final d = prefs.getString('digital_clone_samples');
     if (d != null) {
       if (!mounted) return;
@@ -41,7 +41,7 @@ class _DigitalClonePageState extends State<DigitalClonePage> {
   }
 
   Future<void> _save() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('digital_clone_samples', jsonEncode(_samples));
   }
 

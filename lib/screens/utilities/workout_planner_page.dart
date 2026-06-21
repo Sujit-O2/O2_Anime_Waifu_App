@@ -47,7 +47,7 @@ class _WorkoutPlannerPageState extends State<WorkoutPlannerPage> {
   }
 
   Future<void> _loadCache() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final SharedPreferences prefs = PrefsCache.instance;
     final String? raw = prefs.getString(_cacheKey);
     if (raw == null || raw.isEmpty) {
       return;
@@ -74,7 +74,7 @@ class _WorkoutPlannerPageState extends State<WorkoutPlannerPage> {
   }
 
   Future<void> _saveCache() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final SharedPreferences prefs = PrefsCache.instance;
     await prefs.setString(_cacheKey, jsonEncode(_exercises));
     await prefs.setStringList(
       _completedKey,

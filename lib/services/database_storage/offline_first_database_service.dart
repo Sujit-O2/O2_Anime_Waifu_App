@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Offline-First Database Service
@@ -22,10 +22,10 @@ class OfflineFirstDatabaseService {
   DateTime _lastSyncTime = DateTime.now();
 
   Future<void> initialize() async {
-    _prefs = await SharedPreferences.getInstance();
+    _prefs = PrefsCache.instance;
     await _loadLocalData();
     await _loadPendingSyncs();
-    if (kDebugMode) debugPrint('[OfflineDB] Service initialized');
+    AppLogger.debug('OfflineDB', 'Service initialized');
   }
 
   // ===== ONLINE/OFFLINE STATUS =====
@@ -34,7 +34,7 @@ class OfflineFirstDatabaseService {
     if (isOnline && _pendingSyncs.isNotEmpty) {
       await syncPendingData();
     }
-    if (kDebugMode) debugPrint('[OfflineDB] Online status: $_isOnline');
+    AppLogger.debug('OfflineDB', 'Online status: $_isOnline');
   }
 
   bool getOnlineStatus() => _isOnline;
@@ -62,7 +62,7 @@ class OfflineFirstDatabaseService {
     if (_isOnline) {
       await _addPendingSync(record);
     } else {
-      if (kDebugMode) debugPrint('[OfflineDB] Queued offline: $collection/$docId');
+      AppLogger.debug('OfflineDB', 'Queued offline: $collection/$docId');
     }
   }
 
@@ -150,7 +150,7 @@ class OfflineFirstDatabaseService {
           failed: result.failed,
           errors: result.errors,
         );
-        if (kDebugMode) debugPrint('[OfflineDB] Synced: ${sync.collection}/${sync.docId}');
+        AppLogger.debug('OfflineDB', 'Synced: ${sync.collection}/${sync.docId}');
       } catch (e) {
         sync.syncAttempts++;
         result = SyncResult(
@@ -159,7 +159,7 @@ class OfflineFirstDatabaseService {
           failed: result.failed + 1,
           errors: [...result.errors, '$e'],
         );
-        if (kDebugMode) debugPrint('[OfflineDB] Sync failed for ${sync.docId}: $e');
+        AppLogger.debug('OfflineDB', 'Sync failed for ${sync.docId}: $e');
 
         // Remove after 5 failed attempts
         if (sync.syncAttempts >= 5) {
@@ -227,9 +227,9 @@ class OfflineFirstDatabaseService {
       }
 
       await _saveLocalData();
-      if (kDebugMode) debugPrint('[OfflineDB] Imported ${records.length} records');
+      AppLogger.debug('OfflineDB', 'Imported ${records.length} records');
     } catch (e) {
-      if (kDebugMode) debugPrint('[OfflineDB] Import failed: $e');
+      AppLogger.debug('OfflineDB', 'Import failed: $e');
     }
   }
 
@@ -250,7 +250,7 @@ class OfflineFirstDatabaseService {
         );
       }
     }
-    if (kDebugMode) debugPrint('[OfflineDB] Batch operation completed: ${operations.length} items');
+    AppLogger.debug('OfflineDB', 'Batch operation completed: ${operations.length} items');
   }
 
   // ===== INTERNAL HELPERS =====
@@ -297,7 +297,7 @@ class OfflineFirstDatabaseService {
         final record = LocalRecord.fromJson(decoded['value'] as Map<String, dynamic>);
         _localStore[decoded['key'] as String] = record;
       } catch (e) {
-        if (kDebugMode) debugPrint('[OfflineDB] Error loading record: $e');
+        AppLogger.debug('OfflineDB', 'Error loading record: $e');
       }
     }
   }
@@ -316,7 +316,7 @@ class OfflineFirstDatabaseService {
       try {
         _pendingSyncs.add(SyncRecord.fromJson(jsonDecode(item)));
       } catch (e) {
-        if (kDebugMode) debugPrint('[OfflineDB] Error loading sync: $e');
+        AppLogger.debug('OfflineDB', 'Error loading sync: $e');
       }
     }
   }

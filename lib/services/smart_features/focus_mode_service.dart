@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 
 class FocusSession {
@@ -64,7 +65,7 @@ class FocusModeService {
   FocusSession? _activeSession;
   DateTime? _pauseStartTime;
 
-  Future<SharedPreferences> get _prefs async => await SharedPreferences.getInstance();
+  SharedPreferences get _prefs => PrefsCache.instance;
 
   Future<void> startFocusSession({required String goal, required Duration duration}) async {
     final session = FocusSession(
@@ -75,7 +76,7 @@ class FocusModeService {
       startTime: DateTime.now(),
     );
     _activeSession = session;
-    final prefs = await _prefs;
+    final prefs = _prefs;
     await prefs.setString(_activeSessionKey, jsonEncode(session.toJson()));
   }
 
@@ -95,7 +96,7 @@ class FocusModeService {
       distractions: distractions,
       score: score,
     );
-    final prefs = await _prefs;
+    final prefs = _prefs;
     final sessions = await getSessionHistory();
     sessions.add(completedSession);
     await prefs.setString(_sessionsKey, jsonEncode(sessions.map((s) => s.toJson()).toList()));
@@ -119,7 +120,7 @@ class FocusModeService {
         score: _activeSession!.score,
         notes: _activeSession!.notes,
       );
-      final prefs = await _prefs;
+      final prefs = _prefs;
       await prefs.setString(_activeSessionKey, jsonEncode(_activeSession!.toJson()));
     }
   }
@@ -140,13 +141,13 @@ class FocusModeService {
         notes: _activeSession!.notes,
       );
       _pauseStartTime = null;
-      final prefs = await _prefs;
+      final prefs = _prefs;
       await prefs.setString(_activeSessionKey, jsonEncode(_activeSession!.toJson()));
     }
   }
 
   Future<List<FocusSession>> getSessionHistory() async {
-    final prefs = await _prefs;
+    final prefs = _prefs;
     final data = prefs.getString(_sessionsKey);
     if (data == null) return [];
     final List<dynamic> jsonList = jsonDecode(data);
@@ -230,7 +231,7 @@ class FocusModeService {
 
   Future<FocusSession?> getActiveSession() async {
     if (_activeSession != null) return _activeSession;
-    final prefs = await _prefs;
+    final prefs = _prefs;
     final data = prefs.getString(_activeSessionKey);
     if (data == null) return null;
     _activeSession = FocusSession.fromJson(jsonDecode(data));

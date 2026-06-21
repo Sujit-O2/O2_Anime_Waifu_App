@@ -25,7 +25,7 @@ class ProactiveAIService {
 
   // ── Check if should send proactive message ─────────────────────────────────
   Future<bool> shouldSendProactiveMessage() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final lastMs = prefs.getInt(_lastProactiveKey) ?? 0;
     final diff = DateTime.now().difference(
       DateTime.fromMillisecondsSinceEpoch(lastMs)).inMinutes;
@@ -33,7 +33,7 @@ class ProactiveAIService {
   }
 
   Future<void> recordProactiveSent() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setInt(_lastProactiveKey, DateTime.now().millisecondsSinceEpoch);
   }
 
@@ -79,7 +79,7 @@ class ProactiveAIService {
   }
 
   Future<ProactiveMessage> _generateDreamMessage(String personaName) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final lastDream = prefs.getString(_dreamKey) ?? '';
     final now = DateTime.now();
     final today = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';

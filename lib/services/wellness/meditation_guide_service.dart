@@ -190,7 +190,7 @@ class MeditationGuideService {
 
   Future<void> _saveData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final data = {
         'meditationHistory':
             _meditationHistory.take(30).map((s) => s.toJson()).toList(),
@@ -207,7 +207,7 @@ class MeditationGuideService {
 
   Future<void> _loadData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {

@@ -36,7 +36,7 @@ class _HealthDashboardPageState extends State<HealthDashboardPage>
   }
 
   Future<void> _loadData() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     setState(() {
       _waterIntake = prefs.getDouble('health_water') ?? 0;
       _sleepHours = prefs.getDouble('health_sleep') ?? 7;
@@ -47,7 +47,7 @@ class _HealthDashboardPageState extends State<HealthDashboardPage>
   }
 
   Future<void> _saveData() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setDouble('health_water', _waterIntake);
     await prefs.setDouble('health_sleep', _sleepHours);
     await prefs.setInt('health_steps', _steps);

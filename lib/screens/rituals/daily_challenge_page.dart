@@ -52,7 +52,7 @@ class _DailyChallengePageState extends State<DailyChallengePage> with SingleTick
   }
 
   Future<void> _loadChallenge() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final key = 'challenge_${DateTime.now().year}_${DateTime.now().dayOfYear}';
     final savedIndex = prefs.getInt(key);
     final doneKey = '${key}_done';
@@ -68,7 +68,7 @@ class _DailyChallengePageState extends State<DailyChallengePage> with SingleTick
   }
 
   Future<void> _completeChallenge() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final key = 'challenge_${DateTime.now().year}_${DateTime.now().dayOfYear}_done';
     await prefs.setBool(key, true);
     if (!mounted) return;

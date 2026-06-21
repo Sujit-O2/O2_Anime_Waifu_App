@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 /// Tracks daily watching/reading streaks for gamification.
 class StreakService {
@@ -9,7 +10,7 @@ class StreakService {
 
   /// Call this when user watches an episode or reads a chapter.
   static Future<StreakInfo> recordActivity() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final today = _dateString(DateTime.now());
     final lastDate = prefs.getString(_lastDateKey) ?? '';
 
@@ -41,7 +42,7 @@ class StreakService {
   }
 
   static Future<StreakInfo> getStreak() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final lastDate = prefs.getString(_lastDateKey) ?? '';
     int current = prefs.getInt(_currentKey) ?? 0;
     final best = prefs.getInt(_bestKey) ?? 0;

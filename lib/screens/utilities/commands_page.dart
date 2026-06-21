@@ -27,7 +27,7 @@ class _CommandsPageState extends State<CommandsPage> {
   }
 
   Future<void> _restoreState() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (!mounted) {
       return;
     }
@@ -39,7 +39,7 @@ class _CommandsPageState extends State<CommandsPage> {
   }
 
   Future<void> _persistState() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(_queryKey, _query);
     await prefs.setStringList(_expandedKey, _expanded.toList()..sort());
   }

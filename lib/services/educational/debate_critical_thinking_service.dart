@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 🧠 Debate & Critical Thinking Trainer Service
@@ -21,9 +21,7 @@ class DebateCriticalThinkingService {
 
   Future<void> initialize() async {
     await _loadData();
-    if (kDebugMode)
-      debugPrint(
-          '[DebateCriticalThinking] Initialized with $_totalDebates debates');
+    AppLogger.debug('DebateCriticalThinking', 'Initialized with $_totalDebates debates');
   }
 
   Future<DebateTopic> createDebateTopic({
@@ -55,8 +53,7 @@ class DebateCriticalThinkingService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint('[DebateCriticalThinking] Created debate topic: $title');
+    AppLogger.debug('DebateCriticalThinking', 'Created debate topic: $title');
     return topic;
   }
 
@@ -99,8 +96,7 @@ class DebateCriticalThinkingService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint('[DebateCriticalThinking] Added argument to topic: $topicId');
+    AppLogger.debug('DebateCriticalThinking', 'Added argument to topic: $topicId');
     return argument;
   }
 
@@ -187,8 +183,7 @@ class DebateCriticalThinkingService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint('[DebateCriticalThinking] Created exercise: $title');
+    AppLogger.debug('DebateCriticalThinking', 'Created exercise: $title');
     return exercise;
   }
 
@@ -218,9 +213,7 @@ class DebateCriticalThinkingService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint(
-          '[DebateCriticalThinking] Added response to exercise: $exerciseId');
+    AppLogger.debug('DebateCriticalThinking', 'Added response to exercise: $exerciseId');
   }
 
   String getArgumentFeedback(String argumentId) {
@@ -377,7 +370,7 @@ class DebateCriticalThinkingService {
 
   Future<void> _saveData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final data = {
         'topics': _topics.take(20).map((t) => t.toJson()).toList(),
         'arguments': _arguments.take(100).map((a) => a.toJson()).toList(),
@@ -387,13 +380,13 @@ class DebateCriticalThinkingService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e) {
-      if (kDebugMode) debugPrint('[DebateCriticalThinking] Save error: $e');
+      AppLogger.debug('DebateCriticalThinking', 'Save error: $e');
     }
   }
 
   Future<void> _loadData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
@@ -415,7 +408,7 @@ class DebateCriticalThinkingService {
         _totalArguments = data['totalArguments'] as int? ?? 0;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[DebateCriticalThinking] Load error: $e');
+      AppLogger.debug('DebateCriticalThinking', 'Load error: $e');
     }
   }
 }

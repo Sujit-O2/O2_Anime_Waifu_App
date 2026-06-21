@@ -98,7 +98,7 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
   static const _storyKey = 'story_adventure_v1';
 
   Future<void> _loadStory() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString(_storyKey);
     if (raw != null) {
       try {
@@ -122,7 +122,7 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
   }
 
   Future<void> _saveStory() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(
         _storyKey,
         jsonEncode({
@@ -211,7 +211,7 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
       _started = false;
       _userChoice = '';
     });
-    SharedPreferences.getInstance().then((p) => p.remove(_storyKey));
+    PrefsCache.instance.remove(_storyKey);
   }
 
   @override

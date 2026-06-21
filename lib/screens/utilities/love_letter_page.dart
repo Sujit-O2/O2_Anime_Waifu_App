@@ -60,7 +60,7 @@ class _LoveLetterPageState extends State<LoveLetterPage> {
   }
 
   Future<void> _loadLetters() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final now = DateTime.now();
     final thisWeekKey = 'love_letter_${now.year}_w${_weekOfYear(now)}';
 

@@ -89,7 +89,7 @@ class _WorkflowEnginePageState extends State<WorkflowEnginePage> {
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final d = prefs.getString('workflow_engine');
     if (d != null) {
       if (!mounted) return;
@@ -108,7 +108,7 @@ class _WorkflowEnginePageState extends State<WorkflowEnginePage> {
   }
 
   Future<void> _save() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('workflow_engine', jsonEncode(_workflows));
   }
 

@@ -42,7 +42,7 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
 
   Future<void> _loadData() async {
     setState(() => _isLoading = true);
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final rawLogs = prefs.getString('ai_debug_panel_logs_v2');
     final rawCalls = prefs.getString('ai_debug_panel_calls_v2');
     final rawStats = prefs.getString('ai_debug_panel_stats_v2');
@@ -67,7 +67,7 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
   }
 
   Future<void> _saveData() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(
       'ai_debug_panel_logs_v2',
       jsonEncode(_logs.map(_serializeLog).toList()),

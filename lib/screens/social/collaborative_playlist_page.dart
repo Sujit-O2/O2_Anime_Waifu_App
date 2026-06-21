@@ -46,7 +46,7 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
   }
 
   Future<void> _loadSongs() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString('collab_playlist') ?? '[]';
     try {
       final decoded = jsonDecode(raw) as List;
@@ -58,7 +58,7 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
   }
 
   Future<void> _saveSongs() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('collab_playlist', jsonEncode(_songs));
   }
 

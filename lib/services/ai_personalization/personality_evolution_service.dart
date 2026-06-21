@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
-import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 /// 🧬 Personality Evolution System
 ///
@@ -26,9 +26,7 @@ class PersonalityEvolutionService {
   Future<void> initialize() async {
     await _loadData();
     _initializeTraits();
-    if (kDebugMode)
-      debugPrint(
-          '[PersonalityEvolution] Initialized with $_totalInteractions interactions');
+    AppLogger.debug('PersonalityEvolution', 'Initialized with $_totalInteractions interactions');
   }
 
   void _initializeTraits() {
@@ -151,14 +149,9 @@ class PersonalityEvolutionService {
       _adjustTrait(PersonalityTrait.independence, -0.01);
     }
 
-    if (kDebugMode) {
-      debugPrint(
-          '[PersonalityEvolution] Evolved after $recentInteractions interactions');
-      debugPrint(
-          '[PersonalityEvolution] Playfulness: ${_traits[PersonalityTrait.playfulness]?.toStringAsFixed(2)}');
-      debugPrint(
-          '[PersonalityEvolution] Affection: ${_traits[PersonalityTrait.affection]?.toStringAsFixed(2)}');
-    }
+    AppLogger.debug('PersonalityEvolution', 'Evolved after $recentInteractions interactions');
+    AppLogger.debug('PersonalityEvolution', 'Playfulness: ${_traits[PersonalityTrait.playfulness]?.toStringAsFixed(2)}');
+    AppLogger.debug('PersonalityEvolution', 'Affection: ${_traits[PersonalityTrait.affection]?.toStringAsFixed(2)}');
   }
 
   void _adjustTrait(PersonalityTrait trait, double delta) {
@@ -259,7 +252,7 @@ class PersonalityEvolutionService {
 
   Future<void> _saveData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final data = {
         'traits': _traits.map((k, v) => MapEntry(k.name, v)),
         'interactionHistory':
@@ -270,13 +263,13 @@ class PersonalityEvolutionService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e) {
-      if (kDebugMode) debugPrint('[PersonalityEvolution] Save error: $e');
+      AppLogger.debug('PersonalityEvolution', 'Save error: $e');
     }
   }
 
   Future<void> _loadData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
@@ -304,7 +297,7 @@ class PersonalityEvolutionService {
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[PersonalityEvolution] Load error: $e');
+      AppLogger.debug('PersonalityEvolution', 'Load error: $e');
     }
   }
 }

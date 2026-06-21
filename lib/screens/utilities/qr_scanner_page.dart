@@ -45,14 +45,14 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
   void dispose() { _tabCtrl.dispose(); _camCtrl?.dispose(); _genCtrl.dispose(); _ssidCtrl.dispose(); _wifiPassCtrl.dispose(); super.dispose(); }
 
   Future<void> _load() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     try { _history = (jsonDecode(p.getString('qr_history_data') ?? '[]') as List).cast<Map<String, dynamic>>(); } catch (e) { if (kDebugMode) debugPrint('[QR] _load failed: $e'); }
     if (!mounted) return;
     setState(() {});
   }
 
   Future<void> _save() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     await p.setString('qr_history_data', jsonEncode(_history.take(30).toList()));
   }
 

@@ -88,7 +88,7 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
   }
 
   Future<void> _loadStats() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (!mounted) {
       return;
     }
@@ -107,7 +107,7 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
   }
 
   Future<void> _saveStats() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setInt('rps_player_wins', _playerWins);
     await prefs.setInt('rps_zerotwo_wins', _zeroWins);
     await prefs.setInt('rps_draws', _draws);

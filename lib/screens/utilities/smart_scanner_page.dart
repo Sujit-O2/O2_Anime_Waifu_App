@@ -30,7 +30,7 @@ class _SmartScannerPageState extends State<SmartScannerPage> {
   }
 
   Future<void> _load() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     final raw = p.getString('smart_scanner_history') ?? '[]';
     try {
       if (!mounted) return;
@@ -42,7 +42,7 @@ class _SmartScannerPageState extends State<SmartScannerPage> {
   }
 
   Future<void> _save() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     await p.setString(
         'smart_scanner_history', jsonEncode(_history.take(20).toList()));
   }

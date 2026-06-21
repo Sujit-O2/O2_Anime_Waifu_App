@@ -35,7 +35,7 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
   }
 
   Future<void> _loadGoals() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString('goal_board') ?? '[]';
     try {
       final decoded = jsonDecode(raw) as List;
@@ -47,7 +47,7 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
   }
 
   Future<void> _saveGoals() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('goal_board', jsonEncode(_goals));
   }
 

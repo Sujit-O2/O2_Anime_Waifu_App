@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 /// Advanced Personalization Engine
 /// AI-driven personalization, dynamic UI, predictive content
@@ -20,11 +20,11 @@ class AdvancedPersonalizationEngine {
   final List<String> _predictedInterests = [];
 
   Future<void> initialize() async {
-    _prefs = await SharedPreferences.getInstance();
+    _prefs = PrefsCache.instance;
     await _loadProfile();
     await _loadPatterns();
     await _analyzePatterns();
-    if (kDebugMode) debugPrint('[Personalization] Service initialized');
+    AppLogger.debug('Personalization', 'Service initialized');
   }
 
   // ===== PERSONALIZATION PROFILE =====
@@ -334,7 +334,7 @@ ${_profile.enabledFeatures.map((f) => '✓ $f').join('\n')}
         final value = InteractionPattern.fromJson(decoded['value'] as Map<String, dynamic>);
         _patterns[key] = value;
       } catch (e) {
-        if (kDebugMode) debugPrint('[Personalization] Error loading pattern: $e');
+        AppLogger.debug('Personalization', 'Error loading pattern: $e');
       }
     }
   }

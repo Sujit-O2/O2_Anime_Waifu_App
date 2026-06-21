@@ -73,7 +73,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
   }
 
   Future<void> _restoreState() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final savedSource = prefs.getString(_sourceKey);
     final savedQuery = prefs.getString(_queryKey) ?? '';
 
@@ -96,7 +96,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
   }
 
   Future<void> _persistState() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(_sourceKey, AnimeService.currentSource.name);
     await prefs.setString(_queryKey, _searchQuery);
   }

@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 /// Emotional AI Service
 /// Detects user emotional state and generates comfort/motivation
@@ -21,10 +21,10 @@ class EmotionalAIService {
   final Map<String, ComfortResponse> _comfortResponses = {};
 
   Future<void> initialize() async {
-    _prefs = await SharedPreferences.getInstance();
+    _prefs = PrefsCache.instance;
     await _loadEmotionalHistory();
     await _initializeComfortResponses();
-    if (kDebugMode) debugPrint('[EmotionalAI] Service initialized');
+    AppLogger.debug('EmotionalAI', 'Service initialized');
   }
 
   // ===== EMOTION DETECTION =====
@@ -435,7 +435,7 @@ ${trend.emotionalStability > 0.7 ? '✓ Your emotional state is stable and healt
         final state = EmotionalState.fromJson(decoded['state'] as Map<String, dynamic>);
         _emotionalHistory[date] = state;
       } catch (e) {
-        if (kDebugMode) debugPrint('[EmotionalAI] Error loading state: $e');
+        AppLogger.debug('EmotionalAI', 'Error loading state: $e');
       }
     }
   }

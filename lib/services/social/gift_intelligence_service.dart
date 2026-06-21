@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 /// 🎁 Gift Intelligence Service
 ///
@@ -341,7 +342,7 @@ class GiftIntelligenceService {
 
   Future<void> _saveData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final data = {
         'giftIdeas': _giftIdeas.take(50).map((g) => g.toJson()).toList(),
         'totalIdeas': _totalIdeas,
@@ -356,7 +357,7 @@ class GiftIntelligenceService {
 
   Future<void> _loadData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {

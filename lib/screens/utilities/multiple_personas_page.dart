@@ -107,7 +107,7 @@ class _MultiplePersonasPageState extends State<MultiplePersonasPage> {
   }
 
   Future<void> _loadActive() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final saved = prefs.getString('active_persona');
     if (saved != null && _personas.any((p) => p.id == saved)) {
       if (!mounted) return;
@@ -121,7 +121,7 @@ class _MultiplePersonasPageState extends State<MultiplePersonasPage> {
       _loading = true;
       _preview = '';
     });
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('active_persona', p.id);
     await prefs.setString('persona_name', p.name);
     await prefs.setString('persona_desc', p.description);

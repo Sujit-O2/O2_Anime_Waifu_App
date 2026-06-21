@@ -99,7 +99,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     try {
       final config =
           jsonDecode(prefs.getString(_settingsKey) ?? '{}') as Map<String, dynamic>;
@@ -127,7 +127,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
   }
 
   Future<void> _save() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(
       _settingsKey,
       jsonEncode(<String, dynamic>{

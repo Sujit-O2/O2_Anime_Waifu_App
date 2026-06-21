@@ -67,7 +67,7 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
   }
 
   Future<void> _loadHistory() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final String raw = prefs.getString(_historyKey) ?? '[]';
     try {
       final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
@@ -89,7 +89,7 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
   }
 
   Future<void> _saveHistory() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(_historyKey, jsonEncode(_history.take(8).toList()));
   }
 

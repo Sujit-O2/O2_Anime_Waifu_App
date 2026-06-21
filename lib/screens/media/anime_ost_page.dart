@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
@@ -47,7 +48,7 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
   }
 
   Future<void> _restoreState() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final lastQuery = prefs.getString('anime_ost_last_query_v2') ?? '';
     _searchCtrl.text = lastQuery;
     _lastPlayedSong = prefs.getString('anime_ost_last_song_v2');
@@ -62,7 +63,7 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
   }
 
   Future<void> _saveState() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('anime_ost_last_query_v2', _searchCtrl.text.trim());
     if (_selectedAnimeId != null) {
       await prefs.setString('anime_ost_last_id_v2', _selectedAnimeId!);

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 /// 🎭 Emotion Memory Timeline Service
 class EmotionMemoryTimelineService {
@@ -240,7 +241,7 @@ class EmotionMemoryTimelineService {
 
   Future<void> _saveData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       await prefs.setString(
           _storageKey, jsonEncode(_memories.map((m) => m.toJson()).toList()));
     } catch (e) {
@@ -250,7 +251,7 @@ class EmotionMemoryTimelineService {
 
   Future<void> _loadData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final data = prefs.getString(_storageKey);
       if (data != null) {
         _memories.clear();

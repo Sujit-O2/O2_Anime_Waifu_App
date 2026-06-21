@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
@@ -166,7 +167,7 @@ class RelationshipProgressionService {
   }
 
   Future<void> _reloadForUser(User? user) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final local = _readLocalState(prefs, user?.uid);
 
     var resolved = local;
@@ -188,7 +189,7 @@ class RelationshipProgressionService {
   }
 
   Future<void> _saveCurrentState() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await _writeLocalState(prefs, FirebaseAuth.instance.currentUser?.uid, _state);
 
     if (FirestoreService().isSignedIn) {

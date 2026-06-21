@@ -43,7 +43,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
   }
 
   Future<void> _loadStats() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final saved = prefs.getStringList('conversation_memory') ?? [];
 
     // Simple topic keyword counting
@@ -105,7 +105,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
   }
 
   Future<void> _loadHabits() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final hString = prefs.getString('user_habits');
     if (hString != null) {
       try {
@@ -123,7 +123,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
   }
 
   Future<void> _saveHabits() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('user_habits', jsonEncode(_habits));
   }
 

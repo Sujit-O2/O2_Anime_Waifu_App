@@ -98,10 +98,12 @@ import 'package:anime_waifu/services/utilities_core/weather_service.dart';
 import 'package:anime_waifu/services/utilities_core/offline_mode_service.dart';
 import 'package:anime_waifu/services/utilities_core/conversation_search_service.dart';
 import 'package:anime_waifu/utils/api_call.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/utils/load_wakeword_code.dart';
 import 'package:anime_waifu/utils/stt.dart';
 import 'package:anime_waifu/utils/tts.dart';
 import 'package:anime_waifu/utils/app_haptics.dart';
+import 'package:anime_waifu/utils/highlight_text.dart';
 import 'package:anime_waifu/utils/chat_pagination_helper.dart';
 import 'package:anime_waifu/widgets/dismissible_message.dart';
 import 'package:anime_waifu/widgets/empty_chat_state.dart';
@@ -116,7 +118,7 @@ import 'package:anime_waifu/widgets/reactive_pulse.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -174,13 +176,16 @@ Future<void> main() async {
   try {
     await Firebase.initializeApp();
   } catch (e) {
-    if (kDebugMode) debugPrint('Firebase init failed: $e');
+    if (kDebugMode) AppLogger.debug('Firebase', 'Firebase init failed: $e');
   }
   _disableRuntimeLogs();
 
   // ⚡ PERFORMANCE: Load env + theme FIRST (fast, needed for UI)
   await _loadEnvSafely();
   await _restoreThemePreferences();
+
+  // ⚡ CACHE SharedPreferences once — avoids repeated disk reads across all services
+  await PrefsCache.ensureInitialized();
 
   // ⚡ PERFORMANCE: Run app immediately — don't block on heavy services
   runApp(const AppProviders(child: GestureControlOverlay(child: VoiceAiApp())));
@@ -201,12 +206,12 @@ Future<void> _bootstrapAllServices() async {
   unawaited(
     HomeWidgetService.updateQuoteWidget(QuoteService.getDailyQuote())
         .catchError((Object e, StackTrace st) {
-      if (kDebugMode) debugPrint('Quote widget bootstrap failed: $e\n$st');
+      if (kDebugMode) AppLogger.debug('Bootstrap', 'Quote widget bootstrap failed: $e\n$st');
     }),
   );
   unawaited(
     _refreshAllWidgets().catchError((Object e, StackTrace st) {
-      if (kDebugMode) debugPrint('Widget bootstrap failed: $e\n$st');
+      if (kDebugMode) AppLogger.debug('Bootstrap', 'Widget bootstrap failed: $e\n$st');
     }),
   );
 
@@ -215,25 +220,25 @@ Future<void> _bootstrapAllServices() async {
     try {
       await PerformanceMonitoringService.logAppLaunch();
     } catch (e) {
-      if (kDebugMode) debugPrint('[Bootstrap] PerformanceMonitoring failed: $e');
+      if (kDebugMode) AppLogger.debug('Bootstrap', 'PerformanceMonitoring failed: $e');
     }
     // ⚡ Adaptive performance engine — battery/frame-aware quality scaling
     try {
       await AdaptivePerformanceEngine().initialize();
     } catch (e) {
-      if (kDebugMode) debugPrint('[Bootstrap] AdaptivePerformanceEngine failed: $e');
+      if (kDebugMode) AppLogger.debug('Bootstrap', 'AdaptivePerformanceEngine failed: $e');
     }
     // 📍 Geo Intelligence — location clustering, geo-fencing, heatmaps
     try {
       await GeoIntelligenceService().initialize();
     } catch (e) {
-      if (kDebugMode) debugPrint('[Bootstrap] GeoIntelligenceService failed: $e');
+      if (kDebugMode) AppLogger.debug('Bootstrap', 'GeoIntelligenceService failed: $e');
     }
     try {
       final orchestrator = MegaPowerfulServicesOrchestrator();
       await orchestrator.initializeAll();
     } catch (e) {
-      if (kDebugMode) debugPrint('Orchestrator init failed: $e');
+      if (kDebugMode) AppLogger.debug('Orchestrator', 'init failed: $e');
     }
   }());
 }
@@ -242,17 +247,17 @@ Future<void> _loadEnvSafely() async {
   // Try loading from Flutter assets first (works in release APK)
   try {
     await dotenv.load(fileName: '.env');
-    if (kDebugMode) debugPrint('[Env] Loaded from assets');
+    if (kDebugMode) AppLogger.debug('Env', 'Loaded from assets');
     return;
   } catch (e) {
-    if (kDebugMode) debugPrint('[Env] Asset load failed: $e');
+    if (kDebugMode) AppLogger.debug('Env', 'Asset load failed: $e');
   }
   // Fallback: load from file system (works in debug on device)
   try {
     await dotenv.load(fileName: '.env', mergeWith: Platform.environment);
-    if (kDebugMode) debugPrint('[Env] Loaded with platform merge');
+    if (kDebugMode) AppLogger.debug('Env', 'Loaded with platform merge');
   } catch (e) {
-    if (kDebugMode) debugPrint('[Env] All load attempts failed: $e');
+    if (kDebugMode) AppLogger.debug('Env', 'All load attempts failed: $e');
   }
 }
 
@@ -285,17 +290,49 @@ Future<void> _restoreThemePreferences() async {
       );
     }
   } catch (e, st) {
-    if (kDebugMode) debugPrint('Failed to restore theme preferences: $e\n$st');
+    if (kDebugMode) AppLogger.debug('Theme', 'Failed to restore theme preferences: $e\n$st');
   }
 }
 
 void _disableRuntimeLogs() {
   FlutterError.onError = (details) {
-    if (kDebugMode) debugPrint('[FlutterError] ${details.exceptionAsString()}');
+    if (kDebugMode) AppLogger.debug('FlutterError', '${details.exceptionAsString()}');
   };
   PlatformDispatcher.instance.onError = (error, stack) {
-    if (kDebugMode) debugPrint('[PlatformError] $error');
+    if (kDebugMode) AppLogger.debug('PlatformError', '$error');
     return true;
+  };
+  ErrorWidget.builder = (details) {
+    if (kDebugMode) AppLogger.debug('ErrorWidget', '${details.exception}');
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        backgroundColor: const Color(0xFF08000F),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.error_outline, color: Colors.pinkAccent, size: 48),
+                const SizedBox(height: 16),
+                const Text('Oops! Something went wrong',
+                    style: TextStyle(color: Colors.white, fontSize: 18)),
+                const SizedBox(height: 8),
+                Text(details.exceptionAsString(),
+                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                    textAlign: TextAlign.center),
+                const SizedBox(height: 24),
+                TextButton(
+                  onPressed: () {},
+                  child: const Text('Restart App', style: TextStyle(color: Colors.pinkAccent)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   };
 }
 
@@ -304,7 +341,7 @@ Future<void> _runDailyStorageMaintenance() async {
   const lastResultKey = 'storage_maintenance_last_result';
   const minIntervalMs = 24 * 60 * 60 * 1000;
   try {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final now = DateTime.now().millisecondsSinceEpoch;
     final lastRun = prefs.getInt(lastRunKey) ?? 0;
     if (now - lastRun < minIntervalMs) return;
@@ -317,12 +354,12 @@ Future<void> _runDailyStorageMaintenance() async {
     await prefs.setInt(lastRunKey, now);
     await prefs.setString(lastResultKey, 'ok');
   } catch (e, st) {
-    if (kDebugMode) debugPrint('Daily storage maintenance failed: $e\n$st');
+    if (kDebugMode) AppLogger.debug('Storage', 'Daily storage maintenance failed: $e\n$st');
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       await prefs.setString(lastResultKey, 'error: $e');
     } catch (e2) {
-      if (kDebugMode) debugPrint('[StorageMaintenance] Failed to record error: $e2');
+      if (kDebugMode) AppLogger.debug('StorageMaintenance', 'Failed to record error: $e2');
     }
   }
 }
@@ -342,7 +379,7 @@ Future<void> _pruneOldTempFiles(
         await entity.delete();
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[StorageMaintenance] Temp file delete failed: $e');
+      if (kDebugMode) AppLogger.debug('StorageMaintenance', 'Temp file delete failed: $e');
     }
   }
 }
@@ -352,7 +389,7 @@ void _registerLazyPlatformServices() {
     try {
       await MusicPlayerService.initHandler();
     } catch (e, st) {
-      if (kDebugMode) debugPrint('AudioService bootstrap failed: $e\n$st');
+      if (kDebugMode) AppLogger.debug('Bootstrap', 'AudioService bootstrap failed: $e\n$st');
     }
   });
 
@@ -360,7 +397,7 @@ void _registerLazyPlatformServices() {
     try {
       await HomeWidgetService.initialize();
     } catch (e, st) {
-      if (kDebugMode) debugPrint('HomeWidget bootstrap failed: $e\n$st');
+      if (kDebugMode) AppLogger.debug('Bootstrap', 'HomeWidget bootstrap failed: $e\n$st');
     }
   });
 
@@ -368,7 +405,7 @@ void _registerLazyPlatformServices() {
     try {
       await GeofencingService.initialize();
     } catch (e, st) {
-      if (kDebugMode) debugPrint('Geofencing bootstrap failed: $e\n$st');
+      if (kDebugMode) AppLogger.debug('Bootstrap', 'Geofencing bootstrap failed: $e\n$st');
     }
   });
 
@@ -376,7 +413,7 @@ void _registerLazyPlatformServices() {
     try {
       await SmartNotificationService.instance.recordAppOpen();
     } catch (e) {
-      if (kDebugMode) debugPrint('SmartNotification bootstrap failed: $e');
+      if (kDebugMode) AppLogger.debug('Bootstrap', 'SmartNotification bootstrap failed: $e');
     }
   });
 
@@ -387,11 +424,11 @@ void _registerLazyPlatformServices() {
         isInDebugMode: false,
       );
       // Auto-enable background proactive on every startup
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       await prefs.setBool('true_background_proactive_enabled', true);
       await proactive_worker.configureProactiveBackgroundTask(enabled: true);
     } catch (e) {
-      if (kDebugMode) debugPrint('Workmanager bootstrap failed: $e');
+      if (kDebugMode) AppLogger.debug('Bootstrap', 'Workmanager bootstrap failed: $e');
     }
   });
 }
@@ -399,8 +436,7 @@ void _registerLazyPlatformServices() {
 /// Fetches weather directly from OpenWeatherMap and pushes to widget
 Future<void> _refreshWeatherWidget() async {
   if (!WeatherService.isConfigured) {
-    if (kDebugMode)
-      debugPrint('Weather widget: OPENWEATHER_API_KEY not set, skipping');
+    AppLogger.info('Weather', 'OPENWEATHER_API_KEY not set, skipping');
     return;
   }
   try {
@@ -424,13 +460,13 @@ Future<void> _refreshWeatherWidget() async {
           ? '${desc.toString()[0].toUpperCase()}${desc.toString().substring(1)}'
           : 'Unknown';
       await HomeWidgetService.updateWeather('$temp°C', descCap);
-      if (kDebugMode) debugPrint('Weather widget updated: $temp°C, $descCap');
+      if (kDebugMode) AppLogger.debug('Weather', 'Widget updated: $temp°C, $descCap');
     } else {
-      if (kDebugMode) debugPrint('Weather API returned ${res.statusCode}');
+      if (kDebugMode) AppLogger.debug('Weather', 'API returned ${res.statusCode}');
       await HomeWidgetService.updateWeather('--°', 'Unable to fetch');
     }
   } catch (e) {
-    if (kDebugMode) debugPrint('Weather widget refresh error: $e');
+    if (kDebugMode) AppLogger.debug('Weather', 'Widget refresh error: $e');
   }
 }
 
@@ -453,19 +489,19 @@ Future<void> _refreshAllWidgets() async {
       emoji,
     );
   } catch (e) {
-    if (kDebugMode) debugPrint('Streak/Mood widget update error: $e');
+    if (kDebugMode) AppLogger.debug('Widgets', 'Streak/Mood widget update error: $e');
   }
   // Affection
   try {
     await HomeWidgetService.updateAffectionWidget();
   } catch (e) {
-    if (kDebugMode) debugPrint('Affection widget update error: $e');
+    if (kDebugMode) AppLogger.debug('Widgets', 'Affection widget update error: $e');
   }
   // Quote
   try {
     await HomeWidgetService.updateQuoteWidget(QuoteService.getDailyQuote());
   } catch (e) {
-    if (kDebugMode) debugPrint('Quote widget update error: $e');
+    if (kDebugMode) AppLogger.debug('Widgets', 'Quote widget update error: $e');
   }
 }
 
@@ -578,7 +614,7 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
       await UserProfileService.instance.load();
       // Check if profile setup is needed
       final setupComplete = await UserProfileService.instance.isSetupComplete();
-      debugPrint('Profile setup complete: $setupComplete, name: "${UserProfileService.instance.name}"');
+      AppLogger.info('Profile', 'Profile setup complete: $setupComplete, name: "${UserProfileService.instance.name}"');
       if (!mounted) return;
       setState(() {
         _ready = true;
@@ -586,7 +622,7 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
         _profileSetupChecked = true;
       });
     } catch (e) {
-      debugPrint('Auth check error: $e');
+      AppLogger.info('Auth', 'Auth check error: $e');
       if (mounted) setState(() {
         _ready = true;
         _profileSetupChecked = true;
@@ -625,7 +661,7 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
     try {
       return widget.child;
     } catch (e, st) {
-      debugPrint('FirstLaunchGate child error: $e\n$st');
+      AppLogger.info('General', 'FirstLaunchGate child error: $e\n$st');
       return Scaffold(
         backgroundColor: const Color(0xFF08000F),
         body: Center(
@@ -997,6 +1033,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   bool get _wakeInitInProgress => _vp.wakeInitInProgress;
   set _wakeInitInProgress(bool v) => _vp.wakeInitInProgress = v;
   bool _isDisposed = false;
+  bool _showScrollToBottom = false;
   bool get _wakeWordEnabledByUser => _vp.wakeWordEnabledByUser;
   set _wakeWordEnabledByUser(bool v) => _vp.wakeWordEnabledByUser = v;
 
@@ -1241,6 +1278,15 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     unawaited(_loadNewSettings());
     unawaited(_loadPersonaAndSmartSettings());
     _scheduleStartupTasks();
+    _scrollController.addListener(() {
+      if (!mounted) return;
+      final maxScroll = _scrollController.position.maxScrollExtent;
+      final currentScroll = _scrollController.position.pixels;
+      final atBottom = (maxScroll - currentScroll) < 100;
+      if (atBottom != !_showScrollToBottom) {
+        setState(() => _showScrollToBottom = !atBottom);
+      }
+    });
     _startIdleTimer();
     _initProactiveEngine();
     _startProactiveTimer();
@@ -1264,11 +1310,11 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   }
 
   Future<void> _checkTriggeredAlarms() async {
-    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    final prefs = PrefsCache.instance;
     final triggered = prefs.getBool(PrefsKeys.alarmTriggered) ?? false;
     if (triggered) {
-      if (kDebugMode)
-        debugPrint('Alarm was triggered! Running Morning Routine...');
+      AppLogger.info('Alarm', 'Alarm was triggered! Running Morning Routine...');
       await prefs.setBool(PrefsKeys.alarmTriggered, false);
       // Simulate user asking for morning routine
       final msg =
@@ -1278,7 +1324,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       try {
         unawaited(_sendToApiAndReply(readOutReply: true));
       } catch (e) {
-        if (kDebugMode) debugPrint('Alarm API call failed: $e');
+        if (kDebugMode) AppLogger.debug('Alarm', 'Alarm API call failed: $e');
       }
     }
   }
@@ -1290,7 +1336,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   // ── Persona, Sleep Mode & Memory ─────────────────────────────────────────
 
   Future<void> _setPersona(String persona) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(_personaPrefKey, persona);
     if (mounted) {
       setState(() => _selectedPersona = persona);
@@ -1301,7 +1347,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
 
   Future<void> _setSleepMode(bool enabled) async {
     if (mounted) setState(() => _sleepModeEnabled = enabled);
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setBool(_sleepModePrefKey, enabled);
   }
 
@@ -1317,7 +1363,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   }
 
   Future<void> _loadPersonaAndSmartSettings() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final persona = prefs.getString(_personaPrefKey) ?? 'Default';
     final sleep = prefs.getBool(_sleepModePrefKey) ?? false;
     final memoryBlock = await MemoryService.buildMemoryPromptBlock();
@@ -1338,7 +1384,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   Future<void> _checkDailySummaryTrigger() async {
     final now = DateTime.now();
     if (now.hour >= 5 && now.hour <= 11) {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final lastDate = prefs.getString(_lastSummaryDatePrefKey);
       final todayStr = '${now.year}-${now.month}-${now.day}';
       if (lastDate != todayStr) {
@@ -1438,8 +1484,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     _idleConsumedAtUserMessageCount = _userMessageCount;
     _idleBlockedUntilUserMessage = true;
     _idleTimer?.cancel();
-    if (kDebugMode)
-      debugPrint('In-app Idle timeout (Chat). Generating response...');
+    AppLogger.info('Chat', 'In-app Idle timeout (Chat). Generating response...');
 
     try {
       final prompt = [
@@ -1458,7 +1503,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       _scrollToBottom();
       unawaited(_speakAssistantText(aiMessage));
     } catch (e) {
-      if (kDebugMode) debugPrint('Idle AI generation error: $e');
+      if (kDebugMode) AppLogger.debug('Chat', 'Idle AI generation error: $e');
     }
   }
 
@@ -1501,7 +1546,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       SimulatedLifeLoop.instance.initialize();
       await ConversationThreadMemory.instance.load();
       await PersonalWorldBuilder.instance.load();
-      if (kDebugMode) debugPrint('Phase 2: All presence systems initialized ✅');
+      if (kDebugMode) AppLogger.debug('Phase2', 'Phase 2: All presence systems initialized');
 
       // ── Phase 3: Advanced Cognition Systems ────────────────────────
       await RelationshipProgressionService.instance.load();
@@ -1514,18 +1559,18 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       // Initialize Smart Reply Service for context-aware suggestions
       await SmartReplyService.instance.initialize();
       if (kDebugMode)
-        debugPrint('Phase 3: Advanced cognition systems initialized ✅');
+        AppLogger.debug('Phase2', 'Phase 3: Advanced cognition systems initialized');
 
       // Check for life event milestone (anniversary / day milestone)
       final milestoneBlock =
           await LifeEventsService.instance.checkAndTriggerMilestone();
       if (milestoneBlock != null) {
         // Will be included next time _refreshPhase2Extras runs
-        if (kDebugMode) debugPrint('Phase 2: Life event milestone triggered!');
+        if (kDebugMode) AppLogger.debug('Phase2', 'Life event milestone triggered!');
       }
 
       // Memory consolidation — rate-limited to once per 24h
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final lastConsolMs = prefs.getInt(PrefsKeys.lastConsolidationMs) ?? 0;
       final nowMs = DateTime.now().millisecondsSinceEpoch;
       if (nowMs - lastConsolMs > const Duration(hours: 24).inMilliseconds) {
@@ -1535,17 +1580,32 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         }));
       }
 
-      if (kDebugMode) debugPrint('Phase 2 initialized ✅');
+      if (kDebugMode) AppLogger.debug('Phase2', 'Phase 2 initialized');
     } catch (e) {
-      if (kDebugMode) debugPrint('Phase 2 init error: $e');
+      if (kDebugMode) AppLogger.debug('Phase2', 'init error: $e');
     }
   }
+
+  DateTime? _lastPhase2Refresh;
+  static const int _phase2TtlSeconds = 300; // 5 minutes
+  int _lastPhase2MsgCount = 0;
 
   /// Rebuilds the full context extras block — called before every LLM API call.
   /// Gathers: personality traits, emotional memories, RAG retrieval, context awareness,
   /// jealousy tone, alter ego mode, life events milestone.
   /// Optimized with parallel execution for independent operations.
+  /// Caches result for [_phase2TtlSeconds] unless new user messages arrive.
   Future<void> _refreshPhase2Extras() async {
+    // Skip if cache is still fresh AND no new user messages
+    if (_lastPhase2Refresh != null) {
+      final elapsed = DateTime.now().difference(_lastPhase2Refresh!).inSeconds;
+      if (elapsed < _phase2TtlSeconds && _messages.length == _lastPhase2MsgCount) {
+        return;
+      }
+    }
+    _lastPhase2MsgCount = _messages.length;
+    _lastPhase2Refresh = DateTime.now();
+
     try {
       final buf = StringBuffer();
 
@@ -1590,7 +1650,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       buf.write(MultiAgentBrainService.instance.getPlanContextBlock());
 
       // Critic note from last exchange
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final note = prefs.getString('mab_critic_note');
       if (note != null && note.isNotEmpty) {
         buf.writeln(
@@ -1600,7 +1660,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
 
       _phase2PromptExtras = buf.toString();
     } catch (e) {
-      if (kDebugMode) debugPrint('Phase 2 extras refresh error: $e');
+      if (kDebugMode) AppLogger.debug('Phase2', 'extras refresh error: $e');
       _phase2PromptExtras = '';
     }
   }
@@ -1640,7 +1700,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         await LifeEventsService.instance.recordFirstLoveYou();
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('Phase 2 after-reply error: $e');
+      if (kDebugMode) AppLogger.debug('Phase2', 'after-reply error: $e');
     }
   }
 
@@ -1780,15 +1840,13 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       // Proactive check fires regardless of which screen is active.
       // ProactiveEngineService handles its own cooldown/gap logic.
       if (_proactiveEnabled && _isInForeground && !_isBusy) {
-        if (kDebugMode) {
-          debugPrint('[Proactive] Tick — checking ProactiveEngineService...');
-        }
+        if (kDebugMode) AppLogger.debug('Proactive', 'Tick — checking ProactiveEngineService...');
         // Delegate to the advanced engine; it calls onMessage if a message
         // should fire. The onMessage callback is wired in _initProactiveEngine.
         await ProactiveEngineService.instance.checkNow();
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('Proactive tick error: $e');
+      if (kDebugMode) AppLogger.debug('Proactive', 'Proactive tick error: $e');
     } finally {
       if (mounted && !_isDisposed && _proactiveEnabled) {
         _proactiveMessageTimer = Timer(_nextProactiveDelay, _proactiveTick);
@@ -1810,9 +1868,9 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       try {
       await _speakAssistantText(msg);
     } catch (e) {
-      if (kDebugMode) debugPrint('[ProactiveEngine] TTS failed: $e');
+      if (kDebugMode) AppLogger.debug('ProactiveEngine', 'TTS failed: $e');
     }
-      if (kDebugMode) debugPrint('[ProactiveEngine] $trigger → $msg');
+      if (kDebugMode) AppLogger.debug('ProactiveEngine', '$trigger → $msg');
     });
     // Start the proactive engine so random time messages and notifications work
     if (_proactiveEnabled) {
@@ -1850,14 +1908,14 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         );
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('Proactive message error: $e');
+      if (kDebugMode) AppLogger.debug('Proactive', 'Proactive message error: $e');
     }
   }
 
   void _scheduleStartupTasks() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
-        if (kDebugMode) debugPrint('=== STARTUP: Requesting permissions ===');
+        if (kDebugMode) AppLogger.debug('Startup', '=== Requesting permissions ===');
         var micGranted = await _ensureMicPermission(requestIfNeeded: true);
 
       // Request Notification Permission for Android 13+
@@ -1877,13 +1935,13 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         _sp.notificationsAllowed = canNotifications;
       }
 
-      if (kDebugMode) debugPrint('Microphone permission granted: $micGranted');
+      if (kDebugMode) AppLogger.debug('Permissions', 'Mic permission granted: $micGranted');
 
       // Load user profile early for system prompt customization
       try {
         await UserProfileService.instance.load();
       } catch (e) {
-        if (kDebugMode) debugPrint('[Startup] UserProfileService load failed: $e');
+        if (kDebugMode) AppLogger.debug('Startup', 'UserProfileService load failed: $e');
       }
 
       await _loadMemory(); // Load history early so it's ready when services start
@@ -1893,23 +1951,23 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       await _loadDevConfig();
       // Respect the user's saved wake word preference — no force-reset.
       await _loadWakePreferences();
-      debugPrint('Wake word enabled by user: $_wakeWordEnabledByUser');
+      AppLogger.info('WakeWord', 'Wake word enabled by user: $_wakeWordEnabledByUser');
 
       await _loadAssistantMode();
 
       if (micGranted && _wakeWordEnabledByUser) {
-        debugPrint('=== STARTUP: Initializing wake word ===');
+        AppLogger.info('Startup', '=== Initializing wake word ===');
         await _initWakeWord();
-        debugPrint('Wake word ready: $_wakeWordReady');
+        AppLogger.info('WakeWord', 'Wake word ready: $_wakeWordReady');
         if (_wakeWordReady) {
-          debugPrint('=== STARTUP: Starting wake word listening ===');
+          AppLogger.info('Startup', '=== Starting wake word listening ===');
           await _ensureWakeWordActive();
-          debugPrint('=== STARTUP: Wake word active ===');
+          AppLogger.info('Startup', '=== Wake word active ===');
         } else {
-          debugPrint('=== STARTUP: Wake word initialization failed ===');
+          AppLogger.info('Startup', '=== Wake word initialization failed ===');
         }
       } else {
-        debugPrint('=== STARTUP: Skipping wake word (micGranted=$micGranted, enabled=$_wakeWordEnabledByUser) ===');
+        AppLogger.info('Startup', '=== Skipping wake word (micGranted=$micGranted, enabled=$_wakeWordEnabledByUser) ===');
         await _wakeWordService.stop();
       }
       unawaited(_drainPendingProactiveMessages());
@@ -1928,7 +1986,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         }
       }
       } catch (e) {
-        if (kDebugMode) debugPrint('Startup task error: $e');
+        if (kDebugMode) AppLogger.debug('Startup', 'Startup task error: $e');
       }
     });
   }
@@ -1938,24 +1996,23 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   Future<bool> _ensureMicPermission({required bool requestIfNeeded}) async {
     try {
       var status = await Permission.microphone.status;
-      if (kDebugMode) debugPrint('Microphone permission status: $status');
+      if (kDebugMode) AppLogger.debug('Permissions', 'Mic permission status: $status');
 
       if (status.isGranted) {
-        if (kDebugMode) debugPrint('Microphone permission already granted');
+        if (kDebugMode) AppLogger.debug('Permissions', 'Mic permission already granted');
         return true;
       }
 
       if (status.isDenied) {
         if (!requestIfNeeded) {
-          if (kDebugMode)
-            debugPrint('Microphone permission denied (not requesting)');
+          AppLogger.info('Permissions', 'Mic permission denied (not requesting)');
           return false;
         }
-        if (kDebugMode) debugPrint('Permission denied, requesting now...');
+        if (kDebugMode) AppLogger.debug('Permissions', 'Permission denied, requesting now...');
         status = await Permission.microphone.request();
-        if (kDebugMode) debugPrint('Request result: $status');
+        if (kDebugMode) AppLogger.debug('Permissions', 'Request result: $status');
       } else if (status.isPermanentlyDenied) {
-        if (kDebugMode) debugPrint('Microphone permission permanently denied');
+        if (kDebugMode) AppLogger.debug('Permissions', 'Mic permission permanently denied');
         if (mounted) {
           final shouldOpen = await showDialog<bool>(
             context: context,
@@ -1988,13 +2045,11 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       }
 
       if (status.isGranted) {
-        if (kDebugMode)
-          debugPrint('Microphone permission granted after request');
+        AppLogger.info('Permissions', 'Mic permission granted after request');
         return true;
       }
 
-      if (kDebugMode)
-        debugPrint('Microphone permission not granted. Status: $status');
+      AppLogger.info('Permissions', 'Microphone permission not granted. Status: $status');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -2005,7 +2060,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       }
       return false;
     } catch (e) {
-      if (kDebugMode) debugPrint('Mic permission check error: $e');
+      if (kDebugMode) AppLogger.debug('Permissions', 'Mic permission check error: $e');
       return false;
     }
   }
@@ -2034,7 +2089,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       }
       return ignoring;
     } catch (e) {
-      if (kDebugMode) debugPrint('Battery optimization check error: $e');
+      if (kDebugMode) AppLogger.debug('General', 'Battery optimization check error: $e');
       return false;
     }
   }
@@ -2106,7 +2161,6 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   }
 
   // ── Quick Reply Suggestions ─────────────────────────────────────────────────
-  List<String> _quickReplies = [];
 
   Future<void> _setQuickReplies(String aiReply) async {
     try {
@@ -2149,16 +2203,16 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         }
       }
 
-      if (mounted) setState(() => _quickReplies = chips);
+      if (mounted) _cp.quickReplies = chips;
     } catch (e) {
-      if (kDebugMode) debugPrint('Smart reply error: $e');
+      if (kDebugMode) AppLogger.debug('SmartReply', 'Smart reply error: $e');
       // Fallback to simple replies on error
       if (mounted) {
-        setState(() => _quickReplies = [
+        _cp.quickReplies = [
               'That\'s cute 😊',
               'Tell me more~',
               'I love you ❤️'
-            ]);
+            ];
       }
     }
   }
@@ -2174,10 +2228,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       } catch (e) {
         if (attempt == maxAttempts) rethrow;
         final delay = Duration(milliseconds: 800 * attempt);
-        if (kDebugMode) {
-          debugPrint(
-              'API attempt $attempt failed, retrying in ${delay.inMilliseconds}ms: $e');
-        }
+        if (kDebugMode) AppLogger.debug('API', 'attempt $attempt failed, retrying in ${delay.inMilliseconds}ms: $e');
         await Future.delayed(delay);
       }
     }
@@ -2354,14 +2405,14 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
           }
         }
       } catch (e) {
-        if (kDebugMode) debugPrint('Scheduled msg check error: $e');
+        if (kDebugMode) AppLogger.debug('Messages', 'Scheduled msg check error: $e');
       }
     });
     // Play set is cleared once on init; each key includes the date so it won't grow past daily unique messages.
   }
 
   Future<void> _loadWakePreferences() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final enabled =
         prefs.getBool(PrefsKeys.wakeWordEnabled) ?? true; // Default ON
     final idleEnabled = prefs.getBool(PrefsKeys.idleTimerEnabled) ?? true;
@@ -2444,7 +2495,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   }
 
   Future<void> _persistWakeWordEnabled(bool enabled) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setBool(PrefsKeys.wakeWordEnabled, enabled);
   }
 
@@ -2592,7 +2643,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     if (_drainPendingInProgress) return;
     _drainPendingInProgress = true;
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final snapshotRaw =
           prefs.getString(PrefsKeys.pendingProactiveMessages) ?? '[]';
       final snapshot = _decodePendingQueue(snapshotRaw);
@@ -2627,7 +2678,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
             PrefsKeys.pendingProactiveMessages, jsonEncode(remaining));
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('Error reading pending messages: $e');
+      if (kDebugMode) AppLogger.debug('Messages', 'Error reading pending messages: $e');
     } finally {
       _drainPendingInProgress = false;
     }
@@ -2638,7 +2689,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       final decoded = jsonDecode(raw);
       if (decoded is List) return decoded;
     } catch (e) {
-      if (kDebugMode) debugPrint("[Component] error: ${e}");
+      if (kDebugMode) AppLogger.debug('Component', 'error: ${e}');
     }
     return const [];
   }
@@ -2705,7 +2756,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       // Flush current preference values to FlutterSharedPreferences NOW so that
       // syncBackgroundWakeFromFlutterPrefs() in the native service reads fresh
       // values even if the native service is restarted after a swipe-away.
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       await prefs.setBool(PrefsKeys.wakeWordEnabled, _wakeWordEnabledByUser);
       await prefs.setBool(
           PrefsKeys.assistantModeEnabled, _assistantModeEnabled);
@@ -2753,7 +2804,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       // We no longer stop the Flutter ONNX wake word engine in the background.
       // The native service will keep the process alive, and Dart will handle wake word.
     } catch (e) {
-      if (kDebugMode) debugPrint('Background wake start error: $e');
+      if (kDebugMode) AppLogger.debug('WakeWord', 'Background wake start error: $e');
     }
   }
 
@@ -2761,44 +2812,44 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     try {
       await _speechService.init();
     } catch (e) {
-      if (kDebugMode) debugPrint('Speech init error: $e');
+      if (kDebugMode) AppLogger.debug('Speech', 'Speech init error: $e');
     }
   }
 
   Future<void> _initWakeWord() async {
     if (_isDisposed || _wakeWordReady || _wakeInitInProgress) {
-      debugPrint('_initWakeWord: skipped (disposed=$_isDisposed ready=$_wakeWordReady inProgress=$_wakeInitInProgress)');
+      AppLogger.info('WakeWord', 'skipped (disposed=$_isDisposed ready=$_wakeWordReady inProgress=$_wakeInitInProgress)');
       return;
     }
     if (!_wakeWordEnabledByUser) {
-      debugPrint('_initWakeWord: skipped (user disabled)');
+      AppLogger.info('WakeWord', 'skipped (user disabled)');
       return;
     }
     final hasMic = await _ensureMicPermission(requestIfNeeded: false);
     if (!hasMic) {
-      debugPrint('_initWakeWord: skipped (no mic permission)');
+      AppLogger.info('WakeWord', 'skipped (no mic permission)');
       return;
     }
     _wakeInitInProgress = true;
     try {
-      debugPrint('_initWakeWord: Starting ONNX wake word initialization...');
+      AppLogger.info('WakeWord', 'Starting ONNX wake word initialization...');
       await _wakeWordService.init(_onWakeWordDetected);
       _wakeWordReady = true;
       _wakeInitRetryTimer?.cancel();
       _wakeInitRetryCount = 0;
-      debugPrint('_initWakeWord: SUCCESS');
+      AppLogger.info('WakeWord', 'SUCCESS');
     } catch (e, st) {
-      debugPrint('_initWakeWord: FAILED - $e\n$st');
+      AppLogger.info('WakeWord', 'FAILED - $e\n$st');
 
       _wakeInitRetryCount++;
       if (_wakeInitRetryCount > _maxWakeInitRetries) {
-        debugPrint('_initWakeWord: Max retries ($_maxWakeInitRetries) reached, giving up');
+        AppLogger.info('WakeWord', 'Max retries ($_maxWakeInitRetries) reached, giving up');
         return;
       }
       _wakeInitRetryTimer?.cancel();
       _wakeInitRetryTimer = Timer(const Duration(seconds: 8), () {
         if (mounted && !_wakeWordReady) {
-          debugPrint('_initWakeWord: Retrying after 8 seconds (attempt $_wakeInitRetryCount/$_maxWakeInitRetries)');
+          AppLogger.info('WakeWord', 'Retrying after 8 seconds (attempt $_wakeInitRetryCount/$_maxWakeInitRetries)');
           unawaited(_initWakeWord());
         }
       });
@@ -2856,7 +2907,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
           wakeName = loaded[keywordIndex];
         }
       } catch (e) {
-      if (kDebugMode) debugPrint("[Component] error: ${e}");
+      if (kDebugMode) AppLogger.debug('Component', 'error: ${e}');
     }
 
       // Show overlay on wake word regardless of which screen is active
@@ -2884,7 +2935,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       }
     } catch (e) {
       // ignore: avoid_print
-      if (kDebugMode) debugPrint('Wake word callback error: $e');
+      if (kDebugMode) AppLogger.debug('WakeWord', 'callback error: $e');
       await _showBackgroundListeningNotification(
         status: 'Mic error',
         transcript: 'Retrying wake word...',
@@ -2921,7 +2972,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         final cleanText = text.replaceAll(RegExp(r'[^a-z0-9]'), '');
 
         // ignore: avoid_print
-        if (kDebugMode) debugPrint('[WakeGuard] STT Transcript: "$text"');
+        if (kDebugMode) AppLogger.debug('WakeGuard', 'STT Transcript: "$text"');
 
         // Stricter matching — require core wake word components
         if (cleanText.contains('zerotwo') ||
@@ -2932,19 +2983,16 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         // If transcript is very short or empty, allow through
         if (cleanText.length < 3) {
           // ignore: avoid_print
-          if (kDebugMode)
-            debugPrint('[WakeGuard] Short/empty transcript, allowing through');
+          AppLogger.info('WakeGuard', 'Short/empty transcript, allowing through');
           return true;
         }
         // ignore: avoid_print
-        if (kDebugMode)
-          debugPrint('[WakeGuard] False trigger REJECTED: "$cleanText"');
+        AppLogger.info('WakeGuard', 'False trigger REJECTED: "$cleanText"');
         return false;
       }
     } catch (e) {
       // ignore: avoid_print
-      if (kDebugMode)
-        debugPrint('[WakeGuard] STT verifier failed (allowing through): $e');
+      AppLogger.info('WakeGuard', 'STT verifier failed (allowing through): $e');
     }
     // ⚠️ IMPORTANT: Return TRUE on failure so a network/timeout issue
     // does NOT permanently disable the wake word. Only reject if we got
@@ -3054,8 +3102,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     if (!_wakeWordEnabledByUser) {
       if (_wakeWordService.isRunning) {
         // ignore: avoid_print
-        if (kDebugMode)
-          debugPrint('[WakeGuard] Stopping: user disabled wake word');
+        AppLogger.info('WakeGuard', 'Stopping: user disabled wake word');
         await _wakeWordService.stop();
       }
       _wakeWordReady = false;
@@ -3073,7 +3120,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     // cover all real STT usage (wake→STT sets _suspendWakeWord, auto-listen
     // sets _isAutoListening, etc.)
     if (_isSpeaking || _isBusy || _isAutoListening) {
-      debugPrint('[WakeGuard] Blocked: speaking=$_isSpeaking busy=$_isBusy autoListen=$_isAutoListening');
+      AppLogger.info('WakeGuard', 'Blocked: speaking=$_isSpeaking busy=$_isBusy autoListen=$_isAutoListening');
       if (_wakeWordService.isRunning) {
         await _wakeWordService.stop();
       }
@@ -3083,7 +3130,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     // Auto-clear suspend flag when no audio flow is active — prevents
     // the flag from getting stuck after a wake→STT→response cycle.
     if (_suspendWakeWord) {
-      debugPrint('[WakeGuard] Auto-clearing _suspendWakeWord');
+      AppLogger.info('WakeGuard', 'Auto-clearing _suspendWakeWord');
       _suspendWakeWord = false;
     }
 
@@ -3093,26 +3140,26 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
 
     final hasMic = await _ensureMicPermission(requestIfNeeded: false);
     if (!hasMic) {
-      debugPrint('[WakeGuard] No mic permission');
+      AppLogger.info('WakeGuard', 'No mic permission');
       return;
     }
 
     if (!_wakeWordReady) {
-      debugPrint('[WakeGuard] Initializing wake word...');
+      AppLogger.info('WakeGuard', 'Initializing wake word...');
       await _initWakeWord();
       if (!_wakeWordReady) {
         // ignore: avoid_print
-        if (kDebugMode) debugPrint('[WakeGuard] Init failed, giving up');
+        if (kDebugMode) AppLogger.debug('WakeGuard', 'Init failed, giving up');
         return;
       }
     }
 
     try {
-      debugPrint('[WakeGuard] Starting wake word service...');
+      AppLogger.info('WakeGuard', 'Starting wake word service...');
       await _wakeWordService.start();
-      debugPrint('[WakeGuard] Wake word service started OK');
+      AppLogger.info('WakeGuard', 'Wake word service started OK');
     } catch (e) {
-      debugPrint('Wake word start error: $e');
+      AppLogger.info('WakeWord', 'start error: $e');
       _wakeInitRetryTimer?.cancel();
       _wakeInitRetryTimer = Timer(const Duration(seconds: 4), () {
         if (mounted && !_isDisposed) {
@@ -3147,7 +3194,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   }
 
   void _onSpeechError(String error) {
-    if (kDebugMode) debugPrint('Speech error: $error');
+    if (kDebugMode) AppLogger.debug('Speech', 'Speech error: $error');
     unawaited(_showBackgroundListeningNotification(
       status: 'Mic error',
       transcript: 'Trying to recover...',
@@ -3201,7 +3248,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     try {
       await FirestoreService().saveChatHistory(messagesToSave);
     } catch (e) {
-      if (kDebugMode) debugPrint('Failed to save chat history: $e');
+      if (kDebugMode) AppLogger.debug('Chat', 'Failed to save chat history: $e');
     }
   }
 
@@ -3216,8 +3263,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       // Persist to local cache for offline fallback
       unawaited(LocalCacheService.saveMessages(saved));
     } catch (e) {
-      if (kDebugMode)
-        debugPrint('Firestore load failed, using local cache: $e');
+      AppLogger.info('Firestore', 'load failed, using local cache: $e');
       saved = await LocalCacheService.loadMessages();
     }
     final now = DateTime.now();
@@ -3231,10 +3277,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         _pastMessages.add(m);
       }
     }
-    if (kDebugMode) {
-      debugPrint(
-          'LOADED MEMORY: today=${_messages.length}, past=${_pastMessages.length}');
-    }
+    AppLogger.debug('Memory', 'LOADED MEMORY: today=${_messages.length}, past=${_pastMessages.length}');
 
     _userMessageCount = _messages
         .where((m) => m.role == 'user' && m.content.trim().isNotEmpty)
@@ -3270,7 +3313,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         });
       }
     } catch (e) {
-      if (kDebugMode) debugPrint("[Component] error: ${e}");
+      if (kDebugMode) AppLogger.debug('Component', 'error: ${e}');
     }
   }
 
@@ -3332,7 +3375,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   }
 
   Future<void> _loadDevConfig() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     _sp.devApiKeyOverride = prefs.getString(PrefsKeys.devApiKeyOverride) ?? '';
     _sp.devModelOverride = prefs.getString(PrefsKeys.devModelOverride) ?? '';
     _sp.devApiUrlOverride = prefs.getString(PrefsKeys.devApiUrlOverride) ?? '';
@@ -3372,7 +3415,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   }
 
   Future<void> _loadAssistantMode() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     // Default to true for immersive experience
     final enabled = prefs.getBool(PrefsKeys.assistantModeEnabled) ?? true;
     final proactive = prefs.getBool(PrefsKeys.proactiveEnabled) ?? true;
@@ -3390,8 +3433,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
           ? _devModelOverride.trim()
           : _defaultModel;
 
-      if (kDebugMode)
-        debugPrint('Starting AssistantModeService (enabled=true)');
+      AppLogger.info('AssistantMode', 'Starting (enabled=true)');
       await _assistantModeService.start(
         apiKey: apiKey,
         apiUrl: apiUrl,
@@ -3409,8 +3451,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       await _assistantModeService.setProactiveMode(false);
       await _assistantModeService.setWakeMode(false);
     } else {
-      if (kDebugMode)
-        debugPrint('Stopping AssistantModeService (enabled=false)');
+      AppLogger.info('AssistantMode', 'Stopping (enabled=false)');
       await _assistantModeService.stop();
     }
 
@@ -3435,6 +3476,21 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   }
 
   Future<void> _clearMemory() async {
+    if (!mounted) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1A0A2E),
+        title: const Text('Delete All Chat?', style: TextStyle(color: Colors.white)),
+        content: const Text('This will permanently delete all chat messages. This cannot be undone.',
+            style: TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel', style: TextStyle(color: Colors.white54))),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete', style: TextStyle(color: Colors.redAccent))),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
     await FirestoreService().clearChatHistory();
     _userMessageCount = 0;
     _idleConsumedAtUserMessageCount = 0;
@@ -3484,8 +3540,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       // ── Voice Fast-Path: detect intent client-side (zero LLM cost) ──────────
       final syntheticAction = VoiceCommandNormalizer.normalize(text);
       if (syntheticAction != null) {
-        if (kDebugMode)
-          debugPrint('[VoiceNorm] Fast-path detected: $syntheticAction');
+        AppLogger.info('VoiceNorm', 'Fast-path detected: $syntheticAction');
         _appendMessage(ChatMessage(role: 'user', content: text));
         unawaited(_setBackgroundIdleNotification());
         // Execute the action directly and speak the response
@@ -3581,7 +3636,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         unawaited(_ensureWakeWordActive());
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[VoiceFastPath] Error: $e');
+      if (kDebugMode) AppLogger.debug('VoiceFastPath', 'Error: $e');
       if (mounted) setState(() => _isBusy = false);
     }
   }
@@ -3634,7 +3689,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     if (image == null) {
       final syntheticAction = VoiceCommandNormalizer.normalize(text);
       if (syntheticAction != null) {
-        if (kDebugMode) debugPrint('[TypedNorm] Fast-path: $syntheticAction');
+        if (kDebugMode) AppLogger.debug('TypedNorm', 'Fast-path: $syntheticAction');
         unawaited(_handleVoiceFastPath(syntheticAction, readOut: false));
         return;
       }
@@ -3872,7 +3927,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         if (mounted) setState(() => _selectedImage = File(picked.path));
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('Image pick error: $e');
+      if (kDebugMode) AppLogger.debug('General', 'Image pick error: $e');
     }
   }
 
@@ -3930,7 +3985,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
               ]
             });
           } catch (e) {
-            if (kDebugMode) debugPrint('Failed to encode image: $e');
+            if (kDebugMode) AppLogger.debug('General', 'Failed to encode image: $e');
             payloadMessages.add(m.toApiJson());
           }
         } else {
@@ -4064,7 +4119,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
               }
             }
           } catch (e) {
-            if (kDebugMode) debugPrint('AI SELFIE intercept error: $e');
+            if (kDebugMode) AppLogger.debug('AISelfie', 'intercept error: $e');
           }
           // If Safebooru fails, show text-only response
           assistantText =
@@ -4097,7 +4152,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('API Error: $e');
+      if (kDebugMode) AppLogger.debug('API', 'Error: $e');
       final raw = e.toString().toLowerCase();
       final errorMsg = raw.contains('401')
           ? 'Darling, I\'m unable to authenticate right now. Could you check the API key in settings?'
@@ -4152,7 +4207,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         await _ensureWakeWordActive();
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('start listening error: $e');
+      if (kDebugMode) AppLogger.debug('General', 'start listening error: $e');
       _suspendWakeWord = false;
       await _ensureWakeWordActive();
     }
@@ -4229,7 +4284,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
 
   Future<void> _toggleIdleTimer() async {
     final next = !_idleTimerEnabled;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setBool(PrefsKeys.idleTimerEnabled, next);
     await prefs.setInt(PrefsKeys.idleDurationSeconds, _idleDurationSeconds);
     if (!mounted) return;
@@ -4269,7 +4324,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     _idleBlockedUntilUserMessage = false;
     _idleConsumedAtUserMessageCount = -1;
     _resetIdleTimer();
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setInt(PrefsKeys.idleDurationSeconds, seconds);
   }
 
@@ -4279,7 +4334,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     } else {
       _proactiveIntervalSeconds = seconds;
     }
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setInt(PrefsKeys.proactiveIntervalSeconds, seconds);
     _startProactiveTimer();
 
@@ -4413,13 +4468,13 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     // Always enable WorkManager for background notifications
     if (apiKey.isNotEmpty) {
       try {
-        final prefs = await SharedPreferences.getInstance();
+        final prefs = PrefsCache.instance;
         await prefs.setBool('true_background_proactive_enabled', true);
         await proactive_worker.configureProactiveBackgroundTask(
           enabled: true,
         );
       } catch (e) {
-        if (kDebugMode) debugPrint('WorkManager auto-enable failed: $e');
+        if (kDebugMode) AppLogger.debug('WorkManager', 'auto-enable failed: $e');
       }
     }
   }
@@ -4458,7 +4513,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         );
         if (!accessOk) return;
         final hasMic = await _ensureMicPermission(requestIfNeeded: false);
-        final prefs = await SharedPreferences.getInstance();
+        final prefs = PrefsCache.instance;
         await prefs.setBool(PrefsKeys.assistantModeEnabled, true);
 
         // Pass API config to background service for persistence after swipe
@@ -4481,7 +4536,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
           _assistantModeEnabled = true;
         }
       } else {
-        final prefs = await SharedPreferences.getInstance();
+        final prefs = PrefsCache.instance;
         await prefs.setBool(PrefsKeys.assistantModeEnabled, false);
         await _assistantModeService.setWakeMode(false);
         await _assistantModeService.stop();
@@ -4493,7 +4548,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         await _ensureWakeWordActive();
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('002 Mode error: $e');
+      if (kDebugMode) AppLogger.debug('General', '002 Mode error: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('002 Mode failed: $e')),
@@ -4504,7 +4559,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
 
   Future<void> _toggleProactiveMode() async {
     final next = !_proactiveEnabled;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setBool(PrefsKeys.proactiveEnabled, next);
 
     // If assistant mode is ON, sync to native service
@@ -4532,7 +4587,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   }
 
   Future<void> _setProactiveTimingMode(bool randomEnabled) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setBool(PrefsKeys.proactiveRandomEnabled, randomEnabled);
     if (mounted) {
       setState(() => _proactiveRandomEnabled = randomEnabled);
@@ -4607,7 +4662,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
 
   Future<void> _setVoiceModel(String model) async {
     if (_voiceModel == model) return;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(PrefsKeys.voiceModel, model);
     if (mounted) {
       setState(() {
@@ -4842,7 +4897,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
                     Expanded(
                       child: OutlinedButton(
                         onPressed: () async {
-                          final prefs = await SharedPreferences.getInstance();
+                          final prefs = PrefsCache.instance;
                           await prefs.remove(PrefsKeys.devApiKeyOverride);
                           await prefs.remove(PrefsKeys.devModelOverride);
                           await prefs.remove(PrefsKeys.devApiUrlOverride);
@@ -4898,7 +4953,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
                     Expanded(
                       child: ElevatedButton(
                         onPressed: () async {
-                          final prefs = await SharedPreferences.getInstance();
+                          final prefs = PrefsCache.instance;
                           _sp.devApiKeyOverride = keyController.text.trim();
                           _sp.devModelOverride = modelController.text.trim();
                           _sp.devApiUrlOverride = urlController.text.trim();
@@ -4987,7 +5042,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       await _initWakeWord();
       await _ensureWakeWordActive();
     } catch (e) {
-      if (kDebugMode) debugPrint('Wake word reload error: $e');
+      if (kDebugMode) AppLogger.debug('WakeWord', 'Wake word reload error: $e');
     }
   }
 
@@ -5049,7 +5104,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         pulse: pulse,
       );
     } catch (e) {
-      if (kDebugMode) debugPrint('Notification update error: $e');
+      if (kDebugMode) AppLogger.debug('Notifications', 'Notification update error: $e');
     }
   }
 
@@ -5058,7 +5113,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     try {
       await _assistantModeService.setAssistantIdleNotification();
     } catch (e) {
-      if (kDebugMode) debugPrint('Idle notification error: $e');
+      if (kDebugMode) AppLogger.debug('Notifications', 'Idle notification error: $e');
     }
   }
 
@@ -5354,7 +5409,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
                         try {
                           return _buildNavBody();
                         } catch (e, st) {
-                          debugPrint('NavBody render error: $e\n$st');
+                          AppLogger.info('General', 'NavBody render error: $e\n$st');
                           return Center(
                             child: Padding(
                               padding: const EdgeInsets.all(24),
@@ -6159,7 +6214,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         setState(() => _currentMoodLabel = label);
       }
     } catch (e) {
-      if (kDebugMode) debugPrint("[Component] error: ${e}");
+      if (kDebugMode) AppLogger.debug('Component', 'error: ${e}');
     }
   }
 
@@ -6412,19 +6467,33 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       offset: const Offset(0, 1),
     );
 
-    final textWidget = Text(
-      isError
-          ? msg.content.replaceFirst('CONNECTION_SYNC_ERROR: ', '')
-          : msg.content,
-      style: style.font(_chatFontSize.clamp(10.0, 28.0), textColor).copyWith(
-        // Force color explicitly — prevents GoogleFonts or theme
-        // inheritance from ever overriding to a transparent/invisible value
-        color: textColor,
-        height: 1.34,
-        shadows: [textShadow],
-      ),
-      softWrap: true,
+    final textContent = isError
+        ? msg.content.replaceFirst('CONNECTION_SYNC_ERROR: ', '')
+        : msg.content;
+
+    final baseStyle = style.font(_chatFontSize.clamp(10.0, 28.0), textColor).copyWith(
+      color: textColor,
+      height: 1.34,
+      shadows: [textShadow],
     );
+
+    final textWidget = _chatSearchQuery.isNotEmpty && !isError
+        ? Text.rich(
+            TextSpan(
+              children: buildHighlightedSpans(
+                textContent,
+                _chatSearchQuery,
+                baseStyle,
+                Colors.yellowAccent.withValues(alpha: 0.5),
+              ),
+            ),
+            softWrap: true,
+          )
+        : Text(
+            textContent,
+            style: baseStyle,
+            softWrap: true,
+          );
 
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -7248,7 +7317,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('Image download error: $e');
+      if (kDebugMode) AppLogger.debug('General', 'Image download error: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -7342,10 +7411,10 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
               isListening: isListening,
               isThinking: _isBusy,
               accentColor: primary,
-              smartReplies: _quickReplies,
+              smartReplies: _cp.quickReplies,
               onSmartReply: (reply) async {
                 HapticFeedback.lightImpact();
-                setState(() => _quickReplies = []);
+                _cp.quickReplies = [];
                 _textController.text = reply;
                 final ctx =
                     _messages.reversed.take(3).map((m) => m.content).join(' ');
@@ -7438,7 +7507,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       if (mounted) unawaited(_toggleManualMic());
     } catch (e, stackTrace) {
       if (kDebugMode) {
-        debugPrint('Error launching assistant overlay: $e');
+        AppLogger.debug('General', 'Error launching assistant overlay: $e');
         debugPrintStack(stackTrace: stackTrace);
       }
       if (mounted) unawaited(_toggleManualMic());
@@ -7475,7 +7544,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   }
 
   Future<void> _loadNotifHistory() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getStringList('notif_history') ?? [];
     if (!mounted) return;
     setState(() {
@@ -7496,7 +7565,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       'ts': DateTime.now().toIso8601String(),
     };
     if (mounted) setState(() => _notifHistory.insert(0, entry));
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getStringList('notif_history') ?? [];
     raw.insert(0, jsonEncode(entry));
     if (raw.length > 100) raw.removeLast();
@@ -7505,15 +7574,28 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
 
   Future<void> _clearNotifHistory() async {
     if (!mounted) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1A0A2E),
+        title: const Text('Clear Notifications?', style: TextStyle(color: Colors.white)),
+        content: const Text('This will clear all notification history.', style: TextStyle(color: Colors.white70)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel', style: TextStyle(color: Colors.white54))),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Clear', style: TextStyle(color: Colors.redAccent))),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
     setState(() => _notifHistory.clear());
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.remove('notif_history');
   }
 
   Future<void> _removeNotifAt(int index) async {
     if (!mounted) return;
     setState(() => _notifHistory.removeAt(index));
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final items = _notifHistory.map((e) => jsonEncode(e)).toList();
     await prefs.setStringList('notif_history', items);
   }
@@ -7528,17 +7610,44 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
             opacity: const AlwaysStoppedAnimation(1.0),
             child: SafeArea(
               bottom: false,
-              child: Padding(
-                padding: EdgeInsets.only(
-                    bottom:
-                        MediaQuery.viewInsetsOf(context).bottom > 0 ? 0 : 0),
-                child: Column(
-                  children: [
-                    _buildAvatarArea(),
-                    _buildChatList(),
-                    _buildInputArea(),
-                  ],
-                ),
+              child: Stack(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.only(
+                        bottom:
+                            MediaQuery.viewInsetsOf(context).bottom > 0 ? 0 : 0),
+                    child: Column(
+                      children: [
+                        _buildAvatarArea(),
+                        _buildChatList(),
+                        _buildInputArea(),
+                      ],
+                    ),
+                  ),
+                  // Scroll-to-bottom button
+                  Positioned(
+                    right: 16,
+                    bottom: MediaQuery.viewInsetsOf(context).bottom > 0 ? 80 : 120,
+                    child: AnimatedSlide(
+                      offset: _showScrollToBottom ? Offset.zero : const Offset(0, 2),
+                      duration: const Duration(milliseconds: 200),
+                      child: AnimatedOpacity(
+                        opacity: _showScrollToBottom ? 1.0 : 0.0,
+                        duration: const Duration(milliseconds: 200),
+                        child: FloatingActionButton.small(
+                          heroTag: 'scroll_to_bottom',
+                          backgroundColor: Colors.white.withValues(alpha: 0.15),
+                          onPressed: () {
+                            HapticFeedback.selectionClick();
+                            _scrollToBottom();
+                          },
+                          child: const Icon(Icons.arrow_downward_rounded,
+                              color: Colors.white70),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 
 class SmartStudyService {
@@ -212,7 +213,7 @@ Respond with ONLY the summary, no other text.''';
 
   Future<int> getStreak() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final lastDate = prefs.getString(_lastStudyDateKey) ?? '';
       final streak = prefs.getInt(_streakKey) ?? 0;
       final today = _dateString(DateTime.now());
@@ -228,7 +229,7 @@ Respond with ONLY the summary, no other text.''';
 
   Future<void> _updateStreak() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final today = _dateString(DateTime.now());
       final lastDate = prefs.getString(_lastStudyDateKey) ?? '';
       int streak = prefs.getInt(_streakKey) ?? 0;
@@ -286,7 +287,7 @@ Respond with ONLY the summary, no other text.''';
 
   Future<void> _saveData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       await prefs.setString(_materialsKey, jsonEncode(_materials.take(50).map((m) => m.toJson()).toList()));
       await prefs.setString(_flashcardsKey, jsonEncode(_flashcards.take(200).map((f) => f.toJson()).toList()));
       await prefs.setString(_quizzesKey, jsonEncode(_quizzes.take(30).map((q) => q.toJson()).toList()));
@@ -298,7 +299,7 @@ Respond with ONLY the summary, no other text.''';
 
   Future<void> _loadData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       _materials.clear();
       _materials.addAll((jsonDecode(prefs.getString(_materialsKey) ?? '[]') as List)
           .map((m) => StudyMaterial.fromJson(m as Map<String, dynamic>)));

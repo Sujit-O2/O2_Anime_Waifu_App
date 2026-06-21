@@ -16,7 +16,7 @@ class V2Storage {
   static SharedPreferences? _prefs;
 
   static Future<void> init() async {
-    _prefs ??= await SharedPreferences.getInstance();
+    _prefs ??= PrefsCache.instance;
   }
 
   static SharedPreferences get prefs {

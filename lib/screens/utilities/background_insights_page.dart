@@ -33,13 +33,13 @@ class _BackgroundInsightsPageState extends State<BackgroundInsightsPage> with Ti
   void dispose() { _fadeCtrl.dispose(); super.dispose(); }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final d = prefs.getString('background_insights');
     if (d != null) setState(() => _insights = (jsonDecode(d) as List).cast<Map<String, dynamic>>());
   }
 
   Future<void> _save() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('background_insights', jsonEncode(_insights));
   }
 
@@ -48,7 +48,7 @@ class _BackgroundInsightsPageState extends State<BackgroundInsightsPage> with Ti
     setState(() => _generating = true);
     await Future.delayed(const Duration(seconds: 2));
 
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final thoughtCount = (jsonDecode(prefs.getString('thought_capture') ?? '[]') as List).length;
     final brainCount = (jsonDecode(prefs.getString('second_brain_notes') ?? '[]') as List).length;
     final errorCount = (jsonDecode(prefs.getString('error_memory_entries') ?? '[]') as List).length;

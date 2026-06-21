@@ -39,7 +39,7 @@ class EmotionalMomentEngine {
   /// Returns a spontaneous emotional message if a moment is detected, else null.
   /// Call this every 2–3 minutes from ProactiveAIService.
   Future<String?> checkForMoment({required String personaName}) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
         final affection = AffectionService.instance.points;
     final silence = silenceDuration;
 

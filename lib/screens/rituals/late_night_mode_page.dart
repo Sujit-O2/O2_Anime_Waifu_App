@@ -47,7 +47,7 @@ class _LateNightModePageState extends State<LateNightModePage> {
   }
 
   Future<void> _restoreSettings() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (!mounted) {
       return;
     }
@@ -70,7 +70,7 @@ class _LateNightModePageState extends State<LateNightModePage> {
   }
 
   Future<void> _persistSettings() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setBool(_enabledKey, _lateNightEnabled);
     await prefs.setString(_startKey, _encodeTime(_startTime));
     await prefs.setString(_endKey, _encodeTime(_endTime));

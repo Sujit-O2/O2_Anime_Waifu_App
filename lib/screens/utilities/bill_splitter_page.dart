@@ -62,7 +62,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     try {
       final raw = prefs.getString(_storageKey);
       if (raw != null && raw.isNotEmpty) {
@@ -96,7 +96,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
   }
 
   Future<void> _save() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(
       _storageKey,
       jsonEncode(<String, dynamic>{

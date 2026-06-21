@@ -45,7 +45,7 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
   }
 
   Future<void> _loadSubs() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString('subscriptions') ?? '[]';
     try {
       final decoded = jsonDecode(raw) as List;
@@ -57,7 +57,7 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
   }
 
   Future<void> _saveSubs() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('subscriptions', jsonEncode(_subscriptions));
   }
 

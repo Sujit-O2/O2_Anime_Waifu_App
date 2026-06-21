@@ -46,7 +46,7 @@ class _AiPenPalPageState extends State<AiPenPalPage>
   }
 
   Future<void> _loadLetters() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString('penpal_letters') ?? '[]';
     try {
       final decoded = jsonDecode(raw) as List;
@@ -59,7 +59,7 @@ class _AiPenPalPageState extends State<AiPenPalPage>
   }
 
   Future<void> _saveLetters() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('penpal_letters', jsonEncode(_letters));
   }
 

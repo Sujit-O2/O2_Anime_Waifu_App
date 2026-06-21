@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Cache Manager - Smart caching for images, data, and API responses
@@ -17,7 +17,7 @@ class CacheManager {
   final _cache = <String, CacheEntry>{};
 
   Future<void> initialize() async {
-    _prefs = await SharedPreferences.getInstance();
+    _prefs = PrefsCache.instance;
     final raw = _prefs.getString(_cacheKey);
     if (raw != null && raw.isNotEmpty) {
       try {
@@ -32,10 +32,10 @@ class CacheManager {
           );
         }
       } catch (e) {
-        if (kDebugMode) debugPrint('[CacheManager] initialize decode failed: $e');
+        AppLogger.debug('CacheManager', 'initialize decode failed: $e');
       }
     }
-    if (kDebugMode) debugPrint('✅ Cache Manager initialized with ${_cache.length} entries');
+    AppLogger.debug('CacheManager', '✅ Cache Manager initialized with ${_cache.length} entries');
   }
 
   /// Cache data with TTL
@@ -60,9 +60,9 @@ class CacheManager {
 
       _cache[key] = entry;
       await _prefs.setString(_cacheKey, jsonEncode(_serializeCache()));
-      if (kDebugMode) debugPrint('✅ Cached: $key (TTL: ${ttl.inHours}h)');
+      AppLogger.debug('CacheManager', '✅ Cached: $key (TTL: ${ttl.inHours}h)');
     } catch (e) {
-      if (kDebugMode) debugPrint('❌ Error caching data: $e');
+      AppLogger.debug('CacheManager', '❌ Error caching data: $e');
     }
   }
 
@@ -79,12 +79,12 @@ class CacheManager {
         }
 
         final value = jsonDecode(entry.value) as T;
-        if (kDebugMode) debugPrint('✅ Cache hit: $key');
+        AppLogger.debug('CacheManager', '✅ Cache hit: $key');
         return value;
       }
       return null;
     } catch (e) {
-      if (kDebugMode) debugPrint('❌ Error retrieving cached data: $e');
+      AppLogger.debug('CacheManager', '❌ Error retrieving cached data: $e');
       return null;
     }
   }
@@ -115,7 +115,7 @@ class CacheManager {
       await cache(key, data, ttl: ttl);
       return data;
     } catch (e) {
-      if (kDebugMode) debugPrint('❌ Error in lazy load: $e');
+      AppLogger.debug('CacheManager', '❌ Error in lazy load: $e');
       return null;
     }
   }
@@ -125,9 +125,9 @@ class CacheManager {
     try {
       _cache.remove(key);
       await _prefs.setString(_cacheKey, jsonEncode(_serializeCache()));
-      if (kDebugMode) debugPrint('✅ Removed from cache: $key');
+      AppLogger.debug('CacheManager', '✅ Removed from cache: $key');
     } catch (e) {
-      if (kDebugMode) debugPrint('❌ Error removing cached data: $e');
+      AppLogger.debug('CacheManager', '❌ Error removing cached data: $e');
     }
   }
 
@@ -136,9 +136,9 @@ class CacheManager {
     try {
       _cache.clear();
       await _prefs.remove(_cacheKey);
-      if (kDebugMode) debugPrint('✅ Cache cleared');
+      AppLogger.debug('CacheManager', '✅ Cache cleared');
     } catch (e) {
-      if (kDebugMode) debugPrint('❌ Error clearing cache: $e');
+      AppLogger.debug('CacheManager', '❌ Error clearing cache: $e');
     }
   }
 
@@ -157,10 +157,10 @@ class CacheManager {
 
       if (expiredKeys.isNotEmpty) {
         await _prefs.setString(_cacheKey, jsonEncode(_serializeCache()));
-        if (kDebugMode) debugPrint('✅ Cleaned ${expiredKeys.length} expired cache entries');
+        AppLogger.debug('CacheManager', '✅ Cleaned ${expiredKeys.length} expired cache entries');
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('❌ Error cleaning cache: $e');
+      AppLogger.debug('CacheManager', '❌ Error cleaning cache: $e');
     }
   }
 

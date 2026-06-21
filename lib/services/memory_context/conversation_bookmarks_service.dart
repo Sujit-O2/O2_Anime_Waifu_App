@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 /// ⭐ Conversation Bookmarks Service
 /// 
@@ -318,7 +319,7 @@ class ConversationBookmarksService {
 
   Future<void> _saveBookmarks() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final data = {
         'bookmarks': _bookmarks.map((b) => b.toJson()).toList(),
         'collections': _collections,
@@ -331,7 +332,7 @@ class ConversationBookmarksService {
 
   Future<void> _loadBookmarks() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final jsonString = prefs.getString(_storageKey);
       
       if (jsonString != null && jsonString.isNotEmpty) {

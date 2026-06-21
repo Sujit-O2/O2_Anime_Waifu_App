@@ -50,7 +50,7 @@ class _RelationshipEvolutionPageState extends State<RelationshipEvolutionPage>
   }
 
   Future<void> _checkDailyBonus() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final lastBonusDate = prefs.getString('last_daily_bonus_date_v1') ?? '';
     final today = _todayStr();
     if (!mounted) return;
@@ -59,7 +59,7 @@ class _RelationshipEvolutionPageState extends State<RelationshipEvolutionPage>
 
   Future<void> _claimBonus() async {
     if (!_bonusAvailable || _bonusClaimed) return;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('last_daily_bonus_date_v1', _todayStr());
     final xp = 15 + AffectionService.instance.streakDays * 5;
     await AffectionService.instance.addPoints(xp.clamp(15, 50));

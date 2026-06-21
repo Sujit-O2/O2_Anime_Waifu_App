@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 /// Downloads v2 — Offline content manager with storage stats, grid/list toggle,
 /// animated cards, search, and storage visualization.
@@ -50,7 +51,7 @@ class _DownloadsPageState extends State<DownloadsPage>
 
   Future<void> _load() async {
     setState(() => _loading = true);
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final items = await DownloadService.getDownloads();
     final sizeBytes = await DownloadService.getTotalSize();
     final sizeMb = (sizeBytes / (1024 * 1024));
@@ -76,7 +77,7 @@ class _DownloadsPageState extends State<DownloadsPage>
   }
 
   Future<void> _saveViewPrefs() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setBool('downloads_grid_view_v2', _gridView);
     await prefs.setString('downloads_type_filter_v2', _selectedType);
   }

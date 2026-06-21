@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 
 class ScannedDocument {
@@ -61,7 +62,7 @@ class DocumentScannerService {
   ];
 
   Future<List<ScannedDocument>> _loadDocuments() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString(_storageKey);
     if (raw == null || raw.isEmpty) return [];
     try {
@@ -76,7 +77,7 @@ class DocumentScannerService {
   }
 
   Future<void> _saveDocuments(List<ScannedDocument> documents) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final encoded = jsonEncode(
         documents.map((d) => d.toJson()).toList());
     await prefs.setString(_storageKey, encoded);

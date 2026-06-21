@@ -39,7 +39,7 @@ class _AutoLifeLogPageState extends State<AutoLifeLogPage>
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final d = prefs.getString('auto_life_log');
     if (d != null) {
       if (!mounted) return;
@@ -61,7 +61,7 @@ class _AutoLifeLogPageState extends State<AutoLifeLogPage>
   }
 
   Future<void> _save() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(
         'auto_life_log',
         _logs

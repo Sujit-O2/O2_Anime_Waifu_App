@@ -57,7 +57,7 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
   }
 
   Future<void> _restoreStats() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (!mounted) return;
     setState(() {
       _bestStreak = prefs.getInt('anime_quiz_best_streak_v2') ?? _bestStreak;
@@ -71,7 +71,7 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
   }
 
   Future<void> _saveStats() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setInt('anime_quiz_best_streak_v2', _bestStreak);
   }
 

@@ -20,17 +20,17 @@ class SmartOnboarding extends StatefulWidget {
   const SmartOnboarding({super.key});
 
   static Future<bool> isCompleted() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     return p.getBool('onboarding_done') ?? false;
   }
 
   static Future<void> markCompleted() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     await p.setBool('onboarding_done', true);
   }
 
   static Future<void> reset() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     await p.setBool('onboarding_done', false);
   }
 
@@ -120,7 +120,7 @@ class _SmartOnboardingState extends State<SmartOnboarding>
   Future<void> _finish() async {
     final name = _nameCtrl.text.trim();
     if (name.isNotEmpty) {
-      final p = await SharedPreferences.getInstance();
+      final p = PrefsCache.instance;
       await p.setString('user_name', name);
     }
     await SmartOnboarding.markCompleted();

@@ -33,7 +33,7 @@ class _ClipboardManagerPageState extends State<ClipboardManagerPage> {
   }
 
   Future<void> _load() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     try {
       _clips =
           (jsonDecode(p.getString('clipboard_history_data') ?? '[]') as List)
@@ -46,7 +46,7 @@ class _ClipboardManagerPageState extends State<ClipboardManagerPage> {
   }
 
   Future<void> _save() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     await p.setString(
         'clipboard_history_data', jsonEncode(_clips.take(50).toList()));
   }

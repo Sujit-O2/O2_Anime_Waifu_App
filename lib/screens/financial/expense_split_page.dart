@@ -29,14 +29,14 @@ class _ExpenseSplitPageState extends State<ExpenseSplitPage> {
   void dispose() { _descCtrl.dispose(); _amountCtrl.dispose(); _peopleCtrl.dispose(); super.dispose(); }
 
   Future<void> _loadExpenses() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString('split_expenses') ?? '[]';
     try { _expenses = (jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e)).toList(); } catch (e) { if (kDebugMode) debugPrint('[ExpenseSplit] loadExpenses failed: $e'); }
     if (mounted) setState(() {});
   }
 
   Future<void> _saveExpenses() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('split_expenses', jsonEncode(_expenses));
   }
 

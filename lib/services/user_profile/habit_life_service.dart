@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// HabitLifeService
@@ -32,7 +33,7 @@ class HabitLifeService {
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString(_habitKey);
     if (raw != null) {
       try {
@@ -44,7 +45,7 @@ class HabitLifeService {
   }
 
   Future<void> _save() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(_habitKey, jsonEncode(_model.toJson()));
   }
 

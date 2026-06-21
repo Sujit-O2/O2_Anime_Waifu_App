@@ -96,7 +96,7 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
       setState(() => _loading = true);
     }
 
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final SharedPreferences prefs = PrefsCache.instance;
     final List<Map<String, dynamic>> logs =
         _decodeList(prefs.getString('autolifelog_entries'));
     final List<Map<String, dynamic>> thoughts =

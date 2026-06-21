@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 class MangaReaderPage extends StatefulWidget {
   const MangaReaderPage({
@@ -57,7 +58,7 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
   }
 
   Future<void> _restoreSettings() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString(_settingsKey);
     final fallbackVertical = MangaService.currentSource == MangaSource.manhwa;
 
@@ -78,7 +79,7 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
   }
 
   Future<void> _saveSettings() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final encoded = [
       _dataSaver ? '1' : '0',
       _rtlMode ? '1' : '0',

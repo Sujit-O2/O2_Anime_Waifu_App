@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 /// 🎙️ Voice Clone Training Service
 ///
@@ -25,8 +25,7 @@ class VoiceCloneTrainingService {
 
   Future<void> initialize() async {
     await _loadProfiles();
-    if (kDebugMode)
-      debugPrint('[VoiceClone] Initialized with ${_profiles.length} profiles');
+    AppLogger.debug('VoiceClone', 'Initialized with ${_profiles.length} profiles');
   }
 
   /// Create a new voice profile
@@ -48,7 +47,7 @@ class VoiceCloneTrainingService {
     _profiles.add(profile);
     await _saveProfiles();
 
-    if (kDebugMode) debugPrint('[VoiceClone] Created profile: ${profile.name}');
+    AppLogger.debug('VoiceClone', 'Created profile: ${profile.name}');
     return profile;
   }
 
@@ -67,14 +66,13 @@ class VoiceCloneTrainingService {
     // Validate duration
     if (durationSeconds < _minDurationSeconds ||
         durationSeconds > _maxDurationSeconds) {
-      if (kDebugMode)
-        debugPrint('[VoiceClone] Invalid duration: $durationSeconds seconds');
+      AppLogger.debug('VoiceClone', 'Invalid duration: $durationSeconds seconds');
       return false;
     }
 
     // Check max samples
     if (profile.samples.length >= _maxSamples) {
-      if (kDebugMode) debugPrint('[VoiceClone] Max samples reached');
+      AppLogger.debug('VoiceClone', 'Max samples reached');
       return false;
     }
 
@@ -90,9 +88,7 @@ class VoiceCloneTrainingService {
     _profiles[profileIndex] = profile;
     await _saveProfiles();
 
-    if (kDebugMode)
-      debugPrint(
-          '[VoiceClone] Added sample ${profile.samples.length}/$_maxSamples');
+    AppLogger.debug('VoiceClone', 'Added sample ${profile.samples.length}/$_maxSamples');
     return true;
   }
 
@@ -116,13 +112,12 @@ class VoiceCloneTrainingService {
 
     // Validate minimum samples
     if (profile.samples.length < _minSamples) {
-      if (kDebugMode)
-        debugPrint('[VoiceClone] Need at least $_minSamples samples');
+      AppLogger.debug('VoiceClone', 'Need at least $_minSamples samples');
       return false;
     }
 
     if (_isTraining) {
-      if (kDebugMode) debugPrint('[VoiceClone] Training already in progress');
+      AppLogger.debug('VoiceClone', 'Training already in progress');
       return false;
     }
 
@@ -143,11 +138,10 @@ class VoiceCloneTrainingService {
       _profiles[profileIndex] = profile;
       await _saveProfiles();
 
-      if (kDebugMode)
-        debugPrint('[VoiceClone] Training completed: ${profile.modelId}');
+      AppLogger.debug('VoiceClone', 'Training completed: ${profile.modelId}');
       return true;
     } catch (e) {
-      if (kDebugMode) debugPrint('[VoiceClone] Training failed: $e');
+      AppLogger.debug('VoiceClone', 'Training failed: $e');
       profile.status = TrainingStatus.failed;
       profile.errorMessage = e.toString();
       _profiles[profileIndex] = profile;
@@ -180,13 +174,13 @@ class VoiceCloneTrainingService {
   /// Set active voice profile
   Future<void> setActiveProfile(String? profileId) async {
     _activeProfileId = profileId;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (profileId != null) {
       await prefs.setString('active_voice_profile', profileId);
     } else {
       await prefs.remove('active_voice_profile');
     }
-    if (kDebugMode) debugPrint('[VoiceClone] Active profile: $profileId');
+    AppLogger.debug('VoiceClone', 'Active profile: $profileId');
   }
 
   /// Get active profile
@@ -195,7 +189,7 @@ class VoiceCloneTrainingService {
     try {
       return _profiles.firstWhere((p) => p.id == _activeProfileId);
     } catch (e) {
-      if (kDebugMode) debugPrint('[VoiceClone] getActiveProfile failed: $e');
+      AppLogger.debug('VoiceClone', 'getActiveProfile failed: $e');
       return null;
     }
   }
@@ -208,7 +202,7 @@ class VoiceCloneTrainingService {
     try {
       return _profiles.firstWhere((p) => p.id == id);
     } catch (e) {
-      if (kDebugMode) debugPrint('[VoiceClone] getProfile failed: $e');
+      AppLogger.debug('VoiceClone', 'getProfile failed: $e');
       return null;
     }
   }
@@ -243,17 +237,17 @@ class VoiceCloneTrainingService {
 
   Future<void> _saveProfiles() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final jsonList = _profiles.map((p) => p.toJson()).toList();
       await prefs.setString(_storageKey, jsonEncode(jsonList));
     } catch (e) {
-      if (kDebugMode) debugPrint('[VoiceClone] Save error: $e');
+      AppLogger.debug('VoiceClone', 'Save error: $e');
     }
   }
 
   Future<void> _loadProfiles() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
@@ -265,7 +259,7 @@ class VoiceCloneTrainingService {
 
       _activeProfileId = prefs.getString('active_voice_profile');
     } catch (e) {
-      if (kDebugMode) debugPrint('[VoiceClone] Load error: $e');
+      AppLogger.debug('VoiceClone', 'Load error: $e');
     }
   }
 }

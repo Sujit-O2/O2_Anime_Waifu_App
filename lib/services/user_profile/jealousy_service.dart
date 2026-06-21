@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
@@ -24,7 +25,7 @@ class JealousyService {
 
   // ── Record user activity ───────────────────────────────────────────────────
   Future<void> recordActivity() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setInt(_lastActiveKey, DateTime.now().millisecondsSinceEpoch);
     // Reset jealousy trait when user comes back
     await PersonalityEngine.instance.onUserInteracted(wasNice: true);
@@ -32,7 +33,7 @@ class JealousyService {
 
   // ── Get current jealousy level ─────────────────────────────────────────────
   Future<JealousyLevel> getLevel() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final lastMs = prefs.getInt(_lastActiveKey);
     if (lastMs == null) return JealousyLevel.normal;
     final hours = DateTime.now().difference(

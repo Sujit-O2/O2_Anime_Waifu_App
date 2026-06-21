@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 /// Crash Reporting Service
 /// Error tracking, bug reporting, analytics, session replay
@@ -22,7 +23,7 @@ class CrashReportingService {
   bool _isEnabled = true;
 
   Future<void> initialize() async {
-    _prefs = await SharedPreferences.getInstance();
+    _prefs = PrefsCache.instance;
     await _loadCrashHistory();
     _isEnabled = true;
     if (kDebugMode) debugPrint('[CrashReporting] Service initialized');

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 import 'package:anime_waifu/services/games_gamification/game_sounds_service.dart';
 
@@ -23,7 +24,7 @@ class TournamentManagementSystem {
   final Map<String, List<TournamentMatch>> _matches = {};
 
   Future<void> initialize() async {
-    _prefs = await SharedPreferences.getInstance();
+    _prefs = PrefsCache.instance;
     if (kDebugMode) debugPrint('[Tournament System] Initialized');
   }
 

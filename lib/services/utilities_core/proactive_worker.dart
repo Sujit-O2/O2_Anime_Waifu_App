@@ -60,7 +60,7 @@ void callbackDispatcher() {
             debugPrint('[ProactiveWorker] .env load error: $dotenvError');
         }
 
-        final prefs = await SharedPreferences.getInstance();
+        final prefs = PrefsCache.instance;
 
         // Check if true background check-ins are enabled
         final enabled = prefs.getBool(_bgEnabledPrefKey) ?? true;
@@ -87,7 +87,7 @@ void callbackDispatcher() {
             debugPrint(
                 '[ProactiveWorker] Detected stale scheduler, re-syncing...');
           await syncProactiveBackgroundSchedule();
-          final healPrefs = await SharedPreferences.getInstance();
+          final healPrefs = PrefsCache.instance;
           await healPrefs.setInt(_lastBgHealEpochMsKey, nowEpochMs);
           final currentHealCount = healPrefs.getInt(_bgHealCountKey) ?? 0;
           await healPrefs.setInt(_bgHealCountKey, currentHealCount + 1);
@@ -205,7 +205,7 @@ void callbackDispatcher() {
           throw Exception('API returned status: ${resp?.statusCode}');
         }
       } catch (e) {
-        final prefs = await SharedPreferences.getInstance();
+        final prefs = PrefsCache.instance;
         final errorMsg = e.toString();
         await prefs.setString(_lastBgErrorKey, errorMsg);
         if (kDebugMode)
@@ -226,7 +226,7 @@ void callbackDispatcher() {
 }
 
 Future<Map<String, Object?>> getProactiveBackgroundTelemetry() async {
-  final prefs = await SharedPreferences.getInstance();
+  final prefs = PrefsCache.instance;
   return <String, Object?>{
     'enabled': prefs.getBool(_bgEnabledPrefKey) ?? false,
     'intervalSeconds': prefs.getInt(_proactiveIntervalSecondsPrefKey) ??
@@ -241,7 +241,7 @@ Future<Map<String, Object?>> getProactiveBackgroundTelemetry() async {
 }
 
 Future<void> ensureProactiveBackgroundHealthy() async {
-  final prefs = await SharedPreferences.getInstance();
+  final prefs = PrefsCache.instance;
   final enabled = prefs.getBool(_bgEnabledPrefKey) ?? true; // Default enabled
 
   // Auto-enable if not already
@@ -258,7 +258,7 @@ Future<void> ensureProactiveBackgroundHealthy() async {
   // Self-heal: if scheduler looks stale for more than 48h, re-sync
   if (lastRunEpochMs == 0 || (now - lastRunEpochMs) > 48 * 60 * 60 * 1000) {
     await syncProactiveBackgroundSchedule();
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setInt(_lastBgHealEpochMsKey, now);
     final currentHealCount = prefs.getInt(_bgHealCountKey) ?? 0;
     await prefs.setInt(_bgHealCountKey, currentHealCount + 1);
@@ -266,7 +266,7 @@ Future<void> ensureProactiveBackgroundHealthy() async {
 }
 
 Future<void> syncProactiveBackgroundSchedule() async {
-  final prefs = await SharedPreferences.getInstance();
+  final prefs = PrefsCache.instance;
   final enabled = prefs.getBool(_bgEnabledPrefKey) ?? true; // Default to enabled
   await configureProactiveBackgroundTask(
     enabled: enabled,
@@ -400,7 +400,7 @@ Future<void> _showNotification(String message) async {
 
 Future<void> _saveToNotifHistory(String title, String message) async {
   try {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final entry = {
       'msg': message,
       'title': title,

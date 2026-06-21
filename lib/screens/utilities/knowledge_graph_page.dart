@@ -31,7 +31,7 @@ class _KnowledgeGraphPageState extends State<KnowledgeGraphPage> {
   void initState() { super.initState(); _load(); }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final d = prefs.getString('knowledge_graph_nodes');
     if (d != null && mounted) {
       try {
@@ -44,7 +44,7 @@ class _KnowledgeGraphPageState extends State<KnowledgeGraphPage> {
   }
 
   Future<void> _save() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('knowledge_graph_nodes', jsonEncode(_nodes));
   }
 

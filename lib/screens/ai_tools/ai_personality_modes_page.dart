@@ -113,13 +113,13 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
   }
 
   Future<void> _load() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (!mounted) return;
     setState(() => _activeMode = prefs.getString(_modeKey) ?? 'waifu');
   }
 
   Future<void> _setMode(String id) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final Map<String, dynamic> mode =
         _modes.firstWhere((Map<String, dynamic> item) => item['id'] == id);
     HapticFeedback.mediumImpact();

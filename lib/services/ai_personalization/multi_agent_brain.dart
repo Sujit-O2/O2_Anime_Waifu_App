@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/utilities_core/presence_message_generator.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 import 'package:anime_waifu/services/memory_context/memory_timeline_service.dart';
@@ -93,10 +93,10 @@ class MultiAgentBrainService {
       final plan = _localPlan(userMessage, aiReply);
       _nextPlan = plan;
 
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       await prefs.setString(_planKey, plan);
     } catch (e) {
-      if (kDebugMode) debugPrint('[MultiAgent] _runPlanner save failed: $e');
+      AppLogger.debug('MultiAgent', '_runPlanner save failed: $e');
     }
   }
 
@@ -165,7 +165,7 @@ class MultiAgentBrainService {
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[MultiAgent] _runMemoryCurator failed: $e');
+      AppLogger.debug('MultiAgent', '_runMemoryCurator failed: $e');
     }
   }
 
@@ -191,11 +191,11 @@ class MultiAgentBrainService {
         timeout: const Duration(seconds: 3),
       );
       if (note != null && note != 'ok' && note.isNotEmpty) {
-        final prefs = await SharedPreferences.getInstance();
+        final prefs = PrefsCache.instance;
         await prefs.setString('mab_critic_note', note);
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[MultiAgent] _runCriticAgent failed: $e');
+      AppLogger.debug('MultiAgent', '_runCriticAgent failed: $e');
     }
   }
 
@@ -216,7 +216,7 @@ class MultiAgentBrainService {
         await pe.onUserInteracted();
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[MultiAgent] _runMoodManager failed: $e');
+      AppLogger.debug('MultiAgent', '_runMoodManager failed: $e');
     }
   }
 

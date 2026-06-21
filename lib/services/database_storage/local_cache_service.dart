@@ -1,7 +1,7 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/models/chat_message.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 /// LocalCacheService caches the last 100 chat messages to SharedPreferences
 /// so they can be restored if Firestore is unreachable.
@@ -12,21 +12,21 @@ class LocalCacheService {
   /// Save messages to local device cache.
   static Future<void> saveMessages(List<ChatMessage> messages) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final toSave = messages.length > _maxMessages
           ? messages.sublist(messages.length - _maxMessages)
           : messages;
       final encoded = jsonEncode(toSave.map((m) => m.toJson()).toList());
       await prefs.setString(_cacheKey, encoded);
     } catch (e) {
-      debugPrint('[LocalCacheService] Failed to save messages: $e');
+      AppLogger.info('LocalCacheService', 'Failed to save messages: $e');
     }
   }
 
   /// Load messages from local device cache.
   static Future<List<ChatMessage>> loadMessages() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final raw = prefs.getString(_cacheKey);
       if (raw == null || raw.isEmpty) return [];
       final decoded = jsonDecode(raw) as List<dynamic>;
@@ -34,14 +34,14 @@ class LocalCacheService {
           .map((m) => ChatMessage.fromJson(m as Map<String, dynamic>))
           .toList();
     } catch (e) {
-      debugPrint('[LocalCacheService] Failed to load messages: $e');
+      AppLogger.info('LocalCacheService', 'Failed to load messages: $e');
       return [];
     }
   }
 
   /// Clear the local cache.
   static Future<void> clear() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.remove(_cacheKey);
   }
 }

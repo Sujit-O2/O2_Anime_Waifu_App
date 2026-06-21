@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 /// Monetization Core Service
 /// Manages in-app purchases, subscriptions, rewards, and battle pass
@@ -20,7 +21,7 @@ class MonetizationService {
   final Map<String, CosmeticItem> _inventory = {};
 
   Future<void> initialize() async {
-    _prefs = await SharedPreferences.getInstance();
+    _prefs = PrefsCache.instance;
     await _loadPurchaseHistory();
     await _loadSubscriptions();
     await _loadInventory();

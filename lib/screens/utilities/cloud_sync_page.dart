@@ -38,7 +38,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
   }
 
   Future<void> _loadLastSync() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final ts = prefs.getString('last_cloud_sync');
     if (mounted) {
       setState(() => _lastSync = ts == null ? null : DateTime.tryParse(ts));
@@ -55,7 +55,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
     HapticFeedback.mediumImpact();
     setState(() => _syncing = true);
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final syncData = <String, dynamic>{};
 
       if (_syncItems['Dream Journal'] == true) {
@@ -154,7 +154,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
         _snack('No cloud backup found.');
         return;
       }
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
 
       if (data['dream_journal'] != null) {
         await prefs.setString(

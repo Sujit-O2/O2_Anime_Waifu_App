@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 /// Watchlist v2 — Tabbed anime/manga favorites with search, grid/list toggle,
 /// animated cards, empty states, swipe-to-remove with undo, and stats overview.
@@ -51,7 +52,7 @@ class _WatchlistPageState extends State<WatchlistPage>
 
   Future<void> _load() async {
     setState(() => _loading = true);
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final a = await WatchlistService.getAnimeWatchlist();
     final m = await WatchlistService.getMangaWatchlist();
     if (mounted) {
@@ -74,7 +75,7 @@ class _WatchlistPageState extends State<WatchlistPage>
   }
 
   Future<void> _savePrefs() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setBool('watchlist_grid_view_v2', _gridView);
   }
 

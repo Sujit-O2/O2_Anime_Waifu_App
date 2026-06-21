@@ -167,7 +167,7 @@ class StressDetectionService {
 
   Future<void> _saveData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final data = {
         'stressHistory':
             _stressHistory.take(50).map((s) => s.toJson()).toList(),
@@ -183,7 +183,7 @@ class StressDetectionService {
 
   Future<void> _loadData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {

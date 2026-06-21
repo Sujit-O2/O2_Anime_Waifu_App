@@ -38,7 +38,7 @@ class MemoryTimelineService {
     if (_loaded) return;
     _loaded = true;
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final raw = prefs.getString(_timelineKey);
       if (raw != null) {
         final list = jsonDecode(raw) as List<dynamic>;
@@ -52,7 +52,7 @@ class MemoryTimelineService {
   }
 
   Future<void> _save() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final list = _events.map((e) => e.toJson()).toList();
     await prefs.setString(_timelineKey, jsonEncode(list));
   }

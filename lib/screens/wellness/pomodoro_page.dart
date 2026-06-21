@@ -52,7 +52,7 @@ class _PomodoroPageState extends State<PomodoroPage>
   }
 
   Future<void> _loadLog() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     try {
       final raw = p.getString('pomodoro_log') ?? '[]';
       if (!mounted) return;
@@ -65,7 +65,7 @@ class _PomodoroPageState extends State<PomodoroPage>
   }
 
   Future<void> _saveLog() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     await p.setString('pomodoro_log', jsonEncode(_log));
   }
 

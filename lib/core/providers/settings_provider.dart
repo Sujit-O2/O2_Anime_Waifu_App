@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:anime_waifu/core/constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
@@ -53,7 +54,7 @@ class SettingsProvider extends ChangeNotifier {
   final ImagePicker _imagePicker = ImagePicker();
 
   Future<SharedPreferences> _prefs() {
-    return _prefsFuture ??= SharedPreferences.getInstance();
+    return _prefsFuture ??= Future.value(PrefsCache.instance);
   }
 
   // ── Dev config pref keys ────────────────────────────────────────────────

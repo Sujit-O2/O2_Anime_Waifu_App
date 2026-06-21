@@ -68,12 +68,12 @@ class _TaskExecutorPageState extends State<TaskExecutorPage> {
   }
 
   Future<void> _saveHistory() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('task_executor_history', jsonEncode(_history.take(30).toList()));
   }
 
   Future<void> _loadHistory() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final data = prefs.getString('task_executor_history');
     if (data == null || data.isEmpty) return;
     try {

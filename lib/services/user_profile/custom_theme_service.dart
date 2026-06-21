@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 
 /// Custom Theme Service - Allows users to create and manage custom themes
@@ -14,7 +15,7 @@ class CustomThemeService {
   late SharedPreferences _prefs;
 
   Future<void> initialize() async {
-    _prefs = await SharedPreferences.getInstance();
+    _prefs = PrefsCache.instance;
   }
 
   /// Create a new custom theme

@@ -848,6 +848,20 @@ extension _MainSettingsExtension on _ChatHomePageState {
                               ),
                               TextButton(
                                 onPressed: () async {
+                                  final confirmed = await showDialog<bool>(
+                                    context: context,
+                                    builder: (ctx) => AlertDialog(
+                                      backgroundColor: const Color(0xFF1A0A2E),
+                                      title: const Text('Clear Memory?', style: TextStyle(color: Colors.white)),
+                                      content: const Text('This will erase all AI memory facts. She won\'t remember anything about you.',
+                                          style: TextStyle(color: Colors.white70)),
+                                      actions: [
+                                        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel', style: TextStyle(color: Colors.white54))),
+                                        TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Clear', style: TextStyle(color: Colors.redAccent))),
+                                      ],
+                                    ),
+                                  );
+                                  if (confirmed != true) return;
                                   await MemoryService.clearAll();
                                   if (mounted) updateState(() {});
                                   if (mounted) {
@@ -1685,7 +1699,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                             if (kDebugMode) debugPrint('Firebase signOut error: $e');
                           }
                           try {
-                            final prefs = await SharedPreferences.getInstance();
+                            final prefs = PrefsCache.instance;
                             await prefs.remove(PrefsKeys.assistantModeEnabled);
                             await prefs.remove(PrefsKeys.selectedPersona);
                             await prefs.remove(PrefsKeys.sleepModeEnabled);

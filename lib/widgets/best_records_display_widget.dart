@@ -4,7 +4,7 @@ import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 /// Displays lifetime records and high scores across the app.
 class BestRecordsDisplay extends StatefulWidget {
@@ -46,7 +46,7 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
     }
 
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final affectionService = AffectionService.instance;
       final records = _RecordsSnapshot(
         rpsWins: prefs.getInt('game_rps_wins') ?? 0,

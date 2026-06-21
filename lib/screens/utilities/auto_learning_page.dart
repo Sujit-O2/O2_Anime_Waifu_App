@@ -37,7 +37,7 @@ class _AutoLearningPageState extends State<AutoLearningPage> with TickerProvider
   void dispose() { _fadeCtrl.dispose(); super.dispose(); }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (!mounted) return;
     try {
       final d = prefs.getString('auto_learning_prefs');
@@ -51,7 +51,7 @@ class _AutoLearningPageState extends State<AutoLearningPage> with TickerProvider
   }
 
   Future<void> _save() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('auto_learning_prefs', jsonEncode(_preferences));
     await prefs.setString('auto_learning_feedback', jsonEncode(_feedbackLog));
     await prefs.setInt('auto_learning_total', _totalInteractions);

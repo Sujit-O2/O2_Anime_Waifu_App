@@ -67,7 +67,7 @@ class _LiveScreenIntelligencePageState extends State<LiveScreenIntelligencePage>
   }
 
   Future<void> _loadState() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     if (!mounted) return;
     setState(() => _active = p.getBool('lsi_active') ?? false);
     if (_active) _startScanning();
@@ -75,7 +75,7 @@ class _LiveScreenIntelligencePageState extends State<LiveScreenIntelligencePage>
 
   void _toggleActive() async {
     setState(() => _active = !_active);
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     await p.setBool('lsi_active', _active);
     if (_active) {
       _startScanning();

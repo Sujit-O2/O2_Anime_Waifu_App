@@ -113,7 +113,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
       (msg, trigger) async {
         if (!mounted) return;
         // Persist so it survives hot reload/restart
-        final p = await SharedPreferences.getInstance();
+        final p = PrefsCache.instance;
         await p.setString('pe_card_msg', msg);
         await p.setInt('pe_card_trigger', trigger.index);
         if (!mounted) return;
@@ -139,7 +139,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
 
   // ── Data loading ───────────────────────────────────────────────────────────
   Future<void> _loadData() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final hour  = DateTime.now().hour;
 
     // Greeting
@@ -253,7 +253,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
   }
 
   Future<void> _saveTasks() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setStringList(
         'los_tasks',
         _tasks
@@ -345,7 +345,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
         ),
         GestureDetector(
           onTap: () async {
-            final p = await SharedPreferences.getInstance();
+            final p = PrefsCache.instance;
             await p.remove('pe_card_msg');
             await p.remove('pe_card_trigger');
             if (mounted) setState(() { _proactiveMsg = null; _proactiveTrigger = null; });

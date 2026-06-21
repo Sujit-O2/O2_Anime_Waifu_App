@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 /// Enhanced User Profile Service
 /// Advanced personalization, AI persona training, preference learning
@@ -395,7 +396,7 @@ ACCOUNT AGE:
   Future<void> initialize() async {
     if (_initialized) return;
     _initialized = true;
-    _prefs = await SharedPreferences.getInstance();
+    _prefs = PrefsCache.instance;
     await _loadProfile();
     await _loadPersonaTraining();
   }

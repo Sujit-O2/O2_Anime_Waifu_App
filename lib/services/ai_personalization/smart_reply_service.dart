@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
-import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 /// 🧠 Context-Aware Smart Replies Service
 /// 
@@ -35,7 +35,7 @@ class SmartReplyService {
   Future<void> initialize() async {
     await _loadData();
     _analyzeTextingStyle();
-    if (kDebugMode) debugPrint('[SmartReply] Initialized with ${_phraseFrequency.length} learned phrases');
+    AppLogger.debug('SmartReply', 'Initialized with ${_phraseFrequency.length} learned phrases');
   }
 
   /// Generate smart reply suggestions
@@ -377,9 +377,7 @@ class SmartReplyService {
 
     _userTextingStyle = casualCount > _usageHistory.length * 0.3 ? 'casual' : 'formal';
 
-    if (kDebugMode) {
-      debugPrint('[SmartReply] Style: $_userTextingStyle, Avg length: $_avgResponseLength, Emoji rate: ${(_emojiUsageRate * 100).toStringAsFixed(1)}%');
-    }
+    AppLogger.debug('SmartReply', 'Style: $_userTextingStyle, Avg length: $_avgResponseLength, Emoji rate: ${(_emojiUsageRate * 100).toStringAsFixed(1)}%');
   }
 
   MessageSentiment _analyzeSentiment(String message) {
@@ -416,7 +414,7 @@ class SmartReplyService {
 
   Future<void> _saveData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final data = {
         'phraseFrequency': _phraseFrequency,
         'contextPatterns': _contextPatterns,
@@ -427,13 +425,13 @@ class SmartReplyService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e) {
-      if (kDebugMode) debugPrint('[SmartReply] Save error: $e');
+      AppLogger.debug('SmartReply', 'Save error: $e');
     }
   }
 
   Future<void> _loadData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
@@ -462,7 +460,7 @@ class SmartReplyService {
         _avgResponseLength = data['avgResponseLength'] as int? ?? 50;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[SmartReply] Load error: $e');
+      AppLogger.debug('SmartReply', 'Load error: $e');
     }
   }
 }

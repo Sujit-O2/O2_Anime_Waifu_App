@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 import 'package:anime_waifu/services/games_gamification/game_sounds_service.dart';
 
@@ -24,7 +25,7 @@ class BattleAndRaidSystem {
   final Map<String, EnemyAI> _enemies = {};
 
   Future<void> initialize() async {
-    _prefs = await SharedPreferences.getInstance();
+    _prefs = PrefsCache.instance;
     _initializeEnemyAI();
     _loadRaidCampaigns();
     if (kDebugMode) debugPrint('[Battle System] Initialized');

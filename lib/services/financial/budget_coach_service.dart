@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 💰 Budget Coach Service
@@ -85,7 +85,7 @@ class BudgetCoachService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[BudgetCoach] Created budget: $name');
+    AppLogger.debug('BudgetCoach', 'Created budget: $name');
     return budget;
   }
 
@@ -179,7 +179,7 @@ class BudgetCoachService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[BudgetCoach] Created savings goal: $name');
+    AppLogger.debug('BudgetCoach', 'Created savings goal: $name');
     return goal;
   }
 
@@ -215,7 +215,7 @@ class BudgetCoachService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[BudgetCoach] Updated savings goal: $goalId');
+    AppLogger.debug('BudgetCoach', 'Updated savings goal: $goalId');
   }
 
   Future<void> addCategory(String name, double budget, String color) async {
@@ -228,7 +228,7 @@ class BudgetCoachService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[BudgetCoach] Added category: $name');
+    AppLogger.debug('BudgetCoach', 'Added category: $name');
   }
 
   Future<void> updateCategoryBudget(String categoryName, double budget) async {
@@ -542,7 +542,7 @@ class BudgetCoachService {
 
   Future<void> _saveData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final data = {
         'budgets': _budgets.map((b) => b.toJson()).toList(),
         'transactions': _transactions
@@ -570,7 +570,7 @@ class BudgetCoachService {
       // Sync to Firestore in background
       _syncToFirestore(data);
     } catch (e) {
-      if (kDebugMode) debugPrint('[BudgetCoach] Save error: $e');
+      AppLogger.debug('BudgetCoach', 'Save error: $e');
     }
   }
 
@@ -588,7 +588,7 @@ class BudgetCoachService {
         'lastSynced': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
     } catch (e) {
-      if (kDebugMode) debugPrint('[BudgetCoach] Firestore sync error: $e');
+      AppLogger.debug('BudgetCoach', 'Firestore sync error: $e');
     }
   }
 
@@ -608,7 +608,7 @@ class BudgetCoachService {
       // Only use Firestore data if it's newer than local
       final firestoreTs = (data['lastSynced'] as Timestamp?)?.toDate();
       if (firestoreTs != null) {
-        final prefs = await SharedPreferences.getInstance();
+        final prefs = PrefsCache.instance;
         final localRaw = prefs.getString(_storageKey);
         if (localRaw != null && localRaw.isNotEmpty && localRaw.length > 100) return;
       }
@@ -630,13 +630,13 @@ class BudgetCoachService {
       _totalSaved = (data['totalSaved'] as num?)?.toDouble() ?? 0;
       _recalculateTotals();
     } catch (e) {
-      if (kDebugMode) debugPrint('[BudgetCoach] Firestore load error: $e');
+      AppLogger.debug('BudgetCoach', 'Firestore load error: $e');
     }
   }
 
   Future<void> _loadData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final dbData = await AppDB.instance.getMap(_dbStorageKey);
       final jsonString =
           dbData.isNotEmpty ? jsonEncode(dbData) : prefs.getString(_storageKey);
@@ -667,13 +667,13 @@ class BudgetCoachService {
         _recalculateTotals();
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[BudgetCoach] Load error: $e');
+      AppLogger.debug('BudgetCoach', 'Load error: $e');
     }
   }
 
   Future<void> _migrateLegacyBudgetTracker() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       if (prefs.getBool(_legacyMigratedKey) == true) return;
 
       final raw = prefs.getString(_legacyTrackerKey);
@@ -708,7 +708,7 @@ class BudgetCoachService {
       await importTransactions(migrated);
       await prefs.setBool(_legacyMigratedKey, true);
     } catch (e) {
-      if (kDebugMode) debugPrint('[BudgetCoach] Legacy migration error: $e');
+      AppLogger.debug('BudgetCoach', 'Legacy migration error: $e');
     }
   }
 

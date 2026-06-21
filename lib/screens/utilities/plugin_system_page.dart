@@ -42,7 +42,7 @@ class _PluginSystemPageState extends State<PluginSystemPage>
     void dispose() { _fadeCtrl.dispose(); super.dispose(); }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (!mounted) return;
     try {
       final stored = prefs.getString('user_plugins');
@@ -57,7 +57,7 @@ class _PluginSystemPageState extends State<PluginSystemPage>
   }
 
   Future<void> _save() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final userOnly = _plugins.where((p) => p['builtIn'] != true).toList();
     await prefs.setString('user_plugins', jsonEncode(userOnly));
   }

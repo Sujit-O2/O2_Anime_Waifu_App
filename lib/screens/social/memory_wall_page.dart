@@ -65,7 +65,7 @@ class _MemoryWallPageState extends State<MemoryWallPage>
   }
 
   Future<void> _loadMemories() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final paths = prefs.getStringList('shared_image_paths') ?? <String>[];
     final memories = <_MemoryItem>[];
 

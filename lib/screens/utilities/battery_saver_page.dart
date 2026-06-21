@@ -41,7 +41,7 @@ class _BatterySaverPageState extends State<BatterySaverPage>
   }
 
   Future<void> _loadSettings() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     setState(() {
       _reducedAnimations = prefs.getBool('saver_reduced_anim') ?? false;
       _darkWallpaper = prefs.getBool('saver_dark_wall') ?? true;
@@ -52,7 +52,7 @@ class _BatterySaverPageState extends State<BatterySaverPage>
   }
 
   Future<void> _saveSettings() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setBool('saver_reduced_anim', _reducedAnimations);
     await prefs.setBool('saver_dark_wall', _darkWallpaper);
     await prefs.setBool('saver_auto_bright', _autoBrightness);

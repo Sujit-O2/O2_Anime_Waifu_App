@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/utilities_core/home_widget_service.dart';
@@ -111,7 +112,7 @@ int get points => _affectionPoints;
   }
 
   Future<void> _reloadForUser(User? user) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final local = _readLocalSnapshot(prefs, user?.uid);
 
     var resolved = local;
@@ -192,7 +193,7 @@ int get points => _affectionPoints;
   }
 
   Future<void> _saveCurrentState() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final snapshot = _AffectionSnapshot(
       points: _affectionPoints,
       streakDays: _streakDays,

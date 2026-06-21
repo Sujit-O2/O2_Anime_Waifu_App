@@ -116,7 +116,7 @@ class _KaomojiPickerPageState extends State<KaomojiPickerPage>
   }
 
   Future<void> _restoreState() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (!mounted) {
       return;
     }
@@ -128,7 +128,7 @@ class _KaomojiPickerPageState extends State<KaomojiPickerPage>
   }
 
   Future<void> _persistState() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setStringList(_favoritesKey, _favorites.toList()..sort());
     await prefs.setStringList(_recentKey, _recent);
   }

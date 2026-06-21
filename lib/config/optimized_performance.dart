@@ -32,6 +32,10 @@ class PerformanceConfig {
   static const int maxChatMessagesInMemory = 80; // reduced from 200
   static const int chatMessagesPerPage = 30; // reduced from 50
 
+  // ── Input Debounce/Throttle ────────────────────────────────────────────
+  static const Duration searchDebounce = Duration(milliseconds: 300);
+  static const Duration scrollThrottle = Duration(milliseconds: 100);
+
   // ── Blur Performance ───────────────────────────────────────────────────
   static const double maxBlurSigma = 8.0; // reduced from 12
   static const bool enableBackdropFilter = true;

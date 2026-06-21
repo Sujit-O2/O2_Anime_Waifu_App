@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 import 'package:anime_waifu/services/games_gamification/game_sounds_service.dart';
 
@@ -22,7 +23,7 @@ class MiniGameService {
   /// Initialize game statistics from local storage
   static Future<void> initialize() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       _rpsWins = prefs.getInt('game_rps_wins') ?? 0;
       _rpsLosses = prefs.getInt('game_rps_losses') ?? 0;
       _triviaWins = prefs.getInt('game_trivia_wins') ?? 0;
@@ -37,7 +38,7 @@ class MiniGameService {
   /// Save statistics to local storage
   static Future<void> _saveStats() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       await prefs.setInt('game_rps_wins', _rpsWins);
       await prefs.setInt('game_rps_losses', _rpsLosses);
       await prefs.setInt('game_trivia_wins', _triviaWins);

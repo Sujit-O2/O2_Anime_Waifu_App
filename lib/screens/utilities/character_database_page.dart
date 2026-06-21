@@ -55,7 +55,7 @@ class _CharacterDatabasePageState extends State<CharacterDatabasePage>
 
   Future<void> _load({bool forceRefresh = false}) async {
     setState(() => _loading = true);
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final cacheKey = 'characters_${widget.animeId}';
     final cachedData = prefs.getString(cacheKey);
 

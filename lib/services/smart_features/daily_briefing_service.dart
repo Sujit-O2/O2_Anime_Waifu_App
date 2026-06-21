@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 
 class DailyBriefingService {
@@ -83,7 +84,7 @@ class DailyBriefingService {
 
   Future<List<Map<String, dynamic>>> _fetchReminders() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final raw = prefs.getString('assistant_reminders_v1');
       if (raw == null) return [];
       final list = jsonDecode(raw) as List;
@@ -106,7 +107,7 @@ class DailyBriefingService {
 
   Future<List<String>> _fetchMemories() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final memData = prefs.getString('memory_stack_data');
       if (memData == null || memData.isEmpty) return [];
 
@@ -223,7 +224,7 @@ Respond with ONLY the tip, nothing else.''';
 
   Future<void> _saveBriefing(Map<String, dynamic> briefing) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       await prefs.setString(_briefingKey, jsonEncode(briefing));
       await prefs.setString(_lastGeneratedKey, DateTime.now().toIso8601String());
       if (kDebugMode) debugPrint('[DailyBriefing] Briefing saved');
@@ -234,7 +235,7 @@ Respond with ONLY the tip, nothing else.''';
 
   Future<Map<String, dynamic>?> getBriefing() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final raw = prefs.getString(_briefingKey);
       if (raw == null || raw.isEmpty) return null;
       final data = jsonDecode(raw) as Map<String, dynamic>;
@@ -256,7 +257,7 @@ Respond with ONLY the tip, nothing else.''';
 
   Future<void> clearBriefing() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       await prefs.remove(_briefingKey);
       await prefs.remove(_lastGeneratedKey);
       if (kDebugMode) debugPrint('[DailyBriefing] Briefing cleared');
@@ -267,7 +268,7 @@ Respond with ONLY the tip, nothing else.''';
 
   Future<DateTime?> getLastGenerated() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final raw = prefs.getString(_lastGeneratedKey);
       if (raw == null || raw.isEmpty) return null;
       return DateTime.parse(raw);

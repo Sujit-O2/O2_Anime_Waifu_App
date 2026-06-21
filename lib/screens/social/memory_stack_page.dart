@@ -50,7 +50,7 @@ class _MemoryStackPageState extends State<MemoryStackPage>
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final d = prefs.getString('memory_stack_data');
     if (d != null) {
       final decoded = jsonDecode(d) as Map<String, dynamic>;
@@ -83,7 +83,7 @@ class _MemoryStackPageState extends State<MemoryStackPage>
   }
 
   Future<void> _save() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('memory_stack_data', jsonEncode(_memories));
   }
 

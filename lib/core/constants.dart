@@ -2,6 +2,8 @@
 /// Centralizes all magic strings and configuration values
 library;
 
+import 'package:shared_preferences/shared_preferences.dart';
+
 // ═══════════════════════════════════════════════════════════════════════════
 // SHARED PREFERENCES KEYS
 // ═══════════════════════════════════════════════════════════════════════════
@@ -224,6 +226,21 @@ class RegexPatterns {
   static const String usernameRegex = r'^[a-zA-Z0-9_]{3,20}$';
   static const String phoneRegex = r'^\+?[\d\s-]{10,}$';
   static const String urlRegex = r'^https?:\/\/[\w\-]+(\.[\w\-]+)+[/#?]?.*$';
+}
+
+/// Cached SharedPreferences singleton — avoids repeated disk reads.
+/// Call [PrefsCache.instance] once, then reuse everywhere.
+class PrefsCache {
+  PrefsCache._();
+  static SharedPreferences? _prefs;
+  static SharedPreferences get instance {
+    assert(_prefs != null, 'PrefsCache not initialized — call PrefsCache.ensureInitialized() first');
+    return _prefs!;
+  }
+  static Future<SharedPreferences> ensureInitialized() async {
+    _prefs ??= await SharedPreferences.getInstance();
+    return _prefs!;
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

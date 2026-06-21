@@ -52,7 +52,7 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
       '${DateTime.now().year}-${DateTime.now().month}-${DateTime.now().day}';
 
   Future<void> _load() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     try {
       _meds = (jsonDecode(p.getString('medication_data') ?? '[]') as List)
           .cast<Map<String, dynamic>>();
@@ -72,7 +72,7 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
   }
 
   Future<void> _save() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     await p.setString('medication_data', jsonEncode(_meds));
     await p.setInt('water_intake_$_today', _waterGlasses);
     await p.setInt('health_streak', _streak);

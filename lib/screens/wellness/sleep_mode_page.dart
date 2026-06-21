@@ -28,7 +28,7 @@ class _SleepModePageState extends State<SleepModePage> {
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (!mounted) return;
     setState(() {
       _sleepModeEnabled = prefs.getBool('sleep_mode_enabled') ?? false;
@@ -46,7 +46,7 @@ class _SleepModePageState extends State<SleepModePage> {
   }
 
   Future<void> _save() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setBool('sleep_mode_enabled', _sleepModeEnabled);
     await prefs.setInt('sleep_hour', _sleepTime.hour);
     await prefs.setInt('sleep_minute', _sleepTime.minute);

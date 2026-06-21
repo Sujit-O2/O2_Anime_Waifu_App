@@ -55,7 +55,7 @@ class _WaifuTierListPageState extends State<WaifuTierListPage> with SingleTicker
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (!mounted) return;
     try {
       final d = prefs.getString('waifu_tier_list');
@@ -82,7 +82,7 @@ class _WaifuTierListPageState extends State<WaifuTierListPage> with SingleTicker
   }
 
   Future<void> _save() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final data = <String, dynamic>{};
     for (int i = 0; i < _tiers.length; i++) {
       data['tier_$i'] = _tiers[i].items.map((e) =>

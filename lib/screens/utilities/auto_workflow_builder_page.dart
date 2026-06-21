@@ -50,13 +50,13 @@ class _AutoWorkflowBuilderPageState extends State<AutoWorkflowBuilderPage> {
   }
 
   Future<void> _load() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     final raw = p.getString('workflows') ?? '[]';
     setState(() => _workflows = List<Map<String, dynamic>>.from(jsonDecode(raw)));
   }
 
   Future<void> _save() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     await p.setString('workflows', jsonEncode(_workflows));
   }
 

@@ -53,7 +53,7 @@ class _PersonalityEvolutionV2PageState extends State<PersonalityEvolutionV2Page>
   }
 
   Future<void> _load() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     setState(() {
       _totalInteractions = p.getInt('pe_interactions') ?? 0;
       _evolutionLevel = ((_totalInteractions / 50).floor() + 1).clamp(1, 5);
@@ -95,7 +95,7 @@ class _PersonalityEvolutionV2PageState extends State<PersonalityEvolutionV2Page>
       });
       if (_events.length > 8) _events.removeLast();
     });
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     await p.setInt('pe_interactions', _totalInteractions);
     for (final k in _traits.keys) {
       await p.setDouble('pe_trait_$k', _traits[k]!);
