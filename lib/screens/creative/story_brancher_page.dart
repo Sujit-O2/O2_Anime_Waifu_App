@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 
 class StoryBrancherPage extends StatefulWidget {
@@ -76,7 +77,8 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
         _parseStoryNode(content);
         if (_storyNodes.isNotEmpty) _startTypewriter(_storyNodes.length - 1);
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[StoryBrancher] _startStory failed: $e');
       _storyNodes.add({'text': 'A mysterious adventure begins...', 'choices': ['Explore the forest', 'Enter the cave'], 'parentIndex': -1});
       _startTypewriter(_storyNodes.length - 1);
     } finally {
@@ -132,7 +134,8 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
         _parseStoryNode(data['choices']?[0]?['message']?['content'] ?? '');
         if (_storyNodes.isNotEmpty) _startTypewriter(_storyNodes.length - 1);
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[StoryBrancher] _makeChoice failed: $e');
       setState(() => _storyNodes.add({'text': 'The story continues in unexpected ways...', 'choices': ['Press forward', 'Look back'], 'parentIndex': _storyNodes.length - 1}));
       _startTypewriter(_storyNodes.length - 1);
     } finally {

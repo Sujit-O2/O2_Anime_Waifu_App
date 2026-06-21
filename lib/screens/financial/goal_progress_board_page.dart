@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -39,7 +40,9 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
     try {
       final decoded = jsonDecode(raw) as List;
       _goals = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[GoalBoard] loadGoals failed: $e');
+    }
     if (mounted) setState(() {});
   }
 
