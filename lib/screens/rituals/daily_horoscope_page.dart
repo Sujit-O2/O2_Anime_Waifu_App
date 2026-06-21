@@ -8,6 +8,7 @@ import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// Daily Horoscope v2 — AI-powered zodiac readings with sign picker,
 /// daily caching, fade animations, haptics, and FeaturePageV2 shell.

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 class StoryAdventurePage extends StatefulWidget {
   const StoryAdventurePage({super.key});

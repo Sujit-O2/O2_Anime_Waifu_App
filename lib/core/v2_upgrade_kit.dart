@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/widgets/waifu_background.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 export '../widgets/waifu_background.dart';
 
 class V2Storage {

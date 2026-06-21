@@ -14,6 +14,7 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/games_gamification/streak_service.dart';
 import 'package:anime_waifu/widgets/app_cached_image.dart';
 import 'package:anime_waifu/widgets/premium_animations.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 class AnimeQuizGamePage extends StatefulWidget {
   const AnimeQuizGamePage({super.key});

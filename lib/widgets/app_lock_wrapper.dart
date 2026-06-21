@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 class AppLockWrapper extends StatefulWidget {
   final Widget child;

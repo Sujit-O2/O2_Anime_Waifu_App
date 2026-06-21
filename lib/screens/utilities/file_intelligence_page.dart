@@ -8,6 +8,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// File Intelligence System — Read files, summarize code, analyze project structures.
 class FileIntelligencePage extends StatefulWidget {

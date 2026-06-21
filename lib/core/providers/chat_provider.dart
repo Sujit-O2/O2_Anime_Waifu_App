@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:anime_waifu/core/constants.dart';
 import '../../models/chat_message.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// ChatProvider

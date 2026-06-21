@@ -4,6 +4,7 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// RagEmbeddingService — True Vector Embedding RAG for AI Chat

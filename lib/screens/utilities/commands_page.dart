@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/main.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 class CommandsPage extends StatefulWidget {
   const CommandsPage({super.key});

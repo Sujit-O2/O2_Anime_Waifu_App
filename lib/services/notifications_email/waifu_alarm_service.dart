@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:android_intent_plus/android_intent.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// Handles setting native Android alarms through the alarm manager plugin.
 class WaifuAlarmService {

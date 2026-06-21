@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/utilities_core/presence_message_generator.dart';
 import 'package:anime_waifu/services/user_profile/relationship_progression_service.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// EmotionalRecoveryService

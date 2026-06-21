@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// Custom Theme Service - Allows users to create and manage custom themes
 class CustomThemeService {

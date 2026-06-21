@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// Error Memory v2 — Developer's bug journal with severity levels,
 /// language tags, search, solution tracking, copy-to-clipboard, and stats.

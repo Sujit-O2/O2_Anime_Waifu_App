@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// Second Brain — Personal knowledge database with notes, ideas, code snippets,
 /// and semantic search. Never lose an idea again.

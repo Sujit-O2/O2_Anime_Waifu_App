@@ -13,6 +13,7 @@ import 'package:anime_waifu/services/ai_personalization/emotional_memory_service
 import 'package:anime_waifu/services/utilities_core/proactive_engine_service.dart';
 import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// Life OS Dashboard — the startup-level main screen.

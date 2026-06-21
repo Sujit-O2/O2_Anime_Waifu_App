@@ -142,6 +142,7 @@ import 'package:anime_waifu/utils/lazy_service_loader.dart';
 
 import 'widgets/error_boundary.dart';
 import 'widgets/liveliness_widgets.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 part 'screens/utilities/about_page.dart';
 part 'screens/utilities/features_page.dart';

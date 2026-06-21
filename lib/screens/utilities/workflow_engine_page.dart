@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// Auto Workflow Engine — "Start coding session" → AI opens IDE, sets timer, blocks distractions.
 class WorkflowEnginePage extends StatefulWidget {
