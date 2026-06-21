@@ -4,6 +4,7 @@ import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 
 enum AnimeWebSource {
@@ -108,7 +109,9 @@ class _HiAnimeWebviewPageState extends State<HiAnimeWebviewPage> {
 
     try {
       await _webViewController!.evaluateJavascript(source: jsInjection);
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[HiAnime] _injectCleanAdblockJs failed: $e');
+    }
   }
 
   Future<void> _goBackOrClose() async {

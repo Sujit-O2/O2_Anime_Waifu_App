@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:anime_waifu/widgets/app_cached_image.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 /// Anime Calendar v2 — Weekly airing schedule with dark glass cards,
@@ -62,10 +63,14 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
             _schedule[day] = data.map((e) => Map<String, dynamic>.from(e as Map? ?? {})).toList();
             if (mounted) setState(() {});
           }
-        } catch (_) {}
+        } catch (e) {
+          if (kDebugMode) debugPrint('[AnimeCalendar] _loadSchedule day fetch failed: $e');
+        }
       });
       await Future.wait(futures);
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[AnimeCalendar] _loadSchedule failed: $e');
+    }
     if (mounted) setState(() => _loading = false);
   }
 

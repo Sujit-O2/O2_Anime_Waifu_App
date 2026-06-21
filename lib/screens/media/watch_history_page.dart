@@ -283,7 +283,35 @@ class _StatCard extends StatelessWidget {
   final String? value;
   final Color? color;
   @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white12),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (value != null)
+            Text(value!,
+                style: GoogleFonts.outfit(
+                    color: color ?? Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800)),
+          if (label != null) ...[
+            const SizedBox(height: 2),
+            Text(label!,
+                style: GoogleFonts.outfit(
+                    color: Colors.white54,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600)),
+          ],
+        ],
+      ),
+    );
+  }
 }
 class _ContinueCard extends StatelessWidget {
   const _ContinueCard({required this.entry});

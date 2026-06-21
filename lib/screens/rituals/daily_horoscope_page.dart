@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 /// Daily Horoscope v2 — AI-powered zodiac readings with sign picker,
@@ -90,7 +91,8 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
       if (!mounted) return;
       setState(() => _horoscope = reply);
       AffectionService.instance.addPoints(2);
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Horoscope] _generate failed: $e');
       if (!mounted) return;
       setState(() => _horoscope = 'The stars are shy today, Darling~ Try again!');
     } finally {

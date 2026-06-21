@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/anime_media/free_apis_service.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 class QuoteOfDayPage extends StatefulWidget {
@@ -136,7 +137,8 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
         _bounceCtrl.forward(from: 0);
         AffectionService.instance.addPoints(1);
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[QuoteOfDay] _fetchQuote failed: $e');
       if (mounted) {
         final pick = _ztQuotes[DateTime.now().second % _ztQuotes.length];
         if (!mounted) return;

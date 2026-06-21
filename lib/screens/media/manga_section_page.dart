@@ -11,6 +11,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'manga_detail_page.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 /// Real MangaDex Genre UUIDs — no more fake IDs
@@ -248,7 +249,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
     List<MangaItem> results = <MangaItem>[];
     try {
       results = await MangaService.getTrending(limit: _pageSize, offset: 0);
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[MangaSection] _loadTrending failed: $e');
       results = <MangaItem>[];
     }
     if (mounted) {
@@ -267,7 +269,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
     List<MangaItem> results = <MangaItem>[];
     try {
       results = await MangaService.getTrending(limit: _pageSize, offset: _trendingOffset);
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[MangaSection] _loadMoreTrending failed: $e');
       results = <MangaItem>[];
     }
     if (mounted) {
@@ -300,7 +303,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
     List<MangaItem> results = <MangaItem>[];
     try {
       results = await MangaService.searchManga(val, limit: _pageSize);
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[MangaSection] _performSearch failed: $e');
       results = <MangaItem>[];
     }
     if (mounted) {
@@ -328,7 +332,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
     List<MangaItem> results = <MangaItem>[];
     try {
       results = await MangaService.getByTag(id, limit: _pageSize);
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[MangaSection] _selectGenre failed: $e');
       results = <MangaItem>[];
     }
     if (mounted) {
