@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:async';
@@ -58,7 +59,9 @@ class _PomodoroPageState extends State<PomodoroPage>
       setState(() => _log = (jsonDecode(raw) as List)
           .map((e) => Map<String, dynamic>.from(e))
           .toList());
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Pomodoro] _loadLog decode failed: $e');
+    }
   }
 
   Future<void> _saveLog() async {
@@ -73,23 +76,27 @@ class _PomodoroPageState extends State<PomodoroPage>
       : _workMins * 60;
 
   void _start() {
+    _timer?.cancel();
     if (_remaining <= 0) _reset();
     if (!mounted) return;
     setState(() => _running = true);
-    _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
       if (_remaining <= 1) {
         t.cancel();
         HapticFeedback.heavyImpact();
         _onComplete();
       } else {
-        if (!mounted) return;
         setState(() => _remaining--);
       }
     });
   }
 
   void _onComplete() {
+    _timer?.cancel();
     if (!_isBreak) {
       final newCount = _session + 1;
       _log.insert(0, {

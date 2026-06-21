@@ -50,6 +50,7 @@ class _FocusTimerPageState extends State<FocusTimerPage>
   void _tick() {
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) { t.cancel(); return; }
       if (_currentSeconds > 0 && !_paused) {
         setState(() => _currentSeconds--);
       } else if (_currentSeconds <= 0) {

@@ -106,6 +106,7 @@ class _SleepStoryPageState extends State<SleepStoryPage>
 
     _storyTimer?.cancel();
     _storyTimer = Timer.periodic(const Duration(seconds: 8), (t) {
+      if (!mounted) { t.cancel(); return; }
       final steps = _stories[_selectedStory]['steps'] as List;
       if (_currentStep < steps.length - 1) {
         setState(() {

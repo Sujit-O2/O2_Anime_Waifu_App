@@ -61,6 +61,7 @@ class _WorkoutTimerPageState extends State<WorkoutTimerPage>
   void _startTimer() {
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) { t.cancel(); return; }
       if (_currentSeconds > 0) {
         setState(() => _currentSeconds--);
       } else {

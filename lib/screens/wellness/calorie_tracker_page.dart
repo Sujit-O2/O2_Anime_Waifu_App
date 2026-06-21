@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -51,7 +52,9 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
           .map((e) => Map<String, dynamic>.from(e))
           .where((f) => (f['date'] as String?)?.startsWith(today) == true)
           .toList();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[CalorieTracker] _loadFoods decode failed: $e');
+    }
     if (mounted) setState(() {});
   }
 
@@ -61,7 +64,9 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
     List<Map<String, dynamic>> allFoods = [];
     try {
       allFoods = (jsonDecode(all) as List).map((e) => Map<String, dynamic>.from(e)).toList();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[CalorieTracker] _saveFoods decode failed: $e');
+    }
     final today = DateTime.now().toIso8601String().substring(0, 10);
     allFoods.removeWhere((f) => (f['date'] as String?)?.startsWith(today) == true);
     allFoods.addAll(_foods);

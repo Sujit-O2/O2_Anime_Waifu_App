@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -62,7 +63,8 @@ class _MoodTrackingPageState extends State<MoodTrackingPage> {
           _loading = false;
         });
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[MoodTracker] _load failed: $e');
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -91,7 +93,9 @@ class _MoodTrackingPageState extends State<MoodTrackingPage> {
         'label': entry.label,
         'note': entry.note,
       });
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[MoodTracker] _logMood save failed: $e');
+    }
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -107,7 +111,9 @@ class _MoodTrackingPageState extends State<MoodTrackingPage> {
     setState(() => _entries.removeAt(index));
     try {
       await _col.doc(id).delete();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[MoodTracker] _deleteEntry failed: $e');
+    }
   }
 
   @override
