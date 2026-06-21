@@ -1,5 +1,6 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -55,7 +56,9 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
     try {
       _meds = (jsonDecode(p.getString('medication_data') ?? '[]') as List)
           .cast<Map<String, dynamic>>();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[MedReminder] _load decode failed: $e');
+    }
     _waterGlasses = p.getInt('water_intake_$_today') ?? 0;
     _waterGoal = p.getInt('water_goal') ?? 8;
     _streak = p.getInt('health_streak') ?? 0;

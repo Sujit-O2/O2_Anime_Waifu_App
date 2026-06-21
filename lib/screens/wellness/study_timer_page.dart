@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -64,7 +65,9 @@ class _StudyTimerPageState extends State<StudyTimerPage> with TickerProviderStat
           _totalStudyMins = (snap['totalStudyMins'] as int?) ?? 0;
         });
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[StudyTimer] _loadStats failed: $e');
+    }
   }
 
   Future<void> _saveStats() async {
@@ -74,7 +77,9 @@ class _StudyTimerPageState extends State<StudyTimerPage> with TickerProviderStat
         'totalStudyMins': _totalStudyMins,
         'updatedAt': FieldValue.serverTimestamp(),
       });
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[StudyTimer] _saveStats failed: $e');
+    }
   }
 
   void _toggle() {
