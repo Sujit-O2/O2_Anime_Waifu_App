@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/ai_personalization/ai_content_service.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 class NeverHaveIEverPage extends StatefulWidget {
@@ -66,7 +67,8 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
         });
         _slideCtrl.forward();
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[NHIE] _load failed: $e');
       if (mounted) {
         setState(() => _loading = false);
       }

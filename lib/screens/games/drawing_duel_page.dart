@@ -67,6 +67,7 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
     _points.clear();
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) { t.cancel(); return; }
       if (_timeLeft > 0) {
         setState(() => _timeLeft--);
       } else {

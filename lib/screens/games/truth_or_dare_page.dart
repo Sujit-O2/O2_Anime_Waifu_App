@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/games_gamification/game_progress_db.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/services/ai_personalization/ai_content_service.dart';
 
 class TruthOrDarePage extends StatefulWidget {
@@ -80,7 +81,8 @@ class _TruthOrDarePageState extends State<TruthOrDarePage>
           _loading = false;
         });
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[TruthOrDare] _load failed: $e');
       if (mounted) {
         setState(() => _loading = false);
       }

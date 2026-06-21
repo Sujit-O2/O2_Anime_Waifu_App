@@ -2,6 +2,7 @@ import 'dart:async' show unawaited;
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -107,7 +108,9 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
                 jsonDecode(resp.body)['data'] as Map<String, dynamic>;
             animeList.add(data);
           }
-        } catch (_) {}
+        } catch (e) {
+          if (kDebugMode) debugPrint('[Quiz] loadQuestion fetch failed: $e');
+        }
         await Future<void>.delayed(const Duration(milliseconds: 800));
         if (animeList.length >= 4) break;
       }
@@ -150,7 +153,8 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
       if (mounted) {
         setState(() => _loading = false);
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[AnimeQuiz] _loadQuestion failed: $e');
       _useFallbackQuestion();
       if (mounted) {
         setState(() => _loading = false);

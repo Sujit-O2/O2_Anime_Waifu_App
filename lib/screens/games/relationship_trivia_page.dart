@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -153,7 +154,9 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
         if (!mounted) return;
         setState(() => _highScore = (doc['score'] as int? ?? 0));
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[RelTrivia] _loadHighScore failed: $e');
+    }
   }
 
   Future<void> _saveScore() async {

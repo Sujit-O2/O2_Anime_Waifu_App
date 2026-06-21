@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -85,7 +86,9 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
           _streak = (snap['streak'] as int?) ?? 0;
         });
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[CoupleChallenge] _loadStatus failed: $e');
+    }
   }
 
   Future<void> _markComplete() async {
@@ -123,7 +126,9 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
         });
         showSuccessSnackbar(context, 'Daily couple challenge completed.');
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[CoupleChallenge] _markComplete failed: $e');
+    }
   }
 
   @override

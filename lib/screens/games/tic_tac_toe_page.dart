@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -57,7 +58,9 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
           _draws = (snap['draws'] as int?) ?? 0;
         });
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[TTT] _loadStats Firestore failed: $e');
+    }
     final rec = await GameProgressDB.instance.load('ttt');
     if (!mounted) return;
     setState(() {
@@ -71,7 +74,9 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
       await FirebaseFirestore.instance.collection('users').doc(_uid).collection('tttStats').doc('record').set({
         'wins': _wins, 'losses': _losses, 'draws': _draws, 'updatedAt': FieldValue.serverTimestamp(),
       });
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[TTT] _saveStats failed: $e');
+    }
   }
 
   final List<List<int>> _winCombos = const [

@@ -1,6 +1,7 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
 import 'dart:math';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -75,7 +76,9 @@ class _WaifuTierListPageState extends State<WaifuTierListPage> with SingleTicker
         if (!mounted) return;
         setState(() {});
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[TierList] _load decode failed: $e');
+    }
   }
 
   Future<void> _save() async {

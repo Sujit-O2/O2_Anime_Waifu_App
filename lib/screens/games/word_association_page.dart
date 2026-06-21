@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -49,7 +50,9 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
     try {
       final snap = await FirebaseFirestore.instance.collection('users').doc(_uid).collection('wordGame').doc('stats').get();
       if (snap.exists && mounted) setState(() => _longestStreak = (snap['longestStreak'] as int?) ?? 0);
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[WordAssoc] _loadStreak failed: $e');
+    }
   }
 
   Future<void> _saveStreak(int streak) async {
@@ -60,7 +63,9 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
         if (!mounted) return;
         setState(() => _longestStreak = streak);
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[WordAssoc] _saveStreak failed: $e');
+    }
   }
 
   void _startGame() {
@@ -103,7 +108,8 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
         _scrollDown();
         await _saveStreak(_chain.length);
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[WordAssoc] _playerWord AI response failed: $e');
       if (mounted) setState(() { _gameOver = true; _waitingAI = false; });
     }
   }
