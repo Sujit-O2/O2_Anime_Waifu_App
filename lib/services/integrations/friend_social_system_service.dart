@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
 
@@ -26,7 +26,7 @@ class FriendSocialSystemService {
     _prefs = PrefsCache.instance;
     await _loadFriendsData();
     await _loadLeaderboards();
-    if (kDebugMode) debugPrint('[Social] Service initialized');
+    AppLogger.debug('Social', 'Service initialized');
   }
 
   // ===== FRIEND MANAGEMENT =====
@@ -57,7 +57,7 @@ class FriendSocialSystemService {
       'friend',
     );
 
-    if (kDebugMode) debugPrint('[Social] Friend added: $username');
+    AppLogger.debug('Social', 'Friend added: $username');
   }
 
   /// Remove friend
@@ -122,7 +122,7 @@ class FriendSocialSystemService {
     }
 
     await _saveSocialFeed();
-    if (kDebugMode) debugPrint('[Social] Activity posted: $activityType');
+    AppLogger.debug('Social', 'Activity posted: $activityType');
   }
 
   /// Like activity
@@ -225,7 +225,7 @@ class FriendSocialSystemService {
 
     _activeChallenges.add(challenge);
     await _saveChallenges();
-    if (kDebugMode) debugPrint('[Social] Challenge created: $title');
+    AppLogger.debug('Social', 'Challenge created: $title');
   }
 
   /// Join challenge
@@ -257,7 +257,7 @@ class FriendSocialSystemService {
 
   /// Complete challenge
   Future<void> completeChallengeTask(String challengeId, String userId) async {
-    if (kDebugMode) debugPrint('[Social] Challenge task completed: $challengeId by $userId');
+    AppLogger.debug('Social', 'Challenge task completed: $challengeId by $userId');
   }
 
   // ===== NOTIFICATIONS =====
@@ -273,7 +273,7 @@ class FriendSocialSystemService {
     );
 
     _notifications[notification.id] = notification;
-    if (kDebugMode) debugPrint('[Social] Notification: $title');
+    AppLogger.debug('Social', 'Notification: $title');
   }
 
   /// Get notifications
@@ -339,7 +339,7 @@ class FriendSocialSystemService {
         final friend = Friend.fromJson(jsonDecode(item));
         _friends[friend.userId] = friend;
       } catch (e) {
-        if (kDebugMode) debugPrint('[Social] Error loading friend: $e');
+        AppLogger.debug('Social', 'Error loading friend: $e');
       }
     }
   }
@@ -361,7 +361,7 @@ class FriendSocialSystemService {
         final entry = LeaderboardEntry.fromJson(jsonDecode(item));
         _leaderboards[entry.userId] = entry;
       } catch (e) {
-        if (kDebugMode) debugPrint('[Social] Error loading leaderboard: $e');
+        AppLogger.debug('Social', 'Error loading leaderboard: $e');
       }
     }
   }

@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
-import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 /// ⭐ Conversation Bookmarks Service
 /// 
@@ -22,7 +22,7 @@ class ConversationBookmarksService {
 
   Future<void> initialize() async {
     await _loadBookmarks();
-    if (kDebugMode) debugPrint('[Bookmarks] Initialized with ${_bookmarks.length} bookmarks');
+    AppLogger.debug('Bookmarks', 'Initialized with ${_bookmarks.length} bookmarks');
   }
 
   /// Bookmark a message
@@ -59,7 +59,7 @@ class ConversationBookmarksService {
 
     await _saveBookmarks();
     
-    if (kDebugMode) debugPrint('[Bookmarks] Added: ${bookmark.messageText.substring(0, math.min(30, bookmark.messageText.length))}...');
+    AppLogger.debug('Bookmarks', 'Added: ${bookmark.messageText.substring(0, math.min(30, bookmark.messageText.length))}...');
     return bookmark;
   }
 
@@ -326,7 +326,7 @@ class ConversationBookmarksService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e) {
-      if (kDebugMode) debugPrint('[Bookmarks] Save error: $e');
+      AppLogger.debug('Bookmarks', 'Save error: $e');
     }
   }
 
@@ -350,7 +350,7 @@ class ConversationBookmarksService {
         });
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[Bookmarks] Load error: $e');
+      AppLogger.debug('Bookmarks', 'Load error: $e');
     }
   }
 }

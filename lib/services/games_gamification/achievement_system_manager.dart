@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
 
@@ -32,9 +32,9 @@ class AchievementSystemManager {
       await _loadUnlockedAchievements();
       await _initializeAchievements();
       await _initializeQuestLines();
-      if (kDebugMode) debugPrint('[Achievement System] Initialized with ${_achievements.length} achievements');
+      AppLogger.debug('Achievement System', 'Initialized with ${_achievements.length} achievements');
     } catch (e) {
-      if (kDebugMode) debugPrint('[Achievement System] Error: $e');
+      AppLogger.debug('Achievement System', 'Error: $e');
     }
   }
 
@@ -272,9 +272,9 @@ class AchievementSystemManager {
         'metadata': metadata ?? {},
       }, SetOptions(merge: true));
 
-      if (kDebugMode) debugPrint('✅ Achievement unlocked: ${achievement.title}');
+      AppLogger.debug('General', '✅ Achievement unlocked: ${achievement.title}');
     } catch (e) {
-      if (kDebugMode) debugPrint('[Achievement System] Unlock error: $e');
+      AppLogger.debug('Achievement System', 'Unlock error: $e');
     }
   }
 

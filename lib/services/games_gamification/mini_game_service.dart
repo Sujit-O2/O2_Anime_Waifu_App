@@ -1,7 +1,7 @@
 import 'dart:async' show unawaited;
 import 'dart:math';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
 
@@ -31,7 +31,7 @@ class MiniGameService {
       _tttWins = prefs.getInt('game_ttt_wins') ?? 0;
       _tttLosses = prefs.getInt('game_ttt_losses') ?? 0;
     } catch (e) {
-      if (kDebugMode) debugPrint('[MiniGameService] Failed to init stats: $e');
+      AppLogger.debug('MiniGameService', 'Failed to init stats: $e');
     }
   }
 
@@ -46,7 +46,7 @@ class MiniGameService {
       await prefs.setInt('game_ttt_wins', _tttWins);
       await prefs.setInt('game_ttt_losses', _tttLosses);
     } catch (e) {
-      if (kDebugMode) debugPrint('[MiniGameService] Failed to save stats: $e');
+      AppLogger.debug('MiniGameService', 'Failed to save stats: $e');
     }
   }
 

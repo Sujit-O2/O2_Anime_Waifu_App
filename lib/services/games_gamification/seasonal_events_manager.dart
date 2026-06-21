@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
 
@@ -27,7 +27,7 @@ class SeasonalEventsManager {
     _prefs = PrefsCache.instance;
     _initializeSeasons();
     _loadCampaigns();
-    if (kDebugMode) debugPrint('[Seasonal Events] Initialized');
+    AppLogger.debug('Seasonal Events', 'Initialized');
   }
 
   // ===== SEASONS =====
@@ -268,7 +268,7 @@ class SeasonalEventsManager {
           (jsonDecode(stored) as List).map((m) => Mission.fromJson(m))
         );
       } catch (e) {
-        if (kDebugMode) debugPrint('[SeasonalEvents] getDailyMissions decode failed: $e');
+        AppLogger.debug('SeasonalEvents', 'getDailyMissions decode failed: $e');
       }
     }
 

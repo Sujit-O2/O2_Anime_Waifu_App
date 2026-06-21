@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
 
@@ -27,7 +27,7 @@ class DiscordIntegrationManager {
     await _loadLinkedUsers();
     _webhookUrl = _prefs.getString('discord_webhook_url');
     _webhookEnabled = _webhookUrl != null && _webhookUrl!.isNotEmpty;
-    if (kDebugMode) debugPrint('[Discord Integration] Initialized (Webhooks: $_webhookEnabled)');
+    AppLogger.debug('Discord Integration', 'Initialized (Webhooks: $_webhookEnabled)');
   }
 
   // ===== WEBHOOK MANAGEMENT =====
@@ -37,10 +37,10 @@ class DiscordIntegrationManager {
       _webhookEnabled = true;
       await _prefs.setString('discord_webhook_url', webhookUrl);
       await _prefs.setString('discord_webhook_user', userId);
-      if (kDebugMode) debugPrint('✅ Discord webhook configured');
+      AppLogger.debug('General', '✅ Discord webhook configured');
       return true;
     } catch (e) {
-      if (kDebugMode) debugPrint('[Discord] Webhook setup error: $e');
+      AppLogger.debug('Discord', 'Webhook setup error: $e');
       return false;
     }
   }
@@ -222,16 +222,16 @@ class DiscordIntegrationManager {
       };
 
       // Simulate webhook send (in production, use http package)
-      if (kDebugMode) debugPrint('📤 Discord webhook payload prepared: ${message.messageType}');
+      AppLogger.debug('General', '📤 Discord webhook payload prepared: ${message.messageType}');
       await Future.delayed(const Duration(milliseconds: 100)); // Simulate send
       
       message.status = 'sent';
       message.sentAt = DateTime.now();
       _addEventLog('message_sent', message.messageType);
 
-      if (kDebugMode) debugPrint('✅ Message sent via webhook: ${message.messageType}');
+      AppLogger.debug('General', '✅ Message sent via webhook: ${message.messageType}');
     } catch (e) {
-      if (kDebugMode) debugPrint('[Discord] Webhook send error: $e');
+      AppLogger.debug('Discord', 'Webhook send error: $e');
       _addEventLog('webhook_error', e.toString());
     }
   }
@@ -245,9 +245,9 @@ class DiscordIntegrationManager {
         await Future.delayed(const Duration(milliseconds: 200)); // Rate limit
       }
 
-      if (kDebugMode) debugPrint('✅ Batch sent: ${messages.length} events');
+      AppLogger.debug('General', '✅ Batch sent: ${messages.length} events');
     } catch (e) {
-      if (kDebugMode) debugPrint('[Discord] Batch send error: $e');
+      AppLogger.debug('Discord', 'Batch send error: $e');
     }
   }
 
@@ -315,9 +315,9 @@ class DiscordIntegrationManager {
       await _sendViaWebhook(message);
       _addEventLog(eventType, userId);
 
-      if (kDebugMode) debugPrint('📤 Event streamed: $eventType');
+      AppLogger.debug('General', '📤 Event streamed: $eventType');
     } catch (e) {
-      if (kDebugMode) debugPrint('[Discord] Event stream error: $e');
+      AppLogger.debug('Discord', 'Event stream error: $e');
     }
   }
 
@@ -497,7 +497,7 @@ class DiscordIntegrationManager {
           final user = DiscordUser.fromJson(jsonDecode(stored));
           _linkedUsers[user.appUserId] = user;
         } catch (e) {
-          if (kDebugMode) debugPrint('[Discord] Failed to load linked user: $e');
+          AppLogger.debug('Discord', 'Failed to load linked user: $e');
         }
       }
     }

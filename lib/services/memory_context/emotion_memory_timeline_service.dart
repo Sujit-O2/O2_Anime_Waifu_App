@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 /// 🎭 Emotion Memory Timeline Service
 class EmotionMemoryTimelineService {
@@ -19,9 +19,7 @@ class EmotionMemoryTimelineService {
   Future<void> initialize() async {
     await _loadData();
     _buildAnniversaries();
-    if (kDebugMode)
-      debugPrint(
-          '[EmotionTimeline] Initialized with ${_memories.length} memories');
+    AppLogger.debug('EmotionTimeline', 'Initialized with ${_memories.length} memories');
   }
 
   Future<void> recordEmotionalMoment({
@@ -245,7 +243,7 @@ class EmotionMemoryTimelineService {
       await prefs.setString(
           _storageKey, jsonEncode(_memories.map((m) => m.toJson()).toList()));
     } catch (e) {
-      if (kDebugMode) debugPrint('[EmotionTimeline] Save error: $e');
+      AppLogger.debug('EmotionTimeline', 'Save error: $e');
     }
   }
 
@@ -259,7 +257,7 @@ class EmotionMemoryTimelineService {
             (jsonDecode(data) as List).map((m) => EmotionalMemory.fromJson(m)));
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[EmotionTimeline] Load error: $e');
+      AppLogger.debug('EmotionTimeline', 'Load error: $e');
     }
   }
 }

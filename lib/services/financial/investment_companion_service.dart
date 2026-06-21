@@ -23,9 +23,7 @@ class InvestmentCompanionService {
 
   Future<void> initialize() async {
     await _loadData();
-    if (kDebugMode)
-      debugPrint(
-          '[InvestmentCompanion] Initialized with $_totalPortfolios portfolios');
+    AppLogger.debug('InvestmentCompanion', 'Initialized with $_totalPortfolios portfolios');
 
     // Initialize default concepts if empty
     if (_concepts.isEmpty) {
@@ -143,8 +141,7 @@ class InvestmentCompanionService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint('[InvestmentCompanion] Created portfolio: $name');
+    AppLogger.debug('InvestmentCompanion', 'Created portfolio: $name');
     return portfolio;
   }
 
@@ -189,8 +186,7 @@ class InvestmentCompanionService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint('[InvestmentCompanion] Added investment: $symbol');
+    AppLogger.debug('InvestmentCompanion', 'Added investment: $symbol');
     return investment;
   }
 
@@ -222,8 +218,7 @@ class InvestmentCompanionService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint('[InvestmentCompanion] Updated price for: $investmentId');
+    AppLogger.debug('InvestmentCompanion', 'Updated price for: $investmentId');
   }
 
   Future<MarketWatch> addToWatchlist({
@@ -248,8 +243,7 @@ class InvestmentCompanionService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint('[InvestmentCompanion] Added to watchlist: $symbol');
+    AppLogger.debug('InvestmentCompanion', 'Added to watchlist: $symbol');
     return watch;
   }
 
