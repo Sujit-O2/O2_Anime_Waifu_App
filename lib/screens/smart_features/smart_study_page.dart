@@ -1208,7 +1208,46 @@ class _StatCard extends StatelessWidget {
   final IconData? icon;
   final Color? color;
   @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null && color != null)
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: color!.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: color, size: 18),
+            ),
+          const SizedBox(height: 8),
+          if (value != null)
+            Text(value!,
+                style: GoogleFonts.outfit(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800)),
+          if (label != null) ...[
+            const SizedBox(height: 2),
+            Text(label!,
+                style: GoogleFonts.outfit(
+                    color: Colors.white54,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600)),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 class _EmptyState extends StatelessWidget {
