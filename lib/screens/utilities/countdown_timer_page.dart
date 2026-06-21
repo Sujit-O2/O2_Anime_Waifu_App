@@ -60,8 +60,8 @@ class _CountdownTimerPageState extends State<CountdownTimerPage>
       _running = true;
       _done = false;
     });
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+    _timer?.cancel();    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) { t.cancel(); return; }
       if (_remaining <= 1) {
         t.cancel();
         HapticFeedback.heavyImpact();
@@ -75,6 +75,7 @@ class _CountdownTimerPageState extends State<CountdownTimerPage>
       }
     });
   }
+
 
   void _pause() {
     _timer?.cancel();
@@ -86,8 +87,8 @@ class _CountdownTimerPageState extends State<CountdownTimerPage>
     setState(() {
       _running = true;
       _done = false;
-    });
-    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+    });    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) { t.cancel(); return; }
       if (_remaining <= 1) {
         t.cancel();
         HapticFeedback.heavyImpact();
@@ -101,6 +102,7 @@ class _CountdownTimerPageState extends State<CountdownTimerPage>
       }
     });
   }
+
 
   void _reset() {
     _timer?.cancel();

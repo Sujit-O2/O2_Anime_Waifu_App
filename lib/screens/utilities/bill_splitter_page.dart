@@ -1,6 +1,7 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -83,7 +84,9 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
           _people.add('You');
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[BillSplitter] _load failed: $e');
+    }
 
     if (!mounted) {
       return;

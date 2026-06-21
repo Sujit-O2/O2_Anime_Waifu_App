@@ -5,6 +5,7 @@ import 'package:anime_waifu/services/anime_media/anime_service.dart';
 import 'package:anime_waifu/services/anime_media/watch_history_service.dart';
 import 'package:anime_waifu/services/games_gamification/streak_service.dart';
 import 'package:chewie/chewie.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
@@ -261,7 +262,8 @@ class _AnimePlayerPageState extends State<AnimePlayerPage> {
               backgroundColor: Colors.orange),
         );
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[AnimePlayer] _enterPip failed: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('PiP not available'),
