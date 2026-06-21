@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -186,7 +187,9 @@ class _DataVaultPageState extends State<DataVaultPage>
                 final decoded = jsonDecode(field);
                 if (decoded is List) count = decoded.length;
                 if (decoded is Map) count = decoded.length;
-              } catch (_) {}
+              } catch (e) {
+                if (kDebugMode) debugPrint('[DataVault] countField parse failed: $e');
+              }
             } else if (field != null) {
               count = 1;
             }
@@ -212,28 +215,32 @@ class _DataVaultPageState extends State<DataVaultPage>
           }
 
           // Count for memory (JSON map)
-          if (def.key == 'memory') {
-            try {
+          if (def.key == 'memory') {              try {
               final raw = data['facts'] as String?;
               if (raw != null && raw.isNotEmpty) {
                 final m = jsonDecode(raw) as Map;
                 count = m.length;
               }
-            } catch (_) {}
+            } catch (e) {
+              if (kDebugMode) debugPrint('[DataVault] memory facts parse failed: $e');
+            }
           }
 
           // Count for mood (JSON list)
-          if (def.key == 'mood') {
-            try {
+          if (def.key == 'mood') {              try {
               final raw = data['entries'] as String?;
               if (raw != null && raw.isNotEmpty) {
                 final list = jsonDecode(raw) as List;
                 count = list.length;
               }
-            } catch (_) {}
+            } catch (e) {
+              if (kDebugMode) debugPrint('[DataVault] mood entries parse failed: $e');
+            }
           }
         }
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[DataVault] _loadStats failed: $e');
+      }
       cats[def.key] = _VaultCategory(
           def: def, count: count, lastUpdated: lastUpdated, preview: preview);
     }
@@ -308,7 +315,9 @@ class _DataVaultPageState extends State<DataVaultPage>
       for (final col in collections) {
         try {
           await _db.collection(col).doc(uid).delete();
-        } catch (_) {}
+        } catch (e) {
+          if (kDebugMode) debugPrint('[DataVault] deleteAll $col failed: $e');
+        }
       }
       _snack('? All data deleted from cloud', Colors.pinkAccent);
       await _loadStats();

@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -58,14 +59,18 @@ class _DreamJournalPageState extends State<DreamJournalPage>
             }
           }
         }
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[DreamJournal] Firestore load failed: $e');
+      }
     }
     final p = await SharedPreferences.getInstance();
     try {
       _entries = (jsonDecode(p.getString('dreams') ?? '[]') as List)
           .map((e) => Map<String, dynamic>.from(e))
           .toList();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[DreamJournal] SharedPreferences load failed: $e');
+    }
     if (mounted) {
       setState(() => _loading = false);
       _fadeCtrl.forward();
@@ -80,7 +85,9 @@ class _DreamJournalPageState extends State<DreamJournalPage>
       try {
         await _db.collection('dreams').doc(_uid).set(
             {'entries': encoded, 'updatedAt': FieldValue.serverTimestamp()});
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[DreamJournal] Firestore sync failed: $e');
+      }
     }
   }
 

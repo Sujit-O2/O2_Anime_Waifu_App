@@ -1,4 +1,6 @@
+import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -65,7 +67,9 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
               .toList();
         });
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[ConvSummary] _loadHistory failed: $e');
+    }
   }
 
   Future<void> _saveSummary(String originalText, String summary, List<String> topics) async {
@@ -82,7 +86,9 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
     });
     try {
       await doc.set(data);
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[ConvSummary] _saveSummary failed: $e');
+    }
   }
 
   List<Map<String, dynamic>> get _filteredHistory {

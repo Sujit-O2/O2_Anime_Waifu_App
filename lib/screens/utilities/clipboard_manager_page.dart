@@ -1,5 +1,6 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -37,7 +38,9 @@ class _ClipboardManagerPageState extends State<ClipboardManagerPage> {
       _clips =
           (jsonDecode(p.getString('clipboard_history_data') ?? '[]') as List)
               .cast<Map<String, dynamic>>();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Clipboard] _load failed: $e');
+    }
     if (!mounted) return;
     setState(() {});
   }

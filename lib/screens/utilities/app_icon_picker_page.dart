@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -57,7 +58,9 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
       }
       if (!mounted) return;
       setState(() => _currentVariant = variant ?? 'old');
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[AppIconPicker] _loadCurrent failed: $e');
+    }
   }
 
   Future<void> _switchIcon(String variant) async {

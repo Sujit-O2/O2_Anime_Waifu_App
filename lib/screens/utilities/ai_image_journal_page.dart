@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart' as path;
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/services/utilities_core/image_gen_service.dart';
 
 class AiImageJournalPage extends StatefulWidget {
@@ -83,7 +84,8 @@ class _AiImageJournalPageState extends State<AiImageJournalPage> {
       });
       _promptCtrl.clear();
       _loadEntries();
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[AiImageJournal] _generate failed: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Generation failed')),

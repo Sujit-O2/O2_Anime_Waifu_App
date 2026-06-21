@@ -94,7 +94,9 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
           total += entity.lengthSync();
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Settings] _calculateDirectoryBytes failed: $e');
+    }
     return total;
   }
 
@@ -125,7 +127,9 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
       for (final entity in entities) {
         try {
           entity.deleteSync(recursive: true);
-        } catch (_) {}
+        } catch (e) {
+          if (kDebugMode) debugPrint('[Settings] deep cleanup entity delete failed: $e');
+        }
       }
       await _refreshStorageMetrics();
       final prefs = await SharedPreferences.getInstance();

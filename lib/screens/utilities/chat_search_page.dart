@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -40,7 +41,9 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
                 'time': m.timestamp,
               })
           .toList();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[ChatSearch] search failed: $e');
+    }
     setState(() {});
   }
 

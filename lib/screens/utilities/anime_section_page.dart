@@ -13,6 +13,7 @@ import 'package:anime_waifu/widgets/anime_visual_effects.dart';
 import 'package:anime_waifu/widgets/app_cached_image.dart';
 import 'package:anime_waifu/widgets/premium_animations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -118,7 +119,8 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
     List<AnimeItem> results = <AnimeItem>[];
     try {
       results = await AnimeService.getTrending(limit: 24);
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[AnimeSection] _loadContent failed: $e');
       results = <AnimeItem>[];
     }
     final dailyPick = results.isNotEmpty
@@ -163,7 +165,8 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
     List<AnimeItem> results = <AnimeItem>[];
     try {
       results = await AnimeService.searchAnime(query, limit: 24);
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[AnimeSection] _performSearch failed: $e');
       results = <AnimeItem>[];
     }
 
@@ -1571,7 +1574,8 @@ class _DownloadSheetState extends State<_DownloadSheet> {
           _status[key] = result != null ? _DlStatus.done : _DlStatus.error;
         });
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[AnimeSection] _downloadEp failed: $e');
       if (mounted) setState(() => _status[key] = _DlStatus.error);
     }
   }

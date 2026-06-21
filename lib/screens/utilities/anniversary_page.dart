@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -40,7 +41,9 @@ class _AnniversaryPageState extends State<AnniversaryPage> {
           setState(() => _startDate = DateTime.tryParse(iso));
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Anniversary] _load failed: $e');
+    }
     setState(() => _loading = false);
   }
 

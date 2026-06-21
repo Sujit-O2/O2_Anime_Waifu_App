@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -105,7 +106,9 @@ class _BucketListPageState extends State<BucketListPage>
             return;
           }
         }
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[BucketList] Firestore load failed: $e');
+      }
     }
 
     final prefs = await SharedPreferences.getInstance();
@@ -139,7 +142,9 @@ class _BucketListPageState extends State<BucketListPage>
           'items': encoded,
           'updatedAt': FieldValue.serverTimestamp(),
         });
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[BucketList] Firestore sync failed: $e');
+      }
     }
   }
 

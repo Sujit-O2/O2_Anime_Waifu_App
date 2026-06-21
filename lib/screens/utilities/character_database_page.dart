@@ -1,5 +1,6 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -70,7 +71,9 @@ class _CharacterDatabasePageState extends State<CharacterDatabasePage>
         }
         _animationController.forward();
         return;
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[CharDB] cache parse failed: $e');
+      }
     }
 
     try {
@@ -91,7 +94,8 @@ class _CharacterDatabasePageState extends State<CharacterDatabasePage>
         }
         _animationController.forward();
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[CharDB] API fetch failed: $e');
       if (mounted) setState(() => _loading = false);
     }
   }

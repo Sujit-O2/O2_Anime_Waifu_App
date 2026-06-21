@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/anime_media/free_apis_service.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 
 class BookRecommenderPage extends StatefulWidget {
@@ -61,7 +62,8 @@ class _BookRecommenderPageState extends State<BookRecommenderPage>
         _fadeCtrl.forward();
         AffectionService.instance.addPoints(1);
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[BookRecommender] _searchBooks failed: $e');
       if (mounted) setState(() => _books = []);
     } finally {
       if (mounted) setState(() => _loading = false);

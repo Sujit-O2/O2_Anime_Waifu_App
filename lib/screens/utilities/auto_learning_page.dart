@@ -1,5 +1,6 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -44,7 +45,9 @@ class _AutoLearningPageState extends State<AutoLearningPage> with TickerProvider
       final f = prefs.getString('auto_learning_feedback');
       if (f != null) setState(() => _feedbackLog = (jsonDecode(f) as List).cast<Map<String, dynamic>>());
       _totalInteractions = prefs.getInt('auto_learning_total') ?? 0;
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[AutoLearning] _load failed: $e');
+    }
   }
 
   Future<void> _save() async {
