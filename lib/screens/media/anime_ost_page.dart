@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 class AnimeOstPage extends StatefulWidget {
@@ -104,7 +105,9 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
         await _saveState();
         return;
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[AnimeOst] _search failed: $e');
+    }
     if (mounted) {
       setState(() => _loading = false);
     }
@@ -138,7 +141,9 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
         await _saveState();
         return;
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[AnimeOst] _loadThemes failed: $e');
+    }
     if (mounted) {
       setState(() => _loadingThemes = false);
     }
@@ -456,5 +461,33 @@ class _StatCard extends StatelessWidget {
   final String? value;
   final Color? color;
   @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white12),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (value != null)
+            Text(value!,
+                style: GoogleFonts.outfit(
+                    color: color ?? Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800)),
+          if (label != null) ...[
+            const SizedBox(height: 2),
+            Text(label!,
+                style: GoogleFonts.outfit(
+                    color: Colors.white54,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w600)),
+          ],
+        ],
+      ),
+    );
+  }
 }

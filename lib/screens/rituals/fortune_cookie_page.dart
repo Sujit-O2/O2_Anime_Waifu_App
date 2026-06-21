@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/services/ai_personalization/ai_content_service.dart';
 
 
@@ -61,7 +62,8 @@ class _FortuneCookiePageState extends State<FortuneCookiePage>
           _loading = false;
         });
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[FortuneCookie] _loadFortunes failed: $e');
       if (mounted) {
         setState(() => _loading = false);
       }

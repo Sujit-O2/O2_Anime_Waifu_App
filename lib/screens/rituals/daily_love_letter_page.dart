@@ -8,6 +8,7 @@ import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 /// Daily Love Letter v2 — AI-generated daily letters with archive,
@@ -72,7 +73,9 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
       try {
         setState(() =>
             _archive = (jsonDecode(raw) as List).cast<Map<String, dynamic>>());
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[LoveLetter] _loadArchive parse failed: $e');
+      }
     }
   }
 

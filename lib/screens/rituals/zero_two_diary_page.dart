@@ -84,7 +84,8 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
           _loading = false;
         });
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[ZTDiary] _loadLocal failed: $e');
       if (mounted) setState(() => _loading = false);
     }
     await _generateTodayIfNeeded();
