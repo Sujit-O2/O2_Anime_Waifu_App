@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -49,7 +50,9 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
     try {
       final decoded = jsonDecode(raw) as List;
       _subscriptions = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[SubTracker] loadSubs failed: $e');
+    }
     if (mounted) setState(() {});
   }
 

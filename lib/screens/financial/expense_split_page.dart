@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -30,7 +31,7 @@ class _ExpenseSplitPageState extends State<ExpenseSplitPage> {
   Future<void> _loadExpenses() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString('split_expenses') ?? '[]';
-    try { _expenses = (jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e)).toList(); } catch (_) {}
+    try { _expenses = (jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e)).toList(); } catch (e) { if (kDebugMode) debugPrint('[ExpenseSplit] loadExpenses failed: $e'); }
     if (mounted) setState(() {});
   }
 
