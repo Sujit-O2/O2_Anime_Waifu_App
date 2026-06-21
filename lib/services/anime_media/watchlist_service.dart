@@ -10,7 +10,7 @@ class WatchlistService {
   // ── Anime Watchlist ──
 
   static Future<List<WatchlistItem>> getAnimeWatchlist() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getStringList(_animeKey) ?? [];
     return raw.map((s) => WatchlistItem.fromJson(jsonDecode(s))).toList();
   }
@@ -34,7 +34,7 @@ class WatchlistService {
   }
 
   static Future<void> _saveAnimeList(List<WatchlistItem> list) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setStringList(
       _animeKey,
       list.map((e) => jsonEncode(e.toJson())).toList(),
@@ -44,7 +44,7 @@ class WatchlistService {
   // ── Manga Watchlist ──
 
   static Future<List<WatchlistItem>> getMangaWatchlist() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getStringList(_mangaKey) ?? [];
     return raw.map((s) => WatchlistItem.fromJson(jsonDecode(s))).toList();
   }
@@ -68,7 +68,7 @@ class WatchlistService {
   }
 
   static Future<void> _saveMangaList(List<WatchlistItem> list) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setStringList(
       _mangaKey,
       list.map((e) => jsonEncode(e.toJson())).toList(),

@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:anime_waifu/core/constants.dart';
+
 import 'manga_reader_page.dart';
 
 class MangaDetailPage extends StatefulWidget {
@@ -27,7 +29,7 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
   }
 
   Future<void> _loadData() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final list = prefs.getStringList('manga_reading_list_v1') ?? [];
     final chapters = await MangaService.getChapters(widget.manga.id);
     if (mounted) {
@@ -40,7 +42,7 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
   }
 
   Future<void> _toggleReadingList() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final list = prefs.getStringList('manga_reading_list_v1') ?? [];
     if (_inReadingList) {
       list.remove(widget.manga.id);

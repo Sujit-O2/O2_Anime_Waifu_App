@@ -27,7 +27,7 @@ class _ZeroTwoCalendarPageState extends State<ZeroTwoCalendarPage> {
   }
 
   Future<void> _loadEvents() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (!mounted) return;
     try {
       final raw = prefs.getString('calendar_events') ?? '[]';
@@ -44,7 +44,7 @@ class _ZeroTwoCalendarPageState extends State<ZeroTwoCalendarPage> {
   }
 
   Future<void> _saveEvents() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(
         'calendar_events', jsonEncode(_events.map((e) => e.toJson()).toList()));
   }

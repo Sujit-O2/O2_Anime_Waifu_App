@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 /// Achievement Tier System
 enum AchievementTier { common, rare, epic, legendary, hidden }
@@ -26,7 +27,7 @@ class AchievementSystemManager {
 
   Future<void> initialize() async {
     try {
-      _prefs = await SharedPreferences.getInstance();
+      _prefs = PrefsCache.instance;
       _db = FirebaseFirestore.instance;
       await _loadUnlockedAchievements();
       await _initializeAchievements();

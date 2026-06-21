@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 🌍 Language Learning Partner Service
@@ -21,8 +21,7 @@ class LanguageLearningService {
 
   Future<void> initialize() async {
     await _loadData();
-    if (kDebugMode)
-      debugPrint('[LanguageLearning] Initialized with $_totalCourses courses');
+    AppLogger.debug('LanguageLearning', 'Initialized with $_totalCourses courses');
   }
 
   Future<LanguageCourse> createCourse({
@@ -54,7 +53,7 @@ class LanguageLearningService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[LanguageLearning] Created course: $title');
+    AppLogger.debug('LanguageLearning', 'Created course: $title');
     return course;
   }
 
@@ -94,8 +93,7 @@ class LanguageLearningService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint('[LanguageLearning] Started conversation: $topic');
+    AppLogger.debug('LanguageLearning', 'Started conversation: $topic');
     return conversation;
   }
 
@@ -126,9 +124,7 @@ class LanguageLearningService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint(
-          '[LanguageLearning] Added correction to conversation: $conversationId');
+    AppLogger.debug('LanguageLearning', 'Added correction to conversation: $conversationId');
   }
 
   Future<void> addCulturalNote({
@@ -154,9 +150,7 @@ class LanguageLearningService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint(
-          '[LanguageLearning] Added cultural note to conversation: $conversationId');
+    AppLogger.debug('LanguageLearning', 'Added cultural note to conversation: $conversationId');
   }
 
   Future<VocabularySet> createVocabularySet({
@@ -189,8 +183,7 @@ class LanguageLearningService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint('[LanguageLearning] Created vocabulary set: $title');
+    AppLogger.debug('LanguageLearning', 'Created vocabulary set: $title');
     return vocabularySet;
   }
 
@@ -213,8 +206,7 @@ class LanguageLearningService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint('[LanguageLearning] Marked word as mastered: $wordId');
+    AppLogger.debug('LanguageLearning', 'Marked word as mastered: $wordId');
   }
 
   Future<void> completeConversation(String conversationId, int rating) async {
@@ -230,8 +222,7 @@ class LanguageLearningService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint('[LanguageLearning] Completed conversation: $conversationId');
+    AppLogger.debug('LanguageLearning', 'Completed conversation: $conversationId');
   }
 
   Future<void> updateCourseProgress(String courseId, int currentLesson) async {
@@ -248,8 +239,7 @@ class LanguageLearningService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint('[LanguageLearning] Updated course progress: $courseId');
+    AppLogger.debug('LanguageLearning', 'Updated course progress: $courseId');
   }
 
   List<Conversation> getConversationsByCourse(String courseId) {
@@ -517,7 +507,7 @@ class LanguageLearningService {
 
   Future<void> _saveData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final data = {
         'courses': _courses.map((c) => c.toJson()).toList(),
         'conversations':
@@ -530,13 +520,13 @@ class LanguageLearningService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e) {
-      if (kDebugMode) debugPrint('[LanguageLearning] Save error: $e');
+      AppLogger.debug('LanguageLearning', 'Save error: $e');
     }
   }
 
   Future<void> _loadData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
@@ -559,7 +549,7 @@ class LanguageLearningService {
         _totalWordsLearned = data['totalWordsLearned'] as int;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[LanguageLearning] Load error: $e');
+      AppLogger.debug('LanguageLearning', 'Load error: $e');
     }
   }
 }

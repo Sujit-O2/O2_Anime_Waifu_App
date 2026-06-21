@@ -17,7 +17,7 @@ class MorningGreetingCard extends StatefulWidget {
   final VoidCallback onDismiss;
 
   static Future<void> showIfNeeded(BuildContext context) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final SharedPreferences prefs = PrefsCache.instance;
     final DateTime today = DateTime.now();
     final String key = 'morning_card_${today.year}_${today.month}_${today.day}';
     if (prefs.getBool(key) == true) {
@@ -142,7 +142,7 @@ class _MorningGreetingCardState extends State<MorningGreetingCard>
   }
 
   Future<void> _saveMoodAndDismiss(String mood) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final SharedPreferences prefs = PrefsCache.instance;
     final DateTime d = DateTime.now();
     await prefs.setString('mood_log_${d.year}_${d.month}_${d.day}', mood);
     widget.onDismiss();

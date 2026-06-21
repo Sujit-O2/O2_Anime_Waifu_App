@@ -89,7 +89,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
   }
 
   Future<void> _loadQuote() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final saved = prefs.getString('quote_today');
     final savedAuthor = prefs.getString('quote_author_today');
     final savedDate = prefs.getString('quote_date');
@@ -109,7 +109,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
   }
 
   Future<void> _fetchQuote([SharedPreferences? prefs]) async {
-    prefs ??= await SharedPreferences.getInstance();
+    prefs ??= PrefsCache.instance;
     if (!mounted) return;
     setState(() => _loading = true);
     try {
@@ -155,7 +155,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
   void _toggleLike() async {
     HapticFeedback.lightImpact();
     setState(() => _liked = !_liked);
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final today = DateTime.now().toIso8601String().substring(0, 10);
     await prefs.setBool('quote_liked_$today', _liked);
     if (_liked) AffectionService.instance.addPoints(1);

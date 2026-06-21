@@ -90,7 +90,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
       } catch (e) { if (kDebugMode) debugPrint('MoodTracker: $e'); }
     }
     // Fallback: local cache
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString('mood_entries') ?? '[]';
     try {
       final decoded = jsonDecode(raw) as List;
@@ -122,7 +122,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
 
     final encoded = jsonEncode(updated);
     // Save local
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('mood_entries', encoded);
     // Save Firestore
     if (_uid != null) {
@@ -140,7 +140,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
     final updated = [..._entries]..removeAt(idx);
     setState(() => _entries = updated);
     final encoded = jsonEncode(updated);
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('mood_entries', encoded);
     if (_uid != null) {
       try {

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 /// 🌙 Enhanced Dream Journal Service
 /// 
@@ -22,7 +22,7 @@ class EnhancedDreamJournalService {
   Future<void> initialize() async {
     await _loadDreams();
     _analyzePatterns();
-    if (kDebugMode) debugPrint('[DreamJournal] Initialized with ${_dreams.length} dreams');
+    AppLogger.debug('DreamJournal', 'Initialized with ${_dreams.length} dreams');
   }
 
   /// Add a new dream entry
@@ -54,7 +54,7 @@ class EnhancedDreamJournalService {
     _analyzePatterns();
     await _saveDreams();
 
-    if (kDebugMode) debugPrint('[DreamJournal] Added dream: ${dream.title}');
+    AppLogger.debug('DreamJournal', 'Added dream: ${dream.title}');
     return dream;
   }
 
@@ -299,7 +299,7 @@ class EnhancedDreamJournalService {
     try {
       return _dreams.firstWhere((d) => d.id == id);
     } catch (e) {
-      if (kDebugMode) debugPrint('[DreamJournal] getDream failed: $e');
+      AppLogger.debug('DreamJournal', 'getDream failed: $e');
       return null;
     }
   }
@@ -341,17 +341,17 @@ class EnhancedDreamJournalService {
 
   Future<void> _saveDreams() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final jsonList = _dreams.map((d) => d.toJson()).toList();
       await prefs.setString(_storageKey, jsonEncode(jsonList));
     } catch (e) {
-      if (kDebugMode) debugPrint('[DreamJournal] Save error: $e');
+      AppLogger.debug('DreamJournal', 'Save error: $e');
     }
   }
 
   Future<void> _loadDreams() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final jsonString = prefs.getString(_storageKey);
       
       if (jsonString != null && jsonString.isNotEmpty) {
@@ -362,7 +362,7 @@ class EnhancedDreamJournalService {
         );
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[DreamJournal] Load error: $e');
+      AppLogger.debug('DreamJournal', 'Load error: $e');
     }
   }
 }

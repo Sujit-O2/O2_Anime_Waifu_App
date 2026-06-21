@@ -61,7 +61,7 @@ class _DateNightPlannerPageState extends State<DateNightPlannerPage>
   void dispose() { _fadeCtrl.dispose(); super.dispose(); }
 
   Future<void> _loadHistory() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString('date_planner_history_v2');
     if (raw != null && mounted) {
       try { setState(() => _history = (jsonDecode(raw) as List).cast<Map<String, dynamic>>()); } catch (e) { if (kDebugMode) debugPrint('[DateNight] _loadHistory parse failed: $e'); }
@@ -69,7 +69,7 @@ class _DateNightPlannerPageState extends State<DateNightPlannerPage>
   }
 
   Future<void> _saveHistory() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('date_planner_history_v2', jsonEncode(_history.take(10).toList()));
   }
 

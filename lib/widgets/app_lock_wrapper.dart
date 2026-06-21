@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppLockWrapper extends StatefulWidget {
@@ -63,7 +63,7 @@ class AppLockWrapperState extends State<AppLockWrapper>
   }
 
   Future<void> _checkLockStatus() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (!mounted) return;
     setState(() {
       _isLockEnabled = prefs.getBool('app_lock_enabled') ?? false;

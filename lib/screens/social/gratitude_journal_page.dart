@@ -88,7 +88,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
         if (kDebugMode) debugPrint('[Gratitude] _load Firestore failed: $e');
       }
     }
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     try {
       _entries = (jsonDecode(p.getString('gratitude') ?? '[]') as List)
           .map((e) => Map<String, dynamic>.from(e))
@@ -104,7 +104,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
 
   Future<void> _sync() async {
     final encoded = jsonEncode(_entries);
-    (await SharedPreferences.getInstance()).setString('gratitude', encoded);
+    (PrefsCache.instance).setString('gratitude', encoded);
     if (_uid != null) {
       try {
         await _db.collection('gratitude').doc(_uid).set(

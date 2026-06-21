@@ -35,7 +35,7 @@ class SelfInitiatedTopicsService {
     // Only trigger if user hasn't spoken in a while
     if (silenceDuration < const Duration(minutes: 20)) return null;
 
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final lastMs = prefs.getInt(_lastInitiateKey) ?? 0;
     final nowMs = DateTime.now().millisecondsSinceEpoch;
     // Rate limit: at most once per 90 minutes

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class VoiceCommandEntry {
@@ -137,7 +138,7 @@ class VoiceAutomationService {
   Future<void> _initLocalHistory() async {
     if (_localHistory.isEmpty) {
       try {
-        final prefs = await SharedPreferences.getInstance();
+        final prefs = PrefsCache.instance;
         final raw = prefs.getStringList(_historyKey) ?? [];
         for (final item in raw) {
           final decoded = jsonDecode(item) as Map<String, dynamic>;
@@ -151,7 +152,7 @@ class VoiceAutomationService {
 
   Future<void> _saveHistory() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final raw = _localHistory
           .take(_maxHistory)
           .map((e) => jsonEncode(e.toJson()))
@@ -224,7 +225,7 @@ class VoiceAutomationService {
 
   Future<void> clearCommandHistory() async {
     _localHistory.clear();
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.remove(_historyKey);
   }
 

@@ -72,7 +72,7 @@ class _LifePatternAnalyzerPageState extends State<LifePatternAnalyzerPage> {
     await Future.delayed(const Duration(milliseconds: 1800));
     if (!mounted) return;
     setState(() { _analyzing = false; _analyzed = true; });
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     await p.setBool('lpa_analyzed', true);
   }
 

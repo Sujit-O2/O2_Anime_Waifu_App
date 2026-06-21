@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 /// Discord Integration Manager with Webhook Support
 /// Share achievements, stats, notifications, rich presence
@@ -22,7 +23,7 @@ class DiscordIntegrationManager {
   final List<String> _eventLog = [];
 
   Future<void> initialize() async {
-    _prefs = await SharedPreferences.getInstance();
+    _prefs = PrefsCache.instance;
     await _loadLinkedUsers();
     _webhookUrl = _prefs.getString('discord_webhook_url');
     _webhookEnabled = _webhookUrl != null && _webhookUrl!.isNotEmpty;

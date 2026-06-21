@@ -1,6 +1,6 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// SelfReflectionService
@@ -26,20 +26,20 @@ class SelfReflectionService {
   UserBehaviourModel _model = UserBehaviourModel.empty();
 
   Future<void> loadModel() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString(_behaviourKey);
     if (raw != null) {
       try {
         _model = UserBehaviourModel.fromJson(
             jsonDecode(raw) as Map<String, dynamic>);
       } catch (e) {
-        if (kDebugMode) debugPrint('[SelfReflection] loadModel failed: $e');
+        AppLogger.debug('SelfReflection', 'loadModel failed: $e');
       }
     }
   }
 
   Future<void> _saveModel() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(_behaviourKey, jsonEncode(_model.toJson()));
   }
 
@@ -82,7 +82,7 @@ class SelfReflectionService {
 
   // ── Observation generation ─────────────────────────────────────────────────
   Future<void> _checkAndGenerateObservations() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final lastMs = prefs.getInt(_lastReflectionKey) ?? 0;
     final nowMs = DateTime.now().millisecondsSinceEpoch;
     if (nowMs - lastMs < const Duration(hours: 12).inMilliseconds) return;
@@ -157,7 +157,7 @@ class SelfReflectionService {
   // ── Retrieve pending observation ───────────────────────────────────────────
   /// Pops and returns the next pending self-reflection observation, or null.
   Future<String?> popNextObservation() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final list = prefs.getStringList(_observationKey) ?? [];
     if (list.isEmpty) return null;
     final first = list.removeAt(0);
@@ -192,12 +192,12 @@ class SelfReflectionService {
   UserBehaviourModel get model => _model;
 
   Future<List<String>> getPendingObservations() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     return List.unmodifiable(prefs.getStringList(_observationKey) ?? []);
   }
 
   Future<void> forceGenerateObservation() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setInt(_lastReflectionKey, 0);
     await _checkAndGenerateObservations();
   }

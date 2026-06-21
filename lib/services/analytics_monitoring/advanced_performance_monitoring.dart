@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Advanced Performance Monitoring
@@ -21,9 +21,9 @@ class AdvancedPerformanceMonitoring {
   final Map<String, int> _methodCallCounts = {};
 
   Future<void> initialize() async {
-    _prefs = await SharedPreferences.getInstance();
+    _prefs = PrefsCache.instance;
     _sessionStart = DateTime.now();
-    if (kDebugMode) debugPrint('[Performance Monitoring] Initialized');
+    AppLogger.debug('Performance Monitoring', 'Initialized');
   }
 
   // ===== PERFORMANCE TRACKING =====

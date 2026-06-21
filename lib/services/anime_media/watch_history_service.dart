@@ -8,7 +8,7 @@ class WatchHistoryService {
   static const String _key = 'watch_history';
 
   static Future<List<WatchHistoryEntry>> getHistory() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getStringList(_key) ?? [];
     final entries = raw.map((s) => WatchHistoryEntry.fromJson(jsonDecode(s))).toList();
     entries.sort((a, b) => b.watchedAt.compareTo(a.watchedAt));
@@ -71,12 +71,12 @@ class WatchHistoryService {
   }
 
   static Future<void> clearHistory() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.remove(_key);
   }
 
   static Future<void> _save(List<WatchHistoryEntry> list) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setStringList(
       _key,
       list.map((e) => jsonEncode(e.toJson())).toList(),

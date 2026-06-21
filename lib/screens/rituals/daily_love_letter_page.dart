@@ -56,7 +56,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final cached = prefs.getString(_todayKey);
     if (cached != null && cached.isNotEmpty) {
       if (!mounted) return;
@@ -67,7 +67,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
   }
 
   Future<void> _loadArchive() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString('love_letter_archive_v2');
     if (raw != null && mounted) {
       try {
@@ -87,7 +87,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
           '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}',
     });
     if (_archive.length > 30) _archive = _archive.sublist(0, 30);
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('love_letter_archive_v2', jsonEncode(_archive));
   }
 
@@ -121,7 +121,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
       final letter = await ApiService().sendConversation([
         {'role': 'user', 'content': prompt}
       ]);
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       await prefs.setString(_todayKey, letter);
       if (!mounted) return;
       setState(() => _letter = letter);

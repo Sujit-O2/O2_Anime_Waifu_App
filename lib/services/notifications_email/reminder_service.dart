@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 class ReminderItem {
   final String id;
@@ -67,7 +68,7 @@ class ReminderService {
   }
 
   static Future<void> _saveReminder(ReminderItem item) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString(_prefKey);
     final List<dynamic> list = raw != null ? jsonDecode(raw) as List : [];
     list.add(item.toJson());
@@ -75,7 +76,7 @@ class ReminderService {
   }
 
   static Future<List<ReminderItem>> getAllReminders() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString(_prefKey);
     if (raw == null) return [];
     final list = jsonDecode(raw) as List;
@@ -85,7 +86,7 @@ class ReminderService {
   }
 
   static Future<void> clearFired() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final all = await getAllReminders();
     final now = DateTime.now();
     // Remove fired reminders AND expired reminders (past trigger time + 1hr grace)

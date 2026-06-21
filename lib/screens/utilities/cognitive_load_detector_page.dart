@@ -59,7 +59,7 @@ class _CognitiveLoadDetectorPageState extends State<CognitiveLoadDetectorPage>
   }
 
   Future<void> _load() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     if (!mounted) return;
     setState(() {
       _loadScore = p.getDouble('cld_score') ?? 0.35;
@@ -82,7 +82,7 @@ class _CognitiveLoadDetectorPageState extends State<CognitiveLoadDetectorPage>
 
   void _toggleMonitoring() async {
     setState(() => _monitoring = !_monitoring);
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     await p.setBool('cld_monitoring', _monitoring);
     if (_monitoring) {
       _startMonitoring();

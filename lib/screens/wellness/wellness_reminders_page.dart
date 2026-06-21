@@ -48,7 +48,7 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
   }
 
   Future<void> _load() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (!mounted) {
       return;
     }
@@ -66,7 +66,7 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
   }
 
   Future<void> _save() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setBool('reminders_hydration', _hydration);
     await prefs.setBool('reminders_eyecare', _eyeCare);
     await prefs.setBool('reminders_posture', _posture);

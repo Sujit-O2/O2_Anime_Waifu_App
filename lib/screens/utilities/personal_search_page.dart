@@ -22,7 +22,7 @@ class _PersonalSearchPageState extends State<PersonalSearchPage> {
   Future<void> _search(String query) async {
     if (query.trim().isEmpty) { setState(() => _results = []); return; }
     setState(() { _searching = true; _query = query.toLowerCase(); });
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final results = <Map<String, dynamic>>[];
 
     // Search Second Brain notes

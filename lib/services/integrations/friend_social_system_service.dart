@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 /// Friend & Social System Service
 /// Multiplayer features, leaderboards, achievements, friend interactions
@@ -22,7 +23,7 @@ class FriendSocialSystemService {
   final Map<String, Notification> _notifications = {};
 
   Future<void> initialize() async {
-    _prefs = await SharedPreferences.getInstance();
+    _prefs = PrefsCache.instance;
     await _loadFriendsData();
     await _loadLeaderboards();
     if (kDebugMode) debugPrint('[Social] Service initialized');

@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 import 'package:anime_waifu/services/ai_personalization/context_awareness_service.dart';
 
@@ -112,7 +112,7 @@ class RealWorldPresenceEngine {
       final name = result?['appName'] ?? '';
       return (pkg, name);
     } catch (e) {
-      if (kDebugMode) debugPrint('[PresenceEngine] _getForegroundApp failed: $e');
+      AppLogger.debug('PresenceEngine', '_getForegroundApp failed: $e');
       return ('', '');
     }
   }
@@ -125,7 +125,7 @@ class RealWorldPresenceEngine {
       final artist = result?['artist'] ?? '';
       return (title, artist);
     } catch (e) {
-      if (kDebugMode) debugPrint('[PresenceEngine] _getMusicInfo failed: $e');
+      AppLogger.debug('PresenceEngine', '_getMusicInfo failed: $e');
       return ('', '');
     }
   }
@@ -141,7 +141,7 @@ class RealWorldPresenceEngine {
         default:          return MotionState.stationary;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[PresenceEngine] _getMotionState failed: $e');
+      AppLogger.debug('PresenceEngine', '_getMotionState failed: $e');
       return MotionState.stationary;
     }
   }
@@ -151,7 +151,7 @@ class RealWorldPresenceEngine {
       return await const MethodChannel('com.animewaifu/battery')
           .invokeMethod<int>('getBatteryLevel');
     } catch (e) {
-      if (kDebugMode) debugPrint('[PresenceEngine] _getBattery failed: $e');
+      AppLogger.debug('PresenceEngine', '_getBattery failed: $e');
       return null;
     }
   }
@@ -161,7 +161,7 @@ class RealWorldPresenceEngine {
       return await const MethodChannel('com.animewaifu/battery')
           .invokeMethod<bool>('isCharging') ?? false;
     } catch (e) {
-      if (kDebugMode) debugPrint('[PresenceEngine] _isCharging failed: $e');
+      AppLogger.debug('PresenceEngine', '_isCharging failed: $e');
       return false;
     }
   }
@@ -272,7 +272,7 @@ class RealWorldPresenceEngine {
     final appName = ctx.foregroundAppName;
     if (_distractionApps.containsValue(appName) &&
         silenceSince > const Duration(minutes: 5)) {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final lastReactKey = 'last_app_react_${appName.hashCode}';
       final lastMs = prefs.getInt(lastReactKey) ?? 0;
       final nowMs = DateTime.now().millisecondsSinceEpoch;
@@ -296,7 +296,7 @@ class RealWorldPresenceEngine {
     // ── Sad music reaction ─────────────────────────────────────────────────
     if (ctx.musicEmotion == MusicEmotion.sad &&
         silenceSince > const Duration(minutes: 3)) {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       const key = 'last_sad_music_react';
       final lastMs = prefs.getInt(key) ?? 0;
       final nowMs = DateTime.now().millisecondsSinceEpoch;
@@ -312,7 +312,7 @@ class RealWorldPresenceEngine {
 
     // ── Low battery intervention ───────────────────────────────────────────
     if (ctx.batteryLevel != null && ctx.batteryLevel! <= 15 && !ctx.isCharging) {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       const key = 'last_battery_react';
       final lastMs = prefs.getInt(key) ?? 0;
       final nowMs = DateTime.now().millisecondsSinceEpoch;

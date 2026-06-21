@@ -67,7 +67,7 @@ class _AutoLifeManagerPageState extends State<AutoLifeManagerPage> {
   }
 
   Future<void> _load() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     final raw = p.getString('alm_schedule');
     final active = p.getBool('alm_active') ?? false;
     if (!mounted) return;
@@ -84,7 +84,7 @@ class _AutoLifeManagerPageState extends State<AutoLifeManagerPage> {
   }
 
   Future<void> _save() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     await p.setString('alm_schedule', jsonEncode(_schedule));
     await p.setBool('alm_active', _managerActive);
   }

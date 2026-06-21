@@ -59,14 +59,14 @@ class _HabitStreakPageState extends State<HabitStreakPage>
   }
 
   Future<void> _loadHabits() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString('habit_streaks') ?? '[]';
     try { _habits = (jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e)).toList(); } catch (e) { if (kDebugMode) debugPrint('[HabitStreak] _loadHabits failed: $e'); }
     if (mounted) setState(() {});
   }
 
   Future<void> _saveHabits() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('habit_streaks', jsonEncode(_habits));
   }
 

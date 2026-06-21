@@ -33,7 +33,7 @@ class EpisodeAlertService {
 
   /// Get all followed anime.
   static Future<List<FollowedAnime>> getFollowedAnime() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getStringList(_followedKey) ?? [];
     return raw.map((s) => FollowedAnime.fromJson(jsonDecode(s))).toList();
   }
@@ -43,7 +43,7 @@ class EpisodeAlertService {
     final followed = await getFollowedAnime();
     if (followed.isEmpty) return [];
 
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final alerts = <EpisodeAlert>[];
 
     // Fetch all anime in parallel with staggered delays
@@ -90,26 +90,26 @@ class EpisodeAlertService {
 
   /// Get pending alerts (not yet seen by user).
   static Future<List<EpisodeAlert>> getPendingAlerts() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getStringList(_alertsKey) ?? [];
     return raw.map((s) => EpisodeAlert.fromJson(jsonDecode(s))).toList();
   }
 
   /// Clear all pending alerts.
   static Future<void> clearAlerts() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.remove(_alertsKey);
   }
 
   /// Get last check timestamp.
   static Future<DateTime?> getLastCheckTime() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final str = prefs.getString(_lastCheckKey);
     return str != null ? DateTime.tryParse(str) : null;
   }
 
   static Future<void> _saveFollowed(List<FollowedAnime> list) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setStringList(
       _followedKey,
       list.map((e) => jsonEncode(e.toJson())).toList(),
@@ -117,7 +117,7 @@ class EpisodeAlertService {
   }
 
   static Future<void> _saveAlerts(List<EpisodeAlert> alerts) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final existing = prefs.getStringList(_alertsKey) ?? [];
     final all = [...existing, ...alerts.map((a) => jsonEncode(a.toJson()))];
     await prefs.setStringList(_alertsKey, all);

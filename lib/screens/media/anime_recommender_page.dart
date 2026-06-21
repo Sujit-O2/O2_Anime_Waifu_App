@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
@@ -47,7 +48,7 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
   }
 
   Future<void> _restoreState() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     _mode = prefs.getString(_modeKey) ?? 'Top Anime';
     _searchCtrl.text = prefs.getString(_queryKey) ?? '';
     if (mounted) {
@@ -57,7 +58,7 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
   }
 
   Future<void> _saveState() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(_modeKey, _mode);
     await prefs.setString(_queryKey, _searchCtrl.text.trim());
   }

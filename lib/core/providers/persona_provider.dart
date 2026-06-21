@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
@@ -35,7 +35,7 @@ class PersonaProvider extends ChangeNotifier {
   }
 
   Future<void> initialize() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     _selectedPersona = prefs.getString(_personaPrefKey) ?? 'Default';
     _sleepModeEnabled = prefs.getBool(_sleepModePrefKey) ?? false;
     _customRules = prefs.getString(_customRulesPrefKey) ?? '';
@@ -46,28 +46,28 @@ class PersonaProvider extends ChangeNotifier {
   Future<void> setPersona(String persona) async {
     _selectedPersona = persona;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(_personaPrefKey, persona);
   }
 
   Future<void> setSleepMode(bool enabled) async {
     _sleepModeEnabled = enabled;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setBool(_sleepModePrefKey, enabled);
   }
 
   Future<void> setCustomRules(String rules) async {
     _customRules = rules;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(_customRulesPrefKey, rules);
   }
 
   Future<void> setWaifuPromptOverride(String prompt) async {
     _waifuPromptOverride = prompt;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(_waifuPromptOverridePrefKey, prompt);
   }
 

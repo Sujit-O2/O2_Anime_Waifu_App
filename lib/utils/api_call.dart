@@ -8,7 +8,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 
 /// Persistent HTTP client for connection pooling — reuses TCP connections
 /// across API calls, eliminating handshake overhead per request.
@@ -479,7 +478,7 @@ class ApiService {
   Future<void> _updateBrainArchitecture(String userMessage) async {
     if (userMessage.trim().isEmpty) return;
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
 
       // Update Memory Stack (Short-term)
       final memData = prefs.getString(PrefsKeys.memoryStackData);

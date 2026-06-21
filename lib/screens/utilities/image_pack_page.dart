@@ -79,7 +79,7 @@ class _ImagePackPageState extends State<ImagePackPage>
   Future<void> _loadData() async {
     setState(() => _isLoading = true);
     await Future.delayed(const Duration(seconds: 1)); // Simulate loading
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final packsJson = prefs.getString('image_packs');
     if (packsJson != null) {
       final List<dynamic> packsData = json.decode(packsJson);
@@ -122,7 +122,7 @@ class _ImagePackPageState extends State<ImagePackPage>
   }
 
   Future<void> _setBg(String? pathOrUrl) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (pathOrUrl == null || pathOrUrl.isEmpty) {
       await prefs.remove('flutter.custom_bg_url');
       customBackgroundUrlNotifier.value = null;
@@ -164,7 +164,7 @@ class _ImagePackPageState extends State<ImagePackPage>
   }
 
   void _savePacks() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final packsJson = json.encode(_allPacks.map((e) => e.toJson()).toList());
     await prefs.setString('image_packs', packsJson);
   }

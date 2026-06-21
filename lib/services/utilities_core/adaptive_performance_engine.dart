@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:sensors_plus/sensors_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// ADAPTIVE PERFORMANCE ENGINE — v15.02
@@ -264,7 +265,7 @@ class AdaptivePerformanceEngine extends ChangeNotifier {
 
   Future<void> _savePrefs() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       if (_userOverride && _overrideTier != null) {
         await prefs.setInt('perf_override', _overrideTier!.index);
       } else {
@@ -277,7 +278,7 @@ class AdaptivePerformanceEngine extends ChangeNotifier {
 
   Future<void> _loadPrefs() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final idx = prefs.getInt('perf_override');
       if (idx != null) {
         _userOverride = true;

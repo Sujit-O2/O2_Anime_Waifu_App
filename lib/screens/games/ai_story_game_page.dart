@@ -77,7 +77,7 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
   }
 
   Future<void> _loadHistory() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final String raw = prefs.getString(_historyKey) ?? '[]';
     try {
       final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
@@ -101,7 +101,7 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
   }
 
   Future<void> _saveHistory() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(_historyKey, jsonEncode(_storyLog.take(25).toList()));
   }
 

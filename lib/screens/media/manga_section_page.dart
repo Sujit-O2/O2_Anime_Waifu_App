@@ -10,6 +10,8 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:anime_waifu/core/constants.dart';
+
 import 'manga_detail_page.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
@@ -184,7 +186,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
   }
 
   Future<void> _restoreState() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final savedSource = prefs.getString(_sourceKey);
     final savedQuery = prefs.getString(_queryKey) ?? '';
     final savedGenreId = prefs.getString(_genreIdKey);
@@ -216,7 +218,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
   }
 
   Future<void> _persistState() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(_sourceKey, MangaService.currentSource.name);
     await prefs.setString(_queryKey, _searchQuery);
     if (_selectedGenreId == null) {

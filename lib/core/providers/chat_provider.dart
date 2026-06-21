@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 
+import 'package:anime_waifu/core/constants.dart';
 import '../../models/chat_message.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
@@ -156,7 +156,7 @@ class ChatProvider extends ChangeNotifier {
   /// Called once at provider creation via `ChatProvider()..loadPersistedState()`.
   Future<void> loadPersistedState() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       idleTimerEnabled = prefs.getBool('idle_timer_enabled') ?? true;
       idleDurationSeconds = prefs.getInt('idle_duration_seconds') ?? 600;
       proactiveIntervalSeconds =

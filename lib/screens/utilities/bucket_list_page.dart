@@ -111,7 +111,7 @@ class _BucketListPageState extends State<BucketListPage>
       }
     }
 
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     _items = _decode(prefs.getString('bucket_list') ?? '[]');
     if (mounted) {
       setState(() => _loading = false);
@@ -134,7 +134,7 @@ class _BucketListPageState extends State<BucketListPage>
 
   Future<void> _sync() async {
     final encoded = jsonEncode(_items);
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('bucket_list', encoded);
     if (_uid != null) {
       try {

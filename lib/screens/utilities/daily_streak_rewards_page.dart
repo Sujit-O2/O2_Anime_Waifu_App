@@ -44,7 +44,7 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage>
   }
 
   Future<void> _loadData() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     setState(() {
       _currentStreak = prefs.getInt('streak_current') ?? 0;
       _longestStreak = prefs.getInt('streak_longest') ?? 0;
@@ -89,7 +89,7 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage>
       _weekCheckins[now.weekday - 1] = true;
     });
 
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setInt('streak_current', _currentStreak);
     await prefs.setInt('streak_longest', _longestStreak);
     await prefs.setInt('streak_total', _totalCheckins);

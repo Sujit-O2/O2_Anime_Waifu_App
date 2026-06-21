@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/providers/chat_provider.dart';
+import 'package:anime_waifu/utils/highlight_text.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 
 class ChatSearchPage extends StatefulWidget {
@@ -236,9 +237,15 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
                   ],
                 ),
                 const SizedBox(height: 6),
-                Text(
-                  result['text'] ?? '',
-                  style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 13, height: 1.4),
+                Text.rich(
+                  TextSpan(
+                    children: buildHighlightedSpans(
+                      result['text'] ?? '',
+                      _query,
+                      GoogleFonts.outfit(color: tokens.onSurface, fontSize: 13, height: 1.4),
+                      Colors.yellowAccent.withValues(alpha: 0.5),
+                    ),
+                  ),
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                 ),

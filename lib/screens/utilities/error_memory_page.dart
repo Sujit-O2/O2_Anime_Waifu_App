@@ -48,7 +48,7 @@ class _ErrorMemoryPageState extends State<ErrorMemoryPage>
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final data = prefs.getString('error_memory_v2');
     if (data != null && mounted) {
       try { setState(() => _errors = (jsonDecode(data) as List).cast<Map<String, dynamic>>()); } catch (e) { if (kDebugMode) debugPrint('[ErrorMemory] _load failed: $e'); }
@@ -56,7 +56,7 @@ class _ErrorMemoryPageState extends State<ErrorMemoryPage>
   }
 
   Future<void> _save() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('error_memory_v2', jsonEncode(_errors));
   }
 

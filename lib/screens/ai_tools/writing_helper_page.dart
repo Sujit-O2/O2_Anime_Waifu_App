@@ -65,7 +65,7 @@ class _WritingHelperPageState extends State<WritingHelperPage>
   }
 
   Future<void> _loadHistory() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString('writing_helper_history_v2');
     if (raw != null && mounted) {
       try { setState(() => _history = (jsonDecode(raw) as List).cast<Map<String, dynamic>>()); } catch (e) { if (kDebugMode) debugPrint('[WritingHelper] _loadHistory parse failed: $e'); }
@@ -73,7 +73,7 @@ class _WritingHelperPageState extends State<WritingHelperPage>
   }
 
   Future<void> _saveHistory() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('writing_helper_history_v2', jsonEncode(_history.take(20).toList()));
   }
 

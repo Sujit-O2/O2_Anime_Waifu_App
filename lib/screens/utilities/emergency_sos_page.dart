@@ -56,7 +56,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
   }
 
   Future<void> _load() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     try {
       _contacts = (jsonDecode(p.getString('sos_contacts_data') ?? '[]') as List)
           .cast<Map<String, dynamic>>();
@@ -76,7 +76,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
   }
 
   Future<void> _save() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     await p.setString('sos_contacts_data', jsonEncode(_contacts));
     await p.setString('sos_medical_info', jsonEncode(_medInfo));
     await p.setBool('sos_shake_enabled', _shakeEnabled);

@@ -63,7 +63,7 @@ class _DreamJournalPageState extends State<DreamJournalPage>
         if (kDebugMode) debugPrint('[DreamJournal] Firestore load failed: $e');
       }
     }
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     try {
       _entries = (jsonDecode(p.getString('dreams') ?? '[]') as List)
           .map((e) => Map<String, dynamic>.from(e))
@@ -79,7 +79,7 @@ class _DreamJournalPageState extends State<DreamJournalPage>
 
   Future<void> _sync() async {
     final encoded = jsonEncode(_entries);
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     await p.setString('dreams', encoded);
     if (_uid != null) {
       try {

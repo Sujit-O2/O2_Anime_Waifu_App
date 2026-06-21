@@ -42,7 +42,7 @@ class _ChatCardsPageState extends State<ChatCardsPage>
   }
 
   Future<void> _loadCards() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString('chat_cards') ?? '[]';
     try {
       final decoded = jsonDecode(raw) as List;
@@ -54,7 +54,7 @@ class _ChatCardsPageState extends State<ChatCardsPage>
   }
 
   Future<void> _saveCards() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('chat_cards', jsonEncode(_cards));
   }
 

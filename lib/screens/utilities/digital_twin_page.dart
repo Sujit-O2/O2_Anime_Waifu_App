@@ -61,7 +61,7 @@ class _DigitalTwinPageState extends State<DigitalTwinPage> {
   }
 
   Future<void> _load() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     setState(() {
       _trainingProgress = p.getInt('twin_progress') ?? 0;
       _twinActive = p.getBool('twin_active') ?? false;
@@ -85,7 +85,7 @@ class _DigitalTwinPageState extends State<DigitalTwinPage> {
         if (_styleLog.length > 6) _styleLog.removeLast();
       });
     }
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     await p.setInt('twin_progress', _trainingProgress);
     if (!mounted) return;
     setState(() => _training = false);
@@ -93,7 +93,7 @@ class _DigitalTwinPageState extends State<DigitalTwinPage> {
 
   void _toggleTwin() async {
     setState(() => _twinActive = !_twinActive);
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     await p.setBool('twin_active', _twinActive);
   }
 

@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 🎨 Art Direction Assistant Service
@@ -20,8 +20,7 @@ class ArtDirectionService {
 
   Future<void> initialize() async {
     await _loadData();
-    if (kDebugMode)
-      debugPrint('[ArtDirection] Initialized with $_totalProjects projects');
+    AppLogger.debug('ArtDirection', 'Initialized with $_totalProjects projects');
   }
 
   Future<DesignProject> createDesignProject({
@@ -52,7 +51,7 @@ class ArtDirectionService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[ArtDirection] Created project: $title');
+    AppLogger.debug('ArtDirection', 'Created project: $title');
     return project;
   }
 
@@ -82,7 +81,7 @@ class ArtDirectionService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[ArtDirection] Generated palette: $name');
+    AppLogger.debug('ArtDirection', 'Generated palette: $name');
     return palette;
   }
 
@@ -216,7 +215,7 @@ class ArtDirectionService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[ArtDirection] Created concept: $title');
+    AppLogger.debug('ArtDirection', 'Created concept: $title');
     return concept;
   }
 
@@ -256,9 +255,7 @@ class ArtDirectionService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint(
-          '[ArtDirection] Updated project status: $projectId -> $status');
+    AppLogger.debug('ArtDirection', 'Updated project status: $projectId -> $status');
   }
 
   String getColorSuggestions({
@@ -447,7 +444,7 @@ class ArtDirectionService {
 
   Future<void> _saveData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final data = {
         'projects': _projects.take(20).map((p) => p.toJson()).toList(),
         'palettes': _palettes.take(50).map((p) => p.toJson()).toList(),
@@ -457,13 +454,13 @@ class ArtDirectionService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e) {
-      if (kDebugMode) debugPrint('[ArtDirection] Save error: $e');
+      AppLogger.debug('ArtDirection', 'Save error: $e');
     }
   }
 
   Future<void> _loadData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
@@ -485,7 +482,7 @@ class ArtDirectionService {
         _totalPalettes = data['totalPalettes'] as int? ?? 0;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[ArtDirection] Load error: $e');
+      AppLogger.debug('ArtDirection', 'Load error: $e');
     }
   }
 }

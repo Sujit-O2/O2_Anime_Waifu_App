@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 🎮 Game Master Mode Service
@@ -21,8 +21,7 @@ class GameMasterService {
 
   Future<void> initialize() async {
     await _loadData();
-    if (kDebugMode)
-      debugPrint('[GameMaster] Initialized with $_totalCampaigns campaigns');
+    AppLogger.debug('GameMaster', 'Initialized with $_totalCampaigns campaigns');
   }
 
   Future<RPGCampaign> createCampaign({
@@ -57,7 +56,7 @@ class GameMasterService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[GameMaster] Created campaign: $title');
+    AppLogger.debug('GameMaster', 'Created campaign: $title');
     return campaign;
   }
 
@@ -99,7 +98,7 @@ class GameMasterService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[GameMaster] Generated NPC: $name');
+    AppLogger.debug('GameMaster', 'Generated NPC: $name');
     return npc;
   }
 
@@ -175,7 +174,7 @@ class GameMasterService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[GameMaster] Generated plot twist: $title');
+    AppLogger.debug('GameMaster', 'Generated plot twist: $title');
     return twist;
   }
 
@@ -214,7 +213,7 @@ class GameMasterService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[GameMaster] Generated world element: $name');
+    AppLogger.debug('GameMaster', 'Generated world element: $name');
     return element;
   }
 
@@ -242,7 +241,7 @@ class GameMasterService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[GameMaster] Added session: $title');
+    AppLogger.debug('GameMaster', 'Added session: $title');
   }
 
   Future<void> revealPlotTwist(String twistId) async {
@@ -254,7 +253,7 @@ class GameMasterService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[GameMaster] Revealed plot twist: $twistId');
+    AppLogger.debug('GameMaster', 'Revealed plot twist: $twistId');
   }
 
   Future<void> discoverWorldElement(String elementId) async {
@@ -266,8 +265,7 @@ class GameMasterService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint('[GameMaster] Discovered world element: $elementId');
+    AppLogger.debug('GameMaster', 'Discovered world element: $elementId');
   }
 
   String generateRandomEncounter({
@@ -597,7 +595,7 @@ class GameMasterService {
 
   Future<void> _saveData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final data = {
         'campaigns': _campaigns.take(20).map((c) => c.toJson()).toList(),
         'npcs': _npcs.take(100).map((n) => n.toJson()).toList(),
@@ -609,13 +607,13 @@ class GameMasterService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e) {
-      if (kDebugMode) debugPrint('[GameMaster] Save error: $e');
+      AppLogger.debug('GameMaster', 'Save error: $e');
     }
   }
 
   Future<void> _loadData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
@@ -641,7 +639,7 @@ class GameMasterService {
         _totalNPCs = data['totalNPCs'] as int? ?? 0;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[GameMaster] Load error: $e');
+      AppLogger.debug('GameMaster', 'Load error: $e');
     }
   }
 }

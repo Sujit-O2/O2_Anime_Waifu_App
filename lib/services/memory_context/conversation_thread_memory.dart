@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// ConversationThreadMemory
@@ -26,7 +27,7 @@ class ConversationThreadMemory {
     if (_loaded) return;
     _loaded = true;
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final raw = prefs.getString(_threadsKey);
       if (raw != null) {
         final decoded = jsonDecode(raw) as List<dynamic>;
@@ -41,7 +42,7 @@ class ConversationThreadMemory {
   }
 
   Future<void> _save() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final list = _threads.values.map((t) => t.toJson()).toList();
     await prefs.setString(_threadsKey, jsonEncode(list));
   }

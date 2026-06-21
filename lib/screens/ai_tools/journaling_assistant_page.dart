@@ -53,7 +53,7 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
   }
 
   Future<void> _loadEntries() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString('journal_entries') ?? '[]';
     try {
       final decoded = jsonDecode(raw) as List;
@@ -104,13 +104,13 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
       _showPrompts = false;
     });
 
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('journal_entries', jsonEncode(_entries));
   }
 
   Future<void> _deleteEntry(int idx) async {
     setState(() => _entries.removeAt(idx));
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('journal_entries', jsonEncode(_entries));
   }
 

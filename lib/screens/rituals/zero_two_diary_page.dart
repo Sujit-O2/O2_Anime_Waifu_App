@@ -70,7 +70,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
   /// Load diary entries from SharedPreferences (works without Firebase)
   Future<void> _loadLocal() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final raw = prefs.getStringList('zt_diary_entries') ?? [];
       if (mounted) {
         setState(() {
@@ -93,7 +93,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
 
   /// Save a diary entry locally via SharedPreferences
   Future<void> _saveLocal(String date, String content) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getStringList('zt_diary_entries') ?? [];
     raw.removeWhere((s) => s.startsWith('$date|||'));
     raw.insert(0, '$date|||$content');

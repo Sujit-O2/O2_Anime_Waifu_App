@@ -51,7 +51,7 @@ class _PackageTrackerPageState extends State<PackageTrackerPage> {
   }
 
   Future<void> _load() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     try {
       _packages =
           (jsonDecode(p.getString('package_tracker_data') ?? '[]') as List)
@@ -64,7 +64,7 @@ class _PackageTrackerPageState extends State<PackageTrackerPage> {
   }
 
   Future<void> _save() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     await p.setString('package_tracker_data', jsonEncode(_packages));
   }
 

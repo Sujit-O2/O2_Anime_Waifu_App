@@ -69,7 +69,7 @@ class _MemoryBookPageState extends State<MemoryBookPage> {
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString('memory_book');
     if (raw != null) {
       try {
@@ -85,7 +85,7 @@ class _MemoryBookPageState extends State<MemoryBookPage> {
   }
 
   Future<void> _save() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(
         'memory_book', jsonEncode(_memories.map((m) => m.toJson()).toList()));
   }

@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 import 'dart:convert';
 
 /// ═══════════════════════════════════════════════════════════════════════════
@@ -439,7 +440,7 @@ class GeoIntelligenceService {
 
   Future<void> _saveHistory() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final recent = _history.length > 200
           ? _history.sublist(_history.length - 200)
           : _history;
@@ -452,7 +453,7 @@ class GeoIntelligenceService {
 
   Future<void> _saveFences() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       await prefs.setString(
           'geo_fences', jsonEncode(_fences.map((f) => f.toJson()).toList()));
     } catch (e) {
@@ -462,7 +463,7 @@ class GeoIntelligenceService {
 
   Future<void> _loadFromPrefs() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
 
       final histJson = prefs.getString('geo_history');
       if (histJson != null) {

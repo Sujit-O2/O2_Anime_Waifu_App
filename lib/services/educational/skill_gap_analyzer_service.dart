@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 📊 Skill Gap Analyzer Service
@@ -47,7 +47,7 @@ class SkillGapAnalyzerService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[SkillGapAnalyzer] Created assessment: $title');
+    AppLogger.debug('SkillGapAnalyzer', 'Created assessment: $title');
     return assessment;
   }
 
@@ -364,7 +364,7 @@ class SkillGapAnalyzerService {
 
   Future<void> _saveData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final data = {
         'assessments': _assessments.take(50).map((a) => a.toJson()).toList(),
         'skillGaps': _skillGaps.take(100).map((g) => g.toJson()).toList(),
@@ -373,13 +373,13 @@ class SkillGapAnalyzerService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e) {
-      if (kDebugMode) debugPrint('[SkillGapAnalyzer] Save error: $e');
+      AppLogger.debug('SkillGapAnalyzer', 'Save error: $e');
     }
   }
 
   Future<void> _loadData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
@@ -400,7 +400,7 @@ class SkillGapAnalyzerService {
         _totalAssessments = data['totalAssessments'] as int? ?? 0;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[SkillGapAnalyzer] Load error: $e');
+      AppLogger.debug('SkillGapAnalyzer', 'Load error: $e');
     }
   }
 }

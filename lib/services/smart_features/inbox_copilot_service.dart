@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 import '../../utils/api_call.dart';
 
@@ -21,7 +22,7 @@ class InboxCopilotService {
   bool _isAnalyzing = false;
 
   Future<void> initialize() async {
-    _prefs = await SharedPreferences.getInstance();
+    _prefs = PrefsCache.instance;
     await _loadFromStorage();
     if (kDebugMode) debugPrint('[InboxCopilot] Service initialized');
   }

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/cupertino.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -38,7 +39,7 @@ class GeofencingService {
     WidgetsFlutterBinding.ensureInitialized();
     if (kDebugMode) debugPrint('[Geofencing] Background check started...');
 
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     
     // Ensure Location Permissions
     bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -152,7 +153,7 @@ $_zeroTwoSystemExtra''';
         // local_auth or home_widget, we can push a broadcast or save it to unread_alerts).
         
         // For simplicity: save to shared prefs as "proactive_greet_queue", which main.dart polls.
-        final prefs = await SharedPreferences.getInstance();
+        final prefs = PrefsCache.instance;
         await prefs.setString('proactive_greet_queue', aiMessage);
         
         // Try playing a silent ring or popping a notification if a package exists.

@@ -126,7 +126,7 @@ class SimulatedLifeLoop {
   // ── Autonomous life state messages ────────────────────────────────────────
   /// Returns a spontaneous life-state-triggered message if appropriate, else null
   Future<String?> checkForLifeStateMessage() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final key = 'sll_last_msg_state_${_currentState.name}';
     final lastMs = prefs.getInt(key) ?? 0;
     final nowMs = DateTime.now().millisecondsSinceEpoch;

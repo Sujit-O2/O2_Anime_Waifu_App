@@ -11,26 +11,26 @@ class MalSyncService {
 
   /// Check if MAL sync is configured.
   static Future<bool> isEnabled() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     return prefs.getBool(_malStatusKey) ?? false;
   }
 
   /// Save MAL Username.
   static Future<void> setUsername(String username) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(_usernameKey, username.trim());
     await prefs.setBool(_malStatusKey, username.trim().isNotEmpty);
   }
 
   /// Get stored Username.
   static Future<String?> getUsername() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     return prefs.getString(_usernameKey);
   }
 
   /// Logout / disconnect MAL.
   static Future<void> disconnect() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.remove(_usernameKey);
     await prefs.setBool(_malStatusKey, false);
   }

@@ -52,7 +52,7 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
   void dispose() { _fadeCtrl.dispose(); super.dispose(); }
 
   Future<void> _loadSign() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final saved = prefs.getString('horoscope_sign_v2');
     if (saved != null) {
       final idx = _signs.indexWhere((s) => s['sign'] == saved);
@@ -72,7 +72,7 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
   Future<void> _generate() async {
     HapticFeedback.mediumImpact();
     setState(() { _loading = true; _horoscope = ''; });
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final sign = _signs[_selectedIdx];
     await prefs.setString('horoscope_sign_v2', sign['sign'] as String);
     try {

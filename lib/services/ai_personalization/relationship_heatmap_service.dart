@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 /// 📊 Relationship Heatmap Service
 ///
@@ -21,8 +21,7 @@ class RelationshipHeatmapService {
 
   Future<void> initialize() async {
     await _loadData();
-    if (kDebugMode)
-      debugPrint('[Heatmap] Initialized with ${_sessions.length} sessions');
+    AppLogger.debug('Heatmap', 'Initialized with ${_sessions.length} sessions');
   }
 
   /// Record a conversation interaction
@@ -443,20 +442,20 @@ class RelationshipHeatmapService {
 
   Future<void> _saveData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final data = {
         'activityMap': _activityMap.map((k, v) => MapEntry(k, v.toJson())),
         'sessions': _sessions.map((s) => s.toJson()).toList(),
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e) {
-      if (kDebugMode) debugPrint('[Heatmap] Save error: $e');
+      AppLogger.debug('Heatmap', 'Save error: $e');
     }
   }
 
   Future<void> _loadData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
@@ -472,7 +471,7 @@ class RelationshipHeatmapService {
             (s) => ConversationSession.fromJson(s as Map<String, dynamic>)));
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[Heatmap] Load error: $e');
+      AppLogger.debug('Heatmap', 'Load error: $e');
     }
   }
 }

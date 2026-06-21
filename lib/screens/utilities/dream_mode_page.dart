@@ -60,7 +60,7 @@ class _DreamModePageState extends State<DreamModePage>
   }
 
   Future<void> _loadDreams() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString('dream_journal_v2');
     if (raw != null && mounted) {
       try {
@@ -74,7 +74,7 @@ class _DreamModePageState extends State<DreamModePage>
   }
 
   Future<void> _saveDreams() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(
         'dream_journal_v2', jsonEncode(_dreams.take(50).toList()));
   }

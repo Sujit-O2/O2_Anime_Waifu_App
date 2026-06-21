@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 
 /// Download Service — saves manga chapters and anime episodes for offline use.
@@ -150,7 +151,7 @@ class DownloadService {
 
   /// Get all downloaded items.
   static Future<List<DownloadItem>> getDownloads() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getStringList(_downloadsKey) ?? [];
     return raw.map((s) => DownloadItem.fromJson(jsonDecode(s))).toList();
   }
@@ -169,7 +170,7 @@ class DownloadService {
       if (await dir.exists()) await dir.delete(recursive: true);
     }
     items.removeWhere((e) => e.id == id);
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setStringList(
       _downloadsKey,
       items.map((e) => jsonEncode(e.toJson())).toList(),
@@ -195,7 +196,7 @@ class DownloadService {
     final items = await getDownloads();
     items.removeWhere((e) => e.id == item.id);
     items.insert(0, item);
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setStringList(
       _downloadsKey,
       items.map((e) => jsonEncode(e.toJson())).toList(),

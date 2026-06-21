@@ -36,7 +36,7 @@ class _GeofencingSettingsPageState extends State<GeofencingSettingsPage>
   void dispose() { _fadeCtrl.dispose(); super.dispose(); }
 
   Future<void> _loadData() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (mounted) {
       setState(() {
       _home = {'lat': prefs.getDouble('geofence_home_lat'), 'lng': prefs.getDouble('geofence_home_lng')};
@@ -61,7 +61,7 @@ class _GeofencingSettingsPageState extends State<GeofencingSettingsPage>
       if (permission == LocationPermission.deniedForever) throw Exception('Permission permanently denied.');
 
       final pos = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.best);
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       await prefs.setDouble('geofence_${key}_lat', pos.latitude);
       await prefs.setDouble('geofence_${key}_lng', pos.longitude);
       await prefs.setString('last_geofence_zone', 'Away');
@@ -91,7 +91,7 @@ class _GeofencingSettingsPageState extends State<GeofencingSettingsPage>
 
   Future<void> _clearLocation(String key) async {
     HapticFeedback.lightImpact();
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.remove('geofence_${key}_lat');
     await prefs.remove('geofence_${key}_lng');
     await _loadData();

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:math' as math;
 
@@ -13,7 +14,7 @@ class OfflineModeService {
 
   /// Cache a successful API response
   Future<void> cacheResponse(String userMessage, String aiResponse) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final cached = prefs.getStringList(_cacheKey) ?? [];
     
     final entry = jsonEncode({
@@ -32,7 +33,7 @@ class OfflineModeService {
 
   /// Try to get cached response for similar message
   Future<String?> getCachedResponse(String userMessage) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final cached = prefs.getStringList(_cacheKey) ?? [];
     
     final query = userMessage.toLowerCase().trim();
@@ -46,7 +47,9 @@ class OfflineModeService {
         if (_similarity(query, cachedQuery) > 0.7) {
           return map['ai'] as String;
         }
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[OfflineMode] Cache lookup failed: $e');
+      }
     }
     
     return null;

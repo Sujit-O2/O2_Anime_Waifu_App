@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 /// A/B Testing Framework
 /// Variant testing, feature flags, experimentation
@@ -20,7 +21,7 @@ class ABTestingFramework {
   final Map<String, ABTestResult> _results = {};
 
   Future<void> initialize() async {
-    _prefs = await SharedPreferences.getInstance();
+    _prefs = PrefsCache.instance;
     await _loadTests();
     if (kDebugMode) debugPrint('[A/B Testing] Initialized');
   }

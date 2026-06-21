@@ -242,7 +242,7 @@ class RagEmbeddingService {
   Future<List<RagChunk>> _loadStore() async {
     if (_cache != null) return _cache!;
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final raw = prefs.getString(_storageKey);
       if (raw == null || raw.isEmpty) return [];
       final list = jsonDecode(raw) as List;
@@ -256,7 +256,7 @@ class RagEmbeddingService {
 
   Future<void> _saveStore(List<RagChunk> store) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final json = jsonEncode(store.map((c) => c.toJson()).toList());
       await prefs.setString(_storageKey, json);
     } catch (e) {
@@ -269,7 +269,7 @@ class RagEmbeddingService {
     final envKey = dotenv.env['API_KEY'];
     if (envKey != null && envKey.isNotEmpty) return envKey;
     // Fallback to SharedPreferences dev override
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     return prefs.getString('dev_api_key_override');
   }
 
@@ -281,7 +281,7 @@ class RagEmbeddingService {
 
   Future<void> clearStore() async {
     _cache = null;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.remove(_storageKey);
   }
 }

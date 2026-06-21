@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 📖 Collaborative Storytelling Service
@@ -21,8 +21,7 @@ class CollaborativeStorytellingService {
 
   Future<void> initialize() async {
     await _loadData();
-    if (kDebugMode)
-      debugPrint('[Storytelling] Initialized with $_totalProjects projects');
+    AppLogger.debug('Storytelling', 'Initialized with $_totalProjects projects');
   }
 
   Future<StoryProject> createStoryProject({
@@ -56,7 +55,7 @@ class CollaborativeStorytellingService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[Storytelling] Created project: $title');
+    AppLogger.debug('Storytelling', 'Created project: $title');
     return project;
   }
 
@@ -101,7 +100,7 @@ class CollaborativeStorytellingService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[Storytelling] Created chapter: $title');
+    AppLogger.debug('Storytelling', 'Created chapter: $title');
     return chapter;
   }
 
@@ -130,7 +129,7 @@ class CollaborativeStorytellingService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[Storytelling] Updated chapter: $chapterId');
+    AppLogger.debug('Storytelling', 'Updated chapter: $chapterId');
   }
 
   Future<void> addCharacterToProject({
@@ -161,7 +160,7 @@ class CollaborativeStorytellingService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[Storytelling] Added character: $name');
+    AppLogger.debug('Storytelling', 'Added character: $name');
   }
 
   Future<void> updateProjectOutline({
@@ -182,8 +181,7 @@ class CollaborativeStorytellingService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint('[Storytelling] Updated project outline: $projectId');
+    AppLogger.debug('Storytelling', 'Updated project outline: $projectId');
   }
 
   Future<void> updateProjectStatus(String projectId, StoryStatus status) async {
@@ -195,9 +193,7 @@ class CollaborativeStorytellingService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint(
-          '[Storytelling] Updated project status: $projectId -> $status');
+    AppLogger.debug('Storytelling', 'Updated project status: $projectId -> $status');
   }
 
   List<StoryChapter> getChaptersByProject(String projectId) {
@@ -369,7 +365,7 @@ class CollaborativeStorytellingService {
 
   Future<void> _saveData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final data = {
         'projects': _projects.take(20).map((p) => p.toJson()).toList(),
         'chapters': _chapters.take(100).map((c) => c.toJson()).toList(),
@@ -379,13 +375,13 @@ class CollaborativeStorytellingService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e) {
-      if (kDebugMode) debugPrint('[Storytelling] Save error: $e');
+      AppLogger.debug('Storytelling', 'Save error: $e');
     }
   }
 
   Future<void> _loadData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
@@ -404,7 +400,7 @@ class CollaborativeStorytellingService {
         _totalWords = data['totalWords'] as int;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[Storytelling] Load error: $e');
+      AppLogger.debug('Storytelling', 'Load error: $e');
     }
   }
 }

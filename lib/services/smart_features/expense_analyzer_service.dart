@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 class ExpenseItem {
   final String id;
@@ -74,7 +75,7 @@ class ExpenseAnalyzerService {
   ];
 
   Future<List<ExpenseItem>> getExpenses() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString(_storageKey);
     if (raw == null) return [];
     final List<dynamic> decoded = jsonDecode(raw);
@@ -95,7 +96,7 @@ class ExpenseAnalyzerService {
   }
 
   Future<void> _saveExpenses(List<ExpenseItem> expenses) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final encoded = jsonEncode(expenses.map((e) => e.toJson()).toList());
     await prefs.setString(_storageKey, encoded);
   }

@@ -53,7 +53,7 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
   }
 
   Future<void> _restoreStats() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (!mounted) {
       return;
     }
@@ -74,7 +74,7 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
   }
 
   Future<void> _saveStats() async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setInt('anime_wordle_wins_v2', _wins);
     await prefs.setInt('anime_wordle_losses_v2', _losses);
     await prefs.setInt('anime_wordle_best_streak_v2', _bestSolveStreak);

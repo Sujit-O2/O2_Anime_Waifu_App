@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 /// AI Copilot System - Context-aware, sentimentally intelligent companion
 /// Features: Multi-turn memory, emotional analysis, proactive suggestions
@@ -22,10 +22,10 @@ class AICopilotService {
 
   // Initialize service
   Future<void> initialize() async {
-    _prefs = await SharedPreferences.getInstance();
+    _prefs = PrefsCache.instance;
     await _loadConversationHistory();
     await _loadUserProfile();
-    if (kDebugMode) debugPrint('[AICopilot] Service initialized');
+    AppLogger.debug('AICopilot', 'Service initialized');
   }
 
   // ===== SENTIMENT ANALYSIS =====
@@ -253,8 +253,7 @@ class AICopilotService {
   }) async {
     _userPreferences[topic] = score;
     await _saveUserProfile();
-    if (kDebugMode)
-      debugPrint('[AICopilot] Learned preference: $topic -> $score');
+    AppLogger.debug('AICopilot', 'Learned preference: $topic -> $score');
   }
 
   /// Get learned preferences
@@ -320,9 +319,7 @@ class AICopilotService {
       jsonEncode(updated.toJson()),
     );
 
-    if (kDebugMode)
-      debugPrint(
-          '[AICopilot] Relationship: Level ${updated.level}, Points ${updated.points}');
+    AppLogger.debug('AICopilot', 'Relationship: Level ${updated.level}, Points ${updated.points}');
   }
 
   // ===== ADAPTATION & LEARNING =====
@@ -432,7 +429,7 @@ $summary
       try {
         _conversationMemory.add(ConversationContext.fromJson(jsonDecode(item)));
       } catch (e) {
-        if (kDebugMode) debugPrint('[AICopilot] Error loading history: $e');
+        AppLogger.debug('AICopilot', 'Error loading history: $e');
       }
     }
   }

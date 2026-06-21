@@ -259,7 +259,7 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
   }
 
   Future<void> _loadStats() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (!mounted) {
       return;
     }

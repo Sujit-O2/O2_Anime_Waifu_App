@@ -44,7 +44,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
   }
 
   Future<void> _load() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     final raw = p.getString('parking_spots_data') ?? '[]';
     try {
       if (!mounted) return;
@@ -56,7 +56,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
   }
 
   Future<void> _save() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     await p.setString(
         'parking_spots_data', jsonEncode(_spots.take(10).toList()));
   }

@@ -474,7 +474,7 @@ class SmartPhotoMemoryService {
   /// Save memories to persistent storage
   Future<void> _saveMemories() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final jsonList = _memories.map((m) => m.toJson()).toList();
       await prefs.setString(_storageKey, jsonEncode(jsonList));
     } catch (e) {
@@ -485,7 +485,7 @@ class SmartPhotoMemoryService {
   /// Load memories from persistent storage
   Future<void> _loadMemories() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {

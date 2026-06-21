@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 🎯 Personalized Learning Paths Service
@@ -22,8 +22,7 @@ class PersonalizedLearningService {
 
   Future<void> initialize() async {
     await _loadData();
-    if (kDebugMode)
-      debugPrint('[PersonalizedLearning] Initialized with $_totalPaths paths');
+    AppLogger.debug('PersonalizedLearning', 'Initialized with $_totalPaths paths');
   }
 
   Future<LearningPath> createLearningPath({
@@ -56,8 +55,7 @@ class PersonalizedLearningService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint('[PersonalizedLearning] Created learning path: $title');
+    AppLogger.debug('PersonalizedLearning', 'Created learning path: $title');
     return path;
   }
 
@@ -88,8 +86,7 @@ class PersonalizedLearningService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint('[PersonalizedLearning] Added module to path: $pathId');
+    AppLogger.debug('PersonalizedLearning', 'Added module to path: $pathId');
   }
 
   Future<ContentRecommendation> generateRecommendation({
@@ -121,9 +118,7 @@ class PersonalizedLearningService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint(
-          '[PersonalizedLearning] Generated recommendation: ${recommendation.title}');
+    AppLogger.debug('PersonalizedLearning', 'Generated recommendation: ${recommendation.title}');
     return recommendation;
   }
 
@@ -431,9 +426,7 @@ class PersonalizedLearningService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint(
-          '[PersonalizedLearning] Started learning session: $recommendationId');
+    AppLogger.debug('PersonalizedLearning', 'Started learning session: $recommendationId');
   }
 
   Future<void> updateSessionProgress(
@@ -449,8 +442,7 @@ class PersonalizedLearningService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint('[PersonalizedLearning] Updated session progress: $sessionId');
+    AppLogger.debug('PersonalizedLearning', 'Updated session progress: $sessionId');
   }
 
   Future<void> completeSession(String sessionId) async {
@@ -475,8 +467,7 @@ class PersonalizedLearningService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint('[PersonalizedLearning] Completed session: $sessionId');
+    AppLogger.debug('PersonalizedLearning', 'Completed session: $sessionId');
   }
 
   Future<void> addModuleToPathAndComplete(
@@ -504,8 +495,7 @@ class PersonalizedLearningService {
 
     await _saveData();
 
-    if (kDebugMode)
-      debugPrint('[PersonalizedLearning] Completed module in path: $pathId');
+    AppLogger.debug('PersonalizedLearning', 'Completed module in path: $pathId');
   }
 
   List<LearningPath> getPathsByCategory(SkillCategory category) {
@@ -590,7 +580,7 @@ class PersonalizedLearningService {
 
   Future<void> _saveData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final data = {
         'paths': _paths.take(20).map((p) => p.toJson()).toList(),
         'recommendations':
@@ -602,13 +592,13 @@ class PersonalizedLearningService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e) {
-      if (kDebugMode) debugPrint('[PersonalizedLearning] Save error: $e');
+      AppLogger.debug('PersonalizedLearning', 'Save error: $e');
     }
   }
 
   Future<void> _loadData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {
@@ -632,7 +622,7 @@ class PersonalizedLearningService {
         _totalSessions = data['totalSessions'] as int? ?? 0;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[PersonalizedLearning] Load error: $e');
+      AppLogger.debug('PersonalizedLearning', 'Load error: $e');
     }
   }
 }

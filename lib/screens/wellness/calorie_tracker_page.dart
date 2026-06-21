@@ -43,7 +43,7 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
   }
 
   Future<void> _loadFoods() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString('calorie_entries') ?? '[]';
     final today = DateTime.now().toIso8601String().substring(0, 10);
     try {
@@ -59,7 +59,7 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
   }
 
   Future<void> _saveFoods() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final all = prefs.getString('calorie_entries') ?? '[]';
     List<Map<String, dynamic>> allFoods = [];
     try {

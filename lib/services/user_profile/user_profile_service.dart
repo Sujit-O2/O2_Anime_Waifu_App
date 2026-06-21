@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 /// User profile data stored in Firestore and cached locally.
 /// Populated on first login via ProfileSetupPage, editable via ProfilePage.
@@ -131,7 +132,7 @@ class UserProfileService {
   }
 
   Future<void> _saveLocal() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('user_profile_name', _name);
     await prefs.setString('user_profile_gender', _gender);
     await prefs.setString('user_profile_dob', _dob?.toIso8601String() ?? '');
@@ -142,7 +143,7 @@ class UserProfileService {
   }
 
   Future<void> _loadLocal() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     _name = prefs.getString('user_profile_name') ?? '';
     _gender = prefs.getString('user_profile_gender') ?? '';
     final dobStr = prefs.getString('user_profile_dob') ?? '';
@@ -155,7 +156,7 @@ class UserProfileService {
 
   /// Check if profile setup has been completed.
   Future<bool> isSetupComplete() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     // Already completed via flag
     if (prefs.getBool('profile_setup_complete') == true) return true;
     // Already loaded with a name (from Firestore or local cache)
@@ -209,7 +210,7 @@ class UserProfileService {
   }
 
   Future<void> markSetupComplete() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setBool('profile_setup_complete', true);
   }
 

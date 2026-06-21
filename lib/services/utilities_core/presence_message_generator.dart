@@ -53,7 +53,7 @@ class PresenceMessageGenerator {
   Future<void> initialize() async {
     if (_initialized) return;
     _initialized = true;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     _apiKey = prefs.getString(_apiKeyPref) ?? '';
     _apiUrl = prefs.getString(_apiUrlPref) ?? '';
     _model  = prefs.getString(_modelPref)  ?? 'gemini-2.0-flash';
@@ -265,9 +265,7 @@ Reply now with ONLY the message:''';
   void _addToCache(String msg) {
     _recentMessages.add(msg);
     if (_recentMessages.length > 5) _recentMessages.removeAt(0);
-    SharedPreferences.getInstance().then(
-      (p) => p.setStringList(_cacheKey, _recentMessages),
-    );
+    PrefsCache.instance.setStringList(_cacheKey, _recentMessages);
   }
 }
 

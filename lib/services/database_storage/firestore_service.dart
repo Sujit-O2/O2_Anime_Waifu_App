@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/models/chat_message.dart';
@@ -41,7 +41,7 @@ class FirestoreService {
       );
       _initialized = true;
     } catch (e) {
-      if (kDebugMode) debugPrint('FirestoreService.init error: $e');
+      AppLogger.debug('General', 'FirestoreService.init error: $e');
     }
   }
 
@@ -72,7 +72,7 @@ class FirestoreService {
   static Future<void> _loadPinRateLimitState() async {
     if (_pinRateLimitLoaded) return;
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       _pinAttempts = prefs.getInt(_pinAttemptsKey) ?? 0;
       final lockoutMs = prefs.getInt(_pinLockoutKey);
       if (lockoutMs != null) {
@@ -86,14 +86,14 @@ class FirestoreService {
       }
       _pinRateLimitLoaded = true;
     } catch (e) {
-      if (kDebugMode) debugPrint('[Firestore] _loadPinRateLimitState failed: $e');
+      AppLogger.debug('Firestore', '_loadPinRateLimitState failed: $e');
       _pinRateLimitLoaded = true;
     }
   }
 
   static Future<void> _savePinRateLimitState() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       await prefs.setInt(_pinAttemptsKey, _pinAttempts);
       if (_pinLockoutUntil != null) {
         await prefs.setInt(_pinLockoutKey, _pinLockoutUntil!.millisecondsSinceEpoch);
@@ -101,7 +101,7 @@ class FirestoreService {
         await prefs.remove(_pinLockoutKey);
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[Firestore] _savePinRateLimitState failed: $e');
+      AppLogger.debug('Firestore', '_savePinRateLimitState failed: $e');
     }
   }
 
@@ -123,7 +123,7 @@ class FirestoreService {
       final jsonMessages = messages.map((m) => m.toJson()).toList();
       // Save only the most recent chunk as the main document
       if (jsonMessages.length > chunkSize) {
-        if (kDebugMode) debugPrint('⚠️ Chat history truncated: keeping last $chunkSize of ${jsonMessages.length} messages');
+        AppLogger.debug('General', '⚠️ Chat history truncated: keeping last $chunkSize of ${jsonMessages.length} messages');
       }
       final recentChunk = jsonMessages.length > chunkSize
           ? jsonMessages.sublist(jsonMessages.length - chunkSize)
@@ -134,7 +134,7 @@ class FirestoreService {
         'totalMessages': jsonMessages.length,
       });
     } catch (e) {
-      if (kDebugMode) debugPrint('saveChatHistory: $e');
+      AppLogger.debug('General', 'saveChatHistory: $e');
     }
   }
 
@@ -146,7 +146,7 @@ class FirestoreService {
         'messages': FieldValue.arrayUnion([message.toJson()]),
       }, SetOptions(merge: true));
     } catch (e) {
-      if (kDebugMode) debugPrint('addMessage: $e');
+      AppLogger.debug('General', 'addMessage: $e');
     }
   }
 
@@ -165,7 +165,7 @@ class FirestoreService {
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('loadChatHistory: $e');
+      AppLogger.debug('General', 'loadChatHistory: $e');
     }
     return [];
   }
@@ -175,7 +175,7 @@ class FirestoreService {
     try {
       await _doc('chats').delete();
     } catch (e) {
-      if (kDebugMode) debugPrint('clearChatHistory: $e');
+      AppLogger.debug('General', 'clearChatHistory: $e');
     }
   }
 
@@ -188,7 +188,7 @@ class FirestoreService {
           allMessages.where((m) => !idsToDelete.contains(m.id)).toList();
       await saveChatHistory(remaining);
     } catch (e) {
-      if (kDebugMode) debugPrint('deleteMessages: $e');
+      AppLogger.debug('General', 'deleteMessages: $e');
     }
   }
 
@@ -206,7 +206,7 @@ class FirestoreService {
         return pin != null && pin.isNotEmpty;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('hasPin: $e');
+      AppLogger.debug('General', 'hasPin: $e');
     }
     return false;
   }
@@ -222,7 +222,7 @@ class FirestoreService {
       await _logAuditEvent(
           'pin_set', {'uid': FirebaseAuth.instance.currentUser?.uid});
     } catch (e) {
-      if (kDebugMode) debugPrint('setPin: $e');
+      AppLogger.debug('General', 'setPin: $e');
     }
   }
 
@@ -231,10 +231,7 @@ class FirestoreService {
 
     // Check if currently locked out from too many failed attempts
     if (_pinLockoutUntil != null && DateTime.now().isBefore(_pinLockoutUntil!)) {
-      if (kDebugMode) {
-        final remaining = _pinLockoutUntil!.difference(DateTime.now()).inSeconds;
-        debugPrint('verifyPin: locked out — try again in ${remaining}s');
-      }
+      AppLogger.debug('General', 'verifyPin: locked out — try again in ${_pinLockoutUntil!.difference(DateTime.now()).inSeconds}s');
       return false;
     }
     // Reset lockout if expired
@@ -263,16 +260,11 @@ class FirestoreService {
         } else {
           _pinAttempts++;
           await _savePinRateLimitState();
-          if (kDebugMode) {
-            debugPrint('verifyPin: failed attempt $_pinAttempts/$_maxPinAttempts');
-          }
+          AppLogger.debug('General', 'verifyPin: failed attempt $_pinAttempts/$_maxPinAttempts');
           if (_pinAttempts >= _maxPinAttempts) {
             _pinLockoutUntil = DateTime.now().add(_pinLockoutDuration);
             await _savePinRateLimitState();
-            if (kDebugMode) {
-              debugPrint('verifyPin: LOCKED OUT for $_pinLockoutDuration — '
-                  '$_maxPinAttempts failed attempts');
-            }
+            AppLogger.debug('General', 'verifyPin: LOCKED OUT for $_pinLockoutDuration — $_maxPinAttempts failed attempts');
           }
           await _logAuditEvent('pin_verification_failed', {
             'uid': FirebaseAuth.instance.currentUser?.uid,
@@ -283,7 +275,7 @@ class FirestoreService {
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('verifyPin: $e');
+      AppLogger.debug('General', 'verifyPin: $e');
       await _logAuditEvent('pin_verification_error', {'error': e.toString()});
     }
     return false;
@@ -305,73 +297,78 @@ class FirestoreService {
                 (jsonDecode(decrypted) as List)
                     .map((e) => Map<String, String>.from(e as Map)));
           } catch (_) {
-            if (kDebugMode) debugPrint('getSecretNotes: corrupt JSON data');
+            AppLogger.debug('General', 'getSecretNotes: corrupt JSON data');
             return [];
           }
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('getSecretNotes: $e');
+      AppLogger.debug('General', 'getSecretNotes: $e');
     }
     return [];
   }
 
-  static bool _savingNotes = false;
-  static bool _deletingNotes = false;
+  static int _vaultQueue = 0; // 0 = idle, >0 = operations queued
+  static Future<void> Function()? _nextVaultOp;
+
+  Future<void> _enqueueVaultOp(Future<void> Function() op) async {
+    // Chain operations so they never overlap
+    final prev = _nextVaultOp;
+    final completer = Completer<void>();
+    _nextVaultOp = () async {
+      if (prev != null) await prev();
+      await op();
+      completer.complete();
+    };
+    if (prev == null) {
+      unawaited(_nextVaultOp!());
+    }
+    return completer.future;
+  }
 
   Future<void> saveSecretNote(String title, String content) async {
     await init();
-    if (_savingNotes || _deletingNotes) {
-      if (kDebugMode) debugPrint('saveSecretNote: skipped — another vault operation in progress');
-      return;
-    }
-    _savingNotes = true;
-    try {
-      final notes = await getSecretNotes();
-      notes.add({
-        'id': DateTime.now().millisecondsSinceEpoch.toString(),
-        'title': title,
-        'content': content,
-        'ts': DateTime.now().toIso8601String(),
-      });
-      final encrypted =
-          SecureEncryption.encryptData(jsonEncode(notes), _encryptionPassword);
-      await _doc('vault').set({
-        'notes': encrypted,
-        'notes_updated_at': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-      await _logAuditEvent(
-          'secret_note_created', {'uid': FirebaseAuth.instance.currentUser?.uid});
-    } catch (e) {
-      if (kDebugMode) debugPrint('saveSecretNote: $e');
-    } finally {
-      _savingNotes = false;
-    }
+    return _enqueueVaultOp(() async {
+      try {
+        final notes = await getSecretNotes();
+        notes.add({
+          'id': DateTime.now().millisecondsSinceEpoch.toString(),
+          'title': title,
+          'content': content,
+          'ts': DateTime.now().toIso8601String(),
+        });
+        final encrypted =
+            SecureEncryption.encryptData(jsonEncode(notes), _encryptionPassword);
+        await _doc('vault').set({
+          'notes': encrypted,
+          'notes_updated_at': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+        await _logAuditEvent(
+            'secret_note_created', {'uid': FirebaseAuth.instance.currentUser?.uid});
+      } catch (e) {
+        AppLogger.debug('General', 'saveSecretNote: $e');
+      }
+    });
   }
 
   Future<void> deleteSecretNote(String id) async {
     await init();
-    if (_savingNotes || _deletingNotes) {
-      if (kDebugMode) debugPrint('deleteSecretNote: skipped — another vault operation in progress');
-      return;
-    }
-    _deletingNotes = true;
-    try {
-      final notes = await getSecretNotes();
-      notes.removeWhere((n) => n['id'] == id);
-      final encrypted =
-          SecureEncryption.encryptData(jsonEncode(notes), _encryptionPassword);
-      await _doc('vault').set({
-        'notes': encrypted,
-        'notes_updated_at': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-      await _logAuditEvent('secret_note_deleted',
-          {'uid': FirebaseAuth.instance.currentUser?.uid, 'note_id': id});
-    } catch (e) {
-      if (kDebugMode) debugPrint('deleteSecretNote: $e');
-    } finally {
-      _deletingNotes = false;
-    }
+    return _enqueueVaultOp(() async {
+      try {
+        final notes = await getSecretNotes();
+        notes.removeWhere((n) => n['id'] == id);
+        final encrypted =
+            SecureEncryption.encryptData(jsonEncode(notes), _encryptionPassword);
+        await _doc('vault').set({
+          'notes': encrypted,
+          'notes_updated_at': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+        await _logAuditEvent('secret_note_deleted',
+            {'uid': FirebaseAuth.instance.currentUser?.uid, 'note_id': id});
+      } catch (e) {
+        AppLogger.debug('General', 'deleteSecretNote: $e');
+      }
+    });
   }
 
   Future<void> clearSecretNotes() async {
@@ -396,7 +393,7 @@ class FirestoreService {
         return snap.data() as Map<String, dynamic>;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('loadProfile: $e');
+      AppLogger.debug('General', 'loadProfile: $e');
     }
     return {};
   }
@@ -435,7 +432,7 @@ class FirestoreService {
         return snap.data() as Map<String, dynamic>;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('loadAffection: $e');
+      AppLogger.debug('General', 'loadAffection: $e');
     }
     return {};
   }
@@ -461,7 +458,7 @@ class FirestoreService {
       if (levelProgress != null) payload['levelProgress'] = levelProgress;
       await _doc('affection').set(payload, SetOptions(merge: true));
     } catch (e) {
-      if (kDebugMode) debugPrint('saveAffection: $e');
+      AppLogger.debug('General', 'saveAffection: $e');
     }
   }
 
@@ -479,7 +476,7 @@ class FirestoreService {
         };
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('loadRelationshipProgression: $e');
+      AppLogger.debug('General', 'loadRelationshipProgression: $e');
     }
     return {};
   }
@@ -503,7 +500,7 @@ class FirestoreService {
       }
       await _doc('affection').set(payload, SetOptions(merge: true));
     } catch (e) {
-      if (kDebugMode) debugPrint('saveRelationshipProgression: $e');
+      AppLogger.debug('General', 'saveRelationshipProgression: $e');
     }
   }
 
@@ -523,7 +520,7 @@ class FirestoreService {
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('loadMemoryFacts: $e');
+      AppLogger.debug('General', 'loadMemoryFacts: $e');
     }
     return {};
   }
@@ -536,7 +533,7 @@ class FirestoreService {
         'updatedAt': FieldValue.serverTimestamp(),
       });
     } catch (e) {
-      if (kDebugMode) debugPrint('saveMemoryFacts: $e');
+      AppLogger.debug('General', 'saveMemoryFacts: $e');
     }
   }
 
@@ -545,7 +542,7 @@ class FirestoreService {
     try {
       await _doc('memory').delete();
     } catch (e) {
-      if (kDebugMode) debugPrint('clearMemoryFacts: $e');
+      AppLogger.debug('General', 'clearMemoryFacts: $e');
     }
   }
 
@@ -561,7 +558,7 @@ class FirestoreService {
         return snap.data() as Map<String, dynamic>;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('loadQuests: $e');
+      AppLogger.debug('General', 'loadQuests: $e');
     }
     return {};
   }
@@ -575,7 +572,7 @@ class FirestoreService {
         'lastQuestDate': dateStr,
       }, SetOptions(merge: true));
     } catch (e) {
-      if (kDebugMode) debugPrint('saveDailyQuests: $e');
+      AppLogger.debug('General', 'saveDailyQuests: $e');
     }
   }
 
@@ -586,7 +583,7 @@ class FirestoreService {
         'customQuests': jsonEncode(quests),
       }, SetOptions(merge: true));
     } catch (e) {
-      if (kDebugMode) debugPrint('saveCustomQuests: $e');
+      AppLogger.debug('General', 'saveCustomQuests: $e');
     }
   }
 
@@ -607,7 +604,7 @@ class FirestoreService {
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('loadMoodEntries: $e');
+      AppLogger.debug('General', 'loadMoodEntries: $e');
     }
     return [];
   }
@@ -620,7 +617,7 @@ class FirestoreService {
         'updatedAt': FieldValue.serverTimestamp(),
       });
     } catch (e) {
-      if (kDebugMode) debugPrint('saveMoodEntries: $e');
+      AppLogger.debug('General', 'saveMoodEntries: $e');
     }
   }
 
@@ -629,7 +626,7 @@ class FirestoreService {
     try {
       await _doc('mood').delete();
     } catch (e) {
-      if (kDebugMode) debugPrint('clearMoodEntries: $e');
+      AppLogger.debug('General', 'clearMoodEntries: $e');
     }
   }
 
@@ -645,7 +642,7 @@ class FirestoreService {
         return snap.data() as Map<String, dynamic>;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('loadSettings: $e');
+      AppLogger.debug('General', 'loadSettings: $e');
     }
     return {};
   }
@@ -658,7 +655,7 @@ class FirestoreService {
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
     } catch (e) {
-      if (kDebugMode) debugPrint('saveSettings: $e');
+      AppLogger.debug('General', 'saveSettings: $e');
     }
   }
 
@@ -670,7 +667,7 @@ class FirestoreService {
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
     } catch (e) {
-      if (kDebugMode) debugPrint('saveSetting $key: $e');
+      AppLogger.debug('General', 'saveSetting $key: $e');
     }
   }
 
@@ -686,7 +683,7 @@ class FirestoreService {
         return snap.data() as Map<String, dynamic>;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('loadAlarm: $e');
+      AppLogger.debug('General', 'loadAlarm: $e');
     }
     return {};
   }
@@ -699,7 +696,7 @@ class FirestoreService {
         'updatedAt': FieldValue.serverTimestamp(),
       });
     } catch (e) {
-      if (kDebugMode) debugPrint('saveAlarm: $e');
+      AppLogger.debug('General', 'saveAlarm: $e');
     }
   }
 
@@ -715,7 +712,7 @@ class FirestoreService {
         return snap.data() as Map<String, dynamic>;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('loadScores: $e');
+      AppLogger.debug('General', 'loadScores: $e');
     }
     return {};
   }
@@ -733,7 +730,7 @@ class FirestoreService {
         }, SetOptions(merge: true));
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('saveScore: $e');
+      AppLogger.debug('General', 'saveScore: $e');
     }
   }
 
@@ -751,7 +748,7 @@ class FirestoreService {
         return list?.cast<String>() ?? [];
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('loadAchievements: $e');
+      AppLogger.debug('General', 'loadAchievements: $e');
     }
     return [];
   }
@@ -767,7 +764,7 @@ class FirestoreService {
       }, SetOptions(merge: true));
       return true; // newly unlocked
     } catch (e) {
-      if (kDebugMode) debugPrint('unlockAchievement: $e');
+      AppLogger.debug('General', 'unlockAchievement: $e');
       return false;
     }
   }
@@ -791,7 +788,7 @@ class FirestoreService {
     try {
       await _doc('profiles').set(map, SetOptions(merge: true));
     } catch (e) {
-      if (kDebugMode) debugPrint('saveUserProfile: $e');
+      AppLogger.debug('General', 'saveUserProfile: $e');
     }
   }
 
@@ -814,7 +811,7 @@ class FirestoreService {
         'ip': 'mobile_app',
       });
     } catch (e) {
-      if (kDebugMode) debugPrint('_logAuditEvent: $e');
+      AppLogger.debug('General', '_logAuditEvent: $e');
     }
   }
 
@@ -859,7 +856,7 @@ class FirestoreService {
           try {
             await _db.collection(collection).doc(uid).delete();
           } catch (e) {
-            if (kDebugMode) debugPrint('Error deleting $collection: $e');
+            AppLogger.debug('General', 'Error deleting $collection: $e');
           }
         }),
       );
@@ -892,7 +889,7 @@ class FirestoreService {
               await batch.commit();
             }
           } catch (e) {
-            if (kDebugMode) debugPrint('Error deleting nested $nestedCol: $e');
+            AppLogger.debug('General', 'Error deleting nested $nestedCol: $e');
           }
         }
 
@@ -905,12 +902,12 @@ class FirestoreService {
           'deletedAt': FieldValue.serverTimestamp(),
         });
       } catch (e) {
-        if (kDebugMode) debugPrint('Error deleting user document: $e');
+        AppLogger.debug('General', 'Error deleting user document: $e');
       }
 
       await _logAuditEvent('account_deleted', {'uid': uid});
     } catch (e) {
-      if (kDebugMode) debugPrint('deleteAllUserData error: $e');
+      AppLogger.debug('General', 'deleteAllUserData error: $e');
     }
   }
 
@@ -947,7 +944,7 @@ class FirestoreService {
             export[collection] = snap.data();
           }
         } catch (e) {
-          if (kDebugMode) debugPrint('Error exporting $collection: $e');
+          AppLogger.debug('General', 'Error exporting $collection: $e');
         }
       }
 
@@ -956,7 +953,7 @@ class FirestoreService {
 
       return jsonEncode(export);
     } catch (e) {
-      if (kDebugMode) debugPrint('exportUserData error: $e');
+      AppLogger.debug('General', 'exportUserData error: $e');
       return '{"error": "$e"}';
     }
   }

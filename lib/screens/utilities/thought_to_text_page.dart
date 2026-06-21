@@ -46,7 +46,7 @@ class _ThoughtToTextPageState extends State<ThoughtToTextPage> {
   }
 
   Future<void> _loadHistory() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     final raw = p.getStringList('t2t_history') ?? [];
     if (!mounted) return;
     setState(() {
@@ -88,7 +88,7 @@ class _ThoughtToTextPageState extends State<ThoughtToTextPage> {
     // Save to history
     _history.insert(0, {'raw': raw, 'structured': result});
     if (_history.length > 10) _history.removeLast();
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     await p.setStringList('t2t_history', _history.map((e) => '${e['raw']}|||${e['structured']}').toList());
   }
 

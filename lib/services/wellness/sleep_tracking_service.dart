@@ -159,7 +159,7 @@ class SleepTrackingService {
 
   Future<void> _saveData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final data = {
         'sleepHistory': _sleepHistory.take(50).map((s) => s.toJson()).toList(),
         'totalNightsTracked': _totalNightsTracked,
@@ -174,7 +174,7 @@ class SleepTrackingService {
 
   Future<void> _loadData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {

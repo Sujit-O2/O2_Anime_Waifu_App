@@ -42,7 +42,7 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
     HapticFeedback.mediumImpact();
 
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       // First check dev override, then fall back to dotenv
       String apiKey = prefs.getString('dev_api_key_override') ?? '';
       if (apiKey.isEmpty) {

@@ -29,7 +29,7 @@ class _FileIntelligencePageState extends State<FileIntelligencePage> {
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final d = prefs.getString('file_intel_history');
     if (d != null) {
       if (!mounted) return;
@@ -39,7 +39,7 @@ class _FileIntelligencePageState extends State<FileIntelligencePage> {
   }
 
   Future<void> _save() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(
         'file_intel_history', jsonEncode(_history.take(20).toList()));
   }

@@ -43,7 +43,7 @@ class _FutureSimPageState extends State<FutureSimPage> with TickerProviderStateM
 
     final streak = AffectionService.instance.streakDays;
     final xp = AffectionService.instance.points;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final goalsJson = prefs.getString('goal_tracker_goals');
     int goalCount = 0;
     if (goalsJson != null) {

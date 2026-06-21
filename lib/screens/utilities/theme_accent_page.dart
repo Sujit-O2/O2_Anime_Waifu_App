@@ -42,7 +42,7 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
   }
 
   Future<void> _setAccentColor(Color? color) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (color == null) {
       await prefs.remove('flutter.theme_accent_color');
     } else {

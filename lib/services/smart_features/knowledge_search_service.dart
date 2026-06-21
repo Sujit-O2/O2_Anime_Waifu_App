@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 
 class KnowledgeSearchService {
@@ -19,7 +20,7 @@ class KnowledgeSearchService {
     required DateTime createdAt,
   }) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final raw = prefs.getString(_indexKey);
       List<Map<String, dynamic>> index = [];
 
@@ -52,7 +53,7 @@ class KnowledgeSearchService {
     if (query.trim().isEmpty) return [];
 
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final raw = prefs.getString(_indexKey);
       if (raw == null || raw.isEmpty) return [];
 
@@ -208,7 +209,7 @@ Return format: [{"title": "...", "source": "...", "relevance_score": 0.8, "summa
 
   Future<List<String>> getRecentSearches() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final raw = prefs.getString(_recentSearchesKey);
       if (raw == null || raw.isEmpty) return [];
       final decoded = jsonDecode(raw) as List;
@@ -221,7 +222,7 @@ Return format: [{"title": "...", "source": "...", "relevance_score": 0.8, "summa
 
   Future<void> _saveRecentSearch(String query) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final raw = prefs.getString(_recentSearchesKey);
       List<String> recent = [];
 
@@ -245,7 +246,7 @@ Return format: [{"title": "...", "source": "...", "relevance_score": 0.8, "summa
 
   Future<void> clearIndex() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       await prefs.remove(_indexKey);
       if (kDebugMode) debugPrint('[KnowledgeSearch] Index cleared');
     } catch (e) {
@@ -255,7 +256,7 @@ Return format: [{"title": "...", "source": "...", "relevance_score": 0.8, "summa
 
   Future<Map<String, dynamic>> getStatistics() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final raw = prefs.getString(_indexKey);
       if (raw == null || raw.isEmpty) {
         return {'total': 0, 'sources': <String, int>{}};
@@ -279,7 +280,7 @@ Return format: [{"title": "...", "source": "...", "relevance_score": 0.8, "summa
 
   Future<List<KnowledgeSearchResult>> getAllEntries({String? filterSource}) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final raw = prefs.getString(_indexKey);
       if (raw == null || raw.isEmpty) return [];
 

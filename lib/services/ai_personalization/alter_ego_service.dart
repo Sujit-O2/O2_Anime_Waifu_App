@@ -30,7 +30,7 @@ class AlterEgoService {
 
   // ── Load / Save ────────────────────────────────────────────────────────────
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final modeStr = prefs.getString(_modeKey) ?? 'normal';
     _currentMode = AlterEgoMode.values.firstWhere(
       (m) => m.name == modeStr, orElse: () => AlterEgoMode.normal);
@@ -39,13 +39,13 @@ class AlterEgoService {
 
   Future<void> setMode(AlterEgoMode mode) async {
     _currentMode = mode;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(_modeKey, mode.name);
   }
 
   Future<void> setAutoMode(bool enabled) async {
     _autoMode = enabled;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setBool(_autoKey, enabled);
   }
 

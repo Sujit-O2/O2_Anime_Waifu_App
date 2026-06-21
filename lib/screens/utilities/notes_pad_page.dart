@@ -57,7 +57,7 @@ class _NotesPadPageState extends State<NotesPadPage> {
   }
 
   Future<void> _load() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     final raw = p.getString('notespad');
     if (raw != null) {
       try {
@@ -73,7 +73,7 @@ class _NotesPadPageState extends State<NotesPadPage> {
   }
 
   Future<void> _save() async {
-    final p = await SharedPreferences.getInstance();
+    final p = PrefsCache.instance;
     await p.setString(
         'notespad', jsonEncode(_notes.map((n) => n.toJson()).toList()));
   }

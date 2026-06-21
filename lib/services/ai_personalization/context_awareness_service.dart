@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// ContextAwarenessService
@@ -28,20 +28,20 @@ class ContextAwarenessService {
       final level = await _platform.invokeMethod<int>('getBatteryLevel');
       return level;
     } catch (e) {
-      if (kDebugMode) debugPrint('[ContextAwareness] _getBatteryLevel failed: $e');
+      AppLogger.debug('ContextAwareness', '_getBatteryLevel failed: $e');
       return null;
     }
   }
 
   // ── Record app open ────────────────────────────────────────────────────────
   Future<void> recordAppOpen() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setInt(_lastOpenKey, DateTime.now().millisecondsSinceEpoch);
   }
 
   // ── Hours since last open ──────────────────────────────────────────────────
   Future<double> hoursSinceLastOpen() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final lastMs = prefs.getInt(_lastOpenKey);
     if (lastMs == null) return 0;
     return DateTime.now().difference(DateTime.fromMillisecondsSinceEpoch(lastMs)).inMinutes / 60.0;

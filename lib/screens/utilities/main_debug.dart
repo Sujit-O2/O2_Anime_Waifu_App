@@ -717,7 +717,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                       _debugActionBtn(
                           '💾 Check Storage', Icons.data_object_rounded,
                           () async {
-                        final prefs = await SharedPreferences.getInstance();
+                        final prefs = PrefsCache.instance;
                         final keys = prefs.getKeys().length;
                         if (mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(SnackBar(

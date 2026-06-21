@@ -312,7 +312,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             if (kDebugMode) debugPrint('[Profile] signOut failed: $e');
                           }
                           try {
-                            final prefs = await SharedPreferences.getInstance();
+                            final prefs = PrefsCache.instance;
                             await prefs.clear();
                           } catch (e) {
                             if (kDebugMode) debugPrint('[Profile] prefs.clear failed: $e');

@@ -71,7 +71,7 @@ class _WordPuzzlePageState extends State<WordPuzzlePage> with SingleTickerProvid
   }
 
   Future<void> _restoreStats() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (!mounted) {
       return;
     }
@@ -90,7 +90,7 @@ class _WordPuzzlePageState extends State<WordPuzzlePage> with SingleTickerProvid
   }
 
   Future<void> _saveStats() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setInt('word_puzzle_best_streak_v2', _bestStreak);
     await prefs.setInt('word_puzzle_wins_v2', _wins);
   }

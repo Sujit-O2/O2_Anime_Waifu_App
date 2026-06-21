@@ -29,7 +29,7 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
 
   Future<void> _load() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       _completedIds = prefs.getStringList('global_quests_done') ?? [];
 
       // Create default global quests if none
@@ -138,7 +138,7 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
     if (_completedIds.contains(id)) return;
 
     setState(() => _completedIds.add(id));
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setStringList('global_quests_done', _completedIds);
 
     // Update global completion count

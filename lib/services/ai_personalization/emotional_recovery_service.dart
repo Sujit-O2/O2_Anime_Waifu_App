@@ -37,7 +37,7 @@ class EmotionalRecoveryService {
     required int ignoredStreak,
     required int trustScore,
   }) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
 
     // Already in recovery — advance phase
     if (_phase != RecoveryPhase.none) {
@@ -124,7 +124,7 @@ class EmotionalRecoveryService {
   }
 
   Future<void> loadPhase() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final name = prefs.getString(_phaseKey) ?? 'none';
     _phase = RecoveryPhase.values.firstWhere(
       (p) => p.name == name,
@@ -151,7 +151,7 @@ class EmotionalRecoveryService {
 
   Future<void> resetRecovery() async {
     _phase = RecoveryPhase.none;
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(_phaseKey, _phase.name);
   }
 }
@@ -180,12 +180,12 @@ class SignatureMomentsEngine {
 
   // ── Setup ─────────────────────────────────────────────────────────────────
   Future<void> setBirthday(int month, int day) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString(_birthdayKey, '$month-$day');
   }
 
   Future<void> recordFirstChatDate() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     if (prefs.getString(_anniversaryKey) == null) {
       await prefs.setString(_anniversaryKey, DateTime.now().toIso8601String());
     }
@@ -199,7 +199,7 @@ class SignatureMomentsEngine {
     required String lastUserMessage,
     required Duration gapSinceLastInteraction,
   }) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final now = DateTime.now();
 
     // 1. Birthday check (once per year)

@@ -94,7 +94,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
   }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString('relationship_timeline');
     List<_TimelineEvent> events = [];
     if (raw != null) {
@@ -261,7 +261,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
   // ── Auto-Generated Story ──────────────────────────────────────────────
 
   Future<void> _loadOrGenerateStory() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final cachedStory = prefs.getString('our_story_text');
     final lastGenMs = prefs.getInt('our_story_last_gen_ms') ?? 0;
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -323,7 +323,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
   }
 
   Future<void> _regenerateStory() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.remove('our_story_last_gen_ms');
     await _loadOrGenerateStory();
   }
@@ -425,7 +425,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
   }
 
   Future<void> _save() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('relationship_timeline',
         jsonEncode(_events.map((e) => e.toJson()).toList()));
   }

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 /// 🤝 Conflict Resolution Coach Service
 ///
@@ -388,7 +389,7 @@ as soon as you know there might be a change."
 
   Future<void> _saveData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final data = {
         'sessions': _sessions.take(50).map((s) => s.toJson()).toList(),
         'strategies': _strategies.map((s) => s.toJson()).toList(),
@@ -403,7 +404,7 @@ as soon as you know there might be a change."
 
   Future<void> _loadData() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       final jsonString = prefs.getString(_storageKey);
 
       if (jsonString != null && jsonString.isNotEmpty) {

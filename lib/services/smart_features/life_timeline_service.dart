@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 enum ActivityType { chat, photo, mood, task, location, event, note }
 
@@ -60,7 +61,7 @@ class LifeTimelineService {
   static const _storageKey = 'timeline_activities';
 
   Future<List<TimelineActivity>> getActivities({int? limit, DateTime? date}) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString(_storageKey);
     if (raw == null) return [];
 
@@ -96,7 +97,7 @@ class LifeTimelineService {
   }
 
   Future<void> _saveActivities(List<TimelineActivity> activities) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final encoded = jsonEncode(activities.map((e) => e.toJson()).toList());
     await prefs.setString(_storageKey, encoded);
   }

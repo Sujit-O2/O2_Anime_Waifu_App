@@ -39,7 +39,7 @@ class ThemeProvider extends ChangeNotifier {
   Future<SharedPreferences>? _prefsFuture;
 
   Future<SharedPreferences> _prefs() {
-    return _prefsFuture ??= SharedPreferences.getInstance();
+    return _prefsFuture ??= Future.value(PrefsCache.instance);
   }
 
   AppThemeMode get mode => _mode;

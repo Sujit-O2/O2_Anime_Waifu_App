@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 class DecisionOption {
   final String id;
@@ -113,7 +114,7 @@ class DecisionHelperService {
   static const _storageKey = 'decision_history';
 
   Future<List<DecisionRecord>> getHistory() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final raw = prefs.getString(_storageKey);
     if (raw == null) return [];
     final List<dynamic> decoded = jsonDecode(raw);
@@ -130,7 +131,7 @@ class DecisionHelperService {
   }
 
   Future<void> _saveHistory(List<DecisionRecord> history) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final encoded = jsonEncode(history.map((e) => e.toJson()).toList());
     await prefs.setString(_storageKey, encoded);
   }

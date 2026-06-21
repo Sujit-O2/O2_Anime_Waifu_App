@@ -28,7 +28,7 @@ class _SecondBrainPageState extends State<SecondBrainPage> {
   void dispose() { _searchCtrl.dispose(); super.dispose(); }
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     final data = prefs.getString('second_brain_notes');
     if (data != null) {
       try {
@@ -41,7 +41,7 @@ class _SecondBrainPageState extends State<SecondBrainPage> {
   }
 
   Future<void> _save() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = PrefsCache.instance;
     await prefs.setString('second_brain_notes', jsonEncode(_notes));
   }
 

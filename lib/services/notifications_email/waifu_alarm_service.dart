@@ -1,6 +1,7 @@
 import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/constants.dart';
 import 'package:android_intent_plus/android_intent.dart';
 
 /// Handles setting native Android alarms through the alarm manager plugin.
@@ -42,7 +43,7 @@ class WaifuAlarmService {
   /// Sets an alarm for the given [time] and stores the persona name.
   static Future<String> setAlarm(DateTime time, String persona) async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       await prefs.setString('alarm_persona', persona);
       await prefs.setString('alarm_time', time.toIso8601String());
 
@@ -68,7 +69,7 @@ class WaifuAlarmService {
     // This runs in background — flag it and launch the app
     if (kDebugMode) debugPrint('WaifuAlarm: callback triggered!');
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs = PrefsCache.instance;
       await prefs.setBool('alarm_triggered', true);
 
       // We have SYSTEM_ALERT_WINDOW permission, so we can launch activities from background!
