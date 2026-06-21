@@ -16,7 +16,7 @@ class StatementImportService {
   /// Pick a file and parse it into Transactions
   Future<List<Transaction>> importStatement() async {
     try {
-      FilePickerResult? result = await FilePicker.platform.pickFiles(
+      FilePickerResult? result = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['csv', 'txt', 'xls', 'xlsx', 'pdf'],
       );

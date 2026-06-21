@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -47,6 +48,8 @@ class BattleAndRaidSystem {
   // ===== QUICK BATTLE MODE =====
   Future<BattleSession> startQuickBattle(String userId, String difficulty) async {
     final playerStats = await getPlayerStats(userId);
+    // Reset HP to max at start of each battle
+    playerStats.hp = playerStats.maxHp;
     final enemy = _generateEnemy(difficulty, playerStats.level);
     
     final battle = BattleSession(
@@ -266,10 +269,12 @@ class BattleAndRaidSystem {
     );
   }
 
+  static final _rng = math.Random();
+
   int _calculateDamage(int attack, int defense) {
     final baseDamage = attack - (defense ~/ 2);
     final variance = (baseDamage * 0.2).toInt();
-    return (baseDamage + (variance * (0.5 - (DateTime.now().millisecond % 1000) / 1000))).toInt().clamp(1, 9999);
+    return (baseDamage + (variance * (0.5 - _rng.nextDouble()))).toInt().clamp(1, 9999);
   }
 
   int _calculateEnemyDamage(EnemyAI ai, int playerDefense) {

@@ -11,6 +11,44 @@ class SmartNotificationService {
 
   static const String _lastCheckinKey = 'smart_notif_last_checkin_v1';
   static const String _streakReminderKey = 'smart_notif_streak_reminder_v1';
+  static const String _notificationsEnabledKey = 'smart_notif_enabled_v1';
+  static const String _quietHoursStartKey = 'smart_notif_quiet_start';
+  static const String _quietHoursEndKey = 'smart_notif_quiet_end';
+
+  /// Check if notifications are globally enabled by the user.
+  Future<bool> isNotificationsEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_notificationsEnabledKey) ?? true;
+  }
+
+  /// Enable or disable all smart notifications.
+  Future<void> setNotificationsEnabled(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_notificationsEnabledKey, enabled);
+  }
+
+  /// Check if current time is within quiet hours (default 22:00–07:00).
+  Future<bool> isQuietHours() async {
+    final prefs = await SharedPreferences.getInstance();
+    final startHour = prefs.getInt(_quietHoursStartKey) ?? 22;
+    final endHour = prefs.getInt(_quietHoursEndKey) ?? 7;
+    final hour = DateTime.now().hour;
+    if (startHour > endHour) {
+      // Wraps past midnight (e.g. 22–7)
+      return hour >= startHour || hour < endHour;
+    }
+    return hour >= startHour && hour < endHour;
+  }
+
+  /// Master filter: returns true only if the notification should be sent.
+  /// Checks: enabled flag, quiet hours, and sleep mode.
+  Future<bool> shouldSendNotification() async {
+    if (!await isNotificationsEnabled()) return false;
+    if (await isQuietHours()) return false;
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool('sleep_mode_enabled') ?? false) return false;
+    return true;
+  }
 
   // Waifu check-in messages by persona
   static const Map<String, List<String>> _checkInMessages = {
@@ -77,6 +115,7 @@ class SmartNotificationService {
 
   /// Returns true if a check-in notification should be sent today.
   Future<bool> shouldSendCheckIn() async {
+    if (!await shouldSendNotification()) return false;
     final prefs = await SharedPreferences.getInstance();
     final last = prefs.getString(_lastCheckinKey) ?? '';
     return last != _todayStr();
@@ -84,9 +123,11 @@ class SmartNotificationService {
 
   /// Returns true if a streak reminder should fire (user hasn't opened app in 20+ hours).
   Future<bool> shouldSendStreakReminder() async {
+    if (!await shouldSendNotification()) return false;
     final prefs = await SharedPreferences.getInstance();
     final lastMs = prefs.getInt(_streakReminderKey) ?? 0;
-    if (lastMs == 0) return false;
+    // First time user — send streak reminder to re-engage them
+    if (lastMs == 0) return true;
     final lastDt = DateTime.fromMillisecondsSinceEpoch(lastMs);
     return DateTime.now().difference(lastDt).inHours >= 20;
   }

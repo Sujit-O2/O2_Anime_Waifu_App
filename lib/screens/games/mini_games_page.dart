@@ -501,7 +501,7 @@ class _SnakeGameState extends State<SnakeGamePage> {
 
   Future<void> _saveDB() async {
     if (_score > _bestScore) _bestScore = _score;
-    await GameProgressDB.instance.save('snake', level: _level, bestScore: _bestScore, totalPlayed: (_bestScore > 0 ? 1 : 0));
+    await GameProgressDB.instance.save('snake', level: _level, bestScore: _bestScore);
   }
 
   void _placeFood() {
@@ -673,6 +673,7 @@ class _MemoryMatchState extends State<MemoryMatchPage> {
     setState(() {
       _bestScore = (rec['bestScore'] as int?) ?? 0;
     });
+    await GameProgressDB.instance.incrementPlayed('memory_match');
   }
 
   void _buildBoard() {
@@ -722,7 +723,7 @@ class _MemoryMatchState extends State<MemoryMatchPage> {
 
   Future<void> _saveDB() async {
     if (_score > _bestScore) _bestScore = _score;
-    await GameProgressDB.instance.save('memory_match', level: 1, bestScore: _bestScore, totalPlayed: 1);
+    await GameProgressDB.instance.save('memory_match', level: 1, bestScore: _bestScore);
   }
 
   void _restart() {
@@ -1182,10 +1183,11 @@ class WordleGamePage extends StatefulWidget {
 
 class _WordleGameState extends State<WordleGamePage> {
   // Tiered word lists: tier 0 = easy, tier 1 = medium, tier 2 = hard
+  // All words are exactly 5 alphabetic characters, no spaces
   static const _wordTiers = [
-    ['NARUT','GOKUU','LUFFY','ICHIG','MIKAN','SAKUR','HINAB','KAKSH','ITACH','GAARA'],
-    ['ZEROT','ASUNA','KIRIT','MIKSA','ERENS','LEVIS','REMUS','EMILI','YUMIS','ARMIN'],
-    ['STREL','FRANX','KLAXO','DARLI','SQUAD','PISTL','STAMI','GENST','CHLOR','ARGNT'],
+    ['HINAT', 'SAKUR', 'LUFFY', 'GAARA', 'OROCH', 'SANJI', 'ZORRO', 'INUYA', 'BULMA', 'KAGUY'],
+    ['ZEROT', 'ASUNA', 'ARMIN', 'MELIO', 'SHIKI', 'TOGAM', 'MOTOK', 'SAITO', 'RYUJI', 'TANJI'],
+    ['STREL', 'FRANX', 'KLAXO', 'DARLI', 'SQUAD', 'PISTL', 'GENST', 'CHROM', 'ARGNT', 'MECHA'],
   ];
 
   int _level = 1;
@@ -1240,7 +1242,7 @@ class _WordleGameState extends State<WordleGamePage> {
 
   Future<void> _saveDB() async {
     if (_score > _bestScore) _bestScore = _score;
-    await GameProgressDB.instance.save('wordle', level: _level, bestScore: _bestScore, totalPlayed: 1);
+    await GameProgressDB.instance.save('wordle', level: _level, bestScore: _bestScore);
   }
 
   void _key(String ch) {
@@ -1536,7 +1538,7 @@ Rules: exactly 4 options, correct answer must be one of the options, no duplicat
         _answered = true;
         if (_lives <= 0) { _saveDB(); setState(() => _gameOver = true); return; }
         setState(() {});
-        Future.delayed(const Duration(milliseconds: 1200), _fetchQuestion);
+        Future.delayed(const Duration(milliseconds: 1200), () { if (mounted && !_gameOver) _fetchQuestion(); });
       } else {
         setState(() {});
       }
@@ -1558,7 +1560,7 @@ Rules: exactly 4 options, correct answer must be one of the options, no duplicat
       if (_lives <= 0) { _saveDB(); setState(() => _gameOver = true); return; }
     }
     setState(() {});
-    Future.delayed(const Duration(milliseconds: 1200), _fetchQuestion);
+    Future.delayed(const Duration(milliseconds: 1200), () { if (mounted && !_gameOver) _fetchQuestion(); });
   }
 
   void _restart() {
@@ -1762,14 +1764,14 @@ class _BlockBlastState extends State<BlockBlastPage> {
     _gameOver = false;
   }
 
-  void _spawnPieces() {
+  void _spawnPieces({int depth = 0}) {
     _pieces = List.generate(3, (_) => _shapes[_rng.nextInt(_shapes.length)].map((r) => List<int>.from(r)).toList());
     _pieceColorList = List.generate(3, (_) => _pieceColors[_rng.nextInt(_pieceColors.length)]);
     _hoverPiece = null;
     if (!_canPlaceAny()) {
-      _lives--;
-      if (_lives <= 0) { _saveDB(); setState(() => _gameOver = true); return; }
-      _spawnPieces();
+      if (depth == 0) _lives--; // Only deduct 1 life even after retries
+      if (_lives <= 0 || depth > 5) { _saveDB(); if (mounted) setState(() => _gameOver = true); return; }
+      if (mounted) _spawnPieces(depth: depth + 1);
     }
   }
 
@@ -1807,7 +1809,7 @@ class _BlockBlastState extends State<BlockBlastPage> {
       _saveDB();
       _spawnPieces();
     }
-    setState(() {});
+    if (mounted) setState(() {});
   }
 
   void _clearLines() {

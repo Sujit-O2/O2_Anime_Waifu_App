@@ -304,18 +304,33 @@ Future<void> configureProactiveBackgroundTask({
   if (kDebugMode) debugPrint('[ProactiveWorker] Scheduled every ${safeMinutes}min');
 }
 
+/// Singleton notification plugin to avoid creating a new instance per call.
+/// Creating multiple instances conflicts with the main isolate's plugin.
+FlutterLocalNotificationsPlugin? _notifPlugin;
+bool _notifInitialized = false;
+FlutterLocalNotificationsPlugin get _flutterLocalNotificationsPlugin {
+  if (_notifPlugin == null) {
+    _notifPlugin = FlutterLocalNotificationsPlugin();
+  }
+  return _notifPlugin!;
+}
+
 Future<void> _showNotification(String message) async {
-  final flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+  final flutterLocalNotificationsPlugin = _flutterLocalNotificationsPlugin;
 
   const AndroidInitializationSettings initializationSettingsAndroid =
       AndroidInitializationSettings('@drawable/ic_stat_waifu');
 
-  await flutterLocalNotificationsPlugin.initialize(
-    settings: const InitializationSettings(android: initializationSettingsAndroid),
-    onDidReceiveNotificationResponse: (details) {
-      // Tap opens the app
-    },
-  );
+  // Only initialize once
+  if (!_notifInitialized) {
+    await flutterLocalNotificationsPlugin.initialize(
+      settings: const InitializationSettings(android: initializationSettingsAndroid),
+      onDidReceiveNotificationResponse: (details) {
+        // Tap opens the app
+      },
+    );
+    _notifInitialized = true;
+  }
 
   const AndroidNotificationChannel channel = AndroidNotificationChannel(
     'zero_two_checkin',

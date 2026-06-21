@@ -129,99 +129,115 @@ class ProactiveEngineService {
   // ── Core check loop ────────────────────────────────────────────────────────
   Future<void> _check() async {
     if (!_running) return;
-    final p    = await SharedPreferences.getInstance();
-    final now  = DateTime.now();
-    final hour = now.hour;
+    try {
+      final p    = await SharedPreferences.getInstance();
+      final now  = DateTime.now();
+      final hour = now.hour;
 
-    // Check if random interval mode is enabled
-    final useRandom = p.getBool(_randomIntervalKey) ?? true;
-    if (useRandom) {
-      final nextMsgTime = p.getInt(_nextMsgTimeKey) ?? 0;
-      if (nextMsgTime == 0) {
-        // First time - set random time
-        final hours = _minIntervalHours + _rng.nextDouble() * (_maxIntervalHours - _minIntervalHours);
-        final nextTime = now.add(Duration(minutes: (hours * 60).round()));
-        await p.setInt(_nextMsgTimeKey, nextTime.millisecondsSinceEpoch);
-      } else if (now.millisecondsSinceEpoch >= nextMsgTime) {
-        // Time to send message!
-        await _send(p, _randomCheckInMessage(), ProactiveTrigger.randomCheckIn);
-        // Schedule next random time
-        final nextHours = _minIntervalHours + _rng.nextDouble() * (_maxIntervalHours - _minIntervalHours);
-        final nextTime = now.add(Duration(minutes: (nextHours * 60).round()));
-        await p.setInt(_nextMsgTimeKey, nextTime.millisecondsSinceEpoch);
-        return;
+      // Read last message time once at the start to avoid TOCTOU races
+      final lastMsgMs = p.getInt(_lastMsgKey) ?? 0;
+      final gapMin = now
+          .difference(DateTime.fromMillisecondsSinceEpoch(lastMsgMs))
+          .inMinutes;
+
+      // Pre-compute today string once for all daily checks
+      final today = '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+
+      // ── Always check priority messages first (morning, night, streak, idle)
+      if (gapMin >= _minGapMin) {
+        // ── Priority 1: Morning greeting (7–9 AM, once per day) ─────────────
+        if (hour >= 7 && hour < 9) {
+          final doneDate = p.getString(_morningDoneKey) ?? '';
+          if (doneDate != today) {
+            await _send(p, _morningMessage(), ProactiveTrigger.morning);
+            await p.setString(_morningDoneKey, today);
+            return;
+          }
+        }
+
+        // ── Priority 2: Night check-in (22–23, once per day) ────────────────
+        if (hour >= 22 && hour < 23) {
+          final doneDate = p.getString(_nightDoneKey) ?? '';
+          if (doneDate != today) {
+            await _send(p, _nightMessage(), ProactiveTrigger.night);
+            await p.setString(_nightDoneKey, today);
+            return;
+          }
+        }
+
+        // ── Priority 3: Streak guard (warn if streak at risk) ───────────────
+        final streak = AffectionService.instance.streakDays;
+        if (streak > 2) {
+          final warnDate = p.getString(_streakWarnKey) ?? '';
+          if (warnDate != today && hour >= 20) {
+            await _send(p,
+                '🔥 Your $streak-day streak is at risk! Chat with me before midnight to keep it alive, darling.',
+                ProactiveTrigger.streakGuard);
+            await p.setString(_streakWarnKey, today);
+            return;
+          }
+        }
+
+        // ── Priority 4: Idle detection ───────────────────────────────────────
+        final lastChatMs = p.getInt(_lastChatKey) ?? 0;
+        final idleMin    = now
+            .difference(DateTime.fromMillisecondsSinceEpoch(lastChatMs))
+            .inMinutes;
+        if (idleMin >= _idleThresholdMin) {
+          await _send(p, _idleMessage(idleMin), ProactiveTrigger.idle);
+          return;
+        }
+
+        // ── Priority 5: Mood-based message ───────────────────────────────────
+        final mood = PersonalityEngine.instance.mood;
+        if (mood == WaifuMood.jealous || mood == WaifuMood.sad) {
+          await _send(p, _moodMessage(mood), ProactiveTrigger.moodShift);
+          return;
+        }
+
+        // ── Priority 6: Task nudge ────────────────────────────────────────────
+        final tasks = p.getStringList('los_tasks') ?? [];
+        final pending = tasks.where((t) => !t.endsWith('|||1')).length;
+        if (pending > 0 && hour >= 18) {
+          await _send(p,
+              "📋 You still have $pending task${pending > 1 ? 's' : ''} pending today. Want to knock them out together?",
+              ProactiveTrigger.taskNudge);
+          return;
+        }
       }
-      // In random mode, skip the priority checks below — only random messages fire
-      return;
-    }
 
-    // Enforce minimum gap between messages (only in non-random mode)
-    final lastMsgMs = p.getInt(_lastMsgKey) ?? 0;
-    final gapMin = now
-        .difference(DateTime.fromMillisecondsSinceEpoch(lastMsgMs))
-        .inMinutes;
-    if (gapMin < _minGapMin) return;
-
-    // ── Priority 1: Morning greeting (7–9 AM, once per day) ─────────────────
-    if (hour >= 7 && hour < 9) {
-      final doneDate = p.getString(_morningDoneKey) ?? '';
-      final today    = now.toString().substring(0, 10);
-      if (doneDate != today) {
-        await _send(p, _morningMessage(), ProactiveTrigger.morning);
-        await p.setString(_morningDoneKey, today);
-        return;
+      // ── Random interval check — fires alongside priority checks ──────────
+      // Only fire random messages if no priority message was sent this cycle
+      // Reuse gapMin from above (read once at start to avoid TOCTOU)
+      final useRandom = p.getBool(_randomIntervalKey) ?? true;
+      if (useRandom && gapMin >= _minGapMin) {
+        final nextMsgTime = p.getInt(_nextMsgTimeKey) ?? 0;
+        if (nextMsgTime == 0) {
+          final hours = _minIntervalHours + _rng.nextDouble() * (_maxIntervalHours - _minIntervalHours);
+          final nextTime = now.add(Duration(minutes: (hours * 60).round()));
+          await p.setInt(_nextMsgTimeKey, nextTime.millisecondsSinceEpoch);
+        } else if (now.millisecondsSinceEpoch >= nextMsgTime) {
+          await _send(p, _randomCheckInMessage(), ProactiveTrigger.randomCheckIn);
+          final nextHours = _minIntervalHours + _rng.nextDouble() * (_maxIntervalHours - _minIntervalHours);
+          final nextTime = now.add(Duration(minutes: (nextHours * 60).round()));
+          await p.setInt(_nextMsgTimeKey, nextTime.millisecondsSinceEpoch);
+        }
       }
+    } catch (e, st) {
+      if (kDebugMode) debugPrint('[ProactiveEngine] Check failed: $e\n$st');
     }
+  }
 
-    // ── Priority 2: Night check-in (22–23, once per day) ────────────────────
-    if (hour >= 22 && hour < 23) {
-      final doneDate = p.getString(_nightDoneKey) ?? '';
-      final today    = now.toString().substring(0, 10);
-      if (doneDate != today) {
-        await _send(p, _nightMessage(), ProactiveTrigger.night);
-        await p.setString(_nightDoneKey, today);
-        return;
-      }
-    }
+  // ── Large icon cache (loaded once, reused for every notification) ─────────
+  Uint8List? _cachedLargeIcon;
 
-    // ── Priority 3: Streak guard (warn if streak at risk) ───────────────────
-    final streak = AffectionService.instance.streakDays;
-    if (streak > 2) {
-      final warnDate = p.getString(_streakWarnKey) ?? '';
-      final today    = now.toString().substring(0, 10);
-      if (warnDate != today && hour >= 20) {
-        await _send(p,
-            '🔥 Your $streak-day streak is at risk! Chat with me before midnight to keep it alive, darling.',
-            ProactiveTrigger.streakGuard);
-        await p.setString(_streakWarnKey, today);
-        return;
-      }
-    }
-
-    // ── Priority 4: Idle detection ───────────────────────────────────────────
-    final lastChatMs = p.getInt(_lastChatKey) ?? 0;
-    final idleMin    = now
-        .difference(DateTime.fromMillisecondsSinceEpoch(lastChatMs))
-        .inMinutes;
-    if (idleMin >= _idleThresholdMin) {
-      await _send(p, _idleMessage(idleMin), ProactiveTrigger.idle);
-      return;
-    }
-
-    // ── Priority 5: Mood-based message ───────────────────────────────────────
-    final mood = PersonalityEngine.instance.mood;
-    if (mood == WaifuMood.jealous || mood == WaifuMood.sad) {
-      await _send(p, _moodMessage(mood), ProactiveTrigger.moodShift);
-      return;
-    }
-
-    // ── Priority 6: Task nudge ────────────────────────────────────────────────
-    final tasks = p.getStringList('los_tasks') ?? [];
-    final pending = tasks.where((t) => !t.endsWith('|||1')).length;
-    if (pending > 0 && hour >= 18) {
-      await _send(p,
-          "📋 You still have $pending task${pending > 1 ? 's' : ''} pending today. Want to knock them out together?",
-          ProactiveTrigger.taskNudge);
+  Future<void> _loadLargeIcon() async {
+    if (_cachedLargeIcon != null) return;
+    try {
+      final ByteData data = await rootBundle.load('assets/img/front.png');
+      _cachedLargeIcon = data.buffer.asUint8List();
+    } catch (e) {
+      if (kDebugMode) debugPrint('[ProactiveEngine] Failed to load large icon: $e');
     }
   }
 
@@ -231,13 +247,15 @@ class ProactiveEngineService {
     await p.setInt(_lastMsgKey, DateTime.now().millisecondsSinceEpoch);
     // In-app callbacks (all registered listeners)
     for (final cb in List.of(_listeners)) {
-      cb(msg, trigger);
+      try {
+        cb(msg, trigger);
+      } catch (e) {
+        if (kDebugMode) debugPrint('[ProactiveEngine] Listener error: $e');
+      }
     }
     // Push notification (when app is backgrounded)
     if (_notifReady) {
-      // Load the large icon image
-      final ByteData largeIconAsset = await rootBundle.load('assets/img/front.png');
-      final Uint8List largeIconBytes = largeIconAsset.buffer.asUint8List();
+      await _loadLargeIcon();
 
       await _notif.show(
         id: trigger.index,
@@ -250,19 +268,21 @@ class ProactiveEngineService {
             importance: Importance.max,
             priority: Priority.high,
             icon: '@drawable/ic_stat_waifu',
-            color: const Color(0xFFFF4FA8), // Added accent color
-            largeIcon: ByteArrayAndroidBitmap(largeIconBytes),
-            ticker: msg, // Added ticker text
-            styleInformation: BigPictureStyleInformation(
-              ByteArrayAndroidBitmap(largeIconBytes),
-              contentTitle: 'Zero Two 💕',
-              summaryText: msg,
-            ),
-            vibrationPattern: Int64List.fromList([0, 120, 80, 120, 200, 400]), // Added vibration pattern
-            when: DateTime.now().millisecondsSinceEpoch, // Added notification time
-            showWhen: true, // Show notification time
-            category: AndroidNotificationCategory.message, // Added category
-            autoCancel: true, // Auto cancel on tap
+            color: const Color(0xFFFF4FA8),
+            largeIcon: _cachedLargeIcon != null ? ByteArrayAndroidBitmap(_cachedLargeIcon!) : null,
+            ticker: msg,
+            styleInformation: _cachedLargeIcon != null
+                ? BigPictureStyleInformation(
+                    ByteArrayAndroidBitmap(_cachedLargeIcon!),
+                    contentTitle: 'Zero Two 💕',
+                    summaryText: msg,
+                  )
+                : null,
+            vibrationPattern: Int64List.fromList([0, 120, 80, 120, 200, 400]),
+            when: DateTime.now().millisecondsSinceEpoch,
+            showWhen: true,
+            category: AndroidNotificationCategory.message,
+            autoCancel: true,
           ),
         ),
       );

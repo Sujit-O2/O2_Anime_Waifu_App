@@ -33,21 +33,37 @@ class GameProgressDB {
     return rows.first;
   }
 
-  Future<void> save(String gameId, {required int level, required int bestScore, required int totalPlayed}) async {
+  Future<void> save(String gameId, {required int level, required int bestScore, int? totalPlayed}) async {
     final d = await db;
+    final current = await load(gameId);
+    // If totalPlayed is not provided, increment from existing value
+    final effectivePlayed = totalPlayed ?? ((current['totalPlayed'] as int?) ?? 0);
     await d.insert('progress', {
       'gameId': gameId,
       'level': level,
       'bestScore': bestScore,
-      'totalPlayed': totalPlayed,
+      'totalPlayed': effectivePlayed,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  /// Increment total played count by 1 (call at start of each game session).
+  Future<void> incrementPlayed(String gameId) async {
+    final d = await db;
+    final current = await load(gameId);
+    final played = ((current['totalPlayed'] as int?) ?? 0) + 1;
+    await d.insert('progress', {
+      'gameId': gameId,
+      'level': (current['level'] as int?) ?? 1,
+      'bestScore': (current['bestScore'] as int?) ?? 0,
+      'totalPlayed': played,
     }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<void> updateBestScore(String gameId, int score) async {
     final current = await load(gameId);
-    final best = current['bestScore'] as int;
-    final level = current['level'] as int;
-    final played = (current['totalPlayed'] as int) + 1;
+    final best = (current['bestScore'] as int?) ?? 0;
+    final level = (current['level'] as int?) ?? 1;
+    final played = ((current['totalPlayed'] as int?) ?? 0) + 1;
     await save(gameId, level: level, bestScore: score > best ? score : best, totalPlayed: played);
   }
 

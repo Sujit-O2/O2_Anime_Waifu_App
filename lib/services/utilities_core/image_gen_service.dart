@@ -9,7 +9,6 @@ class ImageGenService {
   static const List<String> _models = [
     'flux',
     'turbo',
-    '',
   ];
 
   static String _buildUrl(String prompt, String model, int seed) {

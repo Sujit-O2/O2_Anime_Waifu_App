@@ -397,8 +397,9 @@ Future<void> _refreshWeatherWidget() async {
     if (res.statusCode == 200) {
       final data = jsonDecode(res.body) as Map<String, dynamic>;
       final main = data['main'] as Map<String, dynamic>?;
+      final weatherList = (data['weather'] as List<dynamic>?);
       final weather =
-          (data['weather'] as List<dynamic>?)?.first as Map<String, dynamic>?;
+          (weatherList != null && weatherList.isNotEmpty) ? weatherList.first as Map<String, dynamic>? : null;
       final temp = main?['temp']?.toStringAsFixed(0) ?? '?';
       final desc = weather?['description'] ?? 'unknown';
       // Capitalize first letter of description
@@ -2339,8 +2340,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         if (kDebugMode) debugPrint('Scheduled msg check error: $e');
       }
     });
-    // Clear played messages daily to prevent unbounded growth
-    _playedScheduledMsgs.clear();
+    // Play set is cleared once on init; each key includes the date so it won't grow past daily unique messages.
   }
 
   Future<void> _loadWakePreferences() async {
