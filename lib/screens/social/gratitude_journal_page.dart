@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -83,14 +84,18 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
             }
           }
         }
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[Gratitude] _load Firestore failed: $e');
+      }
     }
     final p = await SharedPreferences.getInstance();
     try {
       _entries = (jsonDecode(p.getString('gratitude') ?? '[]') as List)
           .map((e) => Map<String, dynamic>.from(e))
           .toList();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Gratitude] _load local decode failed: $e');
+    }
     if (mounted) {
       setState(() => _loading = false);
       _fadeCtrl.forward();
@@ -104,7 +109,9 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
       try {
         await _db.collection('gratitude').doc(_uid).set(
             {'entries': encoded, 'updatedAt': FieldValue.serverTimestamp()});
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[Gratitude] _sync Firestore failed: $e');
+      }
     }
   }
 

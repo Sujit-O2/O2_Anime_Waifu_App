@@ -103,7 +103,9 @@ class _FriendsPageState extends State<FriendsPage>
               .toList();
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Friends] _load failed: $e');
+    }
     if (mounted) {
       setState(() => _loading = false);
     }

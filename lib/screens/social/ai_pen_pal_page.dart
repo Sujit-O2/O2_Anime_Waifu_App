@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -51,7 +52,9 @@ class _AiPenPalPageState extends State<AiPenPalPage>
       final decoded = jsonDecode(raw) as List;
       _letters = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
       _letters.sort((a, b) => (b['time'] as int).compareTo(a['time'] as int));
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[PenPal] _loadLetters decode failed: $e');
+    }
     if (mounted) setState(() {});
   }
 
