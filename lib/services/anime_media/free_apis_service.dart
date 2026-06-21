@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:http/http.dart' as http;
 
 /// Free APIs Service — provides real data from multiple free APIs
@@ -24,7 +25,9 @@ class FreeApisService {
           };
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[FreeAPIs] getRandomQuote failed: $e');
+    }
     return _fallbackQuote();
   }
 
@@ -76,7 +79,9 @@ class FreeApisService {
             })
             .toList();
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[FreeAPIs] getTopAnime failed: $e');
+    }
     return [];
   }
 
@@ -108,7 +113,9 @@ class FreeApisService {
             })
             .toList();
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[FreeAPIs] searchAnime failed: $e');
+    }
     return [];
   }
 
@@ -139,7 +146,9 @@ class FreeApisService {
             })
             .toList();
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[FreeAPIs] searchAnimeMovies failed: $e');
+    }
     return [];
   }
 
@@ -199,7 +208,9 @@ class FreeApisService {
           };
         }).toList();
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[FreeAPIs] searchBooks failed: $e');
+    }
     return [];
   }
 
@@ -234,7 +245,9 @@ class FreeApisService {
           };
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[FreeAPIs] getRandomMeal failed: $e');
+    }
     return null;
   }
 
@@ -260,7 +273,9 @@ class FreeApisService {
             })
             .toList();
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[FreeAPIs] searchMeals failed: $e');
+    }
     return [];
   }
 
@@ -364,7 +379,9 @@ class FreeApisService {
         final data = jsonDecode(res.body);
         return data['url'] as String?;
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[FreeAPIs] getWaifuImageUrl failed: $e');
+    }
     return null;
   }
 

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:http/http.dart' as http;
 
 import 'package:anime_waifu/models/anime_models.dart';
@@ -37,7 +38,9 @@ class AmvstrmProvider implements AnimeProvider {
           return parsed;
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Amvstrm] searchAnime failed: $e');
+    }
     return _fallback.searchAnime(title, limit: limit);
   }
 
@@ -59,7 +62,9 @@ class AmvstrmProvider implements AnimeProvider {
           return parsed;
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Amvstrm] getTrending failed: $e');
+    }
     return _fallback.getTrending(limit: limit);
   }
 
@@ -81,7 +86,9 @@ class AmvstrmProvider implements AnimeProvider {
           return parsed;
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Amvstrm] getPopular failed: $e');
+    }
     return _fallback.getPopular(limit: limit);
   }
 
@@ -106,7 +113,9 @@ class AmvstrmProvider implements AnimeProvider {
           return parsed.reversed.toList();
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Amvstrm] getEpisodes failed: $e');
+    }
     return _fallback.getEpisodes(animeId);
   }
 
@@ -130,7 +139,9 @@ class AmvstrmProvider implements AnimeProvider {
           ];
         }
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Amvstrm] getVideoSources failed: $e');
+    }
     return _fallback.getVideoSources(episodeId);
   }
 

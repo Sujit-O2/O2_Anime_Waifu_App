@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:http/http.dart' as http;
 
 import 'package:anime_waifu/models/anime_models.dart';
@@ -35,7 +36,8 @@ class HiAnimeProvider implements AnimeProvider {
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final data = json['data'] as List? ?? [];
       return data.whereType<Map<String, dynamic>>().map(_fromJikan).toList();
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[HiAnime] searchAnime failed: $e');
       return [];
     }
   }
@@ -54,7 +56,8 @@ class HiAnimeProvider implements AnimeProvider {
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final data = json['data'] as List? ?? [];
       return data.whereType<Map<String, dynamic>>().map(_fromJikan).toList();
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[HiAnime] getTrending failed: $e');
       return [];
     }
   }
@@ -73,7 +76,8 @@ class HiAnimeProvider implements AnimeProvider {
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final data = json['data'] as List? ?? [];
       return data.whereType<Map<String, dynamic>>().map(_fromJikan).toList();
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[HiAnime] getPopular failed: $e');
       return [];
     }
   }
@@ -95,7 +99,9 @@ class HiAnimeProvider implements AnimeProvider {
       if (episodes.isNotEmpty) {
         return episodes;
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[HiAnime] getEpisodes failed: $e');
+    }
 
     return _jikanEpisodes(animeId);
   }
@@ -125,7 +131,8 @@ class HiAnimeProvider implements AnimeProvider {
         if (id != null && id.isNotEmpty) {
           return id;
         }
-      } catch (_) {
+      } catch (e) {
+        if (kDebugMode) debugPrint('[HiAnime] searchHiAnimeId attempt failed: $e');
         continue;
       }
     }
@@ -159,7 +166,8 @@ class HiAnimeProvider implements AnimeProvider {
         if (episodes.isNotEmpty) {
           return episodes;
         }
-      } catch (_) {
+      } catch (e) {
+        if (kDebugMode) debugPrint('[HiAnime] getEpisodesByProviderId attempt failed: $e');
         continue;
       }
     }
@@ -188,7 +196,9 @@ class HiAnimeProvider implements AnimeProvider {
           ),
         );
       }
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[HiAnime] _jikanEpisodes failed: $e');
+    }
     return episodes;
   }
 
@@ -264,12 +274,14 @@ class HiAnimeProvider implements AnimeProvider {
               if (sources.isNotEmpty) {
                 return sources;
               }
-            } catch (_) {
+            } catch (e) {
+              if (kDebugMode) debugPrint('[HiAnime] episode-srcs attempt failed: $e');
               continue;
             }
           }
         }
-      } catch (_) {
+      } catch (e) {
+        if (kDebugMode) debugPrint('[HiAnime] getVideoSourcesForType attempt failed: $e');
         continue;
       }
     }
@@ -340,7 +352,9 @@ class HiAnimeProvider implements AnimeProvider {
         if (decoded is List) {
           return decoded;
         }
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[HiAnime] _pickList decode failed: $e');
+      }
     }
     return const [];
   }

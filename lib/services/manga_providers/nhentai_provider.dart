@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:http/http.dart' as http;
 import 'package:anime_waifu/models/manga_models.dart';
 import 'package:anime_waifu/services/manga_providers/manga_provider.dart';
@@ -32,7 +33,7 @@ class NhentaiProvider implements MangaProvider {
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final results = (json['result'] as List?) ?? [];
       return results.map((e) => _fromNH(e as Map<String, dynamic>)).toList();
-    } catch (_) { return []; }
+    } catch (e) { if (kDebugMode) debugPrint('[NHentai] searchManga failed: $e'); return []; }
   }
 
   @override
@@ -51,7 +52,7 @@ class NhentaiProvider implements MangaProvider {
       final results = (json['result'] as List?) ?? [];
       if (results.isEmpty) return _fallbackPopular();
       return results.map((e) => _fromNH(e as Map<String, dynamic>)).toList();
-    } catch (_) { return _fallbackPopular(); }
+    } catch (e) { if (kDebugMode) debugPrint('[NHentai] getTrending failed: $e'); return _fallbackPopular(); }
   }
 
   /// Fallback: return popular by tag
@@ -67,7 +68,7 @@ class NhentaiProvider implements MangaProvider {
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final results = (json['result'] as List?) ?? [];
       return results.map((e) => _fromNH(e as Map<String, dynamic>)).toList();
-    } catch (_) { return []; }
+    } catch (e) { if (kDebugMode) debugPrint('[NHentai] _fallbackPopular failed: $e'); return []; }
   }
 
   @override
@@ -83,7 +84,7 @@ class NhentaiProvider implements MangaProvider {
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final results = (json['result'] as List?) ?? [];
       return results.map((e) => _fromNH(e as Map<String, dynamic>)).toList();
-    } catch (_) { return []; }
+    } catch (e) { if (kDebugMode) debugPrint('[NHentai] getByTag failed: $e'); return []; }
   }
 
   @override
@@ -117,7 +118,7 @@ class NhentaiProvider implements MangaProvider {
         return '$_cdnImg/$mediaId/${entry.key + 1}.$ext';
       }).toList();
       return ChapterPages(chapterId: chapterId, pageUrls: urls);
-    } catch (_) { return null; }
+    } catch (e) { if (kDebugMode) debugPrint('[NHentai] getChapterPages failed: $e'); return null; }
   }
 
   @override

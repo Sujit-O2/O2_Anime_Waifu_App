@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Tracks watch history with position for auto-resume.
@@ -46,7 +47,8 @@ class WatchHistoryService {
       entry = list.firstWhere(
         (e) => e.animeId == animeId && e.episodeId == episodeId,
       );
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[WatchHistory] getLastPosition failed: $e');
       entry = null;
     }
     return entry?.positionMs;

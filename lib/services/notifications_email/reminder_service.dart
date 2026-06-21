@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -55,8 +56,8 @@ class ReminderService {
         'text': text,
         'delayMs': delayMinutes * 60 * 1000,
       });
-    } catch (_) {
-      // Non-fatal: reminder is stored, native scheduling best-effort
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Reminder] scheduleReminder native failed: $e');
     }
 
     final h = delayMinutes ~/ 60;

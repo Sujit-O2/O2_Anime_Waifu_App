@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:http/http.dart' as http;
 import 'package:anime_waifu/models/manga_models.dart';
 import 'package:anime_waifu/services/manga_providers/manga_provider.dart';
@@ -59,7 +60,7 @@ class MangaParkProvider implements MangaProvider {
       });
       final items = (data?['searchComic']?['items'] as List?) ?? [];
       return items.map((e) => _fromMP(e as Map<String, dynamic>)).toList();
-    } catch (_) { return []; }
+    } catch (e) { if (kDebugMode) debugPrint('[MangaPark] failed: $e'); return []; }
   }
 
   @override
@@ -77,7 +78,7 @@ class MangaParkProvider implements MangaProvider {
       });
       final items = (data?['searchComic']?['items'] as List?) ?? [];
       return items.map((e) => _fromMP(e as Map<String, dynamic>)).toList();
-    } catch (_) { return []; }
+    } catch (e) { if (kDebugMode) debugPrint('[MangaPark] failed: $e'); return []; }
   }
 
   @override
@@ -95,7 +96,7 @@ class MangaParkProvider implements MangaProvider {
       });
       final items = (data?['searchComic']?['items'] as List?) ?? [];
       return items.map((e) => _fromMP(e as Map<String, dynamic>)).toList();
-    } catch (_) { return []; }
+    } catch (e) { if (kDebugMode) debugPrint('[MangaPark] failed: $e'); return []; }
   }
 
   @override
@@ -129,7 +130,7 @@ class MangaParkProvider implements MangaProvider {
           pageCount: 0,
         );
       }).toList();
-    } catch (_) { return []; }
+    } catch (e) { if (kDebugMode) debugPrint('[MangaPark] failed: $e'); return []; }
   }
 
   @override
@@ -152,7 +153,7 @@ class MangaParkProvider implements MangaProvider {
           .map((u) => u.toString())
           .toList();
       return ChapterPages(chapterId: chapterId, pageUrls: urls);
-    } catch (_) { return null; }
+    } catch (e) { if (kDebugMode) debugPrint('[MangaPark] getChapterPages failed: $e'); return null; }
   }
 
   @override

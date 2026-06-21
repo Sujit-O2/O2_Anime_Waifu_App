@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:http/http.dart' as http;
 import 'package:anime_waifu/models/manga_models.dart';
 import 'package:anime_waifu/services/manga_providers/manga_provider.dart';
@@ -96,7 +97,8 @@ class MangaDexProvider implements MangaProvider {
       return data
           .map((e) => ChapterItem.fromJson(e as Map<String, dynamic>))
           .toList();
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[MangaDex] getChapters failed: $e');
       return [];
     }
   }
@@ -118,7 +120,8 @@ class MangaDexProvider implements MangaProvider {
       final quality = dataSaver ? 'data-saver' : 'data';
       final pageUrls = files.map((f) => '$baseUrl/$quality/$hash/$f').toList();
       return ChapterPages(chapterId: chapterId, pageUrls: pageUrls);
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[MangaDex] getChapterPages failed: $e');
       return null;
     }
   }
@@ -136,7 +139,8 @@ class MangaDexProvider implements MangaProvider {
           .where((t) => t.group == 'genre')
           .toList()
         ..sort((a, b) => a.name.compareTo(b.name));
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[MangaDex] getTags failed: $e');
       return [];
     }
   }
@@ -148,7 +152,8 @@ class MangaDexProvider implements MangaProvider {
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final data = json['data'] as List<dynamic>? ?? [];
       return data.map((e) => MangaItem.fromJson(e as Map<String, dynamic>)).toList();
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[MangaDex] _fetchMangaList failed: $e');
       return [];
     }
   }

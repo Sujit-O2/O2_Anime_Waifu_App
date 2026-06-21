@@ -308,9 +308,10 @@ class GladiaSttService {
     // Send stop signal
     try {
       _ws?.sink.add(jsonEncode({'type': 'stop_recording'}));
-      // Give server a moment to send final transcript
-      await Future.delayed(const Duration(milliseconds: 500));
-    } catch (_) {}
+      // Give server a moment to send final transcript          await Future.delayed(const Duration(milliseconds: 500));
+        } catch (e) {
+          if (kDebugMode) debugPrint('[GladiaSTT] stop signal failed: $e');
+        }
 
     // Stop recording
     try {
@@ -333,7 +334,9 @@ class GladiaSttService {
     _wsSub = null;
     try {
       _ws?.sink.close();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[GladiaSTT] finalize ws close failed: $e');
+    }
     _ws = null;
 
     // Emit final result
@@ -358,12 +361,16 @@ class GladiaSttService {
 
     try {
       _ws?.sink.close();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[GladiaSTT] cancel ws close failed: $e');
+    }
     _ws = null;
 
     try {
       if (listening) await _recorder.stop();
-    } catch (_) {}
+    } catch (e) {
+      if (kDebugMode) debugPrint('[GladiaSTT] cancel recorder stop failed: $e');
+    }
 
     listening = false;
     _starting = false;
@@ -391,7 +398,9 @@ class GladiaSttService {
       try {
         final f = File(path);
         if (await f.exists()) await f.delete();
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[GladiaSTT] _deleteFile failed: $e');
+      }
     }();
   }
 }
