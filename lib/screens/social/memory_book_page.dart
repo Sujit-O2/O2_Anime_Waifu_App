@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
@@ -77,7 +78,9 @@ class _MemoryBookPageState extends State<MemoryBookPage> {
         setState(() => _memories = list
             .map((e) => _Memory.fromJson(e as Map<String, dynamic>))
             .toList());
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[MemoryBook] _load decode failed: $e');
+      }
     }
   }
 

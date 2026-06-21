@@ -103,7 +103,9 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
         events = list
             .map((e) => _TimelineEvent.fromJson(e as Map<String, dynamic>))
             .toList();
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode) debugPrint('[Timeline] _load decode failed: $e');
+      }
     }
     // Seed if empty
     if (events.isEmpty) {

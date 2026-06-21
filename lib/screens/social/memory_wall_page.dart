@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 class MemoryWallPage extends StatefulWidget {
@@ -143,7 +144,8 @@ class _MemoryWallPageState extends State<MemoryWallPage>
       if (mounted) {
         setState(() => _aiCommentary = response);
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('[MemoryWall] _fetchAICommentary failed: $e');
       if (mounted) {
         setState(() {
           _aiCommentary =
