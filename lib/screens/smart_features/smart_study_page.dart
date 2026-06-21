@@ -105,7 +105,7 @@ class _SmartStudyPageState extends State<SmartStudyPage>
 
   Future<void> _pickFile() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final result = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['txt', 'pdf', 'md'],
       );

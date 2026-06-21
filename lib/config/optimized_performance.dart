@@ -71,7 +71,7 @@ class PerformanceConfig {
 
   /// Get optimized page transition
   static PageTransitionsBuilder getPageTransition() {
-    return const CupertinoPageTransitionsBuilder();
+    return const FadeUpwardsPageTransitionsBuilder();
   }
 
   /// Check if device can handle heavy animations
