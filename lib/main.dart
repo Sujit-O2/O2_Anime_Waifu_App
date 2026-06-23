@@ -2542,7 +2542,11 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       return;
     }
 
-    await _initWakeWord();
+    // Clear any stale suspend flag so wake word can actually start.
+    _suspendWakeWord = false;
+    if (!_wakeWordReady) {
+      await _initWakeWord();
+    }
     await _ensureWakeWordActive();
     if (_assistantModeEnabled) {
       final hasMic = await _ensureMicPermission(requestIfNeeded: false);
@@ -2872,6 +2876,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
 
   Future<void> _onWakeWordDetected(int keywordIndex) async {
     try {
+      if (_isDisposed || !mounted) return;
       if (!_wakeWordEnabledByUser) return;
       if (_isManualMicSession) return;
       final now = DateTime.now();
@@ -3125,23 +3130,26 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     // The Flutter ONNX model will continue running to detect wake words.
     // (We removed the old behavior of stopping _wakeWordService here).
 
-    // While another mic/audio flow is active, keep wake engine paused.
-    // NOTE: Do NOT check _speechService.listening here — the speech_to_text
+    // While an actual mic/audio flow is active, keep wake engine paused.
+    // Only block when STT is actively recording (not just when auto-listen mode is enabled).
+    // NOTE: Do NOT check _speechService.listening alone here — the speech_to_text
     // plugin's MediaRecorder initialization briefly sets listening=true,
     // which falsely kills our AudioRecord. The app-level flags below already
     // cover all real STT usage (wake→STT sets _suspendWakeWord, auto-listen
     // sets _isAutoListening, etc.)
-    if (_isSpeaking || _isBusy || _isAutoListening) {
-      AppLogger.info('WakeGuard', 'Blocked: speaking=$_isSpeaking busy=$_isBusy autoListen=$_isAutoListening');
+    if (_isSpeaking || _isBusy || (_isAutoListening && _speechService.listening)) {
+      AppLogger.info('WakeGuard', 'Blocked: speaking=$_isSpeaking busy=$_isBusy autoListen=$_isAutoListening sttListening=${_speechService.listening}');
       if (_wakeWordService.isRunning) {
         await _wakeWordService.stop();
       }
       return;
     }
 
-    // Auto-clear suspend flag when no audio flow is active — prevents
+    // Auto-clear suspend flag only when STT is not actively recording. — prevents
     // the flag from getting stuck after a wake→STT→response cycle.
-    if (_suspendWakeWord) {
+    // Prevents stuck suspend after wake→STT→response cycle
+    // while avoiding premature restart during an active STT session.
+    if (_suspendWakeWord && !_speechService.listening) {
       AppLogger.info('WakeGuard', 'Auto-clearing _suspendWakeWord');
       _suspendWakeWord = false;
     }
