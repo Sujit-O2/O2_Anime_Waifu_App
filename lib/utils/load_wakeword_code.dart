@@ -8,7 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 
 // ══════════════════════════════════════════════════════════════════════════════
-// WakeWordService — zerotwo_v3.onnx
+// WakeWordService — zerotwo.onnx
 //
 // Model spec (confirmed by ONNX runtime inspection):
 //   INPUT  : 'melspectrogram'  shape=[1, 1, 80, 100]  float32
@@ -28,7 +28,7 @@ typedef WakeWordCallback = void Function(int keywordIndex);
 
 class WakeWordService {
   // ── Model asset ──────────────────────────────────────────────────────────
-  static const String _modelAsset = 'assets/wakeword/zerotwo_v3.onnx';
+  static const String _modelAsset = 'assets/wakeword/zerotwo.onnx';
 
   // ── ONNX session ─────────────────────────────────────────────────────────
   final OnnxRuntime _ort = OnnxRuntime();
@@ -121,7 +121,7 @@ class WakeWordService {
     try {
       _session = await _ort.createSessionFromAsset(_modelAsset);
       _initialized = true;
-      _log('zerotwo_v3.onnx loaded ✅  [in=$_nMels×$_targetFrames → out=2]');
+      _log('zerotwo.onnx loaded ✅  [in=$_nMels×$_targetFrames → out=2]');
     } catch (e) {
       _initialized = false;
       _log('init FAILED: $e');
