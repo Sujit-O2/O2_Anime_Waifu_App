@@ -2506,7 +2506,17 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
 
     if (next) {
       final hasMic = await _ensureMicPermission(requestIfNeeded: true);
-      if (!hasMic) return;
+      if (!hasMic) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Microphone permission is required for wake word detection. Please enable it in app settings.'),
+              duration: Duration(seconds: 4),
+            ),
+          );
+        }
+        return;
+      }
     }
 
     await _persistWakeWordEnabled(next);

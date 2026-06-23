@@ -8,19 +8,19 @@ import 'package:flutter/services.dart';
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 
 // ══════════════════════════════════════════════════════════════════════════════
-// WakeWordService — zerotwo_v1.onnx
+// WakeWordService — zerotwo_v3.onnx
 //
 // Model spec (confirmed by ONNX runtime inspection):
-//   INPUT  : 'melspectrogram'  shape=[1, 1, 80, 96]  float32
-//   OUTPUT : 'logits'          shape=[1, 2]           float32
+//   INPUT  : 'melspectrogram'  shape=[1, 1, 80, 100]  float32
+//   OUTPUT : 'logits'          shape=[1, 2]            float32
 //
 // Feature pipeline (MUST match training):
-//   • 16 kHz mono audio, sliding 1.5-sec window (24 000 samples)
+//   • 16 kHz mono audio, sliding 1.0-sec window (16 000 samples)
 //   • n_fft=512, hop_length=160, n_mels=80, fmin=0, fmax=8000
 //   • Hann window, center=True
 //   • Power → dB: 10*log10(max(S, 1e-10)), ref=max
-//   • Per-frame mean/std normalisation → shape [80, 96]
-//   • Reshape to [1, 1, 80, 96] float32, pass as 'melspectrogram'
+//   • Global mean/std normalisation → shape [80, 100]
+//   • Reshape to [1, 1, 80, 100] float32, pass as 'melspectrogram'
 //   • wakeProb = softmax(logits)[1]
 // ══════════════════════════════════════════════════════════════════════════════
 
@@ -28,7 +28,7 @@ typedef WakeWordCallback = void Function(int keywordIndex);
 
 class WakeWordService {
   // ── Model asset ──────────────────────────────────────────────────────────
-  static const String _modelAsset = 'assets/wakeword/zerotwo_v1.onnx';
+  static const String _modelAsset = 'assets/wakeword/zerotwo_v3.onnx';
 
   // ── ONNX session ─────────────────────────────────────────────────────────
   final OnnxRuntime _ort = OnnxRuntime();
@@ -49,7 +49,7 @@ class WakeWordService {
 
   // ── Sliding audio window ──────────────────────────────────────────────────
   // Window: 1.0 s = 16 000 samples @ 16 kHz  (matches training DURATION_SEC=1.0)
-  // 16000/160 = 100 STFT frames → take first 96 for model input [1,1,80,96]
+  // 16000/160 = 100 STFT frames → take first 100 for model input [1,1,80,100]
   static const int _sampleRate = 16000;
   static const int _windowSamples = 16000; // 1.0 sec — MUST match training
   final Float32List _audioWindow = Float32List(_windowSamples);
@@ -60,7 +60,7 @@ class WakeWordService {
   // Mel-spectrogram params — defined locally in static _buildMelTensor().
   // Kept here for use in _log messages only:
   static const int _nMels = 80;
-  static const int _targetFrames = 96; // 0.96 sec at 100 frames/sec
+  static const int _targetFrames = 100; // 1.0 sec at 100 frames/sec
 
   // ── Multi-threshold confirmation engine ──────────────────────────────────
   // Tuned for noisy environments: model outputs ~0.60–0.80 in noise, not 0.99+
@@ -121,7 +121,7 @@ class WakeWordService {
     try {
       _session = await _ort.createSessionFromAsset(_modelAsset);
       _initialized = true;
-      _log('zerotwo_v1.onnx loaded ✅  [in=$_nMels×$_targetFrames → out=2]');
+      _log('zerotwo_v3.onnx loaded ✅  [in=$_nMels×$_targetFrames → out=2]');
     } catch (e) {
       _initialized = false;
       _log('init FAILED: $e');
@@ -483,7 +483,7 @@ class WakeWordService {
     const int hopLength = 160;
     const int winLength = 400; // 25ms window — MUST match training
     const int nMels = 80;
-    const int targetFrames = 96;
+    const int targetFrames = 100;
     const int halfFft = nFft ~/ 2 + 1; // 257
     const int sampleRate = 16000;
 

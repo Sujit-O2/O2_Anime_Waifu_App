@@ -121,7 +121,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                                     _AboutAnimatedItem(
                                       index: 8,
                                       child: _buildSectionTitle(
-                                        'WHAT\'S NEW IN V2.0',
+                                        'WHAT\'S NEW IN V11.1.0',
                                       ),
                                     ),
                                     const SizedBox(height: 12),
@@ -532,7 +532,7 @@ extension _AboutPageExtension on _ChatHomePageState {
               _buildModernDevChip(
                 Icons.new_releases,
                 'Version',
-                'v11.0.2',
+                'v16.0.2',
                 Colors.cyanAccent,
               ),
             ],
@@ -675,6 +675,13 @@ extension _AboutPageExtension on _ChatHomePageState {
             'Custom Favorites',
             'Add quick access to favorite features in sidebar',
             Colors.orangeAccent,
+          ),
+          const SizedBox(height: 14),
+          _v2FeatureRow(
+            Icons.mic,
+            'Wake Word Detection',
+            'Say "Hey Zero Two" to activate — v3 model with optimized inference',
+            Colors.tealAccent,
           ),
         ],
       ),
