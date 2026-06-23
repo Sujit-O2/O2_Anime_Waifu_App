@@ -134,10 +134,26 @@ class SpeechService {
     return _startGroqListening();
   }
 
+  DateTime? _startingAt;
+
   Future<bool> _startGroqListening() async {
+    // Safety: if _starting got stuck (>5s), force-reset it.
+    if (_starting && _startingAt != null &&
+        DateTime.now().difference(_startingAt!) > const Duration(seconds: 5)) {
+      if (kDebugMode) debugPrint('[STT] _starting was stuck, force-resetting');
+      _starting = false;
+    }
+    // Safety: if listening got stuck (>25s), force-reset it.
+    if (listening && _startAt != null &&
+        DateTime.now().difference(_startAt!) > const Duration(seconds: 25)) {
+      if (kDebugMode) debugPrint('[STT] listening was stuck, force-resetting');
+      await _cancelGroq();
+    }
+
     if (listening || _starting || _stopping) return false;
 
     _starting = true;
+    _startingAt = DateTime.now();
     if (!_available) await init();
     if (!_available) {
       _starting = false;
@@ -346,6 +362,7 @@ class SpeechService {
 
     listening = false;
     _starting = false;
+    _startingAt = null;
     _stopping = false;
     _currentPath = null;
     _startAt = null;
@@ -471,6 +488,7 @@ class SpeechService {
     }
     listening = false;
     _starting = false;
+    _startingAt = null;
     _stopping = false;
     _currentPath = null;
   }

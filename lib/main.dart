@@ -5151,6 +5151,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       await _speechService.stopListening();
       _isManualMicSession = false;
       _suspendWakeWord = false;
+      if (mounted) setState(() {});
       if (!_isAutoListening) {
         await _ensureWakeWordActive();
       }
@@ -5162,7 +5163,12 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
 
     _isManualMicSession = true;
     _suspendWakeWord = true;
+    setState(() {});
     await _wakeWordService.stop();
+    // Brief delay so the native AudioRecord from wake-word fully releases
+    // before the STT recorder tries to open the mic.
+    await Future.delayed(const Duration(milliseconds: 200));
+    if (!_isManualMicSession) return; // user tapped again during the delay
     var started = await _speechService.startListening();
     if (!started) {
       await _speechService.recover();
@@ -5171,6 +5177,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     if (!started) {
       _isManualMicSession = false;
       _suspendWakeWord = false;
+      if (mounted) setState(() {});
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text("Can't start mic. Try again.")),
