@@ -1,4 +1,4 @@
-import 'dart:math';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -71,7 +71,7 @@ class _MagicEightBallState extends State<MagicEightBall>
       child: AnimatedBuilder(
         animation: _shakeController,
         builder: (context, child) {
-          final shake = sin(_shakeController.value * 6 * pi) * 4;
+          final shake = math.sin(_shakeController.value * 6 * math.pi) * 4;
           return Transform.translate(
             offset: Offset(shake, 0),
             child: child,
