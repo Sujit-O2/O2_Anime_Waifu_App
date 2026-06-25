@@ -1,0 +1,338 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/services/launcher/launcher_search_service.dart';
+import 'package:anime_waifu/services/launcher/android_bridge.dart';
+
+/// LauncherSearchBar — Full-screen search overlay with real-time results.
+///
+/// Covers the launcher home with a frosted glass search interface.
+/// Shows apps, contacts, settings, and quick actions as results.
+class LauncherSearchBar extends StatefulWidget {
+  const LauncherSearchBar({super.key});
+
+  static void show(BuildContext context) {
+    Navigator.of(context).push(
+      PageRouteBuilder(
+        opaque: false,
+        pageBuilder: (_, __, ___) => const LauncherSearchBar(),
+        transitionsBuilder: (_, animation, __, child) {
+          return FadeTransition(
+            opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
+            child: SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, -0.05),
+                end: Offset.zero,
+              ).animate(CurvedAnimation(
+                parent: animation,
+                curve: Curves.easeOutCubic,
+              )),
+              child: child,
+            ),
+          );
+        },
+        transitionDuration: const Duration(milliseconds: 300),
+      ),
+    );
+  }
+
+  @override
+  State<LauncherSearchBar> createState() => _LauncherSearchBarState();
+}
+
+class _LauncherSearchBarState extends State<LauncherSearchBar> {
+  final TextEditingController _controller = TextEditingController();
+  final FocusNode _focusNode = FocusNode();
+  List<SearchResult> _results = [];
+  bool _isSearching = false;
+  Timer? _debounce;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _focusNode.requestFocus();
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _focusNode.dispose();
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  void _onQueryChanged(String query) {
+    _debounce?.cancel();
+    if (query.trim().isEmpty) {
+      setState(() {
+        _results = [];
+        _isSearching = false;
+      });
+      return;
+    }
+
+    setState(() => _isSearching = true);
+    _debounce = Timer(const Duration(milliseconds: 150), () async {
+      final results = await LauncherSearchService.instance.search(query);
+      if (mounted) {
+        setState(() {
+          _results = results;
+          _isSearching = false;
+        });
+      }
+    });
+  }
+
+  void _onResultTap(SearchResult result) {
+    HapticFeedback.lightImpact();
+    Navigator.of(context).pop();
+
+    switch (result.type) {
+      case SearchResultType.app:
+        if (result.packageName != null) {
+          DeviceApps.openApp(result.packageName!);
+        }
+        break;
+      case SearchResultType.contact:
+        if (result.subtitle.isNotEmpty) {
+          AndroidBridge.instance.makeCall(result.subtitle);
+        }
+        break;
+      case SearchResultType.setting:
+        // Open settings for the specific item
+        break;
+      case SearchResultType.action:
+        _handleQuickAction(result.actionKey ?? '');
+        break;
+    }
+  }
+
+  void _handleQuickAction(String key) {
+    switch (key) {
+      case 'flashlight':
+        AndroidBridge.instance.toggleFlashlight();
+        break;
+      case 'calculator':
+        AndroidBridge.instance.openApp('com.miui.calculator');
+        break;
+      case 'clock':
+        AndroidBridge.instance.openApp('com.google.android.deskclock');
+        break;
+      case 'calendar':
+        AndroidBridge.instance.openApp('com.google.android.calendar');
+        break;
+      case 'camera':
+        AndroidBridge.instance.openApp('com.android.camera');
+        break;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final topPadding = MediaQuery.of(context).padding.top;
+
+    return GestureDetector(
+      onTap: () => Navigator.of(context).pop(),
+      child: Scaffold(
+        backgroundColor: Colors.black.withValues(alpha: 0.85),
+        body: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: Column(
+            children: [
+              SizedBox(height: topPadding + 12),
+
+              // Search Input
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Container(
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: const Color(0xFFFF2D6F).withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      const SizedBox(width: 16),
+                      Icon(
+                        Icons.search_rounded,
+                        color: const Color(0xFFFF2D6F).withValues(alpha: 0.7),
+                        size: 22,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextField(
+                          controller: _controller,
+                          focusNode: _focusNode,
+                          onChanged: _onQueryChanged,
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            fontSize: 16,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: 'Search apps, contacts, settings...',
+                            hintStyle: GoogleFonts.outfit(
+                              color: Colors.white.withValues(alpha: 0.35),
+                              fontSize: 16,
+                            ),
+                            border: InputBorder.none,
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                      ),
+                      if (_controller.text.isNotEmpty)
+                        GestureDetector(
+                          onTap: () {
+                            _controller.clear();
+                            _onQueryChanged('');
+                          },
+                          child: Icon(
+                            Icons.close_rounded,
+                            color: Colors.white.withValues(alpha: 0.5),
+                            size: 20,
+                          ),
+                        ),
+                      const SizedBox(width: 12),
+                    ],
+                  ),
+                ),
+              ),
+
+              const SizedBox(height: 16),
+
+              // Search Results
+              Expanded(
+                child: _isSearching
+                    ? Center(
+                        child: CircularProgressIndicator(
+                          color: const Color(0xFFFF2D6F).withValues(alpha: 0.6),
+                          strokeWidth: 2,
+                        ),
+                      )
+                    : _results.isEmpty
+                        ? _buildEmptyState()
+                        : ListView.builder(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            itemCount: _results.length,
+                            itemBuilder: (context, index) {
+                              return _buildResultTile(_results[index]);
+                            },
+                          ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            Icons.search_rounded,
+            color: Colors.white.withValues(alpha: 0.15),
+            size: 64,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            'Start typing to search...',
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.3),
+              fontSize: 16,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildResultTile(SearchResult result) {
+    IconData icon;
+    Color iconColor;
+
+    switch (result.type) {
+      case SearchResultType.app:
+        icon = Icons.apps_rounded;
+        iconColor = const Color(0xFF8B5CF6);
+        break;
+      case SearchResultType.contact:
+        icon = Icons.person_rounded;
+        iconColor = const Color(0xFF06B6D4);
+        break;
+      case SearchResultType.setting:
+        icon = result.iconData ?? Icons.settings_rounded;
+        iconColor = const Color(0xFFF59E0B);
+        break;
+      case SearchResultType.action:
+        icon = result.iconData ?? Icons.flash_on_rounded;
+        iconColor = const Color(0xFFFF2D6F);
+        break;
+    }
+
+    return GestureDetector(
+      onTap: () => _onResultTap(result),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.04),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: iconColor.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: iconColor, size: 18),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    result.title,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.9),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Text(
+                    result.subtitle,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.4),
+                      fontSize: 11,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.arrow_forward_ios_rounded,
+              color: Colors.white.withValues(alpha: 0.2),
+              size: 12,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// Import needed for BackdropFilter
+import 'dart:ui';

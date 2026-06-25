@@ -12,6 +12,10 @@ import 'package:anime_waifu/services/launcher/launcher_search_service.dart';
 import 'package:anime_waifu/widgets/launcher/gesture_controller.dart';
 import 'package:anime_waifu/widgets/launcher/wallpaper_engine.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
+import 'package:anime_waifu/widgets/launcher/launcher_search_bar.dart';
+import 'package:anime_waifu/widgets/launcher/quick_settings_panel.dart';
+import 'package:anime_waifu/widgets/launcher/pomodoro_timer_widget.dart';
+import 'package:anime_waifu/widgets/launcher/world_clock_widget.dart';
 
 /// O2 Launcher Home Screen — the AI-first Android home screen replacement.
 ///
@@ -238,6 +242,22 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                             _buildTodaySection(),
                             const SizedBox(height: 24),
                           ],
+
+                          // Quick Settings + World Clock row
+                          Row(
+                            children: [
+                              Expanded(child: _buildQuickSettingsButton()),
+                              const SizedBox(width: 12),
+                              const Expanded(child: WorldClockWidget()),
+                            ],
+                          ),
+
+                          const SizedBox(height: 16),
+
+                          // Pomodoro Timer
+                          const PomodoroTimerWidget(),
+
+                          const SizedBox(height: 16),
 
                           // Recent Notifications
                           if (_recentNotifs.isNotEmpty) ...[
@@ -494,7 +514,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     final actions = [
       _QuickAction(icon: Icons.mic_rounded, label: 'Speak', color: const Color(0xFFFF2D6F), onTap: _onOrbLongPress),
       _QuickAction(icon: Icons.chat_rounded, label: 'Chat', color: const Color(0xFF8B5CF6), onTap: _onOrbTap),
-      _QuickAction(icon: Icons.apps_rounded, label: 'Apps', color: const Color(0xFF06B6D4), onTap: _openAppDrawer),
+      _QuickAction(icon: Icons.search_rounded, label: 'Search', color: const Color(0xFF06B6D4), onTap: _openSearch),
       _QuickAction(icon: Icons.notifications_rounded, label: 'Notifs', color: const Color(0xFFF59E0B), onTap: _openNotifications),
     ];
 
@@ -854,6 +874,50 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
 
   void _openNotifications() {
     // Navigate to notifications section
+  }
+
+  void _openSearch() {
+    HapticFeedback.lightImpact();
+    LauncherSearchBar.show(context);
+  }
+
+  void _openQuickSettings() {
+    HapticFeedback.lightImpact();
+    QuickSettingsPanel.show(context);
+  }
+
+  Widget _buildQuickSettingsButton() {
+    return GestureDetector(
+      onTap: _openQuickSettings,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.08),
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.tune_rounded,
+              color: Colors.white.withValues(alpha: 0.5),
+              size: 18,
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'Settings',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.6),
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   void _handleSuggestion(String suggestion) {
