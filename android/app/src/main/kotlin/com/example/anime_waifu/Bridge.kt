@@ -109,6 +109,9 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             // ── Connectivity ────────────────────────────────────────────
             "getConnectivityInfo" -> getConnectivityInfo(result)
 
+            // ── Settings ───────────────────────────────────────────────
+            "openHomeSettings" -> openHomeSettings(result)
+
             else -> result.notImplemented()
         }
     }
@@ -610,6 +613,31 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             ))
         } catch (_: Exception) {
             result.success(mapOf("isConnected" to false, "type" to "unknown"))
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // Settings
+    // ═══════════════════════════════════════════════════════════════════
+
+    private fun openHomeSettings(result: MethodChannel.Result) {
+        try {
+            val intent = Intent(Settings.ACTION_HOME_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+            result.success(true)
+        } catch (_: Exception) {
+            // Fallback: open general settings
+            try {
+                val intent = Intent(Settings.ACTION_SETTINGS).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                context.startActivity(intent)
+                result.success(true)
+            } catch (_: Exception) {
+                result.success(false)
+            }
         }
     }
 }

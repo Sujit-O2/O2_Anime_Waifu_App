@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'dart:ui';
 import 'package:anime_waifu/services/launcher/launcher_search_service.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 
@@ -333,6 +334,3 @@ class _LauncherSearchBarState extends State<LauncherSearchBar> {
     );
   }
 }
-
-// Import needed for BackdropFilter
-import 'dart:ui';
