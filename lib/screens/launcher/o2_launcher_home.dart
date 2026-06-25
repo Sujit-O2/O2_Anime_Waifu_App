@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/screens/launcher/app_drawer_page.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
+import 'package:anime_waifu/services/utilities_core/weather_service.dart';
 
 /// O2 Launcher Home Screen — the AI-first Android home screen replacement.
 ///
@@ -33,6 +34,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   bool _isLoading = true;
   String _greeting = '';
   String _userName = '';
+  String _weatherText = '';
   final List<String> _suggestions = [];
   DateTime _now = DateTime.now();
   Timer? _clockTimer;
@@ -108,6 +110,14 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
         bridge.getRecentNotifications(limit: 10),
       ]);
 
+      // Load weather
+      String weather = '';
+      try {
+        if (WeatherService.isConfigured) {
+          weather = await WeatherService.getFormattedWeather();
+        }
+      } catch (_) {}
+
       if (mounted) {
         setState(() {
           _recentApps = (results[0] as List<InstalledApp>)
@@ -117,6 +127,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
           _todayEvents = results[2] as List<CalendarEvent>;
           _recentNotifs = results[3] as List<NotificationInfo>;
           _notificationCount = _recentNotifs.length;
+          _weatherText = weather;
           _isLoading = false;
         });
       }
@@ -290,6 +301,19 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
           ),
 
           const Spacer(),
+
+          // Weather
+          if (_weatherText.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Text(
+                _weatherText,
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.5),
+                  fontSize: 11,
+                ),
+              ),
+            ),
 
           // Battery
           if (_batteryInfo.level >= 0)

@@ -46,6 +46,9 @@ class MainActivity : AudioServiceFragmentActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
+        // Register O2 Launcher Bridge for device control
+        Bridge.register(flutterEngine, applicationContext)
+
         // Check battery optimization on first launch
         checkBatteryOptimizationOnFirstLaunch()
 
