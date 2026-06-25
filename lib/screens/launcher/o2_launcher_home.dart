@@ -7,6 +7,9 @@ import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/screens/launcher/app_drawer_page.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 import 'package:anime_waifu/services/utilities_core/weather_service.dart';
+import 'package:anime_waifu/services/launcher/launcher_selection_helper.dart';
+import 'package:anime_waifu/services/launcher/launcher_search_service.dart';
+import 'package:anime_waifu/widgets/launcher/gesture_controller.dart';
 
 /// O2 Launcher Home Screen — the AI-first Android home screen replacement.
 ///
@@ -47,6 +50,15 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     _loadData();
     _startClock();
     _generateGreeting();
+    _checkLauncherSelection();
+  }
+
+  void _checkLauncherSelection() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (mounted) {
+        await LauncherSelectionHelper.instance.showIf Needed(context);
+      }
+    });
   }
 
   void _initAnimations() {
@@ -159,6 +171,11 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
           _showExitDialog();
         }
       },
+      child: GestureController(
+      onDoubleTap: _onOrbTap,
+      onSwipeLeft: _onOrbTap,
+      onSwipeRight: _openAppDrawer,
+      onLongPress: _openAppDrawer,
       child: Scaffold(
       backgroundColor: Colors.transparent,
       body: Stack(
@@ -233,6 +250,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       ),
     );
   }
+  } // closes GestureController
 
   // ── Background ───────────────────────────────────────────────────────
 
