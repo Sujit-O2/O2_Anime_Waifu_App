@@ -80,8 +80,8 @@ class _DailyQuoteWidgetState extends State<DailyQuoteWidget> {
                 GestureDetector(
                   onTap: () {
                     HapticFeedback.lightImpact();
-                    SharePlus.instance.share(
-                      ShareParams(text: '"${_currentQuote.text}" — ${_currentQuote.author}'),
+                    Share.share(
+                      '"${_currentQuote.text}" — ${_currentQuote.author}',
                     );
                   },
                   child: Icon(
