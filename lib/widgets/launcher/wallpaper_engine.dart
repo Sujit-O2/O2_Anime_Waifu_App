@@ -1,7 +1,5 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/services/launcher/android_bridge.dart';
 
 /// WallpaperEngine — Manages dynamic/animated wallpapers for the O2 Launcher.
 ///
@@ -314,8 +312,7 @@ class _WavePainter extends CustomPainter {
   }
 
   double _sin(double x) {
-    // Approximate sin for smooth wave
-    return x - (x * x * x) / 6 + (x * x * x * x * x) / 120;
+    return math.sin(x);
   }
 
   @override
