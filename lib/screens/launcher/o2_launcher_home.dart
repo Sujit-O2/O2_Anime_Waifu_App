@@ -10,6 +10,8 @@ import 'package:anime_waifu/services/utilities_core/weather_service.dart';
 import 'package:anime_waifu/services/launcher/launcher_selection_helper.dart';
 import 'package:anime_waifu/services/launcher/launcher_search_service.dart';
 import 'package:anime_waifu/widgets/launcher/gesture_controller.dart';
+import 'package:anime_waifu/widgets/launcher/wallpaper_engine.dart';
+import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
 
 /// O2 Launcher Home Screen — the AI-first Android home screen replacement.
 ///
@@ -51,12 +53,21 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     _startClock();
     _generateGreeting();
     _checkLauncherSelection();
+    _initMemoryService();
+  }
+
+  void _initMemoryService() {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      try {
+        await LauncherMemoryService.instance.initialize();
+      } catch (_) {}
+    });
   }
 
   void _checkLauncherSelection() {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (mounted) {
-        await LauncherSelectionHelper.instance.showIf Needed(context);
+        await LauncherSelectionHelper.instance.showIfNeeded(context);
       }
     });
   }
@@ -250,39 +261,17 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       ),
     );
   }
-  } // closes GestureController
 
   // ── Background ───────────────────────────────────────────────────────
 
   Widget _buildBackground(Size size) {
     return Positioned.fill(
-      child: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF0A0015),
-              Color(0xFF0D0020),
-              Color(0xFF05000A),
-            ],
-          ),
-        ),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: Alignment.center,
-                radius: 1.5,
-                colors: [
-                  const Color(0xFF2D0A4E).withValues(alpha: 0.15),
-                  Colors.transparent,
-                ],
-              ),
-            ),
-          ),
-        ),
+      child: WallpaperEngine(
+        style: WallpaperStyle.cosmic,
+        primaryColor: const Color(0xFF0A0015),
+        secondaryColor: const Color(0xFF2D0A4E),
+        enableParticles: true,
+        child: const SizedBox.expand(),
       ),
     );
   }
