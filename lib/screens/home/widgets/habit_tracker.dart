@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -173,9 +172,9 @@ class _HabitTrackerState extends State<HabitTracker> {
             ),
           // Habit rows
           ..._habits.entries.toList().asMap().entries.map((entry) {
-            final habit = entry.value.value;
+            final habitName = entry.value.key;
             final days = entry.value.value;
-            final streak = _streak(habit);
+            final streak = _streak(habitName);
             return Padding(
               padding: const EdgeInsets.only(bottom: 6),
               child: Row(
@@ -183,9 +182,9 @@ class _HabitTrackerState extends State<HabitTracker> {
                   SizedBox(
                     width: 100,
                     child: GestureDetector(
-                      onLongPress: () => _removeHabit(habit),
+                      onLongPress: () => _removeHabit(habitName),
                       child: Text(
-                        habit,
+                        habitName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.outfit(
@@ -197,7 +196,7 @@ class _HabitTrackerState extends State<HabitTracker> {
                   ),
                   ...List.generate(7, (day) => Expanded(
                     child: GestureDetector(
-                      onTap: () => _toggleDay(habit, day),
+                      onTap: () => _toggleDay(habitName, day),
                       child: Center(
                         child: Container(
                           width: 22,

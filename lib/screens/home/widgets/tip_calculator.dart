@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class TipCalculator extends StatefulWidget {
@@ -111,7 +110,7 @@ class _TipCalculatorState extends State<TipCalculator> {
               children: [0, 10, 15, 20, 25].map((p) {
                 final isSelected = _tipPercent.toInt() == p;
                 return GestureDetector(
-                  onTap: () => setState(() => _tipPercent = p),
+                  onTap: () => setState(() => _tipPercent = p.toDouble()),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10, vertical: 4),

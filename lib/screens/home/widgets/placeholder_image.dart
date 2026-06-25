@@ -1,6 +1,4 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class PlaceholderImageGenerator extends StatefulWidget {
@@ -164,7 +162,7 @@ class _PlaceholderImageGeneratorState extends State<PlaceholderImageGenerator> {
                 color: Colors.white.withValues(alpha: 0.04),
               ),
               child: SelectableText(
-                'https://placehold.co/$_widthx$_height/${_bgColor.value.toRadixString(16).substring(2)}/${_textColor.value.toRadixString(16).substring(2)}?text=$displayText',
+                'https://placehold.co/${_width}x$_height/${_bgColor.value.toRadixString(16).substring(2)}/${_textColor.value.toRadixString(16).substring(2)}?text=$displayText',
                 style: GoogleFonts.outfit(
                   fontSize: 10,
                   color: const Color(0xFF00D1FF).withValues(alpha: 0.7),
