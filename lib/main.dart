@@ -102,6 +102,7 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/utils/load_wakeword_code.dart';
 import 'package:anime_waifu/utils/stt.dart';
 import 'package:anime_waifu/utils/tts.dart';
+import 'package:anime_waifu/screens/home/launcher_shell.dart';
 import 'package:anime_waifu/utils/app_haptics.dart';
 import 'package:anime_waifu/utils/highlight_text.dart';
 import 'package:anime_waifu/utils/chat_pagination_helper.dart';
@@ -560,7 +561,9 @@ class _VoiceAiAppState extends State<VoiceAiApp> {
             home: AnimatedSplashScreen(
               nextScreen: _FirstLaunchGate(
                   child: AppLockWrapper(
-                      key: appLockKey, child: const ChatHomePage())),
+                      key: appLockKey, child: LauncherShell(
+                        chatWidget: const ChatHomePage(),
+                      ))),
             ),
           ),
         );
