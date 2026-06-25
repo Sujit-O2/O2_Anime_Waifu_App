@@ -1,0 +1,297 @@
+import 'dart:async';
+import 'package:device_apps/device_apps.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+/// App Drawer — displays all installed applications in a searchable grid.
+/// Uses device_apps package directly for reliable app listing.
+class AppDrawerPage extends StatefulWidget {
+  const AppDrawerPage({super.key});
+
+  @override
+  State<AppDrawerPage> createState() => _AppDrawerPageState();
+}
+
+class _AppDrawerPageState extends State<AppDrawerPage> {
+  List<Application> _allApps = [];
+  List<Application> _filteredApps = [];
+  bool _isLoading = true;
+  String _searchQuery = '';
+  final TextEditingController _searchController = TextEditingController();
+  Timer? _searchDebounce;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadApps();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _searchDebounce?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadApps() async {
+    try {
+      final apps = await DeviceApps.getInstalledApplications(
+        includeSystemApps: false,
+        onlyAppsWithLaunchIntent: true,
+        includeAppIcons: true,
+      );
+      apps.sort((a, b) => a.appName.toLowerCase().compareTo(b.appName.toLowerCase()));
+      if (mounted) {
+        setState(() {
+          _allApps = apps;
+          _filteredApps = apps;
+          _isLoading = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  void _filterApps(String query) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 200), () {
+      if (mounted) {
+        setState(() {
+          _searchQuery = query.toLowerCase();
+          if (_searchQuery.isEmpty) {
+            _filteredApps = _allApps;
+          } else {
+            _filteredApps = _allApps
+                .where((app) => app.appName.toLowerCase().contains(_searchQuery))
+                .toList();
+          }
+        });
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final topPadding = MediaQuery.of(context).padding.top;
+
+    return Scaffold(
+      backgroundColor: const Color(0xF008000F),
+      body: Column(
+        children: [
+          // Header
+          Padding(
+            padding: EdgeInsets.fromLTRB(20, topPadding + 16, 20, 12),
+            child: Row(
+              children: [
+                GestureDetector(
+                  onTap: () => Navigator.of(context).pop(),
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      color: Colors.white.withValues(alpha: 0.7),
+                      size: 22,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'All Apps',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                Text(
+                  '${_allApps.length}',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.4),
+                    fontSize: 13,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // Search Bar
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Container(
+              height: 44,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.08),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const SizedBox(width: 12),
+                  Icon(
+                    Icons.search_rounded,
+                    color: Colors.white.withValues(alpha: 0.4),
+                    size: 18,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      onChanged: _filterApps,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        fontSize: 14,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: 'Search apps...',
+                        hintStyle: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.3),
+                          fontSize: 14,
+                        ),
+                        border: InputBorder.none,
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                  ),
+                  if (_searchQuery.isNotEmpty)
+                    GestureDetector(
+                      onTap: () {
+                        _searchController.clear();
+                        _filterApps('');
+                      },
+                      child: Icon(
+                        Icons.close_rounded,
+                        color: Colors.white.withValues(alpha: 0.4),
+                        size: 18,
+                      ),
+                    ),
+                  const SizedBox(width: 12),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          // App Grid
+          Expanded(
+            child: _isLoading
+                ? Center(
+                    child: CircularProgressIndicator(
+                      color: Colors.white.withValues(alpha: 0.5),
+                      strokeWidth: 2,
+                    ),
+                  )
+                : _filteredApps.isEmpty
+                    ? Center(
+                        child: Text(
+                          'No apps found',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.4),
+                            fontSize: 14,
+                          ),
+                        ),
+                      )
+                    : GridView.builder(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 8),
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 4,
+                          mainAxisSpacing: 16,
+                          crossAxisSpacing: 8,
+                          childAspectRatio: 0.85,
+                        ),
+                        itemCount: _filteredApps.length,
+                        itemBuilder: (context, index) {
+                          final app = _filteredApps[index];
+                          return _AppTile(
+                            app: app,
+                            onTap: () => _launchApp(app),
+                          );
+                        },
+                      ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _launchApp(Application app) {
+    HapticFeedback.lightImpact();
+    DeviceApps.openApp(app.packageName);
+  }
+}
+
+class _AppTile extends StatelessWidget {
+  final Application app;
+  final VoidCallback onTap;
+
+  const _AppTile({required this.app, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.06),
+              ),
+            ),
+            child: app is ApplicationWithIcon
+                ? ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: Image.memory(
+                      (app as ApplicationWithIcon).icon,
+                      width: 48,
+                      height: 48,
+                      fit: BoxFit.cover,
+                    ),
+                  )
+                : Center(
+                    child: Text(
+                      app.appName.isNotEmpty
+                          ? app.appName[0].toUpperCase()
+                          : '?',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.7),
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            app.appName,
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.7),
+              fontSize: 10,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+}
