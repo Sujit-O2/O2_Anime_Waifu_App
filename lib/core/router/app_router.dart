@@ -226,6 +226,9 @@ import 'package:anime_waifu/screens/wellness/study_timer_page.dart';
 import 'package:anime_waifu/screens/wellness/wellness_reminders_page.dart';
 
 import 'package:anime_waifu/screens/utilities/editable_profile_page.dart';
+import 'package:anime_waifu/screens/launcher/o2_launcher_home.dart';
+import 'package:anime_waifu/screens/launcher/app_drawer_page.dart';
+import 'package:anime_waifu/screens/utilities/animated_splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -240,6 +243,11 @@ class AppRouter {
   AppRouter._();
 
   // ── Route Names ─────────────────────────────────────────────────────────
+  // ── O2 Launcher Routes ──────────────────────────────────────────────────
+  static const String launcherHome = '/launcher-home';
+  static const String launcherChat = '/launcher-chat';
+  static const String appDrawer = '/app-drawer';
+
   static const String wakeDebug = '/wake-debug';
   static const String profile = '/profile';
   static const String editableProfile = '/editable-profile';
@@ -467,6 +475,9 @@ class AppRouter {
 
   // ── Route Map ───────────────────────────────────────────────────────────
   static Map<String, WidgetBuilder> get routes => {
+        launcherHome: (_) => const O2LauncherHome(),
+        launcherChat: (_) => const ChatHomePage(),
+        appDrawer: (_) => const AppDrawerPage(),
         wakeDebug: (_) => const WakewordDebugPage(),
         profile: (_) => const ProfileScreen(),
         editableProfile: (_) => const EditableProfilePage(),

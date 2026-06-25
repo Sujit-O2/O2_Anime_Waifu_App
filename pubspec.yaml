@@ -53,6 +53,8 @@ dependencies:
   mobile_scanner: ^7.2.0
   qr_flutter: ^4.1.0
   android_intent_plus: ^6.0.0
+  device_apps: ^2.2.0
+  battery_plus: ^6.0.0
 
   sqflite: ^2.4.2
   path: ^1.9.1
