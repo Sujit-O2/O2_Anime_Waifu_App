@@ -8,7 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 
 // ══════════════════════════════════════════════════════════════════════════════
-// WakeWordService — zerotwo.onnx
+// WakeWordService — zerotwo_v3.onnx
 //
 // Model spec (confirmed by ONNX runtime inspection):
 //   INPUT  : 'melspectrogram'  shape=[1, 1, 80, 100]  float32
@@ -28,7 +28,7 @@ typedef WakeWordCallback = void Function(int keywordIndex);
 
 class WakeWordService {
   // ── Model asset ──────────────────────────────────────────────────────────
-  static const String _modelAsset = 'assets/wakeword/zerotwo.onnx';
+  static const String _modelAsset = 'assets/wakeword/zerotwo_v3.onnx';
 
   // ── ONNX session ─────────────────────────────────────────────────────────
   final OnnxRuntime _ort = OnnxRuntime();
@@ -63,18 +63,18 @@ class WakeWordService {
   static const int _targetFrames = 100; // 1.0 sec at 100 frames/sec
 
   // ── Multi-threshold confirmation engine ──────────────────────────────────
-  // Tuned for noisy environments: model outputs ~0.60–0.80 in noise, not 0.99+
-  static const double _fastPassThreshold = 0.85;
-  static const double _detectFloor = 0.60;
+  // Tuned for v3 model: lower thresholds so normal speech is recognized
+  static const double _fastPassThreshold = 0.78;
+  static const double _detectFloor = 0.55;
   static const int _confirmWindow = 8;
-  static const int _confirmQuorum = 4;
-  static const double _varianceCap = 0.015;
+  static const int _confirmQuorum = 3;
+  static const double _varianceCap = 0.025;
   final Float64List _confirmBuf = Float64List(_confirmWindow);
   int _confirmCount = 0;
   int _confirmWriteIndex = 0;
 
   // ── Energy gate ────────────────────────────────────────────────────────────
-  static const double _energyFloor = 0.008; // Lower threshold for noisy environments
+  static const double _energyFloor = 0.003;
 
   // ── Cooldown after a trigger ──────────────────────────────────────────────
   static const Duration _cooldown = Duration(seconds: 4);
@@ -121,7 +121,7 @@ class WakeWordService {
     try {
       _session = await _ort.createSessionFromAsset(_modelAsset);
       _initialized = true;
-      _log('zerotwo.onnx loaded ✅  [in=$_nMels×$_targetFrames → out=2]');
+      _log('zerotwo_v3.onnx loaded ✅  [in=$_nMels×$_targetFrames → out=2]');
     } catch (e) {
       _initialized = false;
       _log('init FAILED: $e');

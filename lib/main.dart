@@ -3145,11 +3145,11 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       return;
     }
 
-    // Auto-clear suspend flag only when STT is not actively recording. — prevents
-    // the flag from getting stuck after a wake→STT→response cycle.
-    // Prevents stuck suspend after wake→STT→response cycle
-    // while avoiding premature restart during an active STT session.
-    if (_suspendWakeWord && !_speechService.listening) {
+    // Auto-clear suspend flag only when STT is not actively recording and
+    // no manual mic session is in progress. Prevents the flag from getting
+    // stuck after a wake→STT→response cycle, while also preventing the wake
+    // word from restarting mid-session when user tapped the mic button.
+    if (_suspendWakeWord && !_speechService.listening && !_isManualMicSession) {
       AppLogger.info('WakeGuard', 'Auto-clearing _suspendWakeWord');
       _suspendWakeWord = false;
     }
@@ -5137,7 +5137,19 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     }
   }
 
+  bool _togglingMic = false;
+
   Future<void> _toggleManualMic() async {
+    if (_togglingMic) return;
+    _togglingMic = true;
+    try {
+      await _toggleManualMicInner();
+    } finally {
+      _togglingMic = false;
+    }
+  }
+
+  Future<void> _toggleManualMicInner() async {
     if (_isSpeaking) {
       await _ttsService.stop();
       if (!mounted) return;
