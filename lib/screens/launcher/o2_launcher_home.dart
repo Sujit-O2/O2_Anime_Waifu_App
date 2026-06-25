@@ -16,6 +16,10 @@ import 'package:anime_waifu/widgets/launcher/launcher_search_bar.dart';
 import 'package:anime_waifu/widgets/launcher/quick_settings_panel.dart';
 import 'package:anime_waifu/widgets/launcher/pomodoro_timer_widget.dart';
 import 'package:anime_waifu/widgets/launcher/world_clock_widget.dart';
+import 'package:anime_waifu/widgets/launcher/magic_eight_ball.dart';
+import 'package:anime_waifu/widgets/launcher/daily_quote_widget.dart';
+import 'package:anime_waifu/widgets/launcher/quick_notes_widget.dart';
+import 'package:anime_waifu/widgets/launcher/battery_tips_widget.dart';
 
 /// O2 Launcher Home Screen — the AI-first Android home screen replacement.
 ///
@@ -252,10 +256,32 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                             ],
                           ),
 
-                          const SizedBox(height: 16),
+                          const SizedBox(height: 12),
 
-                          // Pomodoro Timer
-                          const PomodoroTimerWidget(),
+                          // Battery Tips + Quick Notes row
+                          Row(
+                            children: [
+                              const Expanded(child: BatteryTipsWidget()),
+                              const SizedBox(width: 12),
+                              const Expanded(child: QuickNotesWidget()),
+                            ],
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          // Pomodoro + Quote row
+                          Row(
+                            children: [
+                              const Expanded(child: PomodoroTimerWidget()),
+                              const SizedBox(width: 12),
+                              const Expanded(child: DailyQuoteWidget()),
+                            ],
+                          ),
+
+                          const SizedBox(height: 12),
+
+                          // Magic 8-Ball
+                          const MagicEightBall(),
 
                           const SizedBox(height: 16),
 
