@@ -1,0 +1,308 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/services/launcher/android_bridge.dart';
+
+/// UpcomingEventsWidget — Countdown to next calendar event with animated timeline.
+///
+/// Shows a timeline view of upcoming events with time-remaining countdown.
+class UpcomingEventsWidget extends StatefulWidget {
+  const UpcomingEventsWidget({super.key});
+
+  @override
+  State<UpcomingEventsWidget> createState() => _UpcomingEventsWidgetState();
+}
+
+class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  List<CalendarEvent> _events = [];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 1200),
+      vsync: this,
+    )..forward();
+    _loadEvents();
+  }
+
+  Future<void> _loadEvents() async {
+    try {
+      final events = await AndroidBridge.instance.getTodayEvents();
+      if (mounted) {
+        // Filter to upcoming only
+        final now = DateTime.now();
+        final upcoming = events
+            .where((e) => e.start.isAfter(now))
+            .take(3)
+            .toList();
+        setState(() {
+          _events = upcoming;
+          _isLoading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  String _timeUntil(DateTime eventTime) {
+    final diff = eventTime.difference(DateTime.now());
+    if (diff.inDays > 0) return '${diff.inDays}d';
+    if (diff.inHours > 0) return '${diff.inHours}h';
+    if (diff.inMinutes > 0) return '${diff.inMinutes}m';
+    return 'now';
+  }
+
+  Color _eventColor(int index) {
+    const colors = [
+      Color(0xFFFF2D6F),
+      Color(0xFF8B5CF6),
+      Color(0xFF06B6D4),
+      Color(0xFFF59E0B),
+    ];
+    return colors[index % colors.length];
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            const Color(0xFF8B5CF6).withValues(alpha: 0.06),
+            Colors.white.withValues(alpha: 0.02),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: const Color(0xFF8B5CF6).withValues(alpha: 0.1),
+          width: 0.8,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF8B5CF6).withValues(alpha: 0.04),
+            blurRadius: 12,
+            spreadRadius: -4,
+          ),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.15),
+            blurRadius: 10,
+            spreadRadius: -4,
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Icon(
+                  Icons.event_rounded,
+                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.8),
+                  size: 13,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                'UPCOMING',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.4),
+                  fontSize: 9,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 2,
+                ),
+              ),
+              const Spacer(),
+              if (_events.isNotEmpty)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.06),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    '${_events.length}',
+                    style: GoogleFonts.orbitron(
+                      color: Colors.white.withValues(alpha: 0.5),
+                      fontSize: 9,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (_isLoading)
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: const Color(0xFF8B5CF6).withValues(alpha: 0.5),
+                  ),
+                ),
+              ),
+            )
+          else if (_events.isEmpty)
+            Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(
+                  'No upcoming events today ✨',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.35),
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            )
+          else
+            ...List.generate(_events.length, (i) {
+              final event = _events[i];
+              final color = _eventColor(i);
+              final timeStr =
+                  '${event.start.hour.toString().padLeft(2, '0')}:${event.start.minute.toString().padLeft(2, '0')}';
+              final countdown = _timeUntil(event.start);
+
+              return AnimatedBuilder(
+                animation: _controller,
+                builder: (context, _) {
+                  final t = Curves.easeOutCubic.transform(
+                    (_controller.value - i * 0.15).clamp(0.0, 1.0),
+                  );
+                  return Opacity(
+                    opacity: t,
+                    child: Transform.translate(
+                      offset: Offset(12 * (1 - t), 0),
+                      child: Padding(
+                        padding: EdgeInsets.only(bottom: i < _events.length - 1 ? 8 : 0),
+                        child: Row(
+                          children: [
+                            // Timeline dot + line
+                            SizedBox(
+                              width: 20,
+                              child: Column(
+                                children: [
+                                  Container(
+                                    width: 10,
+                                    height: 10,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: color,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: color.withValues(alpha: 0.4),
+                                          blurRadius: 6,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  if (i < _events.length - 1)
+                                    Container(
+                                      width: 1,
+                                      height: 16,
+                                      color: Colors.white.withValues(alpha: 0.08),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            // Event info
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    event.title,
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white.withValues(alpha: 0.85),
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    event.description.isNotEmpty
+                                        ? event.description
+                                        : 'No description',
+                                    style: GoogleFonts.outfit(
+                                      color: Colors.white.withValues(alpha: 0.35),
+                                      fontSize: 11,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            // Time + countdown
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text(
+                                  timeStr,
+                                  style: GoogleFonts.orbitron(
+                                    color: color.withValues(alpha: 0.8),
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 6, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: color.withValues(alpha: 0.1),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    countdown,
+                                    style: GoogleFonts.outfit(
+                                      color: color.withValues(alpha: 0.7),
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              );
+            }),
+        ],
+      ),
+    );
+  }
+}

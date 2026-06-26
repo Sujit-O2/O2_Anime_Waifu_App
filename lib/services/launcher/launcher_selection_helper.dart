@@ -32,7 +32,7 @@ class LauncherSelectionHelper {
 
   /// Show the launcher selection dialog.
   /// Returns true if user acknowledged, false if dismissed.
-  Future<bool> showIf Needed(BuildContext context) async {
+  Future<bool> showIfNeeded(BuildContext context) async {
     if (!await shouldShow()) return false;
 
     final result = await showDialog<bool>(

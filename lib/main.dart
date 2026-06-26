@@ -2853,6 +2853,8 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     try {
       AppLogger.info('WakeWord', 'Starting ONNX wake word initialization...');
       await _wakeWordService.init(_onWakeWordDetected);
+      // Apply strict/relaxed thresholds based on user setting
+      _wakeWordService.setStrictMode(_advancedStrictWake);
       _wakeWordReady = true;
       _wakeInitRetryTimer?.cancel();
       _wakeInitRetryCount = 0;

@@ -4,9 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 
-/// DailyQuoteWidget — Shows a random inspirational quote on the launcher.
-///
-/// Displays quote text, author, and a share button with fade-in animation.
+/// DailyQuoteWidget — Shows a random inspirational quote with premium glass UI.
 class DailyQuoteWidget extends StatefulWidget {
   const DailyQuoteWidget({super.key});
 
@@ -56,21 +54,55 @@ class _DailyQuoteWidgetState extends State<DailyQuoteWidget> {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: Colors.white.withValues(alpha: 0.08),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              const Color(0xFF8B5CF6).withValues(alpha: 0.06),
+              const Color(0xFF8B5CF6).withValues(alpha: 0.02),
+            ],
           ),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: const Color(0xFF8B5CF6).withValues(alpha: 0.1),
+            width: 0.8,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF8B5CF6).withValues(alpha: 0.04),
+              blurRadius: 12,
+              spreadRadius: -4,
+            ),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.15),
+              blurRadius: 10,
+              spreadRadius: -4,
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
+                Container(
+                  width: 22,
+                  height: 22,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF8B5CF6).withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Icon(
+                    Icons.format_quote_rounded,
+                    color: const Color(0xFF8B5CF6).withValues(alpha: 0.8),
+                    size: 13,
+                  ),
+                ),
+                const SizedBox(width: 8),
                 Text(
-                  'QUOTE OF THE DAY',
+                  'QUOTE',
                   style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.35),
+                    color: Colors.white.withValues(alpha: 0.4),
                     fontSize: 9,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 2,
@@ -84,10 +116,18 @@ class _DailyQuoteWidgetState extends State<DailyQuoteWidget> {
                       '"${_currentQuote.text}" — ${_currentQuote.author}',
                     );
                   },
-                  child: Icon(
-                    Icons.share_rounded,
-                    color: Colors.white.withValues(alpha: 0.3),
-                    size: 14,
+                  child: Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.06),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Icon(
+                      Icons.share_rounded,
+                      color: Colors.white.withValues(alpha: 0.4),
+                      size: 13,
+                    ),
                   ),
                 ),
               ],
@@ -107,11 +147,11 @@ class _DailyQuoteWidgetState extends State<DailyQuoteWidget> {
                 ),
               ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(
               '— ${_currentQuote.author}',
               style: GoogleFonts.outfit(
-                color: const Color(0xFFFF2D6F).withValues(alpha: 0.6),
+                color: const Color(0xFF8B5CF6).withValues(alpha: 0.6),
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),

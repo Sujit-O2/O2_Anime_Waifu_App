@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui';
 import 'package:flutter/material.dart';
 
 /// WallpaperEngine — Manages dynamic/animated wallpapers for the O2 Launcher.

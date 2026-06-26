@@ -24,8 +24,9 @@ class LauncherMemoryService {
 
     _db = await openDatabase(
       path,
-      version: 1,
+      version: 2,
       onCreate: _onCreate,
+      onUpgrade: _onUpgrade,
     );
 
     _initialized = true;
@@ -93,6 +94,35 @@ class LauncherMemoryService {
         created_at INTEGER NOT NULL
       )
     ''');
+
+    // Widget interaction analytics
+    await db.execute('''
+      CREATE TABLE widget_analytics (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        widget_id TEXT NOT NULL,
+        action TEXT NOT NULL,
+        tap_count INTEGER DEFAULT 1,
+        last_tapped INTEGER NOT NULL,
+        first_tapped INTEGER NOT NULL,
+        UNIQUE(widget_id, action)
+      )
+    ''');
+  }
+
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS widget_analytics (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          widget_id TEXT NOT NULL,
+          action TEXT NOT NULL,
+          tap_count INTEGER DEFAULT 1,
+          last_tapped INTEGER NOT NULL,
+          first_tapped INTEGER NOT NULL,
+          UNIQUE(widget_id, action)
+        )
+      ''');
+    }
   }
 
   // ── Preferences ─────────────────────────────────────────────────────
@@ -330,6 +360,95 @@ class LauncherMemoryService {
   Future<void> removeQuickAction(int id) async {
     if (_db == null) return;
     await _db!.delete('quick_actions', where: 'id = ?', whereArgs: [id]);
+  }
+
+  // ── Widget Analytics ──────────────────────────────────────────────
+
+  Future<void> trackWidgetInteraction(String widgetId, String action) async {
+    if (_db == null) return;
+    final now = DateTime.now().millisecondsSinceEpoch;
+
+    final existing = await _db!.query(
+      'widget_analytics',
+      where: 'widget_id = ? AND action = ?',
+      whereArgs: [widgetId, action],
+    );
+
+    if (existing.isNotEmpty) {
+      await _db!.update(
+        'widget_analytics',
+        {
+          'tap_count': (existing.first['tap_count'] as int) + 1,
+          'last_tapped': now,
+        },
+        where: 'widget_id = ? AND action = ?',
+        whereArgs: [widgetId, action],
+      );
+    } else {
+      await _db!.insert('widget_analytics', {
+        'widget_id': widgetId,
+        'action': action,
+        'tap_count': 1,
+        'last_tapped': now,
+        'first_tapped': now,
+      });
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getWidgetAnalytics({
+    String? widgetId,
+    int limit = 50,
+  }) async {
+    if (_db == null) return [];
+    if (widgetId != null) {
+      return await _db!.query(
+        'widget_analytics',
+        where: 'widget_id = ?',
+        whereArgs: [widgetId],
+        orderBy: 'tap_count DESC',
+        limit: limit,
+      );
+    }
+    return await _db!.query(
+      'widget_analytics',
+      orderBy: 'tap_count DESC',
+      limit: limit,
+    );
+  }
+
+  Future<Map<String, int>> getWidgetTapSummary() async {
+    if (_db == null) return {};
+    final results = await _db!.rawQuery(
+      'SELECT widget_id, SUM(tap_count) as total FROM widget_analytics GROUP BY widget_id ORDER BY total DESC',
+    );
+    return {
+      for (final row in results)
+        row['widget_id'] as String: row['total'] as int,
+    };
+  }
+
+  // ── Widget Order Persistence ───────────────────────────────────────
+
+  Future<void> saveWidgetOrder(List<String> order) async {
+    await setPreference('widget_order', order.join(','));
+  }
+
+  Future<List<String>> getWidgetOrder() async {
+    final saved = await getPreference('widget_order');
+    if (saved == null || saved.isEmpty) return [];
+    return saved.split(',');
+  }
+
+  // ── Hidden Sections Persistence ──────────────────────────────────
+
+  Future<void> saveHiddenSections(Set<String> sections) async {
+    await setPreference('hidden_sections', sections.join(','));
+  }
+
+  Future<Set<String>> getHiddenSections() async {
+    final saved = await getPreference('hidden_sections');
+    if (saved == null || saved.isEmpty) return {};
+    return saved.split(',').toSet();
   }
 
   // ── Cleanup ─────────────────────────────────────────────────────────

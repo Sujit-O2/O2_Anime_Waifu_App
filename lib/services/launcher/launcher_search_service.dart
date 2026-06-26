@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/material.dart';
 import 'package:device_apps/device_apps.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 
@@ -126,7 +127,7 @@ class LauncherSearchService {
       _SettingItem('Volume', 'volume', Icons.volume_up_rounded),
       _SettingItem('Battery', 'battery', Icons.battery_std_rounded),
       _SettingItem('Display', 'display', Icons.display_settings_rounded),
-      _SettingItem('Sound', 'sound', Icons.sound_settings_rounded),
+      _SettingItem('Sound', 'sound', Icons.equalizer_rounded),
       _SettingItem('Storage', 'storage', Icons.storage_rounded),
       _SettingItem('Apps', 'apps', Icons.apps_rounded),
       _SettingItem('Notifications', 'notifications', Icons.notifications_rounded),

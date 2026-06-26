@@ -7,10 +7,10 @@ class LoremIpsumGenerator extends StatefulWidget {
   const LoremIpsumGenerator({super.key});
 
   @override
-  State>LoremIpsumGenerator> createState() => _LoremIpsumGeneratorState();
+  State<LoremIpsumGenerator> createState() => _LoremIpsumGeneratorState();
 }
 
-class _LoremIpsumGeneratorState extends State>LoremIpsumGenerator> {
+class _LoremIpsumGeneratorState extends State<LoremIpsumGenerator> {
   int _paragraphs = 3;
   String _output = '';
 

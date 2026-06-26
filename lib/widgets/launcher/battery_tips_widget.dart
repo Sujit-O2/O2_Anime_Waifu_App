@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 
-/// BatteryTipsWidget — Shows battery info and smart tips.
+/// BatteryTipsWidget — Shows battery info and smart tips with premium glass UI.
 class BatteryTipsWidget extends StatefulWidget {
   const BatteryTipsWidget({super.key});
 
@@ -52,29 +52,57 @@ class _BatteryTipsWidgetState extends State<BatteryTipsWidget> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.05),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.08),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            _color.withValues(alpha: 0.04),
+            Colors.white.withValues(alpha: 0.02),
+          ],
         ),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: _color.withValues(alpha: 0.1),
+          width: 0.8,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: _color.withValues(alpha: 0.04),
+            blurRadius: 12,
+            spreadRadius: -4,
+          ),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.15),
+            blurRadius: 10,
+            spreadRadius: -4,
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(
-                _batteryInfo.isCharging
-                    ? Icons.battery_charging_full_rounded
-                    : Icons.battery_std_rounded,
-                color: _color,
-                size: 16,
+              Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  color: _color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Icon(
+                  _batteryInfo.isCharging
+                      ? Icons.battery_charging_full_rounded
+                      : Icons.battery_std_rounded,
+                  color: _color.withValues(alpha: 0.9),
+                  size: 13,
+                ),
               ),
               const SizedBox(width: 8),
               Text(
                 'BATTERY',
                 style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.35),
+                  color: Colors.white.withValues(alpha: 0.4),
                   fontSize: 9,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 2,
@@ -87,7 +115,7 @@ class _BatteryTipsWidgetState extends State<BatteryTipsWidget> {
                   style: GoogleFonts.orbitron(
                     color: _color,
                     fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
             ],
@@ -99,7 +127,7 @@ class _BatteryTipsWidgetState extends State<BatteryTipsWidget> {
               borderRadius: BorderRadius.circular(3),
               child: LinearProgressIndicator(
                 value: fraction,
-                backgroundColor: Colors.white.withValues(alpha: 0.08),
+                backgroundColor: Colors.white.withValues(alpha: 0.06),
                 valueColor: AlwaysStoppedAnimation(_color),
                 minHeight: 4,
               ),

@@ -1,5 +1,6 @@
 import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/debug/wakeword_debug.dart';
+import 'package:anime_waifu/main.dart' show ChatHomePage;
 
 import 'package:anime_waifu/screens/ai_tools/ai_art_generator_page.dart';
 import 'package:anime_waifu/screens/ai_tools/ai_debug_panel_page.dart';
