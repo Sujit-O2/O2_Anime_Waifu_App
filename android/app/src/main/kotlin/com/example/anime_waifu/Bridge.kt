@@ -14,7 +14,7 @@ import android.bluetooth.BluetoothManager
 import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
-import android.provider.AlarmClockProvider
+import android.provider.AlarmClock
 import android.provider.CalendarContract
 import android.provider.ContactsContract
 import android.provider.Settings
@@ -506,11 +506,11 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         val label = call.argument<String>("label") ?: "O2 Alarm"
 
         try {
-            val intent = Intent(AlarmClockProvider.ACTION_SET_ALARM).apply {
-                putExtra(AlarmClockProvider.EXTRA_HOUR, hour)
-                putExtra(AlarmClockProvider.EXTRA_MINUTES, minute)
-                putExtra(AlarmClockProvider.EXTRA_MESSAGE, label)
-                putExtra(AlarmClockProvider.EXTRA_SKIP_UI, true)
+            val intent = Intent(AlarmClock.ACTION_SET_ALARM).apply {
+                putExtra(AlarmClock.EXTRA_HOUR, hour)
+                putExtra(AlarmClock.EXTRA_MINUTES, minute)
+                putExtra(AlarmClock.EXTRA_MESSAGE, label)
+                putExtra(AlarmClock.EXTRA_SKIP_UI, true)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent)

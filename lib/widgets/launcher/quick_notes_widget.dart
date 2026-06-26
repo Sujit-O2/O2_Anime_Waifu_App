@@ -3,9 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
 
-/// QuickNotesWidget — Sticky-note style widget for the launcher home.
-///
-/// Tap to add/edit a quick note that persists to SQLite.
+/// QuickNotesWidget — Sticky-note style widget with premium glass UI.
 class QuickNotesWidget extends StatefulWidget {
   const QuickNotesWidget({super.key});
 
@@ -33,7 +31,8 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
 
   Future<void> _loadNote() async {
     try {
-      final note = await LauncherMemoryService.instance.getPreference('launcher_quick_note');
+      final note =
+          await LauncherMemoryService.instance.getPreference('launcher_quick_note');
       if (note != null && mounted) {
         setState(() {
           _savedNote = note;
@@ -54,7 +53,6 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
       });
       return;
     }
-
     await LauncherMemoryService.instance.setPreference('launcher_quick_note', text);
     setState(() {
       _savedNote = text;
@@ -78,27 +76,55 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: const Color(0xFFF59E0B).withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: const Color(0xFFF59E0B).withValues(alpha: 0.15),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              const Color(0xFFF59E0B).withValues(alpha: 0.06),
+              const Color(0xFFF59E0B).withValues(alpha: 0.02),
+            ],
           ),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+            width: 0.8,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFFF59E0B).withValues(alpha: 0.04),
+              blurRadius: 12,
+              spreadRadius: -4,
+            ),
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.15),
+              blurRadius: 10,
+              spreadRadius: -4,
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(
-                  Icons.sticky_note_2_rounded,
-                  color: const Color(0xFFF59E0B).withValues(alpha: 0.7),
-                  size: 16,
+                Container(
+                  width: 22,
+                  height: 22,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Icon(
+                    Icons.sticky_note_2_rounded,
+                    color: const Color(0xFFF59E0B).withValues(alpha: 0.8),
+                    size: 13,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Text(
                   'QUICK NOTE',
                   style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.35),
+                    color: Colors.white.withValues(alpha: 0.4),
                     fontSize: 9,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 2,
@@ -116,10 +142,18 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
                         _controller.text = _savedNote;
                       }
                     },
-                    child: Icon(
-                      _isEditing ? Icons.check_rounded : Icons.edit_rounded,
-                      color: Colors.white.withValues(alpha: 0.4),
-                      size: 14,
+                    child: Container(
+                      width: 24,
+                      height: 24,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.06),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Icon(
+                        _isEditing ? Icons.check_rounded : Icons.edit_rounded,
+                        color: const Color(0xFFF59E0B).withValues(alpha: 0.7),
+                        size: 13,
+                      ),
                     ),
                   ),
               ],
@@ -159,7 +193,7 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
               Text(
                 'Tap to add a note...',
                 style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.3),
+                  color: Colors.white.withValues(alpha: 0.25),
                   fontSize: 13,
                   fontStyle: FontStyle.italic,
                 ),

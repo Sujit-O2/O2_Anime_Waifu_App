@@ -7,7 +7,8 @@ import 'package:google_fonts/google_fonts.dart';
 /// App Drawer — displays all installed applications in a searchable grid.
 /// Uses device_apps package directly for reliable app listing.
 class AppDrawerPage extends StatefulWidget {
-  const AppDrawerPage({super.key});
+  final VoidCallback? onClose;
+  const AppDrawerPage({super.key, this.onClose});
 
   @override
   State<AppDrawerPage> createState() => _AppDrawerPageState();
@@ -86,7 +87,7 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
             child: Row(
               children: [
                 GestureDetector(
-                  onTap: () => Navigator.of(context).pop(),
+                  onTap: () => widget.onClose != null ? widget.onClose!() : Navigator.of(context).pop(),
                   child: Container(
                     width: 36,
                     height: 36,

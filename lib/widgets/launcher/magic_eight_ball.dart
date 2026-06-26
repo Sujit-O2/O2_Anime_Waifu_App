@@ -3,9 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// MagicEightBall — Interactive fortune/magic 8-ball widget for the launcher.
-///
-/// Tap to shake and get a random anime-style response with particle effects.
+/// MagicEightBall — Interactive fortune/magic 8-ball with premium glass UI.
 class MagicEightBall extends StatefulWidget {
   const MagicEightBall({super.key});
 
@@ -18,7 +16,7 @@ class _MagicEightBallState extends State<MagicEightBall>
   late AnimationController _shakeController;
   String _response = 'Tap to ask~';
   Color _responseColor = Colors.white54;
-  final _random = Random();
+  final _random = math.Random();
 
   static const _responses = [
     ('It is certain~! ✨', Color(0xFF06B6D4)),
@@ -80,22 +78,53 @@ class _MagicEightBallState extends State<MagicEightBall>
         child: Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.05),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.08),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                _responseColor.withValues(alpha: 0.04),
+                Colors.white.withValues(alpha: 0.02),
+              ],
             ),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(
+              color: _responseColor.withValues(alpha: 0.1),
+              width: 0.8,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: _responseColor.withValues(alpha: 0.04),
+                blurRadius: 12,
+                spreadRadius: -4,
+              ),
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.15),
+                blurRadius: 10,
+                spreadRadius: -4,
+              ),
+            ],
           ),
           child: Column(
             children: [
               Row(
                 children: [
-                  const Text('🎱', style: TextStyle(fontSize: 16)),
+                  Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      color: _responseColor.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: const Text(
+                      '🎱',
+                      style: TextStyle(fontSize: 13),
+                    ),
+                  ),
                   const SizedBox(width: 8),
                   Text(
                     'MAGIC 8-BALL',
                     style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.35),
+                      color: Colors.white.withValues(alpha: 0.4),
                       fontSize: 9,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 2,

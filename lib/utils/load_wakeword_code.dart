@@ -64,20 +64,22 @@ class WakeWordService {
 
   // ── Multi-threshold confirmation engine ──────────────────────────────────
   // Tuned for v3 model: lower thresholds so normal speech is recognized
-  static const double _fastPassThreshold = 0.78;
-  static const double _detectFloor = 0.55;
-  static const int _confirmWindow = 8;
-  static const int _confirmQuorum = 3;
-  static const double _varianceCap = 0.025;
-  final Float64List _confirmBuf = Float64List(_confirmWindow);
+  // Thresholds are mutable — set via setStrictMode().
+  double _fastPassThreshold = 0.78;
+  double _detectFloor = 0.55;
+  int _confirmWindow = 8;
+  int _confirmQuorum = 3;
+  double _varianceCap = 0.025;
+  final Float64List _confirmBuf = Float64List(10); // max window size (strict=10)
   int _confirmCount = 0;
   int _confirmWriteIndex = 0;
+  bool _isStrictMode = false;
 
   // ── Energy gate ────────────────────────────────────────────────────────────
-  static const double _energyFloor = 0.003;
+  double _energyFloor = 0.003;
 
   // ── Cooldown after a trigger ──────────────────────────────────────────────
-  static const Duration _cooldown = Duration(seconds: 4);
+  Duration _cooldown = const Duration(seconds: 4);
   DateTime? _lastTrigger;
 
   // ── Recent audio buffer (2-sec window for STT hand-off) ──────────────────
@@ -90,6 +92,7 @@ class WakeWordService {
   static const List<String> _labels = ['zerotwo'];
   List<String> get loadedKeywords => _labels;
   bool get isRunning => _running;
+  bool get isStrictMode => _isStrictMode;
   void configure({String? accessKeyOverride}) {}
   void testTriggerByIndex(int i) => _onDetected?.call(i);
   Float32List getRecentAudio() {
@@ -105,6 +108,36 @@ class WakeWordService {
   }
 
   static bool enableDebugLogging = true;
+
+  // ── Strict / Relaxed mode ─────────────────────────────────────────────────
+  /// Adjusts detection thresholds. Call before start() or while running.
+  /// [strict] = true  → fewer false positives (higher thresholds)
+  /// [strict] = false → easier to trigger (current defaults)
+  void setStrictMode(bool strict) {
+    _isStrictMode = strict;
+    if (strict) {
+      _fastPassThreshold = 0.88;   // was 0.78
+      _detectFloor = 0.65;         // was 0.55
+      _confirmWindow = 8;          // keep at 8 — buffer sized to match
+      _confirmQuorum = 5;          // was 3
+      _varianceCap = 0.018;        // was 0.025
+      _energyFloor = 0.006;        // was 0.003
+      _cooldown = const Duration(seconds: 5); // was 4s
+    } else {
+      _fastPassThreshold = 0.78;
+      _detectFloor = 0.55;
+      _confirmWindow = 8;
+      _confirmQuorum = 3;
+      _varianceCap = 0.025;
+      _energyFloor = 0.003;
+      _cooldown = const Duration(seconds: 4);
+    }
+    _clearConfirmation();
+    _log('Thresholds updated → ${strict ? 'STRICT' : 'RELAXED'} '
+        '(pass=$_fastPassThreshold floor=$_detectFloor '
+        'quorum=$_confirmQuorum/$_confirmWindow '
+        'varCap=$_varianceCap energy=$_energyFloor)');
+  }
 
   // ── Public API ────────────────────────────────────────────────────────────
 
@@ -420,26 +453,27 @@ class WakeWordService {
       if (_confirmCount >= _confirmQuorum) {
         var aboveFloor = 0;
         var sum = 0.0;
-        for (int i = 0; i < _confirmCount; i++) {
+        final count = math.min(_confirmCount, _confirmWindow);
+        for (int i = 0; i < count; i++) {
           final p = _confirmBuf[i];
           if (p >= _detectFloor) aboveFloor++;
           sum += p;
         }
-        final mean = sum / _confirmCount;
+        final mean = sum / count;
         double varSum = 0;
-        for (int i = 0; i < _confirmCount; i++) {
+        for (int i = 0; i < count; i++) {
           final p = _confirmBuf[i];
           varSum += (p - mean) * (p - mean);
         }
-        final stdDev = math.sqrt(varSum / _confirmCount);
+        final stdDev = math.sqrt(varSum / count);
 
         if (enableDebugLogging && kDebugMode) {
-          _logV('Confirming: $aboveFloor/$_confirmWindow above floor '
+          _logV('Confirming: $aboveFloor/$count above floor '
               'stdDev=${stdDev.toStringAsFixed(4)} cap=$_varianceCap');
         }
 
         if (aboveFloor >= _confirmQuorum && stdDev <= _varianceCap) {
-          _log('✅ CONFIRMED ($aboveFloor/$_confirmWindow, '
+          _log('✅ CONFIRMED ($aboveFloor/$count, '
               'stdDev=${stdDev.toStringAsFixed(4)})');
           _clearConfirmation();
           _fire();

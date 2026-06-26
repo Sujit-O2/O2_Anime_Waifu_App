@@ -92,7 +92,7 @@ class _RegexTesterState extends State<RegexTester> {
               onChanged: (_) => _test(),
               style: GoogleFonts.firaCode(fontSize: 13, color: const Color(0xFF4CAF50)),
               decoration: InputDecoration(
-                hintText: 'Pattern: ^\\d{3}-\\d{4}$',
+                hintText: r'Pattern: ^\d{3}-\d{4}$',
                 hintStyle: GoogleFonts.firaCode(fontSize: 12, color: Colors.white24),
                 prefixText: '/ ',
                 prefixStyle: GoogleFonts.firaCode(fontSize: 13, color: Colors.white38),

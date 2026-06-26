@@ -120,7 +120,7 @@ class _GestureControllerState extends State<GestureController>
     _initialPinchDistance = 0;
   }
 
-  double _getPinchDistance(ScaleStartDetails details) {
+  double _getPinchDistance(dynamic details) {
     final pointers = details.pointerCount;
     if (pointers < 2) return 0;
 
