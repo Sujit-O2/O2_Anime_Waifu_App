@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// PomodoroTimerWidget — Premium compact pomodoro timer with gradient ring.
 class PomodoroTimerWidget extends StatefulWidget {
@@ -15,6 +16,7 @@ class _PomodoroTimerWidgetState extends State<PomodoroTimerWidget>
     with SingleTickerProviderStateMixin {
   static const int _workMinutes = 25;
   static const int _breakMinutes = 5;
+  static const String _sessionsKey = 'pomodoro_sessions';
 
   late AnimationController _progressController;
   Timer? _timer;
@@ -27,11 +29,24 @@ class _PomodoroTimerWidgetState extends State<PomodoroTimerWidget>
   @override
   void initState() {
     super.initState();
+    _sessionsCompleted = _loadSessionCount();
     _progressController = AnimationController(
       duration: Duration(seconds: _totalSeconds),
       vsync: this,
       value: 1.0,
     );
+  }
+
+  int _loadSessionCount() {
+    try {
+      return PrefsCache.instance.getInt(_sessionsKey) ?? 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  Future<void> _saveSessions() async {
+    await PrefsCache.instance.setInt(_sessionsKey, _sessionsCompleted);
   }
 
   @override
@@ -47,6 +62,7 @@ class _PomodoroTimerWidgetState extends State<PomodoroTimerWidget>
     _progressController.duration = Duration(seconds: _remainingSeconds);
     _progressController.reverse(from: 1.0);
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) { timer.cancel(); return; }
       if (_remainingSeconds <= 0) {
         _onTimerComplete();
         return;
@@ -58,34 +74,39 @@ class _PomodoroTimerWidgetState extends State<PomodoroTimerWidget>
   void _pauseTimer() {
     _timer?.cancel();
     _progressController.stop();
-    setState(() => _isRunning = false);
+    if (mounted) setState(() => _isRunning = false);
   }
 
   void _resetTimer() {
     _timer?.cancel();
     _progressController.stop();
     _progressController.value = 1.0;
-    setState(() {
-      _isRunning = false;
-      _isBreak = false;
-      _remainingSeconds = _workMinutes * 60;
-      _totalSeconds = _workMinutes * 60;
-    });
+    if (mounted) {
+      setState(() {
+        _isRunning = false;
+        _isBreak = false;
+        _remainingSeconds = _workMinutes * 60;
+        _totalSeconds = _workMinutes * 60;
+      });
+    }
   }
 
   void _onTimerComplete() {
     _timer?.cancel();
     HapticFeedback.heavyImpact();
+    if (!mounted) return;
     if (!_isBreak) {
       _sessionsCompleted++;
+      _saveSessions();
       setState(() {
         _isBreak = true;
         _remainingSeconds = _breakMinutes * 60;
         _totalSeconds = _breakMinutes * 60;
         _isRunning = false;
       });
-      _progressController.duration = Duration(seconds: _breakMinutes * 60);
+      _progressController.duration = const Duration(seconds: _breakMinutes * 60);
       _progressController.value = 1.0;
+      _progressController.reverse(from: 1.0);
     } else {
       setState(() {
         _isBreak = false;
@@ -93,7 +114,7 @@ class _PomodoroTimerWidgetState extends State<PomodoroTimerWidget>
         _totalSeconds = _workMinutes * 60;
         _isRunning = false;
       });
-      _progressController.duration = Duration(seconds: _workMinutes * 60);
+      _progressController.duration = const Duration(seconds: _workMinutes * 60);
       _progressController.value = 1.0;
     }
   }

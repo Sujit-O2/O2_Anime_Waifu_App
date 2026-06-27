@@ -44,9 +44,9 @@ class SpeechService {
   static const Duration _silenceStopAfter = Duration(milliseconds: 2000);
   static const Duration _minListenBeforeSilenceCheck =
       Duration(milliseconds: 800);
-  static const Duration _noSpeechAbortAfter = Duration(seconds: 3);
+  static const Duration _noSpeechAbortAfter = Duration(seconds: 4);
   static const double _voiceThresholdDb =
-      -22.0; // Stricter — ignore background noise, only detect real voice
+      -30.0; // Relaxed to catch normal speech on most devices
   static const Duration _transcriptionTimeout = Duration(seconds: 8);
   static const int _minUsefulAudioBytes = 1024;
 

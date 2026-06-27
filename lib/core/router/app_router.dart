@@ -229,7 +229,6 @@ import 'package:anime_waifu/screens/wellness/wellness_reminders_page.dart';
 import 'package:anime_waifu/screens/utilities/editable_profile_page.dart';
 import 'package:anime_waifu/screens/launcher/o2_launcher_home.dart';
 import 'package:anime_waifu/screens/launcher/app_drawer_page.dart';
-import 'package:anime_waifu/screens/utilities/animated_splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 

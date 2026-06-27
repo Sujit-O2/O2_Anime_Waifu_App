@@ -27,6 +27,11 @@ import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 typedef WakeWordCallback = void Function(int keywordIndex);
 
 class WakeWordService {
+  // ── Singleton pattern ─────────────────────────────────────────────────────
+  static WakeWordService? _instance;
+  factory WakeWordService() => _instance ??= WakeWordService._();
+  WakeWordService._();
+
   // ── Model asset ──────────────────────────────────────────────────────────
   static const String _modelAsset = 'assets/wakeword/zerotwo_v3.onnx';
 
@@ -70,7 +75,7 @@ class WakeWordService {
   int _confirmWindow = 8;
   int _confirmQuorum = 3;
   double _varianceCap = 0.025;
-  final Float64List _confirmBuf = Float64List(10); // max window size (strict=10)
+  final Float64List _confirmBuf = Float64List(8); // matches _confirmWindow
   int _confirmCount = 0;
   int _confirmWriteIndex = 0;
   bool _isStrictMode = false;
@@ -453,7 +458,7 @@ class WakeWordService {
       if (_confirmCount >= _confirmQuorum) {
         var aboveFloor = 0;
         var sum = 0.0;
-        final count = math.min(_confirmCount, _confirmWindow);
+        final count = _confirmCount;
         for (int i = 0; i < count; i++) {
           final p = _confirmBuf[i];
           if (p >= _detectFloor) aboveFloor++;

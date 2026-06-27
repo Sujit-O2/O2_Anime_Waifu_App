@@ -29,15 +29,28 @@ class _WeatherCardWidgetState extends State<WeatherCardWidget>
         if (mounted && weather.isNotEmpty) {
           setState(() {
             _weatherText = weather;
-            _temp = weather;
+            _temp = _extractTemperature(weather);
             _isLoaded = true;
           });
+          return;
         }
       }
     } catch (_) {}
     if (mounted && !_isLoaded) {
-      setState(() => _weatherText = 'Weather unavailable');
+      setState(() {
+        _weatherText = 'Weather unavailable';
+        _isLoaded = true;
+      });
     }
+  }
+
+  String _extractTemperature(String text) {
+    final regex = RegExp(r'([\d.]+)\s*C');
+    final match = regex.firstMatch(text);
+    if (match != null) {
+      return '${match.group(1)}°C';
+    }
+    return '--';
   }
 
   IconData get _weatherIcon {
@@ -47,9 +60,18 @@ class _WeatherCardWidgetState extends State<WeatherCardWidget>
     if (lower.contains('rain') || lower.contains('drizzle')) return Icons.grain_rounded;
     if (lower.contains('snow')) return Icons.ac_unit_rounded;
     if (lower.contains('storm') || lower.contains('thunder')) return Icons.thunderstorm_rounded;
-    if (lower.contains('fog') || lower.contains('mist')) return Icons.foggy_rounded;
+    if (lower.contains('fog') || lower.contains('mist')) return Icons.cloud_queue_rounded;
     if (lower.contains('wind')) return Icons.air_rounded;
     return Icons.wb_cloudy_rounded;
+  }
+
+  String get _weatherDescription {
+    final regex = RegExp(r'([^:]+):\s*([^,]+)');
+    final match = regex.firstMatch(_weatherText);
+    if (match != null) {
+      return match.group(2)?.trim() ?? _weatherText;
+    }
+    return _weatherText;
   }
 
   @override
@@ -136,7 +158,7 @@ class _WeatherCardWidgetState extends State<WeatherCardWidget>
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      _weatherText,
+                      _weatherDescription,
                       style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.45),
                         fontSize: 11,

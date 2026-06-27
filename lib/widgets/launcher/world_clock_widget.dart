@@ -13,17 +13,20 @@ class WorldClockWidget extends StatefulWidget {
 class _WorldClockWidgetState extends State<WorldClockWidget> {
   DateTime _now = DateTime.now();
   Timer? _timer;
+  late final int _localOffset;
 
-  static const List<_ClockZone> _zones = [
-    _ClockZone('Local', 0, '🏠'),
-    _ClockZone('Tokyo', 9, '🇯🇵'),
-    _ClockZone('New York', -5, '🗽'),
-    _ClockZone('London', 0, '🇬🇧'),
-  ];
+  late final List<_ClockZone> _zones;
 
   @override
   void initState() {
     super.initState();
+    _localOffset = DateTime.now().timeZoneOffset.inHours;
+    _zones = [
+      _ClockZone('Local', _localOffset, '🏠'),
+      const _ClockZone('Tokyo', 9, '🇯🇵'),
+      const _ClockZone('New York', -5, '🗽'),
+      const _ClockZone('London', 0, '🇬🇧'),
+    ];
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() => _now = DateTime.now());
     });
@@ -98,7 +101,8 @@ class _WorldClockWidgetState extends State<WorldClockWidget> {
           ),
           const SizedBox(height: 12),
           ...(_zones.map((zone) {
-            final displayTime = _now.add(Duration(hours: zone.offset));
+            final utc = _now.toUtc();
+            final displayTime = utc.add(Duration(hours: zone.offset));
             final timeStr =
                 '${displayTime.hour.toString().padLeft(2, '0')}:${displayTime.minute.toString().padLeft(2, '0')}';
             final isNoon = displayTime.hour >= 12;

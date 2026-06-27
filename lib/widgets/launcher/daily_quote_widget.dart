@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:anime_waifu/services/utilities_core/quote_service.dart';
 
 /// DailyQuoteWidget — Shows a random inspirational quote with premium glass UI.
 class DailyQuoteWidget extends StatefulWidget {
@@ -13,37 +14,21 @@ class DailyQuoteWidget extends StatefulWidget {
 }
 
 class _DailyQuoteWidgetState extends State<DailyQuoteWidget> {
-  late _Quote _currentQuote;
+  late String _currentQuoteText;
   final _random = Random();
-
-  static const _quotes = [
-    _Quote('The only way to do great work is to love what you do.', 'Steve Jobs'),
-    _Quote('In the middle of difficulty lies opportunity.', 'Albert Einstein'),
-    _Quote('Life is what happens when you\'re busy making other plans.', 'John Lennon'),
-    _Quote('The future belongs to those who believe in the beauty of their dreams.', 'Eleanor Roosevelt'),
-    _Quote('It does not matter how slowly you go as long as you do not stop.', 'Confucius'),
-    _Quote('Believe you can and you\'re halfway there.', 'Theodore Roosevelt'),
-    _Quote('Success is not final, failure is not fatal: it is the courage to continue that counts.', 'Winston Churchill'),
-    _Quote('The best time to plant a tree was 20 years ago. The second best time is now.', 'Chinese Proverb'),
-    _Quote('Your time is limited, don\'t waste it living someone else\'s life.', 'Steve Jobs'),
-    _Quote('Dream big, start small, act now.', 'Robin Sharma'),
-    _Quote('The only impossible journey is the one you never begin.', 'Tony Robbins'),
-    _Quote('What we think, we become.', 'Buddha'),
-    _Quote('Stay hungry, stay foolish.', 'Steve Jobs'),
-    _Quote('Be the change you wish to see in the world.', 'Mahatma Gandhi'),
-    _Quote('Happiness is not something ready made. It comes from your own actions.', 'Dalai Lama'),
-  ];
 
   @override
   void initState() {
     super.initState();
-    _currentQuote = _quotes[_random.nextInt(_quotes.length)];
+    _currentQuoteText = QuoteService.getDailyQuote();
   }
 
   void _nextQuote() {
     HapticFeedback.lightImpact();
     setState(() {
-      _currentQuote = _quotes[_random.nextInt(_quotes.length)];
+      _currentQuoteText = _random.nextDouble() < 0.3
+          ? QuoteService.getRandomZeroTwoQuote()
+          : QuoteService.getDailyQuote();
     });
   }
 
@@ -112,9 +97,7 @@ class _DailyQuoteWidgetState extends State<DailyQuoteWidget> {
                 GestureDetector(
                   onTap: () {
                     HapticFeedback.lightImpact();
-                    Share.share(
-                      '"${_currentQuote.text}" — ${_currentQuote.author}',
-                    );
+                    Share.share(_currentQuoteText);
                   },
                   child: Container(
                     width: 24,
@@ -136,8 +119,8 @@ class _DailyQuoteWidgetState extends State<DailyQuoteWidget> {
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 400),
               child: Text(
-                _currentQuote.text,
-                key: ValueKey(_currentQuote.text),
+                _currentQuoteText,
+                key: ValueKey(_currentQuoteText),
                 style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.8),
                   fontSize: 13,
@@ -148,14 +131,6 @@ class _DailyQuoteWidgetState extends State<DailyQuoteWidget> {
               ),
             ),
             const SizedBox(height: 6),
-            Text(
-              '— ${_currentQuote.author}',
-              style: GoogleFonts.outfit(
-                color: const Color(0xFF8B5CF6).withValues(alpha: 0.6),
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
           ],
         ),
       ),
@@ -163,8 +138,4 @@ class _DailyQuoteWidgetState extends State<DailyQuoteWidget> {
   }
 }
 
-class _Quote {
-  final String text;
-  final String author;
-  const _Quote(this.text, this.author);
-}
+

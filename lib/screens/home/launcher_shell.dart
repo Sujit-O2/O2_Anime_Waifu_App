@@ -33,7 +33,6 @@ class _LauncherShellState extends State<LauncherShell>
     with SingleTickerProviderStateMixin {
   int _currentIndex = 0;
   bool _showAppDrawer = false;
-  int _previousIndex = 0;
   late final AnimationController _tabFadeController;
 
   void _openChat() => _switchTab(1);
@@ -43,7 +42,6 @@ class _LauncherShellState extends State<LauncherShell>
   void _switchTab(int index) {
     if (index == _currentIndex) return;
     setState(() {
-      _previousIndex = _currentIndex;
       _currentIndex = index;
     });
     _tabFadeController.forward(from: 0);
@@ -67,7 +65,7 @@ class _LauncherShellState extends State<LauncherShell>
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: _currentIndex == 0 && !_showAppDrawer,
+      canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) {
           if (_showAppDrawer) {
@@ -148,6 +146,7 @@ class _BottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
         child: Container(

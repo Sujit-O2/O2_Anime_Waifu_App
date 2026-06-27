@@ -104,11 +104,22 @@ class _LauncherSearchBarState extends State<LauncherSearchBar> {
         }
         break;
       case SearchResultType.setting:
-        // Open settings for the specific item
+        _openSetting(result.title);
         break;
       case SearchResultType.action:
         _handleQuickAction(result.actionKey ?? '');
         break;
+    }
+  }
+
+  void _openSetting(String title) {
+    final lower = title.toLowerCase();
+    if (lower.contains('wifi')) {
+      AndroidBridge.instance.openApp('com.android.settings');
+    } else if (lower.contains('bluetooth')) {
+      AndroidBridge.instance.openApp('com.android.settings');
+    } else if (lower.contains('brightness')) {
+      AndroidBridge.instance.openApp('com.android.settings');
     }
   }
 
@@ -118,7 +129,7 @@ class _LauncherSearchBarState extends State<LauncherSearchBar> {
         AndroidBridge.instance.toggleFlashlight();
         break;
       case 'calculator':
-        AndroidBridge.instance.openApp('com.miui.calculator');
+        AndroidBridge.instance.openApp('com.android.calculator2');
         break;
       case 'clock':
         AndroidBridge.instance.openApp('com.google.android.deskclock');
@@ -128,6 +139,10 @@ class _LauncherSearchBarState extends State<LauncherSearchBar> {
         break;
       case 'camera':
         AndroidBridge.instance.openApp('com.android.camera');
+        break;
+      case 'record':
+        break;
+      case 'qr_scan':
         break;
     }
   }

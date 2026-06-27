@@ -25,13 +25,22 @@ class _ErrorBoundaryState extends State<ErrorBoundary> {
   @override
   void initState() {
     super.initState();
-    // Chain to the existing FlutterError.onError handler set in main().
     _previousHandler = FlutterError.onError;
     FlutterError.onError = (FlutterErrorDetails details) {
-      // Forward to the previous handler (e.g. debugPrint logging).
       _previousHandler?.call(details);
+      // Only catch FATAL build errors, not layout/overflow warnings.
+      if (details.exception is FlutterError) {
+        final flutterError = details.exception as FlutterError;
+        final msg = flutterError.message;
+        // Skip non-fatal layout issues — let them render with overflow.
+        if (msg.contains('RenderFlex overflowed') ||
+            msg.contains('overflowed by') ||
+            msg.contains('has a negative')) {
+          return; // Layout warnings — not fatal
+        }
+      }
       if (kDebugMode) {
-        debugPrint('[ErrorBoundary] Caught: ${details.exceptionAsString()}');
+        debugPrint('[ErrorBoundary] Caught fatal: ${details.exceptionAsString()}');
       }
       if (mounted) {
         setState(() {
@@ -49,8 +58,16 @@ class _ErrorBoundaryState extends State<ErrorBoundary> {
     super.dispose();
   }
 
-  void _reset() {
-    if (_retryCount >= _maxRetries) return; // Prevent infinite error loops
+  void _reset() async {
+    if (_retryCount >= _maxRetries) {
+      // Auto-recovery: add delay to prevent rapid error loops
+      await Future.delayed(const Duration(milliseconds: 500));
+      _retryCount = 0;
+      _error = null;
+      _stackTrace = null;
+      if (mounted) setState(() {});
+      return;
+    }
     _retryCount++;
     setState(() {
       _error = null;
@@ -158,6 +175,14 @@ class _ErrorRecoveryScreen extends StatelessWidget {
                           color: Colors.white38,
                           fontSize: 11,
                         ),
+                      )
+                    else
+                      Text(
+                        'Auto-recovering...',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white38,
+                          fontSize: 11,
+                        ),
                       ),
                     const SizedBox(height: 16),
                     if (retriesRemaining > 0)
@@ -183,11 +208,25 @@ class _ErrorRecoveryScreen extends StatelessWidget {
                         ),
                       )
                     else
-                      Text(
-                        'Please restart the app to continue.',
-                        style: GoogleFonts.outfit(
-                          color: Colors.white54,
-                          fontSize: 13,
+                      GestureDetector(
+                        onTap: onReset,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 32, vertical: 14),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFFFF0057), Color(0xFFAA00FF)],
+                            ),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Text(
+                            'Auto-Recover',
+                            style: GoogleFonts.outfit(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
                       ),
                   ],

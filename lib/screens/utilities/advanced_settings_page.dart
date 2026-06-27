@@ -7,8 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/utils/load_wakeword_code.dart';
 
 class AdvancedSettingsPage extends StatefulWidget {
   const AdvancedSettingsPage({super.key});
@@ -67,6 +67,10 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
     if (!mounted) return;
     setState(() => _strictWake = value);
     await prefs.setBool('flutter.advanced_strict_wake', _strictWake);
+    // Apply threshold changes immediately to the running wake word engine
+    try {
+      WakeWordService().setStrictMode(value);
+    } catch (_) {}
   }
 
   Future<void> _refresh() => _loadSettings();

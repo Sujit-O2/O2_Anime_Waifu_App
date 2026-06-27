@@ -95,18 +95,13 @@ import 'package:anime_waifu/services/utilities_core/proactive_worker.dart'
     show callbackDispatcher;
 import 'package:anime_waifu/services/utilities_core/quote_service.dart';
 import 'package:anime_waifu/services/utilities_core/weather_service.dart';
-import 'package:anime_waifu/services/utilities_core/offline_mode_service.dart';
-import 'package:anime_waifu/services/utilities_core/conversation_search_service.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/utils/load_wakeword_code.dart';
 import 'package:anime_waifu/utils/stt.dart';
 import 'package:anime_waifu/utils/tts.dart';
 import 'package:anime_waifu/screens/home/launcher_shell.dart';
-import 'package:anime_waifu/utils/app_haptics.dart';
 import 'package:anime_waifu/utils/highlight_text.dart';
-import 'package:anime_waifu/utils/chat_pagination_helper.dart';
-import 'package:anime_waifu/widgets/dismissible_message.dart';
 import 'package:anime_waifu/widgets/empty_chat_state.dart';
 import 'package:anime_waifu/services/utilities_core/adaptive_performance_engine.dart';
 import 'package:anime_waifu/services/utilities_core/geo_intelligence_service.dart';
@@ -143,7 +138,6 @@ import 'package:anime_waifu/utils/lazy_service_loader.dart';
 
 import 'widgets/error_boundary.dart';
 import 'widgets/liveliness_widgets.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
 
 part 'screens/utilities/about_page.dart';
 part 'screens/utilities/features_page.dart';
@@ -175,22 +169,30 @@ const Set<AppThemeMode> _activeThemeModes = {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  debugPrint('O2TRACE: main start');
   try {
     await Firebase.initializeApp();
+    debugPrint('O2TRACE: firebase ok');
   } catch (e) {
+    debugPrint('O2TRACE: firebase failed: $e');
     if (kDebugMode) AppLogger.debug('Firebase', 'Firebase init failed: $e');
   }
   _disableRuntimeLogs();
+  debugPrint('O2TRACE: logs disabled');
 
   // ⚡ PERFORMANCE: Load env + theme FIRST (fast, needed for UI)
   await _loadEnvSafely();
+  debugPrint('O2TRACE: env loaded');
   await _restoreThemePreferences();
+  debugPrint('O2TRACE: theme restored');
 
   // ⚡ CACHE SharedPreferences once — avoids repeated disk reads across all services
   await PrefsCache.ensureInitialized();
+  debugPrint('O2TRACE: prefs cached');
 
   // ⚡ PERFORMANCE: Run app immediately — don't block on heavy services
   runApp(const AppProviders(child: GestureControlOverlay(child: VoiceAiApp())));
+  debugPrint('O2TRACE: runApp called');
 
   // 🔄 DEFERRED: Bootstrap everything else after first frame renders
   WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -298,7 +300,7 @@ Future<void> _restoreThemePreferences() async {
 
 void _disableRuntimeLogs() {
   FlutterError.onError = (details) {
-    if (kDebugMode) AppLogger.debug('FlutterError', '${details.exceptionAsString()}');
+    if (kDebugMode) AppLogger.debug('FlutterError', details.exceptionAsString());
   };
   PlatformDispatcher.instance.onError = (error, stack) {
     if (kDebugMode) AppLogger.debug('PlatformError', '$error');
@@ -561,8 +563,8 @@ class _VoiceAiAppState extends State<VoiceAiApp> {
             home: AnimatedSplashScreen(
               nextScreen: _FirstLaunchGate(
                   child: AppLockWrapper(
-                      key: appLockKey, child: LauncherShell(
-                        chatWidget: const ChatHomePage(),
+                      key: appLockKey, child: const LauncherShell(
+                        chatWidget: ChatHomePage(),
                       ))),
             ),
           ),
@@ -2708,7 +2710,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       final decoded = jsonDecode(raw);
       if (decoded is List) return decoded;
     } catch (e) {
-      if (kDebugMode) AppLogger.debug('Component', 'error: ${e}');
+      if (kDebugMode) AppLogger.debug('Component', 'error: $e');
     }
     return const [];
   }
@@ -2929,7 +2931,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
           wakeName = loaded[keywordIndex];
         }
       } catch (e) {
-      if (kDebugMode) AppLogger.debug('Component', 'error: ${e}');
+      if (kDebugMode) AppLogger.debug('Component', 'error: $e');
     }
 
       // Show overlay on wake word regardless of which screen is active
@@ -3338,7 +3340,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         });
       }
     } catch (e) {
-      if (kDebugMode) AppLogger.debug('Component', 'error: ${e}');
+      if (kDebugMode) AppLogger.debug('Component', 'error: $e');
     }
   }
 
@@ -4477,6 +4479,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       ttsApiKey: _effectiveTtsApiKey,
       ttsModel: _effectiveTtsModel,
       ttsVoice: _effectiveTtsVoice,
+      ttsSpeed: _ttsSpeed,
       intervalMs: _proactiveIntervalSeconds * 1000,
       proactiveRandomEnabled: _proactiveRandomEnabled,
       requireMicrophone: Platform.isAndroid && hasMic,
@@ -5149,6 +5152,12 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     _togglingMic = true;
     try {
       await _toggleManualMicInner();
+    } catch (e) {
+      if (kDebugMode) AppLogger.debug('Mic', 'Toggle error: ');
+      // Reset stuck state on any error
+      _isManualMicSession = false;
+      _suspendWakeWord = false;
+      if (mounted) setState(() {});
     } finally {
       _togglingMic = false;
     }
@@ -5182,13 +5191,16 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     _suspendWakeWord = true;
     setState(() {});
     await _wakeWordService.stop();
-    // Brief delay so the native AudioRecord from wake-word fully releases
-    // before the STT recorder tries to open the mic.
-    await Future.delayed(const Duration(milliseconds: 200));
-    if (!_isManualMicSession) return; // user tapped again during the delay
+    // Graduated delay: let native AudioRecord fully release before STT opens mic
+    for (int d = 0; d < 3; d++) {
+      if (!_isManualMicSession) return;
+      await Future.delayed(const Duration(milliseconds: 200));
+    }
+    if (!_isManualMicSession) return;
     var started = await _speechService.startListening();
-    if (!started) {
+    for (int attempt = 0; attempt < 2 && !started; attempt++) {
       await _speechService.recover();
+      await Future.delayed(const Duration(milliseconds: 400));
       started = await _speechService.startListening();
     }
     if (!started) {
@@ -6208,11 +6220,6 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     );
   }
 
-  void _sendSuggestion(String text) {
-    _textController.text = text;
-    unawaited(_handleTextInput());
-  }
-
   // ── Liveliness helpers ─────────────────────────────────────────────────────
 
   /// Picks a random surprise activity and sends it to chat
@@ -6258,7 +6265,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         setState(() => _currentMoodLabel = label);
       }
     } catch (e) {
-      if (kDebugMode) AppLogger.debug('Component', 'error: ${e}');
+      if (kDebugMode) AppLogger.debug('Component', 'error: $e');
     }
   }
 
@@ -6277,143 +6284,6 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     if (theme.emoji == '😤') return 'angry';
     if (theme.emoji == '✨') return 'excited';
     return 'love';
-  }
-
-  Widget _buildEmptyChatState() {
-    final theme = Theme.of(context);
-    final tokens = context.appTokens;
-    final primary = theme.colorScheme.primary;
-    final suggestions = [
-      ('Good morning! 🌸', Icons.wb_sunny_rounded),
-      ('Tell me something cute 💕', Icons.favorite_rounded),
-      ('Play some music 🎵', Icons.music_note_rounded),
-      ('What can you do? ✨', Icons.auto_awesome_rounded),
-    ];
-    return Center(
-      child: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const _AnimatedHeart(),
-              const SizedBox(height: 20),
-              Text(
-                'Hey, Darling~ 💕',
-                style: GoogleFonts.outfit(
-                  color: theme.colorScheme.onSurface,
-                  fontSize: 24,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0.5,
-                  shadows: [
-                    Shadow(
-                        color: primary.withValues(alpha: 0.70), blurRadius: 18),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 10),
-              GlassCard(
-                margin: EdgeInsets.zero,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                child: Text(
-                  "I'm right here, waiting for you.\nJust type or say the wake word to start!",
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.outfit(
-                    color: tokens.textMuted,
-                    fontSize: 13,
-                    height: 1.5,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 28),
-              // Divider-like subtle line
-              Container(
-                width: 48,
-                height: 1.5,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(999),
-                  gradient: LinearGradient(
-                    colors: [
-                      Colors.transparent,
-                      primary.withValues(alpha: 0.70),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                'QUICK START',
-                style: GoogleFonts.outfit(
-                  color: tokens.textSoft,
-                  fontSize: 10,
-                  letterSpacing: 2,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: 10,
-                runSpacing: 10,
-                children: suggestions.map((s) {
-                  final (label, icon) = s;
-                  return GestureDetector(
-                    onTap: () => _sendSuggestion(label),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 9),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(999),
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            primary.withValues(alpha: 0.22),
-                            theme.colorScheme.tertiary.withValues(alpha: 0.08),
-                          ],
-                        ),
-                        border: Border.all(
-                          color: primary.withValues(alpha: 0.35),
-                          width: 1,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: primary.withValues(alpha: 0.12),
-                            blurRadius: 10,
-                            offset: const Offset(0, 3),
-                            spreadRadius: 0,
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(icon,
-                              size: 13, color: primary.withValues(alpha: 0.9)),
-                          const SizedBox(width: 6),
-                          Text(
-                            label,
-                            style: GoogleFonts.outfit(
-                              color: theme.colorScheme.onSurface,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 
   Widget _buildBubble(BuildContext context, ChatMessage msg,

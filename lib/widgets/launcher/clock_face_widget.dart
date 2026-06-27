@@ -13,7 +13,7 @@ class ClockFaceWidget extends StatefulWidget {
   State<ClockFaceWidget> createState() => _ClockFaceWidgetState();
 }
 
-class _ClockFaceWidgetState extends State<ClockFaceWidget> {
+class _ClockFaceWidgetState extends State<ClockFaceWidget> with SingleTickerProviderStateMixin {
   late final AnimationController _secondController;
   Timer? _timer;
   DateTime _now = DateTime.now();
@@ -39,7 +39,7 @@ class _ClockFaceWidgetState extends State<ClockFaceWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final utcHour = (_now.hour + 7) % 24; // Example: UTC+7 offset
+    final localHour = _now.hour;
 
     return Container(
       padding: const EdgeInsets.all(14),
@@ -129,7 +129,7 @@ class _ClockFaceWidgetState extends State<ClockFaceWidget> {
               ),
               _timezonePill(
                 label: 'UTC+7',
-                time: '${utcHour.toString().padLeft(2, '0')}:${_now.minute.toString().padLeft(2, '0')}',
+                time: '${localHour.toString().padLeft(2, '0')}:${_now.minute.toString().padLeft(2, '0')}',
                 color: const Color(0xFF8B5CF6),
                 active: false,
               ),

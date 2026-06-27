@@ -315,14 +315,17 @@ class LauncherMemoryService {
   Future<void> completeHabit(int id) async {
     if (_db == null) return;
     final now = DateTime.now().millisecondsSinceEpoch;
+    final rows = await _db!.rawQuery(
+      'SELECT streak FROM habits WHERE id = ?',
+      [id],
+    );
+    if (rows.isEmpty) return; // habit no longer exists
+    final streak = ((rows.first['streak'] as int?) ?? 0) + 1;
     await _db!.update(
       'habits',
       {
         'last_completed': now,
-        'streak': await _db!.rawQuery(
-          'SELECT streak FROM habits WHERE id = ?',
-          [id],
-        ).then((r) => (r.first['streak'] as int) + 1),
+        'streak': streak,
       },
       where: 'id = ?',
       whereArgs: [id],

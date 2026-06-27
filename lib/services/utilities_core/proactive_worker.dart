@@ -1,10 +1,8 @@
 import 'dart:convert';
 import 'dart:async';
 import 'dart:typed_data';
-import 'package:flutter/material.dart' show Color;
 import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
@@ -310,9 +308,7 @@ Future<void> configureProactiveBackgroundTask({
 FlutterLocalNotificationsPlugin? _notifPlugin;
 bool _notifInitialized = false;
 FlutterLocalNotificationsPlugin get _flutterLocalNotificationsPlugin {
-  if (_notifPlugin == null) {
-    _notifPlugin = FlutterLocalNotificationsPlugin();
-  }
+  _notifPlugin ??= FlutterLocalNotificationsPlugin();
   return _notifPlugin!;
 }
 
