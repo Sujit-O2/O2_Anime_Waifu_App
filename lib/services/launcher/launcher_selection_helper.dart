@@ -34,6 +34,7 @@ class LauncherSelectionHelper {
   /// Returns true if user acknowledged, false if dismissed.
   Future<bool> showIfNeeded(BuildContext context) async {
     if (!await shouldShow()) return false;
+    if (!context.mounted) return false;
 
     final result = await showDialog<bool>(
       context: context,

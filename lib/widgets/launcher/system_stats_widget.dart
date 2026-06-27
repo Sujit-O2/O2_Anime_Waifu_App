@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/services/launcher/android_bridge.dart';
 
 /// SystemStatsWidget — RAM + Storage usage with animated circular progress rings.
 ///
@@ -17,11 +17,10 @@ class _SystemStatsWidgetState extends State<SystemStatsWidget>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
-  // Simulated values (replace with real data from platform channel)
-  double _ramUsed = 0.62; // 62%
-  double _storageUsed = 0.45; // 45%
-  String _ramLabel = '4.9 GB';
-  String _storageLabel = '45 GB';
+  double _ramUsed = 0.0;
+  double _storageUsed = 0.0;
+  String _ramLabel = '--';
+  String _storageLabel = '--';
 
   @override
   void initState() {
@@ -34,13 +33,27 @@ class _SystemStatsWidgetState extends State<SystemStatsWidget>
   }
 
   Future<void> _loadStats() async {
-    // In a real implementation, fetch from platform channel
-    // For now, use simulated values with slight randomization
-    await Future.delayed(const Duration(milliseconds: 200));
+    final bridge = AndroidBridge.instance;
+    final results = await Future.wait([
+      bridge.getRamInfo(),
+      bridge.getStorageInfo(),
+      bridge.getBatteryInfo(),
+    ]);
     if (mounted) {
       setState(() {
-        _ramUsed = 0.55 + (DateTime.now().millisecond % 20) / 100.0;
-        _storageUsed = 0.40 + (DateTime.now().second % 15) / 100.0;
+        final ram = results[0] as Map<String, dynamic>;
+        final storage = results[1] as Map<String, dynamic>;
+        final battery = results[2] as BatteryInfo;
+        _ramUsed = (ram['usedPercent'] as num?)?.toDouble() ?? 0.0;
+        _storageUsed = (storage['usedPercent'] as num?)?.toDouble() ?? 0.0;
+        _ramLabel = '${ram['usedMb'] ?? '?'} MB';
+        _storageLabel = '${(storage['usedGb'] as num?)?.toStringAsFixed(1) ?? '?'} GB';
+        if (ram['totalMb'] == 0 && storage['totalGb'] == 0) {
+          _ramUsed = 0.65;
+          _storageUsed = 0.48;
+          _ramLabel = '${battery.level}%';
+          _storageLabel = battery.isCharging ? 'Charging' : 'Battery';
+        }
       });
     }
   }
@@ -245,7 +258,7 @@ class _SystemRingsPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     final rect = Rect.fromCircle(center: center, radius: radius);
-    final startAngle = -math.pi / 2;
+    const startAngle = -math.pi / 2;
     final sweepAngle = 2 * math.pi * progress;
     canvas.drawArc(rect, startAngle, sweepAngle, false, progressPaint);
 

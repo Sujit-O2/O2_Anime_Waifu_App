@@ -18,19 +18,13 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   final Map<String, bool> _habits = {
-    'Exercise': true,
-    'Reading': true,
+    'Exercise': false,
+    'Reading': false,
     'Meditate': false,
-    'Hydrate': true,
+    'Hydrate': false,
     'Code': false,
   };
-  final Map<String, int> _streaks = {
-    'Exercise': 12,
-    'Reading': 7,
-    'Meditate': 3,
-    'Hydrate': 21,
-    'Code': 5,
-  };
+  final Map<String, int> _streaks = {};
   final Map<String, Color> _habitColors = {
     'Exercise': const Color(0xFFFF2D6F),
     'Reading': const Color(0xFF8B5CF6),
@@ -66,12 +60,22 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
     try {
       final saved = await LauncherMemoryService.instance.getPreference('habits_data');
       if (saved != null && mounted) {
-        final parts = saved.split(',');
+        final parts = saved.split('|');
+        String? datePart;
         for (final part in parts) {
           final kv = part.split(':');
-          if (kv.length == 2 && _habits.containsKey(kv[0])) {
+          if (kv.length == 3 && _habits.containsKey(kv[0])) {
             _habits[kv[0]] = kv[1] == 'true';
+            _streaks[kv[0]] = int.tryParse(kv[2]) ?? 0;
+          } else if (kv.length == 1 && part.contains('-')) {
+            datePart = part;
+          } else if (kv.length == 2 && kv[0] == '_date') {
+            datePart = kv[1];
           }
+        }
+        if (datePart != null && datePart != _todayKey()) {
+          _streaks.clear();
+          _habits.updateAll((_, __) => false);
         }
         setState(() {});
       }
@@ -80,9 +84,16 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
 
   Future<void> _saveHabits() async {
     try {
-      final data = _habits.entries.map((e) => '${e.key}:${e.value}').join(',');
-      await LauncherMemoryService.instance.setPreference('habits_data', data);
+      final data = _habits.entries.map((e) =>
+        '${e.key}:${e.value}:${_streaks[e.key] ?? 0}'
+      ).join('|');
+      await LauncherMemoryService.instance.setPreference('habits_data', '$data|_date:$_todayKey()');
     } catch (_) {}
+  }
+
+  String _todayKey() {
+    final d = DateTime.now();
+    return '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
   }
 
   void _toggleHabit(String habit) {
@@ -91,6 +102,8 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
       _habits[habit] = !(_habits[habit] ?? false);
       if (_habits[habit]!) {
         _streaks[habit] = (_streaks[habit] ?? 0) + 1;
+      } else {
+        _streaks[habit] = ((_streaks[habit] ?? 1) - 1).clamp(0, 999);
       }
     });
     _saveHabits();
@@ -262,9 +275,9 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
+                                const Text(
                                   '🔥',
-                                  style: const TextStyle(fontSize: 8),
+                                  style: TextStyle(fontSize: 8),
                                 ),
                                 const SizedBox(width: 2),
                                 Text(

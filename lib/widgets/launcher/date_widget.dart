@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// Date & time widget — elegant calendar-style date display.
@@ -87,7 +86,7 @@ class DateWidget extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '$dayName',
+                dayName,
                 style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.8),
                   fontSize: 14,
@@ -96,7 +95,7 @@ class DateWidget extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                '$monthName $now.day$suffix, ${now.year}',
+                '$monthName ${now.day}$suffix, ${now.year}',
                 style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.4),
                   fontSize: 12,

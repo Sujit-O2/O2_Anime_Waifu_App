@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// Tracks watch history with position for auto-resume.

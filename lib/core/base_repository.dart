@@ -20,6 +20,25 @@ abstract class BaseRepository<T> {
   /// Convert model to Firestore document
   Map<String, dynamic> toFirestore(T item);
 
+  /// Maps query documents to models, skipping any single document that fails
+  /// to parse instead of letting one malformed document throw and poison the
+  /// entire result set.
+  List<T> _mapDocsSafely(
+    Iterable<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+  ) {
+    final items = <T>[];
+    for (final doc in docs) {
+      try {
+        items.add(fromFirestore(doc.data()));
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint('⚠️ Skipping unparseable doc ${doc.id} in $collectionName: $e');
+        }
+      }
+    }
+    return items;
+  }
+
   /// Create a new document
   Future<Result<String>> create(T item) async {
     try {
@@ -85,9 +104,7 @@ abstract class BaseRepository<T> {
     try {
       final snapshot = await firestore.collection(collectionName).get();
 
-      final items = snapshot.docs
-          .map((doc) => fromFirestore(doc.data()))
-          .toList();
+      final items = _mapDocsSafely(snapshot.docs);
 
       return Result.success(items);
     } catch (e, stackTrace) {
@@ -106,9 +123,7 @@ abstract class BaseRepository<T> {
           .where(field, isEqualTo: isEqualTo)
           .get();
 
-      final items = snapshot.docs
-          .map((doc) => fromFirestore(doc.data()))
-          .toList();
+      final items = _mapDocsSafely(snapshot.docs);
 
       return Result.success(items);
     } catch (e, stackTrace) {
@@ -211,9 +226,7 @@ abstract class BaseRepository<T> {
   Stream<Result<List<T>>> streamCollection() {
     return firestore.collection(collectionName).snapshots().map((snapshot) {
       try {
-        final items = snapshot.docs
-            .map((doc) => fromFirestore(doc.data()))
-            .toList();
+        final items = _mapDocsSafely(snapshot.docs);
         return Result.success(items);
       } catch (e, stackTrace) {
         return Result.failure(ErrorHandler.handleException(e, stackTrace));
@@ -233,9 +246,7 @@ abstract class BaseRepository<T> {
           .where(searchField, isLessThan: '$searchTerm~')
           .get();
 
-      final items = snapshot.docs
-          .map((doc) => fromFirestore(doc.data()))
-          .toList();
+      final items = _mapDocsSafely(snapshot.docs);
 
       return Result.success(items);
     } catch (e, stackTrace) {

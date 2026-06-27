@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
-import 'package:anime_waifu/services/utilities_core/weather_service.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_search_bar.dart';
 import 'package:anime_waifu/widgets/launcher/pomodoro_timer_widget.dart';
@@ -69,15 +68,20 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   BatteryInfo _batteryInfo = const BatteryInfo(level: -1, isCharging: false);
   List<CalendarEvent> _todayEvents = [];
   List<NotificationInfo> _recentNotifs = [];
-  String _greeting = '';
+  String get _greeting {
+    final hour = _now.hour;
+    if (hour < 5) return 'Good Night';
+    if (hour < 12) return 'Good Morning';
+    if (hour < 17) return 'Good Afternoon';
+    if (hour < 21) return 'Good Evening';
+    return 'Good Night';
+  }
   String _userName = '';
-  String _weatherText = '';
   final List<String> _suggestions = [];
   DateTime _now = DateTime.now();
   Timer? _clockTimer;
   int _notificationCount = 0;
   bool _showConfetti = false;
-  bool _isRefreshing = false;
   final Set<int> _dismissedNotifs = {};
   bool _isCustomizing = false;
   bool _showScrollToTop = false;
@@ -103,7 +107,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     _initAnimations();
     _loadData();
     _startClock();
-    _generateGreeting();
+    _generateSuggestions();
     _initMemoryService();
     _loadWidgetOrder();
     _loadHiddenSections();
@@ -190,30 +194,20 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     });
   }
 
-  void _generateGreeting() {
-    final hour = _now.hour;
-    if (hour < 5) {
-      _greeting = 'Good Night';
-    } else if (hour < 12) {
-      _greeting = 'Good Morning';
-    } else if (hour < 17) {
-      _greeting = 'Good Afternoon';
-    } else if (hour < 21) {
-      _greeting = 'Good Evening';
-    } else {
-      _greeting = 'Good Night';
-    }
+  void _generateSuggestions() {
+    _suggestions
+      ..clear()
+      ..addAll([
+        'Open WhatsApp',
+        'Check notifications',
+        'Continue coding',
+        "What's the weather?",
+        'Play music',
+        'Set a reminder',
+      ]);
     _userName = UserProfileService.instance.name.isNotEmpty
         ? UserProfileService.instance.name
         : '';
-    _suggestions.addAll([
-      'Open WhatsApp',
-      'Check notifications',
-      'Continue coding',
-      "What's the weather?",
-      'Play music',
-      'Set a reminder',
-    ]);
   }
 
   Future<void> _loadData() async {
@@ -225,24 +219,22 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
         bridge.getRecentNotifications(limit: 10),
       ]);
 
-      String weather = '';
-      try {
-        if (WeatherService.isConfigured) {
-          weather = await WeatherService.getWeather();
-        }
-      } catch (_) {}
-
       if (mounted) {
         setState(() {
-          _batteryInfo = results[0] as BatteryInfo;
-          _todayEvents = results[1] as List<CalendarEvent>;
-          _recentNotifs = results[2] as List<NotificationInfo>;
+          _batteryInfo = results[0] is BatteryInfo
+              ? results[0] as BatteryInfo
+              : const BatteryInfo(level: -1, isCharging: false);
+          _todayEvents = results[1] is List
+              ? (results[1] as List).cast<Map<String, dynamic>>().map((e) => CalendarEvent.fromMap(e)).toList()
+              : <CalendarEvent>[];
+          _recentNotifs = results[2] is List
+              ? (results[2] as List).cast<Map<String, dynamic>>().map((e) => NotificationInfo.fromMap(e)).toList()
+              : <NotificationInfo>[];
           _notificationCount = _recentNotifs.length;
-          _weatherText = weather;
         });
       }
     } catch (e) {
-
+      debugPrint('O2LauncherHome._loadData failed: $e');
     }
   }
 
@@ -272,7 +264,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   @override
   Widget build(BuildContext context) {
     return FadeTransition(
-      opacity: _fadeController,              child: Stack(
+      opacity: _fadeController,
+      child: Stack(
         children: [
           // Ambient aurora background
           Positioned.fill(
@@ -283,10 +276,10 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
           ),
           // Main content
           Column(
-        children: [
-          _buildTopBar(),
-          Expanded(
-            child: GestureDetector(
+            children: [
+              _buildTopBar(),
+              Expanded(
+                child: GestureDetector(
               onVerticalDragUpdate: (details) {
                 if (details.primaryDelta != null && details.primaryDelta! < -8) {
                   _dragOffset += -details.primaryDelta!;
@@ -321,12 +314,15 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                   // Bottom padding for dock
                   const SizedBox(height: 96),
                 ],
-              ),
-            ),
-          ),
+                    ),        // close inner Column
+                  ),          // close SingleChildScrollView
+                ),            // close NotificationListener
+              ),              // close RefreshIndicator
+            ),                // close GestureDetector
+          ),                  // close Expanded
           _buildDock(),
-        ],
-      ),
+        ],                    // close Column children
+      ),                      // close Column
       // Confetti overlay (on top of everything)
       if (_showConfetti)
         Positioned.fill(
@@ -492,27 +488,6 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
             ),
 
             const Spacer(),
-
-            // Weather
-            if (_weatherText.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.only(right: 8),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    _weatherText,
-                    style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.5),
-                      fontSize: 11,
-                    ),
-                  ),
-                ),
-              ),
 
             // Battery
             if (_batteryInfo.level >= 0)
@@ -1220,11 +1195,11 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   // ═══════════════════════════════════════════════════════════════════
 
   Widget _buildDateAndWeatherRow() {
-    return Row(
+    return const Row(
       children: [
-        const Expanded(child: DateWidget()),
-        const SizedBox(width: 10),
-        const Expanded(child: WeatherCardWidget()),
+        Expanded(child: DateWidget()),
+        SizedBox(width: 10),
+        Expanded(child: WeatherCardWidget()),
       ],
     );
   }
@@ -1249,10 +1224,10 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   }
 
   Widget _buildAnalyticsSection() {
-    return Column(
+    return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const AnalyticsDashboardWidget(),
+        AnalyticsDashboardWidget(),
       ],
     );
   }
@@ -1385,47 +1360,47 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
         ),
         const SizedBox(height: 12),
         // Quick Settings + Music Player
-        Row(
+        const Row(
           children: [
-            const Expanded(child: QuickSettingsGrid()),
-            const SizedBox(width: 10),
-            const Expanded(child: MusicPlayerWidget()),
+            Expanded(child: QuickSettingsGrid()),
+            SizedBox(width: 10),
+            Expanded(child: MusicPlayerWidget()),
           ],
         ),
         const SizedBox(height: 10),
         // Activity Rings + World Clock
-        Row(
+        const Row(
           children: [
-            const Expanded(child: ActivityRingsWidget()),
-            const SizedBox(width: 10),
-            const Expanded(child: WorldClockWidget()),
+            Expanded(child: ActivityRingsWidget()),
+            SizedBox(width: 10),
+            Expanded(child: WorldClockWidget()),
           ],
         ),
         const SizedBox(height: 10),
         // Battery + Quick Notes
-        Row(
+        const Row(
           children: [
-            const Expanded(child: BatteryTipsWidget()),
-            const SizedBox(width: 10),
-            const Expanded(child: QuickNotesWidget()),
+            Expanded(child: BatteryTipsWidget()),
+            SizedBox(width: 10),
+            Expanded(child: QuickNotesWidget()),
           ],
         ),
         const SizedBox(height: 10),
         // Pomodoro + Quote
-        Row(
+        const Row(
           children: [
-            const Expanded(child: PomodoroTimerWidget()),
-            const SizedBox(width: 10),
-            const Expanded(child: DailyQuoteWidget()),
+            Expanded(child: PomodoroTimerWidget()),
+            SizedBox(width: 10),
+            Expanded(child: DailyQuoteWidget()),
           ],
         ),
         const SizedBox(height: 10),
         // Recent Apps + Magic 8-Ball
-        Row(
+        const Row(
           children: [
-            const Expanded(child: RecentAppsWidget()),
-            const SizedBox(width: 10),
-            const Expanded(child: MagicEightBall()),
+            Expanded(child: RecentAppsWidget()),
+            SizedBox(width: 10),
+            Expanded(child: MagicEightBall()),
           ],
         ),
       ],
@@ -1571,7 +1546,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                 ),
               ],
             ),
-          );
+          ),
+        );
         }),
       ],
     );
@@ -1882,106 +1858,6 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     widget.onCommand?.call(suggestion);
   }
 
-  // ═══════════════════════════════════════════════════════════════════
-  // WIDGET CUSTOMIZATION — long-press context menu
-  // ═══════════════════════════════════════════════════════════════════
-
-  Widget _wrapWithCustomize(Widget child, String widgetName) {
-    if (!_isCustomizing) return child;
-    return GestureDetector(
-      onLongPress: () {
-        HapticFeedback.heavyImpact();
-        _showWidgetContextMenu(widgetName);
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: const Color(0xFF8B5CF6).withValues(alpha: 0.3),
-            width: 1,
-          ),
-        ),
-        child: child,
-      ),
-    );
-  }
-
-  void _showWidgetContextMenu(String widgetName) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              const Color(0xFF1A1025).withValues(alpha: 0.95),
-              const Color(0xFF0A0012).withValues(alpha: 0.98),
-            ],
-          ),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: const Color(0xFF8B5CF6).withValues(alpha: 0.15),
-            width: 0.5,
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 8),
-              Container(
-                width: 36, height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                widgetName,
-                style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.9),
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              const SizedBox(height: 16),
-              _contextMenuItem(icon: Icons.fullscreen_rounded, label: 'Resize', color: const Color(0xFF8B5CF6)),
-              _contextMenuItem(icon: Icons.color_lens_rounded, label: 'Customize', color: const Color(0xFFEC4899)),
-              _contextMenuItem(icon: Icons.move_rounded, label: 'Move', color: const Color(0xFF06B6D4)),
-              _contextMenuItem(icon: Icons.delete_outline_rounded, label: 'Remove', color: const Color(0xFFEF4444)),
-              const SizedBox(height: 8),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _contextMenuItem({required IconData icon, required String label, required Color color}) {
-    return ListTile(
-      leading: Container(
-        width: 36, height: 36,
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Icon(icon, color: color, size: 18),
-      ),
-      title: Text(label, style: GoogleFonts.outfit(
-        color: Colors.white.withValues(alpha: 0.9), fontSize: 14, fontWeight: FontWeight.w500,
-      )),
-      onTap: () {
-        HapticFeedback.lightImpact();
-        Navigator.pop(context);
-      },
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-    );
-  }
 
   // ═══════════════════════════════════════════════════════════════════
   // SCROLL HAPTICS — subtle vibration on section crossings
@@ -2022,7 +1898,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   void _onScrollHaptic(ScrollNotification notification) {
     if (notification is ScrollUpdateNotification && notification.depth == 0) {
       final pixels = notification.metrics.pixels;
-      final dividerSpacing = 200.0;
+      const dividerSpacing = 200.0;
       final currentDivider = (pixels / dividerSpacing).floor();
       if (currentDivider != _lastDividerIndex && currentDivider >= 0) {
         _lastDividerIndex = currentDivider;
@@ -2042,12 +1918,10 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
 
   Future<void> _onRefresh() async {
     HapticFeedback.mediumImpact();
-    setState(() => _isRefreshing = true);
     _refreshController.repeat();
     await _loadData();
     await Future.delayed(const Duration(milliseconds: 800));
     _refreshController.stop();
-    if (mounted) setState(() => _isRefreshing = false);
   }
 
   // ═══════════════════════════════════════════════════════════════════
@@ -2147,7 +2021,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
         ],
       ),
     ),
-    );
+  ),
+  );
   }
 }
 
@@ -2163,10 +2038,9 @@ class _GlassCard extends StatelessWidget {
 
   const _GlassCard({
     required this.child,
-    this.padding,
     this.margin,
     this.accentColor,
-  });
+  }) : padding = null;
 
   @override
   Widget build(BuildContext context) {

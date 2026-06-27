@@ -4,12 +4,10 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/security_privacy/secure_encryption_service.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// Single cloud-storage service. All per-user data lives here.
 /// Collections:
@@ -310,22 +308,16 @@ class FirestoreService {
     return [];
   }
 
-  static int _vaultQueue = 0; // 0 = idle, >0 = operations queued
-  static Future<void> Function()? _nextVaultOp;
+  // Monotonic tail of the vault-operation chain. Each new op is appended so it
+  // runs strictly after the previous one completes, without re-running history.
+  static Future<void> _vaultChain = Future<void>.value();
 
-  Future<void> _enqueueVaultOp(Future<void> Function() op) async {
-    // Chain operations so they never overlap
-    final prev = _nextVaultOp;
-    final completer = Completer<void>();
-    _nextVaultOp = () async {
-      if (prev != null) await prev();
-      await op();
-      completer.complete();
-    };
-    if (prev == null) {
-      unawaited(_nextVaultOp!());
-    }
-    return completer.future;
+  Future<void> _enqueueVaultOp(Future<void> Function() op) {
+    // Append to the chain; swallow a prior op's error so one failure doesn't
+    // permanently poison every future vault operation.
+    final result = _vaultChain.then((_) => op());
+    _vaultChain = result.catchError((_) {});
+    return result;
   }
 
   Future<void> saveSecretNote(String title, String content) async {

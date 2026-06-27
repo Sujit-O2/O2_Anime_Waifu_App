@@ -27,8 +27,8 @@ class _RecentAppsWidgetState extends State<RecentAppsWidget> {
       if (mounted && apps.isNotEmpty) {
         setState(() {
           _recentApps.addAll(apps.map((a) => _RecentApp(
-            name: a['name'] ?? 'App',
-            packageName: a['packageName'] ?? '',
+            name: a['app_name'] ?? a['name'] ?? 'App',
+            packageName: a['package_name'] ?? a['packageName'] ?? '',
           )));
         });
       }

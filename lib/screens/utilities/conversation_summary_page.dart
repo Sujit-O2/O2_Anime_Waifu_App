@@ -1,4 +1,3 @@
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:anime_waifu/utils/api_call.dart';

@@ -1,5 +1,5 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 
@@ -18,6 +18,7 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
   late final AnimationController _controller;
   List<CalendarEvent> _events = [];
   bool _isLoading = true;
+  Timer? _refreshTimer;
 
   @override
   void initState() {
@@ -27,6 +28,9 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
       vsync: this,
     )..forward();
     _loadEvents();
+    _refreshTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (mounted) setState(() {});
+    });
   }
 
   Future<void> _loadEvents() async {
@@ -69,6 +73,7 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
 
   @override
   void dispose() {
+    _refreshTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }

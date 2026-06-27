@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
-import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:math' as math;
 import 'package:anime_waifu/services/prefs_cache.dart';
 
@@ -102,8 +101,8 @@ class OfflineModeService {
   static final List<String> _greetingResponses = [
     "Hey darling~ 💕 I'm here even when offline!",
     "Hi! Network's down but I'm still with you~ 🌸",
-    "Hello~ Connection issues? I can still talk! 💗",
-    "Hey! Good to see you even in offline mode~ ✨",
+    'Hello~ Connection issues? I can still talk! 💗',
+    'Hey! Good to see you even in offline mode~ ✨',
   ];
 
   static final List<String> _affectionResponses = [
@@ -116,15 +115,15 @@ class OfflineModeService {
   static final List<String> _questionResponses = [
     "Hmm, I'd need the internet to answer that properly... sorry darling 🥺",
     "That's a good question! But I'm in offline mode right now... 💭",
-    "I wish I could help more, but my brain needs internet for that~ 😅",
+    'I wish I could help more, but my brain needs internet for that~ 😅',
     "Let's talk about this when I'm back online, okay? 🌸",
   ];
 
   static final List<String> _defaultResponses = [
     "I'm here, just in limited mode right now~ 💕",
     "Network's down but I'm still listening! 🌸",
-    "I hear you! Though I might not have smart answers right now 😊",
-    "Still with you, darling~ Just offline mode 💗",
+    'I hear you! Though I might not have smart answers right now 😊',
+    'Still with you, darling~ Just offline mode 💗',
     "Mmm, I'm here but a bit restricted without internet~ 🥺",
   ];
 }

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'dart:ui';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 
@@ -63,7 +62,7 @@ class _QuickSettingsPanelState extends State<QuickSettingsPanel> {
     return Container(
       margin: EdgeInsets.only(top: topPadding + 40),
       decoration: BoxDecoration(
-        color: const Color(0xF00D0020),
+        color: const Color(0xFF0D0020),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         border: Border(
           top: BorderSide(
@@ -135,8 +134,8 @@ class _QuickSettingsPanelState extends State<QuickSettingsPanel> {
                       activeColor: const Color(0xFF06B6D4),
                       onTap: () async {
                         HapticFeedback.lightImpact();
-                        await AndroidBridge.instance.toggleWifi();
-                        setState(() => _wifiEnabled = !_wifiEnabled);
+                        final result = await AndroidBridge.instance.toggleWifi();
+                        if (mounted) setState(() => _wifiEnabled = result);
                       },
                     ),
                   ),
@@ -149,8 +148,8 @@ class _QuickSettingsPanelState extends State<QuickSettingsPanel> {
                       activeColor: const Color(0xFF3B82F6),
                       onTap: () async {
                         HapticFeedback.lightImpact();
-                        await AndroidBridge.instance.toggleBluetooth();
-                        setState(() => _bluetoothEnabled = !_bluetoothEnabled);
+                        final result = await AndroidBridge.instance.toggleBluetooth();
+                        if (mounted) setState(() => _bluetoothEnabled = result);
                       },
                     ),
                   ),
@@ -164,7 +163,7 @@ class _QuickSettingsPanelState extends State<QuickSettingsPanel> {
                       onTap: () async {
                         HapticFeedback.lightImpact();
                         final newState = await AndroidBridge.instance.toggleFlashlight();
-                        setState(() => _flashlightOn = newState);
+                        if (mounted) setState(() => _flashlightOn = newState);
                       },
                     ),
                   ),

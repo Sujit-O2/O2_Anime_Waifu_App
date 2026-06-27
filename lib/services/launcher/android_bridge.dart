@@ -208,10 +208,10 @@ class AndroidBridge {
   Future<BatteryInfo> getBatteryInfo() async {
     try {
       final result = await _channel.invokeMethod<Map>('getBatteryInfo');
-      if (result == null) return BatteryInfo(level: -1, isCharging: false);
+      if (result == null) return const BatteryInfo(level: -1, isCharging: false);
       return BatteryInfo.fromMap(Map<String, dynamic>.from(result));
     } catch (_) {
-      return BatteryInfo(level: -1, isCharging: false);
+      return const BatteryInfo(level: -1, isCharging: false);
     }
   }
 
@@ -380,6 +380,28 @@ class AndroidBridge {
     }
   }
 
+  // ── System Stats ────────────────────────────────────────────────────────
+
+  /// Get RAM usage info.
+  Future<Map<String, dynamic>> getRamInfo() async {
+    try {
+      final result = await _channel.invokeMethod<Map>('getRamInfo');
+      return Map<String, dynamic>.from(result ?? {'totalMb': 0, 'usedMb': 0, 'usedPercent': 0.0});
+    } catch (_) {
+      return {'totalMb': 0, 'usedMb': 0, 'usedPercent': 0.0};
+    }
+  }
+
+  /// Get storage usage info.
+  Future<Map<String, dynamic>> getStorageInfo() async {
+    try {
+      final result = await _channel.invokeMethod<Map>('getStorageInfo');
+      return Map<String, dynamic>.from(result ?? {'totalGb': 0, 'usedGb': 0.0, 'usedPercent': 0.0});
+    } catch (_) {
+      return {'totalGb': 0, 'usedGb': 0.0, 'usedPercent': 0.0};
+    }
+  }
+
   // ── WiFi Check ──────────────────────────────────────────────────────────
 
   /// Check WiFi/internet connectivity.
@@ -387,11 +409,11 @@ class AndroidBridge {
     try {
       final result = await _channel.invokeMethod<Map>('getConnectivityInfo');
       if (result == null) {
-        return ConnectivityInfo(isConnected: false, type: 'unknown');
+        return const ConnectivityInfo(isConnected: false, type: 'unknown');
       }
       return ConnectivityInfo.fromMap(Map<String, dynamic>.from(result));
     } catch (_) {
-      return ConnectivityInfo(isConnected: false, type: 'unknown');
+      return const ConnectivityInfo(isConnected: false, type: 'unknown');
     }
   }
 }

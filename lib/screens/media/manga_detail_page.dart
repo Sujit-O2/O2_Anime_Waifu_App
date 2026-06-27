@@ -3,7 +3,6 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/app_cached_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 
 import 'manga_reader_page.dart';

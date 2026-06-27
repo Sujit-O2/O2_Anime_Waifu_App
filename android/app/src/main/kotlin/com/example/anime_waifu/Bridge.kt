@@ -13,7 +13,9 @@ import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
 import android.os.BatteryManager
 import android.os.Build
+import android.os.Environment
 import android.os.PowerManager
+import android.os.StatFs
 import android.provider.AlarmClock
 import android.provider.CalendarContract
 import android.provider.ContactsContract
@@ -105,6 +107,10 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             // ── SMS / Call ──────────────────────────────────────────────
             "sendSms" -> sendSms(call, result)
             "makeCall" -> makeCall(call, result)
+
+            // ── System Stats ───────────────────────────────────────────
+            "getRamInfo" -> getRamInfo(result)
+            "getStorageInfo" -> getStorageInfo(result)
 
             // ── Connectivity ────────────────────────────────────────────
             "getConnectivityInfo" -> getConnectivityInfo(result)
@@ -586,6 +592,50 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             result.success(true)
         } catch (_: Exception) {
             result.success(false)
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // System Stats (RAM / Storage)
+    // ═══════════════════════════════════════════════════════════════════
+
+    private fun getRamInfo(result: MethodChannel.Result) {
+        try {
+            val mi = android.app.ActivityManager.MemoryInfo()
+            val am = context.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+            am.getMemoryInfo(mi)
+            val totalMb = mi.totalMem / (1024 * 1024)
+            val availableMb = mi.availMem / (1024 * 1024)
+            val usedMb = totalMb - availableMb
+            val usedPercent = if (totalMb > 0) usedMb.toDouble() / totalMb.toDouble() else 0.0
+            result.success(mapOf(
+                "totalMb" to totalMb.toInt(),
+                "usedMb" to usedMb.toInt(),
+                "usedPercent" to usedPercent,
+            ))
+        } catch (_: Exception) {
+            result.success(mapOf("totalMb" to 0, "usedMb" to 0, "usedPercent" to 0.0))
+        }
+    }
+
+    private fun getStorageInfo(result: MethodChannel.Result) {
+        try {
+            val path = Environment.getDataDirectory()
+            val stat = StatFs(path.path)
+            val blockSize = stat.blockSizeLong
+            val totalBlocks = stat.blockCountLong
+            val availableBlocks = stat.availableBlocksLong
+            val totalGb = (totalBlocks * blockSize) / (1024.0 * 1024.0 * 1024.0)
+            val availableGb = (availableBlocks * blockSize) / (1024.0 * 1024.0 * 1024.0)
+            val usedGb = totalGb - availableGb
+            val usedPercent = if (totalGb > 0) usedGb / totalGb else 0.0
+            result.success(mapOf(
+                "totalGb" to java.lang.String.format("%.0f", totalGb).toInt(),
+                "usedGb" to java.lang.String.format("%.1f", usedGb).toDouble(),
+                "usedPercent" to usedPercent,
+            ))
+        } catch (_: Exception) {
+            result.success(mapOf("totalGb" to 0, "usedGb" to 0.0, "usedPercent" to 0.0))
         }
     }
 

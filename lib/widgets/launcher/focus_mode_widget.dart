@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/services/smart_features/focus_mode_service.dart';
 
 /// FocusModeWidget — DND toggle with animated transitions and app-blocking visualization.
 ///
@@ -14,7 +15,7 @@ class FocusModeWidget extends StatefulWidget {
 }
 
 class _FocusModeWidgetState extends State<FocusModeWidget>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _toggleController;
   late final AnimationController _pulseController;
   bool _isFocusMode = false;
@@ -49,16 +50,24 @@ class _FocusModeWidgetState extends State<FocusModeWidget>
     super.dispose();
   }
 
-  void _toggleFocusMode() {
+  void _toggleFocusMode() async {
     HapticFeedback.mediumImpact();
-    setState(() => _isFocusMode = !_isFocusMode);
 
     if (_isFocusMode) {
-      _toggleController.forward();
-      _startSessionTimer();
-    } else {
+      await FocusModeService.instance.endFocusSession();
       _toggleController.reverse();
       _stopSessionTimer();
+    } else {
+      await FocusModeService.instance.startFocusSession(
+        goal: 'Focus Session',
+        duration: Duration(minutes: _plannedMinutes),
+      );
+      _toggleController.forward();
+      _startSessionTimer();
+    }
+
+    if (mounted) {
+      setState(() => _isFocusMode = !_isFocusMode);
     }
   }
 
@@ -73,6 +82,8 @@ class _FocusModeWidgetState extends State<FocusModeWidget>
     _sessionTimer?.cancel();
     _sessionMinutes = 0;
   }
+
+  int get _plannedMinutes => 25;
 
   String get _sessionDisplay {
     final h = _sessionMinutes ~/ 60;

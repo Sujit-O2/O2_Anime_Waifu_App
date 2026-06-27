@@ -35,17 +35,15 @@ class GestureController extends StatefulWidget {
 
 class _GestureControllerState extends State<GestureController>
     with SingleTickerProviderStateMixin {
-  // ── Double Tap Detection ────────────────────────────────────────────
-  DateTime? _lastTap;
-  static const _doubleTapTimeout = Duration(milliseconds: 300);
-
   // ── Swipe Detection ─────────────────────────────────────────────────
-  double _swipeStartX = 0;
-  double _swipeStartY = 0;
-  static const _swipeThreshold = 80.0;
+  // Compared against fling velocity (pixels/second), so it needs to be a
+  // real velocity bar — otherwise every finger-lift registers as a swipe.
+  static const _swipeVelocityThreshold = 400.0;
 
   // ── Pinch Detection ─────────────────────────────────────────────────
-  double _initialPinchDistance = 0;
+  // details.scale is a ratio around 1.0 (1.0 = no change). A pinch-in/out of
+  // 30% triggers the callback.
+  bool _pinchFired = false;
   static const _pinchThreshold = 0.3;
 
   @override
@@ -74,37 +72,29 @@ class _GestureControllerState extends State<GestureController>
   }
 
   void _handleScaleStart(ScaleStartDetails details) {
-    _swipeStartX = details.focalPoint.dx;
-    _swipeStartY = details.focalPoint.dy;
-
-    if (details.pointerCount == 2) {
-      _initialPinchDistance = _getPinchDistance(details);
-    }
+    _pinchFired = false;
   }
 
   void _handleScaleUpdate(ScaleUpdateDetails details) {
-    // Pinch detection (2 fingers)
-    if (details.pointerCount == 2 && _initialPinchDistance > 0) {
-      final currentDistance = _getPinchDistance(details);
-      final scale = (currentDistance - _initialPinchDistance) /
-          MediaQuery.of(context).size.width;
-
-      if (scale.abs() > _pinchThreshold) {
+    // Pinch detection (2 fingers). details.scale is the ratio of the current
+    // finger spread to the spread at gesture start (1.0 = unchanged).
+    if (details.pointerCount >= 2 && !_pinchFired) {
+      if ((details.scale - 1.0).abs() > _pinchThreshold) {
+        _pinchFired = true;
         HapticFeedback.selectionClick();
-        _initialPinchDistance = 0;
         widget.onPinch?.call();
       }
     }
   }
 
   void _handleScaleEnd(ScaleEndDetails details) {
-    // Swipe detection (1 finger)
-    if (details.pointerCount <= 1) {
+    // Swipe detection (1 finger) — driven by fling velocity, not raw distance.
+    if (details.pointerCount <= 1 && !_pinchFired) {
       final dx = details.velocity.pixelsPerSecond.dx;
       final dy = details.velocity.pixelsPerSecond.dy;
 
-      // Only detect horizontal swipes (not vertical)
-      if (dx.abs() > _swipeThreshold && dx.abs() > dy.abs()) {
+      // Only detect horizontal flings (ignore vertical scrolling).
+      if (dx.abs() > _swipeVelocityThreshold && dx.abs() > dy.abs()) {
         if (dx > 0) {
           // Swipe right → open app drawer
           HapticFeedback.lightImpact();
@@ -116,16 +106,5 @@ class _GestureControllerState extends State<GestureController>
         }
       }
     }
-
-    _initialPinchDistance = 0;
-  }
-
-  double _getPinchDistance(dynamic details) {
-    final pointers = details.pointerCount;
-    if (pointers < 2) return 0;
-
-    // Approximate distance between two fingers
-    return (details.focalPoint.dx - _swipeStartX).abs() +
-        (details.focalPoint.dy - _swipeStartY).abs();
   }
 }

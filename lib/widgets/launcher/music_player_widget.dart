@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/services/launcher/android_bridge.dart';
+import 'package:anime_waifu/services/audio_voice/music_player_service.dart';
 
 /// Mini music player widget with album art, play/pause, and progress bar.
 class MusicPlayerWidget extends StatefulWidget {
@@ -12,7 +14,74 @@ class MusicPlayerWidget extends StatefulWidget {
 
 class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
   bool _isPlaying = false;
-  double _progress = 0.35;
+  double _progress = 0.0;
+  String _songTitle = 'No music playing';
+  String _songArtist = 'Tap play to start';
+
+  @override
+  void initState() {
+    super.initState();
+    final svc = MusicPlayerService.instance;
+    _isPlaying = svc.isPlaying.value;
+    _songTitle = svc.currentSong.value?.title ?? 'No music playing';
+    _songArtist = svc.currentSong.value?.artist ?? 'Tap play to start';
+    _progress = svc.duration.value.inMilliseconds > 0
+        ? svc.position.value.inMilliseconds / svc.duration.value.inMilliseconds
+        : 0.0;
+    svc.isPlaying.addListener(_onPlayStateChanged);
+    svc.position.addListener(_onPositionChanged);
+    svc.currentSong.addListener(_onSongChanged);
+  }
+
+  @override
+  void dispose() {
+    final svc = MusicPlayerService.instance;
+    svc.isPlaying.removeListener(_onPlayStateChanged);
+    svc.position.removeListener(_onPositionChanged);
+    svc.currentSong.removeListener(_onSongChanged);
+    super.dispose();
+  }
+
+  void _onPlayStateChanged() {
+    if (mounted) setState(() => _isPlaying = MusicPlayerService.instance.isPlaying.value);
+  }
+
+  void _onPositionChanged() {
+    final svc = MusicPlayerService.instance;
+    final pos = svc.position.value;
+    final dur = svc.duration.value;
+    if (mounted) {
+      setState(() {
+        _progress = dur.inMilliseconds > 0 ? pos.inMilliseconds / dur.inMilliseconds : 0.0;
+      });
+    }
+  }
+
+  void _onSongChanged() {
+    final song = MusicPlayerService.instance.currentSong.value;
+    if (mounted) {
+      setState(() {
+        _songTitle = song?.title ?? 'No music playing';
+        _songArtist = song?.artist ?? 'Tap play to start';
+      });
+    }
+  }
+
+  String _formatDuration(Duration d) {
+    final m = d.inMinutes.remainder(60);
+    final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
+
+  Future<void> _togglePlay() async {
+    HapticFeedback.lightImpact();
+    if (_isPlaying) {
+      await AndroidBridge.instance.mediaPause();
+    } else {
+      await AndroidBridge.instance.mediaPlay();
+    }
+    if (mounted) setState(() => _isPlaying = !_isPlaying);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -109,7 +178,7 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Blinding Lights',
+                      _songTitle,
                       style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.9),
                         fontSize: 13,
@@ -120,7 +189,7 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'The Weeknd',
+                      _songArtist,
                       style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.4),
                         fontSize: 11,
@@ -133,10 +202,7 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
               ),
               // Play/Pause
               GestureDetector(
-                onTap: () {
-                  HapticFeedback.lightImpact();
-                  setState(() => _isPlaying = !_isPlaying);
-                },
+                onTap: _togglePlay,
                 child: Container(
                   width: 36,
                   height: 36,
@@ -184,7 +250,7 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '1:23',
+                _formatDuration(MusicPlayerService.instance.position.value),
                 style: GoogleFonts.orbitron(
                   color: Colors.white.withValues(alpha: 0.3),
                   fontSize: 8,
@@ -192,7 +258,7 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
                 ),
               ),
               Text(
-                '3:20',
+                _formatDuration(MusicPlayerService.instance.duration.value),
                 style: GoogleFonts.orbitron(
                   color: Colors.white.withValues(alpha: 0.3),
                   fontSize: 8,

@@ -121,20 +121,20 @@ class LauncherSearchService {
 
   List<SearchResult> _searchSettings(String query) {
     final settings = [
-      _SettingItem('WiFi Settings', 'wifi', Icons.wifi_rounded),
-      _SettingItem('Bluetooth', 'bluetooth', Icons.bluetooth_rounded),
-      _SettingItem('Brightness', 'brightness', Icons.brightness_6_rounded),
-      _SettingItem('Volume', 'volume', Icons.volume_up_rounded),
-      _SettingItem('Battery', 'battery', Icons.battery_std_rounded),
-      _SettingItem('Display', 'display', Icons.display_settings_rounded),
-      _SettingItem('Sound', 'sound', Icons.equalizer_rounded),
-      _SettingItem('Storage', 'storage', Icons.storage_rounded),
-      _SettingItem('Apps', 'apps', Icons.apps_rounded),
-      _SettingItem('Notifications', 'notifications', Icons.notifications_rounded),
-      _SettingItem('Location', 'location', Icons.location_on_rounded),
-      _SettingItem('Security', 'security', Icons.security_rounded),
-      _SettingItem('Privacy', 'privacy', Icons.privacy_tip_rounded),
-      _SettingItem('About', 'about', Icons.info_rounded),
+      const _SettingItem('WiFi Settings', 'wifi', Icons.wifi_rounded),
+      const _SettingItem('Bluetooth', 'bluetooth', Icons.bluetooth_rounded),
+      const _SettingItem('Brightness', 'brightness', Icons.brightness_6_rounded),
+      const _SettingItem('Volume', 'volume', Icons.volume_up_rounded),
+      const _SettingItem('Battery', 'battery', Icons.battery_std_rounded),
+      const _SettingItem('Display', 'display', Icons.display_settings_rounded),
+      const _SettingItem('Sound', 'sound', Icons.equalizer_rounded),
+      const _SettingItem('Storage', 'storage', Icons.storage_rounded),
+      const _SettingItem('Apps', 'apps', Icons.apps_rounded),
+      const _SettingItem('Notifications', 'notifications', Icons.notifications_rounded),
+      const _SettingItem('Location', 'location', Icons.location_on_rounded),
+      const _SettingItem('Security', 'security', Icons.security_rounded),
+      const _SettingItem('Privacy', 'privacy', Icons.privacy_tip_rounded),
+      const _SettingItem('About', 'about', Icons.info_rounded),
     ];
 
     return settings
@@ -153,14 +153,14 @@ class LauncherSearchService {
 
   List<SearchResult> _searchQuickActions(String query) {
     final actions = [
-      _QuickActionItem('Flashlight', 'flashlight', Icons.flashlight_on_rounded),
-      _QuickActionItem('Calculator', 'calculator', Icons.calculate_rounded),
-      _QuickActionItem('Clock', 'clock', Icons.access_time_rounded),
-      _QuickActionItem('Calendar', 'calendar', Icons.calendar_month_rounded),
-      _QuickActionItem('Camera', 'camera', Icons.camera_alt_rounded),
-      _QuickActionItem('Record Audio', 'record', Icons.mic_rounded),
-      _QuickActionItem('QR Scanner', 'qr_scan', Icons.qr_code_scanner_rounded),
-      _QuickActionItem('Timer', 'timer', Icons.timer_rounded),
+      const _QuickActionItem('Flashlight', 'flashlight', Icons.flashlight_on_rounded),
+      const _QuickActionItem('Calculator', 'calculator', Icons.calculate_rounded),
+      const _QuickActionItem('Clock', 'clock', Icons.access_time_rounded),
+      const _QuickActionItem('Calendar', 'calendar', Icons.calendar_month_rounded),
+      const _QuickActionItem('Camera', 'camera', Icons.camera_alt_rounded),
+      const _QuickActionItem('Record Audio', 'record', Icons.mic_rounded),
+      const _QuickActionItem('QR Scanner', 'qr_scan', Icons.qr_code_scanner_rounded),
+      const _QuickActionItem('Timer', 'timer', Icons.timer_rounded),
     ];
 
     return actions

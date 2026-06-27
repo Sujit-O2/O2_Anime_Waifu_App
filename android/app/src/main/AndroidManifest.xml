@@ -76,16 +76,6 @@
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/assistant_shortcuts" />
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
-            </intent-filter>
-            <!-- O2 Launcher: register as default HOME screen -->
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.HOME"/>
-                <category android:name="android.intent.category.DEFAULT"/>
-            </intent-filter>
             <!-- Share intents for Screen Vision OCR -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
@@ -103,20 +93,24 @@
                 <data android:mimeType="image/*" />
             </intent-filter>
         </activity>
+        <!-- Icon switching aliases (only one enabled at a time via code) -->
         <activity-alias
-            android:name=".MainActivityNew"
-            android:enabled="false"
+            android:name=".MainActivityOld"
+            android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:targetActivity=".MainActivity">
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/assistant_shortcuts" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity-alias>
+        <activity-alias
+            android:name=".MainActivityNew"
+            android:enabled="false"
+            android:exported="false"
+            android:icon="@mipmap/ic_launcher"
+            android:targetActivity=".MainActivity" />
         <activity
             android:name=".AssistantShortcutActivity"
             android:exported="true"
@@ -351,3 +345,4 @@
         </intent>
     </queries>
 </manifest>
+
