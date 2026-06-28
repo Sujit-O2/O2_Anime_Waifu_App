@@ -1999,14 +1999,14 @@ extension _MainSettingsExtension on _ChatHomePageState {
       borderRadius: BorderRadius.circular(22),
       child: SizedBox(
         width: double.infinity,
-        height: 130,
+        height: 150,
         child: Stack(
           fit: StackFit.expand,
           children: [
             Image.asset(
               'assets/img/bg.jpg',
               fit: BoxFit.cover,
-              alignment: Alignment.topCenter,
+              alignment: Alignment.center,
               errorBuilder: (_, __, ___) => const SizedBox.shrink(),
             ),
             Container(
@@ -2015,9 +2015,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    colors.primary.withValues(alpha: 0.14),
-                    Colors.black.withValues(alpha: 0.24),
-                    theme.scaffoldBackgroundColor.withValues(alpha: 0.82),
+                    Colors.black.withValues(alpha: 0.10),
+                    Colors.black.withValues(alpha: 0.30),
+                    theme.scaffoldBackgroundColor.withValues(alpha: 0.88),
                   ],
                 ),
               ),
@@ -2028,15 +2028,14 @@ extension _MainSettingsExtension on _ChatHomePageState {
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    colors.primary.withValues(alpha: 0.18),
-                    colors.tertiary.withValues(alpha: 0.10),
+                    colors.primary.withValues(alpha: 0.12),
                     Colors.transparent,
                   ],
                 ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.end,
@@ -2045,10 +2044,10 @@ extension _MainSettingsExtension on _ChatHomePageState {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      color: colors.primary.withValues(alpha: 0.16),
+                      color: colors.primary.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(999),
                       border: Border.all(
-                        color: colors.primary.withValues(alpha: 0.28),
+                        color: colors.primary.withValues(alpha: 0.30),
                       ),
                     ),
                     child: Text(
@@ -2066,7 +2065,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                     'Control Panel',
                     style: GoogleFonts.outfit(
                       color: Colors.white,
-                      fontSize: 20,
+                      fontSize: 22,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
@@ -2088,14 +2087,14 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         value: _wakeWordEnabledByUser ? 'On' : 'Off',
                         accent: Colors.lightGreenAccent,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 10),
                       _heroMetric(
                         icon: Icons.auto_mode_rounded,
                         label: 'Assist',
                         value: _assistantModeEnabled ? 'Live' : 'Manual',
                         accent: colors.primary,
                       ),
-                      const SizedBox(width: 8),
+                      const SizedBox(width: 10),
                       _heroMetric(
                         icon: Icons.favorite_rounded,
                         label: 'Persona',

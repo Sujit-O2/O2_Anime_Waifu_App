@@ -137,11 +137,11 @@ class SpeechService {
   DateTime? _startingAt;
 
   Future<bool> _startGroqListening() async {
-    // Safety: if _starting got stuck (>5s), force-reset it.
+    // Safety: if _starting got stuck (>5s), full cleanup.
     if (_starting && _startingAt != null &&
         DateTime.now().difference(_startingAt!) > const Duration(seconds: 5)) {
       if (kDebugMode) debugPrint('[STT] _starting was stuck, force-resetting');
-      _starting = false;
+      await _cancelGroq();
     }
     // Safety: if listening got stuck (>25s), force-reset it.
     if (listening && _startAt != null &&
@@ -355,7 +355,10 @@ class SpeechService {
     _amplitudeSub = null;
 
     try {
-      if (listening) await _recorder.stop();
+      if (listening) {
+        await _recorder.stop().timeout(const Duration(seconds: 3),
+            onTimeout: () => null);
+      }
     } catch (e) {
       if (kDebugMode) debugPrint('[STT] cancelGroq recorder stop failed: $e');
     }
