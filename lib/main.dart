@@ -1032,6 +1032,8 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   AppLifecycleState _appLifecycleState = AppLifecycleState.resumed;
   DateTime? _lastWakeDetectedAt;
   static const Duration _wakeDetectCooldown = Duration(seconds: 4);
+  int _consecutiveWakeMisses = 0;
+  bool _lastWakeResultHadCommand = false;
   static const int _maxConversationMessages = 50;
   static const int _maxPayloadMessages = 20;
   bool get _wakeWordReady => _vp.wakeWordReady;
@@ -2998,19 +3000,11 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         // ignore: avoid_print
         if (kDebugMode) AppLogger.debug('WakeGuard', 'STT Transcript: "$text"');
 
-        // Stricter matching — require core wake word components
         if (cleanText.contains('zerotwo') ||
             (cleanText.contains('zero') && cleanText.contains('two')) ||
             cleanText.contains('darling')) {
           return true; // Confirmed!
         }
-        // If transcript is very short or empty, allow through
-        if (cleanText.length < 3) {
-          // ignore: avoid_print
-          AppLogger.info('WakeGuard', 'Short/empty transcript, allowing through');
-          return true;
-        }
-        // ignore: avoid_print
         AppLogger.info('WakeGuard', 'False trigger REJECTED: "$cleanText"');
         return false;
       }
@@ -3212,11 +3206,26 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         _isManualMicSession = false;
       }
       unawaited(_setBackgroundIdleNotification());
-      // Clear the wake-word pause on BOTH 'done' (record-based STT) and
-      // 'notListening' (speech_to_text fallback). Previously only 'notListening'
-      // was handled, so the wake word would never re-enable after a record session.
+      if (!_lastWakeResultHadCommand && !_isManualMicSession) {
+        _consecutiveWakeMisses++;
+      }
+      _lastWakeResultHadCommand = false;
       _suspendWakeWord = false;
-      unawaited(_ensureWakeWordActive());
+      final backoffDelay = (_consecutiveWakeMisses > 3)
+          ? const Duration(seconds: 30)
+          : (_consecutiveWakeMisses > 1)
+              ? const Duration(seconds: 15)
+              : const Duration(seconds: 5);
+      if (_consecutiveWakeMisses > 0 && _consecutiveWakeMisses <= 3) {
+        Future.delayed(backoffDelay, _ensureWakeWordActive);
+      } else if (_consecutiveWakeMisses > 3) {
+        Future.delayed(backoffDelay, () {
+          _consecutiveWakeMisses = 0;
+          _ensureWakeWordActive();
+        });
+      } else {
+        unawaited(_ensureWakeWordActive());
+      }
     }
   }
 
@@ -3560,6 +3569,8 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     }
 
     if (text.isNotEmpty) {
+      _lastWakeResultHadCommand = true;
+      _consecutiveWakeMisses = 0;
       _idleBlockedUntilUserMessage = false;
       _resetIdleTimer();
       _suspendWakeWord = true;
@@ -3579,9 +3590,22 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         unawaited(_sendToApiAndReply(readOutReply: true));
       }
     } else {
+      _consecutiveWakeMisses++;
       _suspendWakeWord = false;
       unawaited(_setBackgroundIdleNotification());
-      unawaited(_ensureWakeWordActive());
+      final backoffDelay = (_consecutiveWakeMisses > 3)
+          ? const Duration(seconds: 30)
+          : (_consecutiveWakeMisses > 1)
+              ? const Duration(seconds: 15)
+              : const Duration(seconds: 5);
+      if (_consecutiveWakeMisses > 3) {
+        Future.delayed(backoffDelay, () {
+          _consecutiveWakeMisses = 0;
+          _ensureWakeWordActive();
+        });
+      } else {
+        Future.delayed(backoffDelay, _ensureWakeWordActive);
+      }
     }
 
     _scrollToBottom();
@@ -5197,11 +5221,13 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       await Future.delayed(const Duration(milliseconds: 200));
     }
     if (!_isManualMicSession) return;
-    var started = await _speechService.startListening();
+    var started = await _speechService.startListening()
+        .timeout(const Duration(seconds: 8), onTimeout: () => false);
     for (int attempt = 0; attempt < 2 && !started; attempt++) {
-      await _speechService.recover();
+      await _speechService.recover().timeout(const Duration(seconds: 5), onTimeout: () => false);
       await Future.delayed(const Duration(milliseconds: 400));
-      started = await _speechService.startListening();
+      started = await _speechService.startListening()
+          .timeout(const Duration(seconds: 8), onTimeout: () => false);
     }
     if (!started) {
       _isManualMicSession = false;

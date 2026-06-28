@@ -139,7 +139,7 @@ class AssistantForegroundService : Service() {
         }
     }
 
-    /** Periodically checks and revives the wake loop if it should be running but isn't. */
+    /** Periodically checks and revives the wake loop if an overlay session is active but the loop died. */
     private val wakeWatchdogRunnable = object : Runnable {
         override fun run() {
             if (!isRunning) return
@@ -338,6 +338,8 @@ class AssistantForegroundService : Service() {
                     showWakeAlert("Unable to activate microphone right now.", pulse = true)
                     return START_STICKY
                 }
+                waitingForCommand = true
+                wakeWindowOpenUntilMs = System.currentTimeMillis() + wakeWindowMs
                 startWakeCaptureLoop()
             } else {
                 applyWakeRecognizerState()
@@ -1268,7 +1270,11 @@ class AssistantForegroundService : Service() {
         val normalized = normalizeSpeechText(rawText)
         if (normalized.isBlank() && spokenCommand.isBlank()) return
 
-        if (waitingForCommand && System.currentTimeMillis() > wakeWindowOpenUntilMs) {
+        // Native wake phrase detection is disabled — Flutter ONNX engine handles it.
+        // Only process commands when an explicit overlay listen session is active.
+        if (!waitingForCommand) return
+
+        if (System.currentTimeMillis() > wakeWindowOpenUntilMs) {
             waitingForCommand = false
             if (overlayListenSessionActive && !wakeModeEnabled) {
                 stopWakeCaptureLoop()
@@ -1280,31 +1286,13 @@ class AssistantForegroundService : Service() {
             }
         }
 
-        if (waitingForCommand) {
-            if (spokenCommand.isBlank()) return
-            waitingForCommand = false
-            if (overlayListenSessionActive && !wakeModeEnabled) {
-                stopWakeCaptureLoop()
-            }
-            syncOverlayStatus("You", spokenCommand)
-            handleVoiceCommand(spokenCommand, speakReply = true)
-            return
+        if (spokenCommand.isBlank()) return
+        waitingForCommand = false
+        if (overlayListenSessionActive && !wakeModeEnabled) {
+            stopWakeCaptureLoop()
         }
-
-        if (!containsWakePhrase(normalized)) {
-            return
-        }
-
-        val inlineCommand = stripWakePhrases(normalized)
-        if (inlineCommand.isNotBlank()) {
-            syncOverlayStatus("You", inlineCommand)
-            handleVoiceCommand(inlineCommand, speakReply = true)
-            return
-        }
-
-        waitingForCommand = true
-        wakeWindowOpenUntilMs = System.currentTimeMillis() + wakeWindowMs
-        showWakeAlert("Wake word detected. Speak your command now.", pulse = true)
+        syncOverlayStatus("You", spokenCommand)
+        handleVoiceCommand(spokenCommand, speakReply = true)
     }
 
     private fun handleVoiceCommand(command: String, speakReply: Boolean = true) {

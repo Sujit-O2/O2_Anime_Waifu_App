@@ -95,12 +95,6 @@ class _LauncherShellState extends State<LauncherShell>
                     ),
                     // Tab 1: Chat (existing)
                     widget.chatWidget,
-                    // Tab 2: Features
-                    widget.featuresWidget ??
-                        const _PlaceholderTab(label: 'Features'),
-                    // Tab 3: Settings
-                    widget.settingsWidget ??
-                        const _PlaceholderTab(label: 'Settings'),
                   ],
                 ),
                 // Subtle fade-in overlay on tab switch for visual feedback
@@ -120,7 +114,7 @@ class _LauncherShellState extends State<LauncherShell>
                 ),
               ],
             ),
-            bottomNavigationBar: _showAppDrawer
+            bottomNavigationBar: _showAppDrawer || _currentIndex == 1
                 ? null
                 : _BottomNavBar(
                     currentIndex: _currentIndex,
@@ -185,20 +179,6 @@ class _BottomNavBar extends StatelessWidget {
                     isSelected: currentIndex == 1,
                     onTap: () => onTap(1),
                     activeColor: const Color(0xFF8B5CF6),
-                  ),
-                  _NavItem(
-                    icon: Icons.grid_view_rounded,
-                    label: 'Features',
-                    isSelected: currentIndex == 2,
-                    onTap: () => onTap(2),
-                    activeColor: const Color(0xFF06B6D4),
-                  ),
-                  _NavItem(
-                    icon: Icons.settings_rounded,
-                    label: 'Settings',
-                    isSelected: currentIndex == 3,
-                    onTap: () => onTap(3),
-                    activeColor: const Color(0xFFF59E0B),
                   ),
                 ],
               ),
@@ -277,24 +257,6 @@ class _NavItem extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PlaceholderTab extends StatelessWidget {
-  final String label;
-  const _PlaceholderTab({required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Text(
-        label,
-        style: GoogleFonts.outfit(
-          fontSize: 18,
-          color: Colors.white.withValues(alpha: 0.3),
         ),
       ),
     );
