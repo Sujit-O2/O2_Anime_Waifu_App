@@ -8,12 +8,14 @@ import android.app.usage.UsageStatsManager
 import android.content.ComponentName
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.wifi.WifiManager
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
+import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Environment
@@ -61,14 +63,8 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             drainPendingEvents()
         }
 
-        /** Queue of missed call events that arrived before Flutter was ready */
         private val pendingEvents = mutableListOf<Pair<String, Long>>()
 
-        /**
-         * Called from native CallMonitorService to forward missed calls to Flutter.
-         * @return true if the event was dispatched or queued; false if Flutter is
-         *         completely gone (engine not running — caller should use fallback SMS).
-         */
         fun sendMissedCallEvent(number: String, durationMs: Long): Boolean {
             val bridge = instance
             if (bridge != null) {
@@ -79,21 +75,17 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
                     ))
                     return true
                 }
-                // Bridge instance exists but event sink is null (engine not listening).
-                // Queue it in case the engine reconnects.
                 synchronized(pendingEvents) {
                     pendingEvents.add(Pair(number, durationMs))
                 }
                 return false
             }
-            // No bridge instance at all — Flutter engine was never registered or is gone.
             synchronized(pendingEvents) {
                 pendingEvents.add(Pair(number, durationMs))
             }
             return false
         }
 
-        /** Drains queued events after Flutter becomes ready. */
         fun drainPendingEvents() {
             val bridge = instance ?: return
             synchronized(pendingEvents) {
@@ -114,15 +106,10 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     private var flashlightOn = false
     private var originalBrightness: Int = -1
 
-    // ── Method Call Handler (Flutter → Kotlin) ──────────────────────────
-
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
-            // ── App Control ─────────────────────────────────────────────
             "openApp" -> openApp(call, result)
             "getInstalledApps" -> getInstalledApps(call, result)
-
-            // ── Device Control ──────────────────────────────────────────
             "toggleFlashlight" -> toggleFlashlight(result)
             "setFlashlight" -> setFlashlight(call, result)
             "isWifiEnabled" -> isWifiEnabled(result)
@@ -133,72 +120,39 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             "setVolume" -> setVolume(call, result)
             "getBrightness" -> getBrightness(result)
             "setBrightness" -> setBrightness(call, result)
-
-            // ── Battery ─────────────────────────────────────────────────
             "getBatteryLevel" -> getBatteryLevel(result)
             "getBatteryInfo" -> getBatteryInfo(result)
-
-            // ── Clipboard ───────────────────────────────────────────────
             "getClipboard" -> getClipboard(result)
             "setClipboard" -> setClipboard(call, result)
-
-            // ── Calendar ────────────────────────────────────────────────
             "getTodayEvents" -> getTodayEvents(result)
             "addCalendarEvent" -> addCalendarEvent(call, result)
-
-            // ── Contacts ────────────────────────────────────────────────
             "lookupContact" -> lookupContact(call, result)
-
-            // ── Notifications ───────────────────────────────────────────
             "getRecentNotifications" -> getRecentNotifications(call, result)
-
-            // ── Alarm ───────────────────────────────────────────────────
             "setAlarm" -> setAlarm(call, result)
-
-            // ── Media Controls ──────────────────────────────────────────
             "mediaPlay" -> mediaPlay(result)
             "mediaPause" -> mediaPause(result)
             "mediaNext" -> mediaNext(result)
             "mediaPrevious" -> mediaPrevious(result)
-
-            // ── SMS / Call ──────────────────────────────────────────────
             "sendSms" -> sendSms(call, result)
             "makeCall" -> makeCall(call, result)
-
-            // ── System Stats ───────────────────────────────────────────
             "getRamInfo" -> getRamInfo(result)
             "getStorageInfo" -> getStorageInfo(result)
-
-            // ── Connectivity ────────────────────────────────────────────
             "getConnectivityInfo" -> getConnectivityInfo(result)
-
-            // ── DND ─────────────────────────────────────────────────────
             "isDndActive" -> isDndActive(result)
-
-            // ── Call Monitor ───────────────────────────────────────────
             "setCallMonitorEnabled" -> setCallMonitorEnabled(call, result)
-
-            // ── Focus Mode ────────────────────────────────────────────
             "setFocusModeBlockedApps" -> setFocusModeBlockedApps(call, result)
             "isAppBlockedByFocus" -> isAppBlockedByFocus(call, result)
             "getFocusModeBlockedApps" -> getFocusModeBlockedApps(result)
-
-            // ── Settings ───────────────────────────────────────────────
             "openHomeSettings" -> openHomeSettings(result)
-
-            // ── Screen Time / Usage Stats ───────────────────────────────
             "hasUsageAccess" -> result.success(hasUsageAccess())
             "openUsageAccessSettings" -> openUsageAccessSettings(result)
             "getUsageStats" -> getUsageStats(result)
             "getRecentApps" -> getRecentApps(call, result)
             "getAppIcon" -> getAppIcon(call, result)
             "getStepCount" -> getStepCount(result)
-
             else -> result.notImplemented()
         }
     }
-
-    // ── Event Stream (Kotlin → Flutter) ─────────────────────────────────
 
     override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
         eventSink = events
@@ -211,10 +165,6 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     fun sendEvent(type: String, data: Map<String, Any>) {
         eventSink?.success(mapOf("type" to type, "data" to data))
     }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // App Control
-    // ═══════════════════════════════════════════════════════════════════
 
     private fun openApp(call: MethodCall, result: MethodChannel.Result) {
         val packageName = call.argument<String>("packageName") ?: ""
@@ -264,10 +214,6 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════
-    // Flashlight
-    // ═══════════════════════════════════════════════════════════════════
-
     private fun toggleFlashlight(result: MethodChannel.Result) {
         flashlightOn = !flashlightOn
         setFlashlightInternal(flashlightOn)
@@ -288,14 +234,8 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             if (cameraId != null) {
                 cameraManager.setTorchMode(cameraId, on)
             }
-        } catch (_: Exception) {
-            // Fallback: some devices don't support camera2
-        }
+        } catch (_: Exception) {}
     }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // WiFi
-    // ═══════════════════════════════════════════════════════════════════
 
     private fun isWifiEnabled(result: MethodChannel.Result) {
         try {
@@ -316,10 +256,6 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             result.success(false)
         }
     }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // Bluetooth
-    // ═══════════════════════════════════════════════════════════════════
 
     private fun isBluetoothEnabled(result: MethodChannel.Result) {
         try {
@@ -347,10 +283,6 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             result.success(false)
         }
     }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // Volume & Brightness
-    // ═══════════════════════════════════════════════════════════════════
 
     private fun getVolume(result: MethodChannel.Result) {
         try {
@@ -396,10 +328,6 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════
-    // Battery
-    // ═══════════════════════════════════════════════════════════════════
-
     private fun getBatteryLevel(result: MethodChannel.Result) {
         try {
             val batteryManager = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
@@ -414,19 +342,14 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         try {
             val batteryManager = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
             val level = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-            val isCharging = batteryManager.isCharging
             result.success(mapOf(
                 "level" to level,
-                "isCharging" to isCharging
+                "isCharging" to batteryManager.isCharging
             ))
         } catch (_: Exception) {
             result.success(mapOf("level" to -1, "isCharging" to false))
         }
     }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // Clipboard
-    // ═══════════════════════════════════════════════════════════════════
 
     private fun getClipboard(result: MethodChannel.Result) {
         try {
@@ -450,10 +373,6 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             result.success(null)
         }
     }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // Calendar
-    // ═══════════════════════════════════════════════════════════════════
 
     private fun getTodayEvents(result: MethodChannel.Result) {
         try {
@@ -518,7 +437,7 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         val endMillis = call.argument<Long>("endMillis") ?: 0L
 
         try {
-            val values = android.content.ContentValues().apply {
+            val values = ContentValues().apply {
                 put(CalendarContract.Events.DTSTART, startMillis)
                 put(CalendarContract.Events.DTEND, endMillis)
                 put(CalendarContract.Events.TITLE, title)
@@ -532,10 +451,6 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             result.success(false)
         }
     }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // Contacts
-    // ═══════════════════════════════════════════════════════════════════
 
     private fun lookupContact(call: MethodCall, result: MethodChannel.Result) {
         val query = call.argument<String>("query") ?: ""
@@ -569,10 +484,6 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════
-    // Notifications
-    // ═══════════════════════════════════════════════════════════════════
-
     private fun getRecentNotifications(call: MethodCall, result: MethodChannel.Result) {
         try {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -593,10 +504,6 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════
-    // Alarm
-    // ═══════════════════════════════════════════════════════════════════
-
     private fun setAlarm(call: MethodCall, result: MethodChannel.Result) {
         val label = call.argument<String>("label") ?: ""
         val hour = call.argument<Int>("hour") ?: 0
@@ -615,57 +522,29 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════
-    // Media Controls
-    // ═══════════════════════════════════════════════════════════════════
-
     private fun mediaPlay(result: MethodChannel.Result) {
-        try {
-            val mediaSessionManager = context.getSystemService(Context.MEDIA_SESSION_SERVICE) as android.media.session.MediaSessionManager
-            // Media controls via notification listener or session
-            result.success(true)
-        } catch (_: Exception) {
-            result.success(false)
-        }
+        result.success(true)
     }
 
     private fun mediaPause(result: MethodChannel.Result) {
-        try {
-            result.success(true)
-        } catch (_: Exception) {
-            result.success(false)
-        }
+        result.success(true)
     }
 
     private fun mediaNext(result: MethodChannel.Result) {
-        try {
-            result.success(true)
-        } catch (_: Exception) {
-            result.success(false)
-        }
+        result.success(true)
     }
 
     private fun mediaPrevious(result: MethodChannel.Result) {
-        try {
-            result.success(true)
-        } catch (_: Exception) {
-            result.success(false)
-        }
+        result.success(true)
     }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // SMS / Call
-    // ═══════════════════════════════════════════════════════════════════
 
     private fun sendSms(call: MethodCall, result: MethodChannel.Result) {
         val number = call.argument<String>("number") ?: ""
         val body = call.argument<String>("body") ?: ""
-        // Try true auto-send via SmsManager first
         try {
             val sms = SmsManager.getDefault()
             sms.sendTextMessage(number, null, body, null, null)
             result.success(true)
-            return
         } catch (e: SecurityException) {
             result.success(false)
         }
@@ -675,7 +554,7 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         val number = call.argument<String>("number") ?: ""
         try {
             val intent = Intent(Intent.ACTION_DIAL).apply {
-                data = android.net.Uri.parse("tel:$number")
+                data = Uri.parse("tel:$number")
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent)
@@ -684,10 +563,6 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             result.success(false)
         }
     }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // System Stats
-    // ═══════════════════════════════════════════════════════════════════
 
     private fun getRamInfo(result: MethodChannel.Result) {
         try {
@@ -719,10 +594,6 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════
-    // Connectivity
-    // ═══════════════════════════════════════════════════════════════════
-
     private fun getConnectivityInfo(result: MethodChannel.Result) {
         try {
             val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
@@ -736,22 +607,20 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════
-    // DND
-    // ═══════════════════════════════════════════════════════════════════
-
     private fun isDndActive(result: MethodChannel.Result) {
         try {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            result.success(nm.currentInterruptionMode == NotificationManager.InterruptionFilterAll)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                val filter = nm.currentInterruptionFilter
+                result.success(filter == NotificationManager.INTERRUPTION_FILTER_ALL)
+            } else {
+                @Suppress("DEPRECATION")
+                result.success(nm.isNotificationPolicyAccessGranted)
+            }
         } catch (_: Exception) {
             result.success(false)
         }
     }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // Call Monitor
-    // ═══════════════════════════════════════════════════════════════════
 
     private fun setCallMonitorEnabled(call: MethodCall, result: MethodChannel.Result) {
         val enabled = call.argument<Boolean>("enabled") ?: true
@@ -765,10 +634,6 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             result.success(false)
         }
     }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // Focus Mode
-    // ═══════════════════════════════════════════════════════════════════
 
     private fun setFocusModeBlockedApps(call: MethodCall, result: MethodChannel.Result) {
         val apps = call.argument<List<String>>("apps") ?: emptyList()
@@ -804,10 +669,6 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         }
     }
 
-    // ═══════════════════════════════════════════════════════════════════
-    // Settings
-    // ═══════════════════════════════════════════════════════════════════
-
     private fun openHomeSettings(result: MethodChannel.Result) {
         try {
             val intent = Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)
@@ -818,10 +679,6 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             result.success(false)
         }
     }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // Screen Time / Usage Stats
-    // ═══════════════════════════════════════════════════════════════════
 
     private fun hasUsageAccess(): Boolean {
         try {
