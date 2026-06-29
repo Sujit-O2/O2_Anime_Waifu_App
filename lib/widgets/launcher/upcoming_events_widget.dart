@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
+import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 
 /// UpcomingEventsWidget — Countdown to next calendar event with animated timeline.
 ///
@@ -80,35 +81,8 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            const Color(0xFF8B5CF6).withValues(alpha: 0.06),
-            Colors.white.withValues(alpha: 0.02),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: const Color(0xFF8B5CF6).withValues(alpha: 0.1),
-          width: 0.8,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF8B5CF6).withValues(alpha: 0.04),
-            blurRadius: 12,
-            spreadRadius: -4,
-          ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.15),
-            blurRadius: 10,
-            spreadRadius: -4,
-          ),
-        ],
-      ),
+    return PremiumGlassCard(
+      accentColor: GlassAccents.purple,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

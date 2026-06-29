@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
+import 'package:anime_waifu/widgets/launcher/app_icon.dart';
 
-/// Recent apps row — shows last 4 recently opened apps with glass icons.
 class RecentAppsWidget extends StatefulWidget {
   const RecentAppsWidget({super.key});
 
@@ -12,39 +12,63 @@ class RecentAppsWidget extends StatefulWidget {
   State<RecentAppsWidget> createState() => _RecentAppsWidgetState();
 }
 
-class _RecentAppsWidgetState extends State<RecentAppsWidget> {
+class _RecentAppsWidgetState extends State<RecentAppsWidget>
+    with WidgetsBindingObserver {
   final List<_RecentApp> _recentApps = [];
+  bool _loaded = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadRecentApps();
   }
 
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _loadRecentApps();
+  }
+
   Future<void> _loadRecentApps() async {
+    _loaded = false;
     try {
-      final apps = await LauncherMemoryService.instance.getRecentApps(limit: 4);
-      if (mounted && apps.isNotEmpty) {
-        setState(() {
-          _recentApps.addAll(apps.map((a) => _RecentApp(
-            name: a['app_name'] ?? a['name'] ?? 'App',
-            packageName: a['package_name'] ?? a['packageName'] ?? '',
-          )));
-        });
+      final real = await AndroidBridge.instance.getRecentApps(limit: 4);
+      if (real.isNotEmpty) {
+        _setApps(real
+            .map((a) => _RecentApp(name: a.name, packageName: a.packageName)).toList());
+        return;
       }
-    } catch (_) {
-      // Fallback: show placeholder apps
-      if (mounted) {
-        setState(() {
-          _recentApps.addAll([
-            _RecentApp(name: 'WhatsApp', packageName: 'com.whatsapp'),
-            _RecentApp(name: 'Chrome', packageName: 'com.android.chrome'),
-            _RecentApp(name: 'Camera', packageName: 'com.android.camera'),
-            _RecentApp(name: 'Settings', packageName: 'com.android.settings'),
-          ]);
-        });
+    } catch (_) {}
+
+    try {
+      final tracked =
+          await LauncherMemoryService.instance.getRecentApps(limit: 4);
+      if (tracked.isNotEmpty) {
+        _setApps(tracked.map((a) => _RecentApp(
+              name: a['app_name'] ?? a['name'] ?? 'App',
+              packageName: a['package_name'] ?? a['packageName'] ?? '',
+            )).toList());
+        return;
       }
-    }
+    } catch (_) {}
+
+    _setApps([]);
+  }
+
+  void _setApps(List<_RecentApp> apps) {
+    if (!mounted) return;
+    setState(() {
+      _recentApps
+        ..clear()
+        ..addAll(apps);
+      _loaded = true;
+    });
   }
 
   @override
@@ -62,15 +86,31 @@ class _RecentAppsWidgetState extends State<RecentAppsWidget> {
           ),
         ),
         const SizedBox(height: 12),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: _recentApps.take(4).map((app) {
-            return _RecentAppIcon(
-              name: app.name,
-              packageName: app.packageName,
-            );
-          }).toList(),
-        ),
+        if (!_loaded)
+          const SizedBox(
+            height: 64,
+            child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+          )
+        else if (_recentApps.isEmpty)
+          SizedBox(
+            height: 64,
+            child: Center(
+              child: Text(
+                'No recent apps yet',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.25),
+                  fontSize: 11,
+                ),
+              ),
+            ),
+          )
+        else
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: _recentApps.take(4).map((app) {
+              return _RecentAppIcon(name: app.name, packageName: app.packageName);
+            }).toList(),
+          ),
       ],
     );
   }
@@ -79,7 +119,7 @@ class _RecentAppsWidgetState extends State<RecentAppsWidget> {
 class _RecentApp {
   final String name;
   final String packageName;
-  _RecentApp({required this.name, required this.packageName});
+  const _RecentApp({required this.name, required this.packageName});
 }
 
 class _RecentAppIcon extends StatelessWidget {
@@ -88,75 +128,31 @@ class _RecentAppIcon extends StatelessWidget {
 
   const _RecentAppIcon({required this.name, required this.packageName});
 
-  Color get _iconColor {
-    final hash = name.hashCode;
-    final colors = [
-      const Color(0xFFFF2D6F),
-      const Color(0xFF8B5CF6),
-      const Color(0xFF06B6D4),
-      const Color(0xFFF59E0B),
-      const Color(0xFF00E676),
-      const Color(0xFFE11D48),
-    ];
-    return colors[hash.abs() % colors.length];
-  }
-
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
         HapticFeedback.lightImpact();
+        LauncherMemoryService.instance.recordAppOpen(packageName, name);
         AndroidBridge.instance.openApp(packageName);
       },
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  _iconColor.withValues(alpha: 0.15),
-                  _iconColor.withValues(alpha: 0.05),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: _iconColor.withValues(alpha: 0.15),
-                width: 0.8,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: _iconColor.withValues(alpha: 0.08),
-                  blurRadius: 8,
-                  spreadRadius: -2,
-                ),
-              ],
-            ),
-            child: Center(
-              child: Text(
-                name.isNotEmpty ? name[0].toUpperCase() : '?',
-                style: GoogleFonts.outfit(
-                  color: _iconColor,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
+          AppIcon(name: name, packageName: packageName, size: 48),
           const SizedBox(height: 6),
-          Text(
-            name.length > 10 ? '${name.substring(0, 10)}...' : name,
-            style: GoogleFonts.outfit(
-              color: Colors.white.withValues(alpha: 0.5),
-              fontSize: 10,
+          SizedBox(
+            width: 56,
+            child: Text(
+              name,
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.5),
+                fontSize: 10,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
           ),
         ],
       ),

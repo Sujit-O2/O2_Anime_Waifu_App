@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:anime_waifu/services/ai_personalization/assistant_mode_service.dart';
 import 'package:anime_waifu/services/utilities_core/proactive_worker.dart'
     as proactive_worker;
+import 'package:anime_waifu/services/utilities_core/weather_service.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -40,10 +41,17 @@ class SettingsProvider extends ChangeNotifier {
   static const String _customAppIconPathPrefKey = 'custom_app_icon_path_v1';
   static const String _appIconFromCustomPrefKey = 'app_icon_from_custom_v1';
   static const String _customFavoritesPrefKey = 'custom_favorites_v1';
+  static const String _customContactsPrefKey = 'custom_quick_contacts_v1';
+  static const String _customBackgroundAssetsPrefKey = 'custom_background_assets_v1';
+  static const String _backgroundPickModePrefKey = 'background_pick_mode_v1'; // 'random' | 'single'
+  static const String _weatherCityPrefKey = 'weather_city_v1';
+  static const String _weatherUnitPrefKey = 'weather_unit_v1'; // 'C' | 'F'
+  static const String _weatherUseGpsPrefKey = 'weather_use_gps_v1';
   static const String _dualVoiceEnabledPrefKey = 'dual_voice_enabled_v1';
   static const String _dualVoiceSecondaryPrefKey = 'dual_voice_secondary_v1';
   static const String _liteModeEnabledPrefKey = 'lite_mode_enabled_v1';
   static const String _appLockEnabledPrefKey = 'app_lock_enabled';
+  static const String _dailyRitualAutoShowPrefKey = 'daily_ritual_auto_show_v1';
   static const String _sttProviderPrefKey = 'stt_provider_v1';
   static const String _trueBackgroundProactiveEnabledPrefKey =
       'true_background_proactive_enabled';
@@ -89,8 +97,20 @@ class SettingsProvider extends ChangeNotifier {
   String chatTextSize = 'Medium';
   bool autoScrollChat = true;
   double ttsSpeed = 1.0;
+  bool _darkModeEnabled = false;
+  bool get darkModeEnabled => _darkModeEnabled;
+  set darkModeEnabled(bool v) {
+    _darkModeEnabled = v;
+    notifyListeners();
+    _prefs().then((p) => p.setBool('dark_mode_enabled', v));
+  }
+
+  bool darkModeScheduleEnabled = false;
+  int darkModeStartHour = 20; // 8 PM
+  int darkModeEndHour = 7; // 7 AM
   bool liteModeEnabled = false;
   bool appLockEnabled = false;
+  bool dailyRitualAutoShow = true;
   bool notificationsAllowed = false;
 
   // ── STT Provider ─────────────────────────────────────────────────────
@@ -106,6 +126,98 @@ class SettingsProvider extends ChangeNotifier {
   // ── Custom Favorites ────────────────────────────────────────────────────
   List<Map<String, dynamic>> customFavorites = [];
 
+  // ── Custom Quick Contacts ────────────────────────────────────────────
+  List<Map<String, dynamic>> customQuickContacts = [];
+
+  // ── Custom Background Assets ──────────────────────────────────────────
+  List<String> customBackgroundAssets = [];
+  bool useCustomBackgrounds = false;
+  String backgroundPickMode = 'random'; // 'random' | 'single'
+  String backgroundSingleAsset = '';
+
+  // ── Launcher Widgets ────────────────────────────────────────────────────
+  Map<String, bool> launcherWidgetsEnabled = {
+    'quick_settings': true,
+    'ai_quick_actions': true,
+    'conversation_context': true,
+    'smart_home': true,
+    'wellness_dashboard': true,
+    'music_player': true,
+    'activity_rings': true,
+    'world_clock': true,
+    'battery_tips': true,
+    'quick_notes': true,
+    'pomodoro': true,
+    'daily_quote': true,
+    'recent_apps': true,
+    'magic_ball': true,
+    'system_stats': true,
+    'mini_calendar': true,
+    'quick_contacts': true,
+    'upcoming_events': true,
+    'clock_face': true,
+    'habit_tracker': true,
+    'weather_forecast': true,
+    'news_headlines': true,
+    'weather_card': true,
+    'focus_mode': true,
+    'screen_time': true,
+    'date': true,
+    'analytics_dashboard': true,
+    'crypto_tracker': true,
+    'ai_insights': true,
+    'system_monitor': true,
+    'notes': true,
+    'smart_search': true,
+  };
+
+  /// Widget grid sizes: 'small' (1-col), 'medium' (2-col), 'large' (2-col + tall).
+  Map<String, String> launcherWidgetSizes = {
+    'weather_forecast': 'medium',
+    'news_headlines': 'medium',
+    'crypto_tracker': 'medium',
+    'ai_insights': 'medium',
+    'system_monitor': 'medium',
+    'focus_mode': 'medium',
+    'screen_time': 'large',
+  };
+
+  /// Default widget display order (keys must match registry).
+  /// Users can reorder via drag-and-drop on the launcher.
+  List<String> launcherWidgetOrder = [
+    'quick_settings',
+    'ai_quick_actions',
+    'conversation_context',
+    'smart_home',
+    'music_player',
+    'activity_rings',
+    'world_clock',
+    'battery_tips',
+    'quick_notes',
+    'pomodoro',
+    'daily_quote',
+    'recent_apps',
+    'magic_ball',
+    'system_stats',
+    'mini_calendar',
+    'quick_contacts',
+    'upcoming_events',
+    'clock_face',
+    'habit_tracker',
+    'weather_forecast',
+    'news_headlines',
+    'crypto_tracker',
+    'ai_insights',
+    'system_monitor',
+    'notes',
+    'smart_search',
+  ];
+
+  // ── Weather ─────────────────────────────────────────────────────────────
+  String weatherCity = '';
+  String weatherUnit = 'C';
+  bool weatherUseGps = true;
+
   // ── Dual Voice ──────────────────────────────────────────────────────────
   bool dualVoiceEnabled = false;
   String dualVoiceSecondary = 'alloy';
@@ -115,6 +227,9 @@ class SettingsProvider extends ChangeNotifier {
   int advancedMemoryLimit = 15;
   bool advancedDebugLogs = false;
   bool advancedStrictWake = false;
+
+  // ── Onboarding ────────────────────────────────────────────────────────────
+  bool onboardingCompleted = false;
 
   // ── Dev Config ──────────────────────────────────────────────────────────
   String devApiKeyOverride = '';
@@ -242,6 +357,11 @@ class SettingsProvider extends ChangeNotifier {
     _loadCustomImagePathsFromPrefs(prefs);
     _loadDevConfigFromPrefs(prefs);
     _loadAdvancedSettingsFromPrefs(prefs);
+    _loadCustomContactsFromPrefs(prefs);
+    await loadCustomBackgroundAssets();
+    await loadLauncherWidgetSettings();
+    await loadWeatherSettings();
+    await _loadOnboardingStatus();
     await refreshBackgroundTelemetry(notify: false);
     notifyListeners();
   }
@@ -266,6 +386,7 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   void _loadNewSettingsFromPrefs(SharedPreferences prefs) {
+    _darkModeEnabled = prefs.getBool('dark_mode_enabled') ?? false;
     showMessageTimestamps = prefs.getBool(_showTimestampsPrefKey) ?? false;
     hapticFeedbackEnabled = prefs.getBool(_hapticFeedbackPrefKey) ?? true;
     wakePopupEnabled = prefs.getBool(_wakePopupPrefKey) ?? true;
@@ -277,8 +398,12 @@ class SettingsProvider extends ChangeNotifier {
     chatTextSize = prefs.getString(_chatTextSizePrefKey) ?? 'Medium';
     autoScrollChat = prefs.getBool(_autoScrollChatPrefKey) ?? true;
     ttsSpeed = (prefs.getDouble(_ttsSpeedPrefKey) ?? 1.0).clamp(0.5, 2.0);
+    darkModeScheduleEnabled = prefs.getBool('dark_mode_schedule_v1') ?? false;
+    darkModeStartHour = prefs.getInt('dark_mode_start_hour_v1') ?? 20;
+    darkModeEndHour = prefs.getInt('dark_mode_end_hour_v1') ?? 7;
     liteModeEnabled = prefs.getBool(_liteModeEnabledPrefKey) ?? false;
     appLockEnabled = prefs.getBool(_appLockEnabledPrefKey) ?? false;
+    dailyRitualAutoShow = prefs.getBool(_dailyRitualAutoShowPrefKey) ?? true;
     dualVoiceEnabled = prefs.getBool(_dualVoiceEnabledPrefKey) ?? false;
     dualVoiceSecondary = prefs.getString(_dualVoiceSecondaryPrefKey) ?? 'alloy';
     sttProvider = prefs.getString(_sttProviderPrefKey) ?? 'groq';
@@ -334,6 +459,151 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   // ── Custom Favorites ────────────────────────────────────────────────────
+  Future<void> loadLauncherWidgetSettings() async {
+    final prefs = await _prefs();
+    final json = prefs.getString('launcher_widgets_v1');
+    if (json != null) {
+      try {
+        final saved = Map<String, dynamic>.from(jsonDecode(json) as Map);
+        for (final key in launcherWidgetsEnabled.keys.toList()) {
+          if (saved.containsKey(key)) {
+            launcherWidgetsEnabled[key] = saved[key] as bool;
+          }
+        }
+      } catch (_) {}
+    }
+    // Load saved order
+    final orderJson = prefs.getString('launcher_widget_order_v1');
+    if (orderJson != null) {
+      try {
+        final savedOrder = List<String>.from(jsonDecode(orderJson) as List);
+        if (savedOrder.length == launcherWidgetOrder.length) {
+          launcherWidgetOrder = savedOrder;
+        }
+      } catch (_) {}
+    }
+    // Load saved sizes
+    final sizesJson = prefs.getString('launcher_widget_sizes_v1');
+    if (sizesJson != null) {
+      try {
+        final savedSizes = Map<String, dynamic>.from(jsonDecode(sizesJson) as Map);
+        for (final key in launcherWidgetSizes.keys.toList()) {
+          if (savedSizes.containsKey(key)) {
+            launcherWidgetSizes[key] = savedSizes[key] as String;
+          }
+        }
+      } catch (_) {}
+    }
+  }
+
+  Future<void> saveLauncherWidgetSettings() async {
+    final prefs = await _prefs();
+    await prefs.setString('launcher_widgets_v1', jsonEncode(launcherWidgetsEnabled));
+    await prefs.setString('launcher_widget_order_v1', jsonEncode(launcherWidgetOrder));
+    await prefs.setString('launcher_widget_sizes_v1', jsonEncode(launcherWidgetSizes));
+  }
+
+  bool get isDarkModeScheduled {
+    if (!darkModeScheduleEnabled) return false;
+    final hour = DateTime.now().hour;
+    if (darkModeStartHour > darkModeEndHour) {
+      // Spans midnight (e.g., 20:00 to 07:00)
+      return hour >= darkModeStartHour || hour < darkModeEndHour;
+    }
+    return hour >= darkModeStartHour && hour < darkModeEndHour;
+  }
+
+  Future<void> setWidgetSize(String key, String size) async {
+    if (launcherWidgetSizes.containsKey(key) || ['small', 'medium', 'large'].contains(size)) {
+      launcherWidgetSizes[key] = size;
+      await saveLauncherWidgetSettings();
+      notifyListeners();
+    }
+  }
+
+  Future<void> toggleLauncherWidget(String key) async {
+    if (launcherWidgetsEnabled.containsKey(key)) {
+      launcherWidgetsEnabled[key] = !(launcherWidgetsEnabled[key] ?? true);
+      await saveLauncherWidgetSettings();
+      notifyListeners();
+    }
+  }
+
+  Future<void> setLauncherWidgetOrder(List<String> newOrder) async {
+    launcherWidgetOrder = newOrder;
+    await saveLauncherWidgetSettings();
+    notifyListeners();
+  }
+
+  Future<void> loadWeatherSettings() async {
+    final prefs = await _prefs();
+    weatherCity = prefs.getString(_weatherCityPrefKey) ?? '';
+    weatherUnit = prefs.getString(_weatherUnitPrefKey) ?? 'C';
+    weatherUseGps = prefs.getBool(_weatherUseGpsPrefKey) ?? true;
+    _applyWeatherConfig();
+  }
+
+  Future<void> saveWeatherSettings() async {
+    final prefs = await _prefs();
+    await prefs.setString(_weatherCityPrefKey, weatherCity);
+    await prefs.setString(_weatherUnitPrefKey, weatherUnit);
+    await prefs.setBool(_weatherUseGpsPrefKey, weatherUseGps);
+    _applyWeatherConfig();
+    notifyListeners();
+  }
+
+  void _applyWeatherConfig() {
+    WeatherService.configure(
+      city: weatherUseGps ? '' : weatherCity,
+      unit: weatherUnit,
+    );
+  }
+
+  Future<void> loadCustomBackgroundAssets() async {
+    final prefs = await _prefs();
+    final json = prefs.getString(_customBackgroundAssetsPrefKey);
+    if (json != null) {
+      try {
+        customBackgroundAssets = List<String>.from(jsonDecode(json) as List);
+      } catch (_) {
+        customBackgroundAssets = [];
+      }
+    }
+    useCustomBackgrounds = prefs.getBool('${_customBackgroundAssetsPrefKey}_enabled') ?? false;
+    backgroundPickMode = prefs.getString(_backgroundPickModePrefKey) ?? 'random';
+    backgroundSingleAsset = prefs.getString('${_customBackgroundAssetsPrefKey}_single') ?? '';
+  }
+
+  Future<void> saveCustomBackgroundAssets() async {
+    final prefs = await _prefs();
+    await prefs.setString(_customBackgroundAssetsPrefKey, jsonEncode(customBackgroundAssets));
+    await prefs.setBool('${_customBackgroundAssetsPrefKey}_enabled', useCustomBackgrounds);
+    await prefs.setString(_backgroundPickModePrefKey, backgroundPickMode);
+    await prefs.setString('${_customBackgroundAssetsPrefKey}_single', backgroundSingleAsset);
+    notifyListeners();
+  }
+
+  Future<void> addCustomBackgroundAsset(String path) async {
+    if (!customBackgroundAssets.contains(path)) {
+      customBackgroundAssets.add(path);
+      await saveCustomBackgroundAssets();
+    }
+  }
+
+  Future<void> removeCustomBackgroundAsset(int index) async {
+    if (index >= 0 && index < customBackgroundAssets.length) {
+      customBackgroundAssets.removeAt(index);
+      await saveCustomBackgroundAssets();
+    }
+  }
+
+  List<String> get effectiveBackgroundAssets {
+    if (useCustomBackgrounds && customBackgroundAssets.isNotEmpty) {
+      return customBackgroundAssets;
+    }
+    return [];
+  }
+
   Future<void> loadCustomFavorites() async {
     final prefs = await _prefs();
     final json = prefs.getString(_customFavoritesPrefKey);
@@ -387,6 +657,38 @@ class SettingsProvider extends ChangeNotifier {
   Future<void> _saveCustomFavorites() async {
     final prefs = await _prefs();
     await prefs.setString(_customFavoritesPrefKey, jsonEncode(customFavorites));
+  }
+
+  // ── Custom Quick Contacts ────────────────────────────────────────────
+  void _loadCustomContactsFromPrefs(SharedPreferences prefs) {
+    final json = prefs.getString(_customContactsPrefKey);
+    if (json != null) {
+      try {
+        customQuickContacts = List<Map<String, dynamic>>.from(
+          (jsonDecode(json) as List).map((e) => Map<String, dynamic>.from(e)),
+        );
+      } catch (_) {
+        customQuickContacts = [];
+      }
+    }
+  }
+
+  Future<void> _saveCustomContacts() async {
+    final prefs = await _prefs();
+    await prefs.setString(_customContactsPrefKey, jsonEncode(customQuickContacts));
+    notifyListeners();
+  }
+
+  Future<void> addQuickContact(String name, String phone) async {
+    customQuickContacts.add({'name': name, 'phone': phone});
+    await _saveCustomContacts();
+  }
+
+  Future<void> removeQuickContact(int index) async {
+    if (index >= 0 && index < customQuickContacts.length) {
+      customQuickContacts.removeAt(index);
+      await _saveCustomContacts();
+    }
   }
 
   Future<void> loadAdvancedSettings() async {
@@ -446,6 +748,10 @@ class SettingsProvider extends ChangeNotifier {
         interval: Duration(seconds: safeSeconds),
       );
     }
+  }
+
+  void toggleThemeMode() {
+    notifyListeners();
   }
 
   Future<void> toggleHapticFeedback() async {
@@ -541,11 +847,25 @@ class SettingsProvider extends ChangeNotifier {
     await prefs.setBool(_liteModeEnabledPrefKey, liteModeEnabled);
   }
 
+  Future<void> saveDarkModeSchedule() async {
+    final prefs = await _prefs();
+    await prefs.setBool('dark_mode_schedule_v1', darkModeScheduleEnabled);
+    await prefs.setInt('dark_mode_start_hour_v1', darkModeStartHour);
+    await prefs.setInt('dark_mode_end_hour_v1', darkModeEndHour);
+  }
+
   Future<void> toggleAppLock() async {
     appLockEnabled = !appLockEnabled;
     notifyListeners();
     final prefs = await _prefs();
     await prefs.setBool(_appLockEnabledPrefKey, appLockEnabled);
+  }
+
+  Future<void> toggleDailyRitualAutoShow() async {
+    dailyRitualAutoShow = !dailyRitualAutoShow;
+    notifyListeners();
+    final prefs = await _prefs();
+    await prefs.setBool(_dailyRitualAutoShowPrefKey, dailyRitualAutoShow);
   }
 
   Future<void> toggleDualVoice() async {
@@ -676,9 +996,129 @@ class SettingsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  @override
-  void dispose() {
-    // SettingsProvider holds no Streams or Controllers to dispose
-    super.dispose();
+  // ── Onboarding ────────────────────────────────────────────────────────────
+  static const String _onboardingCompletedPrefKey = 'onboarding_completed_v1';
+
+  Future<void> _loadOnboardingStatus() async {
+    final prefs = await _prefs();
+    onboardingCompleted = prefs.getBool(_onboardingCompletedPrefKey) ?? false;
   }
+
+  Future<void> completeOnboarding() async {
+    onboardingCompleted = true;
+    notifyListeners();
+    final prefs = await _prefs();
+    await prefs.setBool(_onboardingCompletedPrefKey, true);
+  }
+
+  // ── Backup & Restore ─────────────────────────────────────────────────────
+  Map<String, dynamic> exportSettings() {
+    return {
+      'version': 1,
+      'exported_at': DateTime.now().toIso8601String(),
+      'weather': {
+        'city': weatherCity,
+        'unit': weatherUnit,
+        'useGps': weatherUseGps,
+      },
+      'launcher_widgets': {
+        'enabled': launcherWidgetsEnabled,
+        'order': launcherWidgetOrder,
+        'sizes': launcherWidgetSizes,
+      },
+      'background': {
+        'custom_assets': customBackgroundAssets,
+        'use_custom': useCustomBackgrounds,
+        'pick_mode': backgroundPickMode,
+        'single_asset': backgroundSingleAsset,
+      },
+      'chat': {
+        'show_timestamps': showMessageTimestamps,
+        'haptic_feedback': hapticFeedbackEnabled,
+        'show_chat_hint': showChatHint,
+        'auto_scroll': autoScrollChat,
+        'response_length': responseLengthMode,
+        'chat_text_size': chatTextSize,
+        'wallpaper_brightness': wallpaperBrightness,
+      },
+      'daily_ritual': {
+        'auto_show': dailyRitualAutoShow,
+      },
+    };
+  }
+
+  Future<void> importSettings(Map<String, dynamic> data) async {
+    try {
+      final weather = data['weather'] as Map<String, dynamic>?;
+      if (weather != null) {
+        weatherCity = weather['city'] as String? ?? weatherCity;
+        weatherUnit = weather['unit'] as String? ?? weatherUnit;
+        weatherUseGps = weather['useGps'] as bool? ?? weatherUseGps;
+        await saveWeatherSettings();
+      }
+
+      final widgets = data['launcher_widgets'] as Map<String, dynamic>?;
+      if (widgets != null) {
+        final enabled = widgets['enabled'] as Map<String, dynamic>?;
+        if (enabled != null) {
+          for (final key in launcherWidgetsEnabled.keys.toList()) {
+            if (enabled.containsKey(key)) {
+              launcherWidgetsEnabled[key] = enabled[key] as bool;
+            }
+          }
+        }
+        final order = widgets['order'] as List<dynamic>?;
+        if (order != null && order.length == launcherWidgetOrder.length) {
+          launcherWidgetOrder = order.cast<String>();
+        }
+        final sizes = widgets['sizes'] as Map<String, dynamic>?;
+        if (sizes != null) {
+          for (final key in launcherWidgetSizes.keys.toList()) {
+            if (sizes.containsKey(key)) {
+              launcherWidgetSizes[key] = sizes[key] as String;
+            }
+          }
+        }
+        await saveLauncherWidgetSettings();
+      }
+
+      final bg = data['background'] as Map<String, dynamic>?;
+      if (bg != null) {
+        customBackgroundAssets =
+            (bg['custom_assets'] as List<dynamic>?)?.cast<String>() ??
+                customBackgroundAssets;
+        useCustomBackgrounds = bg['use_custom'] as bool? ?? useCustomBackgrounds;
+        backgroundPickMode = bg['pick_mode'] as String? ?? backgroundPickMode;
+        backgroundSingleAsset =
+            bg['single_asset'] as String? ?? backgroundSingleAsset;
+        await saveCustomBackgroundAssets();
+      }
+
+      final chat = data['chat'] as Map<String, dynamic>?;
+      if (chat != null) {
+        showMessageTimestamps =
+            chat['show_timestamps'] as bool? ?? showMessageTimestamps;
+        hapticFeedbackEnabled =
+            chat['haptic_feedback'] as bool? ?? hapticFeedbackEnabled;
+        showChatHint = chat['show_chat_hint'] as bool? ?? showChatHint;
+        autoScrollChat = chat['auto_scroll'] as bool? ?? autoScrollChat;
+        responseLengthMode =
+            chat['response_length'] as String? ?? responseLengthMode;
+        chatTextSize = chat['chat_text_size'] as String? ?? chatTextSize;
+        wallpaperBrightness =
+            chat['wallpaper_brightness'] as double? ?? wallpaperBrightness;
+      }
+
+      final ritual = data['daily_ritual'] as Map<String, dynamic>?;
+      if (ritual != null) {
+        dailyRitualAutoShow = ritual['auto_show'] as bool? ?? dailyRitualAutoShow;
+      }
+
+      notifyListeners();
+    } catch (e) {
+      debugPrint('[SettingsProvider] Import error: $e');
+      rethrow;
+    }
+  }
+
 }

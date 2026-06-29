@@ -606,6 +606,8 @@ extension _MainSettingsExtension on _ChatHomePageState {
                     const SizedBox(height: 16),
                   ]),
                   const SizedBox(height: 16),
+                  _buildCallMonitorSection(),
+                  const SizedBox(height: 16),
                   _settingsSectionCard('ROUTINES & BEHAVIOR', [
                     _buildToolShortcut(
                       icon: Icons.wb_sunny_rounded,
@@ -806,6 +808,18 @@ extension _MainSettingsExtension on _ChatHomePageState {
                     _buildWaifuCustomizationCard(),
                   ]),
                   const SizedBox(height: 16),
+                  _settingsSectionCard('WEATHER', [
+                    _buildWeatherSettingsCard(),
+                  ]),
+                  const SizedBox(height: 16),
+                  _settingsSectionCard('LAUNCHER WIDGETS', [
+                    _buildLauncherWidgetsCard(),
+                  ]),
+                  const SizedBox(height: 16),
+                  _settingsSectionCard('DISPLAY SCHEDULE', [
+                    _buildDarkModeScheduleCard(),
+                  ]),
+                  const SizedBox(height: 16),
                   _settingsSectionCard('MEMORY & DATA', [
                     FutureBuilder<String>(
                       future: MemoryService.buildMemoryPromptBlock(),
@@ -886,7 +900,59 @@ extension _MainSettingsExtension on _ChatHomePageState {
                     // Cloud Sync Display
                     const _GoogleDriveBackupWidget(),
 
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 12),
+
+                    // Memory Explorer button
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const MemoryExplorerPage(),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: Colors.purpleAccent.withValues(alpha: 0.05),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                              color: Colors.purpleAccent.withValues(alpha: 0.2)),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.explore_rounded,
+                                color: Colors.purpleAccent, size: 20),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Browse Memory',
+                                      style: GoogleFonts.outfit(
+                                          color: Colors.white,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600)),
+                                  Text('Search, browse and manage saved facts',
+                                      style: GoogleFonts.outfit(
+                                          color: Colors.white54, fontSize: 11)),
+                                ],
+                              ),
+                            ),
+                            const Icon(Icons.chevron_right_rounded,
+                                color: Colors.white38),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 12),
+
+                    // Local Backup
+                    _buildBackupRestoreRow(),
+
+                    const SizedBox(height: 12),
 
                     GestureDetector(
                       onTap: () => unawaited(_clearMemory()),
@@ -1247,6 +1313,16 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       value: _appLockEnabled,
                       onChanged: (_) => _toggleAppLock(),
                       activeColor: Colors.pinkAccent,
+                    ),
+                    _settingsTile(
+                      icon: Icons.auto_awesome_rounded,
+                      label: 'Daily Ritual Auto-Show',
+                      subtitle: _dailyRitualAutoShow
+                          ? 'Morning briefing shown daily (5-11 AM)'
+                          : 'Disabled — open manually',
+                      value: _dailyRitualAutoShow,
+                      onChanged: (_) => _toggleDailyRitualAutoShow(),
+                      activeColor: Colors.amberAccent,
                     ),
                     _buildToolShortcut(
                       icon: Icons.mood_rounded,
@@ -1751,6 +1827,133 @@ extension _MainSettingsExtension on _ChatHomePageState {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildCallMonitorSection() {
+    final cm = CallMonitorService.instance;
+    final theme = Theme.of(context);
+    final tokens = context.appTokens;
+    final accent = theme.colorScheme.primary;
+
+    return _settingsSectionCard('CALL MONITOR', [
+      _settingsTile(
+        icon: Icons.phone_missed_outlined,
+        label: 'Missed Call Auto-Reply',
+        subtitle: 'Auto-reply via SMS/WhatsApp on missed calls',
+        value: cm.enabled,
+        activeColor: accent,
+        onChanged: (v) => cm.setEnabled(v).then((_) => updateState(() {})),
+      ),
+      if (cm.enabled) ...[
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 4),
+              Text('Message Style',
+                  style: GoogleFonts.outfit(
+                      color: tokens.textSoft,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600)),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  _styleChip(cm, 'casual', 'Casual', accent),
+                  const SizedBox(width: 8),
+                  _styleChip(cm, 'formal', 'Formal', accent),
+                  const SizedBox(width: 8),
+                  _styleChip(cm, 'waifu', 'Waifu', accent),
+                ],
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 8),
+              Text('Send Delay',
+                  style: GoogleFonts.outfit(
+                      color: tokens.textSoft,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600)),
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  _delayChip(cm, 0, 'None', accent),
+                  const SizedBox(width: 8),
+                  _delayChip(cm, 30, '30s', accent),
+                  const SizedBox(width: 8),
+                  _delayChip(cm, 60, '60s', accent),
+                  const SizedBox(width: 8),
+                  _delayChip(cm, 120, '2min', accent),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 4),
+        _settingsTile(
+          icon: Icons.do_not_disturb_alt_outlined,
+          label: 'Respect DND',
+          subtitle: 'Skip auto-reply when Do Not Disturb is active',
+          value: cm.respectDnd,
+          activeColor: Colors.orangeAccent,
+          onChanged: (v) => cm.setRespectDnd(v).then((_) => updateState(() {})),
+        ),
+        _settingsTile(
+          icon: Icons.chat_outlined,
+          label: 'Log to Chat',
+          subtitle: 'Record missed-call auto-replies in chat history',
+          value: cm.logChat,
+          activeColor: Colors.tealAccent,
+          onChanged: (v) => cm.setLogChat(v).then((_) => updateState(() {})),
+        ),
+      ],
+    ]);
+  }
+
+  Widget _styleChip(CallMonitorService cm, String id, String label, Color accent) {
+    final selected = cm.style == id;
+    return GestureDetector(
+      onTap: () => cm.setStyle(id).then((_) => updateState(() {})),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? accent.withValues(alpha: 0.15) : null,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: selected ? accent.withValues(alpha: 0.4) : accent.withValues(alpha: 0.15)),
+        ),
+        child: Text(label,
+            style: GoogleFonts.outfit(
+                color: selected ? accent : null,
+                fontSize: 12,
+                fontWeight: FontWeight.w600)),
+      ),
+    );
+  }
+
+  Widget _delayChip(CallMonitorService cm, int sec, String label, Color accent) {
+    final selected = cm.delaySec == sec;
+    return GestureDetector(
+      onTap: () => cm.setDelaySec(sec).then((_) => updateState(() {})),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? accent.withValues(alpha: 0.15) : null,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: selected ? accent.withValues(alpha: 0.4) : accent.withValues(alpha: 0.15)),
+        ),
+        child: Text(label,
+            style: GoogleFonts.outfit(
+                color: selected ? accent : null,
+                fontSize: 12,
+                fontWeight: FontWeight.w600)),
       ),
     );
   }
@@ -2531,10 +2734,676 @@ extension _MainSettingsExtension on _ChatHomePageState {
                           fontWeight: FontWeight.w600)),
                 ),
               ],
+              ],
+            ),
+          ),
+
+        // ── Custom Background Images ──────────────────────────────────────
+        Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Colors.tealAccent.withValues(alpha: 0.05),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.tealAccent.withValues(alpha: 0.2)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                const Icon(Icons.wallpaper_rounded,
+                    color: Colors.tealAccent, size: 18),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Custom Backgrounds',
+                          style: GoogleFonts.outfit(
+                              color: Colors.white,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700)),
+                      Text('Add your own images for WaifuBackground',
+                          style: GoogleFonts.outfit(
+                              color: Colors.white38, fontSize: 10)),
+                    ],
+                  ),
+                ),
+              ]),
+              const SizedBox(height: 12),
+              // Custom background assets list
+              ..._buildCustomBackgroundAssetsList(),
+              const SizedBox(height: 10),
+              _imageActionBtn(
+                label: 'Add Background Path',
+                icon: Icons.add_photo_alternate_outlined,
+                onTap: _showAddBackgroundDialog,
+              ),
             ],
           ),
         ),
       ],
+    );
+  }
+
+  List<Widget> _buildCustomBackgroundAssetsList() {
+    if (_sp.customBackgroundAssets.isEmpty) {
+      return [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Text('No custom backgrounds yet. Add paths to your own images.',
+              style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11)),
+        ),
+      ];
+    }
+    return [
+      // Toggle
+      Row(
+        children: [
+          const Text('Use Custom',
+              style: TextStyle(color: Colors.white70, fontSize: 12)),
+          const Spacer(),
+          SizedBox(
+            height: 24,
+            child: Switch.adaptive(
+              value: _sp.useCustomBackgrounds,
+              onChanged: (v) {
+                _sp.useCustomBackgrounds = v;
+                _sp.saveCustomBackgroundAssets();
+                updateState(() {});
+              },
+              activeColor: Colors.tealAccent,
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 6),
+      ...List.generate(_sp.customBackgroundAssets.length, (i) {
+        final asset = _sp.customBackgroundAssets[i];
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(asset.split('/').last,
+                    style: GoogleFonts.outfit(
+                        color: Colors.white70, fontSize: 11)),
+              ),
+              IconButton(
+                icon: const Icon(Icons.delete_outline, size: 16,
+                    color: Colors.redAccent),
+                onPressed: () {
+                  _sp.removeCustomBackgroundAsset(i);
+                  updateState(() {});
+                },
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+              ),
+            ],
+          ),
+        );
+      }),
+    ];
+  }
+
+  Widget _buildWeatherSettingsCard() {
+    final tokens = context.appTokens;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF06B6D4).withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFF06B6D4).withValues(alpha: 0.2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            const Icon(Icons.thunderstorm_rounded,
+                color: Color(0xFF06B6D4), size: 18),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Weather Settings',
+                      style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700)),
+                  Text('Powered by wttr.in (free, no key needed) & OpenWeatherMap',
+                      style: GoogleFonts.outfit(
+                          color: Colors.white38, fontSize: 10)),
+                ],
+              ),
+            ),
+          ]),
+          const SizedBox(height: 14),
+
+          // GPS Toggle
+          _weatherToggle(
+            icon: Icons.gps_fixed_rounded,
+            label: 'Use GPS',
+            subtitle: 'Auto-detect location for weather',
+            value: _sp.weatherUseGps,
+            onChanged: (v) {
+              _sp.weatherUseGps = v;
+              _sp.saveWeatherSettings();
+              updateState(() {});
+            },
+          ),
+
+          if (!_sp.weatherUseGps) ...[
+            const SizedBox(height: 10),
+            // City input
+            Text('Default City',
+                style: GoogleFonts.outfit(
+                    color: Colors.white54, fontSize: 11)),
+            const SizedBox(height: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: tokens.panelElevated,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: tokens.outline),
+              ),
+              child: TextField(
+                controller: TextEditingController(text: _sp.weatherCity),
+                style: GoogleFonts.outfit(
+                    color: Colors.white, fontSize: 13),
+                decoration: InputDecoration(
+                  hintText: 'e.g. Tokyo, New York, London',
+                  hintStyle: TextStyle(color: tokens.textMuted),
+                  border: InputBorder.none,
+                ),
+                onSubmitted: (v) {
+                  _sp.weatherCity = v.trim();
+                  _sp.saveWeatherSettings();
+                  updateState(() {});
+                },
+                onChanged: (v) {
+                  _sp.weatherCity = v.trim();
+                  _sp.saveWeatherSettings();
+                  updateState(() {});
+                },
+              ),
+            ),
+          ],
+
+          const SizedBox(height: 12),
+
+          // Unit toggle
+          Row(
+            children: [
+              Text('Unit',
+                  style: GoogleFonts.outfit(
+                      color: Colors.white70, fontSize: 12)),
+              const Spacer(),
+              SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment(value: 'C', label: Text('°C')),
+                  ButtonSegment(value: 'F', label: Text('°F')),
+                ],
+                selected: {_sp.weatherUnit},
+                onSelectionChanged: (v) {
+                  _sp.weatherUnit = v.first;
+                  _sp.saveWeatherSettings();
+                  updateState(() {});
+                },
+                style: const ButtonStyle(
+                  visualDensity: VisualDensity.compact,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+            ],
+          ),
+
+          const SizedBox(height: 12),
+          Text('City in settings is used when GPS is OFF. '
+              'wttr.in works worldwide with no API key.',
+              style: GoogleFonts.outfit(
+                  color: Colors.white30, fontSize: 10)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLauncherWidgetsCard() {
+    const allWidgets = [
+      ('quick_settings', 'Quick Settings', Icons.toggle_off_outlined),
+      ('ai_quick_actions', 'Quick Actions', Icons.auto_awesome_rounded),
+      ('conversation_context', 'AI Context', Icons.psychology_rounded),
+      ('smart_home', 'Smart Home', Icons.home_rounded),
+      ('music_player', 'Music Player', Icons.music_note_rounded),
+      ('activity_rings', 'Activity Rings', Icons.circle_outlined),
+      ('world_clock', 'World Clock', Icons.public_rounded),
+      ('battery_tips', 'Battery Tips', Icons.battery_std_rounded),
+      ('quick_notes', 'Quick Notes', Icons.sticky_note_2_rounded),
+      ('pomodoro', 'Pomodoro Timer', Icons.timer_rounded),
+      ('daily_quote', 'Daily Quote', Icons.format_quote_rounded),
+      ('recent_apps', 'Recent Apps', Icons.history_rounded),
+      ('magic_ball', 'Magic 8-Ball', Icons.games_rounded),
+      ('system_stats', 'System Stats', Icons.memory_rounded),
+      ('mini_calendar', 'Mini Calendar', Icons.calendar_month_rounded),
+      ('quick_contacts', 'Quick Contacts', Icons.contacts_rounded),
+      ('upcoming_events', 'Upcoming Events', Icons.event_rounded),
+      ('clock_face', 'Clock Face', Icons.access_time_rounded),
+      ('habit_tracker', 'Habit Tracker', Icons.check_circle_outline_rounded),
+    ];
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.amberAccent.withValues(alpha: 0.04),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.amberAccent.withValues(alpha: 0.15)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            const Icon(Icons.widgets_rounded,
+                color: Colors.amberAccent, size: 18),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Toggle Widgets',
+                      style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700)),
+                  Text('Show/hide launcher widgets',
+                      style: GoogleFonts.outfit(
+                          color: Colors.white38, fontSize: 10)),
+                ],
+              ),
+            ),
+          ]),
+          const SizedBox(height: 10),
+          ...allWidgets.map((w) {
+            final key = w.$1;
+            final label = w.$2;
+            final icon = w.$3;
+            final enabled = _sp.launcherWidgetsEnabled[key] ?? true;
+            return InkWell(
+              onTap: () => _sp.toggleLauncherWidget(key),
+              borderRadius: BorderRadius.circular(8),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Icon(icon,
+                        color: enabled ? Colors.amberAccent : Colors.white24,
+                        size: 16),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(label,
+                          style: GoogleFonts.outfit(
+                              color: enabled ? Colors.white70 : Colors.white30,
+                              fontSize: 12)),
+                    ),
+                    SizedBox(
+                      height: 22,
+                      child: Switch.adaptive(
+                        value: enabled,
+                        onChanged: (_) => _sp.toggleLauncherWidget(key),
+                        activeColor: Colors.amberAccent,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+
+  Widget _weatherToggle({
+    required IconData icon,
+    required String label,
+    required String subtitle,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return InkWell(
+      onTap: () => onChanged(!value),
+      borderRadius: BorderRadius.circular(10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          children: [
+            Icon(icon,
+                color: value
+                    ? const Color(0xFF06B6D4)
+                    : Colors.white38,
+                size: 18),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label,
+                      style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600)),
+                  Text(subtitle,
+                      style: GoogleFonts.outfit(
+                          color: Colors.white38, fontSize: 10)),
+                ],
+              ),
+            ),
+            Switch.adaptive(
+              value: value,
+              onChanged: onChanged,
+              activeColor: const Color(0xFF06B6D4),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBackupRestoreRow() {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.teal.withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.teal.withValues(alpha: 0.2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            const Icon(Icons.backup_rounded, color: Colors.teal, size: 20),
+            const SizedBox(width: 12),
+            Expanded(
+                child: Text('Local Backup',
+                    style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600))),
+          ]),
+          const SizedBox(height: 8),
+          Text('Export/import all settings as a JSON file.',
+              style: GoogleFonts.outfit(color: Colors.white54, fontSize: 11)),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _backupBtn(
+                  icon: Icons.file_upload_outlined,
+                  label: 'Export',
+                  onTap: () => _exportBackup(),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _backupBtn(
+                  icon: Icons.file_download_outlined,
+                  label: 'Import',
+                  onTap: () => _importBackup(),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _backupBtn({
+    required IconData icon,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.teal.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: Colors.teal.withValues(alpha: 0.15)),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 16, color: Colors.tealAccent),
+            const SizedBox(width: 6),
+            Text(label,
+                style: GoogleFonts.outfit(
+                    color: Colors.tealAccent,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _exportBackup() {
+    try {
+      final data = _sp.exportSettings();
+      final json = const JsonEncoder.withIndent('  ').convert(data);
+      _saveFile(json);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Export failed: $e'),
+              backgroundColor: Colors.redAccent),
+        );
+      }
+    }
+  }
+
+  void _importBackup() async {
+    try {
+      final result = await FilePicker.pickFiles(
+        type: FileType.any,
+        allowMultiple: false,
+      );
+      if (result == null || result.files.isEmpty) return;
+      final file = File(result.files.single.path!);
+      if (!file.existsSync()) return;
+      final json = file.readAsStringSync();
+      final data = jsonDecode(json) as Map<String, dynamic>;
+      await _sp.importSettings(data);
+      if (mounted) {
+        updateState(() {});
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Settings restored successfully'),
+              backgroundColor: Colors.teal),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Import failed: $e'),
+              backgroundColor: Colors.redAccent),
+        );
+      }
+    }
+  }
+
+  void _saveFile(String content) async {
+    try {
+      final dir = await getApplicationDocumentsDirectory();
+      final timestamp = DateTime.now().millisecondsSinceEpoch;
+      final file = File('${dir.path}/waifu_backup_$timestamp.json');
+      await file.writeAsString(content);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Saved to ${file.path}',
+                style: GoogleFonts.outfit(color: Colors.white, fontSize: 12)),
+            backgroundColor: Colors.teal,
+            duration: const Duration(seconds: 4),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Save failed: $e'),
+              backgroundColor: Colors.redAccent),
+        );
+      }
+    }
+  }
+
+  Widget _buildDarkModeScheduleCard() {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFF8B5CF6).withValues(alpha: 0.05),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.2)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [
+            const Icon(Icons.dark_mode_rounded,
+                color: Color(0xFF8B5CF6), size: 20),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Auto Dark Mode',
+                      style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600)),
+                  Text('Schedule dark theme at night',
+                      style: GoogleFonts.outfit(
+                          color: Colors.white54, fontSize: 11)),
+                ],
+              ),
+            ),
+            Switch.adaptive(
+              value: _sp.darkModeScheduleEnabled,
+              onChanged: (v) {
+                _sp.darkModeScheduleEnabled = v;
+                _sp.saveDarkModeSchedule();
+                updateState(() {});
+              },
+              activeColor: const Color(0xFF8B5CF6),
+            ),
+          ]),
+          if (_sp.darkModeScheduleEnabled) ...[
+            const SizedBox(height: 14),
+            _scheduleTimeRow('Start at', _sp.darkModeStartHour, (v) {
+              _sp.darkModeStartHour = v;
+              _sp.saveDarkModeSchedule();
+              updateState(() {});
+            }),
+            const SizedBox(height: 10),
+            _scheduleTimeRow('End at', _sp.darkModeEndHour, (v) {
+              _sp.darkModeEndHour = v;
+              _sp.saveDarkModeSchedule();
+              updateState(() {});
+            }),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _scheduleTimeRow(String label, int currentHour, ValueChanged<int> onChanged) {
+    return Row(
+      children: [
+        Text(label,
+            style: GoogleFonts.outfit(
+                color: Colors.white70, fontSize: 12)),
+        const Spacer(),
+        SizedBox(
+          width: 140,
+          child: Slider(
+            value: currentHour.toDouble(),
+            min: 0,
+            max: 23,
+            divisions: 23,
+            activeColor: const Color(0xFF8B5CF6),
+            onChanged: (v) => onChanged(v.round()),
+          ),
+        ),
+        SizedBox(
+          width: 36,
+          child: Text(
+            '${currentHour.toString().padLeft(2, '0')}:00',
+            style: GoogleFonts.outfit(
+                color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600),
+          ),
+        ),
+      ],
+    );
+  }
+
+  void _showAddBackgroundDialog() {
+    final ctrl = TextEditingController();
+    showDialog(
+      context: context,
+      builder: (ctx) {
+        final theme = Theme.of(ctx);
+        final tokens = ctx.appTokens;
+        return AlertDialog(
+          title: Text('Add Background Image',
+              style: GoogleFonts.outfit(
+                  color: theme.colorScheme.onSurface,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 15)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Enter asset path (e.g. assets/img/my_image.jpg)\nor pick from gallery',
+                style: GoogleFonts.outfit(
+                    color: tokens.textMuted, fontSize: 11),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: ctrl,
+                style: GoogleFonts.outfit(
+                  color: theme.colorScheme.onSurface,
+                  fontSize: 13,
+                ),
+                decoration: InputDecoration(
+                  hintText: 'assets/img/your_image.png',
+                  hintStyle: TextStyle(color: tokens.textMuted),
+                  prefixIcon: Icon(Icons.image_outlined,
+                      color: theme.colorScheme.primary),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text('Cancel',
+                  style: GoogleFonts.outfit(color: tokens.textMuted)),
+            ),
+            FilledButton.icon(
+              onPressed: () async {
+                final path = ctrl.text.trim();
+                if (path.isNotEmpty) {
+                  await _sp.addCustomBackgroundAsset(path);
+                  await _sp.saveCustomBackgroundAssets();
+                  updateState(() {});
+                }
+                if (ctx.mounted) Navigator.pop(ctx);
+              },
+              icon: const Icon(Icons.add_rounded, size: 16),
+              label: const Text('Add'),
+            ),
+          ],
+        );
+      },
     );
   }
 

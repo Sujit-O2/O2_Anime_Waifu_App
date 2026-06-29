@@ -11,6 +11,37 @@ class NewsService {
     '- Reach out to one person today and make their day lighter.',
   ];
 
+  /// Fetches structured top headlines (title, source, real URL, publishedAt)
+  /// from a free NewsAPI mirror (no key required). Returns an empty list on
+  /// failure so callers can show a proper empty state.
+  static Future<List<Map<String, dynamic>>> getTopHeadlinesData({
+    int limit = 5,
+  }) async {
+    try {
+      final uri = Uri.parse(
+          'https://saurav.tech/NewsAPI/top-headlines/category/general/us.json');
+      final response = await http.get(uri).timeout(const Duration(seconds: 10));
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final articles = (data['articles'] as List?) ?? const [];
+        return articles
+            .take(limit)
+            .map<Map<String, dynamic>>((a) => {
+                  'title': (a['title'] ?? '').toString(),
+                  'source': (a['source']?['name'] ?? 'News').toString(),
+                  'url': (a['url'] ?? '').toString(),
+                  'publishedAt': (a['publishedAt'] ?? '').toString(),
+                })
+            .where((m) => (m['title'] as String).isNotEmpty)
+            .toList();
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('[NewsService] getTopHeadlinesData failed: $e');
+    }
+    return [];
+  }
+
   /// Fetches top headlines from a free mock NewsAPI endpoint (no key required).
   static Future<String?> getTopHeadlines() async {
     try {

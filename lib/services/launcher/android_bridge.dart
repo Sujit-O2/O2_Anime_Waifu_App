@@ -380,6 +380,28 @@ class AndroidBridge {
     }
   }
 
+  // ── Call Monitor ───────────────────────────────────────────────────────
+
+  /// Syncs the enabled/disabled pref to native SharedPreferences so the
+  /// native CallMonitorService respects user preference at boot time.
+  Future<void> setCallMonitorEnabled(bool enabled) async {
+    try {
+      await _channel.invokeMethod('setCallMonitorEnabled', {'enabled': enabled});
+    } catch (_) {}
+  }
+
+  // ── DND ─────────────────────────────────────────────────────────────────
+
+  /// Returns true if Do Not Disturb is currently active.
+  Future<bool> isDndActive() async {
+    try {
+      final result = await _channel.invokeMethod<bool>('isDndActive');
+      return result ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   // ── System Stats ────────────────────────────────────────────────────────
 
   /// Get RAM usage info.
@@ -414,6 +436,107 @@ class AndroidBridge {
       return ConnectivityInfo.fromMap(Map<String, dynamic>.from(result));
     } catch (_) {
       return const ConnectivityInfo(isConnected: false, type: 'unknown');
+    }
+  }
+
+  // ── Focus Mode ───────────────────────────────────────────────────────────
+
+  /// Stores the list of packages to block during focus mode.
+  Future<void> setFocusModeBlockedApps(List<String> packages) async {
+    try {
+      await _channel.invokeMethod('setFocusModeBlockedApps', {'packages': packages});
+    } catch (_) {}
+  }
+
+  /// Returns true if the given package is currently blocked by focus mode.
+  Future<bool> isAppBlockedByFocus(String packageName) async {
+    try {
+      final result = await _channel.invokeMethod<bool>('isAppBlockedByFocus', {
+        'packageName': packageName,
+      });
+      return result ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Returns the current list of blocked app packages.
+  Future<List<String>> getFocusModeBlockedApps() async {
+    try {
+      final result = await _channel.invokeMethod<List>('getFocusModeBlockedApps');
+      return result?.cast<String>() ?? [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  // ── Screen Time / Usage Stats ────────────────────────────────────────────
+
+  /// Whether the user has granted usage-access (PACKAGE_USAGE_STATS).
+  Future<bool> hasUsageAccess() async {
+    try {
+      final result = await _channel.invokeMethod<bool>('hasUsageAccess');
+      return result ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Open the system Usage Access settings screen so the user can grant it.
+  Future<void> openUsageAccessSettings() async {
+    try {
+      await _channel.invokeMethod('openUsageAccessSettings');
+    } catch (_) {}
+  }
+
+  /// Get real screen-time usage stats (7-day history + per-app today,
+  /// sorted most-used first). Returns [UsageStatsData.empty] on failure.
+  Future<UsageStatsData> getUsageStats() async {
+    try {
+      final result = await _channel.invokeMethod<Map>('getUsageStats');
+      if (result == null) return UsageStatsData.empty();
+      return UsageStatsData.fromMap(Map<String, dynamic>.from(result));
+    } catch (_) {
+      return UsageStatsData.empty();
+    }
+  }
+
+  /// Get the most recently used launchable apps (most recent first).
+  /// Returns an empty list when usage access isn't granted.
+  Future<List<RecentAppInfo>> getRecentApps({int limit = 8}) async {
+    try {
+      final result = await _channel.invokeMethod<List>('getRecentApps', {
+        'limit': limit,
+      });
+      if (result == null) return [];
+      return result
+          .map((e) => RecentAppInfo.fromMap(Map<String, dynamic>.from(e)))
+          .toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  /// Get an app's launcher icon as PNG bytes, or null if unavailable.
+  Future<Uint8List?> getAppIcon(String packageName) async {
+    try {
+      final result = await _channel.invokeMethod<Uint8List>('getAppIcon', {
+        'packageName': packageName,
+      });
+      return result;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Cumulative device step count since last boot, or -1 if the hardware
+  /// step-counter sensor is unavailable / permission not granted.
+  Future<int> getStepCount() async {
+    try {
+      final result = await _channel.invokeMethod<int>('getStepCount');
+      return result ?? -1;
+    } catch (_) {
+      return -1;
     }
   }
 }
@@ -532,5 +655,96 @@ class ConnectivityInfo {
   factory ConnectivityInfo.fromMap(Map<String, dynamic> m) => ConnectivityInfo(
         isConnected: m['isConnected'] ?? false,
         type: m['type'] ?? 'unknown',
+      );
+}
+
+/// A single app's foreground usage today.
+class AppUsageInfo {
+  final String name;
+  final String packageName;
+  final int ms;
+
+  const AppUsageInfo({
+    required this.name,
+    required this.packageName,
+    required this.ms,
+  });
+
+  /// Foreground time in minutes.
+  double get minutes => ms / 60000.0;
+
+  /// Foreground time in hours.
+  double get hours => ms / 3600000.0;
+
+  factory AppUsageInfo.fromMap(Map<String, dynamic> m) => AppUsageInfo(
+        name: m['name'] ?? '',
+        packageName: m['packageName'] ?? '',
+        ms: (m['ms'] as num?)?.toInt() ?? 0,
+      );
+}
+
+/// Real screen-time usage: permission state, today's total, 7-day history,
+/// and per-app breakdown (sorted most-used first by the native layer).
+class UsageStatsData {
+  final bool hasPermission;
+  final int todayMs;
+
+  /// 7 entries in ms: index 0 = 6 days ago … index 6 = today.
+  final List<int> dailyMs;
+  final List<AppUsageInfo> apps;
+
+  const UsageStatsData({
+    required this.hasPermission,
+    required this.todayMs,
+    required this.dailyMs,
+    required this.apps,
+  });
+
+  factory UsageStatsData.empty() => UsageStatsData(
+        hasPermission: false,
+        todayMs: 0,
+        dailyMs: List<int>.filled(7, 0),
+        apps: const [],
+      );
+
+  double get todayHours => todayMs / 3600000.0;
+
+  List<double> get dailyHours =>
+      dailyMs.map((ms) => ms / 3600000.0).toList();
+
+  double get weeklyHours =>
+      dailyMs.fold<int>(0, (a, b) => a + b) / 3600000.0;
+
+  factory UsageStatsData.fromMap(Map<String, dynamic> m) {
+    final rawDaily = (m['daily'] as List?) ?? const [];
+    final daily = rawDaily.map((e) => (e as num).toInt()).toList();
+    final rawApps = (m['apps'] as List?) ?? const [];
+    return UsageStatsData(
+      hasPermission: m['hasPermission'] ?? false,
+      todayMs: (m['todayMs'] as num?)?.toInt() ?? 0,
+      dailyMs: daily.length == 7 ? daily : List<int>.filled(7, 0),
+      apps: rawApps
+          .map((e) => AppUsageInfo.fromMap(Map<String, dynamic>.from(e)))
+          .toList(),
+    );
+  }
+}
+
+/// A recently used app (most-recent-first ordering provided by native layer).
+class RecentAppInfo {
+  final String name;
+  final String packageName;
+  final int lastUsed;
+
+  const RecentAppInfo({
+    required this.name,
+    required this.packageName,
+    this.lastUsed = 0,
+  });
+
+  factory RecentAppInfo.fromMap(Map<String, dynamic> m) => RecentAppInfo(
+        name: m['name'] ?? '',
+        packageName: m['packageName'] ?? '',
+        lastUsed: (m['lastUsed'] as num?)?.toInt() ?? 0,
       );
 }

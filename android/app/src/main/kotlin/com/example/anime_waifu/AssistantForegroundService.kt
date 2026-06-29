@@ -180,6 +180,9 @@ class AssistantForegroundService : Service() {
         flutterPrefs = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
         loadConfig()
         createChannel()
+        if (CallMonitorService.isEnabled(this)) {
+            CallMonitorService.start(this)
+        }
         // Register swipe-gesture overlay receiver
         val filter = android.content.IntentFilter("com.example.anime_waifu.SHOW_OVERLAY")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

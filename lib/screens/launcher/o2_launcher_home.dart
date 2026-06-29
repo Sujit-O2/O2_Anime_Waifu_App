@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/widgets/launcher/launcher_card.dart';
+import 'package:anime_waifu/widgets/launcher/section_header.dart';
+import 'package:anime_waifu/widgets/launcher/now_card.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_search_bar.dart';
 import 'package:anime_waifu/widgets/launcher/pomodoro_timer_widget.dart';
 import 'package:anime_waifu/widgets/launcher/world_clock_widget.dart';
@@ -19,7 +22,10 @@ import 'package:anime_waifu/widgets/launcher/quick_settings_grid.dart';
 import 'package:anime_waifu/widgets/launcher/music_player_widget.dart';
 import 'package:anime_waifu/widgets/launcher/activity_rings_widget.dart';
 import 'package:anime_waifu/widgets/launcher/weather_card_widget.dart';
+import 'package:anime_waifu/widgets/launcher/weather_forecast_widget.dart';
+import 'package:anime_waifu/widgets/launcher/news_headlines_widget.dart';
 import 'package:anime_waifu/widgets/launcher/recent_apps_widget.dart';
+import 'package:anime_waifu/widgets/launcher/smart_suggestions_widget.dart';
 import 'package:anime_waifu/widgets/launcher/date_widget.dart';
 import 'package:anime_waifu/widgets/launcher/system_stats_widget.dart';
 import 'package:anime_waifu/widgets/launcher/quick_contacts_widget.dart';
@@ -30,6 +36,19 @@ import 'package:anime_waifu/widgets/launcher/screen_time_widget.dart';
 import 'package:anime_waifu/widgets/launcher/clock_face_widget.dart';
 import 'package:anime_waifu/widgets/launcher/habit_tracker_widget.dart';
 import 'package:anime_waifu/widgets/launcher/analytics_dashboard_widget.dart';
+import 'package:anime_waifu/widgets/launcher/crypto_tracker_widget.dart';
+import 'package:anime_waifu/widgets/launcher/ai_insights_widget.dart';
+import 'package:anime_waifu/widgets/launcher/system_monitor_widget.dart';
+import 'package:anime_waifu/widgets/launcher/notes_widget.dart';
+import 'package:anime_waifu/widgets/launcher/smart_search_widget.dart';
+import 'package:anime_waifu/widgets/launcher/ai_quick_actions_widget.dart';
+import 'package:anime_waifu/widgets/launcher/conversation_context_widget.dart';
+import 'package:anime_waifu/widgets/launcher/smart_home_widget.dart';
+import 'package:anime_waifu/widgets/launcher/wellness_dashboard_widget.dart';
+import 'package:anime_waifu/widgets/launcher/customizable_dock.dart';
+import 'package:anime_waifu/core/providers/settings_provider.dart';
+import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:provider/provider.dart';
 
 /// O2 Launcher Home — premium AI-first Android home screen.
 ///
@@ -76,6 +95,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     if (hour < 21) return 'Good Evening';
     return 'Good Night';
   }
+
   String _userName = '';
   final List<String> _suggestions = [];
   DateTime _now = DateTime.now();
@@ -90,8 +110,21 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
 
   // ── Widget Order for Drag-to-Reorder ──────────────────────────────
   static const List<String> _defaultWidgetOrder = [
-    'greeting', 'search', 'orb', 'quick_actions', 'suggestions',
-    'today', 'date_weather', 'widgets', 'more', 'focus', 'screen_time', 'analytics', 'notifications',
+    'greeting',
+    'search',
+    'orb',
+    'quick_actions',
+    'suggested_apps',
+    'suggestions',
+    'now_card',
+    'today',
+    'date_weather',
+    'widgets',
+    'more',
+    'focus',
+    'screen_time',
+    'analytics',
+    'notifications',
   ];
   late List<String> _widgetOrder;
   final Set<String> _hiddenSections = {};
@@ -117,6 +150,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
         await LauncherMemoryService.instance.initialize();
+        if (mounted) await _loadSmartSuggestions();
       } catch (_) {}
     });
   }
@@ -125,7 +159,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     final saved = await LauncherMemoryService.instance.getWidgetOrder();
     if (saved.isNotEmpty && mounted) {
       setState(() {
-        _widgetOrder = saved.where((s) => _defaultWidgetOrder.contains(s)).toList();
+        _widgetOrder =
+            saved.where((s) => _defaultWidgetOrder.contains(s)).toList();
         // Add any missing sections at the end
         for (final key in _defaultWidgetOrder) {
           if (!_widgetOrder.contains(key)) _widgetOrder.add(key);
@@ -198,16 +233,76 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     _suggestions
       ..clear()
       ..addAll([
-        'Open WhatsApp',
-        'Check notifications',
-        'Continue coding',
         "What's the weather?",
-        'Play music',
+        'Check notifications',
         'Set a reminder',
+        'Play music',
+        'Open WhatsApp',
       ]);
     _userName = UserProfileService.instance.name.isNotEmpty
         ? UserProfileService.instance.name
         : '';
+  }
+
+  Future<void> _loadSmartSuggestions() async {
+    if (!mounted) return;
+    final scores = <String, double>{};
+    final names = <String, String>{};
+
+    void add(String pkg, String name, double weight) {
+      if (pkg.isEmpty || name.isEmpty) return;
+      scores[pkg] = (scores[pkg] ?? 0) + weight;
+      names[pkg] = name;
+    }
+
+    try {
+      final bridge = AndroidBridge.instance;
+      final hour = DateTime.now().hour;
+
+      final hourly =
+          await LauncherMemoryService.instance.getHourlySuggestions(hour);
+      for (var i = 0; i < hourly.length; i++) {
+        add(
+          hourly[i]['package_name'] as String? ?? '',
+          hourly[i]['app_name'] as String? ?? '',
+          (hourly.length - i) * 3.0,
+        );
+      }
+
+      final usage = await bridge.getUsageStats();
+      final top = usage.apps.take(10).toList();
+      for (var i = 0; i < top.length; i++) {
+        add(top[i].packageName, top[i].name, (top.length - i) * 1.0);
+      }
+
+      final recents = await bridge.getRecentApps(limit: 8);
+      for (var i = 0; i < recents.length; i++) {
+        add(recents[i].packageName, recents[i].name,
+            (recents.length - i) * 0.8);
+      }
+    } catch (_) {}
+
+    if (!mounted) return;
+
+    final ranked = scores.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
+
+    final fresh = ranked.take(4).map((e) {
+      final name = names[e.key] ?? '';
+      return 'Open $name';
+    }).toList();
+
+    fresh.add("What's the weather?");
+    fresh
+        .add(_notificationCount > 0 ? 'Check notifications' : 'Set a reminder');
+
+    if (fresh.length >= 3) {
+      setState(() {
+        _suggestions
+          ..clear()
+          ..addAll(fresh);
+      });
+    }
   }
 
   Future<void> _loadData() async {
@@ -225,10 +320,16 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
               ? results[0] as BatteryInfo
               : const BatteryInfo(level: -1, isCharging: false);
           _todayEvents = results[1] is List
-              ? (results[1] as List).cast<Map<String, dynamic>>().map((e) => CalendarEvent.fromMap(e)).toList()
+              ? (results[1] as List)
+                  .cast<Map<String, dynamic>>()
+                  .map((e) => CalendarEvent.fromMap(e))
+                  .toList()
               : <CalendarEvent>[];
           _recentNotifs = results[2] is List
-              ? (results[2] as List).cast<Map<String, dynamic>>().map((e) => NotificationInfo.fromMap(e)).toList()
+              ? (results[2] as List)
+                  .cast<Map<String, dynamic>>()
+                  .map((e) => NotificationInfo.fromMap(e))
+                  .toList()
               : <NotificationInfo>[];
           _notificationCount = _recentNotifs.length;
         });
@@ -280,116 +381,118 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
               _buildTopBar(),
               Expanded(
                 child: GestureDetector(
-              onVerticalDragUpdate: (details) {
-                if (details.primaryDelta != null && details.primaryDelta! < -8) {
-                  _dragOffset += -details.primaryDelta!;
-                  if (_dragOffset > 120) {
-                    _dragOffset = 0;
-                    _openAppDrawer();
-                  }
-                }
-              },
-              onVerticalDragEnd: (_) => _dragOffset = 0,
-              child: RefreshIndicator(
-                onRefresh: _onRefresh,
-                backgroundColor: const Color(0xFF1A1025),
-                color: const Color(0xFFFF2D6F),
-                strokeWidth: 2.5,
-                child: NotificationListener<ScrollNotification>(
-                  onNotification: (notification) {
-                    _onScrollHaptic(notification);
-                    return false;
+                  onVerticalDragUpdate: (details) {
+                    if (details.primaryDelta != null &&
+                        details.primaryDelta! < -8) {
+                      _dragOffset += -details.primaryDelta!;
+                      if (_dragOffset > 120) {
+                        _dragOffset = 0;
+                        _openAppDrawer();
+                      }
+                    }
                   },
-                  child: SingleChildScrollView(
-                controller: _scrollController,
-                physics: const AlwaysScrollableScrollPhysics(
-                  parent: BouncingScrollPhysics(),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 16),
-                  ..._buildOrderedSections(),
-                  // Bottom padding for dock
-                  const SizedBox(height: 96),
-                ],
-                    ),        // close inner Column
-                  ),          // close SingleChildScrollView
-                ),            // close NotificationListener
-              ),              // close RefreshIndicator
-            ),                // close GestureDetector
-          ),                  // close Expanded
-          _buildDock(),
-        ],                    // close Column children
-      ),                      // close Column
-      // Confetti overlay (on top of everything)
-      if (_showConfetti)
-        Positioned.fill(
-          child: IgnorePointer(
-            child: AnimatedBuilder(
-              animation: _confettiController,
-              builder: (context, _) => CustomPaint(
-                painter: _ConfettiPainter(
-                  progress: _confettiController.value,
+                  onVerticalDragEnd: (_) => _dragOffset = 0,
+                  child: RefreshIndicator(
+                    onRefresh: _onRefresh,
+                    backgroundColor: const Color(0xFF1A1025),
+                    color: const Color(0xFFFF2D6F),
+                    strokeWidth: 2.5,
+                    child: NotificationListener<ScrollNotification>(
+                      onNotification: (notification) {
+                        _onScrollHaptic(notification);
+                        return false;
+                      },
+                      child: SingleChildScrollView(
+                        controller: _scrollController,
+                        physics: const AlwaysScrollableScrollPhysics(
+                          parent: BouncingScrollPhysics(),
+                        ),
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: 16),
+                            ..._buildOrderedSections(),
+                            // Bottom padding for dock
+                            const SizedBox(height: 96),
+                          ],
+                        ), // close inner Column
+                      ), // close SingleChildScrollView
+                    ), // close NotificationListener
+                  ), // close RefreshIndicator
+                ), // close GestureDetector
+              ), // close Expanded
+              _buildDock(),
+            ], // close Column children
+          ), // close Column
+          // Confetti overlay (on top of everything)
+          if (_showConfetti)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: AnimatedBuilder(
+                  animation: _confettiController,
+                  builder: (context, _) => CustomPaint(
+                    painter: _ConfettiPainter(
+                      progress: _confettiController.value,
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
-      // Scroll-to-top button
-      Positioned(
-        right: 20,
-        bottom: 100,
-        child: AnimatedOpacity(
-          opacity: _showScrollToTop ? 1.0 : 0.0,
-          duration: const Duration(milliseconds: 300),
-          child: AnimatedScale(
-            scale: _showScrollToTop ? 1.0 : 0.5,
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeOutBack,
-            child: IgnorePointer(
-              ignoring: !_showScrollToTop,
-              child: GestureDetector(
-                onTap: _scrollToTop,
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        const Color(0xFF8B5CF6).withValues(alpha: 0.3),
-                        const Color(0xFFFF2D6F).withValues(alpha: 0.2),
-                      ],
-                    ),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: const Color(0xFF8B5CF6).withValues(alpha: 0.2),
-                      width: 0.5,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF8B5CF6).withValues(alpha: 0.2),
-                        blurRadius: 16,
-                        spreadRadius: -2,
+          // Scroll-to-top button
+          Positioned(
+            right: 20,
+            bottom: 100,
+            child: AnimatedOpacity(
+              opacity: _showScrollToTop ? 1.0 : 0.0,
+              duration: const Duration(milliseconds: 300),
+              child: AnimatedScale(
+                scale: _showScrollToTop ? 1.0 : 0.5,
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOutBack,
+                child: IgnorePointer(
+                  ignoring: !_showScrollToTop,
+                  child: GestureDetector(
+                    onTap: _scrollToTop,
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            const Color(0xFF8B5CF6).withValues(alpha: 0.3),
+                            const Color(0xFFFF2D6F).withValues(alpha: 0.2),
+                          ],
+                        ),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: const Color(0xFF8B5CF6).withValues(alpha: 0.2),
+                          width: 0.5,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color:
+                                const Color(0xFF8B5CF6).withValues(alpha: 0.2),
+                            blurRadius: 16,
+                            spreadRadius: -2,
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  child: Icon(
-                    Icons.keyboard_arrow_up_rounded,
-                    color: Colors.white.withValues(alpha: 0.8),
-                    size: 22,
+                      child: Icon(
+                        Icons.keyboard_arrow_up_rounded,
+                        color: Colors.white.withValues(alpha: 0.8),
+                        size: 22,
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
+        ],
       ),
-    ],
-    ),
     );
   }
 
@@ -505,7 +608,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                         ),
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 8),
                     Text(
                       '${_batteryInfo.level}%',
                       style: GoogleFonts.orbitron(
@@ -571,15 +674,22 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
             // Time-aware greeting icon
             ShaderMask(
               shaderCallback: (bounds) => LinearGradient(
-                colors: [_greetingIconColor, _greetingIconColor.withValues(alpha: 0.6)],
+                colors: [
+                  _greetingIconColor,
+                  _greetingIconColor.withValues(alpha: 0.6)
+                ],
               ).createShader(bounds),
               child: Icon(_greetingIcon, color: Colors.white, size: 28),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Flexible(
               child: ShaderMask(
                 shaderCallback: (bounds) => const LinearGradient(
-                  colors: [Color(0xFFE8E0FF), Color(0xFFFF2D6F), Color(0xFF8B5CF6)],
+                  colors: [
+                    Color(0xFFE8E0FF),
+                    Color(0xFFFF2D6F),
+                    Color(0xFF8B5CF6)
+                  ],
                 ).createShader(bounds),
                 child: Text(
                   '$_greeting${_userName.isNotEmpty ? ', $_userName' : ''}',
@@ -594,7 +704,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
             ),
           ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         Text(
           'How can I help you today?',
           style: GoogleFonts.outfit(
@@ -620,7 +730,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     final hour = _now.hour;
     if (hour >= 5 && hour < 12) return const Color(0xFFF59E0B); // Gold sun
     if (hour >= 12 && hour < 17) return const Color(0xFFFF8C00); // Orange
-    if (hour >= 17 && hour < 21) return const Color(0xFF8B5CF6); // Purple evening
+    if (hour >= 17 && hour < 21)
+      return const Color(0xFF8B5CF6); // Purple evening
     return const Color(0xFF6B7280); // Gray night
   }
 
@@ -749,7 +860,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: const Color(0xFFFF2D6F).withValues(alpha: 0.12),
+                          color:
+                              const Color(0xFFFF2D6F).withValues(alpha: 0.12),
                           width: 1,
                         ),
                       ),
@@ -775,7 +887,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                   // Ambient floating particles (background layer)
                   ...List.generate(12, (i) {
                     final speed = 0.3 + (i % 4) * 0.15;
-                    final pAngle = (spin * speed * 2 * math.pi) + (i * math.pi / 6);
+                    final pAngle =
+                        (spin * speed * 2 * math.pi) + (i * math.pi / 6);
                     final pRadius = orbSize * (0.35 + (i % 3) * 0.12);
                     final px = math.cos(pAngle) * pRadius;
                     final py = math.sin(pAngle) * pRadius;
@@ -789,10 +902,13 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: i % 3 == 0
-                              ? const Color(0xFFFF2D6F).withValues(alpha: pAlpha)
+                              ? const Color(0xFFFF2D6F)
+                                  .withValues(alpha: pAlpha)
                               : i % 3 == 1
-                                  ? const Color(0xFF8B5CF6).withValues(alpha: pAlpha)
-                                  : const Color(0xFF06B6D4).withValues(alpha: pAlpha),
+                                  ? const Color(0xFF8B5CF6)
+                                      .withValues(alpha: pAlpha)
+                                  : const Color(0xFF06B6D4)
+                                      .withValues(alpha: pAlpha),
                         ),
                       ),
                     );
@@ -876,8 +992,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color:
-                                  Colors.white.withValues(alpha: 0.2 + pulse * 0.1),
+                              color: Colors.white
+                                  .withValues(alpha: 0.2 + pulse * 0.1),
                               blurRadius: 20,
                             ),
                           ],
@@ -908,7 +1024,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     HapticFeedback.mediumImpact();
     _trackInteraction('ai_orb', 'tap');
     final now = DateTime.now();
-    if (_lastOrbTap != null && now.difference(_lastOrbTap!).inMilliseconds < 400) {
+    if (_lastOrbTap != null &&
+        now.difference(_lastOrbTap!).inMilliseconds < 400) {
       _orbTapCount++;
       if (_orbTapCount >= 2) {
         // Easter egg! Double-tap detected
@@ -1089,16 +1206,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'SUGGESTIONS',
-          style: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.3),
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 2.5,
-          ),
-        ),
-        const SizedBox(height: 12),
+        const SectionHeader(label: 'Suggestions'),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -1118,22 +1226,13 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'TODAY',
-          style: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.3),
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 2.5,
-          ),
-        ),
-        const SizedBox(height: 12),
+        const SectionHeader(label: 'Today'),
         ..._todayEvents.take(3).map((event) {
           final timeStr =
               '${event.start.hour.toString().padLeft(2, '0')}:${event.start.minute.toString().padLeft(2, '0')}';
-          return _GlassCard(
+          return LauncherCard(
             margin: const EdgeInsets.only(bottom: 8),
-            accentColor: const Color(0xFF8B5CF6),
+            accentColor: LauncherColors.secondary,
             child: Row(
               children: [
                 Container(
@@ -1148,7 +1247,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1198,27 +1297,18 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     return const Row(
       children: [
         Expanded(child: DateWidget()),
-        SizedBox(width: 10),
+        SizedBox(width: 12),
         Expanded(child: WeatherCardWidget()),
       ],
     );
   }
 
   Widget _buildFocusModeSection() {
-    return Column(
+    return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'FOCUS',
-          style: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.3),
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 2.5,
-          ),
-        ),
-        const SizedBox(height: 12),
-        const FocusModeWidget(),
+        SectionHeader(label: 'Focus'),
+        FocusModeWidget(),
       ],
     );
   }
@@ -1236,174 +1326,333 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Text(
-              'DIGITAL WELLBEING',
-              style: GoogleFonts.outfit(
-                color: Colors.white.withValues(alpha: 0.3),
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 2.5,
-              ),
-            ),
-            const Spacer(),
-            GestureDetector(
-              onTap: () {
-                HapticFeedback.lightImpact();
-                setState(() => _isCustomizing = !_isCustomizing);
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
+        SectionHeader(
+          label: 'Digital Wellbeing',
+          trailing: GestureDetector(
+            onTap: () {
+              HapticFeedback.lightImpact();
+              setState(() => _isCustomizing = !_isCustomizing);
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: _isCustomizing
+                    ? LauncherColors.secondary.withValues(alpha: 0.15)
+                    : Colors.white.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
                   color: _isCustomizing
-                      ? const Color(0xFF8B5CF6).withValues(alpha: 0.15)
-                      : Colors.white.withValues(alpha: 0.06),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: _isCustomizing
-                        ? const Color(0xFF8B5CF6).withValues(alpha: 0.3)
-                        : Colors.white.withValues(alpha: 0.08),
-                    width: 0.5,
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      _isCustomizing ? Icons.check_rounded : Icons.tune_rounded,
-                      color: _isCustomizing
-                          ? const Color(0xFF8B5CF6)
-                          : Colors.white.withValues(alpha: 0.4),
-                      size: 12,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      _isCustomizing ? 'Done' : 'Edit',
-                      style: GoogleFonts.outfit(
-                        color: _isCustomizing
-                            ? const Color(0xFF8B5CF6)
-                            : Colors.white.withValues(alpha: 0.4),
-                        fontSize: 10,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
+                      ? LauncherColors.secondary.withValues(alpha: 0.3)
+                      : Colors.white.withValues(alpha: 0.08),
+                  width: 0.5,
                 ),
               ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    _isCustomizing ? Icons.check_rounded : Icons.tune_rounded,
+                    color: _isCustomizing
+                        ? LauncherColors.secondary
+                        : Colors.white.withValues(alpha: 0.4),
+                    size: 12,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    _isCustomizing ? 'Done' : 'Edit',
+                    style: GoogleFonts.outfit(
+                      color: _isCustomizing
+                          ? LauncherColors.secondary
+                          : Colors.white.withValues(alpha: 0.4),
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ],
+          ),
         ),
-        const SizedBox(height: 12),
         const ScreenTimeTrackerWidget(),
       ],
     );
   }
 
-  // Enhanced widget grid — new premium widgets
-  Widget _buildEnhancedWidgetGrid() {
+  // Enhanced widget grid — all widgets now in dynamic _buildWidgetGrid
+  Widget _buildEnhancedWidgetGrid() => const SizedBox.shrink();
+
+  Widget _buildWidgetGrid() {
+    final Map<String, Widget Function()> widgetRegistry = {
+      'quick_settings': () => const QuickSettingsGrid(),
+      'ai_quick_actions': () => AiQuickActionsWidget(
+            onOpenChat: widget.onOpenChat,
+            onVoiceActivate: widget.onVoiceActivate,
+            onCommand: widget.onCommand,
+          ),
+      'conversation_context': () => const ConversationContextWidget(),
+      'smart_home': () => const SmartHomeWidget(),
+      'wellness_dashboard': () => const WellnessDashboardWidget(),
+      'music_player': () => const MusicPlayerWidget(),
+      'activity_rings': () => const ActivityRingsWidget(),
+      'world_clock': () => const WorldClockWidget(),
+      'battery_tips': () => const BatteryTipsWidget(),
+      'quick_notes': () => const QuickNotesWidget(),
+      'pomodoro': () => const PomodoroTimerWidget(),
+      'daily_quote': () => const DailyQuoteWidget(),
+      'recent_apps': () => const RecentAppsWidget(),
+      'magic_ball': () => const MagicEightBall(),
+      'system_stats': () => const SystemStatsWidget(),
+      'mini_calendar': () => const MiniCalendarWidget(),
+      'quick_contacts': () => const QuickContactsWidget(),
+      'upcoming_events': () => const UpcomingEventsWidget(),
+      'clock_face': () => const ClockFaceWidget(),
+      'habit_tracker': () => const HabitTrackerWidget(),
+      'weather_forecast': () => const WeatherForecastWidget(),
+      'news_headlines': () => const NewsHeadlinesWidget(),
+      'weather_card': () => const WeatherCardWidget(),
+      'focus_mode': () => const FocusModeWidget(),
+      'screen_time': () => const ScreenTimeTrackerWidget(),
+      'date': () => const DateWidget(),
+      'analytics_dashboard': () => const AnalyticsDashboardWidget(),
+      'crypto_tracker': () => const CryptoTrackerWidget(),
+      'ai_insights': () => const AIInsightsWidget(),
+      'system_monitor': () => const SystemMonitorWidget(),
+      'notes': () => const NotesWidget(),
+      'smart_search': () => const SmartSearchWidget(),
+    };
+
+    final sp = context.read<SettingsProvider>();
+    final enabled = sp.launcherWidgetsEnabled;
+    final order =
+        sp.launcherWidgetOrder.where((k) => enabled[k] != false).toList();
+    final sizes = sp.launcherWidgetSizes;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'MORE',
-          style: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.3),
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 2.5,
+        const SectionHeader(label: 'Widgets'),
+        ReorderableListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: order.length,
+          onReorder: (oldIndex, newIndex) {
+            if (oldIndex >= order.length || newIndex > order.length) return;
+            final moved = order.removeAt(oldIndex);
+            order.insert(
+                newIndex > order.length ? order.length : newIndex, moved);
+            sp.setLauncherWidgetOrder(List.from(order));
+          },
+          proxyDecorator: (child, index, animation) {
+            return Material(
+              elevation: 4,
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(16),
+              child: child,
+            );
+          },
+          itemBuilder: (context, index) {
+            final key = order[index];
+            final size = sizes[key] ?? 'small';
+            final isFullWidth = size == 'medium' || size == 'large';
+            final isLarge = size == 'large';
+            final builder = widgetRegistry[key];
+            if (builder == null) return const SizedBox.shrink();
+            return Padding(
+              key: ValueKey('widget_$key'),
+              padding: const EdgeInsets.only(bottom: 12),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 400),
+                switchInCurve: Curves.easeOutCubic,
+                switchOutCurve: Curves.easeInCubic,
+                transitionBuilder: (child, animation) {
+                  return FadeTransition(
+                    opacity: animation,
+                    child: ScaleTransition(
+                      scale: CurvedAnimation(
+                        parent: animation,
+                        curve: Curves.easeOutBack,
+                      ),
+                      child: child,
+                    ),
+                  );
+                },
+                child: GestureDetector(
+                  onLongPressStart: (_) {
+                    HapticFeedback.mediumImpact();
+                    _showWidgetSizeMenu(context, key, sp);
+                  },
+                  child: SizedBox(
+                    width: isFullWidth ? double.infinity : null,
+                    child: isLarge
+                        ? SizedBox(
+                            height: 280,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: Text('Large',
+                                      style: GoogleFonts.outfit(
+                                          color: Colors.white70,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w600)),
+                                ),
+                                Expanded(child: builder()),
+                              ],
+                            ),
+                          )
+                        : SizedBox(
+                            width: isFullWidth
+                                ? double.infinity
+                                : (MediaQuery.of(context).size.width - 48) / 2,
+                            child: builder(),
+                          ),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+        if (_isCustomizing)
+          PremiumGlassCard(
+            accentColor: GlassAccents.cyan,
+            onTap: () => _showAddWidgetMenu(),
+            child: const SizedBox(
+              height: 80,
+              child: Center(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.add_circle_outline, color: Colors.white70, size: 28),
+                    SizedBox(width: 8),
+                    Text('Add Widget', style: TextStyle(color: Colors.white70, fontSize: 15)),
+                  ],
+                ),
+              ),
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
-        // System Stats + Mini Calendar
-        const Row(
-          children: [
-            Expanded(child: SystemStatsWidget()),
-            SizedBox(width: 10),
-            Expanded(child: MiniCalendarWidget()),
-          ],
-        ),
-        const SizedBox(height: 10),
-        // Quick Contacts + Upcoming Events
-        const Row(
-          children: [
-            Expanded(child: QuickContactsWidget()),
-            SizedBox(width: 10),
-            Expanded(child: UpcomingEventsWidget()),
-          ],
-        ),
-        const SizedBox(height: 10),
-        // Clock + Habit Tracker
-        const Row(
-          children: [
-            Expanded(child: ClockFaceWidget()),
-            SizedBox(width: 10),
-            Expanded(child: HabitTrackerWidget()),
-          ],
-        ),
       ],
     );
   }
 
-  Widget _buildWidgetGrid() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'WIDGETS',
-          style: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.3),
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 2.5,
+  void _showAddWidgetMenu() {
+    final sp = context.read<SettingsProvider>();
+    final disabledWidgets = sp.launcherWidgetsEnabled.keys
+        .where((key) => !(sp.launcherWidgetsEnabled[key] ?? false))
+        .toList();
+    showModalBottomSheet(
+      context: context,
+      builder: (ctx) => Container(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Add Widget', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 12),
+            if (disabledWidgets.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(24),
+                child: Text('All widgets are already enabled!', style: TextStyle(color: Colors.white54)),
+              )
+            else
+              ...disabledWidgets.map((key) => ListTile(
+                leading: const Icon(Icons.widgets, color: Colors.white70),
+                title: Text(key.replaceAll('_', ' ').split(' ').map((w) => w.isNotEmpty ? '${w[0].toUpperCase()}${w.substring(1)}' : '').join(' ')),
+                onTap: () {
+                  sp.toggleLauncherWidget(key);
+                  Navigator.pop(ctx);
+                },
+              )),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showWidgetSizeMenu(
+      BuildContext context, String widgetKey, SettingsProvider sp) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1A1025),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Widget Size',
+                    style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700)),
+                const SizedBox(height: 16),
+                _sizeOption(ctx, widgetKey, 'small', 'Small',
+                    'Half width, single row', sp),
+                const SizedBox(height: 8),
+                _sizeOption(ctx, widgetKey, 'medium', 'Medium',
+                    'Full width, single row', sp),
+                const SizedBox(height: 8),
+                _sizeOption(ctx, widgetKey, 'large', 'Large',
+                    'Full width, double height', sp),
+                const SizedBox(height: 12),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _sizeOption(BuildContext ctx, String widgetKey, String value,
+      String label, String desc, SettingsProvider sp) {
+    final current = sp.launcherWidgetSizes[widgetKey] ?? 'small';
+    final selected = current == value;
+    return GestureDetector(
+      onTap: () {
+        sp.setWidgetSize(widgetKey, value);
+        Navigator.pop(ctx);
+      },
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: selected
+              ? const Color(0xFFFF2D6F).withValues(alpha: 0.1)
+              : Colors.white.withValues(alpha: 0.03),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selected
+                ? const Color(0xFFFF2D6F).withValues(alpha: 0.3)
+                : Colors.white.withValues(alpha: 0.06),
           ),
         ),
-        const SizedBox(height: 12),
-        // Quick Settings + Music Player
-        const Row(
+        child: Row(
           children: [
-            Expanded(child: QuickSettingsGrid()),
-            SizedBox(width: 10),
-            Expanded(child: MusicPlayerWidget()),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label,
+                      style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600)),
+                  Text(desc,
+                      style: GoogleFonts.outfit(
+                          color: Colors.white38, fontSize: 11)),
+                ],
+              ),
+            ),
+            if (selected)
+              const Icon(Icons.check_circle_rounded,
+                  color: Color(0xFFFF2D6F), size: 22),
           ],
         ),
-        const SizedBox(height: 10),
-        // Activity Rings + World Clock
-        const Row(
-          children: [
-            Expanded(child: ActivityRingsWidget()),
-            SizedBox(width: 10),
-            Expanded(child: WorldClockWidget()),
-          ],
-        ),
-        const SizedBox(height: 10),
-        // Battery + Quick Notes
-        const Row(
-          children: [
-            Expanded(child: BatteryTipsWidget()),
-            SizedBox(width: 10),
-            Expanded(child: QuickNotesWidget()),
-          ],
-        ),
-        const SizedBox(height: 10),
-        // Pomodoro + Quote
-        const Row(
-          children: [
-            Expanded(child: PomodoroTimerWidget()),
-            SizedBox(width: 10),
-            Expanded(child: DailyQuoteWidget()),
-          ],
-        ),
-        const SizedBox(height: 10),
-        // Recent Apps + Magic 8-Ball
-        const Row(
-          children: [
-            Expanded(child: RecentAppsWidget()),
-            SizedBox(width: 10),
-            Expanded(child: MagicEightBall()),
-          ],
-        ),
-      ],
+      ),
     );
   }
 
@@ -1415,34 +1664,23 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Text(
-              'RECENT',
-              style: GoogleFonts.outfit(
-                color: Colors.white.withValues(alpha: 0.3),
+        SectionHeader(
+          label: 'Recent',
+          trailing: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.06),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              '${_recentNotifs.length}',
+              style: GoogleFonts.orbitron(
+                color: Colors.white.withValues(alpha: 0.5),
                 fontSize: 10,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 2.5,
+                fontWeight: FontWeight.w600,
               ),
             ),
-            const Spacer(),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.06),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                '${_recentNotifs.length}',
-                style: GoogleFonts.orbitron(
-                  color: Colors.white.withValues(alpha: 0.5),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
         const SizedBox(height: 12),
         ..._recentNotifs.take(4).toList().asMap().entries.map((entry) {
@@ -1459,11 +1697,13 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                 SnackBar(
                   content: Text(
                     'Notification dismissed',
-                    style: GoogleFonts.outfit(color: Colors.white, fontSize: 12),
+                    style:
+                        GoogleFonts.outfit(color: Colors.white, fontSize: 12),
                   ),
                   backgroundColor: const Color(0xFF1A1025),
                   behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
                   action: SnackBarAction(
                     label: 'Undo',
                     textColor: const Color(0xFFFF2D6F),
@@ -1494,60 +1734,60 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                 size: 20,
               ),
             ),
-            child: _GlassCard(
+            child: LauncherCard(
               margin: const EdgeInsets.only(bottom: 8),
               child: Row(
-              children: [
-                Container(
-                  width: 34,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        const Color(0xFFFF2D6F).withValues(alpha: 0.15),
-                        const Color(0xFF8B5CF6).withValues(alpha: 0.15),
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          const Color(0xFFFF2D6F).withValues(alpha: 0.15),
+                          const Color(0xFF8B5CF6).withValues(alpha: 0.15),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.notifications_active_rounded,
+                      color: const Color(0xFFFF6B9D).withValues(alpha: 0.8),
+                      size: 16,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${notif.appName} • ${notif.title}',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.85),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          notif.body,
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.35),
+                            fontSize: 11,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ],
                     ),
-                    borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(
-                    Icons.notifications_active_rounded,
-                    color: const Color(0xFFFF6B9D).withValues(alpha: 0.8),
-                    size: 16,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '${notif.appName} • ${notif.title}',
-                        style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.85),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        notif.body,
-                        style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.35),
-                          fontSize: 11,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        );
+          );
         }),
       ],
     );
@@ -1562,7 +1802,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     int staggerIdx = 0;
 
     // Filter to visible sections
-    final visibleOrder = _widgetOrder.where((k) => !_hiddenSections.contains(k)).toList();
+    final visibleOrder =
+        _widgetOrder.where((k) => !_hiddenSections.contains(k)).toList();
 
     for (int i = 0; i < visibleOrder.length; i++) {
       final key = visibleOrder[i];
@@ -1581,8 +1822,15 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
         case 'quick_actions':
           section = _buildQuickActions();
           break;
+        case 'suggested_apps':
+          section = const SmartSuggestionsWidget();
+          break;
         case 'suggestions':
           section = _buildSuggestions();
+          break;
+        case 'now_card':
+          section = NowCard(
+              suggestion: _suggestions.isNotEmpty ? _suggestions.first : null);
           break;
         case 'today':
           if (_todayEvents.isNotEmpty) section = _buildTodaySection();
@@ -1685,7 +1933,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                     _hiddenSections.add(sectionKey);
                   }
                 });
-                LauncherMemoryService.instance.saveHiddenSections(_hiddenSections);
+                LauncherMemoryService.instance
+                    .saveHiddenSections(_hiddenSections);
               },
               child: Container(
                 width: 28,
@@ -1703,7 +1952,9 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                   ),
                 ),
                 child: Icon(
-                  isHidden ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+                  isHidden
+                      ? Icons.visibility_off_rounded
+                      : Icons.visibility_rounded,
                   color: isHidden
                       ? const Color(0xFFEF4444).withValues(alpha: 0.6)
                       : const Color(0xFF00E676).withValues(alpha: 0.6),
@@ -1737,7 +1988,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
             ),
           ],
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         // Dimmed overlay when hidden
         if (isHidden)
           Opacity(
@@ -1801,53 +2052,34 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   // ═══════════════════════════════════════════════════════════════════
 
   Widget _buildSearchBar() {
-    return GestureDetector(
+    return LauncherCard(
       onTap: _openSearch,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Colors.white.withValues(alpha: 0.07),
-                  Colors.white.withValues(alpha: 0.03),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.1),
-                width: 0.5,
-              ),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  Icons.search_rounded,
-                  color: Colors.white.withValues(alpha: 0.4),
-                  size: 20,
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  'Search apps, contacts, web...',
-                  style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.35),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w400,
-                  ),
-                ),
-                const Spacer(),
-                Icon(
-                  Icons.mic_rounded,
-                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.5),
-                  size: 18,
-                ),
-              ],
+      borderRadius: 24,
+      margin: const EdgeInsets.symmetric(horizontal: 0),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      child: Row(
+        children: [
+          Icon(
+            Icons.search_rounded,
+            color: Colors.white.withValues(alpha: 0.4),
+            size: 20,
+          ),
+          const SizedBox(width: 12),
+          Text(
+            'Search apps, contacts, web...',
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.35),
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
             ),
           ),
-        ),
+          const Spacer(),
+          Icon(
+            Icons.mic_rounded,
+            color: Colors.white.withValues(alpha: 0.3),
+            size: 18,
+          ),
+        ],
       ),
     );
   }
@@ -1857,7 +2089,6 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     _trackInteraction('suggestion', suggestion);
     widget.onCommand?.call(suggestion);
   }
-
 
   // ═══════════════════════════════════════════════════════════════════
   // SCROLL HAPTICS — subtle vibration on section crossings
@@ -1924,161 +2155,17 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     _refreshController.stop();
   }
 
-  // ═══════════════════════════════════════════════════════════════════
-  // DOCK — frosted glass with animated AI button
-  // ═══════════════════════════════════════════════════════════════════
-
   Widget _buildDock() {
-    return ClipRRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.white.withValues(alpha: 0.06),
-                Colors.white.withValues(alpha: 0.02),
-              ],
-            ),
-            border: Border(
-              top: BorderSide(
-                color: const Color(0xFF8B5CF6).withValues(alpha: 0.08),
-                width: 0.5,
-              ),
-            ),
-          ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _DockIcon(
-            icon: Icons.phone_rounded,
-            color: const Color(0xFF00E676),
-            onTap: () =>
-                AndroidBridge.instance.openApp('com.android.dialer'),
-          ),
-          _DockIcon(
-            icon: Icons.grid_view_rounded,
-            color: const Color(0xFF8B5CF6),
-            onTap: _openAppDrawer,
-          ),
-          _DockIcon(
-            icon: Icons.chat_bubble_rounded,
-            color: const Color(0xFF06B6D4),
-            onTap: () =>
-                AndroidBridge.instance.openApp('com.android.mms'),
-          ),
-          // Center AI button with animated glow
-          AnimatedBuilder(
-            animation: _orbPulseController,
-            builder: (_, __) {
-              final p = _orbPulseController.value;
-              return GestureDetector(
-                onTap: _onOrbTap,
-                onLongPress: _onOrbLongPress,
-                child: Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFFFF2D6F), Color(0xFF8B5CF6)],
-                    ),
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFFFF2D6F)
-                            .withValues(alpha: 0.4 + p * 0.2),
-                        blurRadius: 18 + p * 8,
-                        spreadRadius: -2,
-                      ),
-                      BoxShadow(
-                        color: const Color(0xFF8B5CF6)
-                            .withValues(alpha: 0.2 + p * 0.1),
-                        blurRadius: 24 + p * 10,
-                        spreadRadius: -4,
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.auto_awesome_rounded,
-                    color: Colors.white,
-                    size: 24,
-                  ),
-                ),
-              );
-            },
-          ),
-          _DockIcon(
-            icon: Icons.language_rounded,
-            color: const Color(0xFFF59E0B),
-            onTap: () =>
-                AndroidBridge.instance.openApp('com.android.chrome'),
-          ),
-        ],
-      ),
-    ),
-  ),
-  );
+    return CustomizableDock(
+      onVoiceActivate: widget.onVoiceActivate,
+      onOpenChat: widget.onOpenChat,
+    );
   }
 }
 
 // ═══════════════════════════════════════════════════════════════════════
 // PREMIUM GLASS UI COMPONENTS
 // ═══════════════════════════════════════════════════════════════════════
-
-class _GlassCard extends StatelessWidget {
-  final Widget child;
-  final EdgeInsetsGeometry? padding;
-  final EdgeInsetsGeometry? margin;
-  final Color? accentColor;
-
-  const _GlassCard({
-    required this.child,
-    this.margin,
-    this.accentColor,
-  }) : padding = null;
-
-  @override
-  Widget build(BuildContext context) {
-    final accent = accentColor ?? Colors.white;
-    return Container(
-      margin: margin,
-      padding: padding ?? const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Colors.white.withValues(alpha: 0.05),
-            Colors.white.withValues(alpha: 0.02),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: accent.withValues(alpha: 0.08),
-          width: 0.5,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: accent.withValues(alpha: 0.04),
-            blurRadius: 16,
-            spreadRadius: -4,
-          ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
-            blurRadius: 12,
-            spreadRadius: -4,
-          ),
-        ],
-      ),
-      child: child,
-    );
-  }
-}
 
 class _FrostedPill extends StatelessWidget {
   final Widget child;
@@ -2106,45 +2193,86 @@ class _FrostedPill extends StatelessWidget {
   }
 }
 
-class _GradientChip extends StatelessWidget {
+class _GradientChip extends StatefulWidget {
   final String label;
   final VoidCallback? onTap;
   const _GradientChip({required this.label, this.onTap});
 
   @override
+  State<_GradientChip> createState() => _GradientChipState();
+}
+
+class _GradientChipState extends State<_GradientChip>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pressController;
+
+  @override
+  void initState() {
+    super.initState();
+    _pressController = AnimationController(
+      duration: const Duration(milliseconds: 150),
+      vsync: this,
+    );
+  }
+
+  @override
+  void dispose() {
+    _pressController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              Colors.white.withValues(alpha: 0.06),
-              Colors.white.withValues(alpha: 0.03),
-            ],
-          ),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: const Color(0xFF8B5CF6).withValues(alpha: 0.12),
-            width: 0.8,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFF8B5CF6).withValues(alpha: 0.05),
-              blurRadius: 8,
-              spreadRadius: -2,
+      onTapDown: (_) => _pressController.forward(),
+      onTapUp: (_) {
+        _pressController.reverse();
+        HapticFeedback.lightImpact();
+        widget.onTap?.call();
+      },
+      onTapCancel: () => _pressController.reverse(),
+      child: AnimatedBuilder(
+        animation: _pressController,
+        builder: (context, _) {
+          final t = _pressController.value;
+          final scale = 1.0 - t * 0.06;
+          return Transform.scale(
+            scale: scale,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.white.withValues(alpha: 0.06 + t * 0.04),
+                    Colors.white.withValues(alpha: 0.03 + t * 0.02),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: LauncherColors.secondary
+                      .withValues(alpha: 0.12 + t * 0.1),
+                  width: 0.8,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: LauncherColors.secondary
+                        .withValues(alpha: 0.05 + t * 0.05),
+                    blurRadius: 8 + t * 4,
+                    spreadRadius: -2,
+                  ),
+                ],
+              ),
+              child: Text(
+                widget.label,
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.75 + t * 0.15),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ),
-          ],
-        ),
-        child: Text(
-          label,
-          style: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.75),
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
+          );
+        },
       ),
     );
   }
@@ -2240,59 +2368,6 @@ class _PressableActionState extends State<_PressableAction>
             ),
           );
         },
-      ),
-    );
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════════════
-// DOCK ICON — frosted glass with glow
-// ═══════════════════════════════════════════════════════════════════════
-
-class _DockIcon extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _DockIcon({
-    required this.icon,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        HapticFeedback.lightImpact();
-        onTap();
-      },
-      child: Container(
-        width: 46,
-        height: 46,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              color.withValues(alpha: 0.12),
-              color.withValues(alpha: 0.04),
-            ],
-          ),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(
-            color: color.withValues(alpha: 0.15),
-            width: 0.8,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: color.withValues(alpha: 0.08),
-              blurRadius: 8,
-              spreadRadius: -2,
-            ),
-          ],
-        ),
-        child: Icon(icon, color: color, size: 20),
       ),
     );
   }

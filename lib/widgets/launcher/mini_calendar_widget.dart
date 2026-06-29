@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'premium_glass_card.dart';
 
 /// MiniCalendarWidget — Compact month view with today highlighted.
 ///
@@ -34,35 +35,8 @@ class _MiniCalendarWidgetState extends State<MiniCalendarWidget> {
 
     final monthName = _getMonthName(_currentMonth.month);
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            const Color(0xFFA855F7).withValues(alpha: 0.06),
-            Colors.white.withValues(alpha: 0.02),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: const Color(0xFFA855F7).withValues(alpha: 0.1),
-          width: 0.8,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFA855F7).withValues(alpha: 0.04),
-            blurRadius: 12,
-            spreadRadius: -4,
-          ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.15),
-            blurRadius: 10,
-            spreadRadius: -4,
-          ),
-        ],
-      ),
+    return PremiumGlassCard(
+      accentColor: GlassAccents.purple,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

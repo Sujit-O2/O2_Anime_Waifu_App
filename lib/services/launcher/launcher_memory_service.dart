@@ -24,7 +24,7 @@ class LauncherMemoryService {
 
     _db = await openDatabase(
       path,
-      version: 2,
+      version: 3,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -107,6 +107,17 @@ class LauncherMemoryService {
         UNIQUE(widget_id, action)
       )
     ''');
+
+    // Time-of-day app usage (for smart suggestions)
+    await db.execute('''
+      CREATE TABLE app_hourly (
+        package_name TEXT NOT NULL,
+        app_name TEXT NOT NULL,
+        hour INTEGER NOT NULL,
+        count INTEGER DEFAULT 1,
+        PRIMARY KEY (package_name, hour)
+      )
+    ''');
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
@@ -120,6 +131,17 @@ class LauncherMemoryService {
           last_tapped INTEGER NOT NULL,
           first_tapped INTEGER NOT NULL,
           UNIQUE(widget_id, action)
+        )
+      ''');
+    }
+    if (oldVersion < 3) {
+      await db.execute('''
+        CREATE TABLE IF NOT EXISTS app_hourly (
+          package_name TEXT NOT NULL,
+          app_name TEXT NOT NULL,
+          hour INTEGER NOT NULL,
+          count INTEGER DEFAULT 1,
+          PRIMARY KEY (package_name, hour)
         )
       ''');
     }
@@ -213,6 +235,56 @@ class LauncherMemoryService {
       'app_usage',
       orderBy: 'last_used DESC',
       limit: limit,
+    );
+  }
+
+  /// Record an app launch: updates overall usage AND the time-of-day model
+  /// used by smart suggestions. Call this whenever the user opens an app
+  /// from the launcher.
+  Future<void> recordAppOpen(String packageName, String appName) async {
+    if (packageName.isEmpty) return;
+    await recordAppUsage(packageName, appName);
+    if (_db == null) return;
+    final hour = DateTime.now().hour;
+    final existing = await _db!.query(
+      'app_hourly',
+      where: 'package_name = ? AND hour = ?',
+      whereArgs: [packageName, hour],
+    );
+    if (existing.isNotEmpty) {
+      await _db!.update(
+        'app_hourly',
+        {
+          'count': (existing.first['count'] as int) + 1,
+          'app_name': appName,
+        },
+        where: 'package_name = ? AND hour = ?',
+        whereArgs: [packageName, hour],
+      );
+    } else {
+      await _db!.insert('app_hourly', {
+        'package_name': packageName,
+        'app_name': appName,
+        'hour': hour,
+        'count': 1,
+      });
+    }
+  }
+
+  /// Apps most used around [hour] (includes the neighbouring hours so the
+  /// model is robust early on), highest score first.
+  Future<List<Map<String, dynamic>>> getHourlySuggestions(
+    int hour, {
+    int limit = 8,
+  }) async {
+    if (_db == null) return [];
+    final hours = [(hour + 23) % 24, hour, (hour + 1) % 24];
+    final placeholders = List.filled(hours.length, '?').join(',');
+    return await _db!.rawQuery(
+      'SELECT package_name, app_name, SUM(count) as score '
+      'FROM app_hourly WHERE hour IN ($placeholders) '
+      'GROUP BY package_name ORDER BY score DESC LIMIT ?',
+      [...hours, limit],
     );
   }
 

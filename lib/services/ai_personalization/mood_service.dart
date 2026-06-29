@@ -1,54 +1,68 @@
-import 'package:anime_waifu/services/database_storage/firestore_service.dart';
+import 'package:flutter/material.dart';
 
-/// Tracks daily mood entries — now stored in Firestore.
+enum WaifuMood { happy, clingy, jealous, playful, sad, cold, guarded, sleepy }
+
 class MoodService {
-  static const List<String> moods = [
-    '😄 Happy',
-    '😊 Good',
-    '😐 Neutral',
-    '😔 Sad',
-    '😤 Frustrated',
-    '😴 Tired',
-    '💪 Motivated',
-    '😰 Anxious',
-  ];
+  static final MoodService _instance = MoodService._();
+  factory MoodService() => _instance;
+  MoodService._();
+
+  final ValueNotifier<WaifuMood> currentMood = ValueNotifier(WaifuMood.happy);
+
+  void updateMoodFromMessage(String message) {
+    final lower = message.toLowerCase();
+    WaifuMood newMood = WaifuMood.happy;
+
+    if (lower.contains('love') || lower.contains('beautiful')) newMood = WaifuMood.happy;
+    if (lower.contains('miss') || lower.contains('need')) newMood = WaifuMood.clingy;
+    if (lower.contains('other') || lower.contains('someone else')) newMood = WaifuMood.jealous;
+    if (lower.contains('fun') || lower.contains('game') || lower.contains('play')) newMood = WaifuMood.playful;
+    if (lower.contains('sad') || lower.contains('cry') || lower.contains('upset')) newMood = WaifuMood.sad;
+    if (lower.contains('cold') || lower.contains('fine') || lower.contains('whatever')) newMood = WaifuMood.cold;
+    if (lower.contains('trust') || lower.contains('safe') || lower.contains('understand')) newMood = WaifuMood.guarded;
+    if (lower.contains('sleep') || lower.contains('tired') || lower.contains('night')) newMood = WaifuMood.sleepy;
+
+    currentMood.value = newMood;
+  }
+
+  static String moodDisplay(WaifuMood mood) {
+    switch (mood) {
+      case WaifuMood.happy:
+        return '\u{1F60A} Happy';
+      case WaifuMood.clingy:
+        return '\u{1F49B} Clingy';
+      case WaifuMood.jealous:
+        return '\u{1F494} Jealous';
+      case WaifuMood.playful:
+        return '\u{1F3B6} Playful';
+      case WaifuMood.sad:
+        return '\u{1F622} Sad';
+      case WaifuMood.cold:
+        return '\u{2744}\u{FE0F} Cold';
+      case WaifuMood.guarded:
+        return '\u{1F6E1}\u{FE0F} Guarded';
+      case WaifuMood.sleepy:
+        return '\u{1F634} Sleepy';
+    }
+  }
 
   static Future<void> saveMood(String mood) async {
-    final entries = await getAll();
-    entries.add({
-      'mood': mood,
-      'ts': DateTime.now().toIso8601String(),
-    });
-    // Keep last 90 entries
-    final capped =
-        entries.length > 90 ? entries.sublist(entries.length - 90) : entries;
-    await FirestoreService().saveMoodEntries(capped);
+    final lower = mood.toLowerCase();
+    final instance = MoodService();
+    if (lower.contains('happy') || lower.contains('good') || lower.contains('great')) {
+      instance.currentMood.value = WaifuMood.happy;
+    } else if (lower.contains('sad') || lower.contains('down') || lower.contains('bad')) {
+      instance.currentMood.value = WaifuMood.sad;
+    } else if (lower.contains('angry') || lower.contains('mad') || lower.contains('annoyed')) {
+      instance.currentMood.value = WaifuMood.cold;
+    } else if (lower.contains('tired') || lower.contains('sleep')) {
+      instance.currentMood.value = WaifuMood.sleepy;
+    } else if (lower.contains('love') || lower.contains('affection')) {
+      instance.currentMood.value = WaifuMood.clingy;
+    } else if (lower.contains('play') || lower.contains('fun')) {
+      instance.currentMood.value = WaifuMood.playful;
+    } else {
+      instance.currentMood.value = WaifuMood.happy;
+    }
   }
-
-  static Future<List<Map<String, String>>> getAll() =>
-      FirestoreService().loadMoodEntries();
-
-  static Future<String?> getLatestMood() async {
-    final entries = await getAll();
-    return entries.isEmpty ? null : entries.last['mood'];
-  }
-
-  static Future<String> buildMoodContext() async {
-    final entries = await getAll();
-    if (entries.isEmpty) return '';
-    final recent = entries.reversed.take(7).toList();
-    final lines = recent
-        .map((e) {
-          final ts = DateTime.tryParse(e['ts'] ?? '') ?? DateTime.now();
-          return '${ts.month}/${ts.day}: ${e['mood']}';
-        })
-        .toList()
-        .reversed
-        .join(', ');
-    return '\n[Mood history (last 7 days)]: $lines\n';
-  }
-
-  static Future<void> clearAll() => FirestoreService().clearMoodEntries();
 }
-
-

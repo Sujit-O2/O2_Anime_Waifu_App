@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/services/audio_voice/music_player_service.dart';
+import 'premium_glass_card.dart';
 
 /// Mini music player widget with album art, play/pause, and progress bar.
 class MusicPlayerWidget extends StatefulWidget {
@@ -85,35 +86,8 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            const Color(0xFFFF2D6F).withValues(alpha: 0.06),
-            Colors.white.withValues(alpha: 0.02),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: const Color(0xFFFF2D6F).withValues(alpha: 0.1),
-          width: 0.8,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFFF2D6F).withValues(alpha: 0.04),
-            blurRadius: 12,
-            spreadRadius: -4,
-          ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.15),
-            blurRadius: 10,
-            spreadRadius: -4,
-          ),
-        ],
-      ),
+    return PremiumGlassCard(
+      accentColor: GlassAccents.pink,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

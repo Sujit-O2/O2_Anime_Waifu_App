@@ -20,6 +20,7 @@ class AdvancedPerformanceMonitoring {
   final List<PerformanceAlert> _alerts = [];
   DateTime _sessionStart = DateTime.now();
   final Map<String, int> _methodCallCounts = {};
+  List<PerformanceMetric> get metrics => _metrics.values.toList();
 
   Future<void> initialize() async {
     _prefs = PrefsCache.instance;

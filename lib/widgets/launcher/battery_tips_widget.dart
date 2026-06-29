@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
+import 'premium_glass_card.dart';
 
 /// BatteryTipsWidget — Shows battery info and smart tips with premium glass UI.
 class BatteryTipsWidget extends StatefulWidget {
@@ -49,35 +50,8 @@ class _BatteryTipsWidgetState extends State<BatteryTipsWidget> {
     final level = _batteryInfo.level;
     final fraction = level >= 0 ? level / 100.0 : 0.0;
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            _color.withValues(alpha: 0.04),
-            Colors.white.withValues(alpha: 0.02),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: _color.withValues(alpha: 0.1),
-          width: 0.8,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: _color.withValues(alpha: 0.04),
-            blurRadius: 12,
-            spreadRadius: -4,
-          ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.15),
-            blurRadius: 10,
-            spreadRadius: -4,
-          ),
-        ],
-      ),
+    return PremiumGlassCard(
+      accentColor: GlassAccents.green,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

@@ -9,6 +9,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 import 'package:anime_waifu/utils/load_wakeword_code.dart';
+import 'package:anime_waifu/core/providers/settings_provider.dart';
+import 'package:provider/provider.dart';
 
 class AdvancedSettingsPage extends StatefulWidget {
   const AdvancedSettingsPage({super.key});
@@ -403,6 +405,14 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                   value: _strictWake,
                   accentColor: V2Theme.primaryColor,
                   onChanged: _saveStrictWake,
+                ),
+                const SizedBox(height: 12),
+                _toggleCard(
+                  title: 'Daily Ritual Auto-Show',
+                  subtitle: 'Show morning briefing on app open (5-11 AM)',
+                  value: context.watch<SettingsProvider>().dailyRitualAutoShow,
+                  accentColor: Colors.amberAccent,
+                  onChanged: (_) => context.read<SettingsProvider>().toggleDailyRitualAutoShow(),
                 ),
                 const SizedBox(height: 12),
                 GlassCard(
