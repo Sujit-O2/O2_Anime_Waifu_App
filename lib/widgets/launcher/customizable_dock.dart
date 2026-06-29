@@ -236,8 +236,8 @@ class _CustomizableDockState extends State<CustomizableDock>
                       ],
                     )
                   : null,
-              color: _isEditing 
-                  ? null 
+              color: _isEditing
+                  ? null
                   : Colors.white.withValues(alpha: 0.08),
               shape: BoxShape.circle,
               border: Border.all(
@@ -344,7 +344,7 @@ class _DockItemPreview extends StatelessWidget {
             ],
           ),
           child: Icon(
-            item.icon,
+            IconData(item.iconCodePoint, fontFamily: 'MaterialIcons'),
             color: item.color,
             size: 22,
           ),
