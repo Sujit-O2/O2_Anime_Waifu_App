@@ -14,6 +14,7 @@ import android.telephony.SmsManager
 import android.telephony.TelephonyManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.app.PendingIntent
 
 /**
  * Native Android Service that monitors incoming calls independently of Flutter.
@@ -165,12 +166,12 @@ class CallMonitorService : Service() {
 
     private fun buildLaunchPendingIntent(): PendingIntent {
         val intent = packageManager.getLaunchIntentForPackage(packageName)
-        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        val ctx = this
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            PendingIntent.getActivity(ctx, 3004, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         } else {
-            PendingIntent.FLAG_UPDATE_CURRENT
+            PendingIntent.getActivity(ctx, 3004, intent, PendingIntent.FLAG_UPDATE_CURRENT)
         }
-        return PendingIntent.getActivity(this, 3004, intent, flags)
     }
 
     private fun handleMissedCall(number: String, durationMs: Long) {
