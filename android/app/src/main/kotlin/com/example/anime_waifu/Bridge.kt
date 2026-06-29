@@ -1,47 +1,34 @@
 package com.example.anime_waifu
 
-import android.app.AlarmManager
 import android.app.AppOpsManager
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.usage.UsageStatsManager
-import android.content.ComponentName
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.wifi.WifiManager
-import android.bluetooth.BluetoothAdapter
-import android.bluetooth.BluetoothManager
 import android.net.Uri
+import android.net.wifi.WifiManager
+import android.bluetooth.BluetoothManager
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Environment
-import android.os.PowerManager
 import android.os.StatFs
 import android.provider.AlarmClock
 import android.provider.CalendarContract
 import android.provider.ContactsContract
 import android.telephony.SmsManager
 import android.provider.Settings
-import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
-import java.text.SimpleDateFormat
 import java.util.*
 
-/**
- * Bridge.kt — Flutter ↔ Kotlin MethodChannel communication.
- *
- * Handles all native Android device control that Flutter cannot access directly:
- * WiFi, Bluetooth, volume, brightness, flashlight, clipboard, battery,
- * alarms, calendar, contacts, notifications, media controls, etc.
- */
 class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
 
     companion object {
@@ -53,13 +40,10 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         fun register(flutterEngine: FlutterEngine, context: Context) {
             val bridge = Bridge(context)
             instance = bridge
-
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, METHOD_CHANNEL)
                 .setMethodCallHandler(bridge)
-
             EventChannel(flutterEngine.dartExecutor.binaryMessenger, EVENT_CHANNEL)
                 .setStreamHandler(bridge)
-
             drainPendingEvents()
         }
 
@@ -67,18 +51,9 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
 
         fun sendMissedCallEvent(number: String, durationMs: Long): Boolean {
             val bridge = instance
-            if (bridge != null) {
-                if (bridge.eventSink != null) {
-                    bridge.sendEvent("missed_call", mapOf(
-                        "number" to number,
-                        "durationMs" to durationMs
-                    ))
-                    return true
-                }
-                synchronized(pendingEvents) {
-                    pendingEvents.add(Pair(number, durationMs))
-                }
-                return false
+            if (bridge != null && bridge.eventSink != null) {
+                bridge.sendEvent("missed_call", mapOf("number" to number, "durationMs" to durationMs))
+                return true
             }
             synchronized(pendingEvents) {
                 pendingEvents.add(Pair(number, durationMs))
@@ -90,10 +65,7 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             val bridge = instance ?: return
             synchronized(pendingEvents) {
                 for ((number, durationMs) in pendingEvents) {
-                    bridge.sendEvent("missed_call", mapOf(
-                        "number" to number,
-                        "durationMs" to durationMs
-                    ))
+                    bridge.sendEvent("missed_call", mapOf("number" to number, "durationMs" to durationMs))
                 }
                 pendingEvents.clear()
             }
@@ -104,7 +76,6 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     var eventSink: EventChannel.EventSink? = null
         private set
     private var flashlightOn = false
-    private var originalBrightness: Int = -1
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
@@ -188,25 +159,16 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             val pm = context.packageManager
             val packages = pm.getInstalledApplications(PackageManager.GET_META_DATA)
             val apps = mutableListOf<Map<String, Any>>()
-
             for (app in packages) {
                 val isSystem = (app.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
                 if (!includeSystem && isSystem) continue
-
-                val appName = pm.getApplicationLabel(app).toString()
-                val packageName = app.packageName
-                val version = try {
-                    pm.getPackageInfo(packageName, 0).versionName ?: ""
-                } catch (_: Exception) { "" }
-
                 apps.add(mapOf(
-                    "name" to appName,
-                    "packageName" to packageName,
-                    "version" to version,
+                    "name" to pm.getApplicationLabel(app).toString(),
+                    "packageName" to app.packageName,
+                    "version" to try { pm.getPackageInfo(app.packageName, 0).versionName ?: "" } catch (_: Exception) { "" },
                     "isSystemApp" to isSystem
                 ))
             }
-
             apps.sortBy { (it["name"] as String).lowercase() }
             result.success(apps)
         } catch (e: Exception) {
@@ -230,8 +192,7 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     private fun setFlashlightInternal(on: Boolean) {
         try {
             val cameraManager = context.getSystemService(Context.CAMERA_SERVICE) as? android.hardware.camera2.CameraManager
-            val cameraId = cameraManager?.cameraIdList?.firstOrNull()
-            if (cameraId != null) {
+            cameraManager?.cameraIdList?.firstOrNull()?.let { cameraId ->
                 cameraManager.setTorchMode(cameraId, on)
             }
         } catch (_: Exception) {}
@@ -259,8 +220,7 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
 
     private fun isBluetoothEnabled(result: MethodChannel.Result) {
         try {
-            val bluetoothManager = context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
-            val adapter = bluetoothManager.adapter
+            val adapter = (context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter
             result.success(adapter?.isEnabled == true)
         } catch (_: Exception) {
             result.success(false)
@@ -300,8 +260,7 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         try {
             val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
             val max = audioManager.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)
-            val targetVolume = (level * max / 100).coerceIn(0, max)
-            audioManager.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, targetVolume, 0)
+            audioManager.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, (level * max / 100).coerceIn(0, max), 0)
             result.success(null)
         } catch (_: Exception) {
             result.success(null)
@@ -320,8 +279,7 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     private fun setBrightness(call: MethodCall, result: MethodChannel.Result) {
         val level = call.argument<Double>("level") ?: 0.5
         try {
-            val brightnessValue = (level * 255).toInt().coerceIn(0, 255)
-            Settings.System.putInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS, brightnessValue)
+            Settings.System.putInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS, (level * 255).toInt().coerceIn(0, 255))
             result.success(null)
         } catch (_: Exception) {
             result.success(null)
@@ -341,9 +299,8 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     private fun getBatteryInfo(result: MethodChannel.Result) {
         try {
             val batteryManager = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
-            val level = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
             result.success(mapOf(
-                "level" to level,
+                "level" to batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY),
                 "isCharging" to batteryManager.isCharging
             ))
         } catch (_: Exception) {
@@ -355,8 +312,7 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         try {
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             val clip = clipboard.primaryClip
-            val text = clip?.getItemAt(0)?.text?.toString() ?: ""
-            result.success(text)
+            result.success(clip?.getItemAt(0)?.text?.toString() ?: "")
         } catch (_: Exception) {
             result.success("")
         }
@@ -366,8 +322,7 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         val text = call.argument<String>("text") ?: ""
         try {
             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            val clip = ClipData.newPlainText("O2 Launcher", text)
-            clipboard.setPrimaryClip(clip)
+            clipboard.setPrimaryClip(ClipData.newPlainText("O2 Launcher", text))
             result.success(null)
         } catch (_: Exception) {
             result.success(null)
@@ -388,42 +343,23 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
                 set(Calendar.MINUTE, 59)
                 set(Calendar.SECOND, 59)
             }
-
-            val projection = arrayOf(
-                CalendarContract.Events.TITLE,
-                CalendarContract.Events.DTSTART,
-                CalendarContract.Events.DTEND,
-                CalendarContract.Events.DESCRIPTION
-            )
-
-            val selection = "${CalendarContract.Events.DTSTART} >= ? AND ${CalendarContract.Events.DTSTART} <= ?"
-            val selectionArgs = arrayOf(
-                startOfDay.timeInMillis.toString(),
-                endOfDay.timeInMillis.toString()
-            )
-
             val cursor = context.contentResolver.query(
                 CalendarContract.Events.CONTENT_URI,
-                projection, selection, selectionArgs,
+                arrayOf(CalendarContract.Events.TITLE, CalendarContract.Events.DTSTART, CalendarContract.Events.DTEND, CalendarContract.Events.DESCRIPTION),
+                "${CalendarContract.Events.DTSTART} >= ? AND ${CalendarContract.Events.DTSTART} <= ?",
+                arrayOf(startOfDay.timeInMillis.toString(), endOfDay.timeInMillis.toString()),
                 "${CalendarContract.Events.DTSTART} ASC"
             )
-
             cursor?.use {
                 while (it.moveToNext()) {
-                    val title = it.getString(0) ?: "Untitled"
-                    val start = it.getLong(1)
-                    val end = it.getLong(2)
-                    val description = it.getString(3) ?: ""
-
                     events.add(mapOf(
-                        "title" to title,
-                        "start" to start,
-                        "end" to end,
-                        "description" to description
+                        "title" to (it.getString(0) ?: "Untitled"),
+                        "start" to it.getLong(1),
+                        "end" to it.getLong(2),
+                        "description" to (it.getString(3) ?: "")
                     ))
                 }
             }
-
             result.success(events)
         } catch (_: Exception) {
             result.success(emptyList<Map<String, Any>>())
@@ -431,23 +367,17 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     }
 
     private fun addCalendarEvent(call: MethodCall, result: MethodChannel.Result) {
-        val title = call.argument<String>("title") ?: ""
-        val description = call.argument<String>("description") ?: ""
-        val startMillis = call.argument<Long>("startMillis") ?: 0L
-        val endMillis = call.argument<Long>("endMillis") ?: 0L
-
         try {
             val values = ContentValues().apply {
-                put(CalendarContract.Events.DTSTART, startMillis)
-                put(CalendarContract.Events.DTEND, endMillis)
-                put(CalendarContract.Events.TITLE, title)
-                put(CalendarContract.Events.DESCRIPTION, description)
-                put(CalendarContract.Events.EVENT_TIMEZONE, java.util.TimeZone.getDefault().id)
+                put(CalendarContract.Events.DTSTART, call.argument<Long>("startMillis") ?: 0L)
+                put(CalendarContract.Events.DTEND, call.argument<Long>("endMillis") ?: 0L)
+                put(CalendarContract.Events.TITLE, call.argument<String>("title") ?: "")
+                put(CalendarContract.Events.DESCRIPTION, call.argument<String>("description") ?: "")
+                put(CalendarContract.Events.EVENT_TIMEZONE, TimeZone.getDefault().id)
             }
-
             context.contentResolver.insert(CalendarContract.Events.CONTENT_URI, values)
             result.success(true)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             result.success(false)
         }
     }
@@ -455,18 +385,13 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     private fun lookupContact(call: MethodCall, result: MethodChannel.Result) {
         val query = call.argument<String>("query") ?: ""
         try {
-            val uri = ContactsContract.CommonDataKinds.Phone.CONTENT_URI
-            val projection = arrayOf(
-                ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
-                ContactsContract.CommonDataKinds.Phone.NUMBER,
-                ContactsContract.CommonDataKinds.Phone.PHOTO_URI
+            val cursor = context.contentResolver.query(
+                ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER, ContactsContract.CommonDataKinds.Phone.PHOTO_URI),
+                "${ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} LIKE ? OR ${ContactsContract.CommonDataKinds.Phone.NUMBER} LIKE ?",
+                arrayOf("%$query%", "%$query%"),
+                null
             )
-
-            val selection = "${ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} LIKE ? OR ${ContactsContract.CommonDataKinds.Phone.NUMBER} LIKE ?"
-            val selectionArgs = arrayOf("%$query%", "%$query%")
-
-            val cursor = context.contentResolver.query(uri, projection, selection, selectionArgs, null)
-
             val contacts = mutableListOf<Map<String, Any>>()
             cursor?.use {
                 while (it.moveToNext()) {
@@ -477,7 +402,6 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
                     ))
                 }
             }
-
             result.success(contacts)
         } catch (_: Exception) {
             result.success(emptyList<Map<String, Any>>())
@@ -487,17 +411,9 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     private fun getRecentNotifications(call: MethodCall, result: MethodChannel.Result) {
         try {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            val activeNotifications = nm.activeNotifications
-            val notifications = mutableListOf<Map<String, Any>>()
-
-            for (notification in activeNotifications) {
-                notifications.add(mapOf(
-                    "packageName" to notification.packageName,
-                    "id" to notification.id,
-                    "tag" to (notification.tag ?: "")
-                ))
+            val notifications = nm.activeNotifications.map { n ->
+                mapOf("packageName" to n.packageName, "id" to n.id, "tag" to (n.tag ?: ""))
             }
-
             result.success(notifications)
         } catch (_: Exception) {
             result.success(emptyList<Map<String, Any>>())
@@ -505,15 +421,11 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     }
 
     private fun setAlarm(call: MethodCall, result: MethodChannel.Result) {
-        val label = call.argument<String>("label") ?: ""
-        val hour = call.argument<Int>("hour") ?: 0
-        val minute = call.argument<Int>("minute") ?: 0
-
         try {
             val intent = Intent(AlarmClock.ACTION_SET_ALARM).apply {
-                putExtra(AlarmClock.EXTRA_HOUR, hour)
-                putExtra(AlarmClock.EXTRA_MINUTES, minute)
-                putExtra(AlarmClock.EXTRA_LABEL, label)
+                putExtra(AlarmClock.EXTRA_HOUR, call.argument<Int>("hour") ?: 0)
+                putExtra(AlarmClock.EXTRA_MINUTES, call.argument<Int>("minute") ?: 0)
+                putExtra("android.intent.extra.ALARM_SEARCHABLE", call.argument<String>("label") ?: "")
             }
             context.startActivity(intent)
             result.success(true)
@@ -522,28 +434,19 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         }
     }
 
-    private fun mediaPlay(result: MethodChannel.Result) {
-        result.success(true)
-    }
-
-    private fun mediaPause(result: MethodChannel.Result) {
-        result.success(true)
-    }
-
-    private fun mediaNext(result: MethodChannel.Result) {
-        result.success(true)
-    }
-
-    private fun mediaPrevious(result: MethodChannel.Result) {
-        result.success(true)
-    }
+    private fun mediaPlay(result: MethodChannel.Result) { result.success(true) }
+    private fun mediaPause(result: MethodChannel.Result) { result.success(true) }
+    private fun mediaNext(result: MethodChannel.Result) { result.success(true) }
+    private fun mediaPrevious(result: MethodChannel.Result) { result.success(true) }
 
     private fun sendSms(call: MethodCall, result: MethodChannel.Result) {
-        val number = call.argument<String>("number") ?: ""
-        val body = call.argument<String>("body") ?: ""
         try {
-            val sms = SmsManager.getDefault()
-            sms.sendTextMessage(number, null, body, null, null)
+            SmsManager.getDefault().sendTextMessage(
+                call.argument<String>("number") ?: "",
+                null,
+                call.argument<String>("body") ?: "",
+                null, null
+            )
             result.success(true)
         } catch (e: SecurityException) {
             result.success(false)
@@ -551,13 +454,10 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     }
 
     private fun makeCall(call: MethodCall, result: MethodChannel.Result) {
-        val number = call.argument<String>("number") ?: ""
         try {
-            val intent = Intent(Intent.ACTION_DIAL).apply {
-                data = Uri.parse("tel:$number")
+            context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${call.argument<String>("number") ?: ""}")).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            context.startActivity(intent)
+            })
             result.success(true)
         } catch (_: Exception) {
             result.success(false)
@@ -567,8 +467,7 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     private fun getRamInfo(result: MethodChannel.Result) {
         try {
             val stat = android.app.ActivityManager.MemoryInfo()
-            val am = context.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
-            am.getMemoryInfo(stat)
+            (context.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager).getMemoryInfo(stat)
             result.success(mapOf(
                 "availableMb" to (stat.availMem / (1024 * 1024)),
                 "totalMb" to (stat.totalMem / (1024 * 1024)),
@@ -583,11 +482,10 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         try {
             val stat = StatFs(Environment.getDataDirectory().path)
             val total = stat.totalBytes
-            val free = stat.availableBytes
             result.success(mapOf(
                 "totalGb" to (total / (1024 * 1024 * 1024)),
-                "freeGb" to (free / (1024 * 1024 * 1024)),
-                "usedGb" to ((total - free) / (1024 * 1024 * 1024))
+                "freeGb" to (stat.availableBytes / (1024 * 1024 * 1024)),
+                "usedGb" to ((total - stat.availableBytes) / (1024 * 1024 * 1024))
             ))
         } catch (_: Exception) {
             result.success(mapOf("totalGb" to 0, "freeGb" to 0, "usedGb" to 0))
@@ -596,8 +494,7 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
 
     private fun getConnectivityInfo(result: MethodChannel.Result) {
         try {
-            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
-            val active = cm.activeNetworkInfo
+            val active = (context.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager).activeNetworkInfo
             result.success(mapOf(
                 "isWifi" to (active?.type == android.net.ConnectivityManager.TYPE_WIFI),
                 "isMobile" to (active?.type == android.net.ConnectivityManager.TYPE_MOBILE)
@@ -611,8 +508,7 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         try {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                val filter = nm.currentInterruptionFilter
-                result.success(filter == NotificationManager.INTERRUPTION_FILTER_ALL)
+                result.success(nm.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALL)
             } else {
                 @Suppress("DEPRECATION")
                 result.success(nm.isNotificationPolicyAccessGranted)
@@ -623,12 +519,9 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     }
 
     private fun setCallMonitorEnabled(call: MethodCall, result: MethodChannel.Result) {
-        val enabled = call.argument<Boolean>("enabled") ?: true
         try {
             context.getSharedPreferences("assistant_prefs", Context.MODE_PRIVATE)
-                .edit()
-                .putBoolean("call_monitor_enabled", enabled)
-                .apply()
+                .edit().putBoolean("call_monitor_enabled", call.argument<Boolean>("enabled") ?: true).apply()
             result.success(true)
         } catch (_: Exception) {
             result.success(false)
@@ -636,12 +529,9 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     }
 
     private fun setFocusModeBlockedApps(call: MethodCall, result: MethodChannel.Result) {
-        val apps = call.argument<List<String>>("apps") ?: emptyList()
         try {
             context.getSharedPreferences("focus_mode_prefs", Context.MODE_PRIVATE)
-                .edit()
-                .putStringSet("blocked_apps", apps.toSet())
-                .apply()
+                .edit().putStringSet("blocked_apps", call.argument<List<String>>("apps")?.toSet() ?: emptySet()).apply()
             result.success(true)
         } catch (_: Exception) {
             result.success(false)
@@ -649,11 +539,9 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     }
 
     private fun isAppBlockedByFocus(call: MethodCall, result: MethodChannel.Result) {
-        val packageName = call.argument<String>("packageName") ?: ""
         try {
-            val blocked = context.getSharedPreferences("focus_mode_prefs", Context.MODE_PRIVATE)
-                .getStringSet("blocked_apps", emptySet())
-            result.success(blocked?.contains(packageName) == true)
+            val blocked = context.getSharedPreferences("focus_mode_prefs", Context.MODE_PRIVATE).getStringSet("blocked_apps", emptySet())
+            result.success(blocked?.contains(call.argument<String>("packageName") ?: "") == true)
         } catch (_: Exception) {
             result.success(false)
         }
@@ -661,9 +549,7 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
 
     private fun getFocusModeBlockedApps(result: MethodChannel.Result) {
         try {
-            val blocked = context.getSharedPreferences("focus_mode_prefs", Context.MODE_PRIVATE)
-                .getStringSet("blocked_apps", emptySet())
-            result.success(blocked?.toList() ?: emptyList<String>())
+            result.success(context.getSharedPreferences("focus_mode_prefs", Context.MODE_PRIVATE).getStringSet("blocked_apps", emptySet())?.toList() ?: emptyList<String>())
         } catch (_: Exception) {
             result.success(emptyList<String>())
         }
@@ -671,9 +557,9 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
 
     private fun openHomeSettings(result: MethodChannel.Result) {
         try {
-            val intent = Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            context.startActivity(intent)
+            context.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            })
             result.success(true)
         } catch (_: Exception) {
             result.success(false)
@@ -681,20 +567,19 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     }
 
     private fun hasUsageAccess(): Boolean {
-        try {
+        return try {
             val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
-            val mode = appOps.checkOpNoThrow("android:get_usage_stats", android.os.Process.myUid(), context.packageName)
-            return mode == AppOpsManager.MODE_ALLOWED
+            appOps.checkOpNoThrow("android:get_usage_stats", android.os.Process.myUid(), context.packageName) == AppOpsManager.MODE_ALLOWED
         } catch (_: Exception) {
-            return false
+            false
         }
     }
 
     private fun openUsageAccessSettings(result: MethodChannel.Result) {
         try {
-            val intent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            context.startActivity(intent)
+            context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            })
             result.success(true)
         } catch (_: Exception) {
             result.success(false)
@@ -705,18 +590,8 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         try {
             val usageStatsManager = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
             val end = System.currentTimeMillis()
-            val start = end - 24 * 60 * 60 * 1000
-            val stats = usageStatsManager.queryUsageStats(android.app.usage.UsageStatsManager.INTERVAL_DAILY, start, end)
-
-            val usageList = mutableListOf<Map<String, Any>>()
-            for (stat in stats) {
-                usageList.add(mapOf(
-                    "packageName" to stat.packageName,
-                    "totalTimeInMs" to stat.totalTimeInForeground
-                ))
-            }
-
-            result.success(usageList)
+            val stats = usageStatsManager.queryUsageStats(android.app.usage.UsageStatsManager.INTERVAL_DAILY, end - 24 * 60 * 60 * 1000, end)
+            result.success(stats.map { mapOf("packageName" to it.packageName, "totalTimeInMs" to it.totalTimeInForeground) })
         } catch (_: Exception) {
             result.success(emptyList<Map<String, Any>>())
         }
