@@ -1,0 +1,65 @@
+import 'package:flutter/material.dart';
+import 'package:anime_waifu/services/ai/voice_response_service.dart';
+import 'package:anime_waifu/services/ai/wake_word_service.dart';
+import 'package:anime_waifu/services/ui/haptic_feedback_service.dart';
+import 'package:anime_waifu/services/ui/live2d_service.dart';
+import 'package:anime_waifu/services/ai/image_understanding_service.dart';
+import 'package:anime_waifu/services/memory_context/memory_consolidation_service.dart';
+import 'package:anime_waifu/services/ai_personalization/mood_service.dart';
+import 'package:anime_waifu/services/ui/mood_theme_service.dart';
+import 'package:anime_waifu/services/social/gift_system_service.dart';
+
+class FeatureInitializer {
+  static Future<void> initAll() async {
+    await _initAIServices();
+    await _initUIServices();
+    await _initSocialServices();
+    await _initMemoryServices();
+  }
+
+  static Future<void> _initAIServices() async {
+    await VoiceResponseService().initialize();
+    await WakeWordService().startListening();
+    await ImageUnderstandingService().init('your-api-key');
+  }
+
+  static Future<void> _initUIServices() async {
+    await Live2DService().init('assets/live2d/zero_two.model');
+    await HapticFeedbackService().success();
+  }
+
+  static Future<void> _initSocialServices() async {
+    await GiftSystemService.resetGifts();
+  }
+
+  static Future<void> _initMemoryServices() async {
+    await MemoryConsolidationService().loadSummaries();
+  }
+}
+
+class FeatureToggle {
+  static const bool voiceResponse = true;
+  static const bool wakeWord = true;
+  static const bool particles = true;
+  static const bool haptics = true;
+  static const bool live2d = false;
+  static const bool arMode = false;
+  static const bool imageUnderstanding = false;
+  static const bool sleepTimer = true;
+  static const bool gifts = true;
+  static const bool dateNight = true;
+  static const bool pinboard = true;
+}
+
+class MoodListener extends ChangeNotifier {
+  final MoodService _moodService = MoodService();
+  final MoodThemeService _themeService = MoodThemeService();
+
+  WaifuMood get currentMood => _moodService.currentMood.value;
+
+  void updateMood(String message) {
+    _moodService.updateMoodFromMessage(message);
+    _themeService.updateMood(_moodService.currentMood.value);
+    notifyListeners();
+  }
+}

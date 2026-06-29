@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -49,6 +50,14 @@ class _LauncherSearchBarState extends State<LauncherSearchBar> {
   List<SearchResult> _results = [];
   bool _isSearching = false;
   Timer? _debounce;
+  final Map<String, Uint8List?> _appIconCache = {};
+
+  Future<Uint8List?> _getAppIcon(String packageName) async {
+    if (_appIconCache.containsKey(packageName)) return _appIconCache[packageName];
+    final icon = await AndroidBridge.instance.getAppIcon(packageName);
+    _appIconCache[packageName] = icon;
+    return icon;
+  }
 
   @override
   void initState() {
@@ -272,6 +281,8 @@ class _LauncherSearchBarState extends State<LauncherSearchBar> {
   }
 
   Widget _buildResultTile(SearchResult result) {
+    final isApp = result.type == SearchResultType.app;
+
     IconData icon;
     Color iconColor;
 
@@ -305,15 +316,21 @@ class _LauncherSearchBarState extends State<LauncherSearchBar> {
         ),
         child: Row(
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: iconColor.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(icon, color: iconColor, size: 18),
-            ),
+            if (isApp && result.packageName != null)
+              FutureBuilder<Uint8List?>(
+                future: _getAppIcon(result.packageName!),
+                builder: (_, snap) {
+                  if (snap.hasData && snap.data != null) {
+                    return ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: Image.memory(snap.data!, width: 36, height: 36),
+                    );
+                  }
+                  return _iconContainer(icon, iconColor);
+                },
+              )
+            else
+              _iconContainer(icon, iconColor),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -347,6 +364,18 @@ class _LauncherSearchBarState extends State<LauncherSearchBar> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _iconContainer(IconData icon, Color color) {
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Icon(icon, color: color, size: 18),
     );
   }
 }

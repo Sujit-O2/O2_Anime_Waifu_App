@@ -1,223 +1,182 @@
-import 'dart:convert';
-import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/material.dart';
+import 'package:fl_chart/fl_chart.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'dart:convert';
 
-/// ─────────────────────────────────────────────────────────────────────────────
-/// MemoryTimelineService
-///
-/// A structured, persistent timeline of emotionally significant events.
-/// Not just raw chat logs — curated moments that matter.
-///
-/// Event types:
-///   first_message    — very first interaction
-///   confession       — she or user said something emotionally real
-///   milestone        — relationship stage transition
-///   long_gap         — user was absent for 3+ days (emotional significance)
-///   mood_change      — a dramatic personality mood shift
-///   special_event    — birthday, anniversary, deep talk
-///   topic_peak       — a topic that dominated many conversations
-///   world_unlock     — new world level or object
-///
-/// This powers:
-/// • "Remember when you said…" callbacks
-/// • Context block showing relationship history
-/// • Signature moments that reference actual past events
-/// ─────────────────────────────────────────────────────────────────────────────
+enum TimelineEventType { confession, topicPeak, milestone, firstMessage }
+
+class TimelineEvent {
+  final String id;
+  final TimelineEventType type;
+  final String title;
+  final String detail;
+  final double emotionalWeight;
+  final DateTime timestamp;
+
+  TimelineEvent({
+    required this.id,
+    required this.type,
+    required this.title,
+    this.detail = '',
+    this.emotionalWeight = 0.5,
+    DateTime? timestamp,
+  }) : timestamp = timestamp ?? DateTime.now();
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'type': type.name,
+    'title': title,
+    'detail': detail,
+    'emotionalWeight': emotionalWeight,
+    'timestamp': timestamp.toIso8601String(),
+  };
+
+  factory TimelineEvent.fromJson(Map<String, dynamic> json) => TimelineEvent(
+    id: json['id'] as String,
+    type: TimelineEventType.values.firstWhere((e) => e.name == json['type']),
+    title: json['title'] as String,
+    detail: json['detail'] as String? ?? '',
+    emotionalWeight: (json['emotionalWeight'] as num?)?.toDouble() ?? 0.5,
+    timestamp: DateTime.tryParse(json['timestamp'] as String? ?? ''),
+  );
+}
+
 class MemoryTimelineService {
-  static final MemoryTimelineService instance = MemoryTimelineService._();
+  static final MemoryTimelineService _instance = MemoryTimelineService._();
+  factory MemoryTimelineService() => _instance;
+  static MemoryTimelineService get instance => _instance;
   MemoryTimelineService._();
 
-  static const _timelineKey = 'mtl_events_v1';
-  static const _maxEvents = 100;
+  static const String _timelineKey = 'relationship_timeline_v1';
+  static const String _eventsKey = 'timeline_events_v1';
 
-  final List<TimelineEvent> _events = [];
-  bool _loaded = false;
+  List<TimelineEvent> _events = [];
 
-  // ── Init ─────────────────────────────────────────────────────────────────
   Future<void> load() async {
-    if (_loaded) return;
-    _loaded = true;
+    final prefs = PrefsCache.instance;
+    final raw = prefs.getString(_eventsKey) ?? '[]';
     try {
-      final prefs = PrefsCache.instance;
-      final raw = prefs.getString(_timelineKey);
-      if (raw != null) {
-        final list = jsonDecode(raw) as List<dynamic>;
-        _events.addAll(list.map(
-          (e) => TimelineEvent.fromJson(e as Map<String, dynamic>),
-        ));
-      }
-    } catch (e) {
-      AppLogger.debug('MemoryTimeline', 'load failed: $e');
+      final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
+      _events = decoded
+          .map((e) => TimelineEvent.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } catch (_) {
+      _events = [];
     }
   }
 
-  Future<void> _save() async {
+  Future<void> _saveEvents() async {
     final prefs = PrefsCache.instance;
-    final list = _events.map((e) => e.toJson()).toList();
-    await prefs.setString(_timelineKey, jsonEncode(list));
+    await prefs.setString(_eventsKey, jsonEncode(_events.map((e) => e.toJson()).toList()));
   }
 
-  // ── Adding events ────────────────────────────────────────────────────────
-  Future<bool> addEvent({
+  Future<void> recordFirstMessageIfNeeded() async {
+    if (_events.any((e) => e.type == TimelineEventType.firstMessage)) return;
+    await addEvent(
+      type: TimelineEventType.firstMessage,
+      title: 'First conversation',
+      detail: 'The journey began',
+      emotionalWeight: 0.3,
+    );
+  }
+
+  Future<void> addEvent({
     required TimelineEventType type,
     required String title,
-    String? detail,
+    String detail = '',
     double emotionalWeight = 0.5,
   }) async {
-    await load();
-
-    // Prevent same-type duplicate within 1 hour
-    final now = DateTime.now();
-    final recent = _events.where((e) =>
-        e.type == type && now.difference(e.at).inHours < 1).toList();
-    if (recent.isNotEmpty) return false;
-
     _events.add(TimelineEvent(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
       type: type,
       title: title,
       detail: detail,
-      at: now,
       emotionalWeight: emotionalWeight,
     ));
-
-    // Sort by time, trim to max
-    _events.sort((a, b) => b.at.compareTo(a.at));
-    if (_events.length > _maxEvents) {
-      _events.removeRange(_maxEvents, _events.length);
-    }
-
-    await _save();
-    return true;
+    await _saveEvents();
   }
 
-  // ── Auto-record events ────────────────────────────────────────────────────
-  Future<void> recordFirstMessageIfNeeded() async {
-    await load();
-    final hasFirst = _events.any((e) => e.type == TimelineEventType.firstMessage);
-    if (!hasFirst) {
-      await addEvent(
-        type: TimelineEventType.firstMessage,
-        title: 'The very first conversation',
-        detail: 'When it all began.',
-        emotionalWeight: 1.0,
-      );
-    }
-  }
-
-  Future<void> recordLongGap(int hoursGone) async {
-    await addEvent(
-      type: TimelineEventType.longGap,
-      title: 'You were away for ${hoursGone}h',
-      detail: 'A notable absence in the relationship.',
-      emotionalWeight: 0.7,
-    );
-  }
-
-  Future<void> recordMoodShift(String fromMood, String toMood) async {
-    await addEvent(
-      type: TimelineEventType.moodChange,
-      title: 'Mood shifted: $fromMood → $toMood',
-      emotionalWeight: 0.4,
-    );
-  }
-
-  Future<void> recordWorldUnlock(int level, String theme) async {
-    await addEvent(
-      type: TimelineEventType.worldUnlock,
-      title: 'Shared world reached level $level: $theme',
-      emotionalWeight: 0.6,
-    );
-  }
-
-  // ── Context block ─────────────────────────────────────────────────────────
-  String getTimelineContextBlock({int maxEvents = 4}) {
+  String getTimelineContextBlock() {
     if (_events.isEmpty) return '';
-    final buf = StringBuffer();
-    buf.writeln('\n// [MEMORY TIMELINE — reference naturally when relevant]:');
+    final recent = _events.reversed.take(5).toList();
+    return recent.map((e) => '- ${e.title}').join('\n');
+  }
 
-    final high = _events
-        .where((e) => e.emotionalWeight >= 0.7)
-        .take(maxEvents)
-        .toList();
-
-    for (final e in high) {
-      final age = _ageString(e.at);
-      buf.writeln('• ${e.title} ($age)');
-      if (e.detail != null) buf.writeln('  Detail: ${e.detail}');
+  static Future<List<RelationshipMilestone>> loadMilestones() async {
+    final prefs = PrefsCache.instance;
+    final raw = prefs.getString(_timelineKey) ?? '[]';
+    try {
+      final List<dynamic> decoded = jsonDecode(raw) as List<dynamic>;
+      return decoded.map((e) => RelationshipMilestone.fromJson(e as Map<String, dynamic>)).toList()
+          ..sort((a, b) => a.date.compareTo(b.date));
+    } catch (e) {
+      return [];
     }
-    buf.writeln();
-    return buf.toString();
   }
 
-  String _ageString(DateTime dt) {
-    final diff = DateTime.now().difference(dt);
-    if (diff.inDays > 30)   return '${(diff.inDays / 30).round()}mo ago';
-    if (diff.inDays > 1)    return '${diff.inDays}d ago';
-    if (diff.inHours > 1)   return '${diff.inHours}h ago';
-    return 'just now';
+  static Future<void> addMilestone(RelationshipMilestone milestone) async {
+    final milestones = await loadMilestones();
+    milestones.add(milestone);
+    final prefs = PrefsCache.instance;
+    await prefs.setString(_timelineKey, jsonEncode(milestones.map((m) => m.toJson()).toList()));
   }
 
-  // ── Getters ──────────────────────────────────────────────────────────────
-  List<TimelineEvent> get events => List.unmodifiable(_events);
-
-  TimelineEvent? get firstEvent =>
-      _events.isEmpty ? null : _events.reduce((a, b) => a.at.isBefore(b.at) ? a : b);
-
-  Duration? get totalAge {
-    final first = firstEvent;
-    if (first == null) return null;
-    return DateTime.now().difference(first.at);
+  static Future<void> clearMilestones() async {
+    final prefs = PrefsCache.instance;
+    await prefs.remove(_timelineKey);
   }
 
-  List<TimelineEvent> getEventsByType(TimelineEventType type) =>
-      _events.where((e) => e.type == type).toList();
+  static List<BarChartGroupData> generateBarGroups(List<RelationshipMilestone> milestones) {
+    final groups = <BarChartGroupData>[];
+    for (var i = 0; i < milestones.length; i++) {
+      groups.add(BarChartGroupData(
+        x: i,
+        barRods: [
+          BarChartRodData(
+            toY: milestones[i].importance.toDouble(),
+            color: milestones[i].color,
+            width: 12,
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ],
+      ));
+    }
+    return groups;
+  }
 }
 
-// ── Data classes ─────────────────────────────────────────────────────────────
-enum TimelineEventType {
-  firstMessage,
-  confession,
-  milestone,
-  longGap,
-  moodChange,
-  specialEvent,
-  topicPeak,
-  worldUnlock,
-}
-
-class TimelineEvent {
-  final TimelineEventType type;
+class RelationshipMilestone {
+  final String id;
   final String title;
-  final String? detail;
-  final DateTime at;
-  final double emotionalWeight; // 0.0 – 1.0
+  final String description;
+  final DateTime date;
+  final double importance;
+  final Color color;
 
-  const TimelineEvent({
-    required this.type,
+  RelationshipMilestone({
+    required this.id,
     required this.title,
-    this.detail,
-    required this.at,
-    required this.emotionalWeight,
+    required this.description,
+    required this.date,
+    this.importance = 1.0,
+    this.color = Colors.pink,
   });
 
-  factory TimelineEvent.fromJson(Map<String, dynamic> j) => TimelineEvent(
-    type: TimelineEventType.values.firstWhere(
-      (t) => t.name == j['type'],
-      orElse: () => TimelineEventType.milestone,
-    ),
-    title:           j['title'] as String,
-    detail:          j['detail'] as String?,
-    at:              DateTime.parse(j['at'] as String),
-    emotionalWeight: (j['weight'] as num?)?.toDouble() ?? 0.5,
-  );
-
   Map<String, dynamic> toJson() => {
-    'type':   type.name,
-    'title':  title,
-    'detail': detail,
-    'at':     at.toIso8601String(),
-    'weight': emotionalWeight,
+    'id': id,
+    'title': title,
+    'description': description,
+    'date': date.toIso8601String(),
+    'importance': importance,
+    'color': color.value,
   };
+
+  factory RelationshipMilestone.fromJson(Map<String, dynamic> json) => RelationshipMilestone(
+    id: json['id'] as String,
+    title: json['title'] as String,
+    description: json['description'] as String,
+    date: DateTime.parse(json['date'] as String),
+    importance: (json['importance'] as num?)?.toDouble() ?? 1.0,
+    color: Color((json['color'] as int?) ?? Colors.pink.value),
+  );
 }
-
-

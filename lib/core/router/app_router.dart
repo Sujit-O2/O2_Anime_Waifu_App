@@ -217,6 +217,15 @@ import 'package:anime_waifu/screens/utilities/workout_planner_page.dart';
 import 'package:anime_waifu/screens/utilities/year_in_review_page.dart';
 import 'package:anime_waifu/screens/utilities/zero_two_calendar_page.dart';
 import 'package:anime_waifu/screens/utilities/zero_two_facts_page.dart';
+
+// ── New Feature Pages ───────────────────────────────────────────────────
+import 'package:anime_waifu/screens/utilities/daily_ritual_page.dart';
+import 'package:anime_waifu/screens/utilities/life_dashboard_page.dart';
+import 'package:anime_waifu/screens/utilities/memory_capsule_page.dart';
+import 'package:anime_waifu/screens/utilities/ambient_soundscapes_page.dart';
+import 'package:anime_waifu/screens/utilities/ai_photo_animeifier_page.dart';
+import 'package:anime_waifu/screens/utilities/smart_mood_journal_page.dart';
+import 'package:anime_waifu/screens/utilities/couples_mode_page.dart';
 import 'package:anime_waifu/screens/wellness/breathing_page.dart';
 import 'package:anime_waifu/screens/wellness/habit_tracker_page.dart';
 import 'package:anime_waifu/screens/wellness/medication_reminder_page.dart';
@@ -229,6 +238,15 @@ import 'package:anime_waifu/screens/wellness/wellness_reminders_page.dart';
 import 'package:anime_waifu/screens/utilities/editable_profile_page.dart';
 import 'package:anime_waifu/screens/launcher/o2_launcher_home.dart';
 import 'package:anime_waifu/screens/launcher/app_drawer_page.dart';
+
+// ── Admin Screens ─────────────────────────────────────────────────────────
+import 'package:anime_waifu/screens/admin/crash_reporting_page.dart';
+import 'package:anime_waifu/screens/admin/performance_monitoring_page.dart';
+import 'package:anime_waifu/screens/admin/achievement_manager_page.dart';
+import 'package:anime_waifu/screens/admin/discord_integration_page.dart';
+import 'package:anime_waifu/screens/admin/cloud_sync_page.dart' as admin;
+import 'package:anime_waifu/screens/admin/ab_testing_page.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -433,6 +451,15 @@ class AppRouter {
   static const String multiAgentBrain = '/multi-agent-brain';
   static const String lifeOs = '/life-os';
 
+  // ── New Feature Routes ──────────────────────────────────────────────────
+  static const String dailyRitual = '/daily-ritual';
+  static const String lifeDashboard = '/life-dashboard';
+  static const String memoryCapsule = '/memory-capsule';
+  static const String ambientSoundscapes = '/ambient-soundscapes';
+  static const String aiPhotoAnimeifier = '/ai-photo-animeifier';
+  static const String smartMoodJournal = '/smart-mood-journal';
+  static const String couplesMode = '/couples-mode';
+
   // ── New Batch 1 Routes ──────────────────────────────────────────────────
   static const String cardBattle = '/card-battle';
   static const String rhythmGame = '/rhythm-game';
@@ -472,6 +499,14 @@ class AppRouter {
   static const String aiTherapist = '/ai-therapist';
   static const String aiChef = '/ai-chef';
   static const String aiFashionStylist = '/ai-fashion-stylist';
+
+  // ── Admin Routes ──────────────────────────────────────────────────────
+  static const String crashReporting = '/crash-reporting';
+  static const String performanceMonitoring = '/performance-monitoring';
+  static const String achievementManager = '/achievement-manager';
+  static const String discordIntegration = '/discord-integration';
+  static const String adminCloudSync = '/admin-cloud-sync';
+  static const String abTesting = '/ab-testing';
 
   // ── Route Map ───────────────────────────────────────────────────────────
   static Map<String, WidgetBuilder> get routes => {
@@ -662,6 +697,15 @@ class AppRouter {
         AppRouter.multiAgentBrain: (_) => const MultiAgentBrainPage(),
         AppRouter.lifeOs: (_) => const LifeOsDashboard(),
 
+        // ── New Feature Route Mappings ────────────────────────────────────
+        AppRouter.dailyRitual: (_) => const DailyRitualPage(),
+        AppRouter.lifeDashboard: (_) => const LifeDashboardPage(),
+        AppRouter.memoryCapsule: (_) => const MemoryCapsulePage(),
+        AppRouter.ambientSoundscapes: (_) => const AmbientSoundscapesPage(),
+        AppRouter.aiPhotoAnimeifier: (_) => const AiPhotoAnimeifierPage(),
+        AppRouter.smartMoodJournal: (_) => const SmartMoodJournalPage(),
+        AppRouter.couplesMode: (_) => const CouplesModePage(),
+
         // ── New Batch 1 Route Mappings ────────────────────────────────────
         AppRouter.cardBattle: (_) => const CardBattlePage(),
         AppRouter.rhythmGame: (_) => const RhythmGamePage(),
@@ -701,6 +745,14 @@ class AppRouter {
         AppRouter.aiTherapist: (_) => const AiTherapistPage(),
         AppRouter.aiChef: (_) => const AiChefPage(),
         AppRouter.aiFashionStylist: (_) => const AiFashionStylistPage(),
+
+        // ── Admin Route Mappings ─────────────────────────────────────────
+        AppRouter.crashReporting: (_) => const CrashReportingPage(),
+        AppRouter.performanceMonitoring: (_) => const PerformanceMonitoringPage(),
+        AppRouter.achievementManager: (_) => const AchievementManagerPage(),
+        AppRouter.discordIntegration: (_) => const DiscordIntegrationPage(),
+        AppRouter.adminCloudSync: (_) => const admin.CloudSyncPage(),
+        AppRouter.abTesting: (_) => const ABTestingPage(),
       };
 
   /// Premium page transition that makes navigation feel smooth and modern.

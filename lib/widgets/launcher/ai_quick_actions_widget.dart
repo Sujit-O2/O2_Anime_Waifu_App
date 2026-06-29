@@ -1,0 +1,238 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/services/ai_personalization/ai_copilot_service.dart';
+import 'package:anime_waifu/services/ai_personalization/mood_service.dart';
+import 'premium_glass_card.dart';
+
+class AiQuickActionsWidget extends StatefulWidget {
+  final VoidCallback? onOpenChat;
+  final VoidCallback? onVoiceActivate;
+  final Function(String)? onCommand;
+
+  const AiQuickActionsWidget({
+    super.key,
+    this.onOpenChat,
+    this.onVoiceActivate,
+    this.onCommand,
+  });
+
+  @override
+  State<AiQuickActionsWidget> createState() => _AiQuickActionsWidgetState();
+}
+
+class _AiQuickActionsWidgetState extends State<AiQuickActionsWidget> {
+  List<_SuggestionAction> _suggestions = [];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _generateSuggestions();
+  }
+
+  Future<void> _generateSuggestions() async {
+    setState(() => _loading = true);
+    try {
+      final copilot = AICopilotService();
+      final mood = MoodService().currentMood.value;
+      final suggestion = await copilot.generateProactiveSuggestion(
+        currentTime: DateTime.now(),
+        currentMood: mood.name,
+        currentActivity: '',
+      );
+      if (mounted) {
+        setState(() {
+          _suggestions = [
+            _SuggestionAction(
+              icon: Icons.access_time_rounded,
+              label: suggestion.message.length > 30
+                  ? '${suggestion.message.substring(0, 28)}...'
+                  : suggestion.message,
+              onTap: () => widget.onCommand?.call(suggestion.message),
+            ),
+            _SuggestionAction(
+              icon: Icons.mood_rounded,
+              label: 'How are you?',
+              onTap: () => widget.onOpenChat?.call(),
+            ),
+            _SuggestionAction(
+              icon: Icons.mic_rounded,
+              label: 'Voice Mode',
+              onTap: () => widget.onVoiceActivate?.call(),
+            ),
+            _SuggestionAction(
+              icon: Icons.tips_and_updates_rounded,
+              label: 'What can you do?',
+              onTap: () => widget.onCommand?.call('what can you do'),
+            ),
+          ];
+          _loading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _suggestions = _getFallbackSuggestions();
+          _loading = false;
+        });
+      }
+    }
+  }
+
+  List<_SuggestionAction> _getFallbackSuggestions() {
+    return [
+      _SuggestionAction(
+        icon: Icons.mood_rounded,
+        label: 'How are you?',
+        onTap: () => widget.onOpenChat?.call(),
+      ),
+      _SuggestionAction(
+        icon: Icons.lightbulb_outline,
+        label: 'Daily Tip',
+        onTap: () => widget.onCommand?.call('give me a tip'),
+      ),
+      _SuggestionAction(
+        icon: Icons.mic_rounded,
+        label: 'Voice Mode',
+        onTap: () => widget.onVoiceActivate?.call(),
+      ),
+      _SuggestionAction(
+        icon: Icons.tips_and_updates_rounded,
+        label: 'What can you do?',
+        onTap: () => widget.onCommand?.call('what can you do'),
+      ),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PremiumGlassCard(
+      accentColor: GlassAccents.pink,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 26,
+                height: 26,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    colors: [
+                      Color(0xFFFF2D6F),
+                      Color(0xFFFF6B9D),
+                    ],
+                  ),
+                ),
+                child: const Center(
+                  child: Icon(Icons.auto_awesome_rounded,
+                      size: 14, color: Colors.white),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text('Quick Actions',
+                  style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600)),
+              const Spacer(),
+              if (_loading)
+                const SizedBox(
+                  width: 14,
+                  height: 14,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              else
+                GestureDetector(
+                  onTap: _generateSuggestions,
+                  child: Icon(Icons.refresh_rounded,
+                      size: 16, color: Colors.white.withValues(alpha: 0.5)),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (_loading)
+            const SizedBox(
+              height: 30,
+              child: Center(
+                child: Text('Generating suggestions...',
+                    style: TextStyle(color: Colors.white54, fontSize: 11)),
+              ),
+            )
+          else
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: _suggestions.map((action) {
+                return _ActionChip(
+                  icon: action.icon,
+                  label: action.label,
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    action.onTap.call();
+                  },
+                );
+              }).toList(),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SuggestionAction {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  _SuggestionAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+}
+
+class _ActionChip extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _ActionChip({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.06),
+            width: 0.5,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: const Color(0xFFFF2D6F)),
+            const SizedBox(width: 6),
+            Text(label,
+                style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.85),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500)),
+          ],
+        ),
+      ),
+    );
+  }
+}

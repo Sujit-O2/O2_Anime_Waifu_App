@@ -1,7 +1,9 @@
 import 'dart:math';
 
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 
 enum WaifuBgType { sfw, action, waifuGif }
@@ -14,6 +16,7 @@ class WaifuBackground extends StatefulWidget {
     this.opacity = 0.12,
     this.tint = Colors.black,
     this.animated = false,
+    this.customAssetPaths,
   });
 
   final Widget child;
@@ -21,6 +24,7 @@ class WaifuBackground extends StatefulWidget {
   final double opacity;
   final Color tint;
   final bool animated;
+  final List<String>? customAssetPaths;
 
   @override
   State<WaifuBackground> createState() => _WaifuBackgroundState();
@@ -29,7 +33,6 @@ class WaifuBackground extends StatefulWidget {
 class _WaifuBackgroundState extends State<WaifuBackground>
     with SingleTickerProviderStateMixin {
   AnimationController? _pulseCtrl;
-  late final String _assetPath;
 
   static const List<String> _sfwAssets = [
     'assets/img/bg.jpg',
@@ -58,7 +61,6 @@ class _WaifuBackgroundState extends State<WaifuBackground>
         duration: const Duration(seconds: 16),
       )..repeat(reverse: true);
     }
-    _assetPath = _pickAsset();
   }
 
   @override
@@ -67,28 +69,46 @@ class _WaifuBackgroundState extends State<WaifuBackground>
     super.dispose();
   }
 
-  String _pickAsset() {
-    final random = Random();
+  String _pickAsset(BuildContext context) {
+    // 1. Check for explicit customAssetPaths from caller
+    if (widget.customAssetPaths != null && widget.customAssetPaths!.isNotEmpty) {
+      return widget.customAssetPaths![Random().nextInt(widget.customAssetPaths!.length)];
+    }
+
+    // 2. Check SettingsProvider for user-configured backgrounds
+    try {
+      final sp = context.read<SettingsProvider>();
+      if (sp.effectiveBackgroundAssets.isNotEmpty) {
+        final pool = sp.effectiveBackgroundAssets;
+        if (sp.backgroundPickMode == 'single' && sp.backgroundSingleAsset.isNotEmpty) {
+          if (pool.contains(sp.backgroundSingleAsset)) return sp.backgroundSingleAsset;
+        }
+        return pool[Random().nextInt(pool.length)];
+      }
+    } catch (_) {}
+
+    // 3. Fall back to hardcoded defaults
     final pool = switch (widget.type) {
       WaifuBgType.action => _actionAssets,
       WaifuBgType.waifuGif => _gifAssets,
       WaifuBgType.sfw => _sfwAssets,
     };
-    return pool[random.nextInt(pool.length)];
+    return pool[Random().nextInt(pool.length)];
   }
 
   @override
   Widget build(BuildContext context) {
+    final assetPath = _pickAsset(context);
     if (!widget.animated || _pulseCtrl == null) {
-      return _buildScene(context, 0.5);
+      return _buildScene(context, 0.5, assetPath);
     }
     return AnimatedBuilder(
       animation: _pulseCtrl!,
-      builder: (context, _) => _buildScene(context, _pulseCtrl!.value),
+      builder: (context, _) => _buildScene(context, _pulseCtrl!.value, assetPath),
     );
   }
 
-  Widget _buildScene(BuildContext context, double wave) {
+  Widget _buildScene(BuildContext context, double wave, String assetPath) {
     final theme = Theme.of(context);
     final tokens = context.appTokens;
     final isDark = theme.brightness == Brightness.dark;
@@ -138,7 +158,7 @@ class _WaifuBackgroundState extends State<WaifuBackground>
             child: Opacity(
               opacity: widget.opacity,
               child: Image.asset(
-                _assetPath,
+                assetPath,
                 fit: BoxFit.cover,
                 alignment: const Alignment(0, -0.05),
                 filterQuality: FilterQuality.low,

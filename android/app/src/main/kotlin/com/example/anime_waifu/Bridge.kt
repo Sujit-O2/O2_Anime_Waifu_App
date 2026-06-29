@@ -1,8 +1,12 @@
 package com.example.anime_waifu
 
 import android.app.AlarmManager
+import android.app.AppOpsManager
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.usage.UsageStatsManager
+import android.content.ComponentName
+import android.content.pm.PackageManager
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -41,19 +45,72 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     companion object {
         private const val METHOD_CHANNEL = "com.o2launcher/bridge"
         private const val EVENT_CHANNEL = "com.o2launcher/bridge_events"
+        var instance: Bridge? = null
+            private set
 
         fun register(flutterEngine: FlutterEngine, context: Context) {
             val bridge = Bridge(context)
+            instance = bridge
 
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, METHOD_CHANNEL)
                 .setMethodCallHandler(bridge)
 
             EventChannel(flutterEngine.dartExecutor.binaryMessenger, EVENT_CHANNEL)
                 .setStreamHandler(bridge)
+
+            drainPendingEvents()
+        }
+
+        /** Queue of missed call events that arrived before Flutter was ready */
+        private val pendingEvents = mutableListOf<Pair<String, Long>>()
+
+        /**
+         * Called from native CallMonitorService to forward missed calls to Flutter.
+         * @return true if the event was dispatched or queued; false if Flutter is
+         *         completely gone (engine not running — caller should use fallback SMS).
+         */
+        fun sendMissedCallEvent(number: String, durationMs: Long): Boolean {
+            val bridge = instance
+            if (bridge != null) {
+                if (bridge.eventSink != null) {
+                    bridge.sendEvent("missed_call", mapOf(
+                        "number" to number,
+                        "durationMs" to durationMs
+                    ))
+                    return true
+                }
+                // Bridge instance exists but event sink is null (engine not listening).
+                // Queue it in case the engine reconnects.
+                synchronized(pendingEvents) {
+                    pendingEvents.add(Pair(number, durationMs))
+                }
+                return false
+            }
+            // No bridge instance at all — Flutter engine was never registered or is gone.
+            synchronized(pendingEvents) {
+                pendingEvents.add(Pair(number, durationMs))
+            }
+            return false
+        }
+
+        /** Drains queued events after Flutter becomes ready. */
+        fun drainPendingEvents() {
+            val bridge = instance ?: return
+            synchronized(pendingEvents) {
+                for ((number, durationMs) in pendingEvents) {
+                    bridge.sendEvent("missed_call", mapOf(
+                        "number" to number,
+                        "durationMs" to durationMs
+                    ))
+                }
+                pendingEvents.clear()
+            }
         }
     }
 
-    private var eventSink: EventChannel.EventSink? = null
+    @Volatile
+    var eventSink: EventChannel.EventSink? = null
+        private set
     private var flashlightOn = false
     private var originalBrightness: Int = -1
 
@@ -115,8 +172,27 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             // ── Connectivity ────────────────────────────────────────────
             "getConnectivityInfo" -> getConnectivityInfo(result)
 
+            // ── DND ─────────────────────────────────────────────────────
+            "isDndActive" -> isDndActive(result)
+
+            // ── Call Monitor ───────────────────────────────────────────
+            "setCallMonitorEnabled" -> setCallMonitorEnabled(call, result)
+
+            // ── Focus Mode ────────────────────────────────────────────
+            "setFocusModeBlockedApps" -> setFocusModeBlockedApps(call, result)
+            "isAppBlockedByFocus" -> isAppBlockedByFocus(call, result)
+            "getFocusModeBlockedApps" -> getFocusModeBlockedApps(result)
+
             // ── Settings ───────────────────────────────────────────────
             "openHomeSettings" -> openHomeSettings(result)
+
+            // ── Screen Time / Usage Stats ───────────────────────────────
+            "hasUsageAccess" -> result.success(hasUsageAccess())
+            "openUsageAccessSettings" -> openUsageAccessSettings(result)
+            "getUsageStats" -> getUsageStats(result)
+            "getRecentApps" -> getRecentApps(call, result)
+            "getAppIcon" -> getAppIcon(call, result)
+            "getStepCount" -> getStepCount(result)
 
             else -> result.notImplemented()
         }
@@ -132,7 +208,7 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         eventSink = null
     }
 
-    private fun sendEvent(type: String, data: Map<String, Any>) {
+    fun sendEvent(type: String, data: Map<String, Any>) {
         eventSink?.success(mapOf("type" to type, "data" to data))
     }
 
@@ -260,8 +336,10 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             val bluetoothManager = context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
             val adapter = bluetoothManager.adapter
             if (adapter?.isEnabled == true) {
+                @Suppress("DEPRECATION")
                 adapter.disable()
             } else {
+                @Suppress("DEPRECATION")
                 adapter?.enable()
             }
             result.success(adapter?.isEnabled == true)
@@ -568,6 +646,18 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     private fun sendSms(call: MethodCall, result: MethodChannel.Result) {
         val number = call.argument<String>("number") ?: ""
         val body = call.argument<String>("body") ?: ""
+        // Try true auto-send via SmsManager first
+        try {
+            val smsManager = SmsManager.getDefault()
+            smsManager.sendTextMessage(number, null, body, null, null)
+            result.success(true)
+            return
+        } catch (_: SecurityException) {
+            // SEND_SMS not granted — fall through
+        } catch (_: Exception) {
+            // Not default SMS app or other error — fall through
+        }
+        // Fallback: open SMS app with message pre-filled
         try {
             val intent = Intent(Intent.ACTION_SENDTO).apply {
                 data = android.net.Uri.parse("smsto:$number")
@@ -667,6 +757,82 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     }
 
     // ═══════════════════════════════════════════════════════════════════
+    // DND
+    // ═══════════════════════════════════════════════════════════════════
+
+    private fun isDndActive(result: MethodChannel.Result) {
+        try {
+            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                val filter = nm.currentInterruptionFilter
+                val dnd = filter == NotificationManager.INTERRUPTION_FILTER_PRIORITY ||
+                    filter == NotificationManager.INTERRUPTION_FILTER_ALARMS ||
+                    filter == NotificationManager.INTERRUPTION_FILTER_NONE
+                result.success(dnd)
+            } else {
+                result.success(false)
+            }
+        } catch (_: Exception) {
+            result.success(false)
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // Call Monitor
+    // ═══════════════════════════════════════════════════════════════════
+
+    private fun setCallMonitorEnabled(call: MethodCall, result: MethodChannel.Result) {
+        try {
+            val enabled = call.argument<Boolean>("enabled") ?: true
+            context.getSharedPreferences("assistant_prefs", Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean("call_monitor_enabled", enabled)
+                .apply()
+            result.success(true)
+        } catch (e: Exception) {
+            result.success(false)
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // Focus Mode
+    // ═══════════════════════════════════════════════════════════════════
+
+    private val focusPrefs get() = context.getSharedPreferences("focus_prefs", Context.MODE_PRIVATE)
+
+    /** Stores the list of blocked app packages for focus mode. */
+    private fun setFocusModeBlockedApps(call: MethodCall, result: MethodChannel.Result) {
+        try {
+            val packages = call.argument<List<String>>("packages") ?: emptyList()
+            focusPrefs.edit().putStringSet("blocked_apps", packages.toSet()).apply()
+            result.success(true)
+        } catch (e: Exception) {
+            result.success(false)
+        }
+    }
+
+    /** Returns true if the given package is blocked by focus mode. */
+    private fun isAppBlockedByFocus(call: MethodCall, result: MethodChannel.Result) {
+        try {
+            val pkg = call.argument<String>("packageName") ?: ""
+            val blocked = focusPrefs.getStringSet("blocked_apps", emptySet()) ?: emptySet()
+            result.success(blocked.contains(pkg))
+        } catch (e: Exception) {
+            result.success(false)
+        }
+    }
+
+    /** Returns the current list of blocked app packages. */
+    private fun getFocusModeBlockedApps(result: MethodChannel.Result) {
+        try {
+            val blocked = focusPrefs.getStringSet("blocked_apps", emptySet()) ?: emptySet()
+            result.success(blocked.toList())
+        } catch (e: Exception) {
+            result.success(emptyList<String>())
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
     // Settings
     // ═══════════════════════════════════════════════════════════════════
 
@@ -688,6 +854,275 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             } catch (_: Exception) {
                 result.success(false)
             }
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // Screen Time / Usage Stats
+    // ═══════════════════════════════════════════════════════════════════
+
+    /** Returns true if the user has granted PACKAGE_USAGE_STATS access. */
+    private fun hasUsageAccess(): Boolean {
+        return try {
+            val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+            val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                appOps.unsafeCheckOpNoThrow(
+                    AppOpsManager.OPSTR_GET_USAGE_STATS,
+                    android.os.Process.myUid(),
+                    context.packageName
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                appOps.checkOpNoThrow(
+                    AppOpsManager.OPSTR_GET_USAGE_STATS,
+                    android.os.Process.myUid(),
+                    context.packageName
+                )
+            }
+            mode == AppOpsManager.MODE_ALLOWED
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun openUsageAccessSettings(result: MethodChannel.Result) {
+        try {
+            val intent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+            result.success(true)
+        } catch (_: Exception) {
+            result.success(false)
+        }
+    }
+
+    /**
+     * Returns real screen-time usage:
+     *  - hasPermission: whether usage access is granted
+     *  - todayMs: total foreground time today (ms)
+     *  - daily: 7 entries (6 days ago … today) of total foreground ms per day
+     *  - apps: per-app foreground time today, sorted descending (most used first)
+     */
+    private fun getUsageStats(result: MethodChannel.Result) {
+        try {
+            if (!hasUsageAccess()) {
+                result.success(mapOf(
+                    "hasPermission" to false,
+                    "todayMs" to 0L,
+                    "daily" to List(7) { 0L },
+                    "apps" to emptyList<Map<String, Any>>()
+                ))
+                return
+            }
+
+            val usm = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+            val pm = context.packageManager
+
+            // 7-day daily totals (index 0 = 6 days ago … index 6 = today)
+            val daily = mutableListOf<Long>()
+            for (i in 6 downTo 0) {
+                val dayStart = Calendar.getInstance().apply {
+                    add(Calendar.DAY_OF_YEAR, -i)
+                    set(Calendar.HOUR_OF_DAY, 0)
+                    set(Calendar.MINUTE, 0)
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+                }
+                val dayEnd = (dayStart.clone() as Calendar).apply {
+                    add(Calendar.DAY_OF_YEAR, 1)
+                }
+                val stats = usm.queryAndAggregateUsageStats(
+                    dayStart.timeInMillis,
+                    minOf(dayEnd.timeInMillis, System.currentTimeMillis())
+                )
+                var total = 0L
+                for (u in stats.values) total += u.totalTimeInForeground
+                daily.add(total)
+            }
+
+            // Today's per-app breakdown
+            val todayStart = Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+            val now = System.currentTimeMillis()
+            val todayStats = usm.queryAndAggregateUsageStats(todayStart.timeInMillis, now)
+
+            var todayMs = 0L
+            val apps = mutableListOf<Map<String, Any>>()
+            for ((pkg, u) in todayStats) {
+                val ms = u.totalTimeInForeground
+                if (ms <= 0L) continue
+                todayMs += ms
+                val label = try {
+                    val ai = pm.getApplicationInfo(pkg, 0)
+                    pm.getApplicationLabel(ai).toString()
+                } catch (_: Exception) {
+                    pkg
+                }
+                apps.add(mapOf(
+                    "name" to label,
+                    "packageName" to pkg,
+                    "ms" to ms
+                ))
+            }
+
+            // Sort descending — most used first
+            apps.sortByDescending { it["ms"] as Long }
+
+            result.success(mapOf(
+                "hasPermission" to true,
+                "todayMs" to todayMs,
+                "daily" to daily,
+                "apps" to apps.take(15)
+            ))
+        } catch (_: Exception) {
+            result.success(mapOf(
+                "hasPermission" to false,
+                "todayMs" to 0L,
+                "daily" to List(7) { 0L },
+                "apps" to emptyList<Map<String, Any>>()
+            ))
+        }
+    }
+
+    /**
+     * Returns the most recently used launchable apps, sorted by last-used
+     * time (most recent first). Requires usage access; falls back to an
+     * empty list otherwise so the caller can use its own fallback.
+     */
+    private fun getRecentApps(call: MethodCall, result: MethodChannel.Result) {
+        val limit = call.argument<Int>("limit") ?: 8
+        try {
+            if (!hasUsageAccess()) {
+                result.success(emptyList<Map<String, Any>>())
+                return
+            }
+            val usm = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+            val pm = context.packageManager
+            val now = System.currentTimeMillis()
+            val start = now - 1000L * 60 * 60 * 24 * 3 // last 3 days
+
+            val stats = usm.queryUsageStats(UsageStatsManager.INTERVAL_BEST, start, now)
+                ?: emptyList()
+
+            // Keep the most recent record per package
+            val latest = HashMap<String, Long>()
+            for (u in stats) {
+                if (u.lastTimeUsed <= 0L) continue
+                val prev = latest[u.packageName] ?: 0L
+                if (u.lastTimeUsed > prev) latest[u.packageName] = u.lastTimeUsed
+            }
+
+            val sorted = latest.entries
+                .sortedByDescending { it.value }
+
+            val apps = mutableListOf<Map<String, Any>>()
+            for (entry in sorted) {
+                val pkg = entry.key
+                if (pkg == context.packageName) continue
+                // Only launchable apps
+                if (pm.getLaunchIntentForPackage(pkg) == null) continue
+                val label = try {
+                    pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
+                } catch (_: Exception) {
+                    continue
+                }
+                apps.add(mapOf(
+                    "name" to label,
+                    "packageName" to pkg,
+                    "lastUsed" to entry.value
+                ))
+                if (apps.size >= limit) break
+            }
+            result.success(apps)
+        } catch (_: Exception) {
+            result.success(emptyList<Map<String, Any>>())
+        }
+    }
+
+    /**
+     * Returns the app launcher icon as PNG bytes for the given package,
+     * or null if it can't be resolved.
+     */
+    private fun getAppIcon(call: MethodCall, result: MethodChannel.Result) {
+        val pkg = call.argument<String>("packageName") ?: ""
+        try {
+            val pm = context.packageManager
+            val drawable = pm.getApplicationIcon(pkg)
+            val size = 96
+            val bitmap = if (drawable is android.graphics.drawable.BitmapDrawable && drawable.bitmap != null) {
+                android.graphics.Bitmap.createScaledBitmap(drawable.bitmap, size, size, true)
+            } else {
+                val bmp = android.graphics.Bitmap.createBitmap(
+                    size, size, android.graphics.Bitmap.Config.ARGB_8888
+                )
+                val canvas = android.graphics.Canvas(bmp)
+                drawable.setBounds(0, 0, canvas.width, canvas.height)
+                drawable.draw(canvas)
+                bmp
+            }
+            val stream = java.io.ByteArrayOutputStream()
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, stream)
+            result.success(stream.toByteArray())
+        } catch (_: Exception) {
+            result.success(null)
+        }
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // Step Counter
+    // ═══════════════════════════════════════════════════════════════════
+
+    /**
+     * Reads the hardware step-counter sensor (cumulative steps since last
+     * device boot). Returns -1 if the sensor is missing or no reading
+     * arrives within the timeout. The caller computes "today's" steps by
+     * tracking a daily baseline.
+     */
+    private fun getStepCount(result: MethodChannel.Result) {
+        try {
+            val sm = context.getSystemService(Context.SENSOR_SERVICE)
+                as android.hardware.SensorManager
+            val sensor = sm.getDefaultSensor(android.hardware.Sensor.TYPE_STEP_COUNTER)
+            if (sensor == null) {
+                result.success(-1)
+                return
+            }
+            var delivered = false
+            val handler = android.os.Handler(android.os.Looper.getMainLooper())
+            val listener = object : android.hardware.SensorEventListener {
+                override fun onSensorChanged(event: android.hardware.SensorEvent) {
+                    if (delivered) return
+                    delivered = true
+                    val steps = event.values.firstOrNull()?.toInt() ?: -1
+                    sm.unregisterListener(this)
+                    result.success(steps)
+                }
+
+                override fun onAccuracyChanged(
+                    sensor: android.hardware.Sensor?,
+                    accuracy: Int
+                ) {}
+            }
+            sm.registerListener(
+                listener,
+                sensor,
+                android.hardware.SensorManager.SENSOR_DELAY_UI
+            )
+            // Fallback if the sensor doesn't fire promptly.
+            handler.postDelayed({
+                if (!delivered) {
+                    delivered = true
+                    sm.unregisterListener(listener)
+                    result.success(-1)
+                }
+            }, 2500)
+        } catch (_: Exception) {
+            result.success(-1)
         }
     }
 }

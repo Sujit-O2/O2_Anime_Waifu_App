@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
+import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 
 /// QuickNotesWidget — Sticky-note style widget with premium glass UI.
 class QuickNotesWidget extends StatefulWidget {
@@ -73,35 +74,8 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
           });
         }
       },
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              const Color(0xFFF59E0B).withValues(alpha: 0.06),
-              const Color(0xFFF59E0B).withValues(alpha: 0.02),
-            ],
-          ),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
-            width: 0.8,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFFF59E0B).withValues(alpha: 0.04),
-              blurRadius: 12,
-              spreadRadius: -4,
-            ),
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.15),
-              blurRadius: 10,
-              spreadRadius: -4,
-            ),
-          ],
-        ),
+      child: PremiumGlassCard(
+        accentColor: GlassAccents.amber,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

@@ -58,7 +58,6 @@ import 'package:anime_waifu/screens/rituals/quote_of_day_page.dart';
 import 'package:anime_waifu/screens/rituals/zero_two_diary_page.dart';
 import 'package:anime_waifu/screens/social/achievements_gallery_page.dart';
 import 'package:anime_waifu/screens/social/friends_page.dart';
-import 'package:anime_waifu/screens/social/gratitude_journal_page.dart';
 // ── Social & Cloud ──
 import 'package:anime_waifu/screens/social/leaderboard_page.dart';
 import 'package:anime_waifu/screens/social/memory_book_page.dart';
@@ -86,6 +85,9 @@ import 'package:anime_waifu/screens/utilities/conversation_summary_page.dart';
 import 'package:anime_waifu/screens/utilities/day_recap_page.dart';
 import 'package:anime_waifu/screens/utilities/digital_clone_page.dart';
 import 'package:anime_waifu/screens/utilities/dream_journal_page.dart';
+import 'package:anime_waifu/screens/utilities/ai_writing_coach_page.dart';
+import 'package:anime_waifu/screens/utilities/hydration_tracker_page.dart';
+import 'package:anime_waifu/screens/utilities/gratitude_journal_page.dart';
 import 'package:anime_waifu/screens/utilities/dream_mode_page.dart';
 import 'package:anime_waifu/screens/utilities/emergency_sos_page.dart';
 import 'package:anime_waifu/screens/utilities/error_memory_page.dart';
@@ -549,6 +551,18 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                 label: 'Dream Journal',
                 icon: Icons.nights_stay_outlined,
                 builder: (_) => const DreamJournalPage()),
+            _HubItem(
+                label: 'AI Writing Coach',
+                icon: Icons.edit_note_rounded,
+                builder: (_) => const AIWritingCoachPage()),
+            _HubItem(
+                label: 'Hydration Tracker',
+                icon: Icons.water_drop_rounded,
+                builder: (_) => const HydrationTrackerPage()),
+            _HubItem(
+                label: 'Gratitude Journal',
+                icon: Icons.favorite_rounded,
+                builder: (_) => const GratitudeJournalPage()),
             _HubItem(
                 label: 'Goal Tracker',
                 icon: Icons.track_changes_outlined,

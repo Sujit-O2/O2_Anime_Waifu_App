@@ -52,6 +52,7 @@ class DiscordIntegrationManager {
     _webhookUrl = null;
   }
 
+  String? get webhookUrl => _webhookUrl;
   bool get isWebhookEnabled => _webhookEnabled && _webhookUrl != null;
 
   // ===== LINKING & AUTH =====

@@ -8,9 +8,13 @@ import android.util.Log
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
-            Log.d("BootReceiver", "Device booted - WorkManager will auto-restart tasks")
-            // WorkManager automatically reschedules tasks after reboot
-            // No manual intervention needed - Flutter's WorkManager handles it
+            Log.d("BootReceiver", "Device booted - starting services")
+            if (CallMonitorService.isEnabled(context)) {
+                CallMonitorService.start(context)
+            } else {
+                Log.d("BootReceiver", "Call Monitor disabled by user — not starting")
+            }
+            // WorkManager automatically reschedules Flutter tasks after reboot
         }
     }
 }

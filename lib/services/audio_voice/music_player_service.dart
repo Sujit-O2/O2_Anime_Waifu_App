@@ -340,6 +340,16 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
     for (final sub in _subscriptions) { sub.cancel(); }
     _subscriptions.clear();
     _player.dispose();
+    currentSong.dispose();
+    isPlaying.dispose();
+    position.dispose();
+    duration.dispose();
+    songList.dispose();
+    isMiniPlayerVisible.dispose();
+    isMiniPlayerMinimized.dispose();
+    isShuffle.dispose();
+    isRepeat.dispose();
+    folders.dispose();
   }
 }
 

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'premium_glass_card.dart';
 
 /// ClockFaceWidget — Analog clock with animated second hand and dual timezone.
 ///
@@ -41,35 +42,8 @@ class _ClockFaceWidgetState extends State<ClockFaceWidget> with SingleTickerProv
   Widget build(BuildContext context) {
     final localHour = _now.hour;
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            const Color(0xFF3B82F6).withValues(alpha: 0.06),
-            Colors.white.withValues(alpha: 0.02),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: const Color(0xFF3B82F6).withValues(alpha: 0.1),
-          width: 0.8,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF3B82F6).withValues(alpha: 0.04),
-            blurRadius: 12,
-            spreadRadius: -4,
-          ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.15),
-            blurRadius: 10,
-            spreadRadius: -4,
-          ),
-        ],
-      ),
+    return PremiumGlassCard(
+      accentColor: GlassAccents.cyan,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

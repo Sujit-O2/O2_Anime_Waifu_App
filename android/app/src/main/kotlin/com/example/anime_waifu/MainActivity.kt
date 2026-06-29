@@ -49,6 +49,21 @@ class MainActivity : AudioServiceFragmentActivity() {
         // Register O2 Launcher Bridge for device control
         Bridge.register(flutterEngine, applicationContext)
 
+        // Forward missed call events from native CallMonitorService to Flutter
+        CallMonitorBridge.onMissedCall = { number, durationMs ->
+            Bridge.sendMissedCallEvent(number, durationMs)
+        }
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        super.cleanUpFlutterEngine(flutterEngine)
+        // Clear the callback so the native service falls back to default SMS
+        // when Flutter is not available.
+        CallMonitorBridge.onMissedCall = null
+
+        // Start the native call monitor service
+        CallMonitorService.start(this)
+
         // Check battery optimization on first launch
         checkBatteryOptimizationOnFirstLaunch()
 

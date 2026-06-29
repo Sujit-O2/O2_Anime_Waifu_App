@@ -17,8 +17,11 @@ class RelationshipProgressionService {
       RelationshipProgressionService._();
 
   RelationshipProgressionService._() {
-    // Initialize by reloading current user state
-    unawaited(_enqueue(() => _reloadForUser(FirebaseAuth.instance.currentUser)));
+    try {
+      unawaited(_enqueue(() => _reloadForUser(FirebaseAuth.instance.currentUser)));
+    } catch (_) {
+      // Firebase not available (e.g. in tests) — run without auth sync
+    }
   }
 
   static const _stateKey = 'rps_state_v1';

@@ -29,6 +29,7 @@ import 'package:anime_waifu/screens/media/hianime_webview_page.dart';
 import 'package:anime_waifu/screens/media/manga_section_page.dart';
 import 'package:anime_waifu/screens/media/web_streamers_hub_page.dart';
 import 'package:anime_waifu/screens/rituals/morning_greeting_card.dart';
+import 'package:anime_waifu/screens/utilities/daily_ritual_page.dart';
 import 'package:anime_waifu/screens/utilities/advanced_settings_page.dart';
 import 'package:anime_waifu/screens/utilities/animated_splash_screen.dart';
 import 'package:anime_waifu/screens/utilities/anime_section_page.dart';
@@ -39,6 +40,7 @@ import 'package:anime_waifu/screens/utilities/features_hub_page.dart';
 import 'package:anime_waifu/screens/utilities/gacha_page.dart';
 import 'package:anime_waifu/screens/utilities/image_pack_page.dart';
 import 'package:anime_waifu/screens/utilities/main_themes.dart';
+import 'package:anime_waifu/screens/utilities/onboarding_flow.dart';
 // Additional screen imports for part files
 import 'package:anime_waifu/screens/utilities/music_player_page.dart';
 import 'package:anime_waifu/screens/utilities/stats_habits_page.dart';
@@ -67,8 +69,10 @@ import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/database_storage/local_cache_service.dart';
 import 'package:anime_waifu/services/games_gamification/mini_game_service.dart';
 import 'package:anime_waifu/services/games_gamification/quests_service.dart';
+import 'package:anime_waifu/services/integrations/call_monitor_service.dart';
 import 'package:anime_waifu/services/integrations/contacts_lookup_service.dart';
 import 'package:anime_waifu/services/integrations/open_app_service.dart';
+import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/services/memory_context/conversation_thread_memory.dart';
 import 'package:anime_waifu/services/memory_context/memory_service.dart';
 import 'package:anime_waifu/services/memory_context/memory_timeline_service.dart';
@@ -90,6 +94,7 @@ import 'package:anime_waifu/services/utilities_core/presence_message_generator.d
 import 'package:anime_waifu/services/utilities_core/proactive_engine_service.dart';
 import 'package:anime_waifu/services/utilities_core/proactive_worker.dart'
     as proactive_worker;
+import 'package:anime_waifu/services/utilities_core/reminder_service.dart';
 
 import 'package:anime_waifu/services/utilities_core/proactive_worker.dart'
     show callbackDispatcher;
@@ -116,6 +121,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -132,6 +138,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 import 'package:workmanager/workmanager.dart';
 import 'package:anime_waifu/screens/utilities/login_screen.dart';
+import 'package:anime_waifu/screens/utilities/memory_explorer_page.dart';
 import 'package:anime_waifu/screens/utilities/profile_setup_page.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 import 'package:anime_waifu/utils/lazy_service_loader.dart';
@@ -237,6 +244,18 @@ Future<void> _bootstrapAllServices() async {
       await GeoIntelligenceService().initialize();
     } catch (e) {
       if (kDebugMode) AppLogger.debug('Bootstrap', 'GeoIntelligenceService failed: $e');
+    }
+    // Android Bridge — event stream for native → Flutter communication
+    try {
+      await AndroidBridge.instance.initialize();
+    } catch (e) {
+      if (kDebugMode) AppLogger.debug('Bootstrap', 'AndroidBridge init failed: $e');
+    }
+    // 📞 Call Monitor — AI auto-SMS on missed calls (native service handles detection)
+    try {
+      await CallMonitorService.instance.initialize();
+    } catch (e) {
+      if (kDebugMode) AppLogger.debug('Bootstrap', 'CallMonitor failed: $e');
     }
     try {
       final orchestrator = MegaPowerfulServicesOrchestrator();
@@ -420,6 +439,13 @@ void _registerLazyPlatformServices() {
       if (kDebugMode) AppLogger.debug('Bootstrap', 'SmartNotification bootstrap failed: $e');
     }
   });
+  LazyServiceLoader.register('reminderService', () async {
+    try {
+      ReminderService.instance.restoreActiveReminders();
+    } catch (e) {
+      if (kDebugMode) AppLogger.debug('Bootstrap', 'ReminderService restore failed: $e');
+    }
+  });
 
   LazyServiceLoader.register('workmanager', () async {
     try {
@@ -587,6 +613,8 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
   bool? _ready;
   bool _profileSetupChecked = false;
   bool _profileSetupNeeded = false;
+  bool _onboardingChecked = false;
+  bool _onboardingNeeded = false;
   StreamSubscription<User?>? _authSub;
   bool _checkingAuth = false;
 
@@ -612,8 +640,9 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
     _checkingAuth = true;
     try {
       final user = FirebaseAuth.instance.currentUser;
+      final settingsProv = context.read<SettingsProvider>();
       if (user == null) {
-        if (mounted) setState(() { _ready = true; _profileSetupChecked = true; _profileSetupNeeded = false; });
+        if (mounted) setState(() { _ready = true; _profileSetupChecked = true; _profileSetupNeeded = false; _onboardingChecked = true; _onboardingNeeded = false; });
         return;
       }
       // Load profile from Firestore/local cache BEFORE checking setup status
@@ -621,17 +650,21 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
       // Check if profile setup is needed
       final setupComplete = await UserProfileService.instance.isSetupComplete();
       AppLogger.info('Profile', 'Profile setup complete: $setupComplete, name: "${UserProfileService.instance.name}"');
+      final onboardingDone = settingsProv.onboardingCompleted;
       if (!mounted) return;
       setState(() {
         _ready = true;
         _profileSetupNeeded = !setupComplete;
         _profileSetupChecked = true;
+        _onboardingNeeded = !onboardingDone;
+        _onboardingChecked = true;
       });
     } catch (e) {
       AppLogger.info('Auth', 'Auth check error: $e');
       if (mounted) setState(() {
         _ready = true;
         _profileSetupChecked = true;
+        _onboardingChecked = true;
       });
     } finally {
       _checkingAuth = false;
@@ -641,6 +674,12 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
   void _onLoginDone() {
     if (!mounted) return;
     setState(() {});
+  }
+
+  void _onOnboardingComplete() {
+    final settingsProv = context.read<SettingsProvider>();
+    settingsProv.completeOnboarding();
+    if (mounted) setState(() { _onboardingNeeded = false; });
   }
 
   @override
@@ -655,6 +694,10 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       return LoginScreen(onDone: _onLoginDone);
+    }
+    // Show onboarding if needed
+    if (_onboardingChecked && _onboardingNeeded) {
+      return OnboardingFlow(onComplete: _onOnboardingComplete);
     }
     // Show profile setup if needed
     if (_profileSetupChecked && _profileSetupNeeded) {
@@ -1061,6 +1104,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   // These getters read from the provider, eliminating duplicate state.
   bool get _liteModeEnabled => _sp.liteModeEnabled;
   bool get _appLockEnabled => _sp.appLockEnabled;
+  bool get _dailyRitualAutoShow => _sp.dailyRitualAutoShow;
   bool get _notificationsAllowed => _sp.notificationsAllowed;
   bool get _dualVoiceEnabled => _sp.dualVoiceEnabled;
   String get _selectedOutfit => _sp.selectedOutfit;
@@ -1315,7 +1359,28 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     // --- Orphan Integration: Morning Greeting Card ---
     WidgetsBinding.instance.addPostFrameCallback((_) {
       MorningGreetingCard.showIfNeeded(context);
+      _showDailyRitualIfNeeded();
     });
+  }
+
+  /// Shows Daily Ritual page once per day as a morning briefing
+  /// Shows Daily Ritual page once per day as a morning briefing
+  Future<void> _showDailyRitualIfNeeded() async {
+    if (!mounted) return;
+    if (!_sp.dailyRitualAutoShow) return;
+    final prefs = PrefsCache.instance;
+    final today = DateTime.now();
+    final key = 'daily_ritual_shown_${today.year}_${today.month}_${today.day}';
+    if (prefs.getBool(key) == true) return;
+    if (today.hour < 5 || today.hour > 11) return;
+    await prefs.setBool(key, true);
+    // Stagger after MorningGreetingCard (shows immediately)
+    await Future.delayed(const Duration(seconds: 4));
+    if (!mounted) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const DailyRitualPage()),
+    );
   }
 
   Future<void> _checkTriggeredAlarms() async {
@@ -2496,6 +2561,10 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   Future<void> _toggleLiteMode() async {
     await _sp.toggleLiteMode();
     _syncLiteModeRuntime();
+  }
+
+    Future<void> _toggleDailyRitualAutoShow() async {
+    await _sp.toggleDailyRitualAutoShow();
   }
 
   Future<void> _toggleAppLock() async {

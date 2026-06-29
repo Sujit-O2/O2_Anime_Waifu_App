@@ -54,6 +54,8 @@ class PrefsKeys {
   // Advanced Settings
   static const String liteModeEnabled = 'lite_mode_enabled_v1';
   static const String appLockEnabled = 'app_lock_enabled';
+  static const String appLockPin = 'app_lock_pin';
+  static const String appLockPinFallback = 'app_lock_pin_fallback';
   static const String advancedMemoryLimit = 'flutter.advanced_memory_limit';
   static const String advancedDebugLogs = 'flutter.advanced_debug_logs';
   static const String advancedStrictWake = 'flutter.advanced_strict_wake';
@@ -240,6 +242,10 @@ class PrefsCache {
   static Future<SharedPreferences> ensureInitialized() async {
     _prefs ??= await SharedPreferences.getInstance();
     return _prefs!;
+  }
+  /// Reset the cached instance (used in tests).
+  static void reset() {
+    _prefs = null;
   }
 }
 

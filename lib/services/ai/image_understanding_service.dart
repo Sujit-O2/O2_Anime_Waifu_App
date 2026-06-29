@@ -1,0 +1,69 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:http/http.dart' as http;
+import 'package:anime_waifu/models/chat_message.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
+
+class ImageUnderstandingService {
+  static final ImageUnderstandingService _instance = ImageUnderstandingService._();
+  factory ImageUnderstandingService() => _instance;
+  ImageUnderstandingService._();
+
+  static const String _visionApiUrl = 'https://api.openai.com/v1/chat/completions';
+  
+  String? _apiKey;
+
+  Future<void> init(String apiKey) async {
+    _apiKey = apiKey;
+  }
+
+  Future<ImageAnalysis?> analyzeImage(Uint8List imageBytes, {String? prompt}) async {
+    if (_apiKey == null) {
+      AppLogger.info('ImageAI', 'No API key configured');
+      return null;
+    }
+    
+    try {
+      final request = http.MultipartRequest('POST', Uri.parse(_visionApiUrl))
+        ..headers['Authorization'] = 'Bearer $_apiKey'
+        ..headers['Content-Type'] = 'application/json';
+      
+      final response = await request.send();
+      
+      if (response.statusCode == 200) {
+        final data = await response.stream.bytesToString();
+        final json = jsonDecode(data) as Map<String, dynamic>;
+        final content = json['choices'][0]['message']['content'] as String;
+        return ImageAnalysis(description: content, timestamp: DateTime.now());
+      }
+    } catch (e) {
+      AppLogger.info('ImageAI', 'Analysis error: $e');
+    }
+    
+    return null;
+  }
+
+  Future<List<ChatMessage>> generateFromImage(Uint8List imageBytes) async {
+    final analysis = await analyzeImage(imageBytes);
+    if (analysis == null) return [];
+    
+    return [
+      ChatMessage(role: 'user', content: '[Image shared]'),
+      ChatMessage(role: 'assistant', content: analysis.description),
+    ];
+  }
+}
+
+class ImageAnalysis {
+  final String description;
+  final DateTime timestamp;
+  final List<String> labels;
+
+  ImageAnalysis({
+    required this.description,
+    required this.timestamp,
+    this.labels = const [],
+  });
+}

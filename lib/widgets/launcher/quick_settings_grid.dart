@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
+import 'package:anime_waifu/core/providers/settings_provider.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 
 /// Quick settings grid — WiFi, Bluetooth, Flashlight, Airplane, DND, Auto-rotate.
 ///
@@ -21,6 +25,7 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
     'Airplane': false,
     'DND': false,
     'Auto-rotate': true,
+    'Dark Mode': false,
   };
 
   final Map<String, IconData> _icons = {
@@ -30,6 +35,7 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
     'Airplane': Icons.airplanemode_active_rounded,
     'DND': Icons.do_not_disturb_on_rounded,
     'Auto-rotate': Icons.screen_rotation_rounded,
+    'Dark Mode': Icons.dark_mode_rounded,
   };
 
   bool _isLoading = true;
@@ -70,6 +76,15 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
         break;
       case 'Airplane':
       case 'DND':
+        newState = !current;
+        break;
+      case 'Dark Mode': {
+        final sp = context.read<SettingsProvider>();
+        sp.darkModeEnabled = !sp.darkModeEnabled;
+        sp.toggleThemeMode();
+        newState = sp.darkModeEnabled;
+        break;
+      }
       case 'Auto-rotate':
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -92,35 +107,9 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Colors.white.withValues(alpha: 0.05),
-            Colors.white.withValues(alpha: 0.02),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: const Color(0xFF06B6D4).withValues(alpha: 0.1),
-          width: 0.8,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF06B6D4).withValues(alpha: 0.04),
-            blurRadius: 12,
-            spreadRadius: -4,
-          ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.15),
-            blurRadius: 10,
-            spreadRadius: -4,
-          ),
-        ],
-      ),
+    final _sp = context.read<SettingsProvider>();
+    return PremiumGlassCard(
+      accentColor: GlassAccents.cyan,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -159,17 +148,42 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
             mainAxisSpacing: 8,
             crossAxisSpacing: 8,
             childAspectRatio: 1.4,
-            children: _toggles.entries.map((entry) {
-              final isOn = entry.value;
-              return _ToggleTile(
-                icon: _icons[entry.key]!,
-                label: entry.key,
-                isOn: isOn,
-                onTap: _isLoading
-                    ? null
-                    : () => _toggle(entry.key, isOn),
-              );
-            }).toList(),
+            children: [
+              ..._toggles.entries.map((entry) {
+                final isDarkMode = entry.key == 'Dark Mode';
+                final isOn = isDarkMode ? _sp.darkModeEnabled : entry.value;
+                return _ToggleTile(
+                  icon: _icons[entry.key]!,
+                  label: entry.key,
+                  isOn: isOn,
+                  onTap: _isLoading
+                      ? null
+                      : () => _toggle(entry.key, isOn),
+                );
+              }),
+              _ToggleTile(
+                icon: Icons.settings_rounded,
+                label: 'Settings',
+                isOn: false,
+                onTap: () async {
+                  try {
+                    await launchUrl(
+                      Uri.parse('android.settings.SETTINGS'),
+                      mode: LaunchMode.externalApplication,
+                    );
+                  } catch (_) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Open system settings manually'),
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                    }
+                  }
+                },
+              ),
+            ],
           ),
         ],
       ),

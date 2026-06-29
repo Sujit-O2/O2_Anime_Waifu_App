@@ -1,8 +1,20 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:anime_waifu/services/launcher/android_bridge.dart';
+import 'package:anime_waifu/core/constants.dart' show PrefsCache;
+import 'premium_glass_card.dart';
 
-/// Activity rings widget — Apple Watch style concentric progress rings.
+/// Activity rings widget — Apple-Watch-style rings driven by REAL step data
+/// from the device's hardware step-counter sensor.
+///
+///  • Steps    — real steps today (vs goal)
+///  • Distance — derived from steps (≈0.762 m stride)
+///  • Calories — derived from steps (≈0.04 kcal/step)
+///
+/// Falls back to an "enable steps" prompt when the sensor/permission is
+/// unavailable, so it never shows fabricated numbers.
 class ActivityRingsWidget extends StatefulWidget {
   const ActivityRingsWidget({super.key});
 
@@ -11,60 +23,107 @@ class ActivityRingsWidget extends StatefulWidget {
 }
 
 class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final AnimationController _controller;
 
-  // Ring values (0.0 to 1.0)
-  final double _moveRing = 0.72;
-  final double _exerciseRing = 0.55;
-  final double _standRing = 0.9;
+  static const String _baselineKey = 'steps_baseline';
+  static const String _baselineDayKey = 'steps_baseline_day';
+
+  // Daily goals
+  static const int _stepGoal = 8000;
+  static const double _distGoalKm = 6.0;
+  static const double _calGoal = 400;
+
+  int _steps = 0;
+  bool _loading = true;
+  bool _available = false;
+
+  double get _distanceKm => _steps * 0.000762;
+  double get _calories => _steps * 0.04;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _controller = AnimationController(
       duration: const Duration(milliseconds: 1200),
       vsync: this,
-    )..forward();
+    );
+    _load();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _controller.dispose();
     super.dispose();
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _load();
+  }
+
+  Future<void> _load() async {
+    // Activity recognition is auto-granted pre-Android 10; request otherwise.
+    final status = await Permission.activityRecognition.request();
+    if (!status.isGranted) {
+      if (mounted) setState(() {
+        _available = false;
+        _loading = false;
+      });
+      return;
+    }
+
+    final raw = await AndroidBridge.instance.getStepCount();
+    if (raw < 0) {
+      if (mounted) setState(() {
+        _available = false;
+        _loading = false;
+      });
+      return;
+    }
+
+    // Maintain a per-day baseline (counter is cumulative since boot).
+    final prefs = PrefsCache.instance;
+    final now = DateTime.now();
+    final today =
+        DateTime(now.year, now.month, now.day).millisecondsSinceEpoch ~/
+            86400000;
+    final storedDay = prefs.getInt(_baselineDayKey) ?? -1;
+    int baseline = prefs.getInt(_baselineKey) ?? raw;
+    if (storedDay != today || baseline > raw) {
+      // New day, or device rebooted (counter reset) → reset baseline.
+      baseline = raw;
+      await prefs.setInt(_baselineKey, baseline);
+      await prefs.setInt(_baselineDayKey, today);
+    }
+    final stepsToday = (raw - baseline).clamp(0, 1000000);
+
+    if (mounted) {
+      setState(() {
+        _steps = stepsToday;
+        _available = true;
+        _loading = false;
+      });
+      _controller.forward(from: 0);
+    }
+  }
+
+  String _fmtInt(num v) {
+    final s = v.toInt().toString();
+    final buf = StringBuffer();
+    for (int i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 == 0) buf.write(',');
+      buf.write(s[i]);
+    }
+    return buf.toString();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Colors.white.withValues(alpha: 0.05),
-            Colors.white.withValues(alpha: 0.02),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: const Color(0xFFFF2D6F).withValues(alpha: 0.08),
-          width: 0.8,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFFF2D6F).withValues(alpha: 0.04),
-            blurRadius: 12,
-            spreadRadius: -4,
-          ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.15),
-            blurRadius: 10,
-            spreadRadius: -4,
-          ),
-        ],
-      ),
+    return PremiumGlassCard(
+      accentColor: GlassAccents.pink,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -78,7 +137,7 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Icon(
-                  Icons.favorite_rounded,
+                  Icons.directions_walk_rounded,
                   color: const Color(0xFFFF2D6F).withValues(alpha: 0.8),
                   size: 13,
                 ),
@@ -96,37 +155,131 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
             ],
           ),
           const SizedBox(height: 14),
-          Center(
-            child: AnimatedBuilder(
-              animation: _controller,
-              builder: (context, _) {
-                final t = Curves.easeOutCubic.transform(_controller.value);
-                return SizedBox(
-                  width: 100,
-                  height: 100,
-                  child: CustomPaint(
-                    painter: _ActivityRingsPainter(
-                      moveProgress: _moveRing * t,
-                      exerciseProgress: _exerciseRing * t,
-                      standProgress: _standRing * t,
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-          const SizedBox(height: 10),
-          _ringLegend('Move', _moveRing, const Color(0xFFFF2D6F)),
-          const SizedBox(height: 4),
-          _ringLegend('Exercise', _exerciseRing, const Color(0xFF00E676)),
-          const SizedBox(height: 4),
-          _ringLegend('Stand', _standRing, const Color(0xFF06B6D4)),
+          if (_loading)
+            _buildLoading()
+          else if (!_available)
+            _buildUnavailable()
+          else
+            _buildRings(),
         ],
       ),
     );
   }
 
-  Widget _ringLegend(String label, double value, Color color) {
+  Widget _buildLoading() {
+    return const SizedBox(
+      height: 150,
+      child: Center(
+        child: SizedBox(
+          width: 22,
+          height: 22,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            valueColor: AlwaysStoppedAnimation(Color(0x99FF2D6F)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildUnavailable() {
+    return SizedBox(
+      height: 150,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.do_not_step_rounded,
+              color: Colors.white.withValues(alpha: 0.35),
+              size: 28,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Step tracking unavailable',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.5),
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              'No step sensor or permission denied',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.3),
+                fontSize: 9,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRings() {
+    final moveP = (_steps / _stepGoal).clamp(0.0, 1.0);
+    final exerciseP = (_distanceKm / _distGoalKm).clamp(0.0, 1.0);
+    final standP = (_calories / _calGoal).clamp(0.0, 1.0);
+
+    return Column(
+      children: [
+        Center(
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, _) {
+              final t = Curves.easeOutCubic.transform(_controller.value);
+              return SizedBox(
+                width: 100,
+                height: 100,
+                child: CustomPaint(
+                  painter: _ActivityRingsPainter(
+                    moveProgress: moveP * t,
+                    exerciseProgress: exerciseP * t,
+                    standProgress: standP * t,
+                  ),
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          _fmtInt(_steps),
+                          style: GoogleFonts.orbitron(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          'steps',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.4),
+                            fontSize: 8,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+        const SizedBox(height: 10),
+        _ringLegend('Steps', '${_fmtInt(_steps)} / ${_fmtInt(_stepGoal)}',
+            const Color(0xFFFF2D6F)),
+        const SizedBox(height: 4),
+        _ringLegend('Distance', '${_distanceKm.toStringAsFixed(1)} km',
+            const Color(0xFF00E676)),
+        const SizedBox(height: 4),
+        _ringLegend('Calories', '${_calories.toInt()} kcal',
+            const Color(0xFF06B6D4)),
+      ],
+    );
+  }
+
+  Widget _ringLegend(String label, String value, Color color) {
     return Row(
       children: [
         Container(
@@ -153,7 +306,7 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
         ),
         const Spacer(),
         Text(
-          '${(value * 100).toInt()}%',
+          value,
           style: GoogleFonts.orbitron(
             color: color.withValues(alpha: 0.8),
             fontSize: 10,

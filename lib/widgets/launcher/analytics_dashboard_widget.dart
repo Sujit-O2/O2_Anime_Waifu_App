@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
+import 'premium_glass_card.dart';
 
 /// AnalyticsDashboard — shows widget interaction analytics.
 ///
@@ -110,30 +111,8 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Colors.white.withValues(alpha: 0.05),
-            Colors.white.withValues(alpha: 0.02),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.08),
-          width: 0.5,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFFF2D6F).withValues(alpha: 0.04),
-            blurRadius: 16,
-            spreadRadius: -4,
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.all(14),
+    return PremiumGlassCard(
+      accentColor: GlassAccents.pink,
       child: _isLoading ? _buildLoading() : _buildContent(),
     );
   }

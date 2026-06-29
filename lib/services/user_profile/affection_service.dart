@@ -37,10 +37,14 @@ int get points => _affectionPoints;
   Stream<int> get onDailyLoginBonus => _bonusStreamController.stream;
 
   AffectionService._internal() {
-    _authSubscription = FirebaseAuth.instance.authStateChanges().listen((user) {
-      unawaited(_enqueue(() => _reloadForUser(user)));
-    });
-    unawaited(_enqueue(() => _reloadForUser(FirebaseAuth.instance.currentUser)));
+    try {
+      _authSubscription = FirebaseAuth.instance.authStateChanges().listen((user) {
+        unawaited(_enqueue(() => _reloadForUser(user)));
+      });
+      unawaited(_enqueue(() => _reloadForUser(FirebaseAuth.instance.currentUser)));
+    } catch (_) {
+      // Firebase not available (e.g. in tests) — run without auth sync
+    }
   }
 
   @override
@@ -78,6 +82,13 @@ int get points => _affectionPoints;
     if (_affectionPoints < 1500) return Colors.pinkAccent;
     if (_affectionPoints < 2500) return Colors.redAccent;
     return Colors.amber;
+  }
+
+  void reset() {
+    _affectionPoints = 0;
+    _streakDays = 0;
+    _lastInteractionTime = null;
+    _lastStreakDateMs = 0;
   }
 
   Future<void> addPoints(int amount) {
@@ -193,20 +204,28 @@ int get points => _affectionPoints;
   }
 
   Future<void> _saveCurrentState() async {
-    final prefs = PrefsCache.instance;
-    final snapshot = _AffectionSnapshot(
-      points: _affectionPoints,
-      streakDays: _streakDays,
-      lastInteractionMs:
-          _lastInteractionTime?.millisecondsSinceEpoch ??
-          DateTime.now().millisecondsSinceEpoch,
-      lastStreakDateMs: _lastStreakDateMs,
-    );
+    try {
+      final prefs = PrefsCache.instance;
+      final snapshot = _AffectionSnapshot(
+        points: _affectionPoints,
+        streakDays: _streakDays,
+        lastInteractionMs:
+            _lastInteractionTime?.millisecondsSinceEpoch ??
+            DateTime.now().millisecondsSinceEpoch,
+        lastStreakDateMs: _lastStreakDateMs,
+      );
 
-    await _writeLocalSnapshot(prefs, FirebaseAuth.instance.currentUser?.uid, snapshot);
+      String? uid;
+      try { uid = FirebaseAuth.instance.currentUser?.uid; } catch (_) {}
+      await _writeLocalSnapshot(prefs, uid, snapshot);
 
-    if (FirestoreService().isSignedIn) {
-      await _pushSnapshot(snapshot);
+      try {
+        if (FirestoreService().isSignedIn) {
+          await _pushSnapshot(snapshot);
+        }
+      } catch (_) {}
+    } catch (_) {
+      // Save failed — in-memory state is still updated
     }
   }
 
