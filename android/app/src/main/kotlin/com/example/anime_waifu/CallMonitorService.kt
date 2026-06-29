@@ -3,6 +3,7 @@ package com.example.anime_waifu
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -14,7 +15,6 @@ import android.telephony.SmsManager
 import android.telephony.TelephonyManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
-import androidx.core.app.PendingIntent
 
 /**
  * Native Android Service that monitors incoming calls independently of Flutter.
