@@ -89,28 +89,28 @@ class _CustomizableDockState extends State<CustomizableDock>
     return [
       DockItem(
         id: 'camera',
-        icon: Icons.camera_alt_rounded,
+        iconCodePoint: Icons.camera_alt_rounded.codePoint,
         label: 'Camera',
         color: const Color(0xFF06B6D4),
         packageName: 'com.android.camera',
       ),
       DockItem(
         id: 'chrome',
-        icon: Icons.language_rounded,
+        iconCodePoint: Icons.language_rounded.codePoint,
         label: 'Browser',
         color: const Color(0xFFF59E0B),
         packageName: 'com.android.chrome',
       ),
       DockItem(
         id: 'mms',
-        icon: Icons.chat_bubble_rounded,
+        iconCodePoint: Icons.chat_bubble_rounded.codePoint,
         label: 'Messages',
         color: const Color(0xFF8B5CF6),
         packageName: 'com.android.mms',
       ),
       DockItem(
         id: 'settings',
-        icon: Icons.settings_rounded,
+        iconCodePoint: Icons.settings_rounded.codePoint,
         label: 'Settings',
         color: const Color(0xFFFF2D6F),
         packageName: 'com.android.settings',
@@ -367,22 +367,24 @@ class _DockItemPreview extends StatelessWidget {
 
 class DockItem {
   final String id;
-  final IconData icon;
+  final int iconCodePoint;
   final String label;
   final Color color;
   final String? packageName;
 
   const DockItem({
     required this.id,
-    required this.icon,
+    required this.iconCodePoint,
     required this.label,
     required this.color,
     this.packageName,
   });
 
+  IconData get icon => IconData(iconCodePoint, fontFamily: 'MaterialIcons');
+
   Map<String, dynamic> toMap() => {
         'id': id,
-        'icon': icon.codePoint,
+        'icon': iconCodePoint,
         'label': label,
         'color': color.value,
         'packageName': packageName,
@@ -390,7 +392,7 @@ class DockItem {
 
   factory DockItem.fromMap(Map<String, dynamic> m) => DockItem(
         id: m['id'] ?? '',
-        icon: IconData(m['icon'] ?? Icons.apps_rounded.codePoint, fontFamily: 'MaterialIcons'),
+        iconCodePoint: m['icon'] ?? Icons.apps_rounded.codePoint,
         label: m['label'] ?? '',
         color: Color(m['color'] ?? Colors.white.value),
         packageName: m['packageName'],
