@@ -24,10 +24,10 @@ class ReminderService {
   Future<void> _ensureInitialized() async {
     if (_initialized) return;
     try {
-      final InitializationSettings initializationSettings = InitializationSettings(
-        android: AndroidInitializationSettings('@drawable/ic_stat_waifu'),
+      final AndroidInitializationSettings androidSettings = AndroidInitializationSettings('@drawable/ic_stat_waifu');
+      await _plugin.initialize(
+        settings: InitializationSettings(android: androidSettings),
       );
-      await _plugin.initialize(initializationSettings);
       _initialized = true;
     } catch (e) {
       if (kDebugMode) debugPrint('[ReminderService] Init failed: $e');
