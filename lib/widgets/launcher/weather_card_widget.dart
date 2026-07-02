@@ -52,9 +52,12 @@ class _WeatherCardWidgetState extends State<WeatherCardWidget>
   }
 
   String _extractTemperature(String text) {
-    final regex = RegExp(r'([\d.]+)\s*C');
+    // Matches the first "24.0 °C" / "24 °F" style number, tolerating the
+    // degree symbol and spacing that the old pattern choked on.
+    final regex = RegExp(r'(-?[\d.]+)\s*°?\s*([CF])');
     final match = regex.firstMatch(text);
-    return match != null ? '${match.group(1)}°C' : '--';
+    if (match == null) return '--';
+    return '${match.group(1)}°${match.group(2)}';
   }
 
   IconData get _weatherIcon {

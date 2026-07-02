@@ -137,6 +137,9 @@ class SettingsProvider extends ChangeNotifier {
 
   // ── Launcher Widgets ────────────────────────────────────────────────────
   Map<String, bool> launcherWidgetsEnabled = {
+    'zero_two_companion': true,
+    'tasks': true,
+    'countdown': true,
     'quick_settings': true,
     'ai_quick_actions': true,
     'conversation_context': true,
@@ -173,6 +176,9 @@ class SettingsProvider extends ChangeNotifier {
 
   /// Widget grid sizes: 'small' (1-col), 'medium' (2-col), 'large' (2-col + tall).
   Map<String, String> launcherWidgetSizes = {
+    'zero_two_companion': 'medium',
+    'tasks': 'medium',
+    'countdown': 'small',
     'weather_forecast': 'medium',
     'news_headlines': 'medium',
     'crypto_tracker': 'medium',
@@ -185,6 +191,9 @@ class SettingsProvider extends ChangeNotifier {
   /// Default widget display order (keys must match registry).
   /// Users can reorder via drag-and-drop on the launcher.
   List<String> launcherWidgetOrder = [
+    'zero_two_companion',
+    'tasks',
+    'countdown',
     'quick_settings',
     'ai_quick_actions',
     'conversation_context',

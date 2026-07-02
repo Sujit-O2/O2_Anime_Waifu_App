@@ -74,6 +74,25 @@ class _AuroraPainter extends CustomPainter {
     final h = size.height;
     final random = math.Random(42);
 
+    // ── Base Gradient ───────────────────────────────────────────────
+    // Rich deep-violet → black vertical wash so the screen reads as a
+    // premium dark surface rather than a flat fill.
+    final bgRect = Offset.zero & size;
+    canvas.drawRect(
+      bgRect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF150024), // top — violet haze
+            Color(0xFF0A0012), // mid — deep plum
+            Color(0xFF030007), // bottom — near black
+          ],
+          stops: [0.0, 0.55, 1.0],
+        ).createShader(bgRect),
+    );
+
     // ── Gradient Blobs ──────────────────────────────────────────────
 
     // Blob 1 — pink/magenta, slow orbit
@@ -83,9 +102,9 @@ class _AuroraPainter extends CustomPainter {
         w * 0.5 + math.sin(progress * 2 * math.pi) * w * 0.2,
         h * 0.15 + math.cos(progress * 2 * math.pi) * h * 0.05,
       ),
-      radius: w * 0.35,
+      radius: w * 0.38,
       color: const Color(0xFFFF2D6F),
-      opacity: 0.08,
+      opacity: 0.13,
     );
 
     // Blob 2 — purple, medium orbit
@@ -95,9 +114,9 @@ class _AuroraPainter extends CustomPainter {
         w * 0.3 + math.cos(progress * 1.5 * math.pi) * w * 0.15,
         h * 0.25 + math.sin(progress * 1.5 * math.pi) * h * 0.08,
       ),
-      radius: w * 0.3,
+      radius: w * 0.33,
       color: const Color(0xFF8B5CF6),
-      opacity: 0.06,
+      opacity: 0.10,
     );
 
     // Blob 3 — cyan, fast orbit
@@ -107,9 +126,9 @@ class _AuroraPainter extends CustomPainter {
         w * 0.7 + math.sin(progress * 2.5 * math.pi) * w * 0.12,
         h * 0.2 + math.cos(progress * 2.5 * math.pi) * h * 0.06,
       ),
-      radius: w * 0.25,
+      radius: w * 0.27,
       color: const Color(0xFF06B6D4),
-      opacity: 0.05,
+      opacity: 0.08,
     );
 
     // Blob 4 — deep purple, slow drift
@@ -119,9 +138,21 @@ class _AuroraPainter extends CustomPainter {
         w * 0.5 + math.cos(progress * 0.8 * math.pi) * w * 0.25,
         h * 0.1 + math.sin(progress * 0.8 * math.pi) * h * 0.04,
       ),
-      radius: w * 0.4,
+      radius: w * 0.42,
       color: const Color(0xFF6B21A8),
-      opacity: 0.07,
+      opacity: 0.10,
+    );
+
+    // Blob 5 — magenta low-glow anchoring the bottom of the screen
+    _drawBlob(
+      canvas,
+      center: Offset(
+        w * 0.5 + math.sin(progress * 1.2 * math.pi) * w * 0.18,
+        h * 0.85 + math.cos(progress * 1.2 * math.pi) * h * 0.04,
+      ),
+      radius: w * 0.5,
+      color: const Color(0xFFD6266E),
+      opacity: 0.06,
     );
 
     // ── Scroll-Reactive Ambient Particles ───────────────────────────
@@ -182,6 +213,8 @@ class _AuroraPainter extends CustomPainter {
     required double opacity,
   }) {
     final paint = Paint()
+      // No MaskFilter here on purpose: the radial gradient already gives a soft
+      // falloff, and a per-frame blur on 5 large blobs every frame is costly.
       ..shader = RadialGradient(
         colors: [
           color.withValues(alpha: opacity),

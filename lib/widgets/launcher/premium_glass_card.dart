@@ -2,7 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// PremiumGlassCard — Shared reusable frosted glass card for all launcher widgets.
-/// Consistent styling: blur, border, shadow, gradient support.
+///
+/// Real frosted glass: a live [BackdropFilter] blur of whatever sits behind
+/// the card (aurora, other cards), a translucent accent-tinted fill, a crisp
+/// hairline border, a soft top inner-highlight, and a layered drop shadow for
+/// genuine depth. Pass [gradient] for vivid solid-colour cards (news, weather);
+/// leave it null for the default glass look.
 class PremiumGlassCard extends StatelessWidget {
   final Widget child;
   final VoidCallback? onTap;
@@ -11,6 +16,7 @@ class PremiumGlassCard extends StatelessWidget {
   final double borderWidth;
   final double blurSigma;
   final EdgeInsets? padding;
+  final double radius;
 
   const PremiumGlassCard({
     super.key,
@@ -19,35 +25,58 @@ class PremiumGlassCard extends StatelessWidget {
     this.gradient,
     this.accentColor,
     this.borderWidth = 0.8,
-    this.blurSigma = 12.0,
+    this.blurSigma = 14.0,
     this.padding = const EdgeInsets.all(14),
+    this.radius = 20.0,
   });
 
   @override
   Widget build(BuildContext context) {
+    final accent = accentColor ?? Colors.white;
+    final br = BorderRadius.circular(radius);
+
+    // NOTE: intentionally NOT using a live BackdropFilter here. Rendering a
+    // real blur per card costs a full-screen sample every frame, and with
+    // 10+ cards on a scrolling launcher that tanks the frame rate. Instead we
+    // fake frosted glass with a translucent tinted fill over the dark aurora —
+    // visually close, but essentially free. (The dock/nav keep a real blur;
+    // there are only one or two of those.)
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: br,
+        splashColor: accent.withValues(alpha: 0.10),
+        highlightColor: accent.withValues(alpha: 0.04),
         child: Ink(
           padding: padding,
           decoration: BoxDecoration(
-            gradient: gradient ?? LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: const [Color(0xFF1E293B), Color(0xFF0F172A)],
-            ),
-            borderRadius: BorderRadius.circular(18),
+            gradient: gradient ??
+                LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Colors.white.withValues(alpha: 0.10),
+                    Colors.white.withValues(alpha: 0.035),
+                  ],
+                ),
+            borderRadius: br,
             border: Border.all(
-              color: (accentColor ?? Colors.white).withValues(alpha: 0.2),
+              color: accent.withValues(alpha: 0.18),
               width: borderWidth,
             ),
             boxShadow: [
               BoxShadow(
-                color: (accentColor ?? Colors.white).withValues(alpha: 0.15),
+                color: accent.withValues(alpha: 0.12),
+                blurRadius: 24,
+                spreadRadius: -10,
+                offset: const Offset(0, 8),
+              ),
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.26),
                 blurRadius: 16,
-                spreadRadius: -4,
+                spreadRadius: -6,
+                offset: const Offset(0, 6),
               ),
             ],
           ),

@@ -46,6 +46,9 @@ import 'package:anime_waifu/widgets/launcher/conversation_context_widget.dart';
 import 'package:anime_waifu/widgets/launcher/smart_home_widget.dart';
 import 'package:anime_waifu/widgets/launcher/wellness_dashboard_widget.dart';
 import 'package:anime_waifu/widgets/launcher/customizable_dock.dart';
+import 'package:anime_waifu/widgets/launcher/zero_two_companion_widget.dart';
+import 'package:anime_waifu/widgets/launcher/tasks_widget.dart';
+import 'package:anime_waifu/widgets/launcher/countdown_widget.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:provider/provider.dart';
@@ -224,8 +227,15 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   }
 
   void _startClock() {
+    // Tick every second but only rebuild when the minute actually changes —
+    // the clock shows HH:MM and the colon blink has its own animation, so a
+    // per-second full rebuild of the whole launcher was pure waste.
     _clockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() => _now = DateTime.now());
+      if (!mounted) return;
+      final now = DateTime.now();
+      if (now.minute != _now.minute || now.hour != _now.hour) {
+        setState(() => _now = now);
+      }
     });
   }
 
@@ -373,6 +383,55 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
             child: AuroraBackground(
               scrollOffset: _scrollOffset,
               child: const SizedBox.expand(),
+            ),
+          ),
+          // Zero Two character hero — anchored top, melts into the dashboard.
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: IgnorePointer(
+              child: ShaderMask(
+                shaderCallback: (rect) => const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.white, Colors.white, Colors.transparent],
+                  stops: [0.0, 0.5, 1.0],
+                ).createShader(rect),
+                blendMode: BlendMode.dstIn,
+                child: Image.asset(
+                  'assets/img/z2s.jpg',
+                  height: MediaQuery.of(context).size.height * 0.52,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                  // Moody darken so foreground text stays legible.
+                  color: Colors.black.withValues(alpha: 0.32),
+                  colorBlendMode: BlendMode.darken,
+                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                ),
+              ),
+            ),
+          ),
+          // Pink wash tying the hero into the launcher's accent palette.
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: MediaQuery.of(context).size.height * 0.52,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      const Color(0xFFFF2D6F).withValues(alpha: 0.10),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
           // Main content
@@ -692,7 +751,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                   ],
                 ).createShader(bounds),
                 child: Text(
-                  '$_greeting${_userName.isNotEmpty ? ', $_userName' : ''}',
+                  '$_greeting, ${_userName.isNotEmpty ? _userName : 'Darling'}',
                   style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontSize: 30,
@@ -706,15 +765,25 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
         ),
         const SizedBox(height: 8),
         Text(
-          'How can I help you today?',
+          _waifuSubtitle,
           style: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.4),
+            color: Colors.white.withValues(alpha: 0.55),
             fontSize: 15,
             fontWeight: FontWeight.w400,
+            letterSpacing: 0.2,
           ),
         ),
       ],
     );
+  }
+
+  // Zero Two flavoured subtitle — gives the launcher personality.
+  String get _waifuSubtitle {
+    final hour = _now.hour;
+    if (hour >= 5 && hour < 12) return 'Rise and shine, Darling ♡';
+    if (hour >= 12 && hour < 17) return 'Missed me, Darling?';
+    if (hour >= 17 && hour < 21) return 'Welcome home, Darling ♡';
+    return 'Still awake, Darling?';
   }
 
   // Time-aware greeting icon
@@ -738,25 +807,6 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   // ═══════════════════════════════════════════════════════════════════
   // GRADIENT DIVIDER — animated line between sections
   // ═══════════════════════════════════════════════════════════════════
-
-  Widget _buildGradientDivider() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 20),
-      child: Container(
-        height: 1,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              Colors.transparent,
-              const Color(0xFF8B5CF6).withValues(alpha: 0.15),
-              const Color(0xFFFF2D6F).withValues(alpha: 0.1),
-              Colors.transparent,
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 
   // ═══════════════════════════════════════════════════════════════════
   // AI ORB WITH VISUALIZER — orb + audio-reactive bars
@@ -823,7 +873,6 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
           ]),
           builder: (context, _) {
             final pulse = _orbPulseController.value;
-            final spin = _orbSpinController.value;
             final ring = _ringController.value;
             final orbSize = 130.0 + (pulse * 10);
 
@@ -884,70 +933,6 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                     ),
                   ),
 
-                  // Ambient floating particles (background layer)
-                  ...List.generate(12, (i) {
-                    final speed = 0.3 + (i % 4) * 0.15;
-                    final pAngle =
-                        (spin * speed * 2 * math.pi) + (i * math.pi / 6);
-                    final pRadius = orbSize * (0.35 + (i % 3) * 0.12);
-                    final px = math.cos(pAngle) * pRadius;
-                    final py = math.sin(pAngle) * pRadius;
-                    final pSize = 1.0 + (i % 3).toDouble();
-                    final pAlpha = 0.12 + pulse * 0.08 + (i % 2) * 0.05;
-                    return Transform.translate(
-                      offset: Offset(px, py),
-                      child: Container(
-                        width: pSize,
-                        height: pSize,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: i % 3 == 0
-                              ? const Color(0xFFFF2D6F)
-                                  .withValues(alpha: pAlpha)
-                              : i % 3 == 1
-                                  ? const Color(0xFF8B5CF6)
-                                      .withValues(alpha: pAlpha)
-                                  : const Color(0xFF06B6D4)
-                                      .withValues(alpha: pAlpha),
-                        ),
-                      ),
-                    );
-                  }),
-
-                  // Particle dots
-                  ...List.generate(8, (i) {
-                    final angle = (spin * 2 * math.pi) + (i * math.pi / 4);
-                    final radius = orbSize * 0.48;
-                    final dx = math.cos(angle) * radius;
-                    final dy = math.sin(angle) * radius;
-                    final dotSize = 2.0 + (i % 3).toDouble();
-                    final dotOpacity = 0.3 + (pulse * 0.3) + (i % 2) * 0.1;
-                    return Transform.translate(
-                      offset: Offset(dx, dy),
-                      child: Container(
-                        width: dotSize,
-                        height: dotSize,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: i.isEven
-                              ? const Color(0xFFFF2D6F)
-                                  .withValues(alpha: dotOpacity)
-                              : const Color(0xFF8B5CF6)
-                                  .withValues(alpha: dotOpacity),
-                          boxShadow: [
-                            BoxShadow(
-                              color: (i.isEven
-                                      ? const Color(0xFFFF2D6F)
-                                      : const Color(0xFF8B5CF6))
-                                  .withValues(alpha: dotOpacity * 0.5),
-                              blurRadius: 4,
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  }),
-
                   // Main orb body
                   Container(
                     width: orbSize,
@@ -1001,7 +986,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                         child: Icon(
                           widget.isListening
                               ? Icons.mic_rounded
-                              : Icons.auto_awesome_rounded,
+                              : Icons.favorite_rounded,
                           color: Colors.white.withValues(alpha: 0.95),
                           size: 28,
                         ),
@@ -1383,6 +1368,9 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
 
   Widget _buildWidgetGrid() {
     final Map<String, Widget Function()> widgetRegistry = {
+      'zero_two_companion': () => const ZeroTwoCompanionWidget(),
+      'tasks': () => const TasksWidget(),
+      'countdown': () => const CountdownWidget(),
       'quick_settings': () => const QuickSettingsGrid(),
       'ai_quick_actions': () => AiQuickActionsWidget(
             onOpenChat: widget.onOpenChat,
@@ -1431,88 +1419,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SectionHeader(label: 'Widgets'),
-        ReorderableListView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: order.length,
-          onReorder: (oldIndex, newIndex) {
-            if (oldIndex >= order.length || newIndex > order.length) return;
-            final moved = order.removeAt(oldIndex);
-            order.insert(
-                newIndex > order.length ? order.length : newIndex, moved);
-            sp.setLauncherWidgetOrder(List.from(order));
-          },
-          proxyDecorator: (child, index, animation) {
-            return Material(
-              elevation: 4,
-              color: Colors.transparent,
-              borderRadius: BorderRadius.circular(16),
-              child: child,
-            );
-          },
-          itemBuilder: (context, index) {
-            final key = order[index];
-            final size = sizes[key] ?? 'small';
-            final isFullWidth = size == 'medium' || size == 'large';
-            final isLarge = size == 'large';
-            final builder = widgetRegistry[key];
-            if (builder == null) return const SizedBox.shrink();
-            return Padding(
-              key: ValueKey('widget_$key'),
-              padding: const EdgeInsets.only(bottom: 12),
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 400),
-                switchInCurve: Curves.easeOutCubic,
-                switchOutCurve: Curves.easeInCubic,
-                transitionBuilder: (child, animation) {
-                  return FadeTransition(
-                    opacity: animation,
-                    child: ScaleTransition(
-                      scale: CurvedAnimation(
-                        parent: animation,
-                        curve: Curves.easeOutBack,
-                      ),
-                      child: child,
-                    ),
-                  );
-                },
-                child: GestureDetector(
-                  onLongPressStart: (_) {
-                    HapticFeedback.mediumImpact();
-                    _showWidgetSizeMenu(context, key, sp);
-                  },
-                  child: SizedBox(
-                    width: isFullWidth ? double.infinity : null,
-                    child: isLarge
-                        ? SizedBox(
-                            height: 280,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 8),
-                                  child: Text('Large',
-                                      style: GoogleFonts.outfit(
-                                          color: Colors.white70,
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600)),
-                                ),
-                                Expanded(child: builder()),
-                              ],
-                            ),
-                          )
-                        : SizedBox(
-                            width: isFullWidth
-                                ? double.infinity
-                                : (MediaQuery.of(context).size.width - 48) / 2,
-                            child: builder(),
-                          ),
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
+        ..._buildPackedWidgetRows(order, sizes, widgetRegistry, sp),
         if (_isCustomizing)
           PremiumGlassCard(
             accentColor: GlassAccents.cyan,
@@ -1533,6 +1440,78 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
           ),
       ],
     );
+  }
+
+  /// Packs widgets into a tidy grid: two "small" widgets share a row,
+  /// while "medium"/"large" span the full width. Removes the lopsided
+  /// half-empty rows that made the grid look unbalanced. Long-press any
+  /// tile to change its size.
+  List<Widget> _buildPackedWidgetRows(
+    List<String> order,
+    Map<String, String> sizes,
+    Map<String, Widget Function()> registry,
+    SettingsProvider sp,
+  ) {
+    Widget tile(String key, {double? height}) {
+      final builder = registry[key];
+      if (builder == null) return const SizedBox.shrink();
+      final content =
+          height != null ? SizedBox(height: height, child: builder()) : builder();
+      return GestureDetector(
+        onLongPressStart: (_) {
+          HapticFeedback.mediumImpact();
+          _showWidgetSizeMenu(context, key, sp);
+        },
+        child: content,
+      );
+    }
+
+    final rows = <Widget>[];
+    final pendingSmall = <String>[];
+
+    void flushSmall() {
+      if (pendingSmall.isEmpty) return;
+      if (pendingSmall.length == 1) {
+        // Lone small → span full width so there's no half-empty gap.
+        rows.add(Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: SizedBox(width: double.infinity, child: tile(pendingSmall[0])),
+        ));
+      } else {
+        rows.add(Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(child: tile(pendingSmall[0])),
+              const SizedBox(width: 12),
+              Expanded(child: tile(pendingSmall[1])),
+            ],
+          ),
+        ));
+      }
+      pendingSmall.clear();
+    }
+
+    for (final key in order) {
+      if (!registry.containsKey(key)) continue;
+      final size = sizes[key] ?? 'small';
+      if (size == 'small') {
+        pendingSmall.add(key);
+        if (pendingSmall.length == 2) flushSmall();
+      } else {
+        flushSmall();
+        rows.add(Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: SizedBox(
+            width: double.infinity,
+            child: tile(key, height: size == 'large' ? 280 : null),
+          ),
+        ));
+      }
+    }
+    flushSmall();
+    return rows;
   }
 
   void _showAddWidgetMenu() {
@@ -1869,9 +1848,9 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
         } else {
           sections.add(_stagger(staggerIdx++, section));
         }
-        // Add divider between sections, but not after the last one
+        // Clean, consistent vertical rhythm between sections (no busy dividers).
         if (i < visibleOrder.length - 1) {
-          sections.add(_buildGradientDivider());
+          sections.add(const SizedBox(height: 24));
         }
       }
     }
