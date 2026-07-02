@@ -31,6 +31,7 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
   UsageStatsData _data = UsageStatsData.empty();
   bool _loading = true;
   bool _expanded = false;
+  bool _bridgeFailed = false;
   Map<String, int> _goals = {};
 
   @override
@@ -67,13 +68,29 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
   }
 
   Future<void> _loadData() async {
-    final data = await AndroidBridge.instance.getUsageStats();
-    if (!mounted) return;
-    setState(() {
-      _data = data;
-      _loading = false;
-    });
-    _controller.forward(from: 0);
+    try {
+      final data = await AndroidBridge.instance.getUsageStats();
+      if (!mounted) return;
+      if (data.hasPermission || data.todayMs > 0 || data.apps.isNotEmpty) {
+        setState(() {
+          _data = data;
+          _loading = false;
+          _bridgeFailed = false;
+        });
+        _controller.forward(from: 0);
+      } else {
+        setState(() {
+          _bridgeFailed = false;
+          _loading = false;
+          _data = data;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() {
+        _loading = false;
+        _bridgeFailed = true;
+      });
+    }
   }
 
   @override
@@ -127,9 +144,38 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
       accentColor: GlassAccents.pink,
       child: _loading
           ? _buildLoading()
-          : !_data.hasPermission
-              ? _buildPermissionPrompt()
-              : _buildContent(),
+          : _bridgeFailed
+              ? _buildBridgeError()
+              : !_data.hasPermission
+                  ? _buildPermissionPrompt()
+                  : _buildContent(),
+    );
+  }
+
+  Widget _buildBridgeError() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildHeader(),
+        const SizedBox(height: 16),
+        Center(
+          child: Icon(Icons.cloud_off_rounded, color: Colors.white.withValues(alpha: 0.35), size: 28),
+        ),
+        const SizedBox(height: 8),
+        Center(
+          child: Text('Usage stats unavailable',
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.5), fontSize: 11)),
+        ),
+        const SizedBox(height: 4),
+        Center(
+          child: GestureDetector(
+            onTap: () { setState(() => _loading = true); _loadData(); },
+            child: Text('Tap to retry',
+              style: GoogleFonts.outfit(color: const Color(0xFFEC4899).withValues(alpha: 0.7), fontSize: 10, fontWeight: FontWeight.w600)),
+          ),
+        ),
+        const SizedBox(height: 4),
+      ],
     );
   }
 

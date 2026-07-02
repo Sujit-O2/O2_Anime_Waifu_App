@@ -65,48 +65,63 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
   }
 
   Future<void> _load() async {
-    // Activity recognition is auto-granted pre-Android 10; request otherwise.
-    final status = await Permission.activityRecognition.request();
-    if (!status.isGranted) {
-      if (mounted) setState(() {
-        _available = false;
-        _loading = false;
-      });
-      return;
-    }
+    try {
+      // Activity recognition is auto-granted pre-Android 10; request otherwise.
+      final status = await Permission.activityRecognition.request();
+      if (!status.isGranted) {
+        if (mounted) {
+          setState(() {
+            _available = false;
+            _loading = false;
+          });
+        }
+        return;
+      }
 
-    final raw = await AndroidBridge.instance.getStepCount();
-    if (raw < 0) {
-      if (mounted) setState(() {
-        _available = false;
-        _loading = false;
-      });
-      return;
-    }
+      final raw = await AndroidBridge.instance.getStepCount();
+      if (raw < 0) {
+        if (mounted) {
+          setState(() {
+            _available = false;
+            _loading = false;
+          });
+        }
+        return;
+      }
 
-    // Maintain a per-day baseline (counter is cumulative since boot).
-    final prefs = PrefsCache.instance;
-    final now = DateTime.now();
-    final today =
-        DateTime(now.year, now.month, now.day).millisecondsSinceEpoch ~/
-            86400000;
-    final storedDay = prefs.getInt(_baselineDayKey) ?? -1;
-    int baseline = prefs.getInt(_baselineKey) ?? raw;
-    if (storedDay != today || baseline > raw) {
-      // New day, or device rebooted (counter reset) → reset baseline.
-      baseline = raw;
-      await prefs.setInt(_baselineKey, baseline);
-      await prefs.setInt(_baselineDayKey, today);
-    }
-    final stepsToday = (raw - baseline).clamp(0, 1000000);
+      // Maintain a per-day baseline (counter is cumulative since boot).
+      final prefs = PrefsCache.instance;
+      final now = DateTime.now();
+      final today =
+          DateTime(now.year, now.month, now.day).millisecondsSinceEpoch ~/
+              86400000;
+      final storedDay = prefs.getInt(_baselineDayKey) ?? -1;
+      int baseline = prefs.getInt(_baselineKey) ?? raw;
+      if (storedDay != today || baseline > raw) {
+        // New day, or device rebooted (counter reset) → reset baseline.
+        baseline = raw;
+        await prefs.setInt(_baselineKey, baseline);
+        await prefs.setInt(_baselineDayKey, today);
+      }
+      final stepsToday = (raw - baseline).clamp(0, 1000000);
 
-    if (mounted) {
-      setState(() {
-        _steps = stepsToday;
-        _available = true;
-        _loading = false;
-      });
-      _controller.forward(from: 0);
+      if (mounted) {
+        setState(() {
+          _steps = stepsToday;
+          _available = true;
+          _loading = false;
+        });
+        _controller.forward(from: 0);
+      }
+    } catch (_) {
+      // Sensor / permission / channel failure → show the unavailable state
+      // instead of throwing up through build.
+      if (mounted) {
+        setState(() {
+          _available = false;
+          _loading = false;
+        });
+      }
     }
   }
 

@@ -63,8 +63,12 @@ class _TasksWidgetState extends State<TasksWidget> {
   }
 
   void _save() {
-    PrefsCache.instance
-        .setString(_kTasks, jsonEncode(_tasks.map((t) => t.toMap()).toList()));
+    try {
+      PrefsCache.instance.setString(
+          _kTasks, jsonEncode(_tasks.map((t) => t.toMap()).toList()));
+    } catch (_) {
+      // Non-fatal: persistence failed, in-memory list still works.
+    }
   }
 
   void _add(String text) {

@@ -34,27 +34,38 @@ class _SystemStatsWidgetState extends State<SystemStatsWidget>
   }
 
   Future<void> _loadStats() async {
-    final bridge = AndroidBridge.instance;
-    final results = await Future.wait([
-      bridge.getRamInfo(),
-      bridge.getStorageInfo(),
-      bridge.getBatteryInfo(),
-    ]);
-    if (mounted) {
-      setState(() {
+    try {
+      final bridge = AndroidBridge.instance;
+      final results = await Future.wait([
+        bridge.getRamInfo(),
+        bridge.getStorageInfo(),
+      ]);
+      if (mounted) {
         final ram = results[0] as Map<String, dynamic>;
         final storage = results[1] as Map<String, dynamic>;
-        final battery = results[2] as BatteryInfo;
-        _ramUsed = (ram['usedPercent'] as num?)?.toDouble() ?? 0.0;
-        _storageUsed = (storage['usedPercent'] as num?)?.toDouble() ?? 0.0;
-        _ramLabel = '${ram['usedMb'] ?? '?'} MB';
-        _storageLabel = '${(storage['usedGb'] as num?)?.toStringAsFixed(1) ?? '?'} GB';
-        if (ram['totalMb'] == 0 && storage['totalGb'] == 0) {
-          _ramUsed = 0.65;
-          _storageUsed = 0.48;
-          _ramLabel = '${battery.level}%';
-          _storageLabel = battery.isCharging ? 'Charging' : 'Battery';
-        }
+        final ramPct = (ram['usedPercent'] as num?)?.toDouble() ?? 0.0;
+        final storagePct = (storage['usedPercent'] as num?)?.toDouble() ?? 0.0;
+        final ramMb = ram['usedMb'];
+        final storageGb = storage['usedGb'];
+        setState(() {
+          _ramUsed = ramPct;
+          _storageUsed = storagePct;
+          _ramLabel = ramMb != null && (ram['totalMb'] ?? 0) > 0
+              ? '$ramMb MB'
+              : 'N/A';
+          _storageLabel = storageGb != null && (storage['totalGb'] ?? 0) > 0
+              ? '${(storageGb as num).toStringAsFixed(1)} GB'
+              : 'N/A';
+        });
+        return;
+      }
+    } catch (_) {}
+    if (mounted) {
+      setState(() {
+        _ramUsed = 0.0;
+        _storageUsed = 0.0;
+        _ramLabel = 'N/A';
+        _storageLabel = 'N/A';
       });
     }
   }

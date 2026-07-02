@@ -76,12 +76,16 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
 
   Future<void> _togglePlay() async {
     HapticFeedback.lightImpact();
+    final svc = MusicPlayerService.instance;
     if (_isPlaying) {
-      await AndroidBridge.instance.mediaPause();
+      await svc.pause();
     } else {
-      await AndroidBridge.instance.mediaPlay();
+      if (svc.currentSong.value != null) {
+        await svc.play();
+      } else {
+        await svc.playSongAt(0);
+      }
     }
-    if (mounted) setState(() => _isPlaying = !_isPlaying);
   }
 
   @override

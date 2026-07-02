@@ -402,6 +402,26 @@ class AndroidBridge {
     }
   }
 
+  /// Toggle Do Not Disturb on/off. Returns new state.
+  Future<bool> toggleDnd() async {
+    try {
+      final result = await _channel.invokeMethod<bool>('toggleDnd');
+      return result ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Toggle Airplane Mode on/off. Returns new state.
+  Future<bool> toggleAirplaneMode() async {
+    try {
+      final result = await _channel.invokeMethod<bool>('toggleAirplaneMode');
+      return result ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   // ── System Stats ────────────────────────────────────────────────────────
 
   /// Get RAM usage info.

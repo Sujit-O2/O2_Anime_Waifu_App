@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/user_profile/relationship_progression_service.dart';
@@ -31,7 +30,7 @@ class _ConversationContextWidgetState
 
   void _loadContext() {
     try {
-      final affectionService = context.read<AffectionService>();
+      final affectionService = AffectionService.instance;
       final stage = RelationshipProgressionService.instance.currentStage;
       final stages = RelationshipProgressionService.stages;
       final level = stages.indexOf(stage) + 1;

@@ -66,22 +66,26 @@ class _ZeroTwoCompanionWidgetState extends State<ZeroTwoCompanionWidget>
   }
 
   void _load() {
-    final p = PrefsCache.instance;
-    _affection = p.getInt(_kAffection) ?? 0;
-    _lineIdx = p.getInt(_kLineIdx) ?? 0;
-    final lastDay = p.getInt(_kLastDay) ?? -1;
-    final savedStreak = p.getInt(_kStreak) ?? 1;
+    try {
+      final p = PrefsCache.instance;
+      _affection = p.getInt(_kAffection) ?? 0;
+      _lineIdx = (p.getInt(_kLineIdx) ?? 0) % _lines.length;
+      final lastDay = p.getInt(_kLastDay) ?? -1;
+      final savedStreak = p.getInt(_kStreak) ?? 1;
 
-    if (lastDay == _todayIndex) {
-      _streak = savedStreak;
-    } else if (lastDay == _todayIndex - 1) {
-      _streak = savedStreak + 1; // consecutive day
-      p.setInt(_kStreak, _streak);
-    } else {
-      _streak = 1; // streak reset
-      p.setInt(_kStreak, _streak);
+      if (lastDay == _todayIndex) {
+        _streak = savedStreak;
+      } else if (lastDay == _todayIndex - 1) {
+        _streak = savedStreak + 1; // consecutive day
+        p.setInt(_kStreak, _streak);
+      } else {
+        _streak = 1; // streak reset
+        p.setInt(_kStreak, _streak);
+      }
+      p.setInt(_kLastDay, _todayIndex);
+    } catch (_) {
+      // Prefs unavailable — fall back to safe defaults, never throw.
     }
-    p.setInt(_kLastDay, _todayIndex);
     if (mounted) setState(() {});
   }
 

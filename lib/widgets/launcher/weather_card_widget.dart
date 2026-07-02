@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/utilities_core/weather_service.dart';
@@ -17,6 +18,7 @@ class _WeatherCardWidgetState extends State<WeatherCardWidget>
   String _weatherText = 'Loading...';
   String _temp = '--';
   bool _isLoaded = false;
+  Timer? _retryTimer;
 
   @override
   void initState() {
@@ -24,11 +26,17 @@ class _WeatherCardWidgetState extends State<WeatherCardWidget>
     _loadWeather();
   }
 
+  @override
+  void dispose() {
+    _retryTimer?.cancel();
+    super.dispose();
+  }
+
   Future<void> _loadWeather() async {
     try {
       final weather = await WeatherService.getWeather(widget.city);
       if (mounted) {
-        if (weather.isNotEmpty) {
+        if (weather.isNotEmpty && !weather.startsWith('Weather unavailable')) {
           setState(() {
             _weatherText = weather;
             _temp = _extractTemperature(weather);
@@ -36,24 +44,26 @@ class _WeatherCardWidgetState extends State<WeatherCardWidget>
           });
         } else {
           setState(() {
-            _weatherText = 'Weather unavailable';
+            _weatherText = '--';
+            _temp = '--';
             _isLoaded = true;
           });
+          _retryTimer = Timer(const Duration(seconds: 30), _loadWeather);
         }
       }
     } catch (_) {
       if (mounted) {
         setState(() {
-          _weatherText = 'Error loading weather';
+          _weatherText = '--';
+          _temp = '--';
           _isLoaded = true;
         });
+        _retryTimer = Timer(const Duration(seconds: 30), _loadWeather);
       }
     }
   }
 
   String _extractTemperature(String text) {
-    // Matches the first "24.0 °C" / "24 °F" style number, tolerating the
-    // degree symbol and spacing that the old pattern choked on.
     final regex = RegExp(r'(-?[\d.]+)\s*°?\s*([CF])');
     final match = regex.firstMatch(text);
     if (match == null) return '--';

@@ -55,61 +55,67 @@ class _SmartSuggestionsWidgetState extends State<SmartSuggestionsWidget>
   }
 
   Future<void> _load() async {
-    final scores = <String, double>{};
-    final names = <String, String>{};
-
-    void add(String pkg, String name, double weight) {
-      if (pkg.isEmpty) return;
-      scores[pkg] = (scores[pkg] ?? 0) + weight;
-      if (name.isNotEmpty) names[pkg] = name;
-    }
-
-    // 1. Learned time-of-day model (strongest signal)
     try {
-      final hour = DateTime.now().hour;
-      final hourly =
-          await LauncherMemoryService.instance.getHourlySuggestions(hour);
-      for (var i = 0; i < hourly.length; i++) {
-        final row = hourly[i];
-        add(
-          row['package_name'] as String? ?? '',
-          row['app_name'] as String? ?? '',
-          (hourly.length - i) * 3.0,
-        );
+      final scores = <String, double>{};
+      final names = <String, String>{};
+
+      void add(String pkg, String name, double weight) {
+        if (pkg.isEmpty) return;
+        scores[pkg] = (scores[pkg] ?? 0) + weight;
+        if (name.isNotEmpty) names[pkg] = name;
       }
-    } catch (_) {}
 
-    // 2. Real device usage today
-    try {
-      final usage = await AndroidBridge.instance.getUsageStats();
-      final top = usage.apps.take(10).toList();
-      for (var i = 0; i < top.length; i++) {
-        add(top[i].packageName, top[i].name, (top.length - i) * 1.0);
+      // 1. Learned time-of-day model (strongest signal)
+      try {
+        final hour = DateTime.now().hour;
+        final hourly =
+            await LauncherMemoryService.instance.getHourlySuggestions(hour);
+        for (var i = 0; i < hourly.length; i++) {
+          final row = hourly[i];
+          add(
+            row['package_name'] as String? ?? '',
+            row['app_name'] as String? ?? '',
+            (hourly.length - i) * 3.0,
+          );
+        }
+      } catch (_) {}
+
+      // 2. Real device usage today
+      try {
+        final usage = await AndroidBridge.instance.getUsageStats();
+        final top = usage.apps.take(10).toList();
+        for (var i = 0; i < top.length; i++) {
+          add(top[i].packageName, top[i].name, (top.length - i) * 1.0);
+        }
+      } catch (_) {}
+
+      // 3. Recent apps
+      try {
+        final recents = await AndroidBridge.instance.getRecentApps(limit: 8);
+        for (var i = 0; i < recents.length; i++) {
+          add(recents[i].packageName, recents[i].name, (recents.length - i) * 0.8);
+        }
+      } catch (_) {}
+
+      final ranked = scores.entries.toList()
+        ..sort((a, b) => b.value.compareTo(a.value));
+
+      final result = ranked
+          .take(5)
+          .map((e) => _Suggestion(packageName: e.key, name: names[e.key] ?? ''))
+          .where((s) => s.name.isNotEmpty)
+          .toList();
+
+      if (mounted) {
+        setState(() {
+          _suggestions = result;
+          _loaded = true;
+        });
       }
-    } catch (_) {}
-
-    // 3. Recent apps
-    try {
-      final recents = await AndroidBridge.instance.getRecentApps(limit: 8);
-      for (var i = 0; i < recents.length; i++) {
-        add(recents[i].packageName, recents[i].name, (recents.length - i) * 0.8);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _loaded = true);
       }
-    } catch (_) {}
-
-    final ranked = scores.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-
-    final result = ranked
-        .take(5)
-        .map((e) => _Suggestion(packageName: e.key, name: names[e.key] ?? ''))
-        .where((s) => s.name.isNotEmpty)
-        .toList();
-
-    if (mounted) {
-      setState(() {
-        _suggestions = result;
-        _loaded = true;
-      });
     }
   }
 

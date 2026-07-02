@@ -28,27 +28,32 @@ class _ErrorBoundaryState extends State<ErrorBoundary> {
     _previousHandler = FlutterError.onError;
     FlutterError.onError = (FlutterErrorDetails details) {
       _previousHandler?.call(details);
-      // Only catch FATAL build errors, not layout/overflow warnings.
-      if (details.exception is FlutterError) {
-        final flutterError = details.exception as FlutterError;
-        final msg = flutterError.message;
-        // Skip non-fatal layout issues — let them render with overflow.
-        if (msg.contains('RenderFlex overflowed') ||
-            msg.contains('overflowed by') ||
-            msg.contains('has a negative')) {
-          return; // Layout warnings — not fatal
-        }
-      }
+      // IMPORTANT: we deliberately do NOT take over the whole app when a
+      // single widget throws during build. Escalating one bad subtree to a
+      // full-screen recovery screen — which then rebuilds into the same throw —
+      // produces an endless 💔 loop that takes down the entire launcher.
+      //
+      // Instead we just log it here. Flutter renders a compact inline
+      // ErrorWidget (customised in main.dart) for ONLY the broken subtree, so
+      // the rest of the UI keeps working. The full-screen recovery path below
+      // is reserved for errors reported explicitly via reportError().
       if (kDebugMode) {
-        debugPrint('[ErrorBoundary] Caught fatal: ${details.exceptionAsString()}');
-      }
-      if (mounted) {
-        setState(() {
-          _error = details.exception;
-          _stackTrace = details.stack;
-        });
+        debugPrint(
+            '[ErrorBoundary] Widget build error (isolated): ${details.exceptionAsString()}');
       }
     };
+  }
+
+  /// Escalate to the full-screen recovery UI on purpose (e.g. from a caught
+  /// exception in app-init code). Widget build errors intentionally do NOT
+  /// call this — they stay isolated to their own subtree.
+  void reportError(Object error, [StackTrace? stack]) {
+    if (mounted) {
+      setState(() {
+        _error = error;
+        _stackTrace = stack;
+      });
+    }
   }
 
   @override
