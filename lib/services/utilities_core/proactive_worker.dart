@@ -48,6 +48,7 @@ void callbackDispatcher() {
 
         // 1. Initialize dependencies for background isolate with health check
         await _PlatformBindings.ensureInitialized();
+        await PrefsCache.ensureInitialized();
 
         // Load environment with retry
         String? dotenvError;

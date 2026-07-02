@@ -1601,6 +1601,15 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       ),
                     ),
                     const SizedBox(height: 20),
+                    _buildToolShortcut(
+                      icon: Icons.home_rounded,
+                      label: 'Set as Default Launcher',
+                      subtitle: 'Replace your stock home screen with O2',
+                      color: Colors.purpleAccent,
+                      onTap: () =>
+                          LauncherSelectionHelper.instance.openHomeSettings(),
+                    ),
+                    const SizedBox(height: 16),
                   ]),
                   const SizedBox(height: 16),
 

@@ -32,33 +32,66 @@ class LauncherShell extends StatefulWidget {
 class _LauncherShellState extends State<LauncherShell>
     with SingleTickerProviderStateMixin {
   int _currentIndex = 0;
+  int _previousIndex = 0;
   bool _showAppDrawer = false;
-  late final AnimationController _tabFadeController;
+  late final AnimationController _slideController;
+  late final Animation<Offset> _slideInAnimation;
+  late final Animation<Offset> _slideOutAnimation;
 
   void _openChat() => _switchTab(1);
   void _openAppsDrawer() => setState(() => _showAppDrawer = true);
   void _closeAppsDrawer() => setState(() => _showAppDrawer = false);
 
+  Widget _buildTab(int index) {
+    switch (index) {
+      case 0:
+        return O2LauncherHome(
+          isListening: widget.isListening,
+          onOpenChat: _openChat,
+          onOpenAppsDrawer: _openAppsDrawer,
+          onVoiceActivate: () => widget.onVoiceActivate?.call(),
+          onCommand: (cmd) => widget.onCommand?.call(cmd),
+        );
+      case 1:
+        return widget.chatWidget;
+      default:
+        return const SizedBox.shrink();
+    }
+  }
+
   void _switchTab(int index) {
     if (index == _currentIndex) return;
-    setState(() {
-      _currentIndex = index;
-    });
-    _tabFadeController.forward(from: 0);
+    _previousIndex = _currentIndex;
+    setState(() => _currentIndex = index);
+    _slideController.forward(from: 0);
   }
 
   @override
   void initState() {
     super.initState();
-    _tabFadeController = AnimationController(
-      duration: const Duration(milliseconds: 300),
+    _slideController = AnimationController(
+      duration: const Duration(milliseconds: 350),
       vsync: this,
     );
+    _slideInAnimation = Tween<Offset>(
+      begin: Offset(0.3, 0),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(
+      parent: _slideController,
+      curve: Curves.easeOutCubic,
+    ));
+    _slideOutAnimation = Tween<Offset>(
+      begin: Offset.zero,
+      end: Offset(-0.3, 0),
+    ).animate(CurvedAnimation(
+      parent: _slideController,
+      curve: Curves.easeInCubic,
+    ));
   }
 
   @override
   void dispose() {
-    _tabFadeController.dispose();
+    _slideController.dispose();
     super.dispose();
   }
 
@@ -82,34 +115,41 @@ class _LauncherShellState extends State<LauncherShell>
             backgroundColor: const Color(0xFF05000A),
             body: Stack(
               children: [
-                IndexedStack(
-                  index: _currentIndex,
-                  children: [
-                    // Tab 0: O2 Launcher Home
-                    O2LauncherHome(
-                      isListening: widget.isListening,
-                      onOpenChat: _openChat,
-                      onOpenAppsDrawer: _openAppsDrawer,
-                      onVoiceActivate: () => widget.onVoiceActivate?.call(),
-                      onCommand: (cmd) => widget.onCommand?.call(cmd),
-                    ),
-                    // Tab 1: Chat (existing)
-                    widget.chatWidget,
-                  ],
-                ),
-                // Subtle fade-in overlay on tab switch for visual feedback
                 AnimatedBuilder(
-                  animation: _tabFadeController,
+                  animation: _slideController,
                   builder: (context, _) {
-                    final t = _tabFadeController.value;
-                    return t > 0 && t < 1
-                        ? IgnorePointer(
-                            child: Container(
-                              color: const Color(0xFF05000A)
-                                  .withValues(alpha: (1 - t) * 0.15),
+                    final t = _slideController.value;
+                    return Stack(
+                      children: [
+                        // Outgoing tab slides left
+                        if (t < 1)
+                          FractionalTranslation(
+                            translation: _slideOutAnimation.value,
+                            child: RepaintBoundary(
+                              child: IgnorePointer(
+                                child: _buildTab(_previousIndex),
+                              ),
                             ),
-                          )
-                        : const SizedBox.shrink();
+                          ),
+                        // Incoming tab slides in from right
+                        FractionalTranslation(
+                          translation: _slideInAnimation.value,
+                          child: RepaintBoundary(
+                            child: _buildTab(_currentIndex),
+                          ),
+                        ),
+                        // Darken during transition
+                        if (t > 0 && t < 1)
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: Container(
+                                color: const Color(0xFF05000A)
+                                    .withValues(alpha: (1 - t) * 0.12),
+                              ),
+                            ),
+                          ),
+                      ],
+                    );
                   },
                 ),
                 // Back-to-launcher button on the Chat tab. The bottom nav is

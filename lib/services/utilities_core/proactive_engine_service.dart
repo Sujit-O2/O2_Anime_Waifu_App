@@ -38,7 +38,7 @@ class ProactiveEngineService {
   // Random interval config (0-3 hours)
   static const _minIntervalHours = 0.5;
   static const _maxIntervalHours = 3;
-  static const _randomIntervalKey = 'pe2_use_random_interval';
+  static const _randomIntervalKey = 'proactive_random_enabled';
   static const _nextMsgTimeKey = 'pe2_next_msg_time';
 
   // ── Prefs keys ─────────────────────────────────────────────────────────────
