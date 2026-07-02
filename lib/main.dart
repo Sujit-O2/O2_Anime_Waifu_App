@@ -140,6 +140,7 @@ import 'package:workmanager/workmanager.dart';
 import 'package:anime_waifu/screens/utilities/login_screen.dart';
 import 'package:anime_waifu/screens/utilities/memory_explorer_page.dart';
 import 'package:anime_waifu/screens/utilities/profile_setup_page.dart';
+import 'package:anime_waifu/services/launcher/launcher_selection_helper.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 import 'package:anime_waifu/utils/lazy_service_loader.dart';
 
@@ -590,8 +591,8 @@ class _VoiceAiAppState extends State<VoiceAiApp> {
             home: AnimatedSplashScreen(
               nextScreen: _FirstLaunchGate(
                   child: AppLockWrapper(
-                      key: appLockKey, child: const LauncherShell(
-                        chatWidget: ChatHomePage(),
+                      key: appLockKey, child: LauncherShell(
+                        chatWidget: const ChatHomePage(),
                       ))),
             ),
           ),
@@ -1070,6 +1071,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   int _wakeInitRetryCount = 0;
   static const int _maxWakeInitRetries = 5;
   Timer? _widgetRefreshTimer;
+  Timer? _busyTimer;
   Future<void>? _ensureWakeWordActiveTask;
   int _titleTapCount = 0;
   int _logoTapCount = 0;
@@ -2032,11 +2034,19 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
 
       if (micGranted && _wakeWordEnabledByUser) {
         AppLogger.info('Startup', '=== Initializing wake word ===');
-        await _initWakeWord();
+        try {
+          await _initWakeWord();
+        } catch (e) {
+          AppLogger.info('WakeWord', 'Init error: $e');
+        }
         AppLogger.info('WakeWord', 'Wake word ready: $_wakeWordReady');
         if (_wakeWordReady) {
           AppLogger.info('Startup', '=== Starting wake word listening ===');
-          await _ensureWakeWordActive();
+          try {
+            await _ensureWakeWordActive();
+          } catch (e) {
+            AppLogger.info('WakeWord', 'Start error: $e');
+          }
           AppLogger.info('Startup', '=== Wake word active ===');
         } else {
           AppLogger.info('Startup', '=== Wake word initialization failed ===');
@@ -2060,6 +2070,9 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
           unawaited(precacheImage(AssetImage(asset), context));
         }
       }
+
+      // Prompt to set O2 Launcher as default (one-time)
+      unawaited(_promptSetDefaultLauncher());
       } catch (e) {
         if (kDebugMode) AppLogger.debug('Startup', 'Startup task error: $e');
       }
@@ -2413,6 +2426,11 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     });
   }
 
+  Future<void> _promptSetDefaultLauncher() async {
+    if (!mounted) return;
+    await LauncherSelectionHelper.instance.showIfNeeded(context);
+  }
+
   Timer? _scheduledMsgTimer;
   final Set<String> _playedScheduledMsgs =
       {}; // prevent duplicate plays in same minute
@@ -2656,6 +2674,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     _logoTapResetTimer?.cancel();
     _wakeInitRetryTimer?.cancel();
     _widgetRefreshTimer?.cancel();
+    _busyTimer?.cancel();
     _inAppNotifHideTimer?.cancel();
     _searchDebounce?.cancel();
     _scheduledMsgTimer?.cancel();
@@ -4069,6 +4088,17 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     var shouldEnsureWakeAfter = false;
 
     setState(() => _isBusy = true);
+    _busyTimer?.cancel();
+    _busyTimer = Timer(const Duration(seconds: 90), () {
+      if (_isBusy) {
+        if (kDebugMode) AppLogger.debug('API', 'Busy watchdog fired — resetting _isBusy');
+        if (mounted) {
+          setState(() => _isBusy = false);
+        } else {
+          _isBusy = false;
+        }
+      }
+    });
     await _speechService.stopListening();
 
     // ── Phase 2: Refresh personality + memory + context block before each LLM call
@@ -4284,6 +4314,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
                   : "I'm unable to process this right now, Darling. There seems to be a connection issue. Could you try again?";
       _appendMessage(ChatMessage(role: 'assistant', content: errorMsg));
     } finally {
+      _busyTimer?.cancel();
       if (mounted) {
         setState(() => _isBusy = false);
       } else {
