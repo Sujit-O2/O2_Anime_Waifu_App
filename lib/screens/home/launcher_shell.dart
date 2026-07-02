@@ -116,35 +116,37 @@ class _LauncherShellState extends State<LauncherShell>
                 // hidden there, so without this there's no visible way home.
                 if (_currentIndex == 1)
                   Positioned(
-                    top: MediaQuery.of(context).padding.top + 8,
-                    left: 12,
+                    top: MediaQuery.of(context).padding.top +
+                        kToolbarHeight +
+                        8,
+                    right: 16,
                     child: GestureDetector(
                       onTap: () {
                         HapticFeedback.lightImpact();
                         _switchTab(0);
                       },
                       child: Container(
-                        width: 40,
-                        height: 40,
+                        width: 36,
+                        height: 36,
                         decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.4),
+                          color: Colors.black.withValues(alpha: 0.5),
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.14),
+                            color: Colors.white.withValues(alpha: 0.2),
                             width: 0.5,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.3),
+                              color: Colors.black.withValues(alpha: 0.4),
                               blurRadius: 8,
                               spreadRadius: -2,
                             ),
                           ],
                         ),
                         child: Icon(
-                          Icons.arrow_back_rounded,
-                          color: Colors.white.withValues(alpha: 0.85),
-                          size: 20,
+                          Icons.home_rounded,
+                          color: Colors.white.withValues(alpha: 0.9),
+                          size: 18,
                         ),
                       ),
                     ),

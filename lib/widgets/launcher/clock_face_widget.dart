@@ -40,7 +40,7 @@ class _ClockFaceWidgetState extends State<ClockFaceWidget> with SingleTickerProv
 
   @override
   Widget build(BuildContext context) {
-    final localHour = _now.hour;
+    final utc = _now.toUtc();
 
     return PremiumGlassCard(
       accentColor: GlassAccents.cyan,
@@ -102,8 +102,8 @@ class _ClockFaceWidgetState extends State<ClockFaceWidget> with SingleTickerProv
                 active: true,
               ),
               _timezonePill(
-                label: 'UTC+7',
-                time: '${localHour.toString().padLeft(2, '0')}:${_now.minute.toString().padLeft(2, '0')}',
+                label: 'UTC',
+                time: '${utc.hour.toString().padLeft(2, '0')}:${utc.minute.toString().padLeft(2, '0')}',
                 color: const Color(0xFF8B5CF6),
                 active: false,
               ),

@@ -30,52 +30,56 @@ class _NowCardState extends State<NowCard> {
   }
 
   Future<void> _load() async {
-    final bridge = AndroidBridge.instance;
-    final results = await Future.wait([
-      WeatherService.getWeather(),
-      bridge.getBatteryInfo(),
-      bridge.getTodayEvents(),
-    ]);
+    try {
+      final bridge = AndroidBridge.instance;
+      final results = await Future.wait([
+        WeatherService.getWeather(),
+        bridge.getBatteryInfo(),
+        bridge.getTodayEvents(),
+      ]);
 
-    if (!mounted) return;
+      if (!mounted) return;
 
-    final weatherStr = results[0] as String;
-    final battery = results[1] as BatteryInfo;
-    final events = results[2] as List<CalendarEvent>;
+      final weatherStr = results[0] as String;
+      final battery = results[1] as BatteryInfo;
+      final events = results[2] as List<CalendarEvent>;
 
-    String temp = '--';
-    if (weatherStr.isNotEmpty) {
-      final regex = RegExp(r'([\d.]+)\s*C');
-      final match = regex.firstMatch(weatherStr);
-      if (match != null) temp = '${match.group(1)}°';
-      _weatherIcon = weatherStr.contains('rain')
-          ? '🌧'
-          : weatherStr.contains('cloud')
-              ? '☁️'
-              : weatherStr.contains('sun') || weatherStr.contains('clear')
-                  ? '☀️'
-                  : '🌤';
+      String temp = '--';
+      if (weatherStr.isNotEmpty) {
+        final regex = RegExp(r'([\d.]+)\s*C');
+        final match = regex.firstMatch(weatherStr);
+        if (match != null) temp = '${match.group(1)}°';
+        _weatherIcon = weatherStr.contains('rain')
+            ? '🌧'
+            : weatherStr.contains('cloud')
+                ? '☁️'
+                : weatherStr.contains('sun') || weatherStr.contains('clear')
+                    ? '☀️'
+                    : '🌤';
+      }
+
+      final nextEvent = events.isNotEmpty
+          ? '${events.first.start.hour.toString().padLeft(2, '0')}:${events.first.start.minute.toString().padLeft(2, '0')}  ${events.first.title}'
+          : '';
+
+      final hour = DateTime.now().hour;
+      final greeting = hour < 12
+          ? 'Good morning'
+          : hour < 17
+              ? 'Good afternoon'
+              : 'Good evening';
+
+      setState(() {
+        _temp = temp;
+        _nextEvent = nextEvent;
+        _battery = '${battery.level}%';
+        _isCharging = battery.isCharging;
+        _greeting = greeting;
+        _loaded = true;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _loaded = true);
     }
-
-    final nextEvent = events.isNotEmpty
-        ? '${events.first.start.hour.toString().padLeft(2, '0')}:${events.first.start.minute.toString().padLeft(2, '0')}  ${events.first.title}'
-        : '';
-
-    final hour = DateTime.now().hour;
-    final greeting = hour < 12
-        ? 'Good morning'
-        : hour < 17
-            ? 'Good afternoon'
-            : 'Good evening';
-
-    setState(() {
-      _temp = temp;
-      _nextEvent = nextEvent;
-      _battery = '${battery.level}%';
-      _isCharging = battery.isCharging;
-      _greeting = greeting;
-      _loaded = true;
-    });
   }
 
   @override

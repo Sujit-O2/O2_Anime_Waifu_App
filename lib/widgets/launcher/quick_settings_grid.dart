@@ -47,17 +47,21 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
   }
 
   Future<void> _loadSettings() async {
-    final bridge = AndroidBridge.instance;
-    final results = await Future.wait([
-      bridge.isWifiEnabled(),
-      bridge.isBluetoothEnabled(),
-    ]);
-    if (mounted) {
-      setState(() {
-        _toggles['WiFi'] = results[0] == true;
-        _toggles['Bluetooth'] = results[1] == true;
-        _isLoading = false;
-      });
+    try {
+      final bridge = AndroidBridge.instance;
+      final results = await Future.wait([
+        bridge.isWifiEnabled(),
+        bridge.isBluetoothEnabled(),
+      ]);
+      if (mounted) {
+        setState(() {
+          _toggles['WiFi'] = results[0] == true;
+          _toggles['Bluetooth'] = results[1] == true;
+          _isLoading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 
@@ -75,8 +79,20 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
         newState = await AndroidBridge.instance.toggleFlashlight();
         break;
       case 'Airplane':
+        try {
+          final result = await AndroidBridge.instance.toggleAirplaneMode();
+          newState = result;
+        } catch (_) {
+          newState = !current;
+        }
+        break;
       case 'DND':
-        newState = !current;
+        try {
+          await AndroidBridge.instance.toggleDnd();
+          newState = !current;
+        } catch (_) {
+          newState = !current;
+        }
         break;
       case 'Dark Mode': {
         final sp = context.read<SettingsProvider>();

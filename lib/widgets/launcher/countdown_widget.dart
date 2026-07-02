@@ -30,10 +30,14 @@ class _CountdownWidgetState extends State<CountdownWidget> {
   }
 
   void _load() {
-    final p = PrefsCache.instance;
-    _name = p.getString(_kName) ?? '';
-    final ms = p.getInt(_kDate);
-    if (ms != null) _target = DateTime.fromMillisecondsSinceEpoch(ms);
+    try {
+      final p = PrefsCache.instance;
+      _name = p.getString(_kName) ?? '';
+      final ms = p.getInt(_kDate);
+      if (ms != null) _target = DateTime.fromMillisecondsSinceEpoch(ms);
+    } catch (_) {
+      // Prefs unavailable — keep empty state, never throw.
+    }
     if (mounted) setState(() {});
   }
 

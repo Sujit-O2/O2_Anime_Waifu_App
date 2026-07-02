@@ -41,28 +41,36 @@ class _SystemMonitorWidgetState extends State<SystemMonitorWidget> {
   }
 
   Future<void> _loadStats() async {
-    final bridge = AndroidBridge.instance;
-    final results = await Future.wait([
-      bridge.getRamInfo(),
-      bridge.getStorageInfo(),
-      bridge.getBatteryInfo(),
-      bridge.getConnectivityInfo(),
-    ]);
-    if (!mounted) return;
+    try {
+      final bridge = AndroidBridge.instance;
+      final results = await Future.wait([
+        bridge.getRamInfo(),
+        bridge.getStorageInfo(),
+        bridge.getBatteryInfo(),
+        bridge.getConnectivityInfo(),
+      ]);
+      if (!mounted) return;
 
-    final ram = results[0] as Map<String, dynamic>;
-    final storage = results[1] as Map<String, dynamic>;
-    final battery = results[2] as BatteryInfo;
-    final conn = results[3] as ConnectivityInfo;
+      final ram = results[0] as Map<String, dynamic>;
+      final storage = results[1] as Map<String, dynamic>;
+      final battery = results[2] as BatteryInfo;
+      final conn = results[3] as ConnectivityInfo;
 
-    setState(() {
-      _memory = ((ram['usedPercent'] as num?)?.toDouble() ?? 0).round();
-      _storage = ((storage['usedPercent'] as num?)?.toDouble() ?? 0).round();
-      _battery = battery.level < 0 ? 0 : battery.level;
-      _charging = battery.isCharging;
-      _network = _networkLabel(conn);
-      _loaded = true;
-    });
+      setState(() {
+        _memory = (ram['totalMb'] ?? 0) > 0
+            ? ((ram['usedPercent'] as num?)?.toDouble() ?? 0).round()
+            : 0;
+        _storage = (storage['totalGb'] ?? 0) > 0
+            ? ((storage['usedPercent'] as num?)?.toDouble() ?? 0).round()
+            : 0;
+        _battery = battery.level < 0 ? 0 : battery.level;
+        _charging = battery.isCharging;
+        _network = _networkLabel(conn);
+        _loaded = true;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _loaded = true);
+    }
   }
 
   String _networkLabel(ConnectivityInfo conn) {

@@ -327,33 +327,34 @@ void _disableRuntimeLogs() {
   };
   ErrorWidget.builder = (details) {
     if (kDebugMode) AppLogger.debug('ErrorWidget', '${details.exception}');
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        backgroundColor: const Color(0xFF08000F),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.error_outline, color: Colors.pinkAccent, size: 48),
-                const SizedBox(height: 16),
-                const Text('Oops! Something went wrong',
-                    style: TextStyle(color: Colors.white, fontSize: 18)),
-                const SizedBox(height: 8),
-                Text(details.exceptionAsString(),
-                    style: const TextStyle(color: Colors.white54, fontSize: 12),
-                    textAlign: TextAlign.center),
-                const SizedBox(height: 24),
-                TextButton(
-                  onPressed: () {},
-                  child: const Text('Restart App', style: TextStyle(color: Colors.pinkAccent)),
-                ),
-              ],
+    // A single broken widget must NOT try to paint a full-screen MaterialApp —
+    // doing so inside an existing layout throws again and creates an endless
+    // error loop (the 💔 flicker). Return a small, self-contained placeholder
+    // tile that safely renders anywhere in the tree. The rest of the UI (the
+    // launcher, dock, other widgets) keeps working normally.
+    return Container(
+      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.symmetric(vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1A0030).withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.broken_image_rounded,
+              color: Colors.pinkAccent, size: 18),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              kDebugMode ? details.exceptionAsString() : 'Widget unavailable',
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: Colors.white54, fontSize: 11),
             ),
           ),
-        ),
+        ],
       ),
     );
   };

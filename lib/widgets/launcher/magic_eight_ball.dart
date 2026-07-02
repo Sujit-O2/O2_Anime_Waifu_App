@@ -53,12 +53,17 @@ class _MagicEightBallState extends State<MagicEightBall>
 
   void _shake() {
     HapticFeedback.heavyImpact();
-    _shakeController.forward(from: 0).then((_) {
-      setState(() {
-        final pair = _responses[_random.nextInt(_responses.length)];
-        _response = pair.$1;
-        _responseColor = pair.$2;
-      });
+    if (_shakeController.isAnimating) _shakeController.stop();
+    _shakeController.reset();
+    _shakeController.forward().then((_) {
+      if (mounted) {
+        setState(() {
+          final pair = _responses[_random.nextInt(_responses.length)];
+          _response = pair.$1;
+          _responseColor = pair.$2;
+        });
+        _shakeController.reset();
+      }
     });
   }
 

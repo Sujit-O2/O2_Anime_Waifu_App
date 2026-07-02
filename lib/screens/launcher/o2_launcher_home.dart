@@ -43,7 +43,7 @@ import 'package:anime_waifu/widgets/launcher/notes_widget.dart';
 import 'package:anime_waifu/widgets/launcher/smart_search_widget.dart';
 import 'package:anime_waifu/widgets/launcher/ai_quick_actions_widget.dart';
 import 'package:anime_waifu/widgets/launcher/conversation_context_widget.dart';
-import 'package:anime_waifu/widgets/launcher/smart_home_widget.dart';
+
 import 'package:anime_waifu/widgets/launcher/wellness_dashboard_widget.dart';
 import 'package:anime_waifu/widgets/launcher/customizable_dock.dart';
 import 'package:anime_waifu/widgets/launcher/zero_two_companion_widget.dart';
@@ -52,6 +52,7 @@ import 'package:anime_waifu/widgets/launcher/countdown_widget.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:provider/provider.dart';
+import 'package:anime_waifu/core/providers/voice_provider.dart';
 
 /// O2 Launcher Home — premium AI-first Android home screen.
 ///
@@ -816,7 +817,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     return Column(
       children: [
         _buildAiOrb(),
-        if (widget.isListening) ...[
+        if (context.watch<VoiceProvider>().isAutoListening) ...[
           const SizedBox(height: 12),
           _buildAudioVisualizer(),
         ],
@@ -984,7 +985,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                           ],
                         ),
                         child: Icon(
-                          widget.isListening
+                          context.watch<VoiceProvider>().isAutoListening
                               ? Icons.mic_rounded
                               : Icons.favorite_rounded,
                           color: Colors.white.withValues(alpha: 0.95),
@@ -1022,7 +1023,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       _orbTapCount = 1;
     }
     _lastOrbTap = now;
-    widget.onOpenChat?.call();
+    widget.onVoiceActivate?.call();
   }
 
   void _triggerConfetti() {
@@ -1378,7 +1379,6 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
             onCommand: widget.onCommand,
           ),
       'conversation_context': () => const ConversationContextWidget(),
-      'smart_home': () => const SmartHomeWidget(),
       'wellness_dashboard': () => const WellnessDashboardWidget(),
       'music_player': () => const MusicPlayerWidget(),
       'activity_rings': () => const ActivityRingsWidget(),
@@ -2066,7 +2066,20 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   void _handleSuggestion(String suggestion) {
     HapticFeedback.lightImpact();
     _trackInteraction('suggestion', suggestion);
-    widget.onCommand?.call(suggestion);
+    final lower = suggestion.toLowerCase();
+    if (lower.contains('notification')) {
+      _openNotifications();
+    } else if (lower.contains('weather')) {
+      widget.onCommand?.call(suggestion);
+    } else if (lower.contains('reminder')) {
+      widget.onCommand?.call(suggestion);
+    } else if (lower.contains('music')) {
+      widget.onCommand?.call(suggestion);
+    } else if (lower.startsWith('open ')) {
+      widget.onCommand?.call(suggestion);
+    } else {
+      widget.onCommand?.call(suggestion);
+    }
   }
 
   // ═══════════════════════════════════════════════════════════════════

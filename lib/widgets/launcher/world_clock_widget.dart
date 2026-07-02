@@ -14,19 +14,21 @@ class WorldClockWidget extends StatefulWidget {
 class _WorldClockWidgetState extends State<WorldClockWidget> {
   DateTime _now = DateTime.now();
   Timer? _timer;
-  late final int _localOffset;
+  late final Duration _localOffset;
 
   late final List<_ClockZone> _zones;
 
   @override
   void initState() {
     super.initState();
-    _localOffset = DateTime.now().timeZoneOffset.inHours;
+    _localOffset = DateTime.now().timeZoneOffset;
+    final localUtcMs = _localOffset.inMinutes;
     _zones = [
-      _ClockZone('Local', _localOffset, '🏠'),
-      const _ClockZone('Tokyo', 9, '🇯🇵'),
-      const _ClockZone('New York', -5, '🗽'),
+      _ClockZone('Local', localUtcMs, '🏠'),
+      const _ClockZone('Tokyo', 9 * 60, '🇯🇵'),
+      const _ClockZone('New York', -5 * 60, '🗽'),
       const _ClockZone('London', 0, '🇬🇧'),
+      _ClockZone('UTC', 0, '🌐'),
     ];
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() => _now = DateTime.now());
@@ -37,6 +39,11 @@ class _WorldClockWidgetState extends State<WorldClockWidget> {
   void dispose() {
     _timer?.cancel();
     super.dispose();
+  }
+
+  DateTime _timeInZone(int offsetMinutes) {
+    final utc = _now.toUtc();
+    return utc.add(Duration(minutes: offsetMinutes));
   }
 
   @override
@@ -75,8 +82,7 @@ class _WorldClockWidgetState extends State<WorldClockWidget> {
           ),
           const SizedBox(height: 12),
           ...(_zones.map((zone) {
-            final utc = _now.toUtc();
-            final displayTime = utc.add(Duration(hours: zone.offset));
+            final displayTime = _timeInZone(zone.offsetMinutes);
             final timeStr =
                 '${displayTime.hour.toString().padLeft(2, '0')}:${displayTime.minute.toString().padLeft(2, '0')}';
             final isNoon = displayTime.hour >= 12;
@@ -132,7 +138,7 @@ class _WorldClockWidgetState extends State<WorldClockWidget> {
 
 class _ClockZone {
   final String name;
-  final int offset;
+  final int offsetMinutes;
   final String emoji;
-  const _ClockZone(this.name, this.offset, this.emoji);
+  const _ClockZone(this.name, this.offsetMinutes, this.emoji);
 }

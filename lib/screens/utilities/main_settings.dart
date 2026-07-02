@@ -75,62 +75,67 @@ extension _MainSettingsExtension on _ChatHomePageState {
                     const SizedBox(height: 16),
                   ]),
                   const SizedBox(height: 16),
-                  Container(
-                    margin: const EdgeInsets.only(bottom: 12),
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      gradient: tokens.heroGradient,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: tokens.outlineStrong),
-                      boxShadow: [
-                        BoxShadow(
-                          color: tokens.shadowColor.withValues(alpha: 0.24),
-                          blurRadius: 28,
-                          spreadRadius: -8,
-                          offset: const Offset(0, 16),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: colors.primary.withValues(alpha: 0.16),
-                            borderRadius: BorderRadius.circular(14),
+                  GestureDetector(
+                    onTap: () => Navigator.pushNamed(context, '/voice-assistant'),
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        gradient: tokens.heroGradient,
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(color: tokens.outlineStrong),
+                        boxShadow: [
+                          BoxShadow(
+                            color: tokens.shadowColor.withValues(alpha: 0.24),
+                            blurRadius: 28,
+                            spreadRadius: -8,
+                            offset: const Offset(0, 16),
                           ),
-                          child: Icon(
-                            Icons.tune_rounded,
-                            color: colors.primary,
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: colors.primary.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Icon(
+                              Icons.tune_rounded,
+                              color: colors.primary,
+                            ),
                           ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Assistant Controls',
-                                style: GoogleFonts.outfit(
-                                  color: colors.onSurface,
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w800,
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Assistant Controls',
+                                  style: GoogleFonts.outfit(
+                                    color: colors.onSurface,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Voice, automation, persona, and background behavior in one place.',
-                                style: GoogleFonts.outfit(
-                                  color: tokens.textMuted,
-                                  fontSize: 11.5,
-                                  height: 1.4,
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Voice, automation, persona, and background behavior in one place.',
+                                  style: GoogleFonts.outfit(
+                                    color: tokens.textMuted,
+                                    fontSize: 11.5,
+                                    height: 1.4,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                          const Icon(Icons.chevron_right_rounded,
+                              color: Colors.white24, size: 20),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -1385,35 +1390,29 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       icon: Icons.auto_fix_high_rounded,
                       label: 'AI Drawing',
                       subtitle:
-                          'Say "Draw me a cat" to generate images (Pollinations.ai)',
+                          'Generate AI images from text descriptions',
                       color: Colors.pinkAccent,
                       onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                            content: Text(
-                                'Say "Draw me a [thing]" in chat to generate images!')));
+                        Navigator.pushNamed(context, '/draw');
                       },
                     ),
                     _buildToolShortcut(
                       icon: Icons.games_rounded,
                       label: 'Mini-Games',
                       subtitle:
-                          'RPS · Tic-Tac-Toe · Anime Trivia — all in chat',
+                          'RPS · Tic-Tac-Toe · Anime Trivia',
                       color: Colors.amberAccent,
                       onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                            content: Text(
-                                'Say "Rock", "tic tac toe", or "trivia" in chat!')));
+                        Navigator.pushNamed(context, '/mini-games');
                       },
                     ),
                     _buildToolShortcut(
                       icon: Icons.alarm_rounded,
                       label: 'Waifu Alarm',
-                      subtitle: 'Say "Wake me up at 7 AM" to set an alarm',
+                      subtitle: 'Set voice alarms with Zero Two',
                       color: Colors.orangeAccent,
                       onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                            content: Text(
-                                'Say "Wake me up at 7 AM" in chat to set an alarm!')));
+                        Navigator.pushNamed(context, '/alarm');
                       },
                     ),
                     _buildToolShortcut(
@@ -1459,82 +1458,146 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       },
                     ),
                     const SizedBox(height: 20),
-                    Container(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            Colors.blueAccent.withValues(alpha: 0.10),
-                            Colors.tealAccent.withValues(alpha: 0.05),
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                            color: Colors.blueAccent.withValues(alpha: 0.25)),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
+                    GestureDetector(
+                      onTap: () {
+                        showDialog(
+                          context: context,
+                          builder: (ctx) => AlertDialog(
+                            backgroundColor: const Color(0xFF1A1A2E),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20)),
+                            title: Row(children: [
                               const Icon(Icons.widgets_rounded,
-                                  color: Colors.blueAccent, size: 20),
+                                  color: Colors.blueAccent, size: 22),
                               const SizedBox(width: 10),
-                              Text('Your 5 Widgets',
+                              Text('Widgets Guide',
                                   style: GoogleFonts.outfit(
                                       color: Colors.white,
-                                      fontSize: 14,
+                                      fontSize: 17,
                                       fontWeight: FontWeight.w700)),
+                            ]),
+                            content: SizedBox(
+                              width: double.maxFinite,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '1. Long-press an empty area on your home screen.\n'
+                                    '2. Tap "Widgets" from the menu.\n'
+                                    '3. Scroll to find "Anime Waifu".\n'
+                                    '4. Choose any widget size and drag it to your home screen.',
+                                    style: GoogleFonts.outfit(
+                                        color: Colors.white70, fontSize: 13),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Text('Available widgets:\n'
+                                      '• Waifu Dashboard — chat, affection, quick-open\n'
+                                      '• Status Monitor — relationship tier + progress\n'
+                                      '• Weather & Time — live weather + greeting clock\n'
+                                      '• Actions Hub — Talk / Morning / Night / Quests\n'
+                                      '• Quote Banner — Zero Two daily quote',
+                                      style: GoogleFonts.outfit(
+                                          color: Colors.white54,
+                                          fontSize: 12,
+                                          height: 1.6)),
+                                ],
+                              ),
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(ctx),
+                                child: Text('Got it',
+                                    style: GoogleFonts.outfit(
+                                        color: Colors.blueAccent,
+                                        fontWeight: FontWeight.w700)),
+                              ),
                             ],
                           ),
-                          const SizedBox(height: 10),
-                          ...[
-                            (
-                              '📊 Waifu Dashboard',
-                              'Chat snippet, affection level & quick-open'
-                            ),
-                            (
-                              '🌡 Status Monitor',
-                              'Relationship tier + progress bar'
-                            ),
-                            (
-                              '🌤 Weather & Time',
-                              'Live weather + greeting clock'
-                            ),
-                            (
-                              'âš¡ Actions Hub',
-                              'Talk / Morning / Night / Quests shortcuts'
-                            ),
-                            ('💬 Quote Banner', 'Zero Two daily quote'),
-                          ].map((item) => Padding(
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 3),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(item.$1,
-                                        style: GoogleFonts.outfit(
-                                            color: Colors.white70,
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w600)),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text('— ${item.$2}',
-                                          style: GoogleFonts.outfit(
-                                              color: Colors.white38,
-                                              fontSize: 11)),
-                                    ),
-                                  ],
-                                ),
-                              )),
-                          const SizedBox(height: 10),
-                          Text(
-                            'To add: long-press your home screen → Widgets → Anime Waifu',
-                            style: GoogleFonts.outfit(
-                                color: Colors.blueAccent, fontSize: 11),
+                        );
+                      },
+                      child: Container(
+                        margin: const EdgeInsets.only(bottom: 10),
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Colors.blueAccent.withValues(alpha: 0.10),
+                              Colors.tealAccent.withValues(alpha: 0.05),
+                            ],
                           ),
-                        ],
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                              color: Colors.blueAccent.withValues(alpha: 0.25)),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                const Icon(Icons.widgets_rounded,
+                                    color: Colors.blueAccent, size: 20),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text('Your 5 Widgets',
+                                      style: GoogleFonts.outfit(
+                                          color: Colors.white,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w700)),
+                                ),
+                                const Icon(Icons.chevron_right_rounded,
+                                    color: Colors.white24, size: 20),
+                              ],
+                            ),
+                            const SizedBox(height: 10),
+                            ...[
+                              (
+                                '📊 Waifu Dashboard',
+                                'Chat snippet, affection level & quick-open'
+                              ),
+                              (
+                                '🌡 Status Monitor',
+                                'Relationship tier + progress bar'
+                              ),
+                              (
+                                '🌤 Weather & Time',
+                                'Live weather + greeting clock'
+                              ),
+                              (
+                                'âš¡ Actions Hub',
+                                'Talk / Morning / Night / Quests shortcuts'
+                              ),
+                              ('💬 Quote Banner', 'Zero Two daily quote'),
+                            ].map((item) => Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 3),
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(item.$1,
+                                          style: GoogleFonts.outfit(
+                                              color: Colors.white70,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.w600)),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: Text('— ${item.$2}',
+                                            style: GoogleFonts.outfit(
+                                                color: Colors.white38,
+                                                fontSize: 11)),
+                                      ),
+                                    ],
+                                  ),
+                                )),
+                            const SizedBox(height: 10),
+                            Text(
+                              'To add: long-press your home screen → Widgets → Anime Waifu',
+                              style: GoogleFonts.outfit(
+                                  color: Colors.blueAccent, fontSize: 11),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(height: 20),
@@ -1692,8 +1755,8 @@ extension _MainSettingsExtension on _ChatHomePageState {
                     const SizedBox(height: 8),
                   ]),
                   const SizedBox(height: 16),
-                  // ── ACCOUNT ────────────────────────────────────────────────
-                  _settingsSectionCard('ACCOUNT', [
+                  // ── PROFILE ────────────────────────────────────────────────
+                  _settingsSectionCard('PROFILE', [
                     // Current user display
                     Builder(builder: (context) {
                       final user = FirebaseAuth.instance.currentUser;
@@ -2402,7 +2465,10 @@ extension _MainSettingsExtension on _ChatHomePageState {
               ),
               const Spacer(),
               TextButton(
-                onPressed: () => unawaited(_sp.refreshBackgroundTelemetry()),
+                onPressed: () async {
+                  await proactive_worker.ensureProactiveBackgroundHealthy();
+                  unawaited(_sp.refreshBackgroundTelemetry());
+                },
                 child: Text(
                   'Refresh',
                   style: GoogleFonts.outfit(
@@ -3595,4 +3661,5 @@ class _GoogleDriveBackupWidget extends StatelessWidget {
       ),
     );
   }
+
 }
