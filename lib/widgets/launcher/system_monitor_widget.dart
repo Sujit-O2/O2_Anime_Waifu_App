@@ -1,10 +1,13 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'premium_glass_card.dart';
 
-/// SystemMonitorWidget — Real-time system stats with animated visualizations.
-/// Shows CPU, memory, storage, and network usage with live indicators.
+/// SystemMonitorWidget — live device stats from real Android data.
+///
+/// Shows Memory, Storage, Battery and Network. Values refresh quietly in
+/// place (no loading flash, fixed layout) so nothing jumps up and down.
 class SystemMonitorWidget extends StatefulWidget {
   const SystemMonitorWidget({super.key});
 
@@ -12,134 +15,118 @@ class SystemMonitorWidget extends StatefulWidget {
   State<SystemMonitorWidget> createState() => _SystemMonitorWidgetState();
 }
 
-class _SystemMonitorWidgetState extends State<SystemMonitorWidget>
-    with TickerProviderStateMixin {
-  SystemStats _stats = const SystemStats(cpu: 0, memory: 0, storage: 0, network: 0);
-  bool _isLoading = true;
-  Timer? _refreshTimer;
+class _SystemMonitorWidgetState extends State<SystemMonitorWidget> {
+  int _memory = 0;
+  int _storage = 0;
+  int _battery = 0;
+  bool _charging = false;
+  String _network = '—';
+  bool _loaded = false;
 
-  late AnimationController _pulseController;
-  late AnimationController _barController;
+  Timer? _refreshTimer;
 
   @override
   void initState() {
     super.initState();
-    _initAnimations();
     _loadStats();
-    _startAutoRefresh();
+    // Refresh quietly every 8s — slow enough to avoid churn, no UI flash.
+    _refreshTimer =
+        Timer.periodic(const Duration(seconds: 8), (_) => _loadStats());
   }
 
   @override
   void dispose() {
     _refreshTimer?.cancel();
-    _pulseController.dispose();
-    _barController.dispose();
     super.dispose();
   }
 
-  void _initAnimations() {
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 2),
-    )..repeat(reverse: true);
-
-    _barController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1200),
-    )..forward();
-  }
-
-  void _startAutoRefresh() {
-    _refreshTimer = Timer.periodic(
-      const Duration(seconds: 3),
-      (_) => _loadStats(),
-    );
-  }
-
   Future<void> _loadStats() async {
-    setState(() => _isLoading = true);
-    await Future.delayed(const Duration(milliseconds: 200));
+    final bridge = AndroidBridge.instance;
+    final results = await Future.wait([
+      bridge.getRamInfo(),
+      bridge.getStorageInfo(),
+      bridge.getBatteryInfo(),
+      bridge.getConnectivityInfo(),
+    ]);
+    if (!mounted) return;
 
-    if (mounted) {
-      setState(() {
-        _stats = _generateMockStats();
-        _isLoading = false;
-      });
-    }
+    final ram = results[0] as Map<String, dynamic>;
+    final storage = results[1] as Map<String, dynamic>;
+    final battery = results[2] as BatteryInfo;
+    final conn = results[3] as ConnectivityInfo;
+
+    setState(() {
+      _memory = ((ram['usedPercent'] as num?)?.toDouble() ?? 0).round();
+      _storage = ((storage['usedPercent'] as num?)?.toDouble() ?? 0).round();
+      _battery = battery.level < 0 ? 0 : battery.level;
+      _charging = battery.isCharging;
+      _network = _networkLabel(conn);
+      _loaded = true;
+    });
   }
 
-  SystemStats _generateMockStats() {
-    return SystemStats(
-      cpu: 25 + (DateTime.now().millisecond % 50).toDouble(),
-      memory: 60 + (DateTime.now().second % 20).toDouble(),
-      storage: 75 + (DateTime.now().minute % 10).toDouble(),
-      network: 15 + (DateTime.now().second % 30).toDouble(),
-    );
+  String _networkLabel(ConnectivityInfo conn) {
+    if (!conn.isConnected) return 'Off';
+    switch (conn.type.toLowerCase()) {
+      case 'wifi':
+        return 'Wi-Fi';
+      case 'cellular':
+      case 'mobile':
+        return 'Data';
+      case 'ethernet':
+        return 'LAN';
+      default:
+        return 'On';
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return PremiumGlassCard(
-      gradient: const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFF0F172A), Color(0xFF1E293B)],
-      ),
       accentColor: GlassAccents.cyan,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          GlassCardHeader(title: 'SYSTEM', icon: Icons.monitor_heart_rounded),
+          const GlassCardHeader(
+              title: 'SYSTEM', icon: Icons.monitor_heart_rounded),
           const SizedBox(height: 12),
-          if (_isLoading)
-            _buildLoadingState()
-          else
-            _buildStatsGrid(),
+          GridView.count(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisCount: 2,
+            mainAxisSpacing: 8,
+            crossAxisSpacing: 8,
+            childAspectRatio: 1.6,
+            children: [
+              _tile('Memory', _loaded ? '$_memory%' : '—',
+                  Icons.memory_rounded, const Color(0xFF06B6D4)),
+              _tile('Storage', _loaded ? '$_storage%' : '—',
+                  Icons.storage_rounded, const Color(0xFF10B981)),
+              _tile(
+                'Battery',
+                _loaded ? '$_battery%' : '—',
+                _charging
+                    ? Icons.battery_charging_full_rounded
+                    : Icons.battery_full_rounded,
+                _charging ? const Color(0xFF00E676) : const Color(0xFFF59E0B),
+              ),
+              _tile('Network', _loaded ? _network : '—', Icons.wifi_rounded,
+                  const Color(0xFF8B5CF6)),
+            ],
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildLoadingState() {
-    return Column(
-      children: List.generate(4, (i) {
-        return Container(
-          height: 8,
-          margin: const EdgeInsets.only(bottom: 12),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.1 + (i / 10)),
-            borderRadius: BorderRadius.circular(4),
-          ),
-        );
-      }),
-    );
-  }
-
-  Widget _buildStatsGrid() {
-    return GridView.count(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisCount: 2,
-      mainAxisSpacing: 8,
-      crossAxisSpacing: 8,
-      childAspectRatio: 1.5,
-      children: [
-        _buildStatTile('CPU', _stats.cpu, Icons.speed_rounded, const Color(0xFFFF2D6F)),
-        _buildStatTile('Memory', _stats.memory, Icons.memory_rounded, const Color(0xFF06B6D4)),
-        _buildStatTile('Storage', _stats.storage, Icons.storage_rounded, const Color(0xFF10B981)),
-        _buildStatTile('Network', _stats.network, Icons.wifi_rounded, const Color(0xFF8B5CF6)),
-      ],
-    );
-  }
-
-  Widget _buildStatTile(String label, double value, IconData icon, Color color) {
+  Widget _tile(String label, String value, IconData icon, Color color) {
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.08),
+        color: Colors.white.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.12),
+          color: Colors.white.withValues(alpha: 0.10),
           width: 0.5,
         ),
       ),
@@ -149,7 +136,7 @@ class _SystemMonitorWidgetState extends State<SystemMonitorWidget>
           Icon(icon, color: color, size: 16),
           const SizedBox(height: 4),
           Text(
-            '${value.toInt()}%',
+            value,
             style: GoogleFonts.orbitron(
               color: Colors.white,
               fontSize: 14,
@@ -168,18 +155,4 @@ class _SystemMonitorWidgetState extends State<SystemMonitorWidget>
       ),
     );
   }
-}
-
-class SystemStats {
-  final double cpu;
-  final double memory;
-  final double storage;
-  final double network;
-
-  const SystemStats({
-    required this.cpu,
-    required this.memory,
-    required this.storage,
-    required this.network,
-  });
 }

@@ -112,6 +112,43 @@ class _LauncherShellState extends State<LauncherShell>
                         : const SizedBox.shrink();
                   },
                 ),
+                // Back-to-launcher button on the Chat tab. The bottom nav is
+                // hidden there, so without this there's no visible way home.
+                if (_currentIndex == 1)
+                  Positioned(
+                    top: MediaQuery.of(context).padding.top + 8,
+                    left: 12,
+                    child: GestureDetector(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        _switchTab(0);
+                      },
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.4),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.14),
+                            width: 0.5,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.3),
+                              blurRadius: 8,
+                              spreadRadius: -2,
+                            ),
+                          ],
+                        ),
+                        child: Icon(
+                          Icons.arrow_back_rounded,
+                          color: Colors.white.withValues(alpha: 0.85),
+                          size: 20,
+                        ),
+                      ),
+                    ),
+                  ),
               ],
             ),
             bottomNavigationBar: _showAppDrawer || _currentIndex == 1
