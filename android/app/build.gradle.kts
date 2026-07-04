@@ -56,6 +56,9 @@ android {
         debug {
             ndk {
                 debugSymbolLevel = "NONE"
+                // Allow running on x86_64 emulators during development.
+                // Release stays arm64-only (defaultConfig above).
+                abiFilters += listOf("x86_64")
             }
         }
         release {

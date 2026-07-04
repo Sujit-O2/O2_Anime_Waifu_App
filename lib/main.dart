@@ -2926,6 +2926,16 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     } catch (e) {
       if (kDebugMode) AppLogger.debug('Speech', 'Speech init error: $e');
     }
+    try {
+      await MusicPlayerService.initHandler();
+    } catch (e) {
+      if (kDebugMode) AppLogger.debug('Music', 'AudioService init error: $e');
+    }
+    try {
+      await MusicPlayerService.instance.init();
+    } catch (e) {
+      if (kDebugMode) AppLogger.debug('Music', 'Music player init error: $e');
+    }
   }
 
   Future<void> _initWakeWord() async {
@@ -4077,6 +4087,10 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
 
   Future<void> _sendToApiAndReply({required bool readOutReply}) async {
     if (_isDisposed) return;
+    if (_messages.isEmpty) {
+      if (kDebugMode) AppLogger.debug('API', '_sendToApiAndReply called with empty messages');
+      return;
+    }
     if (_isBusy) {
       _pendingReplyDispatch = true;
       _pendingReplyNeedsVoice = _pendingReplyNeedsVoice || readOutReply;
@@ -7591,8 +7605,11 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     setState(() {
       _notifHistory = raw.map((s) {
         try {
-          return Map<String, String>.from(
-              jsonDecode(s) as Map<dynamic, dynamic>);
+          final decoded = jsonDecode(s);
+          if (decoded is Map) {
+            return Map<String, String>.from(decoded);
+          }
+          return {'msg': s, 'ts': ''};
         } catch (_) {
           return {'msg': s, 'ts': ''};
         }

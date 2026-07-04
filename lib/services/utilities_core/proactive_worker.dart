@@ -7,12 +7,13 @@ import 'package:workmanager/workmanager.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show WidgetsFlutterBinding;
 import 'package:anime_waifu/services/prefs_cache.dart';
 
 // Platform interface for Flutter plugin access
 class _PlatformBindings {
   static Future<void> ensureInitialized() async {
-    // No-op for web/desktop, but provides stable interface
+    WidgetsFlutterBinding.ensureInitialized();
   }
 }
 
@@ -51,13 +52,11 @@ void callbackDispatcher() {
         await PrefsCache.ensureInitialized();
 
         // Load environment with retry
-        String? dotenvError;
         try {
           await dotenv.load();
         } catch (loadError) {
-          dotenvError = loadError.toString();
           if (kDebugMode)
-            debugPrint('[ProactiveWorker] .env load error: $dotenvError');
+            debugPrint('[ProactiveWorker] .env load error: $loadError');
         }
 
         final prefs = PrefsCache.instance;
@@ -190,7 +189,12 @@ void callbackDispatcher() {
           if (choices == null || choices.isEmpty) {
             throw Exception('API response missing choices');
           }
-          final aiMessage = choices[0]['message']['content'] as String;
+          final choice = choices[0];
+          final choiceMap = choice is Map<String, dynamic> ? choice : <String, dynamic>{};
+          final message = choiceMap['message'];
+          final messageMap = message is Map<String, dynamic> ? message : <String, dynamic>{};
+          final content = messageMap['content'];
+          final aiMessage = content is String ? content : '';
           if (kDebugMode)
             debugPrint('[ProactiveWorker] Generated message: $aiMessage');
 
@@ -355,9 +359,14 @@ Future<void> _showNotification(String message) async {
   ];
   final title = titles[DateTime.now().millisecondsSinceEpoch % titles.length];
 
-  // Load the large icon image
-  final ByteData largeIconAsset = await rootBundle.load('assets/img/front.png');
-  final Uint8List largeIconBytes = largeIconAsset.buffer.asUint8List();
+  // Load the large icon image (safe fallback if rootBundle unavailable in isolate)
+  Uint8List? largeIconBytes;
+  try {
+    final ByteData largeIconAsset = await rootBundle.load('assets/img/front.png');
+    largeIconBytes = largeIconAsset.buffer.asUint8List();
+  } catch (_) {
+    largeIconBytes = null;
+  }
 
   final androidDetails = AndroidNotificationDetails(
     'zero_two_checkin',
@@ -370,12 +379,14 @@ Future<void> _showNotification(String message) async {
     ledOnMs: 300,
     ledOffMs: 700,
     ticker: message,
-    largeIcon: ByteArrayAndroidBitmap(largeIconBytes), // Add large icon
-    styleInformation: BigPictureStyleInformation( // Add BigPictureStyle
-      ByteArrayAndroidBitmap(largeIconBytes),
-      contentTitle: title,
-      summaryText: message, // Use the full message for summary text
-    ),
+    largeIcon: largeIconBytes != null ? ByteArrayAndroidBitmap(largeIconBytes) : null,
+    styleInformation: largeIconBytes != null
+        ? BigPictureStyleInformation(
+            ByteArrayAndroidBitmap(largeIconBytes),
+            contentTitle: title,
+            summaryText: message,
+          )
+        : null,
     vibrationPattern: Int64List.fromList([0, 120, 80, 120, 200, 400]),
     when: DateTime.now().millisecondsSinceEpoch,
     showWhen: true,

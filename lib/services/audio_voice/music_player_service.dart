@@ -70,7 +70,6 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
 
   Future<void> init() async {
     if (_initialized) return;
-    _initialized = true;
 
     // Small delay to ensure native plugin is fully bound
     await Future.delayed(const Duration(seconds: 1));
@@ -79,50 +78,56 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
 
     if (!hasPermission) await _query.permissionsRequest();
 
-    final allSongs = await _query.querySongs(
-      sortType: SongSortType.TITLE,
-      orderType: OrderType.ASC_OR_SMALLER,
-      uriType: UriType.EXTERNAL,
-      ignoreCase: true,
-    );
+    try {
+      final allSongs = await _query.querySongs(
+        sortType: SongSortType.TITLE,
+        orderType: OrderType.ASC_OR_SMALLER,
+        uriType: UriType.EXTERNAL,
+        ignoreCase: true,
+      );
 
-    // Filter out voice recordings, notifications, etc.
-    _songs = allSongs.where((s) {
-      if (s.isMusic != true) return false;
-      final path = s.data.toLowerCase();
-      if (path.contains('whatsapp') ||
-          path.contains('recordings') ||
-          path.contains('voice') ||
-          path.contains('ringtone') ||
-          path.contains('notification') ||
-          path.contains('alarm') ||
-          path.contains('audio_records') ||
-          path.contains('call') ||
-          path.contains('telegram') ||
-          path.contains('sound_recorder') ||
-          path.contains('voice_recorder')) {
-        return false;
-      }
-      return true;
-    }).toList();
-
-    songList.value = _songs;
-    _groupSongsByFolder();
-
-    _subscriptions.add(_player.positionStream.listen((pos) => position.value = pos));
-    _subscriptions.add(_player.durationStream.listen((dur) => duration.value = dur ?? Duration.zero));
-    _subscriptions.add(_player.playbackEventStream.listen(_broadcastState));
-    _subscriptions.add(_player.playerStateStream.listen((state) {
-      isPlaying.value = state.playing;
-      if (state.processingState == ProcessingState.completed) {
-        if (isRepeat.value) {
-          _player.seek(Duration.zero);
-          _player.play();
-        } else {
-          skipToNext();
+      // Filter out voice recordings, notifications, etc.
+      _songs = allSongs.where((s) {
+        if (s.isMusic != true) return false;
+        final path = s.data.toLowerCase();
+        if (path.contains('whatsapp') ||
+            path.contains('recordings') ||
+            path.contains('voice') ||
+            path.contains('ringtone') ||
+            path.contains('notification') ||
+            path.contains('alarm') ||
+            path.contains('audio_records') ||
+            path.contains('call') ||
+            path.contains('telegram') ||
+            path.contains('sound_recorder') ||
+            path.contains('voice_recorder')) {
+          return false;
         }
-      }
-    }));
+        return true;
+      }).toList();
+
+      songList.value = _songs;
+      _groupSongsByFolder();
+
+      _subscriptions.add(_player.positionStream.listen((pos) => position.value = pos));
+      _subscriptions.add(_player.durationStream.listen((dur) => duration.value = dur ?? Duration.zero));
+      _subscriptions.add(_player.playbackEventStream.listen(_broadcastState));
+      _subscriptions.add(_player.playerStateStream.listen((state) {
+        isPlaying.value = state.playing;
+        if (state.processingState == ProcessingState.completed) {
+          if (isRepeat.value) {
+            _player.seek(Duration.zero);
+            _player.play();
+          } else {
+            skipToNext();
+          }
+        }
+      }));
+    } catch (_) {
+      // If init fails mid-way, caller can retry
+      return;
+    }
+    _initialized = true;
   }
 
   void _broadcastState(PlaybackEvent event) {

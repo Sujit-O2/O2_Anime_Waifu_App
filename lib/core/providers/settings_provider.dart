@@ -143,7 +143,7 @@ class SettingsProvider extends ChangeNotifier {
     'quick_settings': true,
     'ai_quick_actions': true,
     'conversation_context': true,
-    'smart_home': true,
+    'smart_home': false, // removed per request
     'wellness_dashboard': true,
     'music_player': true,
     'activity_rings': true,
@@ -162,7 +162,7 @@ class SettingsProvider extends ChangeNotifier {
     'habit_tracker': true,
     'weather_forecast': true,
     'news_headlines': true,
-    'weather_card': true,
+    'weather_card': false, // de-duped: shown in the Date+Weather row already
     'focus_mode': true,
     'screen_time': true,
     'date': true,
@@ -172,6 +172,7 @@ class SettingsProvider extends ChangeNotifier {
     'system_monitor': true,
     'notes': true,
     'smart_search': true,
+    'expense_tracker': true,
   };
 
   /// Widget grid sizes: 'small' (1-col), 'medium' (2-col), 'large' (2-col + tall).
@@ -184,6 +185,7 @@ class SettingsProvider extends ChangeNotifier {
     'crypto_tracker': 'medium',
     'ai_insights': 'medium',
     'system_monitor': 'medium',
+    'expense_tracker': 'medium',
     'focus_mode': 'medium',
     'screen_time': 'large',
   };
@@ -220,6 +222,7 @@ class SettingsProvider extends ChangeNotifier {
     'system_monitor',
     'notes',
     'smart_search',
+    'expense_tracker',
   ];
 
   // ── Weather ─────────────────────────────────────────────────────────────
