@@ -119,18 +119,18 @@ class _LauncherShellState extends State<LauncherShell>
                   animation: _slideController,
                   builder: (context, _) {
                     final t = _slideController.value;
+                    if (t == 0) return _buildTab(_currentIndex);
                     return Stack(
                       children: [
                         // Outgoing tab slides left
-                        if (t < 1)
-                          FractionalTranslation(
-                            translation: _slideOutAnimation.value,
-                            child: RepaintBoundary(
-                              child: IgnorePointer(
-                                child: _buildTab(_previousIndex),
-                              ),
+                        FractionalTranslation(
+                          translation: _slideOutAnimation.value,
+                          child: RepaintBoundary(
+                            child: IgnorePointer(
+                              child: _buildTab(_previousIndex),
                             ),
                           ),
+                        ),
                         // Incoming tab slides in from right
                         FractionalTranslation(
                           translation: _slideInAnimation.value,

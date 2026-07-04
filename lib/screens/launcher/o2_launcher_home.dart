@@ -45,6 +45,7 @@ import 'package:anime_waifu/widgets/launcher/ai_quick_actions_widget.dart';
 import 'package:anime_waifu/widgets/launcher/conversation_context_widget.dart';
 
 import 'package:anime_waifu/widgets/launcher/wellness_dashboard_widget.dart';
+import 'package:anime_waifu/widgets/launcher/expense_tracker_widget.dart';
 import 'package:anime_waifu/widgets/launcher/customizable_dock.dart';
 import 'package:anime_waifu/widgets/launcher/zero_two_companion_widget.dart';
 import 'package:anime_waifu/widgets/launcher/tasks_widget.dart';
@@ -1397,13 +1398,15 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       'habit_tracker': () => const HabitTrackerWidget(),
       'weather_forecast': () => const WeatherForecastWidget(),
       'news_headlines': () => const NewsHeadlinesWidget(),
-      'weather_card': () => const WeatherCardWidget(),
+      // 'weather_card' intentionally NOT in the grid — weather already shows in
+      // the Date+Weather row above, so this removes the duplicate weather card.
       'focus_mode': () => const FocusModeWidget(),
       'screen_time': () => const ScreenTimeTrackerWidget(),
       'date': () => const DateWidget(),
       'analytics_dashboard': () => const AnalyticsDashboardWidget(),
       'crypto_tracker': () => const CryptoTrackerWidget(),
       'ai_insights': () => const AIInsightsWidget(),
+      'expense_tracker': () => const ExpenseTrackerWidget(),
       'system_monitor': () => const SystemMonitorWidget(),
       'notes': () => const NotesWidget(),
       'smart_search': () => const SmartSearchWidget(),

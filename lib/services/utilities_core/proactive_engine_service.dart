@@ -190,10 +190,14 @@ class ProactiveEngineService {
         }
 
         // ── Priority 5: Mood-based message ───────────────────────────────────
-        final mood = PersonalityEngine.instance.mood;
-        if (mood == WaifuMood.jealous || mood == WaifuMood.sad) {
-          await _send(p, _moodMessage(mood), ProactiveTrigger.moodShift);
-          return;
+        try {
+          final mood = PersonalityEngine.instance.mood;
+          if (mood == WaifuMood.jealous || mood == WaifuMood.sad) {
+            await _send(p, _moodMessage(mood), ProactiveTrigger.moodShift);
+            return;
+          }
+        } catch (_) {
+          // PersonalityEngine not ready yet — skip mood check
         }
 
         // ── Priority 6: Task nudge ────────────────────────────────────────────

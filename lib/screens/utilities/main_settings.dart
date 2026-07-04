@@ -76,7 +76,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                   ]),
                   const SizedBox(height: 16),
                   GestureDetector(
-                    onTap: () => Navigator.pushNamed(context, '/voice-assistant'),
+                    onTap: () => Navigator.pushNamed(context, AppRouter.advancedSettings),
                     child: Container(
                       margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.all(16),
@@ -1393,7 +1393,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                           'Generate AI images from text descriptions',
                       color: Colors.pinkAccent,
                       onTap: () {
-                        Navigator.pushNamed(context, '/draw');
+                        Navigator.pushNamed(context, AppRouter.aiArtGenerator);
                       },
                     ),
                     _buildToolShortcut(
@@ -1412,7 +1412,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       subtitle: 'Set voice alarms with Zero Two',
                       color: Colors.orangeAccent,
                       onTap: () {
-                        Navigator.pushNamed(context, '/alarm');
+                        Navigator.pushNamed(context, AppRouter.scheduledMessages);
                       },
                     ),
                     _buildToolShortcut(
