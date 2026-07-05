@@ -126,6 +126,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
+import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:image_picker/image_picker.dart';
 import 'package:on_audio_query/on_audio_query.dart';
 import 'package:path_provider/path_provider.dart';
@@ -197,6 +198,11 @@ Future<void> main() async {
   // ⚡ CACHE SharedPreferences once — avoids repeated disk reads across all services
   await PrefsCache.ensureInitialized();
   debugPrint('O2TRACE: prefs cached');
+
+  // Timezone DB — needed for the World Clock to show correct DST-aware times.
+  try {
+    tzdata.initializeTimeZones();
+  } catch (_) {}
 
   // ⚡ PERFORMANCE: Run app immediately — don't block on heavy services
   runApp(const AppProviders(child: GestureControlOverlay(child: VoiceAiApp())));
@@ -590,10 +596,18 @@ class _VoiceAiAppState extends State<VoiceAiApp> {
             onGenerateRoute: AppRouter.onGenerateRoute,
             home: AnimatedSplashScreen(
               nextScreen: _FirstLaunchGate(
-                  child: AppLockWrapper(
-                      key: appLockKey, child: LauncherShell(
+                child: AppLockWrapper(
+                  key: appLockKey,
+                  child: Consumer<VoiceProvider>(
+                    builder: (context, voiceProv, _) {
+                      return LauncherShell(
+                        isListening: voiceProv.isManualMicSession || voiceProv.isAutoListening,
                         chatWidget: const ChatHomePage(),
-                      ))),
+                      );
+                    },
+                  ),
+                ),
+              ),
             ),
           ),
         );
@@ -1298,6 +1312,12 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     _speechService.onError = (error) {
       _onSpeechError(error);
     };
+    
+    // Bind manual mic trigger for external components (e.g. Launcher)
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<VoiceProvider>().startManualMicCallback = _toggleManualMic;
+    });
 
     // Listen for daily streak bonuses
     _affectionSub = AffectionService.instance.onDailyLoginBonus.listen((bonus) {

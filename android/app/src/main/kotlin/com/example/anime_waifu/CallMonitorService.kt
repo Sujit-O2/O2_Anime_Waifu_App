@@ -10,8 +10,8 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
-import android.telephony.PhoneStateListener
 import android.telephony.SmsManager
+import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
@@ -69,30 +69,31 @@ class CallMonitorService : Service() {
         getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
     }
 
-    private val callListener = object : PhoneStateListener() {
-        override fun onCallStateChanged(state: Int, phoneNumber: String?) {
-            when (state) {
-                TelephonyManager.CALL_STATE_RINGING -> {
-                    missedNumber = phoneNumber ?: ""
-                    missedTime = System.currentTimeMillis()
-                    wasRinging = true
-                    wasAnswered = false
-                    Log.d(TAG, "Incoming call from: $missedNumber")
+    private var callListener: Any? = null
+    private var useTelephonyCallback = false
+
+    private fun handleCallStateChange(state: Int, phoneNumber: String?) {
+        when (state) {
+            TelephonyManager.CALL_STATE_RINGING -> {
+                missedNumber = phoneNumber ?: ""
+                missedTime = System.currentTimeMillis()
+                wasRinging = true
+                wasAnswered = false
+                Log.d(TAG, "Incoming call from: $missedNumber")
+            }
+            TelephonyManager.CALL_STATE_OFFHOOK -> {
+                if (wasRinging) wasAnswered = true
+                wasRinging = false
+            }
+            TelephonyManager.CALL_STATE_IDLE -> {
+                if (wasRinging && !wasAnswered) {
+                    val number = missedNumber
+                    val duration = System.currentTimeMillis() - missedTime
+                    Log.d(TAG, "Missed call from: $number (rang ${duration}ms)")
+                    handleMissedCall(number, duration)
                 }
-                TelephonyManager.CALL_STATE_OFFHOOK -> {
-                    if (wasRinging) wasAnswered = true
-                    wasRinging = false
-                }
-                TelephonyManager.CALL_STATE_IDLE -> {
-                    if (wasRinging && !wasAnswered) {
-                        val number = missedNumber
-                        val duration = System.currentTimeMillis() - missedTime
-                        Log.d(TAG, "Missed call from: $number (rang ${duration}ms)")
-                        handleMissedCall(number, duration)
-                    }
-                    wasRinging = false
-                    wasAnswered = false
-                }
+                wasRinging = false
+                wasAnswered = false
             }
         }
     }
@@ -102,7 +103,26 @@ class CallMonitorService : Service() {
         Log.d(TAG, "Starting call monitoring")
         createNotificationChannel()
         try {
-            telephonyManager?.listen(callListener, PhoneStateListener.LISTEN_CALL_STATE)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val callback = object : TelephonyCallback(), TelephonyCallback.CallStateListener {
+                    override fun onCallStateChanged(state: Int) {
+                        handleCallStateChange(state, null)
+                    }
+                }
+                telephonyManager?.registerTelephonyCallback(mainExecutor, callback)
+                callListener = callback
+                useTelephonyCallback = true
+            } else {
+                @Suppress("DEPRECATION")
+                val listener = object : android.telephony.PhoneStateListener() {
+                    override fun onCallStateChanged(state: Int, phoneNumber: String?) {
+                        handleCallStateChange(state, phoneNumber)
+                    }
+                }
+                @Suppress("DEPRECATION")
+                telephonyManager?.listen(listener, android.telephony.PhoneStateListener.LISTEN_CALL_STATE)
+                callListener = listener
+            }
         } catch (e: SecurityException) {
             Log.w(TAG, "READ_PHONE_STATE not granted — can't listen for calls")
         }
@@ -130,7 +150,14 @@ class CallMonitorService : Service() {
 
     override fun onDestroy() {
         Log.d(TAG, "Stopping call monitoring")
-        telephonyManager?.listen(callListener, PhoneStateListener.LISTEN_NONE)
+        try {
+            if (useTelephonyCallback) {
+                telephonyManager?.unregisterTelephonyCallback(callListener as TelephonyCallback)
+            } else {
+                @Suppress("DEPRECATION")
+                telephonyManager?.listen(callListener as? android.telephony.PhoneStateListener, android.telephony.PhoneStateListener.LISTEN_NONE)
+            }
+        } catch (_: Exception) {}
         super.onDestroy()
     }
 

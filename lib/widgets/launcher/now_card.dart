@@ -45,15 +45,15 @@ class _NowCardState extends State<NowCard> {
       final events = results[2] as List<CalendarEvent>;
 
       String temp = '--';
-      if (weatherStr.isNotEmpty) {
-        final regex = RegExp(r'([\d.]+)\s*C');
+      if (weatherStr.isNotEmpty && !weatherStr.startsWith('Weather unavailable')) {
+        final regex = RegExp(r'(-?[\d.]+)\s*°?\s*([CF])');
         final match = regex.firstMatch(weatherStr);
         if (match != null) temp = '${match.group(1)}°';
-        _weatherIcon = weatherStr.contains('rain')
+        _weatherIcon = weatherStr.toLowerCase().contains('rain')
             ? '🌧'
-            : weatherStr.contains('cloud')
+            : weatherStr.toLowerCase().contains('cloud')
                 ? '☁️'
-                : weatherStr.contains('sun') || weatherStr.contains('clear')
+                : weatherStr.toLowerCase().contains('sun') || weatherStr.toLowerCase().contains('clear')
                     ? '☀️'
                     : '🌤';
       }

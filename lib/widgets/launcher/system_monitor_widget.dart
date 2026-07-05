@@ -61,7 +61,7 @@ class _SystemMonitorWidgetState extends State<SystemMonitorWidget> {
             ? ((ram['usedPercent'] as num?)?.toDouble() ?? 0).round()
             : 0;
         _storage = (storage['totalGb'] ?? 0) > 0
-            ? ((storage['usedPercent'] as num?)?.toDouble() ?? 0).round()
+            ? (((storage['usedGb'] as num?)?.toDouble() ?? 0) / ((storage['totalGb'] as num?)?.toDouble() ?? 1) * 100).round()
             : 0;
         _battery = battery.level < 0 ? 0 : battery.level;
         _charging = battery.isCharging;

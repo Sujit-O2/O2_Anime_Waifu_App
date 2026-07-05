@@ -29,14 +29,9 @@ class LauncherShell extends StatefulWidget {
   State<LauncherShell> createState() => _LauncherShellState();
 }
 
-class _LauncherShellState extends State<LauncherShell>
-    with SingleTickerProviderStateMixin {
+class _LauncherShellState extends State<LauncherShell> {
   int _currentIndex = 0;
-  int _previousIndex = 0;
   bool _showAppDrawer = false;
-  late final AnimationController _slideController;
-  late final Animation<Offset> _slideInAnimation;
-  late final Animation<Offset> _slideOutAnimation;
 
   void _openChat() => _switchTab(1);
   void _openAppsDrawer() => setState(() => _showAppDrawer = true);
@@ -61,38 +56,7 @@ class _LauncherShellState extends State<LauncherShell>
 
   void _switchTab(int index) {
     if (index == _currentIndex) return;
-    _previousIndex = _currentIndex;
     setState(() => _currentIndex = index);
-    _slideController.forward(from: 0);
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _slideController = AnimationController(
-      duration: const Duration(milliseconds: 350),
-      vsync: this,
-    );
-    _slideInAnimation = Tween<Offset>(
-      begin: Offset(0.3, 0),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(
-      parent: _slideController,
-      curve: Curves.easeOutCubic,
-    ));
-    _slideOutAnimation = Tween<Offset>(
-      begin: Offset.zero,
-      end: Offset(-0.3, 0),
-    ).animate(CurvedAnimation(
-      parent: _slideController,
-      curve: Curves.easeInCubic,
-    ));
-  }
-
-  @override
-  void dispose() {
-    _slideController.dispose();
-    super.dispose();
   }
 
   @override
@@ -115,42 +79,16 @@ class _LauncherShellState extends State<LauncherShell>
             backgroundColor: const Color(0xFF05000A),
             body: Stack(
               children: [
-                AnimatedBuilder(
-                  animation: _slideController,
-                  builder: (context, _) {
-                    final t = _slideController.value;
-                    if (t == 0) return _buildTab(_currentIndex);
-                    return Stack(
-                      children: [
-                        // Outgoing tab slides left
-                        FractionalTranslation(
-                          translation: _slideOutAnimation.value,
-                          child: RepaintBoundary(
-                            child: IgnorePointer(
-                              child: _buildTab(_previousIndex),
-                            ),
-                          ),
-                        ),
-                        // Incoming tab slides in from right
-                        FractionalTranslation(
-                          translation: _slideInAnimation.value,
-                          child: RepaintBoundary(
-                            child: _buildTab(_currentIndex),
-                          ),
-                        ),
-                        // Darken during transition
-                        if (t > 0 && t < 1)
-                          Positioned.fill(
-                            child: IgnorePointer(
-                              child: Container(
-                                color: const Color(0xFF05000A)
-                                    .withValues(alpha: (1 - t) * 0.12),
-                              ),
-                            ),
-                          ),
-                      ],
-                    );
-                  },
+                // IndexedStack keeps BOTH tabs mounted and alive. This is
+                // required for wake word: all wake-word/assistant init lives in
+                // ChatHomePage.initState, so if the Chat tab were only built
+                // when opened, the hotword listener would never start at launch.
+                IndexedStack(
+                  index: _currentIndex,
+                  children: [
+                    _buildTab(0),
+                    _buildTab(1),
+                  ],
                 ),
                 // Back-to-launcher button on the Chat tab. The bottom nav is
                 // hidden there, so without this there's no visible way home.
