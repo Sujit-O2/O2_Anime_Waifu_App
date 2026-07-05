@@ -986,7 +986,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                           ],
                         ),
                         child: Icon(
-                          context.watch<VoiceProvider>().isAutoListening
+                          widget.isListening
                               ? Icons.mic_rounded
                               : Icons.favorite_rounded,
                           color: Colors.white.withValues(alpha: 0.95),
@@ -1024,7 +1024,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       _orbTapCount = 1;
     }
     _lastOrbTap = now;
-    widget.onVoiceActivate?.call();
+    context.read<VoiceProvider>().startManualMicCallback?.call();
   }
 
   void _triggerConfetti() {
@@ -1082,7 +1082,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                 color: const Color(0xFFFF2D6F),
                 onTap: () {
                   Navigator.pop(context);
-                  widget.onVoiceActivate?.call();
+                  context.read<VoiceProvider>().startManualMicCallback?.call();
                 },
               ),
               _orbMenuItem(
@@ -1376,7 +1376,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       'quick_settings': () => const QuickSettingsGrid(),
       'ai_quick_actions': () => AiQuickActionsWidget(
             onOpenChat: widget.onOpenChat,
-            onVoiceActivate: widget.onVoiceActivate,
+            onVoiceActivate: () => context.read<VoiceProvider>().startManualMicCallback?.call(),
             onCommand: widget.onCommand,
           ),
       'conversation_context': () => const ConversationContextWidget(),
@@ -2152,7 +2152,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
 
   Widget _buildDock() {
     return CustomizableDock(
-      onVoiceActivate: widget.onVoiceActivate,
+      onVoiceActivate: () => context.read<VoiceProvider>().startManualMicCallback?.call(),
       onOpenChat: widget.onOpenChat,
     );
   }

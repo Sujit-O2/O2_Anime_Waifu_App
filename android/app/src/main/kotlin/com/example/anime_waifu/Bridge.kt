@@ -10,6 +10,7 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.net.wifi.WifiManager
 import android.bluetooth.BluetoothManager
@@ -154,13 +155,20 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     }
 
     private fun getInstalledApps(call: MethodCall, result: MethodChannel.Result) {
-        val includeSystem = call.argument<Boolean>("includeSystem") ?: false
+        // Default to true: a launcher should list every app the user can open,
+        // including system apps like Play Store / Settings / Camera.
+        val includeSystem = call.argument<Boolean>("includeSystem") ?: true
         try {
             val pm = context.packageManager
             val packages = pm.getInstalledApplications(PackageManager.GET_META_DATA)
             val apps = mutableListOf<Map<String, Any>>()
             for (app in packages) {
                 val isSystem = (app.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
+                // Primary filter: only apps that can actually be launched. This
+                // keeps Play Store etc. (launchable system apps) and drops
+                // background services/providers that clutter the list.
+                val hasLaunchIntent = pm.getLaunchIntentForPackage(app.packageName) != null
+                if (!hasLaunchIntent) continue
                 if (!includeSystem && isSystem) continue
                 apps.add(mapOf(
                     "name" to pm.getApplicationLabel(app).toString(),
@@ -439,9 +447,15 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     private fun mediaNext(result: MethodChannel.Result) { result.success(true) }
     private fun mediaPrevious(result: MethodChannel.Result) { result.success(true) }
 
+    @Suppress("DEPRECATION")
     private fun sendSms(call: MethodCall, result: MethodChannel.Result) {
         try {
-            SmsManager.getDefault().sendTextMessage(
+            val smsManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                context.getSystemService(SmsManager::class.java)
+            } else {
+                SmsManager.getDefault()
+            }
+            smsManager?.sendTextMessage(
                 call.argument<String>("number") ?: "",
                 null,
                 call.argument<String>("body") ?: "",
@@ -492,13 +506,24 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         }
     }
 
+    @Suppress("DEPRECATION")
     private fun getConnectivityInfo(result: MethodChannel.Result) {
         try {
-            val active = (context.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager).activeNetworkInfo
-            result.success(mapOf(
-                "isWifi" to (active?.type == android.net.ConnectivityManager.TYPE_WIFI),
-                "isMobile" to (active?.type == android.net.ConnectivityManager.TYPE_MOBILE)
-            ))
+            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                val activeNetwork = cm.activeNetwork
+                val caps = cm.getNetworkCapabilities(activeNetwork)
+                result.success(mapOf(
+                    "isWifi" to (caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true),
+                    "isMobile" to (caps?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true)
+                ))
+            } else {
+                val active = cm.activeNetworkInfo
+                result.success(mapOf(
+                    "isWifi" to (active?.type == android.net.ConnectivityManager.TYPE_WIFI),
+                    "isMobile" to (active?.type == android.net.ConnectivityManager.TYPE_MOBILE)
+                ))
+            }
         } catch (_: Exception) {
             result.success(mapOf("isWifi" to false, "isMobile" to false))
         }

@@ -38,7 +38,10 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
   Future<void> _loadApps() async {
     try {
       final apps = await DeviceApps.getInstalledApplications(
-        includeSystemApps: false,
+        // Include system apps too — Play Store, Settings, Camera, Clock etc.
+        // are FLAG_SYSTEM but DO have launch intents, so they belong in the
+        // drawer. onlyAppsWithLaunchIntent still filters out services/providers.
+        includeSystemApps: true,
         onlyAppsWithLaunchIntent: true,
         includeAppIcons: true,
       );

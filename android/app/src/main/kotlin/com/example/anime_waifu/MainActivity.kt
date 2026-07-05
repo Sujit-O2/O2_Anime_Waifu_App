@@ -53,6 +53,11 @@ class MainActivity : AudioServiceFragmentActivity() {
         CallMonitorBridge.onMissedCall = { number, durationMs ->
             Bridge.sendMissedCallEvent(number, durationMs)
         }
+
+        // Register assistant-mode / wake-word / overlay / PiP channels at
+        // engine SETUP time. (See registerAssistantChannels docs — this whole
+        // block used to be misplaced in cleanUpFlutterEngine, the teardown hook.)
+        registerAssistantChannels(flutterEngine)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -60,7 +65,21 @@ class MainActivity : AudioServiceFragmentActivity() {
         // Clear the callback so the native service falls back to default SMS
         // when Flutter is not available.
         CallMonitorBridge.onMissedCall = null
+    }
 
+    /**
+     * Registers all assistant-mode / wake-word / overlay / PiP channels and
+     * starts the native support services. MUST run at engine SETUP.
+     *
+     * BUG HISTORY: this entire block previously lived inside
+     * cleanUpFlutterEngine() — Flutter's engine *teardown* hook — so it never
+     * ran during normal operation. Result: the `anime_waifu/assistant_mode`
+     * MethodChannel had no handler (foreground service never started → no
+     * background execution) and the wake-audio EventChannel had no handler
+     * (wake word received no microphone audio → never triggered). Moving it
+     * here fixes both at once.
+     */
+    private fun registerAssistantChannels(flutterEngine: FlutterEngine) {
         // Start the native call monitor service
         CallMonitorService.start(this)
 

@@ -41,20 +41,23 @@ class _SystemStatsWidgetState extends State<SystemStatsWidget>
         bridge.getStorageInfo(),
       ]);
       if (mounted) {
-        final ram = results[0] as Map<String, dynamic>;
-        final storage = results[1] as Map<String, dynamic>;
+        final ram = results[0];
+        final storage = results[1];
+        final ramTotal = (ram['totalMb'] as num?)?.toDouble() ?? 0.0;
+        final ramAvail = (ram['availableMb'] as num?)?.toDouble() ?? 0.0;
         final ramPct = (ram['usedPercent'] as num?)?.toDouble() ?? 0.0;
-        final storagePct = (storage['usedPercent'] as num?)?.toDouble() ?? 0.0;
-        final ramMb = ram['usedMb'];
-        final storageGb = storage['usedGb'];
+        final ramMb = ramTotal > 0 ? (ramTotal - ramAvail).round() : 0;
+        final storageTotal = (storage['totalGb'] as num?)?.toDouble() ?? 0.0;
+        final storageGb = (storage['usedGb'] as num?)?.toDouble() ?? 0.0;
+        final storagePct = storageTotal > 0 ? (storageGb / storageTotal) * 100 : 0.0;
         setState(() {
           _ramUsed = ramPct;
           _storageUsed = storagePct;
-          _ramLabel = ramMb != null && (ram['totalMb'] ?? 0) > 0
+          _ramLabel = ramMb > 0
               ? '$ramMb MB'
               : 'N/A';
-          _storageLabel = storageGb != null && (storage['totalGb'] ?? 0) > 0
-              ? '${(storageGb as num).toStringAsFixed(1)} GB'
+          _storageLabel = storageGb > 0
+              ? '${storageGb.toStringAsFixed(1)} GB'
               : 'N/A';
         });
         return;

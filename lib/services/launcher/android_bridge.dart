@@ -83,8 +83,9 @@ class AndroidBridge {
   }
 
   /// Get list of all installed applications.
+  /// Defaults to including launchable system apps (Play Store, Settings, etc.).
   Future<List<InstalledApp>> getInstalledApps({
-    bool includeSystem = false,
+    bool includeSystem = true,
   }) async {
     try {
       final result = await _channel.invokeMethod<List>('getInstalledApps', {
