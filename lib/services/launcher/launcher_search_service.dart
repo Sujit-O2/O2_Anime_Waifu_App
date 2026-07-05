@@ -20,7 +20,7 @@ class LauncherSearchService {
     if (_appsLoaded) return;
     try {
       _cachedApps = await DeviceApps.getInstalledApplications(
-        includeSystemApps: false,
+        includeSystemApps: true,
         onlyAppsWithLaunchIntent: true,
         includeAppIcons: false,
       );

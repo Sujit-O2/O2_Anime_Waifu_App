@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart' as http;
 import 'premium_glass_card.dart';
 
 class CryptoTrackerWidget extends StatefulWidget {
@@ -47,17 +49,43 @@ class _CryptoTrackerWidgetState extends State<CryptoTrackerWidget>
   }
 
   Future<void> _loadCrypto() async {
-    setState(() => _isLoading = true);
-    await Future.delayed(const Duration(milliseconds: 300));
-    if (mounted) setState(() => _coins = _getMockCoins());
-    setState(() => _isLoading = false);
-  }
+    if (_coins.isEmpty && mounted) setState(() => _isLoading = true);
+    try {
+      // CoinGecko free public API — no key required.
+      final uri = Uri.parse(
+          'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true');
+      final res = await http.get(uri).timeout(const Duration(seconds: 10));
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body) as Map<String, dynamic>;
+        final coins = <CryptoCoin>[];
+        void add(String id, String sym, String name) {
+          final m = data[id] as Map<String, dynamic>?;
+          if (m == null) return;
+          coins.add(CryptoCoin(
+            symbol: sym,
+            name: name,
+            price: (m['usd'] as num?)?.toDouble() ?? 0,
+            change24h: (m['usd_24h_change'] as num?)?.toDouble() ?? 0,
+            sparkline: const [],
+          ));
+        }
 
-  List<CryptoCoin> _getMockCoins() => [
-    CryptoCoin(symbol: 'BTC', name: 'Bitcoin', price: 67245.32, change24h: 2.34, sparkline: [65000, 65500, 66000, 65800, 67245]),
-    CryptoCoin(symbol: 'ETH', name: 'Ethereum', price: 3456.78, change24h: -1.23, sparkline: [3500, 3480, 3450, 3420, 3456]),
-    CryptoCoin(symbol: 'SOL', name: 'Solana', price: 145.67, change24h: 5.67, sparkline: [140, 142, 144, 145, 148]),
-  ];
+        add('bitcoin', 'BTC', 'Bitcoin');
+        add('ethereum', 'ETH', 'Ethereum');
+        add('solana', 'SOL', 'Solana');
+        if (mounted && coins.isNotEmpty) {
+          setState(() {
+            _coins = coins;
+            _isLoading = false;
+          });
+          return;
+        }
+      }
+    } catch (_) {
+      // Network/API failure — keep last good data, just stop the spinner.
+    }
+    if (mounted) setState(() => _isLoading = false);
+  }
 
   @override
   Widget build(BuildContext context) {
