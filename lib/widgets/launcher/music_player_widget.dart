@@ -16,16 +16,16 @@ class MusicPlayerWidget extends StatefulWidget {
 class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
   bool _isPlaying = false;
   double _progress = 0.0;
-  String _songTitle = 'No music playing';
-  String _songArtist = 'Tap play to start';
+  String _songTitle = 'Media remote';
+  String _songArtist = 'Controls your music app';
 
   @override
   void initState() {
     super.initState();
     final svc = MusicPlayerService.instance;
     _isPlaying = svc.isPlaying.value;
-    _songTitle = svc.currentSong.value?.title ?? 'No music playing';
-    _songArtist = svc.currentSong.value?.artist ?? 'Tap play to start';
+    _songTitle = svc.currentSong.value?.title ?? 'Media remote';
+    _songArtist = svc.currentSong.value?.artist ?? 'Controls your music app';
     _progress = svc.duration.value.inMilliseconds > 0
         ? svc.position.value.inMilliseconds / svc.duration.value.inMilliseconds
         : 0.0;
@@ -62,8 +62,8 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
     final song = MusicPlayerService.instance.currentSong.value;
     if (mounted) {
       setState(() {
-        _songTitle = song?.title ?? 'No music playing';
-        _songArtist = song?.artist ?? 'Tap play to start';
+        _songTitle = song?.title ?? 'Media remote';
+        _songArtist = song?.artist ?? 'Controls your music app';
       });
     }
   }
@@ -77,15 +77,32 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
   Future<void> _togglePlay() async {
     HapticFeedback.lightImpact();
     final svc = MusicPlayerService.instance;
-    if (_isPlaying) {
-      await svc.pause();
-    } else {
-      if (svc.currentSong.value != null) {
-        await svc.play();
+    if (svc.currentSong.value != null) {
+      // In-app song loaded → control the app's own player.
+      if (_isPlaying) {
+        await svc.pause();
       } else {
-        await svc.playSongAt(0);
+        await svc.play();
       }
+    } else {
+      // Nothing in-app → act as a remote for the phone's active music app.
+      if (_isPlaying) {
+        await AndroidBridge.instance.mediaPause();
+      } else {
+        await AndroidBridge.instance.mediaPlay();
+      }
+      if (mounted) setState(() => _isPlaying = !_isPlaying);
     }
+  }
+
+  Future<void> _next() async {
+    HapticFeedback.lightImpact();
+    await AndroidBridge.instance.mediaNext();
+  }
+
+  Future<void> _prev() async {
+    HapticFeedback.lightImpact();
+    await AndroidBridge.instance.mediaPrevious();
   }
 
   @override
@@ -178,6 +195,16 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
                   ],
                 ),
               ),
+              // Previous
+              GestureDetector(
+                onTap: _prev,
+                child: Icon(
+                  Icons.skip_previous_rounded,
+                  color: Colors.white.withValues(alpha: 0.7),
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 6),
               // Play/Pause
               GestureDetector(
                 onTap: _togglePlay,
@@ -200,6 +227,16 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
                     color: Colors.white,
                     size: 20,
                   ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              // Next
+              GestureDetector(
+                onTap: _next,
+                child: Icon(
+                  Icons.skip_next_rounded,
+                  color: Colors.white.withValues(alpha: 0.7),
+                  size: 22,
                 ),
               ),
             ],
