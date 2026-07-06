@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 
@@ -19,6 +21,7 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
   late final AnimationController _controller;
   List<CalendarEvent> _events = [];
   bool _isLoading = true;
+  bool _permissionDenied = false;
   Timer? _refreshTimer;
 
   @override
@@ -36,6 +39,19 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
 
   Future<void> _loadEvents() async {
     try {
+      // Calendar events need runtime permission — without it the native
+      // query returns nothing and the widget looks empty/broken.
+      final status = await Permission.calendarFullAccess.request();
+      if (!status.isGranted) {
+        if (mounted) {
+          setState(() {
+            _permissionDenied = true;
+            _isLoading = false;
+          });
+        }
+        return;
+      }
+
       final events = await AndroidBridge.instance.getTodayEvents();
       if (mounted) {
         // Filter to upcoming only
@@ -46,6 +62,7 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
             .toList();
         setState(() {
           _events = upcoming;
+          _permissionDenied = false;
           _isLoading = false;
         });
       }
@@ -143,6 +160,39 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
                     strokeWidth: 2,
                     color: const Color(0xFF8B5CF6).withValues(alpha: 0.5),
                   ),
+                ),
+              ),
+            )
+          else if (_permissionDenied)
+            GestureDetector(
+              onTap: () async {
+                HapticFeedback.lightImpact();
+                final s = await Permission.calendarFullAccess.request();
+                if (s.isPermanentlyDenied) {
+                  await openAppSettings();
+                } else if (s.isGranted && mounted) {
+                  setState(() => _isLoading = true);
+                  _loadEvents();
+                }
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Row(
+                  children: [
+                    Icon(Icons.lock_open_rounded,
+                        color: const Color(0xFF8B5CF6).withValues(alpha: 0.7),
+                        size: 15),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Tap to grant calendar access',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.5),
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             )

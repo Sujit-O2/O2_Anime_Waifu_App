@@ -723,6 +723,12 @@ class AssistantForegroundService : Service() {
         safeNotify(manager, uniqueId, notification)
     }
 
+    // Cooldown so a mis-firing wake detector can't spam a brand-new popup every
+    // few seconds. Updating an already-visible overlay is always allowed; only
+    // showing a FRESH popup is rate-limited.
+    private var lastAutoPopupMs = 0L
+    private val autoPopupCooldownMs = 15_000L
+
     private fun showWakeAlert(content: String, pulse: Boolean) {
         val wakePrompt = isWakePrompt(content)
         val shouldPulse = if (wakePrompt) {
@@ -733,12 +739,21 @@ class AssistantForegroundService : Service() {
         val popupEnabled = isWakePopupEnabled()
         // Always show overlay if popup is enabled — even when app is in foreground
         if (popupEnabled) {
-            AssistantOverlayController.show(
-                applicationContext,
-                status = "Zero Two",
-                transcript = content,
-                autoHideMs = 300_000L
-            )
+            val now = System.currentTimeMillis()
+            val alreadyVisible = AssistantOverlayController.isShowing()
+            // If a fresh popup was raised very recently and none is on screen now,
+            // suppress this one — it's almost certainly a false-trigger repeat.
+            if (!alreadyVisible && now - lastAutoPopupMs < autoPopupCooldownMs) {
+                Log.d(TAG, "showWakeAlert: suppressed rapid repeat popup (cooldown)")
+            } else {
+                lastAutoPopupMs = now
+                AssistantOverlayController.show(
+                    applicationContext,
+                    status = "Zero Two",
+                    transcript = content,
+                    autoHideMs = 300_000L
+                )
+            }
         }
 
         // Skip notification when app is in foreground (overlay handles it)
