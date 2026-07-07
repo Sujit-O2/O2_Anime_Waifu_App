@@ -154,7 +154,7 @@ class CallMonitorService {
         for (final c in contacts) {
           for (final p in c.phones) {
             final cleanContact = p.number.replaceAll(RegExp(r'[^\d]'), '');
-            if (cleanNum == cleanContact) {
+            if (cleanNum.endsWith(cleanContact) || cleanContact.endsWith(cleanNum)) {
               callerName = c.displayName ?? number;
               break;
             }

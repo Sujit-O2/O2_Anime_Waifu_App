@@ -379,10 +379,17 @@ Widget _buildTextField() {
         builder: (_, __) {
           final isSend = _sendMorph.value > 0.5;
           return GestureDetector(
-            onTap: isSend ? _handleSend : () {
-              HapticFeedback.heavyImpact();
-              widget.onMicTap();
-            },
+            onTap: widget.isListening
+                ? () {
+                    HapticFeedback.heavyImpact();
+                    widget.onMicTap();
+                  }
+                : isSend
+                    ? _handleSend
+                    : () {
+                        HapticFeedback.heavyImpact();
+                        widget.onMicTap();
+                      },
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 250),
               width: 42,
