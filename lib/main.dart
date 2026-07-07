@@ -5312,7 +5312,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     try {
       await _toggleManualMicInner();
     } catch (e) {
-      if (kDebugMode) AppLogger.debug('Mic', 'Toggle error: ');
+      if (kDebugMode) AppLogger.debug('Mic', 'Toggle error: $e');
       // Reset stuck state on any error
       _isManualMicSession = false;
       _suspendWakeWord = false;
@@ -5364,7 +5364,11 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       started = await _speechService.startListening()
           .timeout(const Duration(seconds: 8), onTimeout: () => false);
     }
-    if (!started) {
+    if (started) {
+      // Ensure UI rebuilds to show waveform/stop button now that
+      // _speechService.listening is true.
+      if (mounted) setState(() {});
+    } else {
       _isManualMicSession = false;
       _suspendWakeWord = false;
       if (mounted) setState(() {});

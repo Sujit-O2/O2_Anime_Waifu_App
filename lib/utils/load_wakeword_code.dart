@@ -68,13 +68,17 @@ class WakeWordService {
   static const int _targetFrames = 100; // 1.0 sec at 100 frames/sec
 
   // ── Multi-threshold confirmation engine ──────────────────────────────────
-  // Tuned for v3 model: lower thresholds so normal speech is recognized
   // Thresholds are mutable — set via setStrictMode().
-  double _fastPassThreshold = 0.78;
-  double _detectFloor = 0.55;
+  //
+  // NOTE: the previous defaults (pass=0.78, floor=0.55) were low enough that
+  // ordinary conversation cleared the bar and fired the wake word constantly —
+  // which is exactly what caused the assistant popup to reappear every few
+  // seconds. Raised to sane values so only a real "Zero Two" utterance fires.
+  double _fastPassThreshold = 0.92;
+  double _detectFloor = 0.70;
   int _confirmWindow = 8;
-  int _confirmQuorum = 3;
-  double _varianceCap = 0.025;
+  int _confirmQuorum = 4;
+  double _varianceCap = 0.020;
   final Float64List _confirmBuf = Float64List(8); // matches _confirmWindow
   int _confirmCount = 0;
   int _confirmWriteIndex = 0;
@@ -129,12 +133,13 @@ class WakeWordService {
       _energyFloor = 0.006;        // was 0.003
       _cooldown = const Duration(seconds: 5); // was 4s
     } else {
-      _fastPassThreshold = 0.78;
-      _detectFloor = 0.55;
+      // "Relaxed" is still meant to detect the wake word, not all speech.
+      _fastPassThreshold = 0.92;
+      _detectFloor = 0.70;
       _confirmWindow = 8;
-      _confirmQuorum = 3;
-      _varianceCap = 0.025;
-      _energyFloor = 0.003;
+      _confirmQuorum = 4;
+      _varianceCap = 0.020;
+      _energyFloor = 0.004;
       _cooldown = const Duration(seconds: 4);
     }
     _clearConfirmation();

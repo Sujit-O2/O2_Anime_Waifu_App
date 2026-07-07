@@ -87,8 +87,17 @@ class CallMonitorService : Service() {
             }
             TelephonyManager.CALL_STATE_IDLE -> {
                 if (wasRinging && !wasAnswered) {
-                    val number = missedNumber
+                    var number = missedNumber
                     val duration = System.currentTimeMillis() - missedTime
+                    // On Android 12+ (API 31+), TelephonyCallback doesn't provide
+                    // the phone number. Fall back to querying the call log.
+                    if (number.isBlank()) {
+                        val logNumber = getLastMissedCallNumber()
+                        if (logNumber != null) {
+                            number = logNumber
+                            Log.d(TAG, "Got missed call number from call log: $number")
+                        }
+                    }
                     Log.d(TAG, "Missed call from: $number (rang ${duration}ms)")
                     handleMissedCall(number, duration)
                 }
@@ -163,6 +172,28 @@ class CallMonitorService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    /**
+     * Query the call log for the most recent missed call number.
+     * Used as fallback on Android 12+ where TelephonyCallback doesn't provide the number.
+     */
+    private fun getLastMissedCallNumber(): String? {
+        try {
+            val cursor = contentResolver.query(
+                android.provider.CallLog.Calls.CONTENT_URI,
+                arrayOf(android.provider.CallLog.Calls.NUMBER),
+                "${android.provider.CallLog.Calls.TYPE} = ?",
+                arrayOf(android.provider.CallLog.Calls.MISSED_TYPE.toString()),
+                "${android.provider.CallLog.Calls.DATE} DESC"
+            )
+            cursor?.use {
+                if (it.moveToFirst()) {
+                    return it.getString(0)
+                }
+            }
+        } catch (_: Exception) {}
+        return null
+    }
+
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
@@ -236,10 +267,14 @@ class CallMonitorService : Service() {
         sendDefaultSms(number)
     }
 
-    @Suppress("DEPRECATION")
     private fun sendDefaultSms(number: String) {
         try {
-            val sms = SmsManager.getDefault()
+            val sms = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                getSystemService(SmsManager::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                SmsManager.getDefault()
+            }
             sms.sendTextMessage(number, null, DEFAULT_MESSAGE, null, null)
             Log.d(TAG, "Default SMS sent to $number")
         } catch (e: SecurityException) {

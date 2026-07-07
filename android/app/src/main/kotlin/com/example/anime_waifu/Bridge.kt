@@ -533,7 +533,7 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         try {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                result.success(nm.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALL)
+                result.success(nm.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL)
             } else {
                 @Suppress("DEPRECATION")
                 result.success(nm.isNotificationPolicyAccessGranted)
@@ -612,18 +612,107 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     }
 
     private fun getUsageStats(result: MethodChannel.Result) {
+        val emptyResult = mapOf<String, Any>(
+            "hasPermission" to false,
+            "todayMs" to 0L,
+            "daily" to List(7) { 0L },
+            "apps" to emptyList<Map<String, Any>>()
+        )
         try {
+            if (!hasUsageAccess()) {
+                result.success(emptyResult)
+                return
+            }
             val usageStatsManager = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
-            val end = System.currentTimeMillis()
-            val stats = usageStatsManager.queryUsageStats(android.app.usage.UsageStatsManager.INTERVAL_DAILY, end - 24 * 60 * 60 * 1000, end)
-            result.success(stats.map { mapOf("packageName" to it.packageName, "totalTimeInMs" to it.totalTimeInForeground) })
+            val pm = context.packageManager
+
+            // Build 7-day daily totals
+            val daily = mutableListOf<Long>()
+            val now = System.currentTimeMillis()
+            for (i in 6 downTo 0) {
+                val cal = Calendar.getInstance().apply {
+                    timeInMillis = now
+                    add(Calendar.DAY_OF_YEAR, -i)
+                    set(Calendar.HOUR_OF_DAY, 0)
+                    set(Calendar.MINUTE, 0)
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+                }
+                val dayStart = cal.timeInMillis
+                cal.add(Calendar.DAY_OF_YEAR, 1)
+                val dayEnd = cal.timeInMillis
+                val stats = usageStatsManager.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, dayStart, dayEnd)
+                val totalMs = stats.sumOf { it.totalTimeInForeground }
+                daily.add(totalMs)
+            }
+
+            // Today's per-app breakdown
+            val todayCal = Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+            val todayStats = usageStatsManager.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, todayCal.timeInMillis, now)
+            // Aggregate by package name
+            val appMap = mutableMapOf<String, Long>()
+            for (s in todayStats) {
+                if (s.totalTimeInForeground > 0) {
+                    appMap[s.packageName] = (appMap[s.packageName] ?: 0L) + s.totalTimeInForeground
+                }
+            }
+            val todayMs = daily.lastOrNull() ?: 0L
+            val apps = appMap.filter { it.value > 60_000L }
+                .entries.sortedByDescending { it.value }
+                .map { entry ->
+                    val appName = try {
+                        val ai = pm.getApplicationInfo(entry.key, 0)
+                        pm.getApplicationLabel(ai).toString()
+                    } catch (_: Exception) {
+                        entry.key
+                    }
+                    mapOf<String, Any>("name" to appName, "packageName" to entry.key, "ms" to entry.value)
+                }
+
+            result.success(mapOf<String, Any>(
+                "hasPermission" to true,
+                "todayMs" to todayMs,
+                "daily" to daily,
+                "apps" to apps
+            ))
         } catch (_: Exception) {
-            result.success(emptyList<Map<String, Any>>())
+            result.success(emptyResult)
         }
     }
 
     private fun getRecentApps(call: MethodCall, result: MethodChannel.Result) {
-        result.success(emptyList<Map<String, Any>>())
+        try {
+            val limit = call.argument<Int>("limit") ?: 8
+            val usageStatsManager = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+            val pm = context.packageManager
+            val end = System.currentTimeMillis()
+            val start = end - 24 * 60 * 60 * 1000
+            val stats = usageStatsManager.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, start, end)
+            val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            val launchable = pm.queryIntentActivities(launcherIntent, 0).map { it.activityInfo.packageName }.toSet()
+            val recentApps = stats
+                .filter { it.lastTimeUsed > 0 && launchable.contains(it.packageName) }
+                .sortedByDescending { it.lastTimeUsed }
+                .distinctBy { it.packageName }
+                .take(limit)
+                .map { stat ->
+                    val appName = try {
+                        val ai = pm.getApplicationInfo(stat.packageName, 0)
+                        pm.getApplicationLabel(ai).toString()
+                    } catch (_: Exception) {
+                        stat.packageName
+                    }
+                    mapOf<String, Any>("name" to appName, "packageName" to stat.packageName, "lastUsed" to stat.lastTimeUsed)
+                }
+            result.success(recentApps)
+        } catch (_: Exception) {
+            result.success(emptyList<Map<String, Any>>())
+        }
     }
 
     private fun getAppIcon(call: MethodCall, result: MethodChannel.Result) {
