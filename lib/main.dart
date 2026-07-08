@@ -5328,8 +5328,6 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       if (!mounted) return;
       setState(() => _isSpeaking = false);
       _suspendWakeWord = false;
-      await _ensureWakeWordActive();
-      return;
     }
 
     if (_speechService.listening) {
