@@ -132,9 +132,12 @@ class WeatherService {
   static Future<String?> _fetchWttr(String location) async {
     try {
       final unitParam = _unit == 'F' ? '?format=j1&uF' : '?format=j1';
-      final loc = location.isEmpty ? '' : '/${Uri.encodeComponent(location)}';
+      final loc = location.isEmpty ? '/' : '/${Uri.encodeComponent(location)}';
       final uri = Uri.parse('$_wttrBaseUrl$loc$unitParam');
-      final res = await http.get(uri).timeout(const Duration(seconds: 10));
+      final res = await http.get(
+        uri,
+        headers: const {'User-Agent': 'O2Waifu/1.0'},
+      ).timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
         return _parseWttr(jsonDecode(res.body) as Map<String, dynamic>);
       }
@@ -168,10 +171,24 @@ class WeatherService {
         : _cityOverride.trim().isNotEmpty
             ? _cityOverride
             : '';
+
+    String location = effectiveCity;
+    if (location.isEmpty) {
+      try {
+        final pos = await _getCurrentPosition();
+        if (pos != null) {
+          location = '${pos.latitude},${pos.longitude}';
+        }
+      } catch (_) {}
+    }
+
     try {
-      final loc = effectiveCity.isEmpty ? '' : '/${Uri.encodeComponent(effectiveCity)}';
+      final loc = location.isEmpty ? '/' : '/${Uri.encodeComponent(location)}';
       final uri = Uri.parse('$_wttrBaseUrl$loc?format=j1');
-      final res = await http.get(uri).timeout(const Duration(seconds: 10));
+      final res = await http.get(
+        uri,
+        headers: const {'User-Agent': 'O2Waifu/1.0'},
+      ).timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body) as Map<String, dynamic>;
         final forecast = (data['weather'] as List?) ?? [];
