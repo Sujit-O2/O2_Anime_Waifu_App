@@ -132,7 +132,8 @@ class WeatherService {
   static Future<String?> _fetchWttr(String location) async {
     try {
       final unitParam = _unit == 'F' ? '?format=j1&uF' : '?format=j1';
-      final loc = location.isEmpty ? '/' : '/${Uri.encodeComponent(location)}';
+      final encodedLoc = location.isEmpty ? '' : Uri.encodeFull(location);
+      final loc = location.isEmpty ? '/' : '/$encodedLoc';
       final uri = Uri.parse('$_wttrBaseUrl$loc$unitParam');
       final res = await http.get(
         uri,
@@ -183,7 +184,8 @@ class WeatherService {
     }
 
     try {
-      final loc = location.isEmpty ? '/' : '/${Uri.encodeComponent(location)}';
+      final encodedLoc = location.isEmpty ? '' : Uri.encodeFull(location);
+      final loc = location.isEmpty ? '/' : '/$encodedLoc';
       final uri = Uri.parse('$_wttrBaseUrl$loc?format=j1');
       final res = await http.get(
         uri,

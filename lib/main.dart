@@ -5324,7 +5324,10 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
 
   Future<void> _toggleManualMicInner() async {
     if (_isSpeaking) {
+      final savedOnComplete = _ttsService.onComplete;
+      _ttsService.onComplete = null;
       await _ttsService.stop();
+      _ttsService.onComplete = savedOnComplete;
       if (!mounted) return;
       setState(() => _isSpeaking = false);
       _suspendWakeWord = false;
