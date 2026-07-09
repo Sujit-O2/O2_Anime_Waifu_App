@@ -5434,40 +5434,42 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
               ),
               leadingWidth: 50,
               leading: Builder(
-                builder: (ctx) => Padding(
-                  padding: const EdgeInsets.only(left: 8),
-                  child: Container(
-                    height: 40,
-                    width: 40,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          theme.colorScheme.primary.withValues(alpha: 0.15),
-                          theme.colorScheme.primary.withValues(alpha: 0.05),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Material(
-                      color: Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
-                      child: InkWell(
+                builder: (ctx) => GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTap: () {
+                    if (_hapticFeedbackEnabled) {
+                      HapticFeedback.selectionClick();
+                    }
+                    Scaffold.of(ctx).openDrawer();
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: Container(
+                      height: 40,
+                      width: 40,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            theme.colorScheme.primary.withValues(alpha: 0.15),
+                            theme.colorScheme.primary.withValues(alpha: 0.05),
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
                         borderRadius: BorderRadius.circular(12),
-                        onTap: () {
-                          if (_hapticFeedbackEnabled) {
-                            HapticFeedback.selectionClick();
-                          }
-                          Scaffold.of(ctx).openDrawer();
-                        },
-                        child:
-                            Icon(Icons.menu_rounded, color: primary, size: 22),
+                      ),
+                        child: Material(
+                          color: Colors.transparent,
+                          borderRadius: BorderRadius.circular(12),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Icon(Icons.menu_rounded, color: primary, size: 22),
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
               title: GestureDetector(
                 behavior: HitTestBehavior.translucent,
                 onTap: () {
@@ -5530,77 +5532,80 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
                   ),
                 const SizedBox(width: 4),
                 // Notification bell
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Container(
-                    height: 40,
-                    width: 40,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: _hasUnreadNotifs
-                            ? [
-                                primary.withValues(alpha: 0.2),
-                                primary.withValues(alpha: 0.1)
-                              ]
-                            : [tokens.panelElevated, tokens.panel],
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: _hasUnreadNotifs
-                            ? primary.withValues(alpha: 0.4)
-                            : tokens.outline.withValues(alpha: 0.3),
-                      ),
-                    ),
-                    child: Material(
-                      color: Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
-                      child: InkWell(
+                GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTap: () {
+                    if (_hapticFeedbackEnabled) {
+                      HapticFeedback.selectionClick();
+                    }
+                    setState(() {
+                      _navIndex = 1;
+                      _hasUnreadNotifs = false;
+                    });
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: Container(
+                      height: 40,
+                      width: 40,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: _hasUnreadNotifs
+                              ? [
+                                  primary.withValues(alpha: 0.2),
+                                  primary.withValues(alpha: 0.1)
+                                ]
+                              : [tokens.panelElevated, tokens.panel],
+                        ),
                         borderRadius: BorderRadius.circular(12),
-                        onTap: () {
-                          if (_hapticFeedbackEnabled) {
-                            HapticFeedback.selectionClick();
-                          }
-                          setState(() {
-                            _navIndex = 1;
-                            _hasUnreadNotifs = false;
-                          });
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.all(8),
-                          child: Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              Icon(
-                                  _hasUnreadNotifs
-                                      ? Icons.notifications_active_rounded
-                                      : Icons.notifications_outlined,
-                                  color: _hasUnreadNotifs
-                                      ? theme.colorScheme.primary
-                                      : theme.colorScheme.onSurface,
-                                  size: 22),
-                              if (_navIndex != 1 && _hasUnreadNotifs)
-                                Positioned(
-                                  top: -3,
-                                  right: -3,
-                                  child: AnimatedOpacity(
-                                    opacity: _hasUnreadNotifs ? 1.0 : 0.0,
-                                    duration: const Duration(milliseconds: 200),
-                                    child: Container(
-                                      width: 10,
-                                      height: 10,
-                                      decoration: BoxDecoration(
-                                        color: Colors.redAccent,
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color:
-                                              theme.scaffoldBackgroundColor,
-                                          width: 1.5,
+                        border: Border.all(
+                          color: _hasUnreadNotifs
+                              ? primary.withValues(alpha: 0.4)
+                              : tokens.outline.withValues(alpha: 0.3),
+                        ),
+                      ),
+                      child: Material(
+                        color: Colors.transparent,
+                        borderRadius: BorderRadius.circular(12),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                Icon(
+                                    _hasUnreadNotifs
+                                        ? Icons.notifications_active_rounded
+                                        : Icons.notifications_outlined,
+                                    color: _hasUnreadNotifs
+                                        ? theme.colorScheme.primary
+                                        : theme.colorScheme.onSurface,
+                                    size: 22),
+                                if (_navIndex != 1 && _hasUnreadNotifs)
+                                  Positioned(
+                                    top: -3,
+                                    right: -3,
+                                    child: AnimatedOpacity(
+                                      opacity: _hasUnreadNotifs ? 1.0 : 0.0,
+                                      duration: const Duration(milliseconds: 200),
+                                      child: Container(
+                                        width: 10,
+                                        height: 10,
+                                        decoration: BoxDecoration(
+                                          color: Colors.redAccent,
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color:
+                                                theme.scaffoldBackgroundColor,
+                                            width: 1.5,
+                                          ),
                                         ),
                                       ),
                                     ),
                                   ),
-                                ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),

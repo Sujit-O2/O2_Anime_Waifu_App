@@ -224,25 +224,29 @@ class _SpinnerWheelPageState extends State<SpinnerWheelPage>
             ),
 
           // Spin button
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 14, 24, 8),
-            child: SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _spinning ? null : _spin,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.pinkAccent,
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor:
-                      Colors.pinkAccent.withValues(alpha: 0.3),
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+          GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTap: _spinning ? null : _spin,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 14, 24, 8),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _spinning ? null : _spin,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.pinkAccent,
+                    foregroundColor: Colors.white,
+                    disabledBackgroundColor:
+                        Colors.pinkAccent.withValues(alpha: 0.3),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14)),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                  child: Text(_spinning ? 'Spinning...' : 'SPIN!',
+                      style: GoogleFonts.outfit(
+                          fontSize: 16, fontWeight: FontWeight.w900)),
                 ),
-                child: Text(_spinning ? 'Spinning...' : 'SPIN!',
-                    style: GoogleFonts.outfit(
-                        fontSize: 16, fontWeight: FontWeight.w900)),
               ),
             ),
           ),

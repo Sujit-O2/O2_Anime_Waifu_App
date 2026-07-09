@@ -229,10 +229,10 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
                     const SizedBox(height: 12),
 
                     // Transform button
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
-                      child: GestureDetector(
-                        onTap: _transform,
+                    GestureDetector(
+                      onTap: _transform,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
                         child: Container(
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           decoration: BoxDecoration(

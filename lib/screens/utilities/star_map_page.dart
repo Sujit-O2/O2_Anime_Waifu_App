@@ -653,10 +653,10 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
   }
 
   Widget _buildStarCard(_Star star) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
-      child: GestureDetector(
-        onTap: () => setState(() => _tappedIdx = null),
+    return GestureDetector(
+      onTap: () => setState(() => _tappedIdx = null),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeOut,

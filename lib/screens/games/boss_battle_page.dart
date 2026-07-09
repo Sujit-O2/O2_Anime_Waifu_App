@@ -249,10 +249,10 @@ class _BossBattlePageState extends State<BossBattlePage> with TickerProviderStat
             const SizedBox(height: 16),
             ...List.generate(_options.length, (i) => AnimatedEntry(
               index: 3 + i,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                child: GestureDetector(
-                  onTap: () => _answer(_options[i]),
+              child: GestureDetector(
+                onTap: () => _answer(_options[i]),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 300),
                     padding: const EdgeInsets.all(14),

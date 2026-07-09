@@ -289,14 +289,15 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
                                 ),
                               ),
                               if (_textCtrl.text.isNotEmpty)
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                      right: 8, bottom: 8),
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      _textCtrl.clear();
-                                      setState(() => _translated = '');
-                                    },
+                                GestureDetector(
+                                  behavior: HitTestBehavior.translucent,
+                                  onTap: () {
+                                    _textCtrl.clear();
+                                    setState(() => _translated = '');
+                                  },
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(
+                                        right: 8, bottom: 8),
                                     child: const Icon(Icons.close_rounded,
                                         color: Colors.white24, size: 16),
                                   ),
