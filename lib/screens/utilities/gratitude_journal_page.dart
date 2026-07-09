@@ -412,10 +412,11 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
           ),
         ),
         if (!_hasEntryToday())
-          Padding(
-            padding: const EdgeInsets.only(left: 6),
-            child: GestureDetector(
-              onTap: _addEntry,
+          GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTap: _addEntry,
+            child: Padding(
+              padding: const EdgeInsets.only(left: 6),
               child: Container(
                 width: 36, height: 36,
                 decoration: BoxDecoration(

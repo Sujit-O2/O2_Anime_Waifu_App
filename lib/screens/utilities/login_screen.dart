@@ -466,10 +466,11 @@ class _LoginScreenState extends State<LoginScreen>
                 if (!_isSignUp)
                   Align(
                     alignment: Alignment.centerRight,
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: GestureDetector(
-                        onTap: _resetPassword,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.translucent,
+                      onTap: _resetPassword,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 8),
                         child: Text('Forgot password?',
                             style: GoogleFonts.outfit(
                               color: const Color(0xFFFF0057).withValues(alpha: 0.7),

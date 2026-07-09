@@ -197,10 +197,11 @@ class _ThoughtToTextPageState extends State<ThoughtToTextPage> {
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       _label('RECENT (${_history.length})'),
       const SizedBox(height: 8),
-      ..._history.take(3).map((h) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: GestureDetector(
-          onTap: () => setState(() { _rawCtrl.text = h['raw']!; _structured = h['structured']!; }),
+      ..._history.take(3).map((h) => GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => setState(() { _rawCtrl.text = h['raw']!; _structured = h['structured']!; }),
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 8),
           child: Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(8)),

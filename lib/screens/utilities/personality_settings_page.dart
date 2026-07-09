@@ -327,74 +327,79 @@ class _PersonalitySettingsPageState extends State<PersonalitySettingsPage> {
                           ...AlterEgoMode.values.map((mode) {
                             final isSelected = _selectedMode == mode;
                             final color = Color(mode.color);
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: InkWell(
-                                borderRadius: BorderRadius.circular(18),
-                                onTap: () => _setMode(mode),
-                                child: Ink(
-                                  padding: const EdgeInsets.all(16),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(18),
-                                    color: isSelected
-                                        ? color.withValues(alpha: 0.16)
-                                        : Colors.white.withValues(alpha: 0.04),
-                                    border: Border.all(
+                            return GestureDetector(
+                              behavior: HitTestBehavior.translucent,
+                              onTap: () => _setMode(mode),
+                              child: Padding(
+                                padding: const EdgeInsets.only(bottom: 10),
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(18),
+                                  child: Ink(
+                                    padding: const EdgeInsets.all(16),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(18),
                                       color: isSelected
-                                          ? color.withValues(alpha: 0.42)
-                                          : Colors.white10,
+                                          ? color.withValues(alpha: 0.16)
+                                          : Colors.white
+                                              .withValues(alpha: 0.04),
+                                      border: Border.all(
+                                        color: isSelected
+                                            ? color.withValues(alpha: 0.42)
+                                            : Colors.white10,
+                                      ),
                                     ),
-                                  ),
-                                  child: Row(
-                                    children: <Widget>[
-                                      Container(
-                                        width: 44,
-                                        height: 44,
-                                        decoration: BoxDecoration(
-                                          color: color.withValues(alpha: 0.18),
-                                          borderRadius:
-                                              BorderRadius.circular(14),
-                                        ),
-                                        child: Center(
-                                          child: Text(
-                                            mode.emoji,
-                                            style:
-                                                const TextStyle(fontSize: 22),
+                                    child: Row(
+                                      children: <Widget>[
+                                        Container(
+                                          width: 44,
+                                          height: 44,
+                                          decoration: BoxDecoration(
+                                            color:
+                                                color.withValues(alpha: 0.18),
+                                            borderRadius:
+                                                BorderRadius.circular(14),
+                                          ),
+                                          child: Center(
+                                            child: Text(
+                                              mode.emoji,
+                                              style:
+                                                  const TextStyle(fontSize: 22),
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                      const SizedBox(width: 14),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: <Widget>[
-                                            Text(
-                                              mode.label,
-                                              style: GoogleFonts.outfit(
-                                                color: isSelected
-                                                    ? color
-                                                    : Colors.white,
-                                                fontWeight: FontWeight.w700,
+                                        const SizedBox(width: 14),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: <Widget>[
+                                              Text(
+                                                mode.label,
+                                                style: GoogleFonts.outfit(
+                                                  color: isSelected
+                                                      ? color
+                                                      : Colors.white,
+                                                  fontWeight: FontWeight.w700,
+                                                ),
                                               ),
-                                            ),
-                                            const SizedBox(height: 4),
-                                            Text(
-                                              mode.description,
-                                              style: GoogleFonts.outfit(
-                                                color: Colors.white60,
-                                                fontSize: 12,
+                                              const SizedBox(height: 4),
+                                              Text(
+                                                mode.description,
+                                                style: GoogleFonts.outfit(
+                                                  color: Colors.white60,
+                                                  fontSize: 12,
+                                                ),
                                               ),
-                                            ),
-                                          ],
+                                            ],
+                                          ),
                                         ),
-                                      ),
-                                      if (isSelected)
-                                        Icon(
-                                          Icons.check_circle_rounded,
-                                          color: color,
-                                        ),
-                                    ],
+                                        if (isSelected)
+                                          Icon(
+                                            Icons.check_circle_rounded,
+                                            color: color,
+                                          ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -519,7 +524,3 @@ class _TraitSliderCard extends StatelessWidget {
     );
   }
 }
-
-
-
-

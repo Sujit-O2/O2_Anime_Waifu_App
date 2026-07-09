@@ -731,22 +731,23 @@ class _NavItemWidgetState extends State<_NavItemWidget>
     final isActive = widget.isActive;
     final accent = isActive ? theme.colorScheme.primary : item.accentColor;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: GestureDetector(
-        onTapDown: _onTapDown,
-        onTapUp: _onTapUp,
-        onTapCancel: _onTapCancel,
-        onTap: () {
-          HapticFeedback.selectionClick();
-          Navigator.pop(context);
-          if (item.route != null) {
-            Navigator.pushNamed(context, item.route!);
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTapDown: _onTapDown,
+      onTapUp: _onTapUp,
+      onTapCancel: _onTapCancel,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        Navigator.pop(context);
+        if (item.route != null) {
+          Navigator.pushNamed(context, item.route!);
           } else if (item.index != null) {
             widget.onNavigate(item.index!);
           }
         },
-        child: ScaleTransition(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: ScaleTransition(
           scale: _scaleAnim,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),

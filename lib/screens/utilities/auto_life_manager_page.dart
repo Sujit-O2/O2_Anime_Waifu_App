@@ -257,10 +257,11 @@ class _AutoLifeManagerPageState extends State<AutoLifeManagerPage> {
         final done = t['done'] as bool;
         final typeColor = _typeColors[t['type']] ?? Colors.white38;
         final priorityColor = _priorityColors[t['priority']] ?? Colors.white38;
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: GestureDetector(
-            onTap: () => _toggleTask(i),
+        return GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () => _toggleTask(i),
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 8),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               padding: const EdgeInsets.all(12),

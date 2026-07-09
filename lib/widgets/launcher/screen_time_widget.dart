@@ -422,10 +422,11 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
             final exceeded = goalMin != null && app.ms > goalMin * 60000;
             final nearLimit = goalMin != null && app.ms > goalMin * 60000 * 0.8;
 
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 7),
-              child: GestureDetector(
-                onTap: () => _showGoalPicker(app.packageName, app.name, app.ms),
+            return GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () => _showGoalPicker(app.packageName, app.name, app.ms),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 7),
                 child: Row(
                   children: [
                     SizedBox(
