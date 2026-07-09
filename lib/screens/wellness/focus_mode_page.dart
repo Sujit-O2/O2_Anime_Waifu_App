@@ -299,26 +299,29 @@ class _FocusModePageState extends State<FocusModePage>
               child: Row(
                 children: _modes.map((mode) {
                   final isSelected = _selectedMode == mode;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 12),
-                    child: GestureDetector(
-                      onTap: () {
-                        if (_isRunning) return;
-                        HapticFeedback.lightImpact();
-                        if (!mounted) return;
-                        setState(() {
-                          _selectedMode = mode;
-                          _selectedMinutes = _modeDurations[mode]!;
-                          _remainingSeconds = _selectedMinutes * 60;
-                        });
-                      },
+                  return GestureDetector(
+                    behavior: HitTestBehavior.translucent,
+                    onTap: () {
+                      if (_isRunning) return;
+                      HapticFeedback.lightImpact();
+                      if (!mounted) return;
+                      setState(() {
+                        _selectedMode = mode;
+                        _selectedMinutes = _modeDurations[mode]!;
+                        _remainingSeconds = _selectedMinutes * 60;
+                      });
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 12),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
                         padding: const EdgeInsets.symmetric(
                             horizontal: 20, vertical: 12),
                         decoration: BoxDecoration(
                           gradient: isSelected ? V2Theme.primaryGradient : null,
-                          color: isSelected ? Colors.transparent : V2Theme.darkGlass,
+                          color: isSelected
+                              ? Colors.transparent
+                              : V2Theme.darkGlass,
                           borderRadius: BorderRadius.circular(25),
                           border: Border.all(
                               color: isSelected
@@ -375,7 +378,8 @@ class _FocusModePageState extends State<FocusModePage>
                         gradient: isSelected
                             ? V2Theme.primaryGradient.scale(0.5)
                             : null,
-                        color: isSelected ? Colors.transparent : V2Theme.darkGlass,
+                        color:
+                            isSelected ? Colors.transparent : V2Theme.darkGlass,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                             color: isSelected
@@ -520,6 +524,3 @@ class FocusSession {
         'completedAt': completedAt.toIso8601String()
       };
 }
-
-
-

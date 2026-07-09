@@ -141,10 +141,11 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
                     height: 32,
                     child: ListView.builder(
                 scrollDirection: Axis.horizontal, itemCount: _languages.length,
-                itemBuilder: (_, i) => Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: GestureDetector(
-                    onTap: () => setState(() => _targetLang = _languages[i]),
+                itemBuilder: (_, i) => GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTap: () => setState(() => _targetLang = _languages[i]),
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 6),
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       decoration: BoxDecoration(

@@ -614,10 +614,11 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
     bool value,
     ValueChanged<bool> onChanged,
   ) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: GestureDetector(
-        onTap: () => onChanged(!value),
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: () => onChanged(!value),
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 6),
         child: Row(
           children: [
             Container(

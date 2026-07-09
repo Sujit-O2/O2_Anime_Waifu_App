@@ -150,83 +150,87 @@ class UltimatesHubPage extends StatelessWidget {
     final color = Color(ult['color'] as int);
     final tags = ult['tags'] as List<String>;
 
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () => Navigator.pushNamed(context, ult['route'] as String),
-          borderRadius: BorderRadius.circular(14),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: const Color(0xFF111122),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: color.withAlpha(80)),
-              gradient: LinearGradient(
-                colors: [color.withAlpha(20), const Color(0xFF111122)],
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-              ),
-            ),
-            child: Row(children: [
-              // Index badge
-              Container(
-                width: 28,
-                height: 28,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: color.withAlpha(30),
-                  border: Border.all(color: color.withAlpha(120)),
-                ),
-                child: Center(
-                  child: Text('${index + 1}',
-                      style: TextStyle(
-                          color: color,
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold)),
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: () => Navigator.pushNamed(context, ult['route'] as String),
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: const Color(0xFF111122),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: color.withAlpha(80)),
+                gradient: LinearGradient(
+                  colors: [color.withAlpha(20), const Color(0xFF111122)],
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
                 ),
               ),
-              const SizedBox(width: 12),
-              // Icon
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: color.withAlpha(25),
-                ),
-                child: Icon(ult['icon'] as IconData, color: color, size: 26),
-              ),
-              const SizedBox(width: 14),
-              // Text
-              Expanded(
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                  Text(ult['title'] as String,
-                      style: GoogleFonts.orbitron(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 3),
-                  Text(ult['subtitle'] as String,
-                      style: const TextStyle(
-                          color: Colors.white54, fontSize: 11)),
-                  const SizedBox(height: 6),
-                  Wrap(
-                    spacing: 4,
-                    children: [
-                      _tag('Impact: ${ult['impact']}', color),
-                      ...tags.map((t) => _tag(t, Colors.white24)),
-                    ],
+              child: Row(children: [
+                // Index badge
+                Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: color.withAlpha(30),
+                    border: Border.all(color: color.withAlpha(120)),
                   ),
-                ]),
-              ),
-              const SizedBox(width: 8),
-              Icon(Icons.chevron_right, color: color.withAlpha(150), size: 20),
-            ]),
+                  child: Center(
+                    child: Text('${index + 1}',
+                        style: TextStyle(
+                            color: color,
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold)),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                // Icon
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: color.withAlpha(25),
+                  ),
+                  child: Icon(ult['icon'] as IconData, color: color, size: 26),
+                ),
+                const SizedBox(width: 14),
+                // Text
+                Expanded(
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(ult['title'] as String,
+                            style: GoogleFonts.orbitron(
+                                color: Colors.white,
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 3),
+                        Text(ult['subtitle'] as String,
+                            style: const TextStyle(
+                                color: Colors.white54, fontSize: 11)),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 4,
+                          children: [
+                            _tag('Impact: ${ult['impact']}', color),
+                            ...tags.map((t) => _tag(t, Colors.white24)),
+                          ],
+                        ),
+                      ]),
+                ),
+                const SizedBox(width: 8),
+                Icon(Icons.chevron_right,
+                    color: color.withAlpha(150), size: 20),
+              ]),
+            ),
           ),
         ),
       ),

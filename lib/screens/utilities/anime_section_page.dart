@@ -315,10 +315,11 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
   Widget _buildSourceChip(AnimeSource source, Color accent) {
     final isActive = AnimeService.currentSource == source;
     final color = _sourceColors[source] ?? accent;
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: GestureDetector(
-        onTap: () => _switchSource(source),
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: () => _switchSource(source),
+      child: Padding(
+        padding: const EdgeInsets.only(right: 8),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOutCubic,

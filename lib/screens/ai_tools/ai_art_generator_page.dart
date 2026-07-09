@@ -294,41 +294,48 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                   itemBuilder: (_, i) {
                     final p = _presets[i];
                     final isActive = _selectedStyle == p.suffix;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: Semantics(
-                        button: true,
-                        label: 'Art style ${p.label}',
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(16),
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              setState(() => _selectedStyle = p.suffix);
-                            },
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
-                              curve: Curves.easeOutCubic,
-                              padding: const EdgeInsets.symmetric(horizontal: 14),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(16),
-                                color: isActive
-                                    ? V2Theme.primaryColor.withValues(alpha: 0.22)
-                                    : Colors.white.withValues(alpha: 0.05),
-                                border: Border.all(
+                    return GestureDetector(
+                      behavior: HitTestBehavior.translucent,
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _selectedStyle = p.suffix);
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: Semantics(
+                          button: true,
+                          label: 'Art style ${p.label}',
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(16),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                curve: Curves.easeOutCubic,
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 14),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(16),
                                   color: isActive
                                       ? V2Theme.primaryColor
-                                      : Colors.white10,
+                                          .withValues(alpha: 0.22)
+                                      : Colors.white.withValues(alpha: 0.05),
+                                  border: Border.all(
+                                    color: isActive
+                                        ? V2Theme.primaryColor
+                                        : Colors.white10,
+                                  ),
                                 ),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  p.label,
-                                  style: GoogleFonts.outfit(
-                                    color: isActive ? Colors.white : Colors.white60,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
+                                child: Center(
+                                  child: Text(
+                                    p.label,
+                                    style: GoogleFonts.outfit(
+                                      color: isActive
+                                          ? Colors.white
+                                          : Colors.white60,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -598,6 +605,3 @@ class _GeneratedArt {
   final String revisedPrompt;
   final DateTime timestamp;
 }
-
-
-

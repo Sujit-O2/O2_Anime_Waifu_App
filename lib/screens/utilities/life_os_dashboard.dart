@@ -654,10 +654,11 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
               final i    = e.key;
               final task = e.value;
               final done = task['done'] as bool;
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: GestureDetector(
-                  onTap: () => _toggleTask(i),
+              return GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: () => _toggleTask(i),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
                   child: Row(children: [
                     AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
