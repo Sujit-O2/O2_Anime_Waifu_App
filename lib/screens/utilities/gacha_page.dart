@@ -260,10 +260,10 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
             ),
 
           // ── Roll button ──────────────────────────────────────────────────────
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-            child: GestureDetector(
-              onTap: _roll,
+          GestureDetector(
+            onTap: _roll,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 width: double.infinity,

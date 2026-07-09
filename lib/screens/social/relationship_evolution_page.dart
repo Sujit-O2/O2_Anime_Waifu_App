@@ -198,10 +198,10 @@ class _RelationshipEvolutionPageState extends State<RelationshipEvolutionPage>
       );
     }
     if (!_bonusAvailable) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: GestureDetector(
-        onTap: _claimBonus,
+    return GestureDetector(
+      onTap: _claimBonus,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(

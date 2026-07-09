@@ -371,14 +371,17 @@ class GlassCard extends StatelessWidget {
       return content;
     }
 
-    return Padding(
-      padding: margin,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(radius),
-          onTap: onTap,
-          child: cardBody,
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: onTap,
+      child: Padding(
+        padding: margin,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(radius),
+            child: cardBody,
+          ),
         ),
       ),
     );

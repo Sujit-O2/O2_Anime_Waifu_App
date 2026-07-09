@@ -228,13 +228,13 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
   }
 
   Widget _buildImageButton(Color accent) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      child: GestureDetector(
-        onTap: () {
-          HapticFeedback.selectionClick();
-          widget.onImagePick!();
-        },
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        widget.onImagePick!();
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.all(7),
@@ -265,21 +265,21 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
   }
 
   Widget _buildEmojiButton(Color accent) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: GestureDetector(
-        onTap: () {
-          HapticFeedback.selectionClick();
-          final text = widget.controller.text;
-          final cursorPos = widget.controller.selection.baseOffset;
-          final newText = cursorPos >= 0 
-              ? '${text.substring(0, cursorPos)}💖${text.substring(cursorPos)}'
-              : '$text💖';
-          widget.controller.text = newText;
-          widget.controller.selection = TextSelection.fromPosition(
-            TextPosition(offset: cursorPos >= 0 ? cursorPos + 1 : newText.length),
-          );
-        },
+    return GestureDetector(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        final text = widget.controller.text;
+        final cursorPos = widget.controller.selection.baseOffset;
+        final newText = cursorPos >= 0 
+            ? '${text.substring(0, cursorPos)}💖${text.substring(cursorPos)}'
+            : '$text💖';
+        widget.controller.text = newText;
+        widget.controller.selection = TextSelection.fromPosition(
+          TextPosition(offset: cursorPos >= 0 ? cursorPos + 1 : newText.length),
+        );
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2),
         child: Container(
           width: 28,
           height: 28,
@@ -372,24 +372,24 @@ Widget _buildTextField() {
   }
 
   Widget _buildActionButton(Color accent) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      child: AnimatedBuilder(
-        animation: _sendMorph,
-        builder: (_, __) {
-          final isSend = _sendMorph.value > 0.5;
-          return GestureDetector(
-            onTap: widget.isListening
-                ? () {
-                    HapticFeedback.heavyImpact();
-                    widget.onMicTap();
-                  }
-                : isSend
-                    ? _handleSend
-                    : () {
-                        HapticFeedback.heavyImpact();
-                        widget.onMicTap();
-                      },
+    return AnimatedBuilder(
+      animation: _sendMorph,
+      builder: (_, __) {
+        final isSend = _sendMorph.value > 0.5;
+        return GestureDetector(
+          onTap: widget.isListening
+              ? () {
+                  HapticFeedback.heavyImpact();
+                  widget.onMicTap();
+                }
+              : isSend
+                  ? _handleSend
+                  : () {
+                      HapticFeedback.heavyImpact();
+                      widget.onMicTap();
+                    },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 250),
               width: 42,
@@ -444,9 +444,9 @@ Widget _buildTextField() {
                             size: 20),
               ),
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 

@@ -210,10 +210,10 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
             ),
           ),
           if (!_loading && _chapters.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-              child: GestureDetector(
-                onTap: _continueStory,
+            GestureDetector(
+              onTap: _continueStory,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                 child: Container(
                   width: double.infinity, padding: const EdgeInsets.symmetric(vertical: 16),
                   decoration: BoxDecoration(

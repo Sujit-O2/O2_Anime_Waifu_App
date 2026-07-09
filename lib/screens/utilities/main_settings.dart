@@ -3556,76 +3556,79 @@ extension _MainSettingsExtension on _ChatHomePageState {
     builder: (context) {
       final theme = Theme.of(context);
       final tokens = context.appTokens;
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        child: InkWell(
-          onTap: () => onChanged(!value),
-          borderRadius: BorderRadius.circular(14),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: value
-                  ? activeColor.withValues(alpha: 0.06)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Row(
-              children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 220),
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    gradient: value
-                        ? LinearGradient(
-                            colors: [
-                              activeColor.withValues(alpha: 0.28),
-                              activeColor.withValues(alpha: 0.10),
-                            ],
-                          )
-                        : LinearGradient(
-                            colors: [
-                              tokens.panelElevated,
-                              tokens.panelMuted,
-                            ],
-                          ),
-                    border: Border.all(
-                      color: value
-                          ? activeColor.withValues(alpha: 0.35)
-                          : tokens.outline,
+      return GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => onChanged(!value),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: value
+                    ? activeColor.withValues(alpha: 0.06)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      gradient: value
+                          ? LinearGradient(
+                              colors: [
+                                activeColor.withValues(alpha: 0.28),
+                                activeColor.withValues(alpha: 0.10),
+                              ],
+                            )
+                          : LinearGradient(
+                              colors: [
+                                tokens.panelElevated,
+                                tokens.panelMuted,
+                              ],
+                            ),
+                      border: Border.all(
+                        color: value
+                            ? activeColor.withValues(alpha: 0.35)
+                            : tokens.outline,
+                      ),
+                    ),
+                    child: Icon(
+                      icon,
+                      color: value ? activeColor : tokens.textSoft,
+                      size: 18,
                     ),
                   ),
-                  child: Icon(
-                    icon,
-                    color: value ? activeColor : tokens.textSoft,
-                    size: 18,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(label,
+                            style: GoogleFonts.outfit(
+                                color: theme.colorScheme.onSurface,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 2),
+                        Text(subtitle,
+                            style: GoogleFonts.outfit(
+                                color: tokens.textMuted, fontSize: 11.2)),
+                      ],
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(label,
-                          style: GoogleFonts.outfit(
-                              color: theme.colorScheme.onSurface,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700)),
-                      const SizedBox(height: 2),
-                      Text(subtitle,
-                          style: GoogleFonts.outfit(
-                              color: tokens.textMuted, fontSize: 11.2)),
-                    ],
+                  const SizedBox(width: 10),
+                  Switch(
+                    value: value,
+                    onChanged: onChanged,
+                    activeColor: activeColor,
                   ),
-                ),
-                const SizedBox(width: 10),
-                Switch(
-                  value: value,
-                  onChanged: onChanged,
-                  activeColor: activeColor,
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

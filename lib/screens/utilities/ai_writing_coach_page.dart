@@ -464,12 +464,12 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
           ),
           const SizedBox(height: 12),
           // Analyze button
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: GestureDetector(
-              onTap: _inputCtrl.text.trim().isEmpty || _analyzing
-                  ? null
-                  : _analyze,
+          GestureDetector(
+            onTap: _inputCtrl.text.trim().isEmpty || _analyzing
+                ? null
+                : _analyze,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 width: double.infinity,

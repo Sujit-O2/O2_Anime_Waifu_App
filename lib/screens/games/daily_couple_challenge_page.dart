@@ -281,10 +281,10 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
             ),
             const Spacer(),
             if (!_completed)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-                child: GestureDetector(
-                  onTap: _markComplete,
+              GestureDetector(
+                onTap: _markComplete,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
                   child: Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 18),
