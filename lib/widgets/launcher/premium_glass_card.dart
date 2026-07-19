@@ -24,10 +24,10 @@ class PremiumGlassCard extends StatelessWidget {
     this.onTap,
     this.gradient,
     this.accentColor,
-    this.borderWidth = 0.8,
+    this.borderWidth = 1.0,
     this.blurSigma = 14.0,
-    this.padding = const EdgeInsets.all(14),
-    this.radius = 20.0,
+    this.padding = const EdgeInsets.all(16),
+    this.radius = 14.0,
   });
 
   @override
@@ -41,7 +41,9 @@ class PremiumGlassCard extends StatelessWidget {
     // fake frosted glass with a translucent tinted fill over the dark aurora —
     // visually close, but essentially free. (The dock/nav keep a real blur;
     // there are only one or two of those.)
-    return Material(
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 72),
+      child: Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
@@ -62,26 +64,27 @@ class PremiumGlassCard extends StatelessWidget {
                 ),
             borderRadius: br,
             border: Border.all(
-              color: accent.withValues(alpha: 0.18),
+              color: accent.withValues(alpha: 0.22),
               width: borderWidth,
             ),
             boxShadow: [
               BoxShadow(
-                color: accent.withValues(alpha: 0.12),
-                blurRadius: 24,
-                spreadRadius: -10,
-                offset: const Offset(0, 8),
+                color: accent.withValues(alpha: 0.10),
+                blurRadius: 18,
+                spreadRadius: -12,
+                offset: const Offset(0, 10),
               ),
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.26),
-                blurRadius: 16,
-                spreadRadius: -6,
-                offset: const Offset(0, 6),
+                color: Colors.black.withValues(alpha: 0.30),
+                blurRadius: 18,
+                spreadRadius: -10,
+                offset: const Offset(0, 10),
               ),
             ],
           ),
           child: child,
         ),
+      ),
       ),
     );
   }
@@ -107,11 +110,12 @@ class GlassCardHeader extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 22,
-          height: 22,
+          width: 24,
+          height: 24,
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(6),
+            borderRadius: BorderRadius.circular(7),
+            border: Border.all(color: color.withValues(alpha: 0.20)),
           ),
           child: Icon(
             icon,
@@ -123,11 +127,13 @@ class GlassCardHeader extends StatelessWidget {
         Text(
           title.toUpperCase(),
           style: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.4),
+            color: Colors.white.withValues(alpha: 0.58),
             fontSize: 9,
             fontWeight: FontWeight.w700,
-            letterSpacing: 2,
+            letterSpacing: 1.4,
           ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
       ],
     );

@@ -221,8 +221,11 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                       children: [
                         Text(
                           'NOTIFICATIONS',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.outfit(
                             color: Colors.white,
+                            fontSize: 16,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 1.5,
                           ),
@@ -347,6 +350,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                       color: Colors.greenAccent,
                     ),
                   ),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: StatCard(
                       title: 'Muted',
@@ -357,6 +361,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                   ),
                 ],
               ),
+              const SizedBox(height: 12),
               Row(
                 children: [
                   const Expanded(
@@ -367,6 +372,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                       color: V2Theme.secondaryColor,
                     ),
                   ),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: StatCard(
                       title: 'Mode',
@@ -423,12 +429,15 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
         ),
       ),
       child: SwitchListTile(
+        minTileHeight: 64,
         secondary: Icon(
           item.icon,
           color: item.enabled ? item.color : Colors.white24,
         ),
         title: Text(
           item.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: GoogleFonts.outfit(
             color: item.enabled ? Colors.white : Colors.white54,
             fontSize: 13,
@@ -437,6 +446,8 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
         ),
         subtitle: Text(
           item.subtitle,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
           style: GoogleFonts.outfit(
             color: Colors.white38,
             fontSize: 11,

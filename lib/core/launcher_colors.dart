@@ -15,25 +15,25 @@ class LauncherColors {
   static const Color surfaceDark = Color(0xFF08000F);
   static const Color surfaceLight = Color(0xFF2A1025);
 
-  static Color glass(Color c) => c.withValues(alpha: 0.08);
-  static Color glassStrong(Color c) => c.withValues(alpha: 0.15);
-  static Color text(Color c) => c.withValues(alpha: 0.7);
-  static Color textMuted(Color c) => c.withValues(alpha: 0.3);
+  static Color glass(Color c) => c.withValues(alpha: 0.10);
+  static Color glassStrong(Color c) => c.withValues(alpha: 0.20);
+  static Color text(Color c) => c.withValues(alpha: 0.82);
+  static Color textMuted(Color c) => c.withValues(alpha: 0.48);
 
   static const sectionText = TextStyle(
     fontFamily: 'Outfit',
     fontSize: 10,
     fontWeight: FontWeight.w700,
-    letterSpacing: 2.5,
-    color: Color(0x4DFFFFFF),
+    letterSpacing: 1.4,
+    color: Color(0x99FFFFFF),
   );
 
   static const sectionHeader = TextStyle(
     fontFamily: 'Outfit',
     fontSize: 11,
     fontWeight: FontWeight.w700,
-    letterSpacing: 1.5,
-    color: Color(0x80FFFFFF),
+    letterSpacing: 1.0,
+    color: Color(0xB3FFFFFF),
   );
 
   static LinearGradient accentGradient = const LinearGradient(
@@ -47,20 +47,22 @@ class LauncherColors {
     end: Alignment.bottomRight,
     colors: [
       Colors.white.withValues(alpha: 0.05),
-      Colors.white.withValues(alpha: 0.02),
+      Colors.white.withValues(alpha: 0.035),
     ],
   );
 
-  static List<BoxShadow> glassShadow(Color accent, {double opacity = 0.04}) => [
+  static List<BoxShadow> glassShadow(Color accent, {double opacity = 0.07}) => [
     BoxShadow(
       color: accent.withValues(alpha: opacity),
-      blurRadius: 16,
-      spreadRadius: -4,
+      blurRadius: 18,
+      spreadRadius: -10,
+      offset: const Offset(0, 8),
     ),
     BoxShadow(
-      color: Colors.black.withValues(alpha: 0.2),
-      blurRadius: 12,
-      spreadRadius: -4,
+      color: Colors.black.withValues(alpha: 0.30),
+      blurRadius: 18,
+      spreadRadius: -12,
+      offset: const Offset(0, 10),
     ),
   ];
 }

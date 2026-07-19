@@ -15,7 +15,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
         Navigator.pop(context);
       },
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 8),
+        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           curve: Curves.easeOut,
@@ -134,7 +134,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
         onTap();
       },
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         child: Material(
           color: Colors.transparent,
           borderRadius: BorderRadius.circular(12),
@@ -232,7 +232,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
       String title, IconData icon, Color color, List<Widget> children,
       {String? badge}) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
         gradient: LinearGradient(
@@ -262,7 +262,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
           collapsedIconColor: tokens.textMuted,
           iconColor: color,
           childrenPadding: const EdgeInsets.only(bottom: 8),
-          tilePadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          tilePadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
           collapsedShape:
@@ -339,20 +339,21 @@ extension _MainDrawerExtension on _ChatHomePageState {
   // ═══ STAT ITEM ═══
   Widget _statItem(IconData icon, String value, String label, Color color) {
     return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Container(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(12),
             color: color.withValues(alpha: 0.15),
           ),
-          child: Icon(icon, color: color, size: 18),
+          child: Icon(icon, color: color, size: 20),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         Text(value,
             style: GoogleFonts.outfit(
               color: colors.onSurface,
-              fontSize: 14,
+              fontSize: 15,
               fontWeight: FontWeight.w800,
             )),
         Text(label,
@@ -516,7 +517,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
         onTap: onTap,
         child: Container(
           margin: const EdgeInsets.only(bottom: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             color: color.withValues(alpha: 0.08),
@@ -798,8 +799,8 @@ extension _MainDrawerExtension on _ChatHomePageState {
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 3,
                     childAspectRatio: 1.1,
-                    crossAxisSpacing: 10,
-                    mainAxisSpacing: 10,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
                   ),
                   itemCount: availableFeatures.length,
                   itemBuilder: (ctx, i) {
@@ -839,7 +840,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
       behavior: HitTestBehavior.translucent,
       onTap: () => _showFavoritesCustomizationDialog(context),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
@@ -879,7 +880,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
         updateState(() => _navIndex = 2);
       },
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 14),

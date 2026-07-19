@@ -3322,7 +3322,12 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       ));
     } else if (status == 'done' || status == 'notListening') {
       if (_isManualMicSession) {
-        _isManualMicSession = false;
+        // Manual voice typing still needs the final transcription callback.
+        // Clearing this flag here routes dictated text through the wake-word
+        // path instead of placing it in the input field for the send button.
+        unawaited(_setBackgroundIdleNotification());
+        if (mounted) setState(() {});
+        return;
       }
       unawaited(_setBackgroundIdleNotification());
       if (!_lastWakeResultHadCommand && !_isManualMicSession) {
@@ -3673,6 +3678,33 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       status: isFinal ? 'Processing...' : 'Listening...',
       transcript: text,
     ));
+
+    // Manual mic is voice typing: put recognized speech in the input field and
+    // let the user review it before tapping send.
+    if (_isManualMicSession) {
+      if (text.isNotEmpty) {
+        final cleaned = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+        setState(() {
+          _textController.text = cleaned;
+          _textController.selection = TextSelection.collapsed(
+            offset: cleaned.length,
+          );
+          _currentVoiceText = cleaned;
+        });
+      } else if (isFinal) {
+        setState(() => _currentVoiceText = '');
+      }
+      if (isFinal) {
+        _isManualMicSession = false;
+        _suspendWakeWord = false;
+        unawaited(_setBackgroundIdleNotification());
+        if (!_isAutoListening) {
+          unawaited(_ensureWakeWordActive());
+        }
+      }
+      _scrollToBottom();
+      return;
+    }
 
     setState(() {
       if (!isFinal) {
@@ -6767,20 +6799,6 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
               style: style
                   .font(9, textColor.withValues(alpha: 0.4))
                   .copyWith(fontStyle: FontStyle.italic),
-            ),
-          ),
-        ],
-        if (_showMessageTimestamps) ...[
-          const SizedBox(height: 4),
-          Align(
-            alignment: Alignment.centerRight,
-            child: Text(
-              "${msg.timestamp.hour.toString().padLeft(2, '0')}:${msg.timestamp.minute.toString().padLeft(2, '0')}",
-              textAlign: TextAlign.right,
-              style: style.font(8, textColor.withValues(alpha: 0.68)).copyWith(
-                    fontWeight: FontWeight.w400,
-                    letterSpacing: 0.5,
-                  ),
             ),
           ),
         ],
