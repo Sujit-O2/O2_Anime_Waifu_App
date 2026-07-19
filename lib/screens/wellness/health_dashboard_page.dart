@@ -301,11 +301,13 @@ class _HealthDashboardPageState extends State<HealthDashboardPage>
   Widget _stepButton(IconData icon, VoidCallback onTap) {
     return GestureDetector(
       onTap: onTap,
+      behavior: HitTestBehavior.opaque,
       child: Container(
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
         margin: const EdgeInsets.symmetric(horizontal: 2),
-        padding: const EdgeInsets.all(4),
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF4CAF50).withValues(alpha: 0.2)),
-        child: Icon(icon, color: const Color(0xFF4CAF50), size: 16),
+        child: Icon(icon, color: const Color(0xFF4CAF50), size: 22),
       ),
     );
   }
