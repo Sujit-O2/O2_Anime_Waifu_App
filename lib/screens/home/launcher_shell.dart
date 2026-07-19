@@ -92,7 +92,7 @@ class _LauncherShellState extends State<LauncherShell> {
                 ),
                 // Back-to-launcher button on the Chat tab. The bottom nav is
                 // hidden there, so without this there's no visible way home.
-                if (_currentIndex == 1)
+                 if (_currentIndex == 1)
                   Positioned(
                     top: MediaQuery.of(context).padding.top +
                         kToolbarHeight +
@@ -104,8 +104,8 @@ class _LauncherShellState extends State<LauncherShell> {
                         _switchTab(0);
                       },
                       child: Container(
-                        width: 36,
-                        height: 36,
+                        width: 48,
+                        height: 48,
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.5),
                           shape: BoxShape.circle,
@@ -124,7 +124,7 @@ class _LauncherShellState extends State<LauncherShell> {
                         child: Icon(
                           Icons.home_rounded,
                           color: Colors.white.withValues(alpha: 0.9),
-                          size: 18,
+                          size: 20,
                         ),
                       ),
                     ),
@@ -236,7 +236,7 @@ class _NavItem extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 250),
         curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: isSelected
             ? BoxDecoration(
                 gradient: LinearGradient(
@@ -353,8 +353,8 @@ class _AppDrawerOverlayState extends State<_AppDrawerOverlay>
                   right: 16,                    child: GestureDetector(
                     onTap: _close,
                     child: Container(
-                      width: 36,
-                      height: 36,
+                      width: 48,
+                      height: 48,
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
@@ -362,7 +362,7 @@ class _AppDrawerOverlayState extends State<_AppDrawerOverlay>
                       child: Icon(
                         Icons.close_rounded,
                         color: Colors.white.withValues(alpha: 0.7),
-                        size: 20,
+                        size: 22,
                       ),
                     ),
                   ),

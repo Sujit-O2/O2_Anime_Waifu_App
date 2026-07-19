@@ -92,11 +92,11 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
                 GestureDetector(
                   onTap: () => widget.onClose != null ? widget.onClose!() : Navigator.of(context).pop(),
                   child: Container(
-                    width: 36,
-                    height: 36,
+                    width: 48,
+                    height: 48,
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                     child: Icon(
                       Icons.keyboard_arrow_down_rounded,
@@ -147,7 +147,7 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
                     color: Colors.white.withValues(alpha: 0.4),
                     size: 18,
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: TextField(
                       controller: _searchController,
@@ -198,22 +198,41 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
                   )
                 : _filteredApps.isEmpty
                     ? Center(
-                        child: Text(
-                          'No apps found',
-                          style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.4),
-                            fontSize: 14,
-                          ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.search_off_rounded,
+                              color: Colors.white.withValues(alpha: 0.25),
+                              size: 44,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              'No apps found',
+                              style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.5),
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Try a different search',
+                              style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.3),
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
                         ),
                       )
                     : GridView.builder(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 8),
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                         gridDelegate:
                             const SliverGridDelegateWithFixedCrossAxisCount(
                           crossAxisCount: 4,
-                          mainAxisSpacing: 16,
-                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
                           childAspectRatio: 0.85,
                         ),
                         itemCount: _filteredApps.length,
@@ -245,56 +264,65 @@ class _AppTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.06),
-              ),
-            ),
-            child: app is ApplicationWithIcon
-                ? ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.memory(
-                      (app as ApplicationWithIcon).icon,
-                      width: 48,
-                      height: 48,
-                      fit: BoxFit.cover,
-                    ),
-                  )
-                : Center(
-                    child: Text(
-                      app.appName.isNotEmpty
-                          ? app.appName[0].toUpperCase()
-                          : '?',
-                      style: GoogleFonts.outfit(
-                        color: Colors.white.withValues(alpha: 0.7),
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        splashColor: Colors.white.withValues(alpha: 0.08),
+        highlightColor: Colors.white.withValues(alpha: 0.04),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.06),
                   ),
+                ),
+                child: app is ApplicationWithIcon
+                    ? ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.memory(
+                          (app as ApplicationWithIcon).icon,
+                          width: 48,
+                          height: 48,
+                          fit: BoxFit.cover,
+                        ),
+                      )
+                    : Text(
+                        app.appName.isNotEmpty
+                            ? app.appName[0].toUpperCase()
+                            : '?',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.7),
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                app.appName,
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.72),
+                  fontSize: 11,
+                  height: 1.1,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+              ),
+            ],
           ),
-          const SizedBox(height: 6),
-          Text(
-            app.appName,
-            style: GoogleFonts.outfit(
-              color: Colors.white.withValues(alpha: 0.7),
-              fontSize: 10,
-            ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            textAlign: TextAlign.center,
-          ),
-        ],
+        ),
       ),
     );
   }

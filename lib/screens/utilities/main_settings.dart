@@ -9,7 +9,8 @@ extension _MainSettingsExtension on _ChatHomePageState {
     return GestureDetector(
       onTap: () => unawaited(_setVoiceModel(id)),
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        constraints: const BoxConstraints(minHeight: 40),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
         decoration: BoxDecoration(
           gradient: sel
               ? tokens.glassGradient
@@ -23,12 +24,15 @@ extension _MainSettingsExtension on _ChatHomePageState {
           ),
         ),
         alignment: Alignment.center,
-        child: Text(
-          label,
-          style: GoogleFonts.outfit(
-              color: sel ? colors.primary : tokens.textSoft,
-              fontSize: 12,
-              fontWeight: sel ? FontWeight.bold : FontWeight.normal),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            style: GoogleFonts.outfit(
+                color: sel ? colors.primary : tokens.textSoft,
+                fontSize: 12,
+                fontWeight: sel ? FontWeight.bold : FontWeight.normal),
+          ),
         ),
       ),
     );
@@ -194,8 +198,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                     ),
                     if (_idleTimerEnabled)
                       Padding(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 8),
+                        padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -231,8 +234,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       curve: Curves.easeInOut,
                       child: _proactiveEnabled
                           ? Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 8),
+                              padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -351,7 +353,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                     Container(
                       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 12),
+                          horizontal: 12, vertical: 12),
                       decoration: BoxDecoration(
                         color: Colors.lightGreenAccent.withValues(alpha: 0.03),
                         borderRadius: BorderRadius.circular(12),
@@ -414,7 +416,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                     Container(
                       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 12),
+                          horizontal: 12, vertical: 12),
                       decoration: BoxDecoration(
                         color: Colors.tealAccent.withValues(alpha: 0.03),
                         borderRadius: BorderRadius.circular(12),
@@ -493,7 +495,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                     Container(
                       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 12),
+                          horizontal: 12, vertical: 12),
                       decoration: BoxDecoration(
                         color: Colors.lightBlueAccent.withValues(alpha: 0.03),
                         borderRadius: BorderRadius.circular(12),
@@ -547,7 +549,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                     Container(
                       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 12),
+                          horizontal: 12, vertical: 12),
                       decoration: BoxDecoration(
                         color: Colors.cyanAccent.withValues(alpha: 0.03),
                         borderRadius: BorderRadius.circular(12),
@@ -579,9 +581,22 @@ extension _MainSettingsExtension on _ChatHomePageState {
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             crossAxisCount: 3,
-                            mainAxisSpacing: 6,
-                            crossAxisSpacing: 6,
-                            childAspectRatio: 2.5,
+                            mainAxisSpacing: 8,
+                            crossAxisSpacing: 8,
+                            childAspectRatio: 2.6,
+                            children: [
+                              for (final v in ['autumn', 'diana', 'hannah', 'austin', 'daniel', 'troy'])
+                                _buildVoiceOption(context, v, v[0].toUpperCase() + v.substring(1)),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          GridView.count(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            crossAxisCount: 3,
+                            mainAxisSpacing: 8,
+                            crossAxisSpacing: 8,
+                            childAspectRatio: 2.6,
                             children: [
                               for (final v in ['autumn', 'diana', 'hannah', 'austin', 'daniel', 'troy'])
                                 _buildVoiceOption(context, v, v[0].toUpperCase() + v.substring(1)),
@@ -589,14 +604,14 @@ extension _MainSettingsExtension on _ChatHomePageState {
                           ),
                           const SizedBox(height: 10),
                           Text('🌙 Arabic', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 10, letterSpacing: 1)),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 8),
                           GridView.count(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
                             crossAxisCount: 3,
-                            mainAxisSpacing: 6,
-                            crossAxisSpacing: 6,
-                            childAspectRatio: 2.5,
+                            mainAxisSpacing: 8,
+                            crossAxisSpacing: 8,
+                            childAspectRatio: 2.6,
                             children: [
                               for (final v in ['aisha', 'lulwa', 'noura', 'abdullah', 'fahad', 'sultan'])
                                 _buildVoiceOption(context, v, v[0].toUpperCase() + v.substring(1)),
@@ -1095,7 +1110,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                     Container(
                       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 12),
+                          horizontal: 12, vertical: 12),
                       decoration: BoxDecoration(
                         color: Colors.amberAccent.withValues(alpha: 0.03),
                         borderRadius: BorderRadius.circular(12),
@@ -1152,7 +1167,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                     Container(
                       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 12),
+                          horizontal: 12, vertical: 12),
                       decoration: BoxDecoration(
                         color: Colors.amberAccent.withValues(alpha: 0.03),
                         borderRadius: BorderRadius.circular(12),
@@ -1221,7 +1236,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                     Container(
                       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 12),
+                          horizontal: 12, vertical: 12),
                       decoration: BoxDecoration(
                         color: Colors.cyanAccent.withValues(alpha: 0.03),
                         borderRadius: BorderRadius.circular(12),
@@ -2192,12 +2207,12 @@ extension _MainSettingsExtension on _ChatHomePageState {
     final tokens = context.appTokens;
     return RepaintBoundary(
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 20),
+        padding: const EdgeInsets.only(bottom: 18),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
           Padding(
-            padding: const EdgeInsets.only(left: 8, bottom: 10, top: 4),
+            padding: const EdgeInsets.only(left: 8, right: 8, bottom: 8, top: 4),
             child: Row(
               children: [
                 Container(
@@ -2209,39 +2224,43 @@ extension _MainSettingsExtension on _ChatHomePageState {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(title,
-                    style: GoogleFonts.outfit(
-                        color: tokens.textSoft,
-                        fontSize: 11,
-                        letterSpacing: 2,
-                        fontWeight: FontWeight.w700)),
+                Expanded(
+                  child: Text(title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.outfit(
+                          color: tokens.textSoft,
+                          fontSize: 11,
+                          letterSpacing: 1.2,
+                          fontWeight: FontWeight.w800)),
+                ),
               ],
             ),
           ),
           Container(
             decoration: BoxDecoration(
               gradient: tokens.glassGradient,
-              color: tokens.panel.withValues(alpha: 0.94),
-              borderRadius: BorderRadius.circular(20),
+              color: tokens.panel.withValues(alpha: 0.97),
+              borderRadius: BorderRadius.circular(14),
               border: Border.all(color: tokens.outlineStrong),
               boxShadow: [
                 BoxShadow(
                   color: tokens.shadowColor,
-                  blurRadius: 22,
-                  offset: const Offset(0, 12),
-                  spreadRadius: -12,
+                  blurRadius: 18,
+                  offset: const Offset(0, 10),
+                  spreadRadius: -14,
                 ),
                 BoxShadow(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.08),
-                  blurRadius: 16,
+                  color: theme.colorScheme.primary.withValues(alpha: 0.06),
+                  blurRadius: 14,
                   offset: const Offset(0, 4),
                   spreadRadius: -10,
                 ),
               ],
             ),
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: const EdgeInsets.symmetric(vertical: 6),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -3560,25 +3579,27 @@ extension _MainSettingsExtension on _ChatHomePageState {
         behavior: HitTestBehavior.translucent,
         onTap: () => onChanged(!value),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
           child: InkWell(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              constraints: const BoxConstraints(minHeight: 60),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               decoration: BoxDecoration(
                 color: value
-                    ? activeColor.withValues(alpha: 0.06)
+                    ? activeColor.withValues(alpha: 0.08)
                     : Colors.transparent,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 220),
-                    width: 36,
-                    height: 36,
+                    width: 38,
+                    height: 38,
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(11),
                       gradient: value
                           ? LinearGradient(
                               colors: [
@@ -3608,16 +3629,23 @@ extension _MainSettingsExtension on _ChatHomePageState {
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.outfit(
                                 color: theme.colorScheme.onSurface,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700)),
+                                fontSize: 13.2,
+                                fontWeight: FontWeight.w800)),
                         const SizedBox(height: 2),
                         Text(subtitle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.outfit(
-                                color: tokens.textMuted, fontSize: 11.2)),
+                                color: tokens.textMuted,
+                                fontSize: 11.5,
+                                height: 1.25)),
                       ],
                     ),
                   ),

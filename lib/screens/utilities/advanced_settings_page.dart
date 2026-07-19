@@ -175,20 +175,26 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
               children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
                       onPressed: () => Navigator.pop(context),
                       icon: const Icon(
                         Icons.arrow_back_ios_new_rounded,
                         color: Colors.white70,
                       ),
                     ),
+                    const SizedBox(width: 4),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'ADVANCED SETTINGS',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.outfit(
                               color: Colors.white,
                               fontSize: 16,
@@ -198,6 +204,8 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                           ),
                           Text(
                             'Fine tune memory, wake sensitivity, and debug behavior',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.outfit(
                               color: Colors.white60,
                               fontSize: 11,
@@ -284,8 +292,6 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                   ),
                 ),
                 const SizedBox(height: 12),
-
-                const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
@@ -296,6 +302,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                         color: V2Theme.secondaryColor,
                       ),
                     ),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: StatCard(
                         title: 'Debug',
@@ -306,6 +313,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
@@ -316,6 +324,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                         color: V2Theme.primaryColor,
                       ),
                     ),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: StatCard(
                         title: 'Risk',

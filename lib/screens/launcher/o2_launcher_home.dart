@@ -468,15 +468,22 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                         physics: const AlwaysScrollableScrollPhysics(
                           parent: BouncingScrollPhysics(),
                         ),
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const SizedBox(height: 16),
-                            ..._buildOrderedSections(),
-                            // Bottom padding for dock
-                            const SizedBox(height: 96),
-                          ],
+                        padding: EdgeInsets.symmetric(
+                          horizontal: MediaQuery.sizeOf(context).width < 380 ? 16 : 20,
+                        ),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 760),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                const SizedBox(height: 14),
+                                ..._buildOrderedSections(),
+                                // Bottom padding for dock
+                                const SizedBox(height: 96),
+                              ],
+                            ),
+                          ),
                         ), // close inner Column
                       ), // close SingleChildScrollView
                     ), // close NotificationListener
@@ -516,8 +523,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                   child: GestureDetector(
                     onTap: _scrollToTop,
                     child: Container(
-                      width: 44,
-                      height: 44,
+                      width: 48,
+                      height: 48,
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
@@ -592,7 +599,12 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     final dateStr = '${_now.day}/${_now.month}/${_now.year}';
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: EdgeInsets.fromLTRB(
+        MediaQuery.sizeOf(context).width < 380 ? 16 : 20,
+        8,
+        MediaQuery.sizeOf(context).width < 380 ? 16 : 20,
+        0,
+      ),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
@@ -602,10 +614,10 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
               Colors.white.withValues(alpha: 0.02),
             ],
           ),
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: Colors.white.withValues(alpha: 0.08),
-            width: 0.5,
+            color: Colors.white.withValues(alpha: 0.12),
+            width: 0.8,
           ),
         ),
         child: Row(
@@ -1853,7 +1865,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
         }
         // Clean, consistent vertical rhythm between sections (no busy dividers).
         if (i < visibleOrder.length - 1) {
-          sections.add(const SizedBox(height: 24));
+          sections.add(const SizedBox(height: 18));
         }
       }
     }

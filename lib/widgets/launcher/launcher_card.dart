@@ -16,7 +16,7 @@ class LauncherCard extends StatefulWidget {
     this.margin,
     this.accentColor,
     this.onTap,
-    this.borderRadius = 18,
+    this.borderRadius = 14,
   });
 
   @override
@@ -70,12 +70,13 @@ class _LauncherCardState extends State<LauncherCard>
     final accent = widget.accentColor ?? LauncherColors.accent;
     final card = Container(
       margin: widget.margin,
+      constraints: const BoxConstraints(minHeight: 72),
       decoration: BoxDecoration(
         gradient: LauncherColors.glassGradient,
         borderRadius: BorderRadius.circular(widget.borderRadius),
         border: Border.all(
-          color: LauncherColors.glass(accent),
-          width: 0.5,
+          color: LauncherColors.glassStrong(accent),
+          width: 0.8,
         ),
         boxShadow: LauncherColors.glassShadow(accent),
       ),
@@ -92,7 +93,7 @@ class _LauncherCardState extends State<LauncherCard>
             splashColor: accent.withValues(alpha: 0.08),
             highlightColor: accent.withValues(alpha: 0.04),
             child: Padding(
-              padding: widget.padding ?? const EdgeInsets.all(14),
+              padding: widget.padding ?? const EdgeInsets.all(16),
               child: widget.child,
             ),
           ),

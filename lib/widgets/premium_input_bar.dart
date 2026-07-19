@@ -81,7 +81,11 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
     _chipSlide =
         CurvedAnimation(parent: _chipCtrl, curve: Curves.easeOutBack);
 
+    _hasText = widget.controller.text.trim().isNotEmpty;
     widget.controller.addListener(_onTextChanged);
+    if (_hasText) {
+      _sendMorphCtrl.value = 1;
+    }
 
     if (widget.smartReplies.isNotEmpty || widget.onSurpriseMe != null) {
       _showChips = true;
@@ -113,6 +117,12 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
   @override
   void didUpdateWidget(PremiumChatInputBar old) {
     super.didUpdateWidget(old);
+
+    if (widget.controller != old.controller) {
+      old.controller.removeListener(_onTextChanged);
+      widget.controller.addListener(_onTextChanged);
+      _onTextChanged();
+    }
 
     if (widget.isListening && !old.isListening) {
       _waveCtrl.repeat();
@@ -218,7 +228,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
                       : _buildTextField(),
                 ),
                 _buildActionButton(accent),
-                const SizedBox(width: 6),
+                const SizedBox(width: 4),
               ],
             ),
           ),
@@ -229,35 +239,40 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
 
   Widget _buildImageButton(Color accent) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () {
         HapticFeedback.selectionClick();
         widget.onImagePick!();
       },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.all(7),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: widget.hasImage
-                ? accent.withValues(alpha: 0.2)
-                : Colors.white.withValues(alpha: 0.06),
-            border: Border.all(
+      child: SizedBox(
+        width: 48,
+        height: 48,
+        child: Align(
+          alignment: Alignment.center,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.all(7),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
               color: widget.hasImage
-                  ? accent.withValues(alpha: 0.6)
-                  : Colors.white.withValues(alpha: 0.12),
-              width: 1,
+                  ? accent.withValues(alpha: 0.2)
+                  : Colors.white.withValues(alpha: 0.06),
+              border: Border.all(
+                color: widget.hasImage
+                    ? accent.withValues(alpha: 0.6)
+                    : Colors.white.withValues(alpha: 0.12),
+                width: 1,
+              ),
             ),
-          ),
-          child: Icon(
-            widget.hasImage
-                ? Icons.image_rounded
-                : Icons.add_photo_alternate_outlined,
-            color: widget.hasImage
-                ? accent
-                : Colors.white.withValues(alpha: 0.5),
-            size: 20,
+            child: Icon(
+              widget.hasImage
+                  ? Icons.image_rounded
+                  : Icons.add_photo_alternate_outlined,
+              color: widget.hasImage
+                  ? accent
+                  : Colors.white.withValues(alpha: 0.5),
+              size: 20,
+            ),
           ),
         ),
       ),
@@ -266,11 +281,12 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
 
   Widget _buildEmojiButton(Color accent) {
     return GestureDetector(
+      behavior: HitTestBehavior.opaque,
       onTap: () {
         HapticFeedback.selectionClick();
         final text = widget.controller.text;
         final cursorPos = widget.controller.selection.baseOffset;
-        final newText = cursorPos >= 0 
+        final newText = cursorPos >= 0
             ? '${text.substring(0, cursorPos)}💖${text.substring(cursorPos)}'
             : '$text💖';
         widget.controller.text = newText;
@@ -278,20 +294,24 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
           TextPosition(offset: cursorPos >= 0 ? cursorPos + 1 : newText.length),
         );
       },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2),
-        child: Container(
-          width: 28,
-          height: 28,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(6),
-            color: Colors.white.withValues(alpha: 0.05),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.08),
+      child: SizedBox(
+        width: 48,
+        height: 48,
+        child: Align(
+          alignment: Alignment.center,
+          child: Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              color: Colors.white.withValues(alpha: 0.05),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.08),
+              ),
             ),
-          ),
-          child: const Center(
-            child: Text('💖', style: TextStyle(fontSize: 14)),
+            child: const Center(
+              child: Text('💖', style: TextStyle(fontSize: 16)),
+            ),
           ),
         ),
       ),
@@ -375,8 +395,9 @@ Widget _buildTextField() {
     return AnimatedBuilder(
       animation: _sendMorph,
       builder: (_, __) {
-        final isSend = _sendMorph.value > 0.5;
+        final isSend = _hasText || _sendMorph.value > 0.5;
         return GestureDetector(
+          key: const ValueKey('chat_input_action_button'),
           onTap: widget.isListening
               ? () {
                   HapticFeedback.heavyImpact();
@@ -389,11 +410,11 @@ Widget _buildTextField() {
                       widget.onMicTap();
                     },
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 4),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 250),
-              width: 42,
-              height: 42,
+              width: 48,
+              height: 48,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: LinearGradient(

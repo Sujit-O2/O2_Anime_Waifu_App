@@ -51,6 +51,7 @@ class NeumorphicCard extends StatelessWidget {
 
     final card = Container(
       padding: padding,
+      alignment: Alignment.center,
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(radius),
@@ -76,12 +77,19 @@ class NeumorphicCard extends StatelessWidget {
     );
 
     if (onTap != null) {
-      return GestureDetector(
-        onTap: () {
-          HapticFeedback.lightImpact();
-          onTap!();
-        },
-        child: card,
+      return Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(radius),
+        child: InkWell(
+          onTap: () {
+            HapticFeedback.lightImpact();
+            onTap!();
+          },
+          borderRadius: BorderRadius.circular(radius),
+          splashColor: glow.withValues(alpha: 0.12),
+          highlightColor: glow.withValues(alpha: 0.06),
+          child: card,
+        ),
       );
     }
     return card;
@@ -163,10 +171,11 @@ class _NeonGlowBorderState extends State<NeonGlowBorder>
           width: widget.strokeWidth,
         ),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(widget.radius - widget.strokeWidth),
-        child: widget.child,
-      ),
+        child: ClipRRect(
+          borderRadius:
+              BorderRadius.circular((widget.radius - widget.strokeWidth / 2).clamp(0.0, double.infinity)),
+          child: widget.child,
+        ),
     );
   }
 }
@@ -365,52 +374,62 @@ class _FloatingActionChipState extends State<FloatingActionChip>
   Widget build(BuildContext context) {
     return ScaleTransition(
       scale: _scale,
-      child: GestureDetector(
-        onTap: () {
-          HapticFeedback.selectionClick();
-          widget.onTap();
-        },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(30),
-            gradient: LinearGradient(
-              colors: widget.active
-                  ? [widget.color, widget.color.withValues(alpha: 0.7)]
-                  : [
-                      widget.color.withValues(alpha: 0.15),
-                      widget.color.withValues(alpha: 0.08)
-                    ],
-            ),
-            border: Border.all(
-              color: widget.color.withValues(alpha: widget.active ? 0.8 : 0.4),
-            ),
-            boxShadow: widget.active
-                ? [
-                    BoxShadow(
-                        color: widget.color.withValues(alpha: 0.4),
-                        blurRadius: 12,
-                        spreadRadius: -2)
-                  ]
-                : [],
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(widget.icon,
-                  size: 16,
-                  color: widget.active ? Colors.white : widget.color),
-              const SizedBox(width: 6),
-              Text(
-                widget.label,
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                  color: widget.active ? Colors.white : widget.color,
-                ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(30),
+        child: InkWell(
+          onTap: () {
+            HapticFeedback.selectionClick();
+            widget.onTap();
+          },
+          borderRadius: BorderRadius.circular(30),
+          splashColor: widget.color.withValues(alpha: 0.2),
+          highlightColor: widget.color.withValues(alpha: 0.1),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            constraints: const BoxConstraints(minHeight: 36),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(30),
+              gradient: LinearGradient(
+                colors: widget.active
+                    ? [widget.color, widget.color.withValues(alpha: 0.7)]
+                    : [
+                        widget.color.withValues(alpha: 0.15),
+                        widget.color.withValues(alpha: 0.08)
+                      ],
               ),
-            ],
+              border: Border.all(
+                color: widget.color.withValues(alpha: widget.active ? 0.8 : 0.4),
+              ),
+              boxShadow: widget.active
+                  ? [
+                      BoxShadow(
+                          color: widget.color.withValues(alpha: 0.4),
+                          blurRadius: 12,
+                          spreadRadius: -2)
+                    ]
+                  : [],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Icon(widget.icon,
+                    size: 16,
+                    color: widget.active ? Colors.white : widget.color),
+                const SizedBox(width: 6),
+                Text(
+                  widget.label,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: widget.active ? Colors.white : widget.color,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -445,6 +464,7 @@ class GlassPanel extends StatelessWidget {
         filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
         child: Container(
           padding: padding,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(radius),
             gradient: const LinearGradient(
@@ -604,7 +624,10 @@ class _DepthCardState extends State<DepthCard> {
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(widget.radius),
-          child: widget.child,
+          child: Align(
+            alignment: Alignment.center,
+            child: widget.child,
+          ),
         ),
       ),
     );
@@ -660,24 +683,31 @@ class _O2StatBadgeState extends State<O2StatBadge>
       showTopAccent: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Icon(widget.icon, color: widget.color, size: 20),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           AnimatedBuilder(
             animation: _count,
             builder: (_, __) => Text(
               '${_count.value}',
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 22,
+                height: 1.1,
                 fontWeight: FontWeight.w800,
                 color: widget.color,
               ),
             ),
           ),
+          const SizedBox(height: 2),
           Text(
             widget.label,
+            textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 10,
+              height: 1.2,
               color: Colors.white.withValues(alpha: 0.6),
             ),
           ),
