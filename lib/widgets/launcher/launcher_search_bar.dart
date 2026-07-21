@@ -1,10 +1,9 @@
 import 'dart:async';
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:ui';
-import 'package:device_apps/device_apps.dart';
+import 'package:flutter_device_apps/flutter_device_apps.dart';
 import 'package:anime_waifu/services/launcher/launcher_search_service.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 
@@ -104,7 +103,7 @@ class _LauncherSearchBarState extends State<LauncherSearchBar> {
     switch (result.type) {
       case SearchResultType.app:
         if (result.packageName != null) {
-          DeviceApps.openApp(result.packageName!);
+          FlutterDeviceApps.openApp(result.packageName!);
         }
         break;
       case SearchResultType.contact:
