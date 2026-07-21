@@ -124,6 +124,7 @@ class CallMonitorService : Service() {
             } else {
                 @Suppress("DEPRECATION")
                 val listener = object : android.telephony.PhoneStateListener() {
+                    @Suppress("DEPRECATION")
                     override fun onCallStateChanged(state: Int, phoneNumber: String?) {
                         handleCallStateChange(state, phoneNumber)
                     }

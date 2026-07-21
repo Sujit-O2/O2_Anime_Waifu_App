@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:device_apps/device_apps.dart';
+import 'package:flutter_device_apps/flutter_device_apps.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 
 /// LauncherSearchService — Unified search across apps, contacts, settings.
@@ -11,7 +11,7 @@ class LauncherSearchService {
   LauncherSearchService._();
   static final LauncherSearchService instance = LauncherSearchService._();
 
-  List<Application> _cachedApps = [];
+  List<AppInfo> _cachedApps = [];
   bool _appsLoaded = false;
 
   // ── Cache Apps ──────────────────────────────────────────────────────
@@ -19,10 +19,10 @@ class LauncherSearchService {
   Future<void> preloadApps() async {
     if (_appsLoaded) return;
     try {
-      _cachedApps = await DeviceApps.getInstalledApplications(
-        includeSystemApps: true,
-        onlyAppsWithLaunchIntent: true,
-        includeAppIcons: false,
+      _cachedApps = await FlutterDeviceApps.listApps(
+        includeSystem: true,
+        onlyLaunchable: true,
+        includeIcons: false,
       );
       _appsLoaded = true;
     } catch (_) {}
@@ -45,15 +45,15 @@ class LauncherSearchService {
 
     // ── App search (fast, from cache) ──────────────────────────────
     for (final app in _cachedApps) {
-      final appName = app.appName.toLowerCase();
-      final pkg = app.packageName.toLowerCase();
+      final appName = (app.appName ?? '').toLowerCase();
+      final pkg = (app.packageName ?? '').toLowerCase();
 
       if (appName.contains(lower) || pkg.contains(lower)) {
         final score = _calculateScore(lower, appName, pkg);
         results.add(SearchResult(
           type: SearchResultType.app,
-          title: app.appName,
-          subtitle: app.packageName,
+          title: app.appName ?? '',
+          subtitle: app.packageName ?? '',
           packageName: app.packageName,
           score: score,
         ));

@@ -1,11 +1,11 @@
 import 'dart:async';
-import 'package:device_apps/device_apps.dart';
+import 'package:flutter_device_apps/flutter_device_apps.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// App Drawer — displays all installed applications in a searchable grid.
-/// Uses device_apps package directly for reliable app listing.
+/// Uses flutter_device_apps package directly for reliable app listing.
 class AppDrawerPage extends StatefulWidget {
   final VoidCallback? onClose;
   const AppDrawerPage({super.key, this.onClose});
@@ -15,8 +15,8 @@ class AppDrawerPage extends StatefulWidget {
 }
 
 class _AppDrawerPageState extends State<AppDrawerPage> {
-  List<Application> _allApps = [];
-  List<Application> _filteredApps = [];
+  List<AppInfo> _allApps = [];
+  List<AppInfo> _filteredApps = [];
   bool _isLoading = true;
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
@@ -37,15 +37,15 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
 
   Future<void> _loadApps() async {
     try {
-      final apps = await DeviceApps.getInstalledApplications(
+      final apps = await FlutterDeviceApps.listApps(
         // Include system apps too — Play Store, Settings, Camera, Clock etc.
         // are FLAG_SYSTEM but DO have launch intents, so they belong in the
-        // drawer. onlyAppsWithLaunchIntent still filters out services/providers.
-        includeSystemApps: true,
-        onlyAppsWithLaunchIntent: true,
-        includeAppIcons: true,
+        // drawer. onlyLaunchable still filters out services/providers.
+        includeSystem: true,
+        onlyLaunchable: true,
+        includeIcons: true,
       );
-      apps.sort((a, b) => a.appName.toLowerCase().compareTo(b.appName.toLowerCase()));
+      apps.sort((a, b) => (a.appName ?? '').toLowerCase().compareTo((b.appName ?? '').toLowerCase()));
       if (mounted) {
         setState(() {
           _allApps = apps;
@@ -68,7 +68,7 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
             _filteredApps = _allApps;
           } else {
             _filteredApps = _allApps
-                .where((app) => app.appName.toLowerCase().contains(_searchQuery))
+                .where((app) => (app.appName ?? '').toLowerCase().contains(_searchQuery))
                 .toList();
           }
         });
@@ -250,14 +250,15 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
     );
   }
 
-  void _launchApp(Application app) {
+  void _launchApp(AppInfo app) {
     HapticFeedback.lightImpact();
-    DeviceApps.openApp(app.packageName);
+    final pkg = app.packageName;
+    if (pkg != null) FlutterDeviceApps.openApp(pkg);
   }
 }
 
 class _AppTile extends StatelessWidget {
-  final Application app;
+  final AppInfo app;
   final VoidCallback onTap;
 
   const _AppTile({required this.app, required this.onTap});
@@ -287,19 +288,19 @@ class _AppTile extends StatelessWidget {
                     color: Colors.white.withValues(alpha: 0.06),
                   ),
                 ),
-                child: app is ApplicationWithIcon
+                child: app.iconBytes != null
                     ? ClipRRect(
                         borderRadius: BorderRadius.circular(12),
                         child: Image.memory(
-                          (app as ApplicationWithIcon).icon,
+                          app.iconBytes!,
                           width: 48,
                           height: 48,
                           fit: BoxFit.cover,
                         ),
                       )
                     : Text(
-                        app.appName.isNotEmpty
-                            ? app.appName[0].toUpperCase()
+                        (app.appName ?? '').isNotEmpty
+                            ? (app.appName ?? '')[0].toUpperCase()
                             : '?',
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.7),
@@ -310,7 +311,7 @@ class _AppTile extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                app.appName,
+                app.appName ?? '',
                 style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.72),
                   fontSize: 11,
