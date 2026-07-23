@@ -8,42 +8,58 @@ class VoiceResponseService {
 
   final FlutterTts _flutterTts = FlutterTts();
   bool _isSpeaking = false;
-  String? _currentVoice;
 
   Future<void> initialize() async {
-    await _flutterTts.setLanguage('en-US');
-    await _flutterTts.setSpeechRate(0.9);
-    await _flutterTts.setVolume(1.0);
-    await _flutterTts.setPitch(1.2);
-    
-    final voices = await _flutterTts.getVoices;
-    final waifuVoice = voices.firstWhere(
-      (v) => v.name.contains('female') || v.name.contains('Samantha'),
-      orElse: () => voices.isNotEmpty ? voices.first : null,
-    );
-    if (waifuVoice != null) {
-      await _flutterTts.setVoice(waifuVoice.name);
-      _currentVoice = waifuVoice.name;
+    try {
+      await _flutterTts.setLanguage('en-US');
+      await _flutterTts.setSpeechRate(0.9);
+      await _flutterTts.setVolume(1.0);
+      await _flutterTts.setPitch(1.2);
+
+      final rawVoices = await _flutterTts.getVoices;
+      if (rawVoices is List && rawVoices.isNotEmpty) {
+        for (final v in rawVoices) {
+          String? name;
+          if (v is Map) {
+            name = v['name']?.toString();
+          } else if (v != null) {
+            name = v.toString();
+          }
+          if (name != null &&
+              (name.toLowerCase().contains('female') ||
+                  name.toLowerCase().contains('samantha') ||
+                  name.toLowerCase().contains('zira'))) {
+            await _flutterTts.setVoice({'name': name, 'locale': 'en-US'});
+            break;
+          }
+        }
+      }
+
+      _flutterTts.setProgressHandler((text, begin, end, wordIndex) {});
+      _flutterTts.setCompletionHandler(() {
+        _isSpeaking = false;
+        AppLogger.info('VoiceResponse', 'Speech completed');
+      });
+      _flutterTts.setErrorHandler((msg) {
+        _isSpeaking = false;
+        AppLogger.info('VoiceResponse', 'Speech error: $msg');
+      });
+    } catch (e) {
+      AppLogger.info('VoiceResponse', 'Init error: $e');
     }
-    
-    _flutterTts.setProgressHandler((text, begin, end, wordIndex) {});
-    _flutterTts.setCompletionHandler(() {
-      _isSpeaking = false;
-      AppLogger.info('VoiceResponse', 'Speech completed');
-    });
   }
 
   Future<void> speak(String text, {String? mood, bool interrupt = true}) async {
     if (interrupt && _isSpeaking) {
       await stop();
     }
-    
+
     _isSpeaking = true;
-    
+
     if (mood != null) {
       await _applyMoodSettings(mood);
     }
-    
+
     try {
       await _flutterTts.speak(text);
     } catch (e) {
@@ -53,13 +69,19 @@ class VoiceResponseService {
   }
 
   Future<void> stop() async {
-    await _flutterTts.stop();
+    try {
+      await _flutterTts.stop();
+    } catch (_) {}
     _isSpeaking = false;
   }
 
-  Future<void> pause() => _flutterTts.pause();
+  Future<void> pause() async {
+    try {
+      await _flutterTts.pause();
+    } catch (_) {}
+  }
 
-  Future<void> resume() async {} // resume not supported in current flutter_tts v4
+  Future<void> resume() async {}
 
   Future<void> _applyMoodSettings(String mood) async {
     switch (mood.toLowerCase()) {

@@ -44,7 +44,7 @@ void callbackDispatcher() {
     while (retryCount <= _maxApiRetries) {
       try {
         if (task != proactiveTaskName) {
-          return Future.value(true);
+          return true;
         }
 
         // 1. Initialize dependencies for background isolate with health check
@@ -67,7 +67,7 @@ void callbackDispatcher() {
           if (kDebugMode)
             debugPrint(
                 '[ProactiveWorker] True background check-ins disabled. Skipping.');
-          return Future.value(true);
+          return true;
         }
 
         // Battery-aware throttling with stale-state detection and self-heal
@@ -98,7 +98,7 @@ void callbackDispatcher() {
               '[ProactiveWorker] Skipping due to min interval. Elapsed=${elapsedSecs}s, required=${minIntervalSecs}s',
             );
           }
-          return Future.value(true);
+          return true;
         }
         await prefs.setInt(_lastBgRunEpochMsKey, nowEpochMs);
 
@@ -124,7 +124,7 @@ void callbackDispatcher() {
                 '[ProactiveWorker] No API key found after retries. Skipping.');
           await prefs.setString(_lastBgErrorKey,
               'No API key found after $_maxApiRetries retries');
-          return Future.value(true);
+          return true;
         }
 
         String model = prefs.getString('dev_model_override') ?? '';
@@ -204,7 +204,7 @@ void callbackDispatcher() {
           await prefs.setString(_lastBgMessageKey, aiMessage.toString());
           await prefs.remove(_lastBgErrorKey);
 
-          return Future.value(true);
+          return true;
         } else {
           throw Exception('API returned status: ${resp?.statusCode}');
         }
@@ -222,10 +222,10 @@ void callbackDispatcher() {
           retryCount++;
           continue;
         }
-        return Future.value(true);
+        return true;
       }
     }
-    return Future.value(true);
+    return true;
   });
 }
 

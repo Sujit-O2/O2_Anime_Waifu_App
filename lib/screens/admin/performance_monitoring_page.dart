@@ -109,7 +109,7 @@ class _PerformanceMonitoringPageState extends State<PerformanceMonitoringPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.show_chart_rounded, size: 32, color: Colors.white24),
+            const Icon(Icons.show_chart_rounded, size: 32, color: Colors.white24),
             const SizedBox(height: 8),
             Text('No metrics recorded yet', style: GoogleFonts.outfit(fontSize: 12, color: Colors.white38)),
           ],

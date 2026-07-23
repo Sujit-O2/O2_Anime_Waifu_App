@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
 
 /// Lazy-loads services in background to not block UI thread
 class LazyServiceLoader {
@@ -19,7 +19,7 @@ class LazyServiceLoader {
         await loader();
         _initialized.add(name);
       } catch (e) {
-        if (kDebugMode) debugPrint('❌ Failed to load service $name: $e');
+        AppLogger.error('LazyLoader', 'Failed to load service $name', e);
       }
     }
   }
@@ -38,9 +38,9 @@ class LazyServiceLoader {
           .map((s) => init(s)),
       eagerError: false,
     ).then((_) {
-      if (kDebugMode) debugPrint('✅ All services loaded');
+      AppLogger.info('LazyLoader', 'All services loaded');
     }).catchError((e) {
-      if (kDebugMode) debugPrint('⚠️ Background service loading error: $e');
+      AppLogger.error('LazyLoader', 'Background service loading error', e);
     });
   }
 }

@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 
 class Live2DService {
   static final Live2DService _instance = Live2DService._();
@@ -6,7 +5,6 @@ class Live2DService {
   Live2DService._();
 
   bool _isInitialized = false;
-  String? _modelPath;
   double _expression = 0.0;
   String _currentMotion = 'idle';
 
@@ -21,7 +19,6 @@ class Live2DService {
   };
 
   Future<void> init(String modelPath) async {
-    _modelPath = modelPath;
     _isInitialized = true;
   }
 

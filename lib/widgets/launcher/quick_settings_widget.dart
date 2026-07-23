@@ -27,8 +27,8 @@ class _QuickSettingsWidgetState extends State<QuickSettingsWidget> {
       ),
       child: Column(
         children: [
-          Text('Quick Settings', style: TextStyle(fontWeight: FontWeight.bold)),
-          SizedBox(height: 8),
+          const Text('Quick Settings', style: TextStyle(fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
           _buildToggle('WiFi', _wifiEnabled, (v) => setState(() => _wifiEnabled = v)),
           _buildToggle('Bluetooth', _bluetoothEnabled, (v) => setState(() => _bluetoothEnabled = v)),
           _buildSlider('Brightness', _brightness, (v) => setState(() => _brightness = v)),

@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/widgets.dart';
 
 /// Manages app lifecycle transitions.
@@ -41,24 +41,20 @@ class AppLifecycleObserver extends WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     switch (state) {
       case AppLifecycleState.resumed:
-        if (kDebugMode) {
-          final away = _pausedAt != null
-              ? DateTime.now().difference(_pausedAt!).inSeconds
-              : 0;
-          debugPrint('[Lifecycle] Resumed after ${away}s (stale: $isStale)');
-        }
+        final away = _pausedAt != null ? DateTime.now().difference(_pausedAt!).inSeconds : 0;
+        AppLogger.debug('Lifecycle', 'Resumed after ${away}s (stale: $isStale)');
         onResume?.call();
         _pausedAt = null;
         break;
 
       case AppLifecycleState.paused:
         _pausedAt = DateTime.now();
-        if (kDebugMode) debugPrint('[Lifecycle] Paused — saving state');
+        AppLogger.debug('Lifecycle', 'Paused — saving state');
         onPause?.call();
         break;
 
       case AppLifecycleState.detached:
-        if (kDebugMode) debugPrint('[Lifecycle] Detached');
+        AppLogger.debug('Lifecycle', 'Detached');
         onDetach?.call();
         break;
 

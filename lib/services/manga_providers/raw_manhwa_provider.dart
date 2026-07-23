@@ -22,7 +22,7 @@ class RawManhwaProvider implements MangaProvider {
       final uri = Uri.parse('$_baseUrl/?s=${Uri.encodeComponent(title)}&post_type=wp-manga');
       final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
-      return _parseMadaraList(resp.body);
+      return await _parseMadaraList(resp.body);
     } catch (e) { if (kDebugMode) debugPrint('[RawManhwa] failed: $e'); return []; }
   }
 
@@ -32,7 +32,7 @@ class RawManhwaProvider implements MangaProvider {
       final uri = Uri.parse('$_baseUrl/webtoon/'); // Main listing page
       final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
-      return _parseMadaraList(resp.body);
+      return await _parseMadaraList(resp.body);
     } catch (e) { if (kDebugMode) debugPrint('[RawManhwa] failed: $e'); return []; }
   }
 
@@ -43,7 +43,7 @@ class RawManhwaProvider implements MangaProvider {
       final uri = Uri.parse('$_baseUrl/webtoon-genre/\$tagId/');
       final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
-      return _parseMadaraList(resp.body);
+      return await _parseMadaraList(resp.body);
     } catch (e) { if (kDebugMode) debugPrint('[RawManhwa] failed: $e'); return []; }
   }
 

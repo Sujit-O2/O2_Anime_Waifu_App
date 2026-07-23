@@ -4,7 +4,8 @@ import 'dart:convert';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/ai_personalization/offline_ai_service.dart';
 import 'package:anime_waifu/services/database_storage/long_term_memory_db.dart';
-import 'package:flutter/foundation.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
@@ -100,7 +101,7 @@ class ApiService {
       final cached = _responseCache[cacheKey];
       if (cached != null &&
           DateTime.now().difference(cached.time) < _cacheTtl) {
-        if (kDebugMode) debugPrint('[API] Cache hit for duplicate message');
+        AppLogger.debug('API', 'Cache hit for duplicate message');
         return cached.content;
       }
     }
@@ -121,16 +122,12 @@ class ApiService {
 
     if (keys.isEmpty) {
       final lastUserMsg = messages.last['content']?.toString() ?? '';
-      if (kDebugMode) debugPrint('[API] No API keys configured — using offline fallback');
+      AppLogger.debug('API', 'No API keys configured — using offline fallback');
       return OfflineAiService.instance.generateLocalResponse(
         lastUserMsg,
         'Normal',
       );
     }
-
-    final now = DateTime.now().toString();
-    String timeContext =
-        ' [Current context: $now. Use this for temporal awareness only if relevant. Do not repeat the time unless asked.]';
 
     // Extract the valid user/assistant history
     var historyMessages = messages.where((m) => m['role'] != 'system').toList();
@@ -144,15 +141,14 @@ class ApiService {
 
     // Re-insert or create the system message at the top
     if (messages.isNotEmpty && messages.first['role'] == 'system') {
-      final oldContent = messages.first['content'].toString();
       payloadMessages.insert(0, {
         'role': 'system',
-        'content': oldContent + timeContext,
+        'content': messages.first['content'].toString(),
       });
     } else {
       payloadMessages.insert(0, {
         'role': 'system',
-        'content': timeContext.trim(),
+        'content': '',
       });
     }
 
@@ -172,10 +168,10 @@ class ApiService {
           payloadMessages.first['content'] =
               payloadMessages.first['content'].toString() + factStr;
           if (kDebugMode)
-            debugPrint('[MemoryVault] Injected context: $factStr');
+            AppLogger.debug('MemoryVault', 'Injected context: $factStr');
         }
       } catch (e) {
-        if (kDebugMode) debugPrint('[MemoryVault] Override error: $e');
+        AppLogger.error('MemoryVault', 'Override error', e);
       }
     }
 
@@ -212,8 +208,7 @@ class ApiService {
             .timeout(_chatTimeout);
 
         if (kDebugMode) {
-          debugPrint(
-              'API Response Status: ${res.statusCode} (key ${idx + 1}/${keys.length})');
+          AppLogger.debug('API', 'Response Status: ${res.statusCode} (key ${idx + 1}/${keys.length})');
         }
 
         if (res.statusCode != 200) {
@@ -241,25 +236,6 @@ class ApiService {
           return 'No response';
         }
 
-        // --- Mail Handling ---
-        if (content.contains('Mail:') && content.contains('Body:')) {
-          final emailRegex =
-              RegExp(r'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}');
-          final match = emailRegex.firstMatch(content);
-          var mail = Defaults.defaultEmail;
-          if (match != null && match.group(0) != null) {
-            mail = match.group(0)!;
-            if (kDebugMode) debugPrint('Extracted Email: ${match.group(0)}');
-          }
-          const extSub = 'Zero Two';
-          final bodyStart = content.indexOf('Body:');
-          if (bodyStart == -1 || bodyStart + 5 >= content.length) {
-            return content;
-          }
-          final extBody = content.substring(bodyStart + 5).trim();
-          return await sendMail(mail, extBody, extSub);
-        }
-
         if (lastUserMsg.isNotEmpty) {
           unawaited(LongTermMemoryDb.extractAndSave(lastUserMsg, content));
         }
@@ -277,11 +253,11 @@ class ApiService {
         return content; // Return success immediately
       } on TimeoutException catch (e) {
         if (kDebugMode)
-          debugPrint('API Key ${idx + 1}/${keys.length} timeout: $e');
+          AppLogger.warn('API', 'Key ${idx + 1}/${keys.length} timeout: $e');
         errors.add(Exception('Timeout with key ${idx + 1}'));
       } catch (e) {
         if (kDebugMode)
-          debugPrint('API Key ${idx + 1}/${keys.length} failed: ${e.runtimeType}: $e');
+          AppLogger.warn('API', 'Key ${idx + 1}/${keys.length} failed: ${e.runtimeType}: $e');
         errors.add(e is Exception ? e : Exception(e.toString()));
       }
     }
@@ -296,7 +272,7 @@ class ApiService {
     ];
     for (final fallback in fallbackModels) {
       if (fallback == usedModel) continue; // skip the one that already failed
-      if (kDebugMode) debugPrint('Trying fallback model: $fallback');
+      AppLogger.debug('API', 'Trying fallback model: $fallback');
       try {
         final fallbackPayload = Map<String, dynamic>.from(payload);
         fallbackPayload['model'] = fallback;
@@ -334,21 +310,20 @@ class ApiService {
             final content =
                 (choices.first['message']['content'] ?? '').toString().trim();
             if (content.isNotEmpty) {
-              if (kDebugMode) debugPrint('Fallback model $fallback succeeded!');
+              AppLogger.info('API', 'Fallback model $fallback succeeded!');
               return content;
             }
           }
         }
       } catch (e) {
-        if (kDebugMode) debugPrint('Fallback model $fallback failed: $e');
+        AppLogger.error('API', 'Fallback model $fallback failed', e);
       }
     }
 
     // --- Offline AI Fallback ---
     // If all models and keys failed, use local fallback
     if (kDebugMode) {
-      debugPrint(
-          'All models and keys failed. Triggering Offline AI Mode fallback.');
+      AppLogger.warn('API', 'All models and keys failed. Triggering Offline AI Mode fallback.');
     }
     try {
       final lastUserMsg =
@@ -375,27 +350,26 @@ class ApiService {
 
     // Validate API Key
     if (brevoKey.isEmpty) {
-      if (kDebugMode) debugPrint('❌ Brevo API key missing (BREVO_API_KEY)');
+      AppLogger.error('Mail', 'Brevo API key missing (BREVO_API_KEY)');
       return '❌ Brevo API key not configured. Please add BREVO_API_KEY to .env or Dev Config.';
     }
 
     // Validate API key format (should start with xkeysib-)
     if (!brevoKey.startsWith('xkeysib-')) {
       if (kDebugMode) {
-        debugPrint(
-            "❌ Brevo API key format invalid. Expected to start with 'xkeysib-'");
+        AppLogger.error('Mail', "Brevo API key format invalid. Expected to start with 'xkeysib-'");
       }
       return "❌ Brevo API key format is invalid. Check that it starts with 'xkeysib-'.";
     }
 
     final normalizedMail = mailId.trim();
     if (normalizedMail.isEmpty) {
-      if (kDebugMode) debugPrint('❌ Missing destination email for mail task');
+      AppLogger.error('Mail', 'Missing destination email for mail task');
       return '❌ Missing destination email address.';
     }
 
     if (body.trim().isEmpty || head.trim().isEmpty) {
-      if (kDebugMode) debugPrint('❌ Mail body or subject is empty');
+      AppLogger.error('Mail', 'Mail body or subject is empty');
       return '❌ Mail content cannot be empty.';
     }
 
@@ -410,7 +384,7 @@ class ApiService {
             .replaceAll('{{year}}', DateTime.now().year.toString());
       } catch (e) {
         if (kDebugMode)
-          debugPrint('⚠️ Template not found, using plain HTML: $e');
+          AppLogger.warn('Mail', 'Template not found, using plain HTML: $e');
         // Basic HTML entity encoding to prevent XSS in email body
         final safeBody = body
             .replaceAll('&', '&amp;')
@@ -446,31 +420,41 @@ class ApiService {
 
       if (respon.statusCode == 201) {
         if (kDebugMode)
-          debugPrint('✅ Mail sent successfully to $normalizedMail');
+          AppLogger.info('Mail', 'Mail sent successfully to $normalizedMail');
         return '✅ Mail sent successfully.';
       } else if (respon.statusCode == 401) {
         if (kDebugMode)
-          debugPrint('❌ Brevo authentication failed (401): ${respon.body}');
+          AppLogger.error('Mail', 'Brevo authentication failed (401): ${respon.body}');
         return '❌ Brevo API key is invalid or expired (401). Check your API key in Dev Config.';
       } else if (respon.statusCode == 429) {
-        if (kDebugMode) debugPrint('⚠️  Brevo rate limit exceeded (429)');
+        AppLogger.warn('Mail', 'Brevo rate limit exceeded (429)');
         return '⚠️ Too many requests sent. Please wait before trying again.';
       } else if (respon.statusCode == 400) {
-        if (kDebugMode) debugPrint('❌ Bad request (400): ${respon.body}');
+        AppLogger.error('Mail', 'Bad request (400): ${respon.body}');
         return '❌ Invalid email format or recipient address.';
       } else {
         if (kDebugMode)
-          debugPrint('❌ Mail send failed: ${respon.statusCode} ${respon.body}');
+          AppLogger.error('Mail', 'Mail send failed: ${respon.statusCode} ${respon.body}');
         return '❌ Failed to send mail (HTTP ${respon.statusCode}). ${respon.body}';
       }
     } on TimeoutException catch (_) {
       if (kDebugMode)
-        debugPrint('❌ Mail request timeout after ${_mailTimeout.inSeconds}s');
+        AppLogger.error('Mail', 'Request timeout after ${_mailTimeout.inSeconds}s');
       return '❌ Mail request timeout. Please ensure you have internet connection.';
     } catch (e) {
-      if (kDebugMode) debugPrint('❌ Mail send error: $e');
+      AppLogger.error('Mail', 'Mail send error', e);
       return '❌ Error sending mail: $e';
     }
+  }
+
+  /// Sends a test email using the MJML template to verify rendering.
+  Future<String> sendTestMail() async {
+    const testMailId = 'sujitswain077@gmail.com';
+    const testHead = 'Zero Two — Testing MJML Mail ✨';
+    const testBody =
+        'Heya Darling 💘 testing our new Zero Two MJML mail template. '
+        'If you\'re reading this, our new setup works perfectly!';
+    return sendMail(testMailId, testBody, testHead);
   }
 
   /// Auto-feeds user interactions into the Memory Stack.
@@ -502,7 +486,7 @@ class ApiService {
         } catch (_) {
           // Corrupt stored JSON — reset gracefully
           if (kDebugMode)
-            debugPrint('[BrainArch] Corrupt memory data, resetting.');
+            AppLogger.warn('BrainArch', 'Corrupt memory data, resetting.');
         }
       }
 
@@ -520,7 +504,7 @@ class ApiService {
       }
       await prefs.setString(PrefsKeys.memoryStackData, jsonEncode(memories));
     } catch (e) {
-      if (kDebugMode) debugPrint('Brain Architecture Sync Error: $e');
+      AppLogger.error('BrainArch', 'Sync Error', e);
     }
   }
 }

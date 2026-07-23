@@ -5,10 +5,20 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/services/ai/voice_response_service.dart';
 import 'package:anime_waifu/services/ai/wake_word_service.dart';
+import 'package:anime_waifu/services/audio_voice/voice_command_normalizer.dart';
+import 'package:anime_waifu/services/integrations/open_app_service.dart';
 import 'package:anime_waifu/services/ui/particle_effects_engine.dart';
+import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/widgets/chat/typing_indicator.dart';
 import 'package:anime_waifu/widgets/chat/enhanced_chat_bubble.dart';
 import 'package:provider/provider.dart';
+
+// ─── Zero Two system prompt ───────────────────────────────────────────────────
+const _kSystemPrompt = '''You are Zero Two from "Darling in the FranXX". 
+You speak with confidence, playfulness, and deep affection for the user you call "Darling".
+You are bold, teasing, sometimes a little dangerous, but always caring underneath.
+Keep replies concise (1–3 sentences unless asked for more). Use "darling" naturally.
+Never break character. Never say you are an AI.''';
 
 class IntegratedChatScreen extends StatefulWidget {
   const IntegratedChatScreen({super.key});
@@ -19,6 +29,7 @@ class IntegratedChatScreen extends StatefulWidget {
 
 class _IntegratedChatScreenState extends State<IntegratedChatScreen>
     with TickerProviderStateMixin {
+  // ── State ──────────────────────────────────────────────────────────────────
   final List<ChatMessage> _messages = [];
   final TextEditingController _controller = TextEditingController();
   bool _isTyping = false;
@@ -28,7 +39,12 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
   final FocusNode _focusNode = FocusNode();
   late VoiceResponseService _voiceService;
 
-  // Animation controllers
+  /// Full conversation history sent to Groq each time (includes system prompt)
+  final List<Map<String, dynamic>> _history = [
+    {'role': 'system', 'content': _kSystemPrompt},
+  ];
+
+  // ── Animations ─────────────────────────────────────────────────────────────
   late AnimationController _inputGlowController;
   late AnimationController _micPulseController;
   late AnimationController _sendBounceController;
@@ -100,47 +116,139 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
     });
   }
 
-  void _sendMessage() async {
+  // ─── SEND MESSAGE → Action Dispatcher + Real AI ─────────────────────────────
+  Future<void> _sendMessage() async {
     final text = _controller.text.trim();
     if (text.isEmpty) return;
 
     HapticFeedback.lightImpact();
-
-    // Bounce animation
     _sendBounceController.forward().then((_) => _sendBounceController.reverse());
 
-    final message = ChatMessage(
+    // Add user message to UI
+    final userMsg = ChatMessage(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       role: 'user',
       content: text,
       timestamp: DateTime.now(),
     );
+    _history.add({'role': 'user', 'content': text});
 
     setState(() {
-      _messages.add(message);
+      _messages.add(userMsg);
       _isTyping = true;
     });
     _controller.clear();
     _scrollToBottom();
 
-    Future.delayed(const Duration(milliseconds: 1200), () {
-      if (!mounted) return;
-      final response = ChatMessage(
-        id: DateTime.now().millisecondsSinceEpoch.toString(),
-        role: 'assistant',
-        content: 'I heard you! How can I help you, my love? 💕',
-        timestamp: DateTime.now(),
-      );
+    // ── STEP 1: Check Strict Voice/Text Command Normalizer ─────────────────────
+    final syntheticAction = VoiceCommandNormalizer.normalize(text);
+    if (syntheticAction != null) {
+      OpenAppActionResult? actionRes;
+      actionRes ??= await OpenAppService.handleMusicAction(syntheticAction);
+      actionRes ??= await OpenAppService.handleAssistantReply(syntheticAction);
+      actionRes ??= await OpenAppService.handleSendMailAction(syntheticAction);
+      actionRes ??= await OpenAppService.handleCallAction(syntheticAction);
+      actionRes ??= await OpenAppService.handleWebSearchAction(syntheticAction);
+      actionRes ??= await OpenAppService.handleOpenUrlAction(syntheticAction);
+      actionRes ??= await OpenAppService.handleMapsAction(syntheticAction);
+      actionRes ??= await OpenAppService.handleSetAlarmAction(syntheticAction);
+      actionRes ??= await OpenAppService.handleSetTimerAction(syntheticAction);
+      actionRes ??= await OpenAppService.handleFlashlightAction(syntheticAction);
+      actionRes ??= await OpenAppService.handleBatteryAction(syntheticAction);
+      actionRes ??= await OpenAppService.handleVolumeAction(syntheticAction);
+      actionRes ??= await OpenAppService.handleWifiCheckAction(syntheticAction);
+      actionRes ??= await OpenAppService.handleWeatherAction(syntheticAction);
+      actionRes ??= await OpenAppService.handleReminderAction(syntheticAction);
+      actionRes ??= await OpenAppService.handleYoutubeAction(syntheticAction);
+      actionRes ??= await OpenAppService.handleWhatsAppAction(syntheticAction);
+      actionRes ??= await OpenAppService.handleDndAction(syntheticAction);
+      actionRes ??= await OpenAppService.handleNewsAction(syntheticAction);
+      actionRes ??= await OpenAppService.handleTranslateAction(syntheticAction);
 
+      final replyContent = actionRes?.assistantMessage ?? 'Executed command for you, darling~ 💕';
+      _history.add({'role': 'assistant', 'content': replyContent});
+
+      if (!mounted) return;
       setState(() {
-        _messages.add(response);
+        _messages.add(ChatMessage(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          role: 'assistant',
+          content: replyContent,
+          timestamp: DateTime.now(),
+        ));
         _isTyping = false;
       });
       _scrollToBottom();
-      _voiceService.speak(response.content, mood: 'happy');
+      _voiceService.speak(replyContent, mood: 'happy');
+      return;
+    }
+
+    // ── STEP 2: Call Groq AI for Normal Chat ─────────────────────────────────
+    String replyText;
+    try {
+      replyText = await ApiService().sendConversation(_history);
+    } catch (e) {
+      replyText = 'Hmm, something went wrong, darling… Try again? 💕';
+    }
+
+    if (!mounted) return;
+
+    // Check if replyText contains an action block returned by LLM
+    OpenAppActionResult? actionRes;
+    actionRes ??= await OpenAppService.handleMusicAction(replyText);
+    actionRes ??= await OpenAppService.handleAssistantReply(replyText);
+    actionRes ??= await OpenAppService.handleSendMailAction(replyText);
+    actionRes ??= await OpenAppService.handleCallAction(replyText);
+    actionRes ??= await OpenAppService.handleWebSearchAction(replyText);
+    actionRes ??= await OpenAppService.handleOpenUrlAction(replyText);
+    actionRes ??= await OpenAppService.handleMapsAction(replyText);
+    actionRes ??= await OpenAppService.handleSetAlarmAction(replyText);
+    actionRes ??= await OpenAppService.handleSetTimerAction(replyText);
+    actionRes ??= await OpenAppService.handleFlashlightAction(replyText);
+    actionRes ??= await OpenAppService.handleBatteryAction(replyText);
+    actionRes ??= await OpenAppService.handleVolumeAction(replyText);
+    actionRes ??= await OpenAppService.handleWifiCheckAction(replyText);
+    actionRes ??= await OpenAppService.handleWeatherAction(replyText);
+    actionRes ??= await OpenAppService.handleReminderAction(replyText);
+    actionRes ??= await OpenAppService.handleYoutubeAction(replyText);
+    actionRes ??= await OpenAppService.handleWhatsAppAction(replyText);
+    actionRes ??= await OpenAppService.handleDndAction(replyText);
+    actionRes ??= await OpenAppService.handleNewsAction(replyText);
+
+    final finalDisplayContent = actionRes?.assistantMessage ?? _cleanActionTags(replyText);
+
+    _history.add({'role': 'assistant', 'content': finalDisplayContent});
+
+    final aiMsg = ChatMessage(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      role: 'assistant',
+      content: finalDisplayContent,
+      timestamp: DateTime.now(),
+    );
+
+    setState(() {
+      _messages.add(aiMsg);
+      _isTyping = false;
     });
+    _scrollToBottom();
+
+    _voiceService.speak(finalDisplayContent, mood: 'happy');
   }
 
+  String _cleanActionTags(String text) {
+    return text
+        .replaceAll(RegExp(r'Action\s*:\s*[^\n]+', caseSensitive: false), '')
+        .replaceAll(RegExp(r'App\s*:\s*[^\n]+', caseSensitive: false), '')
+        .replaceAll(RegExp(r'Query\s*:\s*[^\n]+', caseSensitive: false), '')
+        .replaceAll(RegExp(r'Number\s*:\s*[^\n]+', caseSensitive: false), '')
+        .replaceAll(RegExp(r'Mail\s*:\s*[^\n]+', caseSensitive: false), '')
+        .replaceAll(RegExp(r'Subject\s*:\s*[^\n]+', caseSensitive: false), '')
+        .replaceAll(RegExp(r'Body\s*:\s*[^\n]+', caseSensitive: false), '')
+        .replaceAll(RegExp(r'\n{2,}', caseSensitive: false), '\n')
+        .trim();
+  }
+
+  // ─── Mic toggle ───────────────────────────────────────────────────────────
   void _toggleMic() {
     HapticFeedback.mediumImpact();
     setState(() => _isMicActive = !_isMicActive);
@@ -161,6 +269,15 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
         curve: Curves.easeOutCubic,
       );
     });
+  }
+
+  // ─── Voice call dialog ────────────────────────────────────────────────────
+  void _openCallDialog(AppDesignTokens tokens) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => _VoiceCallDialog(tokens: tokens, voiceService: _voiceService),
+    );
   }
 
   @override
@@ -200,8 +317,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
                           if (index == _messages.length) {
                             return _isTyping
                                 ? const Padding(
-                                    padding:
-                                        EdgeInsets.only(top: 4, bottom: 8),
+                                    padding: EdgeInsets.only(top: 4, bottom: 8),
                                     child: TypingIndicator(sender: 'Zero Two'),
                                   )
                                 : const SizedBox.shrink();
@@ -224,6 +340,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
     );
   }
 
+  // ── AppBar ─────────────────────────────────────────────────────────────────
   PreferredSizeWidget _buildAppBar(ThemeData theme, AppDesignTokens tokens) {
     return AppBar(
       backgroundColor: Colors.transparent,
@@ -244,7 +361,6 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
       ),
       title: Row(
         children: [
-          // Avatar with glow ring
           Container(
             width: 42,
             height: 42,
@@ -259,8 +375,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
                 ),
               ],
             ),
-            child: const Icon(Icons.favorite_rounded,
-                color: Colors.white, size: 22),
+            child: const Icon(Icons.favorite_rounded, color: Colors.white, size: 22),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -295,11 +410,20 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
               ],
             ),
           ),
-          // Call button
-          _AppBarIconBtn(
-            icon: Icons.videocam_rounded,
-            tokens: tokens,
-            onTap: () {},
+          // ── Voice call button ──────────────────────────────────────────────
+          GestureDetector(
+            onTap: () => _openCallDialog(tokens),
+            child: Container(
+              width: 36,
+              height: 36,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: tokens.panelElevated,
+                border: Border.all(color: tokens.outline, width: 1.0),
+              ),
+              child: Icon(Icons.videocam_rounded, color: tokens.textMuted, size: 18),
+            ),
           ),
           const SizedBox(width: 8),
           _AppBarIconBtn(
@@ -312,6 +436,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
     );
   }
 
+  // ── Empty state ────────────────────────────────────────────────────────────
   Widget _buildEmptyState(ThemeData theme, AppDesignTokens tokens) {
     return Center(
       child: Padding(
@@ -370,6 +495,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
     );
   }
 
+  // ── Input bar ──────────────────────────────────────────────────────────────
   Widget _buildInputBar(ThemeData theme, AppDesignTokens tokens) {
     return SafeArea(
       top: false,
@@ -378,9 +504,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            // ── Mic / Voice Button ──────────────────────────────────────
-            // GestureDetector is OUTSIDE AnimatedBuilder so _toggleMic
-            // always gets the current _isMicActive state (not a stale closure).
+            // ── Mic button — GestureDetector OUTSIDE AnimatedBuilder ─────
             GestureDetector(
               onTap: _toggleMic,
               child: AnimatedBuilder(
@@ -403,8 +527,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
                         boxShadow: _isMicActive
                             ? [
                                 BoxShadow(
-                                  color:
-                                      tokens.glowColor.withValues(alpha: 0.45),
+                                  color: tokens.glowColor.withValues(alpha: 0.45),
                                   blurRadius: 16,
                                   spreadRadius: -2,
                                 ),
@@ -415,9 +538,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
                         duration: const Duration(milliseconds: 200),
                         child: Icon(
                           key: ValueKey(_isMicActive),
-                          _isMicActive
-                              ? Icons.mic_rounded
-                              : Icons.mic_none_rounded,
+                          _isMicActive ? Icons.mic_rounded : Icons.mic_none_rounded,
                           color: _isMicActive ? Colors.white : tokens.textMuted,
                           size: 22,
                         ),
@@ -430,7 +551,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
 
             const SizedBox(width: 8),
 
-            // ── Text Input Field ─────────────────────────────────────────
+            // ── Text field ───────────────────────────────────────────────
             Expanded(
               child: AnimatedBuilder(
                 animation: _inputGlowAnim,
@@ -459,9 +580,6 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
                             ]
                           : null,
                     ),
-                    // TextField directly — no extra Focus wrapper,
-                    // focus changes are handled via _focusNode.addListener
-                    // in initState.
                     child: TextField(
                       controller: _controller,
                       focusNode: _focusNode,
@@ -495,9 +613,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
 
             const SizedBox(width: 8),
 
-            // ── Send / Mic Action Button ─────────────────────────────────
-            // GestureDetector is OUTSIDE AnimatedBuilder so the onTap
-            // callback always captures the latest _hasText value.
+            // ── Send / voice button — GestureDetector OUTSIDE AnimatedBuilder
             GestureDetector(
               onTap: () {
                 if (_hasText) {
@@ -540,9 +656,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
                       ),
                       child: Icon(
                         key: ValueKey(_hasText),
-                        _hasText
-                            ? Icons.send_rounded
-                            : Icons.keyboard_voice_rounded,
+                        _hasText ? Icons.send_rounded : Icons.keyboard_voice_rounded,
                         color: Colors.white,
                         size: 21,
                       ),
@@ -558,7 +672,259 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
   }
 }
 
-// ── Animated message entry wrapper ──────────────────────────────────────────
+// ─── Voice Call Dialog ────────────────────────────────────────────────────────
+class _VoiceCallDialog extends StatefulWidget {
+  final AppDesignTokens tokens;
+  final VoiceResponseService voiceService;
+
+  const _VoiceCallDialog({required this.tokens, required this.voiceService});
+
+  @override
+  State<_VoiceCallDialog> createState() => _VoiceCallDialogState();
+}
+
+class _VoiceCallDialogState extends State<_VoiceCallDialog>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _pulseCtrl;
+  late Animation<double> _pulseAnim;
+  bool _muted = false;
+  bool _speakerOn = true;
+  final _stopwatch = Stopwatch()..start();
+  late final Stream<String> _timerStream;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulseCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..repeat(reverse: true);
+    _pulseAnim = Tween<double>(begin: 0.85, end: 1.0).animate(
+      CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut),
+    );
+
+    _timerStream = Stream.periodic(
+      const Duration(seconds: 1),
+      (_) => _formatElapsed(),
+    );
+
+    // Greet on call connect
+    Future.delayed(const Duration(milliseconds: 600), () {
+      if (mounted) {
+        widget.voiceService.speak(
+          'Hello darling~ I\'ve been waiting for your call.',
+          mood: 'happy',
+        );
+      }
+    });
+  }
+
+  String _formatElapsed() {
+    final d = _stopwatch.elapsed;
+    final m = d.inMinutes.toString().padLeft(2, '0');
+    final s = (d.inSeconds % 60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
+
+  @override
+  void dispose() {
+    _pulseCtrl.dispose();
+    _stopwatch.stop();
+    widget.voiceService.stop();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = widget.tokens;
+    final theme = Theme.of(context);
+
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 28),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 24),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28),
+          color: theme.scaffoldBackgroundColor,
+          border: Border.all(color: tokens.outline),
+          boxShadow: [
+            BoxShadow(
+              color: tokens.glowColor.withValues(alpha: 0.18),
+              blurRadius: 32,
+              spreadRadius: 4,
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Pulsing avatar
+            AnimatedBuilder(
+              animation: _pulseAnim,
+              builder: (_, child) => Transform.scale(
+                scale: _pulseAnim.value,
+                child: child,
+              ),
+              child: Container(
+                width: 92,
+                height: 92,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: tokens.heroGradient,
+                  boxShadow: [
+                    BoxShadow(
+                      color: tokens.glowColor.withValues(alpha: 0.45),
+                      blurRadius: 28,
+                      spreadRadius: 4,
+                    ),
+                  ],
+                ),
+                child: const Icon(Icons.favorite_rounded,
+                    color: Colors.white, size: 40),
+              ),
+            ),
+            const SizedBox(height: 20),
+            Text(
+              'Zero Two',
+              style: GoogleFonts.outfit(
+                color: theme.colorScheme.onSurface,
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 6),
+            StreamBuilder<String>(
+              stream: _timerStream,
+              initialData: '00:00',
+              builder: (_, snap) => Text(
+                snap.data ?? '00:00',
+                style: GoogleFonts.outfit(
+                  color: tokens.textMuted,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            const SizedBox(height: 32),
+            // Controls row
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                // Mute
+                _CallBtn(
+                  icon: _muted ? Icons.mic_off_rounded : Icons.mic_rounded,
+                  label: _muted ? 'Unmute' : 'Mute',
+                  active: _muted,
+                  tokens: tokens,
+                  onTap: () {
+                    setState(() => _muted = !_muted);
+                    HapticFeedback.lightImpact();
+                  },
+                ),
+                // End call (red)
+                GestureDetector(
+                  onTap: () {
+                    HapticFeedback.heavyImpact();
+                    Navigator.of(context).pop();
+                  },
+                  child: Container(
+                    width: 64,
+                    height: 64,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Color(0xFFE53935),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Color(0x55E53935),
+                          blurRadius: 16,
+                          spreadRadius: 2,
+                        ),
+                      ],
+                    ),
+                    child: const Icon(Icons.call_end_rounded,
+                        color: Colors.white, size: 28),
+                  ),
+                ),
+                // Speaker
+                _CallBtn(
+                  icon: _speakerOn
+                      ? Icons.volume_up_rounded
+                      : Icons.volume_off_rounded,
+                  label: _speakerOn ? 'Speaker' : 'Earpiece',
+                  active: _speakerOn,
+                  tokens: tokens,
+                  onTap: () {
+                    setState(() => _speakerOn = !_speakerOn);
+                    HapticFeedback.lightImpact();
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CallBtn extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final bool active;
+  final AppDesignTokens tokens;
+  final VoidCallback onTap;
+
+  const _CallBtn({
+    required this.icon,
+    required this.label,
+    required this.active,
+    required this.tokens,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: active
+                  ? tokens.glowColor.withValues(alpha: 0.18)
+                  : tokens.panelElevated,
+              border: Border.all(
+                color: active ? tokens.glowColor : tokens.outline,
+                width: 1.5,
+              ),
+            ),
+            child: Icon(icon,
+                color: active ? tokens.glowColor : tokens.textMuted,
+                size: 22),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            label,
+            style: GoogleFonts.outfit(
+              color: tokens.textMuted,
+              fontSize: 11,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─── Animated message entry wrapper ──────────────────────────────────────────
 class _AnimatedMessageWrapper extends StatefulWidget {
   final Widget child;
   const _AnimatedMessageWrapper({super.key, required this.child});
@@ -602,7 +968,7 @@ class _AnimatedMessageWrapperState extends State<_AnimatedMessageWrapper>
   }
 }
 
-// ── AppBar icon button ───────────────────────────────────────────────────────
+// ─── AppBar icon button ───────────────────────────────────────────────────────
 class _AppBarIconBtn extends StatelessWidget {
   final IconData icon;
   final AppDesignTokens tokens;

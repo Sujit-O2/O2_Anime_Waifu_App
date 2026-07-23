@@ -4,7 +4,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:anime_waifu/services/audio_voice/gladia_stt_service.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
@@ -140,18 +140,18 @@ class SpeechService {
     // Safety: if _starting got stuck (>3s), full cleanup.
     if (_starting && _startingAt != null &&
         DateTime.now().difference(_startingAt!) > const Duration(seconds: 3)) {
-      if (kDebugMode) debugPrint('[STT] _starting was stuck, force-resetting');
+      AppLogger.warn('STT', '_starting was stuck, force-resetting');
       await _cancelGroq();
     }
     // Safety: if listening got stuck (>25s), force-reset it.
     if (listening && _startAt != null &&
         DateTime.now().difference(_startAt!) > const Duration(seconds: 25)) {
-      if (kDebugMode) debugPrint('[STT] listening was stuck, force-resetting');
+      AppLogger.warn('STT', 'listening was stuck, force-resetting');
       await _cancelGroq();
     }
     // Safety: if _stopping got stuck (>5s), force-reset it.
     if (_stopping) {
-      if (kDebugMode) debugPrint('[STT] _stopping was stuck, force-resetting');
+      AppLogger.warn('STT', '_stopping was stuck, force-resetting');
       await _cancelGroq();
     }
 
@@ -195,7 +195,7 @@ class SpeechService {
           throw Exception('Recorder start timed out');
         });
       } catch (e) {
-        if (kDebugMode) debugPrint('[STT] AAC encoder failed, trying WAV: $e');
+        AppLogger.warn('STT', 'AAC encoder failed, trying WAV: $e');
         activePath = wavPath;
         await _recorder.start(
           const RecordConfig(
@@ -226,10 +226,7 @@ class SpeechService {
           .onAmplitudeChanged(const Duration(milliseconds: 120))
           .listen((amp) {
         // Live noise monitoring
-        if (kDebugMode) {
-          debugPrint(
-            '[STT Noise] Live level: ${amp.current.toStringAsFixed(1)} dB (Threshold: $_voiceThresholdDb)');
-        }
+        AppLogger.debug('STT', 'Live level: ${amp.current.toStringAsFixed(1)} dB (Threshold: $_voiceThresholdDb)');
 
         if (amp.current > _voiceThresholdDb) {
           _hadVoiceSignal = true;
@@ -293,7 +290,7 @@ class SpeechService {
     try {
       path = await _recorder.stop();
     } catch (e) {
-      if (kDebugMode) debugPrint('Record stop error: $e');
+      AppLogger.error('STT', 'Record stop error', e);
       if (onError != null) onError!('record_stop_failed: $e');
     }
 
@@ -320,7 +317,7 @@ class SpeechService {
       final f = File(targetPath);
       if (await f.exists()) fileLength = await f.length();
     } catch (e) {
-      if (kDebugMode) debugPrint('[STT] file size check failed: $e');
+      AppLogger.error('STT', 'file size check failed', e);
     }
 
     final skipTranscription =
@@ -369,7 +366,7 @@ class SpeechService {
             onTimeout: () => null);
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[STT] cancelGroq recorder stop failed: $e');
+      AppLogger.error('STT', 'cancelGroq recorder stop failed', e);
     }
 
     listening = false;
@@ -405,19 +402,19 @@ class SpeechService {
   Future<String> _transcribeFile(String path) async {
     final keys = _allKeys;
     if (keys.isEmpty) {
-      if (kDebugMode) debugPrint('STT: No API key available for transcription');
+      AppLogger.warn('STT', 'No API key available for transcription');
       if (onError != null) onError!('stt_no_api_key');
       return '';
     }
 
     final file = File(path);
     if (!await file.exists()) {
-      if (kDebugMode) debugPrint('STT: Audio file not found: $path');
+      AppLogger.warn('STT', 'Audio file not found: $path');
       return '';
     }
     final fileLength = await file.length();
     if (fileLength < _minUsefulAudioBytes) {
-      if (kDebugMode) debugPrint('STT: Audio file too small ($fileLength bytes), skipping');
+      AppLogger.warn('STT', 'Audio file too small ($fileLength bytes), skipping');
       return '';
     }
 
@@ -441,16 +438,13 @@ class SpeechService {
         if (response.statusCode == 429 || response.statusCode == 401) {
           // Rate-limited or invalid key — try next key.
           lastError = 'key_${attempt + 1}_${response.statusCode}';
-          if (kDebugMode) {
-            debugPrint(
-              'STT: Key ${attempt + 1}/${keys.length} failed (${response.statusCode}), trying next...');
-          }
+          AppLogger.warn('STT', 'Key ${attempt + 1}/${keys.length} failed (${response.statusCode}), trying next...');
           continue;
         }
 
         if (response.statusCode != 200) {
           lastError = 'http_${response.statusCode}';
-          if (kDebugMode) debugPrint('STT: Transcription error ${response.statusCode}');
+          AppLogger.error('STT', 'Transcription error ${response.statusCode}');
           continue;
         }
 
@@ -458,20 +452,17 @@ class SpeechService {
         return (json['text'] ?? '').toString().trim();
       } on TimeoutException {
         lastError = 'timeout_key_${attempt + 1}';
-        if (kDebugMode) {
-          debugPrint(
-            'STT: Key ${attempt + 1}/${keys.length} timed out, trying next...');
-        }
+        AppLogger.warn('STT', 'Key ${attempt + 1}/${keys.length} timed out, trying next...');
         continue;
       } catch (e) {
         lastError = 'exception_key_${attempt + 1}';
-        if (kDebugMode) debugPrint('STT: Key ${attempt + 1}/${keys.length} exception: $e');
+        AppLogger.error('STT', 'Key ${attempt + 1}/${keys.length} exception', e);
         continue;
       }
     }
 
     // All keys exhausted.
-    if (kDebugMode) debugPrint('STT: All ${keys.length} key(s) failed. Last error: $lastError');
+    AppLogger.error('STT', 'All ${keys.length} key(s) failed. Last error: $lastError');
     if (onError != null) onError!('stt_all_keys_failed: $lastError');
     return '';
   }
@@ -482,7 +473,7 @@ class SpeechService {
         final f = File(path);
         if (await f.exists()) await f.delete();
       } catch (e) {
-        if (kDebugMode) debugPrint('[STT] _deleteFile failed: $e');
+        AppLogger.error('STT', '_deleteFile failed', e);
       }
     });
   }
@@ -496,7 +487,7 @@ class SpeechService {
     try {
       if (listening) await _recorder.stop();
     } catch (e) {
-      if (kDebugMode) debugPrint('[STT] dispose recorder stop failed: $e');
+      AppLogger.error('STT', 'dispose recorder stop failed', e);
     }
     listening = false;
     _starting = false;

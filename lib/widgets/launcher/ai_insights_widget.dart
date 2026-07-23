@@ -46,7 +46,7 @@ class _AIInsightsWidgetState extends State<AIInsightsWidget>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          GlassCardHeader(title: 'AI INSIGHTS', icon: Icons.psychology_rounded),
+          const GlassCardHeader(title: 'AI INSIGHTS', icon: Icons.psychology_rounded),
           const SizedBox(height: 12),
           _buildInsightsGrid(),
         ],

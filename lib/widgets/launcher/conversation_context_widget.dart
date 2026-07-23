@@ -32,7 +32,7 @@ class _ConversationContextWidgetState
     try {
       final affectionService = AffectionService.instance;
       final stage = RelationshipProgressionService.instance.currentStage;
-      final stages = RelationshipProgressionService.stages;
+      const stages = RelationshipProgressionService.stages;
       final level = stages.indexOf(stage) + 1;
       final affectionLevel = (affectionService.points / 1000.0).clamp(0.0, 1.0);
       _affectionLabel = 'Level $level - ${stage.name} (${(affectionLevel * 100).round()}%)';
@@ -59,12 +59,12 @@ class _ConversationContextWidgetState
               Container(
                 width: 26,
                 height: 26,
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
                     colors: [
-                      const Color(0xFF06B6D4),
-                      const Color(0xFF0EA5E9),
+                      Color(0xFF06B6D4),
+                      Color(0xFF0EA5E9),
                     ],
                   ),
                 ),
@@ -102,14 +102,6 @@ class _ConversationContextWidgetState
         ],
       ),
     );
-  }
-
-  String _getMoodLabel() {
-    final hour = DateTime.now().hour;
-    if (hour < 12) return 'Energetic \u2728';
-    if (hour < 17) return 'Playful \ud83c\udfb6';
-    if (hour < 21) return 'Affectionate \u2764\ufe0f';
-    return 'Calm \ud83c\udf19';
   }
 
   Widget _contextRow(IconData icon, String label, String value) {
