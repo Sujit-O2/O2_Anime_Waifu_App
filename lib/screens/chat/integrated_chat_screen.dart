@@ -43,6 +43,10 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
     _setupWakeWord();
     _setupAnimations();
     _controller.addListener(_onTextChanged);
+    // Rebuild when focus changes so border glow updates
+    _focusNode.addListener(() {
+      if (mounted) setState(() {});
+    });
   }
 
   void _setupAnimations() {
@@ -375,52 +379,52 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             // ── Mic / Voice Button ──────────────────────────────────────
-            AnimatedBuilder(
-              animation: _micPulseAnim,
-              builder: (_, child) {
-                return Transform.scale(
-                  scale: _isMicActive ? _micPulseAnim.value : 1.0,
-                  child: child,
-                );
-              },
-              child: GestureDetector(
-                onTap: _toggleMic,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  width: 48,
-                  height: 48,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: _isMicActive
-                        ? tokens.heroGradient
-                        : null,
-                    color: _isMicActive ? null : tokens.panelElevated,
-                    border: _isMicActive
-                        ? null
-                        : Border.all(color: tokens.outline, width: 1.5),
-                    boxShadow: _isMicActive
-                        ? [
-                            BoxShadow(
-                              color: tokens.glowColor.withValues(alpha: 0.45),
-                              blurRadius: 16,
-                              spreadRadius: -2,
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 200),
-                    child: Icon(
-                      key: ValueKey(_isMicActive),
-                      _isMicActive
-                          ? Icons.mic_rounded
-                          : Icons.mic_none_rounded,
-                      color: _isMicActive ? Colors.white : tokens.textMuted,
-                      size: 22,
+            // GestureDetector is OUTSIDE AnimatedBuilder so _toggleMic
+            // always gets the current _isMicActive state (not a stale closure).
+            GestureDetector(
+              onTap: _toggleMic,
+              child: AnimatedBuilder(
+                animation: _micPulseAnim,
+                builder: (_, __) {
+                  return Transform.scale(
+                    scale: _isMicActive ? _micPulseAnim.value : 1.0,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
+                      width: 48,
+                      height: 48,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: _isMicActive ? tokens.heroGradient : null,
+                        color: _isMicActive ? null : tokens.panelElevated,
+                        border: _isMicActive
+                            ? null
+                            : Border.all(color: tokens.outline, width: 1.5),
+                        boxShadow: _isMicActive
+                            ? [
+                                BoxShadow(
+                                  color:
+                                      tokens.glowColor.withValues(alpha: 0.45),
+                                  blurRadius: 16,
+                                  spreadRadius: -2,
+                                ),
+                              ]
+                            : null,
+                      ),
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 200),
+                        child: Icon(
+                          key: ValueKey(_isMicActive),
+                          _isMicActive
+                              ? Icons.mic_rounded
+                              : Icons.mic_none_rounded,
+                          color: _isMicActive ? Colors.white : tokens.textMuted,
+                          size: 22,
+                        ),
+                      ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
             ),
 
@@ -430,7 +434,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
             Expanded(
               child: AnimatedBuilder(
                 animation: _inputGlowAnim,
-                builder: (_, child) {
+                builder: (_, __) {
                   final isFocused = _focusNode.hasFocus;
                   return Container(
                     constraints: const BoxConstraints(minHeight: 48),
@@ -455,88 +459,93 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
                             ]
                           : null,
                     ),
-                    child: child,
+                    // TextField directly — no extra Focus wrapper,
+                    // focus changes are handled via _focusNode.addListener
+                    // in initState.
+                    child: TextField(
+                      controller: _controller,
+                      focusNode: _focusNode,
+                      minLines: 1,
+                      maxLines: 5,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (_) => _sendMessage(),
+                      style: GoogleFonts.outfit(
+                        color: theme.colorScheme.onSurface,
+                        fontSize: 14.5,
+                        height: 1.4,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: _isMicActive
+                            ? 'Listening…'
+                            : 'Type something, darling…',
+                        hintStyle: GoogleFonts.outfit(
+                          color: tokens.textSoft.withValues(alpha: 0.7),
+                          fontSize: 14,
+                        ),
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 18, vertical: 13),
+                      ),
+                    ),
                   );
                 },
-                child: Focus(
-                  focusNode: _focusNode,
-                  onFocusChange: (_) => setState(() {}),
-                  child: TextField(
-                    controller: _controller,
-                    focusNode: _focusNode,
-                    minLines: 1,
-                    maxLines: 5,
-                    textInputAction: TextInputAction.send,
-                    onSubmitted: (_) => _sendMessage(),
-                    style: GoogleFonts.outfit(
-                      color: theme.colorScheme.onSurface,
-                      fontSize: 14.5,
-                      height: 1.4,
-                    ),
-                    decoration: InputDecoration(
-                      hintText: _isMicActive
-                          ? 'Listening…'
-                          : 'Type something, darling…',
-                      hintStyle: GoogleFonts.outfit(
-                        color: tokens.textSoft.withValues(alpha: 0.7),
-                        fontSize: 14,
-                      ),
-                      border: InputBorder.none,
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 18, vertical: 13),
-                    ),
-                  ),
-                ),
               ),
             ),
 
             const SizedBox(width: 8),
 
             // ── Send / Mic Action Button ─────────────────────────────────
-            AnimatedBuilder(
-              animation: _sendBounceAnim,
-              builder: (_, child) => Transform.scale(
-                scale: _sendBounceAnim.value,
-                child: child,
-              ),
-              child: GestureDetector(
-                onTap: _hasText ? _sendMessage : _toggleMic,
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 280),
-                  curve: Curves.easeOutCubic,
-                  width: 48,
-                  height: 48,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: tokens.heroGradient,
-                    boxShadow: [
-                      BoxShadow(
-                        color: tokens.glowColor
-                            .withValues(alpha: _hasText ? 0.5 : 0.3),
-                        blurRadius: _hasText ? 18 : 12,
-                        offset: const Offset(0, 4),
-                        spreadRadius: -2,
-                      ),
-                    ],
-                  ),
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 220),
-                    transitionBuilder: (child, anim) => ScaleTransition(
-                      scale: anim,
-                      child: RotationTransition(
-                        turns: Tween(begin: 0.1, end: 0.0).animate(anim),
-                        child: child,
-                      ),
+            // GestureDetector is OUTSIDE AnimatedBuilder so the onTap
+            // callback always captures the latest _hasText value.
+            GestureDetector(
+              onTap: () {
+                if (_hasText) {
+                  _sendMessage();
+                } else {
+                  _toggleMic();
+                }
+              },
+              child: AnimatedBuilder(
+                animation: _sendBounceAnim,
+                builder: (_, __) => Transform.scale(
+                  scale: _sendBounceAnim.value,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 280),
+                    curve: Curves.easeOutCubic,
+                    width: 48,
+                    height: 48,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: tokens.heroGradient,
+                      boxShadow: [
+                        BoxShadow(
+                          color: tokens.glowColor
+                              .withValues(alpha: _hasText ? 0.5 : 0.3),
+                          blurRadius: _hasText ? 18 : 12,
+                          offset: const Offset(0, 4),
+                          spreadRadius: -2,
+                        ),
+                      ],
                     ),
-                    child: Icon(
-                      key: ValueKey(_hasText),
-                      _hasText
-                          ? Icons.send_rounded
-                          : Icons.keyboard_voice_rounded,
-                      color: Colors.white,
-                      size: 21,
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 220),
+                      transitionBuilder: (child, anim) => ScaleTransition(
+                        scale: anim,
+                        child: RotationTransition(
+                          turns: Tween(begin: 0.1, end: 0.0).animate(anim),
+                          child: child,
+                        ),
+                      ),
+                      child: Icon(
+                        key: ValueKey(_hasText),
+                        _hasText
+                            ? Icons.send_rounded
+                            : Icons.keyboard_voice_rounded,
+                        color: Colors.white,
+                        size: 21,
+                      ),
                     ),
                   ),
                 ),
