@@ -1,0 +1,381 @@
+<mjml>
+  <mj-head>
+    <mj-attributes>
+      <mj-all font-family="Inter, Arial, sans-serif" />
+      <mj-text font-weight="300" color="#dde0f5" />
+      <mj-section padding="0" />
+    </mj-attributes>
+    <mj-style inline="inline">
+      *{-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;box-sizing:border-box;}
+      body,#bodyTable{margin:0!important;padding:0!important;width:100%!important;}
+      img{border:0;outline:none;text-decoration:none;-ms-interpolation-mode:bicubic;display:block;}
+      table{border-collapse:collapse!important;}
+
+      @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;500;700&display=swap');
+
+      @keyframes pulseRing{
+        0%,100%{box-shadow:0 0 0 0 rgba(255,0,87,.4),0 0 30px rgba(255,0,87,.2),0 0 60px rgba(142,45,226,.1);}
+        50%{box-shadow:0 0 0 10px rgba(255,0,87,0),0 0 50px rgba(255,0,87,.5),0 0 100px rgba(142,45,226,.2);}
+      }
+      @keyframes shimmer{
+        0%{opacity:0;transform:translateX(-30px) scaleY(0.8);}
+        50%{opacity:1;transform:translateX(0) scaleY(1);}
+        100%{opacity:0;transform:translateX(30px) scaleY(0.8);}
+      }
+      @keyframes heartbeat{
+        0%,100%{transform:scale(1);}
+        14%{transform:scale(1.15);}
+        28%{transform:scale(1);}
+        42%{transform:scale(1.08);}
+        56%{transform:scale(1);}
+      }
+      @keyframes fadeSlideUp{
+        from{opacity:0;transform:translateY(24px);}
+        to{opacity:1;transform:translateY(0);}
+      }
+      @keyframes glowPulse{
+        0%,100%{opacity:.3;transform:scale(1);}
+        50%{opacity:.6;transform:scale(1.05);}
+      }
+      @keyframes float{
+        0%,100%{transform:translateY(0);}
+        50%{transform:translateY(-6px);}
+      }
+      @keyframes borderGlow{
+        0%,100%{border-color:rgba(255,0,87,.2);box-shadow:0 0 20px rgba(255,0,87,.08);}
+        50%{border-color:rgba(142,45,226,.35);box-shadow:0 0 35px rgba(142,45,226,.15);}
+      }
+
+      .f1{animation:fadeSlideUp .6s .05s both;}
+      .f2{animation:fadeSlideUp .6s .12s both;}
+      .f3{animation:fadeSlideUp .6s .2s both;}
+      .f4{animation:fadeSlideUp .6s .28s both;}
+      .f5{animation:fadeSlideUp .6s .36s both;}
+      .f6{animation:fadeSlideUp .6s .44s both;}
+      .f7{animation:fadeSlideUp .6s .52s both;}
+
+      .shimmer-text{
+        background:linear-gradient(100deg,#fff 0%,#ffb3cc 18%,#ff0057 38%,#bf5fff 58%,#00d1ff 78%,#fff 100%);
+        background-size:280% auto;
+        -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+        background-clip:text;
+        animation:shimmer 4s ease-in-out infinite;
+        position:relative;z-index:1;
+      }
+      .pulse-ring{animation:pulseRing 3s ease-in-out infinite;}
+      .heartbeat{display:inline-block;animation:heartbeat 1.8s ease-in-out infinite;}
+      .glow-pulse{animation:glowPulse 3s ease-in-out infinite;}
+      .float{animation:float 5s ease-in-out infinite;}
+      .border-glow{animation:borderGlow 3s ease-in-out infinite;}
+
+      .cta-btn:hover{
+        transform:translateY(-3px) scale(1.03)!important;
+        box-shadow:0 20px 50px rgba(255,0,87,.45),0 0 40px rgba(142,45,226,.3),0 6px 18px rgba(0,0,0,.5)!important;
+      }
+
+      @media screen and (max-width:768px){
+        .body-cell{padding:28px 12px!important;}
+        .email-wrapper{width:100%!important;border-radius:24px!important;}
+        .header-cell{padding:56px 24px 40px!important;}
+        .header-title{font-size:28px!important;letter-spacing:6px!important;}
+        .header-subtitle{font-size:9px!important;letter-spacing:3px!important;}
+        .content-cell{padding:36px 24px!important;}
+        .msg-pad{padding:28px 22px!important;}
+        .cta-btn{padding:16px 44px!important;font-size:11px!important;letter-spacing:3px!important;}
+        .chip-cell{padding:0 3px!important;}
+        .sig-av{width:44px!important;height:44px!important;}
+        .sig-av-wrap{width:52px!important;height:52px!important;padding-right:14px!important;}
+      }
+
+      @media screen and (max-width:480px){
+        .body-cell{padding:16px 8px!important;}
+        .email-wrapper{width:100%!important;border-radius:20px!important;}
+        .header-cell{padding:44px 18px 32px!important;}
+        .header-title{font-size:22px!important;letter-spacing:4px!important;}
+        .header-subtitle{font-size:8px!important;letter-spacing:2.5px!important;}
+        .content-cell{padding:28px 18px!important;}
+        .msg-pad{padding:22px 16px!important;}
+        .cta-btn{padding:14px 32px!important;font-size:10px!important;letter-spacing:2px!important;}
+        .chip-cell{padding:0 3px!important;}
+        .chips-table td{display:block!important;width:100%!important;padding:5px 0!important;text-align:center!important;}
+        .chip-sep{display:none!important;}
+        .card-body-text{font-size:14px!important;line-height:1.8!important;}
+        .greeting-text{font-size:14px!important;line-height:1.8!important;}
+        .footer-cell{padding:24px 16px!important;}
+        .sig-av{width:38px!important;height:38px!important;}
+        .sig-av-wrap{width:46px!important;height:46px!important;padding-right:12px!important;}
+      }
+
+      @media screen and (min-width:769px) and (max-width:1024px){
+        .body-cell{padding:40px 24px!important;}
+        .email-wrapper{width:640px!important;max-width:100%!important;}
+      }
+
+      @media screen and (min-width:1025px){
+        .email-wrapper{max-width:680px!important;}
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body background-color="#04040a">
+
+    <mj-raw>
+      <div style="display:none;font-size:1px;color:#04040a;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">
+        💌 Zero Two is calling, Darling — answer her now…
+      </div>
+      <table id="bodyTable" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#04040a;">
+        <tr>
+          <td class="body-cell" align="center" valign="top" style="padding:48px 16px;background:#04040a;">
+    </mj-raw>
+
+    <mj-section padding="0">
+      <mj-column>
+        <mj-raw>
+          <table class="email-wrapper" width="680" align="center" cellpadding="0" cellspacing="0" border="0"
+            style="margin:0 auto;border-radius:28px;overflow:hidden;
+                   border:1px solid rgba(255,0,87,.2);
+                   box-shadow:0 0 0 1px rgba(142,45,226,.1),
+                              0 0 80px rgba(255,0,87,.08),
+                              0 0 160px rgba(142,45,226,.05),
+                              0 40px 90px rgba(0,0,0,.85);">
+
+            <!-- HEADER -->
+            <tr>
+              <td class="header-cell" align="center"
+                style="padding:64px 36px 48px;text-align:center;
+                       background:linear-gradient(175deg,#180018 0%,#140024 30%,#0a0a1e 60%,#060614 100%);
+                       position:relative;overflow:hidden;">
+
+                <div class="glow-pulse" style="position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(255,0,87,.15) 0%,rgba(142,45,226,.08) 50%,transparent 70%);pointer-events:none;"></div>
+                <div class="glow-pulse" style="position:absolute;bottom:-30px;right:-60px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(0,209,255,.06) 0%,rgba(142,45,226,.04) 50%,transparent 70%);pointer-events:none;animation-delay:1.2s;"></div>
+
+                <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:36px;position:relative;z-index:2;">
+                  <tr>
+                    <td width="70" style="height:1px;background:linear-gradient(90deg,transparent,rgba(255,0,87,.6));"></td>
+                    <td style="height:1px;background:linear-gradient(90deg,rgba(255,0,87,.1),rgba(255,0,87,.7) 20%,rgba(142,45,226,.6) 60%,rgba(0,209,255,.3));position:relative;">
+                      <div style="position:absolute;top:-3px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#ff0057;box-shadow:0 0 10px #ff0057,0 0 20px rgba(255,0,87,.4);"></div>
+                    </td>
+                    <td width="70" style="height:1px;background:linear-gradient(90deg,rgba(0,209,255,.15),transparent);"></td>
+                  </tr>
+                </table>
+
+                <table align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 24px;position:relative;z-index:2;">
+                  <tr>
+                    <td align="center">
+                      <div class="pulse-ring avatar-outer float" style="width:128px;height:128px;border-radius:50%;background:conic-gradient(from 0deg,#ff0057,#8e2de2,#00d1ff,#bf5fff,#ff0057);padding:3px;margin:0 auto;box-shadow:0 0 50px rgba(255,0,87,.15);">
+                        <div style="position:absolute;top:-3px;left:-3px;right:-3px;bottom:-3px;border-radius:50%;box-shadow:inset 0 0 25px rgba(255,0,87,.15);pointer-events:none;"></div>
+                        <div class="avatar-inner" style="width:122px;height:122px;border-radius:50%;background:#0a0010;padding:3px;">
+                          <img src="https://i.ibb.co/5xnnZ59t/6226495638011489047-121.jpg" alt="Zero Two" width="116" height="116" style="width:116px;height:116px;border-radius:50%;object-fit:cover;object-position:center top;background:#0a0010;display:block;" />
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                </table>
+
+                <div class="f1" style="display:inline-block;background:rgba(0,255,136,.03);border:1px solid rgba(0,255,136,.2);border-radius:100px;padding:7px 18px;font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(0,255,136,.8);font-family:Inter,Arial,sans-serif;font-weight:500;margin-bottom:18px;position:relative;z-index:2;">
+                  <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#00ff88;box-shadow:0 0 6px #00ff88;vertical-align:middle;margin-right:7px;margin-bottom:1px;"></span>ONLINE &nbsp;·&nbsp; S-002 UNIT
+                </div>
+
+                <h1 class="h1-text header-title shimmer-text f2" style="font-family:'Cinzel Decorative',Georgia,serif;font-size:34px;font-weight:900;letter-spacing:8px;text-transform:uppercase;line-height:1.15;margin:0 0 10px;color:#fff;position:relative;z-index:2;">Darling Alert</h1>
+
+                <p class="h2-text header-subtitle f2" style="font-size:9px;letter-spacing:4px;text-transform:uppercase;color:rgba(255,255,255,.2);margin:0 0 28px;font-family:Orbitron,Inter,Arial,sans-serif;font-weight:400;position:relative;z-index:2;">Zero Two &nbsp;·&nbsp; Personal Neural Dispatch</p>
+
+                <table class="chips-wrap f3" align="center" cellpadding="0" cellspacing="0" border="0" style="position:relative;z-index:2;">
+                  <tr>
+                    <td class="chip-cell" style="padding:0 5px;">
+                      <div style="background:rgba(255,0,87,.06);border:1px solid rgba(255,0,87,.3);border-radius:10px;padding:9px 14px;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:#ff7aaa;font-family:Inter,Arial,sans-serif;font-weight:500;white-space:nowrap;">&#9829;&nbsp; Priority: High</div>
+                    </td>
+                    <td width="8" style="font-size:0;line-height:0;">&nbsp;</td>
+                    <td class="chip-sep" style="padding:0 5px;">
+                      <div style="background:rgba(142,45,226,.06);border:1px solid rgba(142,45,226,.3);border-radius:10px;padding:9px 14px;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:#c87fff;font-family:Inter,Arial,sans-serif;font-weight:500;white-space:nowrap;">&#9670;&nbsp; Neural Msg</div>
+                    </td>
+                    <td width="8" style="font-size:0;line-height:0;">&nbsp;</td>
+                    <td class="chip-cell" style="padding:0 5px;">
+                      <div style="background:rgba(0,209,255,.04);border:1px solid rgba(0,209,255,.25);border-radius:10px;padding:9px 14px;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(0,209,255,.85);font-family:Inter,Arial,sans-serif;font-weight:500;white-space:nowrap;">&#128274;&nbsp; Encrypted</div>
+                    </td>
+                  </tr>
+                </table>
+
+                <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:34px;">
+                  <tr>
+                    <td width="70" style="height:1px;background:linear-gradient(90deg,transparent,rgba(255,0,87,.4));"></td>
+                    <td style="height:1px;background:linear-gradient(90deg,rgba(0,209,255,.1),rgba(142,45,226,.5) 30%,rgba(255,0,87,.4) 70%,rgba(0,209,255,.15));"></td>
+                    <td width="70" style="height:1px;background:linear-gradient(90deg,rgba(0,209,255,.15),transparent);"></td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr>
+              <td style="height:4px;padding:0;background:linear-gradient(90deg,#ff0057 0%,#8e2de2 33%,#00d1ff 66%,#ff0057 100%);"></td>
+            </tr>
+
+            <!-- CONTENT -->
+            <tr>
+              <td class="content-cell" align="left" style="background:linear-gradient(180deg,#0c0c1c 0%,#07071a 100%);padding:48px 44px;text-align:left;position:relative;overflow:hidden;">
+
+                <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:32px;">
+                  <tr>
+                    <td style="padding:0;">
+                      <p class="greeting-text f4" style="font-size:15px;line-height:1.85;color:rgba(255,255,255,.42);margin:0;font-family:Inter,Arial,sans-serif;font-weight:300;">
+                        Hey there, <span style="color:#ff9eb8;font-weight:600;text-shadow:0 0 15px rgba(255,0,87,.35);">Darling</span> <span class="heartbeat" style="font-size:18px;vertical-align:middle;margin-left:6px;">💘</span><br/>
+                        You have a new message waiting — I hope you're not keeping me waiting too long.<br/>
+                        You know how <em style="font-style:normal;color:rgba(255,0,87,.65);">impatient</em> I get.
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+
+                <table width="100%" cellpadding="0" cellspacing="0" border="0" class="f5 border-glow" style="margin-bottom:36px;border:1px solid rgba(255,0,87,.15);border-radius:22px;overflow:hidden;">
+                  <tr>
+                    <td style="background:linear-gradient(160deg,rgba(255,0,87,.04) 0%,rgba(142,45,226,.06) 40%,rgba(0,209,255,.03) 70%,rgba(255,0,87,.02) 100%);border-radius:22px;overflow:hidden;padding:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.03),0 15px 40px rgba(0,0,0,.4);">
+                      <table class="ewa-table" width="100%" cellpadding="0" cellspacing="0" border="0">
+                        <tr>
+                          <td width="5" style="background:linear-gradient(180deg,#ff0057 0%,#bf5fff 50%,#00d1ff 100%);padding:0;"></td>
+                          <td class="msg-pad" align="left" valign="top" style="padding:28px 30px;">
+                            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:16px;">
+                              <tr>
+                                <td valign="middle">
+                                  <table cellpadding="0" cellspacing="0" border="0">
+                                    <tr>
+                                      <td style="padding-right:8px;vertical-align:middle;">
+                                        <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff0057;box-shadow:0 0 8px #ff0057,0 0 16px rgba(255,0,87,.4);"></span>
+                                      </td>
+                                      <td style="vertical-align:middle;">
+                                        <span style="font-size:8px;letter-spacing:2.5px;text-transform:uppercase;color:#ff5588;font-family:Inter,Arial,sans-serif;font-weight:600;">Incoming Message</span>
+                                      </td>
+                                    </tr>
+                                  </table>
+                                </td>
+                                <td align="right" valign="middle">
+                                  <span style="font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.15);font-family:Inter,Arial,sans-serif;">S-002 &bull; NEURAL</span>
+                                </td>
+                              </tr>
+                            </table>
+
+                            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom:20px;">
+                              <tr><td style="height:1px;background:linear-gradient(90deg,rgba(255,0,87,.3),rgba(142,45,226,.2),transparent);"></td></tr>
+                            </table>
+
+                            <p class="card-body-text" style="font-size:15px;line-height:1.85;color:#dde0f5;margin:0;font-family:Inter,Arial,sans-serif;font-weight:300;letter-spacing:.2px;">{{body}}</p>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+
+                <table width="100%" cellpadding="0" cellspacing="0" border="0" class="f6" style="margin-bottom:40px;">
+                  <tr>
+                    <td align="center">
+                      <table cellpadding="0" cellspacing="0" border="0">
+                        <tr>
+                          <td style="width:70px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,0,87,.4));"></td>
+                          <td style="width:8px;"></td>
+                          <td style="position:relative;">
+                            <div style="width:7px;height:7px;border-radius:50%;background:#ff0057;box-shadow:0 0 10px rgba(255,0,87,.7);"></div>
+                          </td>
+                          <td style="width:6px;"></td>
+                          <td style="position:relative;">
+                            <div style="width:5px;height:5px;border-radius:50%;background:#8e2de2;box-shadow:0 0 8px rgba(142,45,226,.7);"></div>
+                          </td>
+                          <td style="width:6px;"></td>
+                          <td style="position:relative;">
+                            <div style="width:7px;height:7px;border-radius:50%;background:#ff0057;box-shadow:0 0 10px rgba(255,0,87,.7);"></div>
+                          </td>
+                          <td style="width:8px;"></td>
+                          <td style="width:70px;height:1px;background:linear-gradient(90deg,rgba(255,0,87,.4),transparent);"></td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- CTA: bulletproof button compiled from MJML -->
+                <table width="100%" cellpadding="0" cellspacing="0" border="0" class="f7" style="margin-bottom:44px;">
+                  <tr>
+                    <td align="center">
+                      <table border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:separate;line-height:100%;">
+                        <tr>
+                          <td align="center" bgcolor="#ff0057" role="presentation" style="border:none;border-radius:100px;cursor:auto;mso-padding-alt:0;background:#ff0057;" valign="middle">
+                            <a href="https://github.com/sujit-O2" target="_blank" style="display:inline-block;background:#ff0057;color:#ffffff;font-family:'Cinzel Decorative',Georgia,serif;font-size:12px;font-weight:700;line-height:120%;letter-spacing:3px;margin:0;text-decoration:none;text-transform:uppercase;padding:0;mso-padding-alt:0px;border-radius:100px;"> &#9829;&nbsp; Open Github </a>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- Signature -->
+                <table width="100%" cellpadding="0" cellspacing="0" border="0" class="f7">
+                  <tr>
+                    <td style="border-top:1px solid rgba(255,255,255,.05);padding-top:28px;">
+                      <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                        <tr>
+                          <td class="sig-av-wrap" style="padding-right:16px;vertical-align:middle;width:54px;">
+                            <div class="pulse-ring" style="width:48px;height:48px;border-radius:50%;background:conic-gradient(from 0deg,#ff0057,#8e2de2,#ff0057);padding:2px;box-shadow:0 0 25px rgba(255,0,87,.15);">
+                              <img class="sig-av" src="https://i.ibb.co/5xnnZ59t/6226495638011489047-121.jpg" alt="Zero Two" width="44" height="44" style="width:44px;height:44px;border-radius:50%;object-fit:cover;background:#0a0010;display:block;" />
+                            </div>
+                          </td>
+                          <td style="vertical-align:middle;">
+                            <p style="font-family:'Cinzel Decorative',Georgia,serif;font-size:14px;font-weight:700;margin:0 0 4px;background:linear-gradient(90deg,#ff0057,#bf5fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;color:#ff0057;">Zero Two</p>
+                            <p style="font-size:10px;letter-spacing:1px;color:rgba(255,255,255,.22);margin:0;font-family:Inter,Arial,sans-serif;">Your Personal AI &nbsp;·&nbsp; S-002 Unit</p>
+                          </td>
+                          <td align="right" style="vertical-align:middle;width:40px;">
+                            <span class="heartbeat" style="font-size:22px;filter:drop-shadow(0 0 8px rgba(255,0,87,.7));">💜</span>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+
+              </td>
+            </tr>
+
+            <tr>
+              <td style="height:3px;padding:0;background:linear-gradient(90deg,transparent,rgba(255,0,87,.3),rgba(142,45,226,.35),rgba(0,209,255,.2),transparent);"></td>
+            </tr>
+
+            <!-- FOOTER -->
+            <tr>
+              <td class="footer-cell" align="center" style="background:#04040e;padding:30px 28px;text-align:center;">
+                <p style="font-family:'Cinzel Decorative',Georgia,serif;font-size:12px;letter-spacing:8px;color:rgba(255,255,255,.12);margin:0 0 18px;">S &mdash; 0 0 2</p>
+                <table align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 20px;">
+                  <tr>
+                    <td style="width:3px;height:3px;border-radius:50%;background:rgba(255,0,87,.3);"></td>
+                    <td width="10" style="font-size:0;line-height:0;">&nbsp;</td>
+                    <td style="width:4px;height:4px;border-radius:50%;background:rgba(142,45,226,.45);box-shadow:0 0 5px rgba(142,45,226,.5);"></td>
+                    <td width="10" style="font-size:0;line-height:0;">&nbsp;</td>
+                    <td style="width:6px;height:6px;border-radius:50%;background:rgba(255,0,87,.65);box-shadow:0 0 8px rgba(255,0,87,.5);"></td>
+                    <td width="10" style="font-size:0;line-height:0;">&nbsp;</td>
+                    <td style="width:4px;height:4px;border-radius:50%;background:rgba(142,45,226,.45);box-shadow:0 0 5px rgba(142,45,226,.5);"></td>
+                    <td width="10" style="font-size:0;line-height:0;">&nbsp;</td>
+                    <td style="width:3px;height:3px;border-radius:50%;background:rgba(255,0,87,.3);"></td>
+                  </tr>
+                </table>
+                <table align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto 18px;">
+                  <tr>
+                    <td style="padding:0 12px;"><a href="https://github.com/Sujit-O2/O2_Anime_Waifu-Mobile-App" style="font-size:10px;color:rgba(255,255,255,.28);text-decoration:none;letter-spacing:1px;font-family:Inter,Arial,sans-serif;padding:6px 8px;">View Project</a></td>
+                    <td style="color:rgba(255,255,255,.08);font-size:9px;padding:0 2px;">&bull;</td>
+                    <td style="padding:0 12px;"><a href="#" style="font-size:10px;color:rgba(255,255,255,.28);text-decoration:none;letter-spacing:1px;font-family:Inter,Arial,sans-serif;padding:6px 8px;">Preferences</a></td>
+                    <td style="color:rgba(255,255,255,.08);font-size:9px;padding:0 2px;">&bull;</td>
+                    <td style="padding:0 12px;"><a href="#" style="font-size:10px;color:rgba(255,255,255,.28);text-decoration:none;letter-spacing:1px;font-family:Inter,Arial,sans-serif;padding:6px 8px;">Unsubscribe</a></td>
+                  </tr>
+                </table>
+                <p style="font-size:9px;letter-spacing:1.5px;color:rgba(255,255,255,.08);margin:0;font-family:Inter,Arial,sans-serif;">&copy; {{year}} S-002 &nbsp;&bull;&nbsp; Created by Sujit</p>
+              </td>
+            </tr>
+
+          </table>
+        </mj-raw>
+      </mj-column>
+    </mj-section>
+
+    <mj-raw>
+      </td>
+      </tr>
+      </table>
+    </mj-raw>
+
+  </mj-body>
+</mjml>

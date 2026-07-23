@@ -1,42 +1,40 @@
 # Remaining Issues - Quick Fix Guide
 
-## ✅ FIXED (Just Now)
-1. ✅ Added `searchDebounce` and `scrollThrottle` to PerformanceConfig
-2. ✅ Added SharedPreferences import to constants.dart
+> **Last Updated:** July 24, 2026
+> **Flutter Analyze:** 0 errors, 0 warnings, 2 harmless info
 
-## 🟡 MINOR ISSUES (Non-Breaking)
+---
 
-### Style Issues (16 warnings - auto-fixable)
-- `prefer_single_quotes` - 12 instances in main.dart, offline_mode_service.dart
-- `unnecessary_brace_in_string_interps` - 8 instances  
-- Fix: Run `dart fix --apply`
+## 🟡 REMAINING INFO-LEVEL ISSUES (Harmless)
 
-### Unused Code (3 warnings)
-- `_buildEmptyChatState` declared twice in main.dart (line 6249, 6258)
-- `_showScrollToBottom` field could be final
-- `_vaultQueue` field unused in firestore_service.dart
-- Fix: Remove duplicate method, add `final` keyword
+| # | File | Line | Issue | Status |
+|---|------|------|-------|--------|
+| 1 | `couples_mode_page.dart` | 836 | BuildContext async gap (already guarded by `mounted`) | Harmless |
+| 2 | `holographic_card.dart` | 77 | Missing type annotation (cosmetic) | Harmless |
 
-### Missing Imports (2 warnings)
-- Unused import in conversation_summary_page.dart
-- Unnecessary import in proactive_worker.dart  
-- Fix: Remove unused imports
+---
 
-### Undefined References (3 errors - need attention)
-- `_proactiveRandomIntervalOptionsSeconds` undefined in main_settings.dart (line 318)
-  - Fix: Use `AppLimits.proactiveRandomIntervals` instead
-- `Completer` and `unawaited` in firestore_service.dart
-  - Fix: Add `import 'dart:async'` and `import 'package:flutter/foundation.dart'`
+## 🔧 REMAINING PHASE 2 TASKS
 
-### Critical Errors (3 - need fixing)
-1. **optimized_performance.dart:70** - `CupertinoPageTransitionsBuilder` isn't a class
-   - Fix: Import `package:flutter/cupertino.dart`
+| Task | Est. Hours | Status |
+|------|------------|--------|
+| Extract ChatHomePageState into MVC pattern | 16h | NOT DONE |
+| Add repository pattern (ChatRepository, etc.) | 8h | NOT DONE |
+| Migrate screens to use get_it DI (`sl<SpeechService>()`) | 4h | NOT DONE |
+| Add unit tests for critical services | 12h | NOT DONE |
+| Add widget tests for key components | 8h | NOT DONE |
+| Add integration tests | 4h | NOT DONE |
+| Migrate remaining SharedPreferences to PrefsCache | 2h | NOT DONE |
 
-2. **smart_study_page.dart:108** - `FilePicker.platform` undefined
-   - Fix: Update to latest file_picker API
+---
 
-3. **error_boundary.dart:23** - `FlutterExceptionHandler` undefined
-   - Fix: Remove or implement proper error boundary
+## 📊 PRIORITY
+
+1. **Phase 2 remaining tasks** — Add tests, repository pattern, MVC extraction
+2. **Phase 3 features** — Onboarding, i18n, accessibility, Crashlytics
+3. **Phase 4 advanced** — Real-time voice, voice cloning, on-device LLM
+
+---
 
 ## 🔧 Quick Fix Commands
 
@@ -47,11 +45,3 @@ dart fix --apply
 # Check remaining
 flutter analyze
 ```
-
-## Priority
-1. Fix 3 critical errors (imports + API updates)
-2. Fix undefined references (add imports)
-3. Auto-fix style warnings
-4. Clean up unused code
-
-**Estimated Time:** 10-15 minutes
