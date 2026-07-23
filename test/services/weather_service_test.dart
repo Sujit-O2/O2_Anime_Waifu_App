@@ -6,14 +6,14 @@ void main() {
     test('produces correct wttr.in URL for city', () {
       const city = 'Tokyo';
       const expected = 'https://wttr.in/Tokyo?format=j1';
-      final url = 'https://wttr.in/$city?format=j1';
+      const url = 'https://wttr.in/$city?format=j1';
       expect(url, expected);
     });
 
     test('produces correct wttr.in URL with Fahrenheit', () {
       const city = 'New York';
       const unit = 'F';
-      final url =
+      const url =
           'https://wttr.in/$city?format=j1${unit == 'F' ? '&u' : ''}';
       expect(url, 'https://wttr.in/New York?format=j1&u');
     });
@@ -21,7 +21,7 @@ void main() {
     test('produces correct wttr.in URL without unit suffix for Celsius', () {
       const city = 'London';
       const unit = 'C';
-      final url =
+      const url =
           'https://wttr.in/$city?format=j1${unit == 'F' ? '&u' : ''}';
       expect(url, 'https://wttr.in/London?format=j1');
     });

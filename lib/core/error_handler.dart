@@ -1,5 +1,5 @@
 import 'dart:async' as dart_async;
-import 'package:flutter/foundation.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 /// Error message constants
 class ErrorMessages {
@@ -161,14 +161,9 @@ class ErrorHandler {
 
   /// Log error to console (development only)
   static void logError(AppException exception) {
-    if (kDebugMode) {
-      debugPrint('❌ ERROR: ${exception.message}');
-      if (exception.code != null) {
-        debugPrint('Code: ${exception.code}');
-      }
-      if (exception.stackTrace != null) {
-        debugPrint('${exception.stackTrace}');
-      }
+    AppLogger.error('ErrorHandler', exception.message, exception.originalError, exception.stackTrace);
+    if (exception.code != null) {
+      AppLogger.error('ErrorHandler', 'Code: ${exception.code}');
     }
   }
 
@@ -177,12 +172,7 @@ class ErrorHandler {
     AppException exception,
     String context,
   ) {
-    if (kDebugMode) {
-      debugPrint('❌ ERROR in $context: ${exception.message}');
-      if (exception.stackTrace != null) {
-        debugPrint('${exception.stackTrace}');
-      }
-    }
+    AppLogger.error(context, exception.message, exception.originalError, exception.stackTrace);
   }
 }
 
