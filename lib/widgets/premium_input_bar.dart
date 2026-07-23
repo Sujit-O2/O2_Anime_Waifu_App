@@ -159,7 +159,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
   }
 
   void _handleSend() {
-    if (!_hasText) return;
+    if (widget.controller.text.trim().isEmpty) return;
     HapticFeedback.mediumImpact();
     widget.onSend();
   }
@@ -398,17 +398,17 @@ Widget _buildTextField() {
         final isSend = _hasText || _sendMorph.value > 0.5;
         return GestureDetector(
           key: const ValueKey('chat_input_action_button'),
-          onTap: widget.isListening
-              ? () {
-                  HapticFeedback.heavyImpact();
-                  widget.onMicTap();
-                }
-              : isSend
-                  ? _handleSend
-                  : () {
-                      HapticFeedback.heavyImpact();
-                      widget.onMicTap();
-                    },
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            HapticFeedback.heavyImpact();
+            if (widget.isListening) {
+              widget.onMicTap();
+            } else if (isSend) {
+              _handleSend();
+            } else {
+              widget.onMicTap();
+            }
+          },
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: AnimatedContainer(

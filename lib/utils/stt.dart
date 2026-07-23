@@ -137,9 +137,9 @@ class SpeechService {
   DateTime? _startingAt;
 
   Future<bool> _startGroqListening() async {
-    // Safety: if _starting got stuck (>5s), full cleanup.
+    // Safety: if _starting got stuck (>3s), full cleanup.
     if (_starting && _startingAt != null &&
-        DateTime.now().difference(_startingAt!) > const Duration(seconds: 5)) {
+        DateTime.now().difference(_startingAt!) > const Duration(seconds: 3)) {
       if (kDebugMode) debugPrint('[STT] _starting was stuck, force-resetting');
       await _cancelGroq();
     }
@@ -147,6 +147,11 @@ class SpeechService {
     if (listening && _startAt != null &&
         DateTime.now().difference(_startAt!) > const Duration(seconds: 25)) {
       if (kDebugMode) debugPrint('[STT] listening was stuck, force-resetting');
+      await _cancelGroq();
+    }
+    // Safety: if _stopping got stuck (>5s), force-reset it.
+    if (_stopping) {
+      if (kDebugMode) debugPrint('[STT] _stopping was stuck, force-resetting');
       await _cancelGroq();
     }
 
@@ -186,7 +191,9 @@ class SpeechService {
             noiseSuppress: true,
           ),
           path: m4aPath,
-        );
+        ).timeout(const Duration(seconds: 5), onTimeout: () async {
+          throw Exception('Recorder start timed out');
+        });
       } catch (e) {
         if (kDebugMode) debugPrint('[STT] AAC encoder failed, trying WAV: $e');
         activePath = wavPath;
@@ -200,7 +207,9 @@ class SpeechService {
             noiseSuppress: true,
           ),
           path: wavPath,
-        );
+        ).timeout(const Duration(seconds: 5), onTimeout: () async {
+          throw Exception('Recorder start timed out');
+        });
       }
 
       _currentPath = activePath;

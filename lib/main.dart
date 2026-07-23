@@ -3846,7 +3846,14 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   Future<void> _handleTextInput() async {
     var text = _textController.text.trim();
     final image = _selectedImage;
-    if ((text.isEmpty && image == null) || _isBusy) return;
+    if ((text.isEmpty && image == null)) return;
+
+    // Safety: if _isBusy is stuck (e.g. from a crashed API call), force-reset
+    if (_isBusy) {
+      if (kDebugMode) AppLogger.debug('Chat', '_isBusy stuck, force-resetting');
+      if (mounted) setState(() => _isBusy = false);
+      else _isBusy = false;
+    }
 
     if (text.length > 5000) {
       text = text.substring(0, 5000);
@@ -5358,7 +5365,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     if (_isSpeaking) {
       final savedOnComplete = _ttsService.onComplete;
       _ttsService.onComplete = null;
-      await _ttsService.stop();
+      await _ttsService.stop().timeout(const Duration(seconds: 3), onTimeout: () {});
       _ttsService.onComplete = savedOnComplete;
       if (!mounted) return;
       setState(() => _isSpeaking = false);
@@ -5366,7 +5373,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     }
 
     if (_speechService.listening) {
-      await _speechService.stopListening();
+      await _speechService.stopListening().timeout(const Duration(seconds: 3), onTimeout: () {});
       _isManualMicSession = false;
       _suspendWakeWord = false;
       if (mounted) setState(() {});
@@ -5382,7 +5389,9 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     _isManualMicSession = true;
     _suspendWakeWord = true;
     setState(() {});
-    await _wakeWordService.stop();
+    await _wakeWordService.stop().timeout(const Duration(seconds: 3), onTimeout: () {});
+    // Force-recover STT state to clear any stuck internal flags
+    await _speechService.recover().timeout(const Duration(seconds: 5), onTimeout: () => false);
     // Graduated delay: let native AudioRecord fully release before STT opens mic
     for (int d = 0; d < 3; d++) {
       if (!_isManualMicSession) return;
@@ -5394,6 +5403,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     for (int attempt = 0; attempt < 2 && !started; attempt++) {
       await _speechService.recover().timeout(const Duration(seconds: 5), onTimeout: () => false);
       await Future.delayed(const Duration(milliseconds: 400));
+      if (!_isManualMicSession) return;
       started = await _speechService.startListening()
           .timeout(const Duration(seconds: 8), onTimeout: () => false);
     }
