@@ -102,7 +102,7 @@ class _HolographicCardState extends State<HolographicCard>
           ..scale(_touching ? 1.02 : 1.0),
         child: AnimatedBuilder(
           animation: _holoCtrl,
-          builder: (_, child) {
+          builder: (BuildContext _, Widget? child) {
             return Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(widget.borderRadius),
@@ -147,7 +147,7 @@ class _HolographicCardState extends State<HolographicCard>
                         child: IgnorePointer(
                           child: AnimatedBuilder(
                             animation: _holoCtrl,
-                            builder: (_, __) => CustomPaint(
+                            builder: (_, Widget? __) => CustomPaint(
                               painter: _HoloShimmerPainter(
                                 progress: _holoCtrl.value,
                                 colors: widget.holoColors,

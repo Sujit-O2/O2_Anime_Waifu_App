@@ -73,8 +73,6 @@ class _PersonaCreatorState extends State<PersonaCreator> {
 
   final List<String> _availableVoices = ['neutral', 'friendly', 'professional', 'playful'];
 
-  final List<String> _availableTraits = ['Shy', 'Confident', 'Intelligent', 'Playful', 'Serious', 'Empathetic'];
-
   @override
   void initState() {
     super.initState();
@@ -91,16 +89,6 @@ class _PersonaCreatorState extends State<PersonaCreator> {
     _nameController.dispose();
     _descriptionController.dispose();
     super.dispose();
-  }
-
-  void _toggleTrait(String trait) {
-    setState(() {
-      if (_traits.contains(trait)) {
-        _traits.remove(trait);
-      } else if (_traits.length < 5) {
-        _traits.add(trait);
-      }
-    });
   }
 
   void _savePersona() {

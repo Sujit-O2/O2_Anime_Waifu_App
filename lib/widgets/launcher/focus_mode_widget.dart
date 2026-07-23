@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 
 class FocusModeWidget extends StatefulWidget {

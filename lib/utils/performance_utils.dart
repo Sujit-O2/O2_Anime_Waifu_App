@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -69,8 +69,7 @@ class PerformanceMonitor {
       timer.stop();
       if (timer.elapsedMilliseconds > 16) {
         // Jank threshold (16ms for 60fps)
-        if (kDebugMode)
-          debugPrint('⚠️ JANK: $label took ${timer.elapsedMilliseconds}ms');
+        AppLogger.warn('Perf', 'JANK: $label took ${timer.elapsedMilliseconds}ms');
       }
     }
   }

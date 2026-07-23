@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/widgets/particle_effects_engine.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -28,7 +27,6 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
   // Real data-backed stats
   Map<String, _StatEntry> _stats = {};
   int _lifeScore = 50;
-  bool _loading = true;
   int _streak = 0;
   int _habitsCompleted = 0;
   int _totalHabits = 0;
@@ -122,7 +120,7 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
     _recentActivityTexts.add('😴 Sleep: ${_sleepHours.toStringAsFixed(1)}h last night');
     if (_recentActivityTexts.isEmpty) _recentActivityTexts.add('📊 Start tracking to see activity here');
 
-    if (mounted) setState(() => _loading = false);
+
   }
 
   int _computeHealthScore() {

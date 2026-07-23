@@ -58,7 +58,7 @@ class _SmartSearchWidgetState extends State<SmartSearchWidget> {
         children: [
           Row(
             children: [
-              Icon(Icons.search_rounded, color: GlassAccents.cyan, size: 16),
+              const Icon(Icons.search_rounded, color: GlassAccents.cyan, size: 16),
               const SizedBox(width: 8),
               Text('SMART SEARCH', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.4), fontSize: 10, fontWeight: FontWeight.w700)),
             ],

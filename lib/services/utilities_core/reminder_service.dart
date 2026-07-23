@@ -24,9 +24,9 @@ class ReminderService {
   Future<void> _ensureInitialized() async {
     if (_initialized) return;
     try {
-      final AndroidInitializationSettings androidSettings = AndroidInitializationSettings('@drawable/ic_stat_waifu');
+      const AndroidInitializationSettings androidSettings = AndroidInitializationSettings('@drawable/ic_stat_waifu');
       await _plugin.initialize(
-        settings: InitializationSettings(android: androidSettings),
+        settings: const InitializationSettings(android: androidSettings),
       );
       _initialized = true;
     } catch (e) {
@@ -81,7 +81,7 @@ class ReminderService {
         id: _hydrationId,
         title: 'Hydration Reminder',
         body: msg,
-        notificationDetails: NotificationDetails(
+        notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(
             'hydration_reminders',
             'Hydration Reminders',
@@ -143,7 +143,7 @@ class ReminderService {
         id: _gratitudeId,
         title: 'Gratitude Journal',
         body: msg,
-        notificationDetails: NotificationDetails(
+        notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(
             'gratitude_reminders',
             'Gratitude Reminders',

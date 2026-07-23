@@ -9,7 +9,6 @@ class MusicVizWidget extends StatefulWidget {
 
 class _MusicVizWidgetState extends State<MusicVizWidget> with SingleTickerProviderStateMixin {
   late AnimationController _controller;
-  bool _isPlaying = false;
 
   @override
   void initState() {
@@ -65,9 +64,9 @@ class _MusicVizWidgetState extends State<MusicVizWidget> with SingleTickerProvid
               height: 60,
               decoration: BoxDecoration(
                 color: Colors.black.withAlpha(100),
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
+                borderRadius: const BorderRadius.vertical(bottom: Radius.circular(20)),
               ),
-              child: Row(
+              child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.music_note, color: Colors.white),

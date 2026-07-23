@@ -113,7 +113,7 @@ class _AchievementManagerPageState extends State<AchievementManagerPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.emoji_events_outlined, size: 48, color: Colors.white24),
+            const Icon(Icons.emoji_events_outlined, size: 48, color: Colors.white24),
             const SizedBox(height: 8),
             Text('No achievements configured', style: GoogleFonts.outfit(fontSize: 14, color: Colors.white38)),
           ],

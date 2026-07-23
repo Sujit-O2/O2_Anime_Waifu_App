@@ -15,6 +15,7 @@ import 'package:anime_waifu/services/notifications_email/reminder_service.dart';
 import 'package:anime_waifu/services/utilities_core/news_service.dart';
 import 'package:anime_waifu/services/integrations/contacts_lookup_service.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
+import 'package:anime_waifu/utils/api_call.dart';
 
 class OpenAppActionResult {
   final bool launched;
@@ -94,6 +95,40 @@ class OpenAppService {
     if (inline != null && inline.isNotEmpty) return _sanitizeValue(inline);
     return null;
   }
+
+  // ─── 2. SEND_MAIL ────────────────────────────────────────────────────────────
+
+  static Future<OpenAppActionResult?> handleSendMailAction(String reply) async {
+    if (!_actionPattern('SEND_MAIL').hasMatch(reply)) return null;
+    final mail = _extractField(reply, 'Mail') ?? _extractField(reply, 'To');
+    final subject = _extractField(reply, 'Subject') ?? 'Zero Two';
+    final body = _extractField(reply, 'Body');
+    if (mail == null || mail.isEmpty) {
+      return const OpenAppActionResult(
+          launched: false,
+          assistantMessage: 'Who should I send that to, Darling?');
+    }
+    if (body == null || body.isEmpty) {
+      return const OpenAppActionResult(
+          launched: false,
+          assistantMessage: 'What should I write, Darling?');
+    }
+    try {
+      final res = await ApiService().sendMail(mail, body, subject);
+      if (res.startsWith('✅')) {
+        return OpenAppActionResult(
+            launched: true,
+            assistantMessage: 'Sent your mail to $mail~ 💌');
+      }
+      return OpenAppActionResult(launched: false, assistantMessage: res);
+    } catch (e) {
+      if (kDebugMode) debugPrint('[OpenApp] sendMail failed: $e');
+      return const OpenAppActionResult(
+          launched: false,
+          assistantMessage: 'Could not send the mail, Darling.');
+    }
+  }
+
 
   // ─── 2. CALL_NUMBER ─────────────────────────────────────────────────────────
 

@@ -37,7 +37,6 @@ class AccessibleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveFontSize = fontSize ?? 16.0;
     final effectiveBg = backgroundColor ?? Theme.of(context).primaryColor;
     
     return Semantics(

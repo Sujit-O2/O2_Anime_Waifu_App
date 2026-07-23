@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 import 'package:anime_waifu/widgets/particle_effects_engine.dart';
@@ -155,19 +154,6 @@ class _CouplesModePageState extends State<CouplesModePage>
 
 
   // ── Actions ────────────────────────────────────────────────────────────
-
-  void _incrementStreak() {
-    HapticFeedback.mediumImpact();
-    setState(() => _loveStreak++);
-    if (_isLocalMode) {
-      _saveLocalData();
-    } else if (_roomCode != null) {
-      // Use FieldValue.increment to avoid race conditions with partner
-      FirestoreService().saveCoupleData(_roomCode!, {
-        'loveStreak': FieldValue.increment(1),
-      });
-    }
-  }
 
   Future<void> _sendThinkingOfYou() async {
     HapticFeedback.mediumImpact();
@@ -617,7 +603,7 @@ class _CouplesModePageState extends State<CouplesModePage>
                           color: Colors.white.withValues(alpha: 0.9),
                           fontSize: 14),
                       decoration: InputDecoration(
-                        hintText: "Your name (shown to partner)",
+                        hintText: 'Your name (shown to partner)',
                         hintStyle: GoogleFonts.outfit(
                             color: Colors.white.withValues(alpha: 0.25)),
                         filled: true,
@@ -787,7 +773,7 @@ class _CouplesModePageState extends State<CouplesModePage>
                           color: Colors.white.withValues(alpha: 0.9),
                           fontSize: 14),
                       decoration: InputDecoration(
-                        hintText: "Your name",
+                        hintText: 'Your name',
                         hintStyle: GoogleFonts.outfit(
                             color: Colors.white.withValues(alpha: 0.25)),
                         filled: true,
@@ -848,8 +834,8 @@ class _CouplesModePageState extends State<CouplesModePage>
                           _listenToRoom(_roomCode!);
                           _saveLocalData();
                           Navigator.pop(ctx);
-                        } else if (mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                        } else if (ctx.mounted) {
+                          ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(
                             content: Text('Invalid code or room is full',
                                 style: GoogleFonts.outfit(color: Colors.white)),
                             backgroundColor: const Color(0xFF1A1025),

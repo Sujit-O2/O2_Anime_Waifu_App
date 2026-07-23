@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 
 class ARService {
   static final ARService _instance = ARService._();

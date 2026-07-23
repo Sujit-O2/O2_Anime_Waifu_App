@@ -8,7 +8,6 @@ class ProductivityHubWidget extends StatefulWidget {
 }
 
 class _ProductivityHubWidgetState extends State<ProductivityHubWidget> {
-  int _pomodoros = 0;
   final _taskController = TextEditingController();
   final List<String> _tasks = [];
 
@@ -48,24 +47,24 @@ class _ProductivityHubWidgetState extends State<ProductivityHubWidget> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Quick Hub', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-          SizedBox(height: 8),
+          const Text('Quick Hub', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+          const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
                 child: TextField(
                   controller: _taskController,
-                  decoration: InputDecoration(hintText: 'Add task...', isDense: true),
+                  decoration: const InputDecoration(hintText: 'Add task...', isDense: true),
                   onSubmitted: _addTask,
                 ),
               ),
-              IconButton(icon: Icon(Icons.add), onPressed: () => _addTask(_taskController.text)),
+              IconButton(icon: const Icon(Icons.add), onPressed: () => _addTask(_taskController.text)),
             ],
           ),
-          SizedBox(height: 4),
+          const SizedBox(height: 4),
           Expanded(
             child: _tasks.isEmpty
-                ? Center(child: Text('No tasks', style: TextStyle(color: Colors.grey)))
+                ? const Center(child: Text('No tasks', style: TextStyle(color: Colors.grey)))
                 : ListView.builder(
                     itemCount: _tasks.length,
                     itemBuilder: (_, i) => Dismissible(

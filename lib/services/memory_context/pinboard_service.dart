@@ -118,7 +118,7 @@ class PinboardWidget extends StatelessWidget {
                   right: 0,
                   child: Container(
                     padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                       gradient: LinearGradient(
                         colors: [Colors.black87, Colors.transparent],
                         begin: Alignment.bottomCenter,

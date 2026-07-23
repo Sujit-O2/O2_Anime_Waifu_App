@@ -99,7 +99,7 @@ class _CryptoTrackerWidgetState extends State<CryptoTrackerWidget>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          GlassCardHeader(title: 'CRYPTO', icon: Icons.currency_bitcoin_rounded),
+          const GlassCardHeader(title: 'CRYPTO', icon: Icons.currency_bitcoin_rounded),
           const SizedBox(height: 12),
           if (_isLoading)
             Column(children: List.generate(3, (i) => Container(

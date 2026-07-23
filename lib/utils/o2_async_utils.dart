@@ -1,6 +1,6 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart'
-    show VoidCallback, debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart' show VoidCallback;
 
 /// Retries an async function with exponential backoff.
 /// Use for any network call that may fail transiently.
@@ -31,18 +31,11 @@ Future<T> retry<T>(
       if (retryIf != null && !retryIf(e)) rethrow;
 
       if (attempt == maxAttempts) {
-        if (kDebugMode) {
-          debugPrint('[Retry] $label failed after $maxAttempts attempts: $e');
-        }
+        AppLogger.error('Retry', '$label failed after $maxAttempts attempts', e);
         rethrow;
       }
 
-      if (kDebugMode) {
-        debugPrint(
-          '[Retry] $label attempt $attempt/$maxAttempts failed, '
-          'retrying in ${delay.inMilliseconds}ms: $e',
-        );
-      }
+      AppLogger.warn('Retry', '$label attempt $attempt/$maxAttempts failed, retrying in ${delay.inMilliseconds}ms: $e');
 
       await Future.delayed(delay);
       delay = Duration(

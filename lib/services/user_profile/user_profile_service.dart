@@ -222,7 +222,6 @@ class UserProfileService {
       parts.add('Born: ${_dob!.day} ${_monthName(_dob!.month)} ${_dob!.year}');
     }
     if (_location.isNotEmpty) parts.add('Location: $_location');
-    if (_email.isNotEmpty) parts.add('Email: $_email');
     if (parts.isEmpty) return '';
     return 'User Details (${parts.join(', ')}).';
   }

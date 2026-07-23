@@ -295,10 +295,10 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
                                     _textCtrl.clear();
                                     setState(() => _translated = '');
                                   },
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(
+                                  child: const Padding(
+                                    padding: EdgeInsets.only(
                                         right: 8, bottom: 8),
-                                    child: const Icon(Icons.close_rounded,
+                                    child: Icon(Icons.close_rounded,
                                         color: Colors.white24, size: 16),
                                   ),
                                 ),

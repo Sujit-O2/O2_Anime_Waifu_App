@@ -32,7 +32,6 @@ class _CustomizableDockState extends State<CustomizableDock>
     with TickerProviderStateMixin {
   List<DockItem> _dockItems = [];
   bool _isEditing = false;
-  int? _draggingIndex;
   
   late AnimationController _pulseController;
 
@@ -90,32 +89,32 @@ class _CustomizableDockState extends State<CustomizableDock>
 
   List<DockItem> _getDefaultDockItems() {
     return [
-      DockItem(
+      const DockItem(
         id: 'camera',
         iconName: 'camera_alt_rounded',
         label: 'Camera',
-        color: const Color(0xFF06B6D4),
+        color: Color(0xFF06B6D4),
         packageName: 'com.android.camera',
       ),
-      DockItem(
+      const DockItem(
         id: 'chrome',
         iconName: 'language_rounded',
         label: 'Browser',
-        color: const Color(0xFFF59E0B),
+        color: Color(0xFFF59E0B),
         packageName: 'com.android.chrome',
       ),
-      DockItem(
+      const DockItem(
         id: 'mms',
         iconName: 'chat_bubble_rounded',
         label: 'Messages',
-        color: const Color(0xFF8B5CF6),
+        color: Color(0xFF8B5CF6),
         packageName: 'com.android.mms',
       ),
-      DockItem(
+      const DockItem(
         id: 'settings',
         iconName: 'settings_rounded',
         label: 'Settings',
-        color: const Color(0xFFFF2D6F),
+        color: Color(0xFFFF2D6F),
         packageName: 'com.android.settings',
       ),
     ];
@@ -134,16 +133,9 @@ class _CustomizableDockState extends State<CustomizableDock>
   void _handleDragStart(int index) {
     if (!_isEditing) return;
     HapticFeedback.mediumImpact();
-    setState(() {
-      _draggingIndex = index;
-    });
   }
 
-  void _handleDragEnd() {
-    setState(() {
-      _draggingIndex = null;
-    });
-  }
+
 
   Future<void> _showAppPicker() async {
     HapticFeedback.lightImpact();
@@ -327,7 +319,7 @@ class _CustomizableDockState extends State<CustomizableDock>
             feedback: Material(color: Colors.transparent, child: preview),
             childWhenDragging: Opacity(opacity: 0.3, child: preview),
             onDragStarted: () => _handleDragStart(index),
-            onDragEnd: (_) => _handleDragEnd(),
+            onDragEnd: (_) {},
             child: preview,
           ),
           // Delete badge while editing.

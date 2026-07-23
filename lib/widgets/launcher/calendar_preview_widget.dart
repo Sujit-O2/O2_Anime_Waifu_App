@@ -32,7 +32,7 @@ class _CalendarPreviewWidgetState extends State<CalendarPreviewWidget> {
   @override
   Widget build(BuildContext context) {
     final weeks = _getDaysInMonth(_focusedDay);
-    final monthName = TextStyle(fontSize: 16, fontWeight: FontWeight.bold);
+    const monthName = TextStyle(fontSize: 16, fontWeight: FontWeight.bold);
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -49,18 +49,18 @@ class _CalendarPreviewWidgetState extends State<CalendarPreviewWidget> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              IconButton(icon: Icon(Icons.chevron_left), onPressed: () {
+              IconButton(icon: const Icon(Icons.chevron_left), onPressed: () {
                 setState(() => _focusedDay = DateTime(_focusedDay.year, _focusedDay.month - 1, 1));
               }),
               Text('${DateTime.now().month}/${DateTime.now().year}', style: monthName),
-              IconButton(icon: Icon(Icons.chevron_right), onPressed: () {
+              IconButton(icon: const Icon(Icons.chevron_right), onPressed: () {
                 setState(() => _focusedDay = DateTime(_focusedDay.year, _focusedDay.month + 1, 1));
               }),
             ],
           ),
           Table(
             children: [
-              TableRow(children: [
+              const TableRow(children: [
                 TableCell(child: Center(child: Text('Su', style: TextStyle(fontWeight: FontWeight.bold)))),
                 TableCell(child: Center(child: Text('M', style: TextStyle(fontWeight: FontWeight.bold)))),
                 TableCell(child: Center(child: Text('T', style: TextStyle(fontWeight: FontWeight.bold)))),
@@ -87,7 +87,7 @@ class _CalendarPreviewWidgetState extends State<CalendarPreviewWidget> {
             ],
           ),
           const SizedBox(height: 8),
-          Text('Tap + to add events', style: TextStyle(color: Colors.grey)),
+          const Text('Tap + to add events', style: TextStyle(color: Colors.grey)),
         ],
       ),
     );

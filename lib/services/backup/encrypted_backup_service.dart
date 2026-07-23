@@ -27,7 +27,7 @@ class EncryptedBackupService {
   }
 
   static String _hashPassphrase(String passphrase) {
-    return sha256.convert(utf8.encode(passphrase + 'o2-waifu-backup-salt')).toString();
+    return sha256.convert(utf8.encode('${passphrase}o2-waifu-backup-salt')).toString();
   }
 
   static bool verifyPassphrase(String passphrase) {

@@ -2,7 +2,6 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:anime_waifu/services/utilities_core/adaptive_performance_engine.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
@@ -614,13 +613,11 @@ class _ParticleEffectsPainter extends CustomPainter {
   }
 
   void _drawSakura(Canvas canvas, _Particle p) {
-    if (_sakuraPath == null) {
-      _sakuraPath = Path()
+    _sakuraPath ??= Path()
         ..moveTo(0, -1.5)
         ..cubicTo(1.2, -1.5, 1.0, 1.0, 0, 2.0)
         ..cubicTo(-1.0, 1.0, -1.2, -1.5, 0, -1.5)
         ..close();
-    }
     final fadeOpacity = p.life < 30 ? (p.life / 30) : 1.0;
     final paint = Paint()..style = PaintingStyle.fill..color = color.withValues(alpha: p.opacity * fadeOpacity);
     canvas.save();
@@ -630,13 +627,11 @@ class _ParticleEffectsPainter extends CustomPainter {
   }
 
   void _drawPetal(Canvas canvas, _Particle p) {
-    if (_petalPath == null) {
-      _petalPath = Path()
+    _petalPath ??= Path()
         ..moveTo(0, -2)
         ..cubicTo(1.5, -1, 1.5, 1, 0, 2)
         ..cubicTo(-1.5, 1, -1.5, -1, 0, -2)
         ..close();
-    }
     final fadeOpacity = p.life < 30 ? (p.life / 30) : 1.0;
     final paint = Paint()..style = PaintingStyle.fill..color = color.withValues(alpha: p.opacity * fadeOpacity);
     canvas.save();
@@ -647,7 +642,7 @@ class _ParticleEffectsPainter extends CustomPainter {
 
   void _drawRain(Canvas canvas, _Particle p) {
     final paint = Paint()..color = color.withValues(alpha: p.opacity)..strokeWidth = 0.8..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset(0, 0), Offset(0, p.size * 8), paint);
+    canvas.drawLine(const Offset(0, 0), Offset(0, p.size * 8), paint);
   }
 
   void _drawBubble(Canvas canvas, _Particle p) {

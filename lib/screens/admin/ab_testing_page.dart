@@ -108,7 +108,7 @@ class _ABTestingPageState extends State<ABTestingPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.science_outlined, size: 48, color: Colors.white24),
+            const Icon(Icons.science_outlined, size: 48, color: Colors.white24),
             const SizedBox(height: 8),
             Text('No active tests', style: GoogleFonts.outfit(fontSize: 14, color: Colors.white38)),
             const SizedBox(height: 4),
@@ -251,7 +251,7 @@ class _ABTestingPageState extends State<ABTestingPage> {
                   endDate: DateTime.now().add(const Duration(days: 14)),
                   splitPercentage: 0.5,
                 );
-                Navigator.pop(ctx);
+                if (ctx.mounted) Navigator.pop(ctx);
                 HapticFeedback.heavyImpact();
                 await _load();
               },

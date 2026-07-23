@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 import 'dart:convert';
 

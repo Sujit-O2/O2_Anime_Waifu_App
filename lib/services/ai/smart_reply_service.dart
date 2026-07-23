@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 class SmartReplyService {
   static const List<List<String>> _replyTemplates = [
-    ["I'm fine, thanks!", "How about you?", "Nice to hear from you!"],
-    ["What's on your mind?", "Tell me more about that.", "I'm listening."],
-    ["That sounds great!", "I'd love to hear more.", "Thanks for sharing."],
-    ["I understand.", "That means a lot.", "You're amazing."],
+    ["I'm fine, thanks!", 'How about you?', 'Nice to hear from you!'],
+    ["What's on your mind?", 'Tell me more about that.', "I'm listening."],
+    ['That sounds great!', "I'd love to hear more.", 'Thanks for sharing.'],
+    ['I understand.', 'That means a lot.', "You're amazing."],
   ];
 
   static Future<List<String>> generateSmartReplies({
