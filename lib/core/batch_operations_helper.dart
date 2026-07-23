@@ -1,6 +1,6 @@
 import 'package:anime_waifu/core/error_handler.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
 
 /// Batch Operations Helper
 /// Optimizes Firestore writes using batch operations (up to 500 writes per batch)
@@ -137,9 +137,9 @@ class BatchOperationsHelper {
     _operationCount = 0;
     try {
       await batchToCommit.commit();
-      if (kDebugMode) debugPrint('📤 Batch operations flushed ($count operations)');
+      AppLogger.debug('BatchOps', 'Flushed $count operations');
     } catch (e) {
-      if (kDebugMode) debugPrint('❌ Error flushing batch ($count operations): $e');
+      AppLogger.error('BatchOps', 'Error flushing batch ($count operations)', e);
       rethrow;
     }
   }
@@ -156,9 +156,9 @@ class BatchOperationsHelper {
       await Future.wait(_pendingBatches);
       _pendingBatches.clear();
 
-      if (kDebugMode) debugPrint('✅ All batch operations committed successfully');
+      AppLogger.debug('BatchOps', 'All batch operations committed successfully');
     } catch (e) {
-      if (kDebugMode) debugPrint('❌ Error committing batches: $e');
+      AppLogger.error('BatchOps', 'Error committing batches', e);
       rethrow;
     }
   }
@@ -197,7 +197,7 @@ class BatchOperationsHelper {
       }
 
       await batch.commit();
-      if (kDebugMode) debugPrint('✅ Batch updated ${updates.length} documents');
+      AppLogger.debug('BatchOps', 'Batch updated ${updates.length} documents');
       return Result.success(null);
     } catch (e, stackTrace) {
       return Result.failure(
@@ -220,7 +220,7 @@ class BatchOperationsHelper {
       }
 
       await batch.commit();
-      if (kDebugMode) debugPrint('✅ Batch deleted ${documentIds.length} documents');
+      AppLogger.debug('BatchOps', 'Batch deleted ${documentIds.length} documents');
       return Result.success(null);
     } catch (e, stackTrace) {
       return Result.failure(
@@ -246,7 +246,7 @@ class BatchOperationsHelper {
       }
 
       await batch.commit();
-      if (kDebugMode) debugPrint('✅ Batch created ${documents.length} documents');
+      AppLogger.debug('BatchOps', 'Batch created ${documents.length} documents');
       return Result.success(null);
     } catch (e, stackTrace) {
       return Result.failure(
@@ -290,7 +290,7 @@ class BatchOperationsHelper {
       }
 
       await batch.commit();
-      if (kDebugMode) debugPrint('✅ Batch executed ${operations.length} mixed operations');
+      AppLogger.debug('BatchOps', 'Batch executed ${operations.length} mixed operations');
       return Result.success(null);
     } catch (e, stackTrace) {
       return Result.failure(

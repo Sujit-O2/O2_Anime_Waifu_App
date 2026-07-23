@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
 
 import 'error_handler.dart';
 
@@ -31,9 +31,7 @@ abstract class BaseRepository<T> {
       try {
         items.add(fromFirestore(doc.data()));
       } catch (e) {
-        if (kDebugMode) {
-          debugPrint('⚠️ Skipping unparseable doc ${doc.id} in $collectionName: $e');
-        }
+        AppLogger.warn('Repository', 'Skipping unparseable doc ${doc.id} in $collectionName: $e');
       }
     }
     return items;
@@ -46,7 +44,7 @@ abstract class BaseRepository<T> {
           .collection(collectionName)
           .add(toFirestore(item));
 
-      if (kDebugMode) debugPrint('✅ Document created: ${docRef.id}');
+      AppLogger.debug('Repository', 'Document created: ${docRef.id}');
       return Result.success(docRef.id);
     } catch (e, stackTrace) {
       return Result.failure(ErrorHandler.handleException(e, stackTrace));
@@ -80,7 +78,7 @@ abstract class BaseRepository<T> {
           .doc(documentId)
           .update(toFirestore(item));
 
-      if (kDebugMode) debugPrint('✅ Document updated: $documentId');
+      AppLogger.debug('Repository', 'Document updated: $documentId');
       return Result.success(null);
     } catch (e, stackTrace) {
       return Result.failure(ErrorHandler.handleException(e, stackTrace));
@@ -92,7 +90,7 @@ abstract class BaseRepository<T> {
     try {
       await firestore.collection(collectionName).doc(documentId).delete();
 
-      if (kDebugMode) debugPrint('✅ Document deleted: $documentId');
+      AppLogger.debug('Repository', 'Document deleted: $documentId');
       return Result.success(null);
     } catch (e, stackTrace) {
       return Result.failure(ErrorHandler.handleException(e, stackTrace));
@@ -177,7 +175,7 @@ abstract class BaseRepository<T> {
       }
 
       await batch.commit();
-      if (kDebugMode) debugPrint('✅ Batch created ${items.length} documents');
+      AppLogger.debug('Repository', 'Batch created ${items.length} documents');
       return Result.success(null);
     } catch (e, stackTrace) {
       return Result.failure(ErrorHandler.handleException(e, stackTrace));
@@ -194,7 +192,7 @@ abstract class BaseRepository<T> {
       }
 
       await batch.commit();
-      if (kDebugMode) debugPrint('✅ Batch deleted ${documentIds.length} documents');
+      AppLogger.debug('Repository', 'Batch deleted ${documentIds.length} documents');
       return Result.success(null);
     } catch (e, stackTrace) {
       return Result.failure(ErrorHandler.handleException(e, stackTrace));
@@ -375,7 +373,7 @@ class OfflineCapableRepository<T> extends BaseRepository<T> {
       // Create locally with temporary ID
       final tempId = 'offline_${DateTime.now().millisecondsSinceEpoch}';
       _offlineCache[tempId] = item;
-      if (kDebugMode) debugPrint('📱 Document created offline: $tempId');
+      AppLogger.debug('Repository', 'Document created offline: $tempId');
       return Result.success(tempId);
     }
 
@@ -385,7 +383,7 @@ class OfflineCapableRepository<T> extends BaseRepository<T> {
   /// Get from offline cache if available
   Future<Result<T?>> readOfflineFirst(String documentId) async {
     if (_offlineCache.containsKey(documentId)) {
-      if (kDebugMode) debugPrint('📱 Document loaded from offline cache: $documentId');
+      AppLogger.debug('Repository', 'Document loaded from offline cache: $documentId');
       return Result.success(_offlineCache[documentId]);
     }
 
@@ -408,7 +406,7 @@ class OfflineCapableRepository<T> extends BaseRepository<T> {
         await batch.commit();
         _offlineCache.clear();
 
-        if (kDebugMode) debugPrint('✅ Offline changes synced to server');
+        AppLogger.info('Repository', 'Offline changes synced to server');
         return Result.success(null);
       } catch (e, stackTrace) {
         return Result.failure(ErrorHandler.handleException(e, stackTrace));

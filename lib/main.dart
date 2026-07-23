@@ -102,6 +102,7 @@ import 'package:anime_waifu/services/utilities_core/quote_service.dart';
 import 'package:anime_waifu/services/utilities_core/weather_service.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:anime_waifu/core/di/service_locator.dart' as di;
 import 'package:anime_waifu/utils/load_wakeword_code.dart';
 import 'package:anime_waifu/utils/stt.dart';
 import 'package:anime_waifu/utils/tts.dart';
@@ -178,26 +179,26 @@ const Set<AppThemeMode> _activeThemeModes = {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  debugPrint('O2TRACE: main start');
+  if (kDebugMode) debugPrint('O2TRACE: main start');
   try {
     await Firebase.initializeApp();
-    debugPrint('O2TRACE: firebase ok');
+    if (kDebugMode) debugPrint('O2TRACE: firebase ok');
   } catch (e) {
-    debugPrint('O2TRACE: firebase failed: $e');
+    if (kDebugMode) debugPrint('O2TRACE: firebase failed: $e');
     if (kDebugMode) AppLogger.debug('Firebase', 'Firebase init failed: $e');
   }
   _disableRuntimeLogs();
-  debugPrint('O2TRACE: logs disabled');
+  if (kDebugMode) debugPrint('O2TRACE: logs disabled');
 
   // ⚡ PERFORMANCE: Load env + theme FIRST (fast, needed for UI)
   await _loadEnvSafely();
-  debugPrint('O2TRACE: env loaded');
+  if (kDebugMode) debugPrint('O2TRACE: env loaded');
   await _restoreThemePreferences();
-  debugPrint('O2TRACE: theme restored');
+  if (kDebugMode) debugPrint('O2TRACE: theme restored');
 
   // ⚡ CACHE SharedPreferences once — avoids repeated disk reads across all services
   await PrefsCache.ensureInitialized();
-  debugPrint('O2TRACE: prefs cached');
+  if (kDebugMode) debugPrint('O2TRACE: prefs cached');
 
   // Timezone DB — needed for the World Clock to show correct DST-aware times.
   try {
@@ -206,7 +207,7 @@ Future<void> main() async {
 
   // ⚡ PERFORMANCE: Run app immediately — don't block on heavy services
   runApp(const AppProviders(child: GestureControlOverlay(child: VoiceAiApp())));
-  debugPrint('O2TRACE: runApp called');
+  if (kDebugMode) debugPrint('O2TRACE: runApp called');
 
   // 🔄 DEFERRED: Bootstrap everything else after first frame renders
   WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -215,6 +216,13 @@ Future<void> main() async {
 }
 
 Future<void> _bootstrapAllServices() async {
+  // Initialize get_it DI container first
+  try {
+    await di.initServiceLocator();
+    if (kDebugMode) AppLogger.debug('Bootstrap', 'DI container initialized');
+  } catch (e) {
+    if (kDebugMode) AppLogger.debug('Bootstrap', 'DI container init failed: $e');
+  }
   _registerLazyPlatformServices();
   await LazyServiceLoader.initCritical(
       const ['workmanager', 'smartNotification']);
@@ -889,10 +897,12 @@ class _ChatHomePageState extends State<ChatHomePage>
 $personaBase
 (User Info) ${UserProfileService.instance.buildSystemPromptBlock()}
 (Important) Rules:
-1. If asked to send mail, then your response must include:
-   Mail: <email>
-   Body: <message content> (provide actual details as requested).
-2. Default email is ${UserProfileService.instance.email.isNotEmpty ? UserProfileService.instance.email : 'your@email.com'} if not provided.
+    1. If asked to send mail, respond ONLY with this exact block, no extra text:
+       Action: SEND_MAIL
+       Mail: <email>
+       Subject: <subject line>
+       Body: <message content>.
+    2. Default email is ${UserProfileService.instance.email.isNotEmpty ? UserProfileService.instance.email : 'your@email.com'} if not provided.
 3. Keep normal responses between 10 to 20 words. For emails, aim for 50-200 words. For detailed info, 100 words max.
 4. Avoid action words, do not describe expressions, and avoid special symbols like *, ~, `, _.
 5. If asked to open/launch/start any app:
@@ -4243,6 +4253,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         OpenAppActionResult? actionResult;
         final memorySave = await OpenAppService.handleMemorySaveAction(reply);
         actionResult ??= await OpenAppService.handleAssistantReply(reply);
+        actionResult ??= await OpenAppService.handleSendMailAction(reply);
         actionResult ??= await OpenAppService.handleCallAction(reply);
         actionResult ??= await OpenAppService.handleWebSearchAction(reply);
         actionResult ??= await OpenAppService.handleOpenUrlAction(reply);
