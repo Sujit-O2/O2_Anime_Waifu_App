@@ -29,6 +29,9 @@ class AdvancedPerformanceMonitoring {
   }
 
   // ===== PERFORMANCE TRACKING =====
+  static const int _saveBatchSize = 10;
+  int _metricsSinceLastSave = 0;
+
   Future<void> recordMetric({
     required String metricName,
     required double value,
@@ -45,6 +48,7 @@ class AdvancedPerformanceMonitoring {
     );
 
     _metrics[metric.metricId] = metric;
+    _metricsSinceLastSave++;
 
     // Check for anomalies
     if (value > _getThreshold(metricName)) {
@@ -54,7 +58,11 @@ class AdvancedPerformanceMonitoring {
       );
     }
 
-    await _saveMetrics();
+    // Batch saves to reduce I/O
+    if (_metricsSinceLastSave >= _saveBatchSize) {
+      await _saveMetrics();
+      _metricsSinceLastSave = 0;
+    }
   }
 
   Future<void> trackMethodExecution<T>(

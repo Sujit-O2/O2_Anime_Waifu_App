@@ -171,6 +171,10 @@ class PerformanceMonitoringService {
         errorCounts[errorType] = (errorCounts[errorType] ?? 0) + 1;
       }
 
+      if (errorCounts.isEmpty) {
+        return {'totalCrashes': crashes.length, 'topError': 'none'};
+      }
+
       final topError = errorCounts.entries
           .reduce((a, b) => a.value > b.value ? a : b)
           .key;
