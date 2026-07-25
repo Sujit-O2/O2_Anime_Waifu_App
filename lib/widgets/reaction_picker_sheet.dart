@@ -1,0 +1,102 @@
+import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/models/chat_message.dart';
+import 'package:anime_waifu/services/user_profile/affection_service.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../config/app_themes.dart';
+
+const _reactions = ['❤️', '😂', '😮', '😢', '🔥', '👏', '💕', '✨'];
+
+Future<void> showReactionPicker(
+  BuildContext context, {
+  required ChatMessage msg,
+  required VoidCallback onReactionChanged,
+  required VoidCallback onAffectionGained,
+}) async {
+  final theme = Theme.of(context);
+  final colors = theme.colorScheme;
+  final tokens = context.appTokens;
+  await showModalBottomSheet(
+    context: context,
+    backgroundColor: Colors.transparent,
+    builder: (_) => Container(
+      margin: const EdgeInsets.all(12),
+      child: GlassCard(
+        margin: EdgeInsets.zero,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        glow: true,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('React to this message',
+                style: TextStyle(
+                    color: colors.onSurface,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            Text(
+              'Pick a quick response for this assistant reply.',
+              style: TextStyle(
+                color: tokens.textMuted,
+                fontSize: 11.5,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: _reactions.map((emoji) {
+                final isSelected = msg.reaction == emoji;
+                return GestureDetector(
+                  onTap: () async {
+                    Navigator.pop(context);
+                    final isHeart = emoji == '❤️';
+                    final isNew = msg.reaction != emoji;
+                    msg.reaction = isSelected ? null : emoji;
+                    onReactionChanged();
+                    if (isHeart && isNew && msg.role == 'assistant') {
+                      await AffectionService.instance.addPoints(5);
+                      onAffectionGained();
+                    }
+                    HapticFeedback.lightImpact();
+                  },
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      gradient: isSelected
+                          ? tokens.heroGradient
+                          : LinearGradient(
+                              colors: <Color>[
+                                tokens.panelElevated,
+                                tokens.panelMuted,
+                              ],
+                            ),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isSelected
+                            ? colors.primary.withValues(alpha: 0.42)
+                            : tokens.outline,
+                      ),
+                      boxShadow: isSelected
+                          ? <BoxShadow>[
+                              BoxShadow(
+                                color: colors.primary.withValues(alpha: 0.22),
+                                blurRadius: 18,
+                                spreadRadius: -2,
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: Text(emoji, style: const TextStyle(fontSize: 26)),
+                  ),
+                );
+              }).toList(),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    ),
+  );
+}
