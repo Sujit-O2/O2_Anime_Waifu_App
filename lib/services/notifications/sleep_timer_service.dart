@@ -30,8 +30,8 @@ class SleepTimerService {
     _timer?.cancel();
     _onWake = onWake;
     _timer = Timer(duration, () {
-      _onWake?.call();
       _timer?.cancel();
+      _onWake?.call();
     });
   }
 

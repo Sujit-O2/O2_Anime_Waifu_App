@@ -51,6 +51,7 @@ class ProactiveEngineService {
   // ── State ──────────────────────────────────────────────────────────────────
   Timer? _timer;
   bool   _running = false;
+  bool   _startupSuppress = true;
   final  _rng = Random();
 
   /// Callbacks invoked when a proactive message should be shown.
@@ -109,8 +110,6 @@ class ProactiveEngineService {
     await _initNotifications();
     _timer = Timer.periodic(
         const Duration(seconds: _checkIntervalSec), (_) => _check());
-    // Run immediately on start
-    unawaited(_check());
   }
 
   void dispose() {
@@ -130,6 +129,10 @@ class ProactiveEngineService {
   // ── Core check loop ────────────────────────────────────────────────────────
   Future<void> _check() async {
     if (!_running) return;
+    if (_startupSuppress) {
+      _startupSuppress = false;
+      return;
+    }
     try {
       final p    = PrefsCache.instance;
       final now  = DateTime.now();
