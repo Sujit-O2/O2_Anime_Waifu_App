@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 
 /// Haptic Feedback Utility
@@ -24,23 +26,26 @@ class AppHaptics {
   }
 
   /// Success pattern - for completed actions
-  static Future<void> success() async {
-    await HapticFeedback.lightImpact();
-    await Future.delayed(const Duration(milliseconds: 50));
-    await HapticFeedback.mediumImpact();
+  static void success() {
+    unawaited(HapticFeedback.lightImpact());
+    Future.delayed(const Duration(milliseconds: 50), () {
+      unawaited(HapticFeedback.mediumImpact());
+    });
   }
 
   /// Error pattern - for failures
-  static Future<void> error() async {
-    await HapticFeedback.heavyImpact();
-    await Future.delayed(const Duration(milliseconds: 100));
-    await HapticFeedback.heavyImpact();
+  static void error() {
+    unawaited(HapticFeedback.heavyImpact());
+    Future.delayed(const Duration(milliseconds: 100), () {
+      unawaited(HapticFeedback.heavyImpact());
+    });
   }
 
   /// Long press pattern
-  static Future<void> longPress() async {
-    await HapticFeedback.mediumImpact();
-    await Future.delayed(const Duration(milliseconds: 200));
-    await HapticFeedback.lightImpact();
+  static void longPress() {
+    unawaited(HapticFeedback.mediumImpact());
+    Future.delayed(const Duration(milliseconds: 200), () {
+      unawaited(HapticFeedback.lightImpact());
+    });
   }
 }

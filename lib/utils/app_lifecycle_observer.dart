@@ -20,6 +20,7 @@ class AppLifecycleObserver extends WidgetsBindingObserver {
   final VoidCallback? onInactive;
 
   DateTime? _pausedAt;
+  bool _disposed = false;
   
   /// How long the app must be in background before triggering
   /// a full refresh on resume (default 5 minutes)
@@ -69,6 +70,9 @@ class AppLifecycleObserver extends WidgetsBindingObserver {
 
   /// Call this to clean up when no longer needed
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
+    if (!_disposed) {
+      _disposed = true;
+      WidgetsBinding.instance.removeObserver(this);
+    }
   }
 }

@@ -278,7 +278,7 @@ class SpeechService {
   }
 
   Future<void> _stopGroqListening() async {
-    if (!listening || _stopping) return;
+    if (_stopping) return;
     _stopping = true;
 
     _silenceTimer?.cancel();
@@ -287,6 +287,12 @@ class SpeechService {
     _amplitudeSub = null;
 
     String? path;
+    if (!listening) {
+      _stopping = false;
+      _starting = false;
+      if (onStatus != null) onStatus!('notListening');
+      return;
+    }
     try {
       path = await _recorder.stop();
     } catch (e) {
@@ -494,6 +500,8 @@ class SpeechService {
     _startingAt = null;
     _stopping = false;
     _currentPath = null;
+    _lastVoiceAt = null;
+    _hadVoiceSignal = false;
   }
 }
 
