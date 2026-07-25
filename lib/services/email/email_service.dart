@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:flutter/services.dart' show rootBundle;
@@ -285,10 +286,24 @@ class EmailService {
   }
 
   // ── Template loader ─────────────────────────────────────────────────────
+  /// Available email templates — randomly picked on each send.
+  static const _templateFiles = [
+    'assets/template/email1.html',
+    'assets/template/email2.html',
+    'assets/template/email3.html',
+    'assets/template/email4.html',
+    'assets/template/email5.html',
+    'assets/template/email6.html',
+  ];
+
+  static final _random = Random();
+
   Future<String> _loadTemplate(String body) async {
     try {
-      final htmlTemplate = await rootBundle
-          .loadString('assets/template/email1.html');
+      final templatePath =
+          _templateFiles[_random.nextInt(_templateFiles.length)];
+      if (kDebugMode) AppLogger.info('Email', 'Using template: $templatePath');
+      final htmlTemplate = await rootBundle.loadString(templatePath);
       return htmlTemplate
           .replaceAll('{{body}}', body)
           .replaceAll('{{year}}', DateTime.now().year.toString());
