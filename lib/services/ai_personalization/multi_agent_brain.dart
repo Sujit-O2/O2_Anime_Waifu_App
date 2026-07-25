@@ -188,7 +188,7 @@ class MultiAgentBrainService {
         personaName: personaName,
         context: {'aiReply': aiReply},
         maxTokens: 40,
-        timeout: const Duration(seconds: 3),
+        timeout: const Duration(seconds: 15),
       );
       if (note != null && note != 'ok' && note.isNotEmpty) {
         final prefs = PrefsCache.instance;

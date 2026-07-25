@@ -11,18 +11,25 @@ class MoodService {
 
   void updateMoodFromMessage(String message) {
     final lower = message.toLowerCase();
-    WaifuMood newMood = WaifuMood.happy;
+    final scores = <WaifuMood, int>{};
 
-    if (lower.contains('love') || lower.contains('beautiful')) newMood = WaifuMood.happy;
-    if (lower.contains('miss') || lower.contains('need')) newMood = WaifuMood.clingy;
-    if (lower.contains('other') || lower.contains('someone else')) newMood = WaifuMood.jealous;
-    if (lower.contains('fun') || lower.contains('game') || lower.contains('play')) newMood = WaifuMood.playful;
-    if (lower.contains('sad') || lower.contains('cry') || lower.contains('upset')) newMood = WaifuMood.sad;
-    if (lower.contains('cold') || lower.contains('fine') || lower.contains('whatever')) newMood = WaifuMood.cold;
-    if (lower.contains('trust') || lower.contains('safe') || lower.contains('understand')) newMood = WaifuMood.guarded;
-    if (lower.contains('sleep') || lower.contains('tired') || lower.contains('night')) newMood = WaifuMood.sleepy;
+    // Score each mood based on keyword matches
+    if (lower.contains('love') || lower.contains('beautiful')) scores[WaifuMood.happy] = (scores[WaifuMood.happy] ?? 0) + 1;
+    if (lower.contains('miss') || lower.contains('need')) scores[WaifuMood.clingy] = (scores[WaifuMood.clingy] ?? 0) + 1;
+    if (lower.contains('other') || lower.contains('someone else')) scores[WaifuMood.jealous] = (scores[WaifuMood.jealous] ?? 0) + 1;
+    if (lower.contains('fun') || lower.contains('game') || lower.contains('play')) scores[WaifuMood.playful] = (scores[WaifuMood.playful] ?? 0) + 1;
+    if (lower.contains('sad') || lower.contains('cry') || lower.contains('upset')) scores[WaifuMood.sad] = (scores[WaifuMood.sad] ?? 0) + 1;
+    if (lower.contains('cold') || lower.contains('fine') || lower.contains('whatever')) scores[WaifuMood.cold] = (scores[WaifuMood.cold] ?? 0) + 1;
+    if (lower.contains('trust') || lower.contains('safe') || lower.contains('understand')) scores[WaifuMood.guarded] = (scores[WaifuMood.guarded] ?? 0) + 1;
+    if (lower.contains('sleep') || lower.contains('tired') || lower.contains('night')) scores[WaifuMood.sleepy] = (scores[WaifuMood.sleepy] ?? 0) + 1;
 
-    currentMood.value = newMood;
+    // Use the mood with highest score, default to happy
+    if (scores.isNotEmpty) {
+      final sorted = scores.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+      currentMood.value = sorted.first.key;
+    } else {
+      currentMood.value = WaifuMood.happy;
+    }
   }
 
   static String moodDisplay(WaifuMood mood) {
@@ -48,21 +55,20 @@ class MoodService {
 
   static Future<void> saveMood(String mood) async {
     final lower = mood.toLowerCase();
-    final instance = MoodService();
     if (lower.contains('happy') || lower.contains('good') || lower.contains('great')) {
-      instance.currentMood.value = WaifuMood.happy;
+      _instance.currentMood.value = WaifuMood.happy;
     } else if (lower.contains('sad') || lower.contains('down') || lower.contains('bad')) {
-      instance.currentMood.value = WaifuMood.sad;
+      _instance.currentMood.value = WaifuMood.sad;
     } else if (lower.contains('angry') || lower.contains('mad') || lower.contains('annoyed')) {
-      instance.currentMood.value = WaifuMood.cold;
+      _instance.currentMood.value = WaifuMood.cold;
     } else if (lower.contains('tired') || lower.contains('sleep')) {
-      instance.currentMood.value = WaifuMood.sleepy;
+      _instance.currentMood.value = WaifuMood.sleepy;
     } else if (lower.contains('love') || lower.contains('affection')) {
-      instance.currentMood.value = WaifuMood.clingy;
+      _instance.currentMood.value = WaifuMood.clingy;
     } else if (lower.contains('play') || lower.contains('fun')) {
-      instance.currentMood.value = WaifuMood.playful;
+      _instance.currentMood.value = WaifuMood.playful;
     } else {
-      instance.currentMood.value = WaifuMood.happy;
+      _instance.currentMood.value = WaifuMood.happy;
     }
   }
 }

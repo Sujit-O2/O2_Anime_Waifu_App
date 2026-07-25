@@ -59,7 +59,8 @@ class AiContentService {
       } else if (decoded is Map && decoded.containsKey('items')) {
         items = decoded['items'] as List<dynamic>;
       }
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('AIContent: JSON decode failed, using fallback: $e');
       // Fallback: split by newline
       items = cleaned
           .split('\n')
@@ -158,7 +159,8 @@ class AiContentService {
       final decoded = jsonDecode(cleaned) as Map<String, dynamic>;
       truths = (decoded['truths'] as List).map((e) => e.toString()).toList();
       dares = (decoded['dares'] as List).map((e) => e.toString()).toList();
-    } catch (_) {
+    } catch (e) {
+      if (kDebugMode) debugPrint('AIContent: Truth-or-dare JSON decode failed: $e');
       truths = ['Tell me your most embarrassing childhood memory~'];
       dares = ['Do your best Zero Two impression! 💕'];
     }

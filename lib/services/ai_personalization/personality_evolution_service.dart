@@ -21,7 +21,7 @@ class PersonalityEvolutionService {
   DateTime? _lastEvolution;
 
   static const String _storageKey = 'personality_evolution_v1';
-  static const int _maxHistory = 2000;
+  static const int _maxHistory = 500;
 
   Future<void> initialize() async {
     await _loadData();
@@ -331,7 +331,10 @@ class InteractionRecord {
         timestamp: DateTime.parse(json['timestamp']),
         userMessage: json['userMessage'],
         aiResponse: json['aiResponse'],
-        type: InteractionType.values.firstWhere((t) => t.name == json['type']),
+        type: InteractionType.values.firstWhere(
+          (t) => t.name == json['type'],
+          orElse: () => InteractionType.casual,
+        ),
         emotionalIntensity: (json['emotionalIntensity'] as num).toDouble(),
       );
 }

@@ -13,6 +13,7 @@ class ImageUnderstandingService {
 
   static const String _visionApiUrl = 'https://api.openai.com/v1/chat/completions';
   
+  // TODO(#171): Store API key using flutter_secure_storage instead of a plain String.
   String? _apiKey;
 
   Future<void> init(String apiKey) async {
@@ -28,15 +29,27 @@ class ImageUnderstandingService {
     try {
       final request = http.MultipartRequest('POST', Uri.parse(_visionApiUrl))
         ..headers['Authorization'] = 'Bearer $_apiKey'
-        ..headers['Content-Type'] = 'application/json';
+        ..files.add(http.MultipartFile.fromBytes('file', imageBytes, filename: 'image.jpg'))
+        ..fields['model'] = 'gpt-4o-mini'
+        ..fields['messages'] = jsonEncode([
+          {
+            'role': 'user',
+            'content': [
+              {'type': 'text', 'text': prompt ?? 'Describe this image in detail.'},
+              {'type': 'image_url', 'image_url': {'url': 'data:image/jpeg;base64,${base64Encode(imageBytes)}'}}
+            ]
+          }
+        ]);
       
       final response = await request.send();
       
       if (response.statusCode == 200) {
         final data = await response.stream.bytesToString();
         final json = jsonDecode(data) as Map<String, dynamic>;
-        final content = json['choices'][0]['message']['content'] as String;
-        return ImageAnalysis(description: content, timestamp: DateTime.now());
+        final content = json['choices']?[0]?['message']?['content'] as String?;
+        if (content != null) {
+          return ImageAnalysis(description: content, timestamp: DateTime.now());
+        }
       }
     } catch (e) {
       AppLogger.info('ImageAI', 'Analysis error: $e');
