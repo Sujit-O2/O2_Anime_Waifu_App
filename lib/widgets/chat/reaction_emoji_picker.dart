@@ -13,9 +13,9 @@ class ReactionEmojiPicker extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface.withAlpha(200),
+        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.78),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Theme.of(context).primaryColor.withAlpha(100)),
+        border: Border.all(color: Theme.of(context).primaryColor.withValues(alpha: 0.39)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
