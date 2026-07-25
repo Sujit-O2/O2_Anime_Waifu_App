@@ -38,6 +38,7 @@ enum AnimeWebSource {
   hentaiMama,
   animeIdHentai,
   hentaiWorld,
+  sixtyNineAnime,
 }
 
 class HiAnimeWebviewPage extends StatefulWidget {
@@ -227,8 +228,14 @@ class _HiAnimeWebviewPageState extends State<HiAnimeWebviewPage> {
                     return NavigationActionPolicy.ALLOW;
                   },
                   onReceivedServerTrustAuthRequest: (_, __) async {
+                    // SECURITY: Only bypass SSL in debug mode for development
+                    if (kDebugMode) {
+                      return ServerTrustAuthResponse(
+                        action: ServerTrustAuthResponseAction.PROCEED,
+                      );
+                    }
                     return ServerTrustAuthResponse(
-                      action: ServerTrustAuthResponseAction.PROCEED,
+                      action: ServerTrustAuthResponseAction.CANCEL,
                     );
                   },
                   onCreateWindow: (controller, createWindowAction) async {
@@ -662,6 +669,12 @@ _WebSourceMeta _metaFor(AnimeWebSource source) {
         accent: Colors.indigoAccent,
         isAdult: true,
       ),
+    AnimeWebSource.sixtyNineAnime => const _WebSourceMeta(
+        title: '69Anime',
+        subtitle: 'Anime browsing shell',
+        accent: Colors.redAccent,
+        isAdult: false,
+      ),
   };
 }
 
@@ -702,6 +715,7 @@ String _resolveInitialUrl(AnimeWebSource source, String? animeTitle) {
       AnimeWebSource.animeIdHentai =>
         'https://animeidhentai.com/buscar/?q=$query',
       AnimeWebSource.hentaiWorld => 'https://hentaiworld.tv/search/?q=$query',
+      AnimeWebSource.sixtyNineAnime => 'https://69anime.netlify.app/?s=$query',
     };
   }
 
@@ -735,6 +749,7 @@ String _resolveInitialUrl(AnimeWebSource source, String? animeTitle) {
     AnimeWebSource.hentaiMama => 'https://hentaimama.io',
     AnimeWebSource.animeIdHentai => 'https://animeidhentai.com',
     AnimeWebSource.hentaiWorld => 'https://hentaiworld.tv',
+    AnimeWebSource.sixtyNineAnime => 'https://69anime.netlify.app/',
   };
 }
 

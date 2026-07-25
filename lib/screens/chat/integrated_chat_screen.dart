@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -38,6 +40,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
   final ScrollController _scrollController = ScrollController();
   final FocusNode _focusNode = FocusNode();
   late VoiceResponseService _voiceService;
+  StreamSubscription<String>? _wakeWordSubscription;
 
   /// Full conversation history sent to Groq each time (includes system prompt)
   final List<Map<String, dynamic>> _history = [
@@ -55,7 +58,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
   @override
   void initState() {
     super.initState();
-    _initServices();
+    unawaited(_initServices());
     _setupWakeWord();
     _setupAnimations();
     _controller.addListener(_onTextChanged);
@@ -101,13 +104,17 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
     }
   }
 
-  void _initServices() async {
-    _voiceService = VoiceResponseService();
-    await _voiceService.initialize();
+  Future<void> _initServices() async {
+    try {
+      _voiceService = VoiceResponseService();
+      await _voiceService.initialize();
+    } catch (e) {
+      debugPrint('[IntegratedChatScreen] _initServices failed: $e');
+    }
   }
 
   void _setupWakeWord() {
-    WakeWordService().onDetected.listen((phrase) {
+    _wakeWordSubscription = WakeWordService().onDetected.listen((phrase) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Wake word detected: $phrase')),
@@ -143,27 +150,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
     // ── STEP 1: Check Strict Voice/Text Command Normalizer ─────────────────────
     final syntheticAction = VoiceCommandNormalizer.normalize(text);
     if (syntheticAction != null) {
-      OpenAppActionResult? actionRes;
-      actionRes ??= await OpenAppService.handleMusicAction(syntheticAction);
-      actionRes ??= await OpenAppService.handleAssistantReply(syntheticAction);
-      actionRes ??= await OpenAppService.handleSendMailAction(syntheticAction);
-      actionRes ??= await OpenAppService.handleCallAction(syntheticAction);
-      actionRes ??= await OpenAppService.handleWebSearchAction(syntheticAction);
-      actionRes ??= await OpenAppService.handleOpenUrlAction(syntheticAction);
-      actionRes ??= await OpenAppService.handleMapsAction(syntheticAction);
-      actionRes ??= await OpenAppService.handleSetAlarmAction(syntheticAction);
-      actionRes ??= await OpenAppService.handleSetTimerAction(syntheticAction);
-      actionRes ??= await OpenAppService.handleFlashlightAction(syntheticAction);
-      actionRes ??= await OpenAppService.handleBatteryAction(syntheticAction);
-      actionRes ??= await OpenAppService.handleVolumeAction(syntheticAction);
-      actionRes ??= await OpenAppService.handleWifiCheckAction(syntheticAction);
-      actionRes ??= await OpenAppService.handleWeatherAction(syntheticAction);
-      actionRes ??= await OpenAppService.handleReminderAction(syntheticAction);
-      actionRes ??= await OpenAppService.handleYoutubeAction(syntheticAction);
-      actionRes ??= await OpenAppService.handleWhatsAppAction(syntheticAction);
-      actionRes ??= await OpenAppService.handleDndAction(syntheticAction);
-      actionRes ??= await OpenAppService.handleNewsAction(syntheticAction);
-      actionRes ??= await OpenAppService.handleTranslateAction(syntheticAction);
+      final actionRes = await _dispatchActions(syntheticAction);
 
       final replyContent = actionRes?.assistantMessage ?? 'Executed command for you, darling~ 💕';
       _history.add({'role': 'assistant', 'content': replyContent});
@@ -194,26 +181,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
     if (!mounted) return;
 
     // Check if replyText contains an action block returned by LLM
-    OpenAppActionResult? actionRes;
-    actionRes ??= await OpenAppService.handleMusicAction(replyText);
-    actionRes ??= await OpenAppService.handleAssistantReply(replyText);
-    actionRes ??= await OpenAppService.handleSendMailAction(replyText);
-    actionRes ??= await OpenAppService.handleCallAction(replyText);
-    actionRes ??= await OpenAppService.handleWebSearchAction(replyText);
-    actionRes ??= await OpenAppService.handleOpenUrlAction(replyText);
-    actionRes ??= await OpenAppService.handleMapsAction(replyText);
-    actionRes ??= await OpenAppService.handleSetAlarmAction(replyText);
-    actionRes ??= await OpenAppService.handleSetTimerAction(replyText);
-    actionRes ??= await OpenAppService.handleFlashlightAction(replyText);
-    actionRes ??= await OpenAppService.handleBatteryAction(replyText);
-    actionRes ??= await OpenAppService.handleVolumeAction(replyText);
-    actionRes ??= await OpenAppService.handleWifiCheckAction(replyText);
-    actionRes ??= await OpenAppService.handleWeatherAction(replyText);
-    actionRes ??= await OpenAppService.handleReminderAction(replyText);
-    actionRes ??= await OpenAppService.handleYoutubeAction(replyText);
-    actionRes ??= await OpenAppService.handleWhatsAppAction(replyText);
-    actionRes ??= await OpenAppService.handleDndAction(replyText);
-    actionRes ??= await OpenAppService.handleNewsAction(replyText);
+    final actionRes = await _dispatchActions(replyText);
 
     final finalDisplayContent = actionRes?.assistantMessage ?? _cleanActionTags(replyText);
 
@@ -233,6 +201,31 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
     _scrollToBottom();
 
     _voiceService.speak(finalDisplayContent, mood: 'happy');
+  }
+
+  Future<OpenAppActionResult?> _dispatchActions(String text) async {
+    OpenAppActionResult? result;
+    result ??= await OpenAppService.handleMusicAction(text);
+    result ??= await OpenAppService.handleAssistantReply(text);
+    result ??= await OpenAppService.handleSendMailAction(text);
+    result ??= await OpenAppService.handleCallAction(text);
+    result ??= await OpenAppService.handleWebSearchAction(text);
+    result ??= await OpenAppService.handleOpenUrlAction(text);
+    result ??= await OpenAppService.handleMapsAction(text);
+    result ??= await OpenAppService.handleSetAlarmAction(text);
+    result ??= await OpenAppService.handleSetTimerAction(text);
+    result ??= await OpenAppService.handleFlashlightAction(text);
+    result ??= await OpenAppService.handleBatteryAction(text);
+    result ??= await OpenAppService.handleVolumeAction(text);
+    result ??= await OpenAppService.handleWifiCheckAction(text);
+    result ??= await OpenAppService.handleWeatherAction(text);
+    result ??= await OpenAppService.handleReminderAction(text);
+    result ??= await OpenAppService.handleYoutubeAction(text);
+    result ??= await OpenAppService.handleWhatsAppAction(text);
+    result ??= await OpenAppService.handleDndAction(text);
+    result ??= await OpenAppService.handleNewsAction(text);
+    result ??= await OpenAppService.handleTranslateAction(text);
+    return result;
   }
 
   String _cleanActionTags(String text) {
@@ -282,6 +275,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
 
   @override
   void dispose() {
+    _wakeWordSubscription?.cancel();
     _controller.removeListener(_onTextChanged);
     _controller.dispose();
     _scrollController.dispose();

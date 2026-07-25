@@ -1826,13 +1826,13 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                       Icons.self_improvement_rounded,
                                       Colors.purpleAccent,
                                       () => Navigator.pushNamed(
-                                          context, '/guided-meditation')),
+                                          context, '/meditation-guide')),
                                   drawerTile(
                                       'Pomodoro',
                                       Icons.timer_rounded,
                                       Colors.redAccent,
                                       () => Navigator.pushNamed(
-                                          context, '/pomodoro'),
+                                          context, '/study-timer'),
                                       badge: 'FOCUS'),
                                   drawerTile(
                                       'Sleep Tracker',
@@ -1929,7 +1929,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                       Icons.favorite_rounded,
                                       Colors.redAccent,
                                       () => Navigator.pushNamed(
-                                          context, '/relationship-heatmap')),
+                                          context, '/relationship-level-map')),
                                   drawerTile(
                                       'Semantic Memory',
                                       Icons.hub_rounded,
@@ -1983,7 +1983,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                       Icons.hourglass_bottom_rounded,
                                       Colors.cyanAccent,
                                       () => Navigator.pushNamed(
-                                          context, '/countdown-timer')),
+                                          context, '/life-countdown')),
                                   drawerTile(
                                       'Thought Capture',
                                       Icons.lightbulb_rounded,
@@ -2008,7 +2008,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                        Icons.ios_share_rounded,
                                        Colors.blueAccent,
                                        () => Navigator.pushNamed(
-                                           context, '/chat-export')),
+                                           context, '/export-chat')),
                                    drawerTile(
                                        'Chat Search',
                                        Icons.search_rounded,

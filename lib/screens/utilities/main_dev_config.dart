@@ -113,14 +113,42 @@ extension _MainDevConfigExtension on _ChatHomePageState {
                           : 'System Default',
                       _devSttTimeoutOverride > 0),
                   const SizedBox(height: 8),
-                  // ── Mail ──────────────────────────────────────────────────
-                  _devSectionLabel('MAIL (Brevo)'),
+                  // ── Email Service ─────────────────────────────────────────
+                  _devSectionLabel('EMAIL (Brevo)'),
                   _devInfoCard(
-                      'API Key',
+                      'Brevo API Key',
                       _devBrevoApiKeyOverride.isNotEmpty
                           ? '${_devBrevoApiKeyOverride.substring(0, _devBrevoApiKeyOverride.length.clamp(0, 10))}...'
-                          : 'Using .env default',
-                      _devBrevoApiKeyOverride.isNotEmpty),
+                          : dotenv.env['BREVO_API_KEY']
+                                      ?.startsWith('xkeysib-') ==
+                                  true
+                              ? '✅ .env configured'
+                              : '❌ Not configured',
+                      _devBrevoApiKeyOverride.isNotEmpty ||
+                          dotenv.env['BREVO_API_KEY']?.startsWith('xkeysib-') ==
+                              true),
+                  _devInfoCard(
+                      'Sender Email',
+                      dotenv.env['SENDER_EMAIL']?.trim().isNotEmpty == true
+                          ? dotenv.env['SENDER_EMAIL']!.trim()
+                          : '❌ Not set — add to .env',
+                      dotenv.env['SENDER_EMAIL']?.trim().isNotEmpty == true),
+                  _devInfoCard(
+                      'Test Email', 'Send to sujitswain077@gmail.com', true,
+                      () async {
+                    final result = await EmailService.instance.sendTestMail();
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(result.message),
+                          duration: const Duration(seconds: 5),
+                          backgroundColor: result.success
+                              ? Colors.green.shade800
+                              : Colors.red.shade800,
+                        ),
+                      );
+                    }
+                  }),
                   const SizedBox(height: 8),
 
                   // ── SYSTEM LIMITS & DEBUG ─────────────────────────────────
@@ -244,8 +272,9 @@ extension _MainDevConfigExtension on _ChatHomePageState {
     );
   }
 
-  Widget _devInfoCard(String label, String value, [bool isOverriding = false]) {
-    return Container(
+  Widget _devInfoCard(String label, String value,
+      [bool isOverriding = false, VoidCallback? onTap]) {
+    final content = Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
@@ -291,6 +320,10 @@ extension _MainDevConfigExtension on _ChatHomePageState {
         ],
       ),
     );
+    if (onTap != null) {
+      return GestureDetector(onTap: onTap, child: content);
+    }
+    return content;
   }
 
   void _openDevConfigSheet() {
@@ -371,14 +404,14 @@ extension _MainDevConfigExtension on _ChatHomePageState {
                   _buildConfigTextField(
                       'STT Timeout (seconds, e.g., 5)', sttTimeoutC),
                   const SizedBox(height: 14),
-                  _cfgLabel('MAIL (Brevo)'),
+                  _cfgLabel('EMAIL SERVICE'),
                   _buildConfigTextField('Brevo API Key', brevoApiC),
                   const SizedBox(height: 22),
                   Row(
                     children: [
                       Expanded(
                         child: OutlinedButton(
-                          onPressed: () {
+                          onPressed: () async {
                             updateState(() {
                               _sp.devApiKeyOverride = '';
                               _sp.devModelOverride = '';
@@ -390,9 +423,13 @@ extension _MainDevConfigExtension on _ChatHomePageState {
                               _sp.devWakeKeyOverride = '';
                               _sp.devSttLangOverride = '';
                               _sp.devSttTimeoutOverride = 0;
-                              _sp.devBrevoApiKeyOverride = '';
                             });
-                            Navigator.pop(ctx);
+                            await _sp.applyDevConfig(
+                              brevoApiKey: '',
+                            );
+                            EmailService.instance.resetOverrides();
+                            if (!mounted) return;
+                            Navigator.pop(context);
                           },
                           style: OutlinedButton.styleFrom(
                             foregroundColor: Colors.white54,
@@ -410,7 +447,7 @@ extension _MainDevConfigExtension on _ChatHomePageState {
                       Expanded(
                         flex: 2,
                         child: ElevatedButton(
-                          onPressed: () {
+                          onPressed: () async {
                             updateState(() {
                               _sp.devApiKeyOverride = apiKeyC.text.trim();
                               _sp.devModelOverride = modelC.text.trim();
@@ -423,12 +460,15 @@ extension _MainDevConfigExtension on _ChatHomePageState {
                               _sp.devSttLangOverride = sttLangC.text.trim();
                               _sp.devSttTimeoutOverride =
                                   int.tryParse(sttTimeoutC.text.trim()) ?? 0;
-                              _sp.devBrevoApiKeyOverride = brevoApiC.text.trim();
                             });
-                            Navigator.pop(ctx);
+                            await _sp.applyDevConfig(
+                              brevoApiKey: brevoApiC.text.trim(),
+                            );
+                            if (!mounted) return;
+                            Navigator.pop(context);
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: Theme.of(ctx).primaryColor,
+                            backgroundColor: Theme.of(context).primaryColor,
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
@@ -489,6 +529,3 @@ extension _MainDevConfigExtension on _ChatHomePageState {
     );
   }
 }
-
-
-

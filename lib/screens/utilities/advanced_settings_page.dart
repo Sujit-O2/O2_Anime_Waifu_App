@@ -531,6 +531,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
     );
   }
 
+  // TODO(Issue #109): Extract _toggleCard (~50 lines) into a standalone widget to reduce build method complexity.
   Widget _toggleCard({
     required String title,
     required String subtitle,

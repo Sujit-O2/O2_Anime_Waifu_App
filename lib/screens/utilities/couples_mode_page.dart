@@ -833,9 +833,9 @@ class _CouplesModePageState extends State<CouplesModePage>
                           });
                           _listenToRoom(_roomCode!);
                           _saveLocalData();
-                          Navigator.pop(ctx);
-                        } else if (ctx.mounted) {
-                          ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(
+                          Navigator.pop(context);
+                        } else if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                             content: Text('Invalid code or room is full',
                                 style: GoogleFonts.outfit(color: Colors.white)),
                             backgroundColor: const Color(0xFF1A1025),
