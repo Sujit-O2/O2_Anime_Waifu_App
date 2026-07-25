@@ -48,14 +48,16 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
     super.dispose();
   }
 
-  String get _today =>
-      '${DateTime.now().year}-${DateTime.now().month}-${DateTime.now().day}';
+  String get _today {
+    final now = DateTime.now();
+    return '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+  }
 
   Future<void> _load() async {
     final p = PrefsCache.instance;
     try {
-      _meds = (jsonDecode(p.getString('medication_data') ?? '[]') as List)
-          .cast<Map<String, dynamic>>();
+      final decoded = jsonDecode(p.getString('medication_data') ?? '[]') as List;
+      _meds = decoded.map((e) => Map<String, dynamic>.from(e as Map)).toList();
     } catch (e) {
       if (kDebugMode) debugPrint('[MedReminder] _load decode failed: $e');
     }

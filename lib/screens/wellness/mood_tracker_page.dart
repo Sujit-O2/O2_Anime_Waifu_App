@@ -79,7 +79,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
             _entries =
                 decoded.map((e) => Map<String, dynamic>.from(e)).toList();
             _entries
-                .sort((a, b) => (b['time'] as int).compareTo(a['time'] as int));
+                .sort((a, b) => (b['time'] as int? ?? 0).compareTo(a['time'] as int? ?? 0));
             if (mounted) {
               setState(() => _loading = false);
               _fadeCtrl.forward();
@@ -95,7 +95,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
     try {
       final decoded = jsonDecode(raw) as List;
       _entries = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
-      _entries.sort((a, b) => (b['time'] as int).compareTo(a['time'] as int));
+      _entries.sort((a, b) => (b['time'] as int? ?? 0).compareTo(a['time'] as int? ?? 0));
     } catch (e) { if (kDebugMode) debugPrint('MoodTracker: $e'); }
     if (mounted) {
       setState(() => _loading = false);

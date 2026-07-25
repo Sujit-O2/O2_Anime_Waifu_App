@@ -39,7 +39,8 @@ class _FocusModePageState extends State<FocusModePage>
   @override
   void initState() {
     super.initState();
-    _timerController = AnimationController(vsync: this);
+    _timerController = AnimationController(
+        duration: const Duration(seconds: 25), vsync: this);
     _pulseController = AnimationController(
         duration: const Duration(milliseconds: 1500), vsync: this)
       ..repeat(reverse: true);
@@ -513,10 +514,12 @@ class FocusSession {
       required this.duration,
       required this.completedAt});
   factory FocusSession.fromJson(Map<String, dynamic> json) => FocusSession(
-      id: json['id'],
-      mode: json['mode'],
-      duration: json['duration'],
-      completedAt: DateTime.parse(json['completedAt']));
+      id: json['id'] as String? ?? '',
+      mode: json['mode'] as String? ?? '',
+      duration: (json['duration'] as num?)?.toInt() ?? 0,
+      completedAt: json['completedAt'] != null
+          ? DateTime.tryParse(json['completedAt'] as String) ?? DateTime.now()
+          : DateTime.now());
   Map<String, dynamic> toJson() => {
         'id': id,
         'mode': mode,

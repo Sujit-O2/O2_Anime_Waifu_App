@@ -105,6 +105,7 @@ class _SleepStoryPageState extends State<SleepStoryPage>
     });
 
     _storyTimer?.cancel();
+    // TODO(#96): Calculate interval from story metadata instead of hardcoding 8s.
     _storyTimer = Timer.periodic(const Duration(seconds: 8), (t) {
       if (!mounted) { t.cancel(); return; }
       final steps = _stories[_selectedStory]['steps'] as List;
