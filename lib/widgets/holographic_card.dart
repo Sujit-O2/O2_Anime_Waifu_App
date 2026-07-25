@@ -74,8 +74,7 @@ class _HolographicCardState extends State<HolographicCard>
     });
   }
 
-  void _onPanEnd(_) => _resetTilt();
-  void _onPanCancel() => _resetTilt();
+  void _onPanEnd(DragEndDetails _) => _resetTilt();
 
   void _resetTilt() {
     setState(() {
@@ -90,7 +89,7 @@ class _HolographicCardState extends State<HolographicCard>
     return GestureDetector(
       onPanUpdate: _onPanUpdate,
       onPanEnd: _onPanEnd,
-      onPanCancel: _onPanCancel,
+      onPanCancel: () => _resetTilt(),
       child: AnimatedContainer(
         duration: Duration(milliseconds: _touching ? 50 : 400),
         curve: _touching ? Curves.linear : Curves.easeOutBack,

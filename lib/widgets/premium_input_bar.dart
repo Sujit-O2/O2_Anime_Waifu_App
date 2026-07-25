@@ -142,7 +142,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
       _showChips = true;
       _chipCtrl.forward(from: 0);
     } else if (!hasReplies && hadReplies) {
-      _chipCtrl.reverse().then((_) => setState(() => _showChips = false));
+      _chipCtrl.reverse().then((_) { if (mounted) setState(() => _showChips = false); });
     } else if (widget.smartReplies != old.smartReplies && hasReplies) {
       _chipCtrl.forward(from: 0);
     }
@@ -159,7 +159,8 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
   }
 
   void _handleSend() {
-    if (widget.controller.text.trim().isEmpty) return;
+    final hasText = widget.controller.text.trim().isNotEmpty;
+    if (!hasText) return;
     HapticFeedback.mediumImpact();
     widget.onSend();
   }
@@ -401,13 +402,11 @@ Widget _buildTextField() {
           behavior: HitTestBehavior.opaque,
           onTap: () {
             HapticFeedback.heavyImpact();
-            if (widget.isListening) {
-              widget.onMicTap();
-            } else if (isSend) {
+            if (_hasText) {
               _handleSend();
-            } else {
-              widget.onMicTap();
+              return;
             }
+            widget.onMicTap();
           },
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),

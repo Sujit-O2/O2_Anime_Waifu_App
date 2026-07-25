@@ -8,6 +8,8 @@ import 'package:provider/provider.dart';
 
 enum WaifuBgType { sfw, action, waifuGif }
 
+final _rng = Random();
+
 class WaifuBackground extends StatefulWidget {
   const WaifuBackground({
     super.key,
@@ -72,7 +74,7 @@ class _WaifuBackgroundState extends State<WaifuBackground>
   String _pickAsset(BuildContext context) {
     // 1. Check for explicit customAssetPaths from caller
     if (widget.customAssetPaths != null && widget.customAssetPaths!.isNotEmpty) {
-      return widget.customAssetPaths![Random().nextInt(widget.customAssetPaths!.length)];
+      return widget.customAssetPaths![_rng.nextInt(widget.customAssetPaths!.length)];
     }
 
     // 2. Check SettingsProvider for user-configured backgrounds
@@ -83,7 +85,7 @@ class _WaifuBackgroundState extends State<WaifuBackground>
         if (sp.backgroundPickMode == 'single' && sp.backgroundSingleAsset.isNotEmpty) {
           if (pool.contains(sp.backgroundSingleAsset)) return sp.backgroundSingleAsset;
         }
-        return pool[Random().nextInt(pool.length)];
+        return pool[_rng.nextInt(pool.length)];
       }
     } catch (_) {}
 
@@ -93,7 +95,7 @@ class _WaifuBackgroundState extends State<WaifuBackground>
       WaifuBgType.waifuGif => _gifAssets,
       WaifuBgType.sfw => _sfwAssets,
     };
-    return pool[Random().nextInt(pool.length)];
+    return pool[_rng.nextInt(pool.length)];
   }
 
   @override

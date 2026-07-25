@@ -28,16 +28,7 @@ class _ErrorBoundaryState extends State<ErrorBoundary> {
     _previousHandler = FlutterError.onError;
     FlutterError.onError = (FlutterErrorDetails details) {
       _previousHandler?.call(details);
-      // IMPORTANT: we deliberately do NOT take over the whole app when a
-      // single widget throws during build. Escalating one bad subtree to a
-      // full-screen recovery screen — which then rebuilds into the same throw —
-      // produces an endless 💔 loop that takes down the entire launcher.
-      //
-      // Instead we just log it here. Flutter renders a compact inline
-      // ErrorWidget (customised in main.dart) for ONLY the broken subtree, so
-      // the rest of the UI keeps working. The full-screen recovery path below
-      // is reserved for errors reported explicitly via reportError().
-      if (kDebugMode) {
+      if (!kDebugMode) {
         debugPrint(
             '[ErrorBoundary] Widget build error (isolated): ${details.exceptionAsString()}');
       }
@@ -109,47 +100,45 @@ class _ErrorRecoveryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: const Color(0xFF08000F),
-      ),
-      home: Scaffold(
-        body: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFF08000F), Color(0xFF1A0030)],
-            ),
+    return Scaffold(
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF08000F), Color(0xFF1A0030)],
           ),
-          child: SafeArea(
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text('💔', style: TextStyle(fontSize: 64)),
-                    const SizedBox(height: 20),
-                    Text(
-                      'Oops, something went wrong',
-                      style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                      ),
-                      textAlign: TextAlign.center,
+        ),
+        child: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Semantics(
+                    label: 'Error',
+                    child: const Text('💔', style: TextStyle(fontSize: 64)),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    'Oops, something went wrong',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
                     ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Don\'t worry darling, even I stumble sometimes~',
-                      style: GoogleFonts.outfit(
-                        color: Colors.white54,
-                        fontSize: 14,
-                      ),
-                      textAlign: TextAlign.center,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Don\'t worry darling, even I stumble sometimes~',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white54,
+                      fontSize: 14,
                     ),
+                    textAlign: TextAlign.center,
+                  ),
                     if (kDebugMode) ...[
                       const SizedBox(height: 20),
                       Container(
@@ -240,7 +229,6 @@ class _ErrorRecoveryScreen extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
+      );
   }
 }

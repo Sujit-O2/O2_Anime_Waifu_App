@@ -293,27 +293,23 @@ class _NavButtonState extends State<_NavButton>
                   ),
                 ),
                 const SizedBox(height: 4),
-                TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0.0, end: widget.isSelected ? 1.0 : 0.0),
+                AnimatedContainer(
                   duration: duration,
                   curve: Curves.easeOutCubic,
-                  builder: (context, value, _) => Transform.scale(
-                    scale: value,
-                    child: Container(
-                      width: 4,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: widget.accentColor,
-                        boxShadow: [
-                          BoxShadow(
-                            color: widget.accentColor.withValues(alpha: 0.5 * value),
-                            blurRadius: 6,
-                            spreadRadius: 1,
-                          ),
-                        ],
-                      ),
-                    ),
+                  width: widget.isSelected ? 4 : 0,
+                  height: widget.isSelected ? 4 : 0,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: widget.accentColor,
+                    boxShadow: widget.isSelected
+                        ? [
+                            BoxShadow(
+                              color: widget.accentColor.withValues(alpha: 0.5),
+                              blurRadius: 6,
+                              spreadRadius: 1,
+                            ),
+                          ]
+                        : null,
                   ),
                 ),
               ],
