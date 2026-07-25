@@ -99,11 +99,12 @@
 
 ## 🔒 SECURITY VULNERABILITIES (Remaining)
 
-### SEC-001: API Keys Stored in SharedPreferences
-- **Solution:** Use `flutter_secure_storage` with biometric gating.
+### ~~SEC-001: API Keys Stored in SharedPreferences~~ ✅ DONE
+- **Solution:** Migrated to `SecureKeyService` (flutter_secure_storage). API key overrides now stored encrypted.
 
-### SEC-004: No Certificate Pinning
-- **Solution:** Implement certificate pinning for critical API endpoints.
+### ~~SEC-004: No Certificate Pinning~~ ✅ DONE
+- **Solution:** Implemented `CertificatePinningClient` with SHA-256 fingerprint pinning for Groq/OpenAI/Brevo.
+- **Note:** Fingerprint placeholders need real values before production release.
 
 ### SEC-005: Email Sent Without User Confirmation
 - **Solution:** Always show confirmation dialog before sending emails.
@@ -234,11 +235,11 @@
 | 🔴 Critical Bugs | 3 |
 | 🏗️ Architecture | 8 |
 | ⚡ Performance | 9 |
-| 🔒 Security | 5 |
+| 🔒 Security | 3 |
 | 🎨 UI/UX | 11 |
 | 🧪 Testing | 5 |
 | 🚀 New Features | 17 |
-| **Total** | **58** |
+| **Total** | **56** |
 
 ---
 

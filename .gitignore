@@ -54,6 +54,9 @@ app.*.map.json
 # Node/NPM
 node_modules/
 npm-debug.log*
+# Removed MJML build tooling — no longer needed
+package.json
+package-lock.json
 
 # Claude
 .claude/
