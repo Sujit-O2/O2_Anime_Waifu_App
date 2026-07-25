@@ -43,12 +43,15 @@ class AccessibleButton extends StatelessWidget {
       button: true,
       label: text,
       child: ExcludeSemantics(
-        child: MaterialButton(
+        child: ElevatedButton(
           onPressed: onPressed,
-          color: effectiveBg,
-          textColor: Colors.white,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: effectiveBg,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          ),
+          child: Text(text),
         ),
       ),
     );
