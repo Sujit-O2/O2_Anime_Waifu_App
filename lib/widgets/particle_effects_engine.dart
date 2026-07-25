@@ -229,6 +229,8 @@ class _ParticleEffectsState extends State<ParticleEffects>
       }
     }
 
+    // TODO(#201): setState every frame forces full rebuild. Replace with
+    // ValueNotifier + AnimatedBuilder to only repaint CustomPaint.
     if (mounted) setState(() {});
   }
 

@@ -38,12 +38,12 @@ class Persona {
   };
 
   factory Persona.fromJson(Map<String, dynamic> json) => Persona(
-    id: json['id'] as String,
-    name: json['name'] as String,
-    description: json['description'] as String,
-    avatarPath: json['avatarPath'] as String,
-    traits: List<String>.from(json['traits'] as List),
-    voiceStyle: json['voiceStyle'] as String,
+    id: json['id'] as String? ?? '',
+    name: json['name'] as String? ?? '',
+    description: json['description'] as String? ?? '',
+    avatarPath: json['avatarPath'] as String? ?? '',
+    traits: (json['traits'] as List<dynamic>?)?.cast<String>() ?? [],
+    voiceStyle: json['voiceStyle'] as String? ?? 'neutral',
   );
 }
 
@@ -92,10 +92,16 @@ class _PersonaCreatorState extends State<PersonaCreator> {
   }
 
   void _savePersona() {
+    if (_nameController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Name cannot be empty')),
+      );
+      return;
+    }
     final persona = Persona(
       id: widget.initialPersona?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
-      name: _nameController.text,
-      description: _descriptionController.text,
+      name: _nameController.text.trim(),
+      description: _descriptionController.text.trim(),
       avatarPath: _selectedAvatar,
       traits: _traits,
       voiceStyle: _selectedVoice,

@@ -135,7 +135,7 @@ class PremiumButton extends StatelessWidget {
             : theme.colorScheme.primary;
 
     final foregroundColor =
-        isSecondary ? theme.colorScheme.onSurface : Colors.white;
+        isSecondary ? theme.colorScheme.onSurface : theme.colorScheme.onPrimary;
 
     final kRadius = tokens.radiusButton;
     const kIconSize = 18.0;
@@ -566,6 +566,9 @@ class PremiumBadge extends StatelessWidget {
     );
 
     if (isPulse) {
+      // TODO(#200): TweenAnimationBuilder only runs once. Replace with a
+      // StatefulWidget + AnimationController that calls repeat() for a
+      // continuous pulse effect.
       return TweenAnimationBuilder<double>(
         tween: Tween(begin: 0.0, end: 1.0),
         duration: const Duration(milliseconds: 1500),

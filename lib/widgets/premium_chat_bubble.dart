@@ -114,7 +114,7 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
                       boxShadow: [
                         BoxShadow(
                           color: isUser
-                              ? const Color(0xFFFF4081).withValues(alpha: 0.3)
+                              ? theme.colorScheme.primary.withValues(alpha: 0.3)
                               : theme.colorScheme.primary.withValues(alpha: 0.1),
                           blurRadius: isUser ? 18 : 12,
                           offset: const Offset(0, 4),
@@ -247,7 +247,7 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
               widget.message.content,
               textAlign: TextAlign.start,
               style: GoogleFonts.outfit(
-                color: Colors.white,
+                color: theme.colorScheme.onPrimary,
                 fontSize: widget.fontSize,
                 fontWeight: FontWeight.w500,
                 height: 1.6,
@@ -262,10 +262,10 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.2),
+                  color: theme.colorScheme.onPrimary.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.3),
+                    color: theme.colorScheme.onPrimary.withValues(alpha: 0.3),
                     width: 1,
                   ),
                 ),
@@ -285,7 +285,7 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.03),
+        color: theme.colorScheme.onSurface.withValues(alpha: 0.03),
         border: widget.isSelected
             ? Border.all(color: theme.colorScheme.primary, width: 2.5)
             : Border.all(
@@ -799,12 +799,16 @@ class _InlineVideoPlayerState extends State<_InlineVideoPlayer> {
   }
 
   Future<void> _init() async {
-    final ctrl = widget.url.startsWith('/')
-        ? VideoPlayerController.file(File(widget.url))
-        : VideoPlayerController.networkUrl(Uri.parse(widget.url));
-    await ctrl.initialize();
-    ctrl.setLooping(true);
-    if (mounted) setState(() { _ctrl = ctrl; _initialized = true; });
+    try {
+      final ctrl = widget.url.startsWith('/')
+          ? VideoPlayerController.file(File(widget.url))
+          : VideoPlayerController.networkUrl(Uri.parse(widget.url));
+      await ctrl.initialize();
+      ctrl.setLooping(true);
+      if (mounted) setState(() { _ctrl = ctrl; _initialized = true; });
+    } catch (e) {
+      if (mounted) setState(() { _initialized = false; });
+    }
   }
 
   @override
@@ -817,7 +821,9 @@ class _InlineVideoPlayerState extends State<_InlineVideoPlayer> {
       final bytes = widget.url.startsWith('/')
           ? await File(widget.url).readAsBytes()
           : (await http.get(Uri.parse(widget.url)).timeout(const Duration(seconds: 15))).bodyBytes;
-      final dir = await getExternalStorageDirectory() ?? await getTemporaryDirectory();
+      final dir = Platform.isAndroid
+          ? (await getExternalStorageDirectory() ?? await getTemporaryDirectory())
+          : await getTemporaryDirectory();
       final file = File('${dir.path}/o2_video_${DateTime.now().millisecondsSinceEpoch}.mp4');
       if (!mounted) return;
       await file.writeAsBytes(bytes);

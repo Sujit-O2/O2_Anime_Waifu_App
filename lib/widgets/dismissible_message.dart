@@ -30,7 +30,7 @@ class DismissibleMessage extends StatelessWidget {
         padding: const EdgeInsets.only(right: 20),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [Colors.transparent, Colors.red.withOpacity(0.7)],
+            colors: [Colors.transparent, Colors.red.withValues(alpha: 0.7)],
           ),
         ),
         child: const Icon(Icons.delete, color: Colors.white),

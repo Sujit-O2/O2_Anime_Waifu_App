@@ -153,13 +153,14 @@ class AppLockWrapperState extends State<AppLockWrapper>
 
   Future<void> _verifyPin() async {
     final prefs = PrefsCache.instance;
+    // TODO(#206): PIN is compared with ==. Hash the PIN before storing/checking.
     final savedPin = prefs.getString(PrefsKeys.appLockPin) ?? '';
     final enteredPin = _pinController.text.trim();
 
     if (enteredPin.isEmpty || savedPin != enteredPin) {
       if (!mounted) return;
       setState(() {
-        _authError = 'Incorrect PIN. Try again.';
+        _authError = 'Incorrect credentials. Try again.';
         _pinController.clear();
       });
       return;
