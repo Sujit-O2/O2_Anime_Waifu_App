@@ -288,7 +288,7 @@ class EmailService {
   Future<String> _loadTemplate(String body) async {
     try {
       final htmlTemplate = await rootBundle
-          .loadString('assets/template/zero_two_email_template.html');
+          .loadString('assets/template/email1.html');
       return htmlTemplate
           .replaceAll('{{body}}', body)
           .replaceAll('{{year}}', DateTime.now().year.toString());
