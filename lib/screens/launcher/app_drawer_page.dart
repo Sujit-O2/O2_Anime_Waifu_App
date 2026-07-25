@@ -187,6 +187,7 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
 
           const SizedBox(height: 16),
 
+          // TODO(Issue #108): Extract _buildAppList() (38 lines) into its own widget for better readability and reuse.
           // App Grid
           Expanded(
             child: _isLoading
