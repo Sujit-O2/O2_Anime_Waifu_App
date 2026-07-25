@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 export '../widgets/waifu_background.dart';
+export 'package:anime_waifu/core/snackbar_helpers.dart';
 
 class V2Storage {
   V2Storage._();
@@ -140,67 +141,8 @@ extension LinearGradientScaleX on LinearGradient {
   }
 }
 
-void showSuccessSnackbar(BuildContext context, String message) {
-  final theme = Theme.of(context);
-  final tokens = context.appTokens;
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: tokens.panelElevated,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        content: Row(
-          children: <Widget>[
-            Container(
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(
-                gradient: tokens.heroGradient,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(
-                Icons.check,
-                color: theme.colorScheme.onPrimary,
-                size: 18,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                message,
-                style: TextStyle(color: theme.colorScheme.onSurface),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-}
-
-void showUndoSnackbar(
-  BuildContext context,
-  String message,
-  VoidCallback onUndo,
-) {
-  final theme = Theme.of(context);
-  final tokens = context.appTokens;
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        backgroundColor: tokens.panelElevated,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        content: Text(message),
-        action: SnackBarAction(
-          label: 'Undo',
-          textColor: theme.colorScheme.tertiary,
-          onPressed: onUndo,
-        ),
-      ),
-    );
-}
+// showSuccessSnackbar removed — use snackbar_helpers.dart instead
+// showUndoSnackbar removed — use snackbar_helpers.dart instead
 
 class AnimatedEntry extends StatefulWidget {
   const AnimatedEntry({
@@ -388,14 +330,19 @@ class GlassCard extends StatelessWidget {
   }
 }
 
+const double _compactLayoutMaxHeight = 920;
+const double _compactLayoutMaxWidth = 430;
+const double _ultraCompactLayoutMaxHeight = 760;
+const double _ultraCompactLayoutMaxWidth = 390;
+
 bool _useCompactTopSectionLayout(BuildContext context) {
   final size = MediaQuery.sizeOf(context);
-  return size.height < 920 || size.width < 430;
+  return size.height < _compactLayoutMaxHeight || size.width < _compactLayoutMaxWidth;
 }
 
 bool _useUltraCompactTopSectionLayout(BuildContext context) {
   final size = MediaQuery.sizeOf(context);
-  return size.height < 760 || size.width < 390;
+  return size.height < _ultraCompactLayoutMaxHeight || size.width < _ultraCompactLayoutMaxWidth;
 }
 
 class ProgressRing extends StatelessWidget {
@@ -1126,17 +1073,19 @@ class SwipeToDismissItem extends StatelessWidget {
     required this.onDismissed,
     this.dismissText = 'Delete',
     this.dismissColor = Colors.redAccent,
+    this.itemKey,
   });
 
   final Widget child;
   final VoidCallback onDismissed;
   final String dismissText;
   final Color dismissColor;
+  final String? itemKey;
 
   @override
   Widget build(BuildContext context) {
     return Dismissible(
-      key: ValueKey<String>('dismiss_${dismissText}_${child.hashCode}'),
+      key: ValueKey<String>(itemKey ?? 'dismiss_${dismissText}_${child.hashCode}'),
       direction: DismissDirection.endToStart,
       confirmDismiss: (_) => showDialog<bool>(
         context: context,

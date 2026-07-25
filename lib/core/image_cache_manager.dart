@@ -106,7 +106,12 @@ class ImageCacheManager {
 
     // Check cache size limit
     if (_memoryCache.length >= maxMemoryCacheSize) {
-      // Remove oldest entry
+      // Clean expired entries first
+      cleanupExpiredCache();
+    }
+
+    // If still at capacity after cleanup, evict oldest
+    if (_memoryCache.length >= maxMemoryCacheSize) {
       final oldestKey = _memoryCache.keys.first;
       _memoryCache.remove(oldestKey);
     }
@@ -272,6 +277,8 @@ class ImageCacheManager {
   Future<void> dispose() async {
     stopAutoCleanup();
     clearMemoryCache();
+    _cacheManager = null;
+    _isInitialized = false;
     AppLogger.debug('ImageCache', 'Image Cache Manager disposed');
   }
 }

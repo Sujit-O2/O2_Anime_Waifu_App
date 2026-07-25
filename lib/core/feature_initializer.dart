@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:anime_waifu/services/ai/voice_response_service.dart';
 import 'package:anime_waifu/services/ai/wake_word_service.dart';
 import 'package:anime_waifu/services/ui/haptic_feedback_service.dart';
@@ -20,7 +21,10 @@ class FeatureInitializer {
   static Future<void> _initAIServices() async {
     await VoiceResponseService().initialize();
     await WakeWordService().startListening();
-    await ImageUnderstandingService().init('your-api-key');
+    final apiKey = dotenv.env['OPENAI_API_KEY'];
+    if (apiKey != null && apiKey.isNotEmpty) {
+      await ImageUnderstandingService().init(apiKey);
+    }
   }
 
   static Future<void> _initUIServices() async {

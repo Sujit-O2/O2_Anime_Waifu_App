@@ -2,7 +2,8 @@
 // backward compatibility but all constants are duplicated from PerformanceConfig.
 // NEW CODE: Use PerformanceConfig from optimized_performance.dart instead.
 
-import 'package:flutter/material.dart';
+import 'dart:ui';
+
 import 'package:anime_waifu/config/optimized_performance.dart';
 
 /// DEPRECATED: Use [PerformanceConfig] from optimized_performance.dart instead.
