@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
-import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_card.dart';
@@ -54,6 +54,7 @@ import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:provider/provider.dart';
 import 'package:anime_waifu/core/providers/voice_provider.dart';
+import 'package:anime_waifu/services/launcher/suggestion_engine.dart';
 
 /// O2 Launcher Home — premium AI-first Android home screen.
 ///
@@ -156,7 +157,9 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       try {
         await LauncherMemoryService.instance.initialize();
         if (mounted) await _loadSmartSuggestions();
-      } catch (_) {}
+      } catch (e) {
+        debugPrint('O2LauncherHome._initMemoryService failed: $e');
+      }
     });
   }
 
@@ -244,69 +247,18 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   void _generateSuggestions() {
     _suggestions
       ..clear()
-      ..addAll([
-        "What's the weather?",
-        'Check notifications',
-        'Set a reminder',
-        'Play music',
-        'Open WhatsApp',
-      ]);
-    _userName = UserProfileService.instance.name.isNotEmpty
-        ? UserProfileService.instance.name
-        : '';
+      ..addAll(SuggestionEngine.generateDefaults());
+    _userName = SuggestionEngine.resolveUserName();
   }
 
   Future<void> _loadSmartSuggestions() async {
     if (!mounted) return;
-    final scores = <String, double>{};
-    final names = <String, String>{};
 
-    void add(String pkg, String name, double weight) {
-      if (pkg.isEmpty || name.isEmpty) return;
-      scores[pkg] = (scores[pkg] ?? 0) + weight;
-      names[pkg] = name;
-    }
-
-    try {
-      final bridge = AndroidBridge.instance;
-      final hour = DateTime.now().hour;
-
-      final hourly =
-          await LauncherMemoryService.instance.getHourlySuggestions(hour);
-      for (var i = 0; i < hourly.length; i++) {
-        add(
-          hourly[i]['package_name'] as String? ?? '',
-          hourly[i]['app_name'] as String? ?? '',
-          (hourly.length - i) * 3.0,
-        );
-      }
-
-      final usage = await bridge.getUsageStats();
-      final top = usage.apps.take(10).toList();
-      for (var i = 0; i < top.length; i++) {
-        add(top[i].packageName, top[i].name, (top.length - i) * 1.0);
-      }
-
-      final recents = await bridge.getRecentApps(limit: 8);
-      for (var i = 0; i < recents.length; i++) {
-        add(recents[i].packageName, recents[i].name,
-            (recents.length - i) * 0.8);
-      }
-    } catch (_) {}
+    final fresh = await SuggestionEngine.loadSmartSuggestions(
+      notificationCount: _notificationCount,
+    );
 
     if (!mounted) return;
-
-    final ranked = scores.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-
-    final fresh = ranked.take(4).map((e) {
-      final name = names[e.key] ?? '';
-      return 'Open $name';
-    }).toList();
-
-    fresh.add("What's the weather?");
-    fresh
-        .add(_notificationCount > 0 ? 'Check notifications' : 'Set a reminder');
 
     if (fresh.length >= 3) {
       setState(() {
@@ -455,8 +407,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                   onVerticalDragEnd: (_) => _dragOffset = 0,
                   child: RefreshIndicator(
                     onRefresh: _onRefresh,
-                    backgroundColor: const Color(0xFF1A1025),
-                    color: const Color(0xFFFF2D6F),
+                    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+                    color: context.appTokens.glowColor,
                     strokeWidth: 2.5,
                     child: NotificationListener<ScrollNotification>(
                       onNotification: (notification) {
