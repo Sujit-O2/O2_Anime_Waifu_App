@@ -34,6 +34,8 @@ class SmartReplyService {
     return _replyTemplates[3];
   }
 
+  // TODO(#155): Implement actual AI-based smart reply generation using the apiKey.
+  // Currently returns fallback replies without calling any AI API.
   static Future<List<String>> _generateWithAI(String text, String apiKey) async {
     try {
       return _getFallbackReplies(text);

@@ -71,14 +71,18 @@ class VoiceResponseService {
   Future<void> stop() async {
     try {
       await _flutterTts.stop();
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.debug('VoiceResponse', 'Stop error: $e');
+    }
     _isSpeaking = false;
   }
 
   Future<void> pause() async {
     try {
       await _flutterTts.pause();
-    } catch (_) {}
+    } catch (e) {
+      AppLogger.debug('VoiceResponse', 'Pause error: $e');
+    }
   }
 
   Future<void> resume() async {}

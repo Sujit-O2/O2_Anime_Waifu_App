@@ -150,6 +150,15 @@ class AICopilotService {
     for (final tag in context.contextTags) {
       _topicFrequency[tag] = (_topicFrequency[tag] ?? 0) + 1;
     }
+    // Cap _topicFrequency to prevent unbounded growth in SharedPreferences
+    if (_topicFrequency.length > _maxMapEntries) {
+      final sorted = _topicFrequency.entries.toList()
+        ..sort((a, b) => a.value.compareTo(b.value));
+      final toRemove = sorted.sublist(0, sorted.length - _maxMapEntries);
+      for (final e in toRemove) {
+        _topicFrequency.remove(e.key);
+      }
+    }
 
     // Track mood trends
     await _updateMoodTrend(sentiment.score);
@@ -253,6 +262,15 @@ class AICopilotService {
     required double score, // 0-1, how much user liked it
   }) async {
     _userPreferences[topic] = score;
+    // Cap _userPreferences to prevent unbounded growth in SharedPreferences
+    if (_userPreferences.length > _maxMapEntries) {
+      final sorted = _userPreferences.entries.toList()
+        ..sort((a, b) => a.value.compareTo(b.value));
+      final toRemove = sorted.sublist(0, sorted.length - _maxMapEntries);
+      for (final e in toRemove) {
+        _userPreferences.remove(e.key);
+      }
+    }
     await _saveUserProfile();
     AppLogger.debug('AICopilot', 'Learned preference: $topic -> $score');
   }
@@ -417,7 +435,14 @@ $summary
     return 'general';
   }
 
+  static const int _maxConversationHistory = 100;
+  static const int _maxMapEntries = 100;
+
   Future<void> _saveConversationHistory() async {
+    // Cap history to prevent unbounded growth
+    if (_conversationMemory.length > _maxConversationHistory) {
+      _conversationMemory.removeRange(0, _conversationMemory.length - _maxConversationHistory);
+    }
     final data =
         _conversationMemory.map((c) => jsonEncode(c.toJson())).toList();
     await _prefs.setStringList('conversation_history', data);
@@ -541,6 +566,7 @@ class ConversationContext {
         score: (sentimentData['score'] as num).toDouble(),
         category: SentimentCategory.values.firstWhere(
           (e) => e.toString() == sentimentData['category'],
+          orElse: () => SentimentCategory.neutral,
         ),
         emotionalKeywords: List<String>.from(sentimentData['keywords'] as List),
         timestamp: DateTime.parse(sentimentData['timestamp'] as String),

@@ -62,6 +62,11 @@ class WakeWordService {
     }
   }
 
+  /// Async dispose is intentional here: we must await the broadcast
+  /// StreamController close before releasing resources. Callers that
+  /// implement SingletonCloseable or similar may call this without
+  /// awaiting — that is acceptable since the stream will drain
+  /// regardless.
   Future<void> dispose() async {
     await _detectionController.close();
     stopListening();
