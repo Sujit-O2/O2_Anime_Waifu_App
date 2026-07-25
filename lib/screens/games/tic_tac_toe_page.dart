@@ -116,7 +116,10 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
       return;
     }
     setState(() { _playerTurn = false; _status = 'Zero Two is thinking~'; });
-    Future.delayed(const Duration(milliseconds: 700), _aiMove);
+    Future.delayed(const Duration(milliseconds: 700), () {
+      if (!mounted) return;
+      _aiMove();
+    });
   }
 
   void _aiMove() {
