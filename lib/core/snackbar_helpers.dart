@@ -3,11 +3,13 @@ import 'package:anime_waifu/config/app_themes.dart';
 
 void showSuccessSnackbar(BuildContext context, String message) {
   final theme = Theme.of(context);
+  final tokens = context.appTokens;
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
+        backgroundColor: tokens.panelElevated,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
         content: Row(
           children: [
@@ -15,7 +17,7 @@ void showSuccessSnackbar(BuildContext context, String message) {
               width: 28,
               height: 28,
               decoration: BoxDecoration(
-                gradient: context.appTokens.heroGradient,
+                gradient: tokens.heroGradient,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(Icons.check, color: theme.colorScheme.onPrimary, size: 18),

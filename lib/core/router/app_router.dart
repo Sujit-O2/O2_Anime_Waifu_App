@@ -125,6 +125,7 @@ import 'package:anime_waifu/screens/social/relationship_evolution_page.dart';
 import 'package:anime_waifu/screens/social/relationship_level_map_page.dart';
 import 'package:anime_waifu/screens/social/relationship_timeline_page.dart';
 import 'package:anime_waifu/screens/financial/budget_coach_page.dart';
+import 'package:anime_waifu/screens/financial/quick_pay_page.dart';
 import 'package:anime_waifu/screens/wellness_advanced/stress_detection_page.dart';
 import 'package:anime_waifu/screens/wellness_advanced/meditation_guide_page.dart';
 import 'package:anime_waifu/screens/wellness_advanced/sleep_tracking_page.dart';
@@ -426,6 +427,7 @@ class AppRouter {
   static const String geofencingSettings = '/geofencing-settings';
   static const String memoryVault = '/memory-vault';
   static const String budgetCoach = '/budget-coach';
+  static const String quickPay = '/quick-pay';
   static const String stressDetection = '/stress-detection';
   static const String meditationGuide = '/meditation-guide';
   static const String sleepTracking = '/sleep-tracking';
@@ -671,6 +673,7 @@ class AppRouter {
         AppRouter.morningGreetingCard: (_) =>
             MorningGreetingCard(onDismiss: () {}),
         AppRouter.budgetCoach: (_) => const BudgetCoachPage(),
+        AppRouter.quickPay: (_) => const QuickPayPage(),
         AppRouter.stressDetection: (_) => const StressDetectionPage(),
         AppRouter.meditationGuide: (_) => const MeditationGuidePage(),
         AppRouter.sleepTracking: (_) => const SleepTrackingPage(),

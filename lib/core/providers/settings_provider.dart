@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:anime_waifu/services/ai_personalization/assistant_mode_service.dart';
+import 'package:anime_waifu/services/security/secure_key_service.dart';
 import 'package:anime_waifu/services/utilities_core/proactive_worker.dart'
     as proactive_worker;
 import 'package:anime_waifu/services/utilities_core/weather_service.dart';
@@ -12,6 +13,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// SettingsProvider
@@ -42,8 +44,10 @@ class SettingsProvider extends ChangeNotifier {
   static const String _appIconFromCustomPrefKey = 'app_icon_from_custom_v1';
   static const String _customFavoritesPrefKey = 'custom_favorites_v1';
   static const String _customContactsPrefKey = 'custom_quick_contacts_v1';
-  static const String _customBackgroundAssetsPrefKey = 'custom_background_assets_v1';
-  static const String _backgroundPickModePrefKey = 'background_pick_mode_v1'; // 'random' | 'single'
+  static const String _customBackgroundAssetsPrefKey =
+      'custom_background_assets_v1';
+  static const String _backgroundPickModePrefKey =
+      'background_pick_mode_v1'; // 'random' | 'single'
   static const String _weatherCityPrefKey = 'weather_city_v1';
   static const String _weatherUnitPrefKey = 'weather_unit_v1'; // 'C' | 'F'
   static const String _weatherUseGpsPrefKey = 'weather_use_gps_v1';
@@ -57,7 +61,8 @@ class SettingsProvider extends ChangeNotifier {
       'true_background_proactive_enabled';
   static const String _proactiveIntervalSecondsPrefKey =
       'proactive_interval_seconds_v2';
-  static const String _proactiveRandomIntervalPrefKey = 'proactive_random_interval_v1';
+  static const String _proactiveRandomIntervalPrefKey =
+      'proactive_random_interval_v1';
 
   Future<SharedPreferences>? _prefsFuture;
   final ImagePicker _imagePicker = ImagePicker();
@@ -367,7 +372,7 @@ class SettingsProvider extends ChangeNotifier {
     _loadNewSettingsFromPrefs(prefs);
     _loadOutfitFromPrefs(prefs);
     _loadCustomImagePathsFromPrefs(prefs);
-    _loadDevConfigFromPrefs(prefs);
+    await _loadDevConfigFromPrefs(prefs);
     _loadAdvancedSettingsFromPrefs(prefs);
     _loadCustomContactsFromPrefs(prefs);
     await loadCustomBackgroundAssets();
@@ -379,8 +384,7 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   Future<void> refreshBackgroundTelemetry({bool notify = true}) async {
-    final telemetry =
-        await proactive_worker.getProactiveBackgroundTelemetry();
+    final telemetry = await proactive_worker.getProactiveBackgroundTelemetry();
     backgroundLastRunEpochMs = (telemetry['lastRunEpochMs'] as int?) ?? 0;
     backgroundLastSuccessEpochMs =
         (telemetry['lastSuccessEpochMs'] as int?) ?? 0;
@@ -424,7 +428,8 @@ class SettingsProvider extends ChangeNotifier {
     proactiveIntervalSeconds =
         (prefs.getInt(_proactiveIntervalSecondsPrefKey) ?? 6 * 60 * 60)
             .clamp(15 * 60, 24 * 60 * 60);
-    proactiveRandomInterval = prefs.getBool(_proactiveRandomIntervalPrefKey) ?? true;
+    proactiveRandomInterval =
+        prefs.getBool(_proactiveRandomIntervalPrefKey) ?? true;
   }
 
   Future<void> loadOutfitPreference() async {
@@ -452,22 +457,25 @@ class SettingsProvider extends ChangeNotifier {
 
   Future<void> loadDevConfig() async {
     final prefs = await _prefs();
-    _loadDevConfigFromPrefs(prefs);
+    await _loadDevConfigFromPrefs(prefs);
     notifyListeners();
   }
 
-  void _loadDevConfigFromPrefs(SharedPreferences prefs) {
-    devApiKeyOverride = prefs.getString(_devApiKeyPrefKey) ?? '';
+  Future<void> _loadDevConfigFromPrefs(SharedPreferences prefs) async {
     devModelOverride = prefs.getString(_devModelPrefKey) ?? '';
     devApiUrlOverride = prefs.getString(_devApiUrlPrefKey) ?? '';
     devSystemQuery = prefs.getString(_devSystemQueryPrefKey) ?? '';
     devWakeKeyOverride = prefs.getString(_devWakeKeyPrefKey) ?? '';
-    devTtsApiKeyOverride = prefs.getString(_devTtsApiKeyPrefKey) ?? '';
     devTtsModelOverride = prefs.getString(_devTtsModelPrefKey) ?? '';
     devTtsVoiceOverride = prefs.getString(_devTtsVoicePrefKey) ?? '';
-    devBrevoApiKeyOverride = prefs.getString(_devBrevoPrefKey) ?? '';
     devSttLangOverride = prefs.getString(_devSttLangPrefKey) ?? '';
     devSttTimeoutOverride = prefs.getInt(_devSttTimeoutPrefKey) ?? 0;
+
+    // SEC-001: Load sensitive API keys from secure storage
+    final secure = SecureKeyService.instance;
+    devApiKeyOverride = await secure.read(_devApiKeyPrefKey) ?? '';
+    devTtsApiKeyOverride = await secure.read(_devTtsApiKeyPrefKey) ?? '';
+    devBrevoApiKeyOverride = await secure.read(_devBrevoPrefKey) ?? '';
   }
 
   // ── Custom Favorites ────────────────────────────────────────────────────
@@ -482,7 +490,10 @@ class SettingsProvider extends ChangeNotifier {
             launcherWidgetsEnabled[key] = saved[key] as bool;
           }
         }
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.warn('Settings', 'Failed to parse saved widget states: $e');
+      }
     }
     // Load saved order
     final orderJson = prefs.getString('launcher_widget_order_v1');
@@ -492,27 +503,37 @@ class SettingsProvider extends ChangeNotifier {
         if (savedOrder.length == launcherWidgetOrder.length) {
           launcherWidgetOrder = savedOrder;
         }
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.warn('Settings', 'Failed to parse saved widget order: $e');
+      }
     }
     // Load saved sizes
     final sizesJson = prefs.getString('launcher_widget_sizes_v1');
     if (sizesJson != null) {
       try {
-        final savedSizes = Map<String, dynamic>.from(jsonDecode(sizesJson) as Map);
+        final savedSizes =
+            Map<String, dynamic>.from(jsonDecode(sizesJson) as Map);
         for (final key in launcherWidgetSizes.keys.toList()) {
           if (savedSizes.containsKey(key)) {
             launcherWidgetSizes[key] = savedSizes[key] as String;
           }
         }
-      } catch (_) {}
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.warn('Settings', 'Failed to parse saved widget sizes: $e');
+      }
     }
   }
 
   Future<void> saveLauncherWidgetSettings() async {
     final prefs = await _prefs();
-    await prefs.setString('launcher_widgets_v1', jsonEncode(launcherWidgetsEnabled));
-    await prefs.setString('launcher_widget_order_v1', jsonEncode(launcherWidgetOrder));
-    await prefs.setString('launcher_widget_sizes_v1', jsonEncode(launcherWidgetSizes));
+    await prefs.setString(
+        'launcher_widgets_v1', jsonEncode(launcherWidgetsEnabled));
+    await prefs.setString(
+        'launcher_widget_order_v1', jsonEncode(launcherWidgetOrder));
+    await prefs.setString(
+        'launcher_widget_sizes_v1', jsonEncode(launcherWidgetSizes));
   }
 
   bool get isDarkModeScheduled {
@@ -526,7 +547,8 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   Future<void> setWidgetSize(String key, String size) async {
-    if (launcherWidgetSizes.containsKey(key) || ['small', 'medium', 'large'].contains(size)) {
+    if (launcherWidgetSizes.containsKey(key) ||
+        ['small', 'medium', 'large'].contains(size)) {
       launcherWidgetSizes[key] = size;
       await saveLauncherWidgetSettings();
       notifyListeners();
@@ -581,17 +603,23 @@ class SettingsProvider extends ChangeNotifier {
         customBackgroundAssets = [];
       }
     }
-    useCustomBackgrounds = prefs.getBool('${_customBackgroundAssetsPrefKey}_enabled') ?? false;
-    backgroundPickMode = prefs.getString(_backgroundPickModePrefKey) ?? 'random';
-    backgroundSingleAsset = prefs.getString('${_customBackgroundAssetsPrefKey}_single') ?? '';
+    useCustomBackgrounds =
+        prefs.getBool('${_customBackgroundAssetsPrefKey}_enabled') ?? false;
+    backgroundPickMode =
+        prefs.getString(_backgroundPickModePrefKey) ?? 'random';
+    backgroundSingleAsset =
+        prefs.getString('${_customBackgroundAssetsPrefKey}_single') ?? '';
   }
 
   Future<void> saveCustomBackgroundAssets() async {
     final prefs = await _prefs();
-    await prefs.setString(_customBackgroundAssetsPrefKey, jsonEncode(customBackgroundAssets));
-    await prefs.setBool('${_customBackgroundAssetsPrefKey}_enabled', useCustomBackgrounds);
+    await prefs.setString(
+        _customBackgroundAssetsPrefKey, jsonEncode(customBackgroundAssets));
+    await prefs.setBool(
+        '${_customBackgroundAssetsPrefKey}_enabled', useCustomBackgrounds);
     await prefs.setString(_backgroundPickModePrefKey, backgroundPickMode);
-    await prefs.setString('${_customBackgroundAssetsPrefKey}_single', backgroundSingleAsset);
+    await prefs.setString(
+        '${_customBackgroundAssetsPrefKey}_single', backgroundSingleAsset);
     notifyListeners();
   }
 
@@ -622,25 +650,49 @@ class SettingsProvider extends ChangeNotifier {
     if (json != null) {
       try {
         customFavorites = List<Map<String, dynamic>>.from(
-          (jsonDecode(json) as List).map((e) => Map<String, dynamic>.from(e))
-        );
+            (jsonDecode(json) as List)
+                .map((e) => Map<String, dynamic>.from(e)));
       } catch (e) {
-        if (kDebugMode) debugPrint('[Settings] loadCustomFavorites parse failed: $e');
+        if (kDebugMode)
+          debugPrint('[Settings] loadCustomFavorites parse failed: $e');
         customFavorites = [];
       }
     } else {
       // Default favorites
       customFavorites = [
-        {'name': 'Cloud Videos', 'icon': 'cloud_queue_rounded', 'color': '0xFF00BCD4', 'action': 'cloud_videos', 'badge': 'HD'},
-        {'name': 'Manga Reader', 'icon': 'menu_book_rounded', 'color': '0xFFBB52FF', 'action': 'manga'},
-        {'name': 'Music Player', 'icon': 'music_note_rounded', 'color': '0xFF1DE9B6', 'action': 'music'},
-        {'name': 'Movies', 'icon': 'movie_outlined', 'color': '0xFFFF9800', 'action': 'movie_recommender'},
+        {
+          'name': 'Cloud Videos',
+          'icon': 'cloud_queue_rounded',
+          'color': '0xFF00BCD4',
+          'action': 'cloud_videos',
+          'badge': 'HD'
+        },
+        {
+          'name': 'Manga Reader',
+          'icon': 'menu_book_rounded',
+          'color': '0xFFBB52FF',
+          'action': 'manga'
+        },
+        {
+          'name': 'Music Player',
+          'icon': 'music_note_rounded',
+          'color': '0xFF1DE9B6',
+          'action': 'music'
+        },
+        {
+          'name': 'Movies',
+          'icon': 'movie_outlined',
+          'color': '0xFFFF9800',
+          'action': 'movie_recommender'
+        },
       ];
     }
     notifyListeners();
   }
 
-  Future<void> addFavorite(String name, String icon, String color, String action, {String? badge}) async {
+  Future<void> addFavorite(
+      String name, String icon, String color, String action,
+      {String? badge}) async {
     customFavorites.add({
       'name': name,
       'icon': icon,
@@ -687,7 +739,8 @@ class SettingsProvider extends ChangeNotifier {
 
   Future<void> _saveCustomContacts() async {
     final prefs = await _prefs();
-    await prefs.setString(_customContactsPrefKey, jsonEncode(customQuickContacts));
+    await prefs.setString(
+        _customContactsPrefKey, jsonEncode(customQuickContacts));
     notifyListeners();
   }
 
@@ -972,16 +1025,20 @@ class SettingsProvider extends ChangeNotifier {
   void evictImageCaches() {
     // Only evict the specific changed images, not the entire cache
     // This prevents flickering of chat bubbles, backgrounds, and avatars
-    if (customChatImagePath != null && File(customChatImagePath!).existsSync()) {
-      PaintingBinding.instance.imageCache.evict(FileImage(File(customChatImagePath!)));
+    if (customChatImagePath != null &&
+        File(customChatImagePath!).existsSync()) {
+      PaintingBinding.instance.imageCache
+          .evict(FileImage(File(customChatImagePath!)));
     }
     if (customAppIconPath != null && File(customAppIconPath!).existsSync()) {
-      PaintingBinding.instance.imageCache.evict(FileImage(File(customAppIconPath!)));
+      PaintingBinding.instance.imageCache
+          .evict(FileImage(File(customAppIconPath!)));
     }
   }
 
   /// Apply dev config overrides. Call after user updates dev panel.
-  void applyDevConfig({
+  /// SEC-001: Sensitive API keys are stored in SecureKeyService.
+  Future<void> applyDevConfig({
     String? apiKey,
     String? model,
     String? apiUrl,
@@ -993,18 +1050,54 @@ class SettingsProvider extends ChangeNotifier {
     String? brevoApiKey,
     String? sttLang,
     int? sttTimeout,
-  }) {
-    if (apiKey != null) devApiKeyOverride = apiKey;
-    if (model != null) devModelOverride = model;
-    if (apiUrl != null) devApiUrlOverride = apiUrl;
-    if (systemQuery != null) devSystemQuery = systemQuery;
-    if (wakeKey != null) devWakeKeyOverride = wakeKey;
-    if (ttsApiKey != null) devTtsApiKeyOverride = ttsApiKey;
-    if (ttsModel != null) devTtsModelOverride = ttsModel;
-    if (ttsVoice != null) devTtsVoiceOverride = ttsVoice;
-    if (brevoApiKey != null) devBrevoApiKeyOverride = brevoApiKey;
-    if (sttLang != null) devSttLangOverride = sttLang;
-    if (sttTimeout != null) devSttTimeoutOverride = sttTimeout;
+  }) async {
+    final prefs = await _prefs();
+    final secure = SecureKeyService.instance;
+
+    if (apiKey != null) {
+      devApiKeyOverride = apiKey;
+      await secure.write(_devApiKeyPrefKey, apiKey);
+    }
+    if (model != null) {
+      devModelOverride = model;
+      await prefs.setString(_devModelPrefKey, model);
+    }
+    if (apiUrl != null) {
+      devApiUrlOverride = apiUrl;
+      await prefs.setString(_devApiUrlPrefKey, apiUrl);
+    }
+    if (systemQuery != null) {
+      devSystemQuery = systemQuery;
+      await prefs.setString(_devSystemQueryPrefKey, systemQuery);
+    }
+    if (wakeKey != null) {
+      devWakeKeyOverride = wakeKey;
+      await prefs.setString(_devWakeKeyPrefKey, wakeKey);
+    }
+    if (ttsApiKey != null) {
+      devTtsApiKeyOverride = ttsApiKey;
+      await secure.write(_devTtsApiKeyPrefKey, ttsApiKey);
+    }
+    if (ttsModel != null) {
+      devTtsModelOverride = ttsModel;
+      await prefs.setString(_devTtsModelPrefKey, ttsModel);
+    }
+    if (ttsVoice != null) {
+      devTtsVoiceOverride = ttsVoice;
+      await prefs.setString(_devTtsVoicePrefKey, ttsVoice);
+    }
+    if (brevoApiKey != null) {
+      devBrevoApiKeyOverride = brevoApiKey;
+      await secure.write(_devBrevoPrefKey, brevoApiKey);
+    }
+    if (sttLang != null) {
+      devSttLangOverride = sttLang;
+      await prefs.setString(_devSttLangPrefKey, sttLang);
+    }
+    if (sttTimeout != null) {
+      devSttTimeoutOverride = sttTimeout;
+      await prefs.setInt(_devSttTimeoutPrefKey, sttTimeout);
+    }
     notifyListeners();
   }
 
@@ -1099,7 +1192,8 @@ class SettingsProvider extends ChangeNotifier {
         customBackgroundAssets =
             (bg['custom_assets'] as List<dynamic>?)?.cast<String>() ??
                 customBackgroundAssets;
-        useCustomBackgrounds = bg['use_custom'] as bool? ?? useCustomBackgrounds;
+        useCustomBackgrounds =
+            bg['use_custom'] as bool? ?? useCustomBackgrounds;
         backgroundPickMode = bg['pick_mode'] as String? ?? backgroundPickMode;
         backgroundSingleAsset =
             bg['single_asset'] as String? ?? backgroundSingleAsset;
@@ -1123,7 +1217,8 @@ class SettingsProvider extends ChangeNotifier {
 
       final ritual = data['daily_ritual'] as Map<String, dynamic>?;
       if (ritual != null) {
-        dailyRitualAutoShow = ritual['auto_show'] as bool? ?? dailyRitualAutoShow;
+        dailyRitualAutoShow =
+            ritual['auto_show'] as bool? ?? dailyRitualAutoShow;
       }
 
       notifyListeners();
@@ -1132,5 +1227,4 @@ class SettingsProvider extends ChangeNotifier {
       rethrow;
     }
   }
-
 }

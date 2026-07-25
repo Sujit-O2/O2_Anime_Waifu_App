@@ -92,7 +92,12 @@ class ErrorHandler {
     } else if (error is NetworkException) {
       return error;
     }
-    return NetworkException(message: error.toString());
+    final appException = AppException(
+      message: error.toString(),
+      originalError: error,
+      stackTrace: stackTrace,
+    );
+    return NetworkException(message: getUserMessage(appException));
   }
 
   /// Handle Firebase exceptions
@@ -139,24 +144,19 @@ class ErrorHandler {
 
   /// Determine user-friendly message from exception
   static String getUserMessage(AppException exception) {
-    if (exception is NetworkException) {
-      return ErrorMessages.networkError;
-    } else if (exception is TimeoutException) {
-      return ErrorMessages.networkTimeout;
-    } else if (exception is UnauthorizedException) {
-      return ErrorMessages.unauthorized;
-    } else if (exception is ForbiddenException) {
-      return ErrorMessages.forbidden;
-    } else if (exception is NotFoundException) {
-      return ErrorMessages.notFound;
-    } else if (exception is ValidationException) {
-      return exception.message;
-    } else if (exception is DatabaseException) {
-      return ErrorMessages.databaseError;
-    }
-    return exception.message.isEmpty
-        ? ErrorMessages.unexpectedError
-        : exception.message;
+    return switch (exception) {
+      NetworkException() => ErrorMessages.networkError,
+      TimeoutException() => ErrorMessages.networkTimeout,
+      UnauthorizedException() => ErrorMessages.unauthorized,
+      ForbiddenException() => ErrorMessages.forbidden,
+      NotFoundException() => ErrorMessages.notFound,
+      ValidationException() => exception.message,
+      DatabaseException() => ErrorMessages.databaseError,
+      CacheException() => 'Cache operation failed',
+      _ => exception.message.isEmpty
+          ? ErrorMessages.unexpectedError
+          : exception.message,
+    };
   }
 
   /// Log error to console (development only)
