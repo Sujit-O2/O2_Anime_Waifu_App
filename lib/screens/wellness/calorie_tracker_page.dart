@@ -25,7 +25,7 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
   static const _mealTypes = ['🌅 Breakfast', '☀️ Lunch', '🌙 Dinner', '🍎 Snack'];
   int _selectedMeal = 0;
 
-  int get _totalCalories => _foods.fold(0, (sum, f) => sum + (f['calories'] as int));
+  int get _totalCalories => _foods.fold(0, (sum, f) => sum + (f['calories'] as int? ?? 0));
 
   @override
   void initState() {

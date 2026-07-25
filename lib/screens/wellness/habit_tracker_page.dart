@@ -43,7 +43,7 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
 
   String? get _uid => _auth.currentUser?.uid;
   int get _completedToday => _habits
-      .where((h) => (h['completedOn'] as List).contains(_todayKey))
+      .where((h) => (h['completedOn'] as List<dynamic>?)?.contains(_todayKey) ?? false)
       .length;
 
   int get _bestStreak => _habits.fold<int>(

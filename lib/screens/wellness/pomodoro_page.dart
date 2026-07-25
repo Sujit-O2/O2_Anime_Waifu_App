@@ -249,7 +249,7 @@ class _PomodoroPageState extends State<PomodoroPage>
                   Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(_isBreak ? '?' : '??',
+                        Text(_isBreak ? '\u2615' : '\uD83D\uDC95',
                             style: const TextStyle(fontSize: 28)),
                         const SizedBox(height: 4),
                         Text(_fmt(_remaining),
@@ -345,7 +345,7 @@ class _PomodoroPageState extends State<PomodoroPage>
                     style: GoogleFonts.outfit(
                         color: Colors.white38, fontSize: 11)),
                 const Spacer(),
-                Text('${_log.length} total ??',
+                Text('${_log.length} total \uD83D\uDC95',
                     style:
                         GoogleFonts.outfit(color: _themeColor, fontSize: 11)),
               ]),
@@ -361,7 +361,7 @@ class _PomodoroPageState extends State<PomodoroPage>
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Row(children: [
-                      const Text('??', style: TextStyle(fontSize: 14)),
+                      const Text('\uD83D\uDC95', style: TextStyle(fontSize: 14)),
                       const SizedBox(width: 8),
                       Text('Session #${l['session']}',
                           style: GoogleFonts.outfit(
