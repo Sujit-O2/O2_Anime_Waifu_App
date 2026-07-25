@@ -528,6 +528,13 @@ const List<_StreamerSite> _sites = <_StreamerSite>[
     description: 'Another adult source option inside the web shell.',
     group: 'Adult',
   ),
+  _StreamerSite(
+    name: '69Anime',
+    source: AnimeWebSource.sixtyNineAnime,
+    color: Colors.redAccent,
+    description: 'Anime streaming with search-forward discovery.',
+    group: 'Anime',
+  ),
 ];
 
 
