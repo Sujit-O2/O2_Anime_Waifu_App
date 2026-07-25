@@ -2,6 +2,7 @@ import 'package:anime_waifu/services/financial/budget_coach_service.dart';
 import 'package:anime_waifu/services/financial/bank_sms_service.dart';
 import 'package:anime_waifu/services/financial/statement_import_service.dart';
 import 'package:anime_waifu/services/financial/salt_edge_service.dart';
+import 'package:anime_waifu/core/router/app_router.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -34,6 +35,8 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
   final _manualNotesCtrl = TextEditingController();
   TransactionType _manualType = TransactionType.expense;
   String? _manualCategory;
+
+  // Controllers for UPI payment
 
   // Design Tokens
   static const _bg = Color(0xFF07080F);
@@ -538,6 +541,9 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
         const SizedBox(height: 16),
         Row(
           children: [
+            _actionBtn('Quick Pay', Icons.payment_rounded, Colors.greenAccent,
+                () => Navigator.pushNamed(context, AppRouter.quickPay)),
+            const SizedBox(width: 12),
             _actionBtn('Manual Add', Icons.playlist_add_rounded, _green,
                 _showManualTransactionSheet),
           ],
