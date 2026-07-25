@@ -18,7 +18,7 @@ class TtsService {
   double _speedMultiplier = 1.0;
 
   /// Set playback speed multiplier (0.5 - 2.0)
-  set speed(double v) => _speedMultiplier = v.clamp(0.5, 2.0);
+  set speed(double v) => _speedMultiplier = v.clamp(0.5, 2.0).toDouble();
 
   VoidCallback? onStart;
   VoidCallback? onComplete;

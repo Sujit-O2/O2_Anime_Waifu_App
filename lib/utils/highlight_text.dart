@@ -25,7 +25,7 @@ List<TextSpan> buildHighlightedSpans(String text, String query, TextStyle style,
     spans.add(TextSpan(
       text: text.substring(index, index + query.length),
       style: style.copyWith(
-        color: Colors.black,
+        color: style.color ?? Colors.black,
         background: Paint()..color = highlightColor,
         fontWeight: FontWeight.w700,
       ),

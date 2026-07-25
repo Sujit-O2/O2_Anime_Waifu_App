@@ -116,7 +116,7 @@ class WakeWordService {
     return result;
   }
 
-  static bool enableDebugLogging = true;
+  static bool enableDebugLogging = kDebugMode;
 
   // ── Strict / Relaxed mode ─────────────────────────────────────────────────
   /// Adjusts detection thresholds. Call before start() or while running.

@@ -8,11 +8,8 @@ class ChatPaginationHelper {
 
   /// Load initial messages (most recent)
   static List<ChatMessage> loadInitialMessages(List<ChatMessage> allMessages) {
-    return allMessages.reversed
-        .take(initialLoadCount)
-        .toList()
-        .reversed
-        .toList();
+    if (allMessages.length <= initialLoadCount) return List.from(allMessages);
+    return allMessages.sublist(allMessages.length - initialLoadCount);
   }
 
   /// Load more messages when scrolling up
@@ -24,12 +21,7 @@ class ChatPaginationHelper {
     if (currentCount >= allMessages.length) return currentMessages;
 
     final newCount = (currentCount + messagesPerPage).clamp(0, allMessages.length);
-
-    return allMessages.reversed
-        .take(newCount)
-        .toList()
-        .reversed
-        .toList();
+    return allMessages.sublist(allMessages.length - newCount);
   }
 
   /// Check if more messages available

@@ -30,18 +30,6 @@ extension O2StringExtensions on String {
       .replaceAll(RegExp(r'-+'), '-')
       .replaceAll(RegExp(r'^-|-$'), '');
 
-  /// Smart time-ago: converts duration to human-readable "2h ago"
-  static String timeAgo(DateTime from) {
-    final diff = DateTime.now().difference(from);
-    if (diff.inSeconds < 60) return 'just now';
-    if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
-    if (diff.inHours < 24) return '${diff.inHours}h ago';
-    if (diff.inDays < 7) return '${diff.inDays}d ago';
-    if (diff.inDays < 30) return '${diff.inDays ~/ 7}w ago';
-    if (diff.inDays < 365) return '${diff.inDays ~/ 30}mo ago';
-    return '${diff.inDays ~/ 365}y ago';
-  }
-
   /// Mask sensitive data: "user@email.com" → "us***@email.com"
   String get masked {
     if (length <= 4) return '****';
@@ -126,4 +114,16 @@ extension O2NumExtensions on num {
     final m = totalMin % 60;
     return m > 0 ? '${h}h ${m}m' : '${h}h';
   }
+}
+
+/// Smart time-ago: converts duration to human-readable "2h ago"
+String timeAgo(DateTime from) {
+  final diff = DateTime.now().difference(from);
+  if (diff.inSeconds < 60) return 'just now';
+  if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
+  if (diff.inHours < 24) return '${diff.inHours}h ago';
+  if (diff.inDays < 7) return '${diff.inDays}d ago';
+  if (diff.inDays < 30) return '${diff.inDays ~/ 7}w ago';
+  if (diff.inDays < 365) return '${diff.inDays ~/ 30}mo ago';
+  return '${diff.inDays ~/ 365}y ago';
 }
