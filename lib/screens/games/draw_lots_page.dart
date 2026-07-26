@@ -112,9 +112,9 @@ class _DrawLotsPageState extends State<DrawLotsPage>
               children: [
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_back_ios_new_rounded,
-                    color: Colors.white70,
+                    color: Colors.white.withValues(alpha: 0.7),
                   ),
                 ),
                 Expanded(
@@ -143,7 +143,7 @@ class _DrawLotsPageState extends State<DrawLotsPage>
                         Text(
                           'Decision helper',
                           style: GoogleFonts.outfit(
-                            color: Colors.white70,
+                            color: Colors.white.withValues(alpha: 0.7),
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -161,7 +161,7 @@ class _DrawLotsPageState extends State<DrawLotsPage>
                         Text(
                           'Add choices below and let the draw decide the winner.',
                           style: GoogleFonts.outfit(
-                            color: Colors.white60,
+                            color: Colors.white.withValues(alpha: 0.60),
                             fontSize: 12,
                             height: 1.35,
                           ),
@@ -242,7 +242,7 @@ class _DrawLotsPageState extends State<DrawLotsPage>
                       cursorColor: V2Theme.primaryColor,
                       decoration: InputDecoration(
                         hintText: 'Add option',
-                        hintStyle: GoogleFonts.outfit(color: Colors.white30),
+                        hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30)),
                         filled: true,
                         fillColor: Colors.white.withValues(alpha: 0.04),
                         border: OutlineInputBorder(

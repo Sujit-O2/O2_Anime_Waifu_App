@@ -101,7 +101,7 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
         title: Text('Round $_round Complete!', style: GoogleFonts.outfit(color: Colors.white)),
         content: Text(
           'You: $_playerScore | Zero Two: $_aiScore',
-          style: GoogleFonts.outfit(color: Colors.white70),
+          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7)),
         ),
         actions: [
           TextButton(
@@ -134,7 +134,7 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
         title: Text(result, style: GoogleFonts.outfit(color: Colors.white, fontSize: 22)),
         content: Text(
           'Final Score\nYou: $_playerScore\nZero Two: $_aiScore',
-          style: GoogleFonts.outfit(color: Colors.white70),
+          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7)),
         ),
         actions: [
           TextButton(

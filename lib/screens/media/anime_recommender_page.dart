@@ -675,7 +675,7 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
                 const SizedBox(height: 2),
                 Text('${anime['episodes']} eps',
                     style: GoogleFonts.outfit(
-                        color: Colors.white38, fontSize: 10)),
+                        color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
               ],
             ]),
           ),
@@ -706,7 +706,7 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                      color: Colors.white24,
+                      color: Colors.white.withValues(alpha: 0.24),
                       borderRadius: BorderRadius.circular(2))),
             ),
             const SizedBox(height: 16),
@@ -768,11 +768,11 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
             if (anime['synopsis'] != null && anime['synopsis'].isNotEmpty) ...[
               Text('SYNOPSIS',
                   style: GoogleFonts.outfit(
-                      color: Colors.white54, fontSize: 11, letterSpacing: 1.5)),
+                      color: Colors.white.withValues(alpha: 0.54), fontSize: 11, letterSpacing: 1.5)),
               const SizedBox(height: 8),
               Text(anime['synopsis'],
                   style: GoogleFonts.outfit(
-                      color: Colors.white70, fontSize: 13, height: 1.6),
+                      color: Colors.white.withValues(alpha: 0.7), fontSize: 13, height: 1.6),
                   maxLines: 8,
                   overflow: TextOverflow.ellipsis),
             ],

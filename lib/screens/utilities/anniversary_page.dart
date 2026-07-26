@@ -103,7 +103,7 @@ class _AnniversaryPageState extends State<AnniversaryPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('ANNIVERSARY',
@@ -129,10 +129,10 @@ class _AnniversaryPageState extends State<AnniversaryPage> {
                       glow: _startDate != null,
                       child: Column(
                         children: <Widget>[
-                          const Text(
+                          Text(
                             'LOVE MILESTONE',
                             style: TextStyle(
-                              color: Colors.white54,
+                              color: Colors.white.withValues(alpha: 0.54),
                               fontSize: 11,
                               letterSpacing: 1.5,
                               fontWeight: FontWeight.w700,
@@ -161,7 +161,7 @@ class _AnniversaryPageState extends State<AnniversaryPage> {
                                 ? 'Save your date so milestones and countdowns feel personal.'
                                 : 'Your anniversary tracker now has a real start point for milestone cards.',
                             style: GoogleFonts.outfit(
-                                color: Colors.white70,
+                                color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 13,
                                 height: 1.45),
                             textAlign: TextAlign.center,
@@ -268,7 +268,7 @@ class _AnniversaryPageState extends State<AnniversaryPage> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('MILESTONES',
             style: GoogleFonts.outfit(
-                color: Colors.white38,
+                color: Colors.white.withValues(alpha: 0.38),
                 fontSize: 11,
                 letterSpacing: 2,
                 fontWeight: FontWeight.bold)),
@@ -282,12 +282,12 @@ class _AnniversaryPageState extends State<AnniversaryPage> {
                   reached
                       ? Icons.check_circle_rounded
                       : Icons.radio_button_unchecked,
-                  color: reached ? Colors.greenAccent : Colors.white24,
+                  color: reached ? Colors.greenAccent : Colors.white.withValues(alpha: 0.24),
                   size: 18),
               const SizedBox(width: 10),
               Text(m.$2,
                   style: GoogleFonts.outfit(
-                      color: reached ? Colors.white : Colors.white38,
+                      color: reached ? Colors.white : Colors.white.withValues(alpha: 0.38),
                       fontSize: 13,
                       fontWeight:
                           reached ? FontWeight.bold : FontWeight.normal)),

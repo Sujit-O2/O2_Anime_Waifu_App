@@ -150,9 +150,9 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
                     children: <Widget>[
                       IconButton(
                         onPressed: () => Navigator.pop(context),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.arrow_back_ios_new_rounded,
-                          color: Colors.white70,
+                          color: Colors.white.withValues(alpha: 0.7),
                         ),
                       ),
                       Expanded(
@@ -278,7 +278,7 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
           const SizedBox(height: 4),
           Text(
             label,
-            style: GoogleFonts.outfit(color: Colors.white38, fontSize: 10),
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10),
           ),
         ],
       ),
@@ -321,7 +321,7 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
                     Text(
                       match['bio'].toString(),
                       style: GoogleFonts.outfit(
-                        color: Colors.white60,
+                        color: Colors.white.withValues(alpha: 0.60),
                         fontSize: 12,
                         height: 1.4,
                       ),
@@ -378,7 +378,7 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
                 child: Text(
                   '${match['energy']} energy',
                   style: GoogleFonts.outfit(
-                    color: Colors.white38,
+                    color: Colors.white.withValues(alpha: 0.38),
                     fontSize: 11,
                   ),
                 ),

@@ -147,8 +147,8 @@ class _PackageTrackerPageState extends State<PackageTrackerPage> {
                           color: Colors.white.withValues(alpha: 0.06),
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: Colors.white12)),
-                      child: const Icon(Icons.arrow_back_ios_new,
-                          color: Colors.white60, size: 16))),
+                      child: Icon(Icons.arrow_back_ios_new,
+                          color: Colors.white.withValues(alpha: 0.60), size: 16))),
               const SizedBox(width: 12),
               Expanded(
                   child: Column(
@@ -190,7 +190,7 @@ class _PackageTrackerPageState extends State<PackageTrackerPage> {
                               decoration: InputDecoration(
                                   hintText: 'Tracking Number',
                                   hintStyle: GoogleFonts.outfit(
-                                      color: Colors.white30, fontSize: 12),
+                                      color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
                                   filled: true,
                                   fillColor:
                                       Colors.white.withValues(alpha: 0.04),
@@ -211,7 +211,7 @@ class _PackageTrackerPageState extends State<PackageTrackerPage> {
                               decoration: InputDecoration(
                                   hintText: 'Label',
                                   hintStyle: GoogleFonts.outfit(
-                                      color: Colors.white30, fontSize: 12),
+                                      color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
                                   filled: true,
                                   fillColor:
                                       Colors.white.withValues(alpha: 0.04),
@@ -250,7 +250,7 @@ class _PackageTrackerPageState extends State<PackageTrackerPage> {
                                                       .withValues(alpha: 0.04),
                                               border:
                                                   Border.all(color: _selectedCarrier == i ? Colors.purpleAccent : Colors.white12)),
-                                          child: Text(_carriers[i], style: GoogleFonts.outfit(color: _selectedCarrier == i ? Colors.purpleAccent : Colors.white38, fontSize: 11))))))),
+                                          child: Text(_carriers[i], style: GoogleFonts.outfit(color: _selectedCarrier == i ? Colors.purpleAccent : Colors.white.withValues(alpha: 0.38), fontSize: 11))))))),
                       const SizedBox(width: 8),
                       GestureDetector(
                           onTap: _addPackage,
@@ -280,10 +280,10 @@ class _PackageTrackerPageState extends State<PackageTrackerPage> {
                       const Text('📦', style: TextStyle(fontSize: 48)),
                       const SizedBox(height: 12),
                       Text('No packages tracked',
-                          style: GoogleFonts.outfit(color: Colors.white38)),
+                          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
                       Text('Add a tracking number above',
                           style: GoogleFonts.outfit(
-                              color: Colors.white24, fontSize: 12))
+                              color: Colors.white.withValues(alpha: 0.24), fontSize: 12))
                     ]))
               : ListView.builder(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
@@ -326,7 +326,7 @@ class _PackageTrackerPageState extends State<PackageTrackerPage> {
                         fontWeight: FontWeight.w700)),
                 Text(pkg['tracking']?.toString() ?? '',
                     style: GoogleFonts.firaCode(
-                        color: Colors.white38, fontSize: 10)),
+                        color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
               ])),
           GestureDetector(
               onTap: () {
@@ -334,13 +334,13 @@ class _PackageTrackerPageState extends State<PackageTrackerPage> {
                     ClipboardData(text: pkg['tracking']?.toString() ?? ''));
                 _snack('📋 Tracking number copied', Colors.purpleAccent);
               },
-              child: const Icon(Icons.copy_rounded,
-                  color: Colors.white24, size: 16)),
+              child: Icon(Icons.copy_rounded,
+                  color: Colors.white.withValues(alpha: 0.24), size: 16)),
           const SizedBox(width: 8),
           GestureDetector(
               onTap: () => _deletePackage(i),
-              child: const Icon(Icons.close_rounded,
-                  color: Colors.white24, size: 18)),
+              child: Icon(Icons.close_rounded,
+                  color: Colors.white.withValues(alpha: 0.24), size: 18)),
         ]),
         const SizedBox(height: 12),
         // Status timeline
@@ -373,11 +373,11 @@ class _PackageTrackerPageState extends State<PackageTrackerPage> {
         const SizedBox(height: 8),
         Text(_statuses[status],
             style: GoogleFonts.outfit(
-                color: isDelivered ? Colors.greenAccent : Colors.white70,
+                color: isDelivered ? Colors.greenAccent : Colors.white.withValues(alpha: 0.7),
                 fontSize: 12,
                 fontWeight: FontWeight.w700)),
         Text(_timeAgo(pkg['time'] as int),
-            style: GoogleFonts.outfit(color: Colors.white24, fontSize: 10)),
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
         if (!isDelivered) ...[
           const SizedBox(height: 10),
           SizedBox(
@@ -404,7 +404,7 @@ class _PackageTrackerPageState extends State<PackageTrackerPage> {
                               style: GoogleFonts.outfit(
                                   color: s == status
                                       ? Colors.purpleAccent
-                                      : Colors.white30,
+                                      : Colors.white.withValues(alpha: 0.30),
                                   fontSize: 9)))))),
         ],
       ]),

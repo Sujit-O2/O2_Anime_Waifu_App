@@ -321,7 +321,7 @@ class _HiAnimeWebviewPageState extends State<HiAnimeWebviewPage> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: GoogleFonts.outfit(
-                                          color: Colors.white60,
+                                          color: Colors.white.withValues(alpha: 0.60),
                                           fontSize: 11,
                                         ),
                                       ),
@@ -464,16 +464,16 @@ class _HiAnimeWebviewPageState extends State<HiAnimeWebviewPage> {
   }) {
     return TextButton.icon(
       onPressed: onTap,
-      icon: Icon(icon, color: Colors.white70, size: 18),
+      icon: Icon(icon, color: Colors.white.withValues(alpha: 0.7), size: 18),
       label: Text(
         label,
         style: GoogleFonts.outfit(
-          color: Colors.white70,
+          color: Colors.white.withValues(alpha: 0.7),
           fontWeight: FontWeight.w600,
         ),
       ),
       style: TextButton.styleFrom(
-        foregroundColor: Colors.white70,
+        foregroundColor: Colors.white.withValues(alpha: 0.7),
       ),
     );
   }

@@ -106,7 +106,7 @@ class _FutureSimulationPageState extends State<FutureSimulationPage> {
         maxLines: 3,
         decoration: InputDecoration(
           hintText: 'e.g. "Should I learn React or ML?" or "Should I quit my job?"',
-          hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
+          hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.24), fontSize: 12),
           filled: true, fillColor: Colors.white10,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
           contentPadding: const EdgeInsets.all(12),
@@ -131,9 +131,9 @@ class _FutureSimulationPageState extends State<FutureSimulationPage> {
               decoration: BoxDecoration(
                 color: sel ? _accent.withAlpha(40) : Colors.white10,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: sel ? _accent : Colors.white24),
+                border: Border.all(color: sel ? _accent : Colors.white.withValues(alpha: 0.24)),
               ),
-              child: Text(c, style: TextStyle(color: sel ? _accent : Colors.white54, fontSize: 12, fontWeight: sel ? FontWeight.bold : FontWeight.normal)),
+              child: Text(c, style: TextStyle(color: sel ? _accent : Colors.white.withValues(alpha: 0.54), fontSize: 12, fontWeight: sel ? FontWeight.bold : FontWeight.normal)),
             ),
           );
         }).toList(),
@@ -161,7 +161,7 @@ class _FutureSimulationPageState extends State<FutureSimulationPage> {
       const SizedBox(height: 12),
       Text('Simulating timelines...', style: GoogleFonts.orbitron(color: _accent, fontSize: 12)),
       const SizedBox(height: 4),
-      const Text('Analyzing decision patterns across 1M+ scenarios', style: TextStyle(color: Colors.white38, fontSize: 11)),
+      Text('Analyzing decision patterns across 1M+ scenarios', style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
     ]),
   );
 
@@ -179,7 +179,7 @@ class _FutureSimulationPageState extends State<FutureSimulationPage> {
                 child: Text(e.key, style: const TextStyle(color: _accent, fontSize: 11, fontWeight: FontWeight.bold)),
               ),
               const SizedBox(width: 8),
-              const Text('from now', style: TextStyle(color: Colors.white38, fontSize: 11)),
+              Text('from now', style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
             ]),
             const SizedBox(height: 10),
             Text(e.value, style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.5)),
@@ -190,7 +190,7 @@ class _FutureSimulationPageState extends State<FutureSimulationPage> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _label('RISK ANALYSIS'),
           const SizedBox(height: 8),
-          Text(_risks[_category]!, style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.5)),
+          Text(_risks[_category]!, style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 13, height: 1.5)),
         ]),
       ),
     ]);

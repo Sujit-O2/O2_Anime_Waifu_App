@@ -457,7 +457,7 @@ class _LoginScreenState extends State<LoginScreen>
                     onTap: () => setState(() => _obscure = !_obscure),
                     child: Icon(
                       _obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                      color: Colors.white30, size: 20,
+                      color: Colors.white.withValues(alpha: 0.30), size: 20,
                     ),
                   ),
                 ),

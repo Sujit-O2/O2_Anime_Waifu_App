@@ -140,7 +140,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
               const SizedBox(height: 4),
               Text('"Good morning Darling~ I\'ve been waiting for you!" 🌸',
                   style:
-                      GoogleFonts.outfit(color: Colors.white54, fontSize: 12),
+                      GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 12),
                   textAlign: TextAlign.center),
               const SizedBox(height: 16),
               ElevatedButton(
@@ -214,7 +214,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
                   const SizedBox(height: 8),
                   Text('Day Streak',
                       style: GoogleFonts.outfit(
-                          color: Colors.white54, fontSize: 14)),
+                          color: Colors.white.withValues(alpha: 0.54), fontSize: 14)),
                   const SizedBox(height: 28),
 
                   // Stats row
@@ -265,7 +265,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
                             ? Colors.white12
                             : Colors.pinkAccent,
                         foregroundColor: Colors.white,
-                        disabledForegroundColor: Colors.white38,
+                        disabledForegroundColor: Colors.white.withValues(alpha: 0.38),
                         disabledBackgroundColor: Colors.white12,
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(18)),
@@ -305,7 +305,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
                   color: color, fontSize: 16, fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
           Text(label,
-              style: GoogleFonts.outfit(color: Colors.white38, fontSize: 10),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10),
               textAlign: TextAlign.center),
         ]),
       );
@@ -318,7 +318,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('STREAK MILESTONES',
             style: GoogleFonts.outfit(
-                color: Colors.white38,
+                color: Colors.white.withValues(alpha: 0.38),
                 fontSize: 11,
                 letterSpacing: 2,
                 fontWeight: FontWeight.bold)),
@@ -337,7 +337,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
                       ? Colors.pinkAccent.withValues(alpha: 0.3)
                       : Colors.white12,
                   border: Border.all(
-                      color: reached ? Colors.pinkAccent : Colors.white24),
+                      color: reached ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.24)),
                 ),
                 child: Center(
                   child: reached
@@ -345,7 +345,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
                           color: Colors.orangeAccent, size: 20)
                       : Text('$m',
                           style: GoogleFonts.outfit(
-                              color: Colors.white38,
+                              color: Colors.white.withValues(alpha: 0.38),
                               fontSize: 11,
                               fontWeight: FontWeight.bold)),
                 ),
@@ -353,7 +353,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
               const SizedBox(height: 4),
               Text('$m d',
                   style: GoogleFonts.outfit(
-                      color: reached ? Colors.pinkAccent : Colors.white24,
+                      color: reached ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.24),
                       fontSize: 9)),
             ]);
           }).toList(),

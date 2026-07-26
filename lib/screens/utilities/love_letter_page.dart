@@ -118,7 +118,7 @@ class _LoveLetterPageState extends State<LoveLetterPage> {
           ? const Center(child: CircularProgressIndicator(color: Colors.pinkAccent))
           : _letters.isEmpty
               ? Center(child: Text('No letters yet, Darling~',
-                  style: GoogleFonts.outfit(color: Colors.white38)))
+                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))))
               : ListView.builder(
                   padding: const EdgeInsets.all(20),
                   itemCount: _letters.length,
@@ -160,9 +160,9 @@ class _LetterCard extends StatelessWidget {
               Text(isLatest ? 'This Week\'s Letter 💕' : 'Week of ${letter.weekLabel}',
                   style: GoogleFonts.outfit(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
               Text(letter.dateStr,
-                  style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11)),
+                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
             ])),
-            const Icon(Icons.chevron_right_rounded, color: Colors.white30, size: 20),
+            Icon(Icons.chevron_right_rounded, color: Colors.white.withValues(alpha: 0.30), size: 20),
           ]),
           const SizedBox(height: 10),
           Text(letter.opening,
@@ -170,7 +170,7 @@ class _LetterCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(letter.body,
               maxLines: 2, overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12)),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
         ]),
       ),
     );
@@ -203,7 +203,7 @@ class _LetterDetailPage extends StatelessWidget {
             const Center(child: Text('💌', style: TextStyle(fontSize: 48))),
             const SizedBox(height: 4),
             Center(child: Text(letter.dateStr,
-                style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11))),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11))),
             const SizedBox(height: 24),
             Text(letter.opening,
                 style: GoogleFonts.outfit(color: Colors.pinkAccent, fontSize: 16, fontWeight: FontWeight.w700)),
@@ -215,7 +215,7 @@ class _LetterDetailPage extends StatelessWidget {
                 style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, height: 1.7)),
             const SizedBox(height: 12),
             Text(letter.stats,
-                style: GoogleFonts.outfit(color: Colors.white60, fontSize: 12, fontStyle: FontStyle.italic)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 12, fontStyle: FontStyle.italic)),
             const SizedBox(height: 24),
             Divider(color: Colors.pinkAccent.withValues(alpha: 0.2)),
             const SizedBox(height: 16),

@@ -167,7 +167,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
   Color _taskStatusColor(TaskStatus s) {
     switch (s) {
       case TaskStatus.todo:
-        return Colors.white38;
+        return Colors.white.withValues(alpha: 0.38);
       case TaskStatus.inProgress:
         return Colors.cyanAccent;
       case TaskStatus.completed:
@@ -185,8 +185,8 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new,
-              color: Colors.white60, size: 18),
+          icon: Icon(Icons.arrow_back_ios_new,
+              color: Colors.white.withValues(alpha: 0.60), size: 18),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('📋 Project Management',
@@ -211,7 +211,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
                 border: Border.all(color: _accent.withValues(alpha: 0.4)),
               ),
               labelColor: _accent,
-              unselectedLabelColor: Colors.white38,
+              unselectedLabelColor: Colors.white.withValues(alpha: 0.38),
               labelStyle:
                   GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 13),
               tabs: const [
@@ -258,7 +258,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
             Expanded(
               child: Text(_service.getProjectInsights(),
                   style: GoogleFonts.outfit(
-                      color: Colors.white70, fontSize: 13, height: 1.4)),
+                      color: Colors.white.withValues(alpha: 0.7), fontSize: 13, height: 1.4)),
             ),
           ]),
         ),
@@ -289,7 +289,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
 
             // Priority
             Text('Priority',
-                style: GoogleFonts.outfit(color: Colors.white54, fontSize: 12)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
             const SizedBox(height: 8),
             Row(
               children: ProjectPriority.values.map((p) {
@@ -320,7 +320,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
                         const SizedBox(height: 4),
                         Text(p.name.toUpperCase(),
                             style: GoogleFonts.outfit(
-                                color: sel ? c : Colors.white38,
+                                color: sel ? c : Colors.white.withValues(alpha: 0.38),
                                 fontSize: 9,
                                 fontWeight: FontWeight.w700)),
                       ]),
@@ -351,7 +351,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
                         children: [
                           Text('Target Deadline',
                               style: GoogleFonts.outfit(
-                                  color: Colors.white38, fontSize: 10)),
+                                  color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
                           Text(
                             '${_deadline.day}/${_deadline.month}/${_deadline.year}  •  ${_daysUntil(_deadline)}',
                             style: GoogleFonts.outfit(
@@ -420,12 +420,12 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
             const SizedBox(height: 16),
             Text('No projects yet',
                 style: GoogleFonts.outfit(
-                    color: Colors.white70,
+                    color: Colors.white.withValues(alpha: 0.7),
                     fontWeight: FontWeight.w600,
                     fontSize: 16)),
             const SizedBox(height: 8),
             Text('Create your first project in the New tab',
-                style: GoogleFonts.outfit(color: Colors.white38, fontSize: 13)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
           ],
         ),
       );
@@ -476,7 +476,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
                       const SizedBox(height: 6),
                       Text(p.description,
                           style: GoogleFonts.outfit(
-                              color: Colors.white54, fontSize: 12, height: 1.4),
+                              color: Colors.white.withValues(alpha: 0.54), fontSize: 12, height: 1.4),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis),
                       const SizedBox(height: 10),
@@ -503,19 +503,19 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
                       ]),
                       const SizedBox(height: 8),
                       Row(children: [
-                        const Icon(Icons.calendar_today_rounded,
-                            color: Colors.white38, size: 12),
+                        Icon(Icons.calendar_today_rounded,
+                            color: Colors.white.withValues(alpha: 0.38), size: 12),
                         const SizedBox(width: 4),
                         Text(_daysUntil(p.deadline),
                             style: GoogleFonts.outfit(
-                                color: Colors.white38, fontSize: 11)),
+                                color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
                         const Spacer(),
-                        const Icon(Icons.task_alt_rounded,
-                            color: Colors.white38, size: 12),
+                        Icon(Icons.task_alt_rounded,
+                            color: Colors.white.withValues(alpha: 0.38), size: 12),
                         const SizedBox(width: 4),
                         Text('${tasks.length} tasks',
                             style: GoogleFonts.outfit(
-                                color: Colors.white38, fontSize: 11)),
+                                color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
                       ]),
                     ]),
               ),
@@ -567,12 +567,12 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
                     value: _selectedProjectId,
                     hint: Text('Select Project',
                         style: GoogleFonts.outfit(
-                            color: Colors.white30, fontSize: 13)),
+                            color: Colors.white.withValues(alpha: 0.30), fontSize: 13)),
                     dropdownColor: const Color(0xFF1A1B2E),
                     style:
                         GoogleFonts.outfit(color: Colors.white, fontSize: 13),
-                    icon: const Icon(Icons.expand_more_rounded,
-                        color: Colors.white38),
+                    icon: Icon(Icons.expand_more_rounded,
+                        color: Colors.white.withValues(alpha: 0.38)),
                     isExpanded: true,
                     items: projects
                         .map((p) => DropdownMenuItem(
@@ -626,7 +626,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
                         child: Center(
                           child: Text(p.name,
                               style: GoogleFonts.outfit(
-                                  color: sel ? c : Colors.white38,
+                                  color: sel ? c : Colors.white.withValues(alpha: 0.38),
                                   fontSize: 10,
                                   fontWeight: sel
                                       ? FontWeight.w700
@@ -655,7 +655,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
                     Text(
                       'Due: ${_taskDue.day}/${_taskDue.month}/${_taskDue.year}  •  ${_daysUntil(_taskDue)}',
                       style: GoogleFonts.outfit(
-                          color: Colors.white70, fontSize: 12),
+                          color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
                     ),
                   ]),
                 ),
@@ -712,11 +712,11 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
               const SizedBox(height: 12),
               Text('All caught up!',
                   style: GoogleFonts.outfit(
-                      color: Colors.white70, fontWeight: FontWeight.w600)),
+                      color: Colors.white.withValues(alpha: 0.7), fontWeight: FontWeight.w600)),
               const SizedBox(height: 4),
               Text('No overdue or upcoming tasks',
                   style:
-                      GoogleFonts.outfit(color: Colors.white38, fontSize: 12)),
+                      GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
             ]),
           ),
         const SizedBox(height: 32),
@@ -772,7 +772,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
   Widget _sectionLabel(String label) {
     return Text(label,
         style: GoogleFonts.outfit(
-            color: Colors.white54,
+            color: Colors.white.withValues(alpha: 0.54),
             fontWeight: FontWeight.w700,
             fontSize: 12,
             letterSpacing: 0.8));
@@ -786,9 +786,9 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
       style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: GoogleFonts.outfit(color: Colors.white30, fontSize: 12),
+        hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
         prefixIcon:
-            maxLines == 1 ? Icon(icon, color: Colors.white38, size: 18) : null,
+            maxLines == 1 ? Icon(icon, color: Colors.white.withValues(alpha: 0.38), size: 18) : null,
         filled: true,
         fillColor: Colors.white.withValues(alpha: 0.04),
         border: OutlineInputBorder(

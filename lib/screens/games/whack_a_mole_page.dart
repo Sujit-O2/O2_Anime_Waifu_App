@@ -150,7 +150,7 @@ class _WhackAMolePageState extends State<WhackAMolePage>
   Widget _resultRow(String l, String v, Color c) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
     child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-      Text(l, style: GoogleFonts.outfit(color: Colors.white70)),
+      Text(l, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7))),
       Text(v, style: GoogleFonts.outfit(color: c, fontWeight: FontWeight.w700)),
     ]),
   );

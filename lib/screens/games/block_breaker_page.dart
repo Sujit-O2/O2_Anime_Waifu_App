@@ -283,7 +283,7 @@ class _BlockBreakerState extends State<BlockBreakerPage>
                         if (!_running && !_gameOver && !_won)
                           Text('Tap to Start',
                               style: GoogleFonts.outfit(
-                                  color: Colors.white70,
+                                  color: Colors.white.withValues(alpha: 0.7),
                                   fontSize: 22,
                                   fontWeight: FontWeight.w700)),
                         if (_gameOver || _won) ...[

@@ -159,9 +159,9 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
                   children: <Widget>[
                     IconButton(
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                       ),
                     ),
                     Expanded(

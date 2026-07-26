@@ -91,7 +91,7 @@ class ChatStatisticsPage extends StatelessWidget {
                             Text(
                               '${messages.length} total messages across $distinctDays active days.',
                               style: GoogleFonts.outfit(
-                                color: Colors.white70,
+                                color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 13,
                               ),
                             ),
@@ -218,7 +218,7 @@ class ChatStatisticsPage extends StatelessWidget {
                             Text(
                               'There is not enough text yet to detect recurring topics.',
                               style: GoogleFonts.outfit(
-                                color: Colors.white60,
+                                color: Colors.white.withValues(alpha: 0.60),
                               ),
                             )
                           else
@@ -281,7 +281,7 @@ class ChatStatisticsPage extends StatelessWidget {
                           Text(
                             'Your most active hour is ${peakHour == null ? '--' : peakHour.key.toString().padLeft(2, '0')}:00.',
                             style: GoogleFonts.outfit(
-                              color: Colors.white60,
+                              color: Colors.white.withValues(alpha: 0.60),
                             ),
                           ),
                           const SizedBox(height: 18),
@@ -342,21 +342,21 @@ class ChatStatisticsPage extends StatelessWidget {
                               Text(
                                 '12 AM',
                                 style: GoogleFonts.outfit(
-                                  color: Colors.white30,
+                                  color: Colors.white.withValues(alpha: 0.30),
                                   fontSize: 10,
                                 ),
                               ),
                               Text(
                                 '12 PM',
                                 style: GoogleFonts.outfit(
-                                  color: Colors.white30,
+                                  color: Colors.white.withValues(alpha: 0.30),
                                   fontSize: 10,
                                 ),
                               ),
                               Text(
                                 '11 PM',
                                 style: GoogleFonts.outfit(
-                                  color: Colors.white30,
+                                  color: Colors.white.withValues(alpha: 0.30),
                                   fontSize: 10,
                                 ),
                               ),
@@ -437,7 +437,7 @@ class ChatStatisticsPage extends StatelessWidget {
           Text(
             label,
             style: GoogleFonts.outfit(
-              color: Colors.white60,
+              color: Colors.white.withValues(alpha: 0.60),
               fontSize: 11,
             ),
           ),

@@ -222,7 +222,7 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -237,7 +237,7 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
         actions: [
           if (_started)
             IconButton(
-              icon: const Icon(Icons.refresh_rounded, color: Colors.white38),
+              icon: Icon(Icons.refresh_rounded, color: Colors.white.withValues(alpha: 0.38)),
               onPressed: _resetStory,
               tooltip: 'New Story',
             ),
@@ -281,7 +281,7 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
                 const SizedBox(height: 4),
                 Text(s.description,
                     style:
-                        GoogleFonts.outfit(color: Colors.white38, fontSize: 10),
+                        GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10),
                     textAlign: TextAlign.center,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis),
@@ -334,7 +334,7 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
                   const SizedBox(width: 12),
                   Text('Zero Two is weaving the story~',
                       style: GoogleFonts.outfit(
-                          color: Colors.white38, fontSize: 12)),
+                          color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
                 ]),
               ),
           ],
@@ -368,7 +368,7 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
                         horizontal: 14, vertical: 10),
                     hintText: 'Type A, B, C or a custom choice…',
                     hintStyle:
-                        GoogleFonts.outfit(color: Colors.white24, fontSize: 13),
+                        GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 13),
                   ),
                   onChanged: (v) => _userChoice = v,
                   onSubmitted: (v) => _sendChoice(v),

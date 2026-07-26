@@ -96,7 +96,7 @@ class _QuestsPageState extends State<QuestsPage>
                   style: GoogleFonts.outfit(color: Colors.white),
                   decoration: InputDecoration(
                     labelText: 'Quest Title',
-                    labelStyle: GoogleFonts.outfit(color: Colors.white54),
+                    labelStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54)),
                     filled: true,
                     fillColor: Colors.white10,
                     border: OutlineInputBorder(
@@ -111,7 +111,7 @@ class _QuestsPageState extends State<QuestsPage>
                   style: GoogleFonts.outfit(color: Colors.white),
                   decoration: InputDecoration(
                     labelText: 'Description',
-                    labelStyle: GoogleFonts.outfit(color: Colors.white54),
+                    labelStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54)),
                     filled: true,
                     fillColor: Colors.white10,
                     border: OutlineInputBorder(
@@ -145,7 +145,7 @@ class _QuestsPageState extends State<QuestsPage>
             TextButton(
                 onPressed: () => Navigator.pop(ctx),
                 child: Text('Cancel',
-                    style: GoogleFonts.outfit(color: Colors.white38))),
+                    style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)))),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.pinkAccent,
@@ -228,8 +228,8 @@ class _QuestsPageState extends State<QuestsPage>
                   IconButton(
                     tooltip: 'Create custom quest',
                     onPressed: _showAddDialog,
-                    icon: const Icon(Icons.add_circle_outline,
-                        color: Colors.white70),
+                    icon: Icon(Icons.add_circle_outline,
+                        color: Colors.white.withValues(alpha: 0.7)),
                   ),
                 ],
               ),
@@ -257,7 +257,7 @@ class _QuestsPageState extends State<QuestsPage>
               controller: _tabs,
               indicatorColor: Colors.pinkAccent,
               labelColor: Colors.pinkAccent,
-              unselectedLabelColor: Colors.white38,
+              unselectedLabelColor: Colors.white.withValues(alpha: 0.38),
               labelStyle:
                   GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 13),
               tabs: [
@@ -281,7 +281,7 @@ class _QuestsPageState extends State<QuestsPage>
                             const SizedBox(height: 14),
                             Text('Zero Two is thinking of quests for you~ 💭',
                                 style: GoogleFonts.outfit(
-                                    color: Colors.white54, fontSize: 13)),
+                                    color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
                           ],
                         ))
                       : _svc.dailyQuests.isEmpty
@@ -291,7 +291,7 @@ class _QuestsPageState extends State<QuestsPage>
                                 children: [
                                   Text('No quests yet!',
                                       style: GoogleFonts.outfit(
-                                          color: Colors.white54, fontSize: 14)),
+                                          color: Colors.white.withValues(alpha: 0.54), fontSize: 14)),
                                   const SizedBox(height: 10),
                                   ElevatedButton.icon(
                                     style: ElevatedButton.styleFrom(
@@ -320,7 +320,7 @@ class _QuestsPageState extends State<QuestsPage>
                             children: [
                               Text('No custom quests yet.',
                                   style: GoogleFonts.outfit(
-                                      color: Colors.white54, fontSize: 14)),
+                                      color: Colors.white.withValues(alpha: 0.54), fontSize: 14)),
                               const SizedBox(height: 10),
                               ElevatedButton.icon(
                                 style: ElevatedButton.styleFrom(
@@ -395,7 +395,7 @@ class _QuestsPageState extends State<QuestsPage>
         title: Text(
           q.title,
           style: GoogleFonts.outfit(
-            color: q.isCompleted ? Colors.white38 : Colors.white,
+            color: q.isCompleted ? Colors.white.withValues(alpha: 0.38) : Colors.white,
             fontWeight: FontWeight.w700,
             fontSize: 14,
             decoration: q.isCompleted ? TextDecoration.lineThrough : null,
@@ -407,7 +407,7 @@ class _QuestsPageState extends State<QuestsPage>
             const SizedBox(height: 3),
             Text(q.description,
                 style: GoogleFonts.outfit(
-                    color: Colors.white54,
+                    color: Colors.white.withValues(alpha: 0.54),
                     fontSize: 12,
                     decoration:
                         q.isCompleted ? TextDecoration.lineThrough : null)),

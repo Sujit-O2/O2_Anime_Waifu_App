@@ -121,7 +121,7 @@ class _WaifuTierListPageState extends State<WaifuTierListPage> with SingleTicker
         backgroundColor: Colors.transparent, elevation: 0,
         actions: [
           IconButton(icon: const Icon(Icons.share, color: Colors.white), onPressed: _shareTierList),
-          IconButton(icon: const Icon(Icons.refresh, color: Colors.white70), onPressed: () {
+          IconButton(icon: Icon(Icons.refresh, color: Colors.white.withValues(alpha: 0.7)), onPressed: () {
             setState(() {
               for (final tier in _tiers) {
                 _pool.addAll(tier.items);

@@ -152,7 +152,7 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: Colors.white12),
                       ),
-                      child: const Icon(Icons.arrow_back_ios_new, color: Colors.white60, size: 16),
+                      child: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.60), size: 16),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -186,7 +186,7 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
                       onTap: _toggleFavorite,
                       child: Icon(
                         isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                        color: isFav ? Colors.pinkAccent : Colors.white38,
+                        color: isFav ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.38),
                         size: 24,
                       ),
                     ),
@@ -228,16 +228,16 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
                     ),
                   ),
                   _loading
-                    ? const Center(
+                    ? Center(
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        CircularProgressIndicator(strokeWidth: 2, color: Colors.pinkAccent),
-                        SizedBox(height: 16),
-                        Text('Generating lore with AI...', style: TextStyle(color: Colors.white54)),
+                        const CircularProgressIndicator(strokeWidth: 2, color: Colors.pinkAccent),
+                        const SizedBox(height: 16),
+                        Text('Generating lore with AI...', style: TextStyle(color: Colors.white.withValues(alpha: 0.54))),
                       ]),
                     )
                     : _facts.isEmpty
                       ? Center(
-                        child: Text('Could not load facts.', style: GoogleFonts.outfit(color: Colors.white54)),
+                        child: Text('Could not load facts.', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
                       )
                       : SlideTransition(
                         position: _slideAnim,
@@ -279,7 +279,7 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
                                     Text('Reach ${(_currentIdx + 1) * 250} affection to unlock',
                                       textAlign: TextAlign.center,
                                       style: GoogleFonts.outfit(
-                                        color: Colors.white54,
+                                        color: Colors.white.withValues(alpha: 0.54),
                                         fontSize: 12,
                                       ),
                                     ),
@@ -296,7 +296,7 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
                                     const SizedBox(height: 8),
                                     Text('$_affectionLevel / ${(_currentIdx + 1) * 250}',
                                       style: GoogleFonts.outfit(
-                                        color: Colors.white54,
+                                        color: Colors.white.withValues(alpha: 0.54),
                                         fontSize: 11,
                                       ),
                                     ),
@@ -390,7 +390,7 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
                                 const SizedBox(height: 16),
                                 Text(
                                   '${_favorites.length} fact${_favorites.length > 1 ? "s" : ""} favorited ✦',
-                                  style: GoogleFonts.outfit(color: Colors.white24, fontSize: 11),
+                                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 11),
                                 ),
                               ],
                             ],
@@ -416,7 +416,7 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
-      child: Icon(icon, color: Colors.white54, size: 18),
+      child: Icon(icon, color: Colors.white.withValues(alpha: 0.54), size: 18),
     ),
   );
 }

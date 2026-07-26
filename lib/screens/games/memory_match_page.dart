@@ -146,7 +146,7 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: GoogleFonts.outfit(color: Colors.white70)),
+          Text(label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7))),
           Text(value, style: GoogleFonts.outfit(color: color, fontWeight: FontWeight.w700)),
         ],
       ),

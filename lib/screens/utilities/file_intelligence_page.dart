@@ -138,7 +138,7 @@ class _FileIntelligencePageState extends State<FileIntelligencePage> {
                     fontSize: 18,
                     fontWeight: FontWeight.w900)),
             Text('Analyze files, folders & project structures',
-                style: GoogleFonts.outfit(color: Colors.white38, fontSize: 12)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
             const SizedBox(height: 14),
 
             GestureDetector(
@@ -226,7 +226,7 @@ class _FileIntelligencePageState extends State<FileIntelligencePage> {
                           false) ...[
                         Text('TECH STACK',
                             style: GoogleFonts.outfit(
-                                color: Colors.white54,
+                                color: Colors.white.withValues(alpha: 0.54),
                                 fontSize: 10,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 1)),
@@ -252,7 +252,7 @@ class _FileIntelligencePageState extends State<FileIntelligencePage> {
                               borderRadius: BorderRadius.circular(8)),
                           child: Text(_analysis!['preview'],
                               style: GoogleFonts.firaCode(
-                                  color: Colors.white38, fontSize: 10),
+                                  color: Colors.white.withValues(alpha: 0.38), fontSize: 10),
                               maxLines: 12,
                               overflow: TextOverflow.ellipsis),
                         ),
@@ -268,7 +268,7 @@ class _FileIntelligencePageState extends State<FileIntelligencePage> {
                   alignment: Alignment.centerLeft,
                   child: Text('RECENT ANALYSES',
                       style: GoogleFonts.outfit(
-                          color: Colors.white38,
+                          color: Colors.white.withValues(alpha: 0.38),
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 1))),
@@ -285,13 +285,13 @@ class _FileIntelligencePageState extends State<FileIntelligencePage> {
                           h['type'] == 'directory'
                               ? Icons.folder_rounded
                               : Icons.insert_drive_file_rounded,
-                          color: Colors.white30,
+                          color: Colors.white.withValues(alpha: 0.30),
                           size: 16),
                       const SizedBox(width: 8),
                       Expanded(
                           child: Text(h['path'] ?? '',
                               style: GoogleFonts.firaCode(
-                                  color: Colors.white54, fontSize: 10),
+                                  color: Colors.white.withValues(alpha: 0.54), fontSize: 10),
                               overflow: TextOverflow.ellipsis)),
                     ]),
                   ))),
@@ -305,7 +305,7 @@ class _FileIntelligencePageState extends State<FileIntelligencePage> {
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(children: [
         Text(label,
-            style: GoogleFonts.outfit(color: Colors.white54, fontSize: 11)),
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
         const Spacer(),
         Text(value,
             style: GoogleFonts.outfit(

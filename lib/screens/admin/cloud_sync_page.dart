@@ -106,7 +106,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(user?.email ?? 'Not signed in', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white)),
-                    Text('Last sync: ${_fmtDuration(_lastSync)}', style: GoogleFonts.outfit(fontSize: 10, color: Colors.white38)),
+                    Text('Last sync: ${_fmtDuration(_lastSync)}', style: GoogleFonts.outfit(fontSize: 10, color: Colors.white.withValues(alpha: 0.38))),
                   ],
                 ),
               ),
@@ -130,7 +130,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Sync Items', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white70)),
+          Text('Sync Items', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
           const SizedBox(height: 12),
           ..._syncItems.entries.map((e) => _syncToggle(e.key, e.value)),
         ],
@@ -143,7 +143,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: GoogleFonts.outfit(fontSize: 12, color: Colors.white60))),
+          Expanded(child: Text(label, style: GoogleFonts.outfit(fontSize: 12, color: Colors.white.withValues(alpha: 0.60)))),
           Switch(
             value: value,
             activeColor: const Color(0xFF3B82F6),
@@ -220,7 +220,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
               child: Center(
                 child: _restoring
                     ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                    : Text('Restore', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white54)),
+                    : Text('Restore', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.54))),
               ),
             ),
           ),

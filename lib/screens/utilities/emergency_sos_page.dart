@@ -151,7 +151,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
       _sendingSos = false;
       _countdown = 0;
     });
-    _snack('SOS cancelled', Colors.white38);
+    _snack('SOS cancelled', Colors.white.withValues(alpha: 0.38));
   }
 
   Future<void> _sendSos() async {
@@ -226,7 +226,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
                 TextButton(
                     onPressed: () => Navigator.pop(context),
                     child: Text('Cancel',
-                        style: GoogleFonts.outfit(color: Colors.white38))),
+                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)))),
                 ElevatedButton(
                     onPressed: () {
                       setState(() => _medInfo = {
@@ -254,7 +254,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
       cursorColor: Colors.redAccent,
       decoration: InputDecoration(
           hintText: hint,
-          hintStyle: GoogleFonts.outfit(color: Colors.white30, fontSize: 12),
+          hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
           filled: true,
           fillColor: Colors.white.withValues(alpha: 0.06),
           border: OutlineInputBorder(
@@ -350,7 +350,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
               _sendingSos
                   ? 'Sending SOS in $_countdown...'
                   : 'Tap to send emergency alert',
-              style: GoogleFonts.outfit(color: Colors.white38, fontSize: 12)),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
 
           const SizedBox(height: 20),
           // Shake toggle + Med info
@@ -374,14 +374,14 @@ class _EmergencySosPageState extends State<EmergencySosPage>
                           Icon(Icons.vibration_rounded,
                               color: _shakeEnabled
                                   ? Colors.orangeAccent
-                                  : Colors.white30,
+                                  : Colors.white.withValues(alpha: 0.30),
                               size: 20),
                           const SizedBox(width: 8),
                           Text('Shake SOS',
                               style: GoogleFonts.outfit(
                                   color: _shakeEnabled
                                       ? Colors.orangeAccent
-                                      : Colors.white38,
+                                      : Colors.white.withValues(alpha: 0.38),
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700)),
                           const Spacer(),
@@ -391,7 +391,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
                                   : Icons.toggle_off,
                               color: _shakeEnabled
                                   ? Colors.orangeAccent
-                                  : Colors.white24,
+                                  : Colors.white.withValues(alpha: 0.24),
                               size: 28)
                         ])))),
             const SizedBox(width: 10),
@@ -405,12 +405,12 @@ class _EmergencySosPageState extends State<EmergencySosPage>
                         color: Colors.white.withValues(alpha: 0.03),
                         border: Border.all(color: Colors.white12)),
                     child: Row(children: [
-                      const Icon(Icons.medical_information_rounded,
-                          color: Colors.white38, size: 20),
+                      Icon(Icons.medical_information_rounded,
+                          color: Colors.white.withValues(alpha: 0.38), size: 20),
                       const SizedBox(width: 8),
                       Text('Medical Info',
                           style: GoogleFonts.outfit(
-                              color: Colors.white38,
+                              color: Colors.white.withValues(alpha: 0.38),
                               fontSize: 12,
                               fontWeight: FontWeight.w700))
                     ]))),
@@ -429,7 +429,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('EMERGENCY CONTACTS',
                   style: GoogleFonts.outfit(
-                      color: Colors.white54,
+                      color: Colors.white.withValues(alpha: 0.54),
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 1)),
@@ -444,7 +444,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
                         decoration: InputDecoration(
                             hintText: 'Name',
                             hintStyle: GoogleFonts.outfit(
-                                color: Colors.white30, fontSize: 12),
+                                color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
                             filled: true,
                             fillColor: Colors.white.withValues(alpha: 0.04),
                             border: OutlineInputBorder(
@@ -464,7 +464,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
                         decoration: InputDecoration(
                             hintText: 'Phone',
                             hintStyle: GoogleFonts.outfit(
-                                color: Colors.white30, fontSize: 12),
+                                color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
                             filled: true,
                             fillColor: Colors.white.withValues(alpha: 0.04),
                             border: OutlineInputBorder(
@@ -525,12 +525,12 @@ class _EmergencySosPageState extends State<EmergencySosPage>
                                 fontWeight: FontWeight.w700)),
                         Text(e.value['phone']?.toString() ?? '',
                             style: GoogleFonts.outfit(
-                                color: Colors.white38, fontSize: 11)),
+                                color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
                       ])),
                   GestureDetector(
                       onTap: () => _deleteContact(e.key),
-                      child: const Icon(Icons.close_rounded,
-                          color: Colors.white24, size: 18)),
+                      child: Icon(Icons.close_rounded,
+                          color: Colors.white.withValues(alpha: 0.24), size: 18)),
                 ]),
               )),
         ]),

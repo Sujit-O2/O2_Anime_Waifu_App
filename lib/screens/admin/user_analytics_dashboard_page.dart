@@ -58,9 +58,9 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: Colors.white12),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.arrow_back_ios_new_rounded,
-                          color: Colors.white60,
+                          color: Colors.white.withValues(alpha: 0.60),
                           size: 18,
                         ),
                       ),
@@ -81,7 +81,7 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
                           Text(
                             'Momentum, affection, and relationship health at a glance.',
                             style: GoogleFonts.outfit(
-                              color: Colors.white54,
+                              color: Colors.white.withValues(alpha: 0.54),
                               fontSize: 12,
                             ),
                           ),
@@ -114,7 +114,7 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
                             Text(
                               'Level',
                               style: GoogleFonts.outfit(
-                                color: Colors.white54,
+                                color: Colors.white.withValues(alpha: 0.54),
                                 fontSize: 11,
                               ),
                             ),
@@ -140,7 +140,7 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
                                   ? 'This bond is deep and well-established.'
                                   : 'You are steadily stacking affection and trust.',
                               style: GoogleFonts.outfit(
-                                color: Colors.white70,
+                                color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 13,
                                 height: 1.4,
                               ),
@@ -222,7 +222,7 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
                       Text(
                         'A lightweight pulse view of how often you tend to show up across the week.',
                         style: GoogleFonts.outfit(
-                          color: Colors.white60,
+                          color: Colors.white.withValues(alpha: 0.60),
                           height: 1.4,
                         ),
                       ),
@@ -258,7 +258,7 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
                                   Text(
                                     _weekDays[index],
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white38,
+                                      color: Colors.white.withValues(alpha: 0.38),
                                       fontSize: 10,
                                     ),
                                   ),
@@ -289,7 +289,7 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
                       Text(
                         'The brighter columns show when you are most likely to interact.',
                         style: GoogleFonts.outfit(
-                          color: Colors.white60,
+                          color: Colors.white.withValues(alpha: 0.60),
                         ),
                       ),
                       const SizedBox(height: 16),
@@ -463,7 +463,7 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
           child: Text(
             label,
             style: GoogleFonts.outfit(
-              color: Colors.white70,
+              color: Colors.white.withValues(alpha: 0.7),
               fontSize: 12,
             ),
           ),

@@ -148,9 +148,9 @@ class _AnimeEmbedPlayerPageState extends State<AnimeEmbedPlayerPage> {
                     children: <Widget>[
                       IconButton(
                         onPressed: () => Navigator.pop(context),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.arrow_back_ios_new_rounded,
-                          color: Colors.white70,
+                          color: Colors.white.withValues(alpha: 0.7),
                           size: 18,
                         ),
                       ),
@@ -172,7 +172,7 @@ class _AnimeEmbedPlayerPageState extends State<AnimeEmbedPlayerPage> {
                             Text(
                               'Episode ${widget.episodeNumber} • ${_subOrDub.toUpperCase()} • Host ${_hostIndex + 1}/${_embedHosts.length}',
                               style: GoogleFonts.outfit(
-                                color: Colors.white60,
+                                color: Colors.white.withValues(alpha: 0.60),
                                 fontSize: 11,
                               ),
                             ),
@@ -191,9 +191,9 @@ class _AnimeEmbedPlayerPageState extends State<AnimeEmbedPlayerPage> {
                       const SizedBox(width: 8),
                       IconButton(
                         onPressed: _reload,
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.refresh_rounded,
-                          color: Colors.white70,
+                          color: Colors.white.withValues(alpha: 0.7),
                         ),
                       ),
                     ],
@@ -216,7 +216,7 @@ class _AnimeEmbedPlayerPageState extends State<AnimeEmbedPlayerPage> {
                     Text(
                       'Loading player...',
                       style: GoogleFonts.outfit(
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),

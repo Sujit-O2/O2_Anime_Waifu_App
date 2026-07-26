@@ -134,7 +134,7 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white60, size: 18),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.60), size: 18),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('✨ Smart Daily Briefing',
@@ -167,13 +167,13 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
                   const SizedBox(height: 20),
                   Text('Generating your briefing...',
                       style: GoogleFonts.outfit(
-                          color: Colors.white70,
+                          color: Colors.white.withValues(alpha: 0.7),
                           fontWeight: FontWeight.w600,
                           fontSize: 15)),
                   const SizedBox(height: 8),
                   Text('Zero Two is preparing your day~',
                       style: GoogleFonts.outfit(
-                          color: Colors.white38, fontSize: 12)),
+                          color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
                 ],
               ),
             )
@@ -220,7 +220,7 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
                   fontSize: 22)),
           const SizedBox(height: 8),
           Text('Tap the button below to generate your daily briefing',
-              style: GoogleFonts.outfit(color: Colors.white38, fontSize: 13),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13),
               textAlign: TextAlign.center),
           const SizedBox(height: 32),
           _buildRefreshButton(),
@@ -282,7 +282,7 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
           ),
           const SizedBox(height: 12),
           Text(_formatDate(now),
-              style: GoogleFonts.outfit(color: Colors.white54, fontSize: 13)),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
         ],
       ),
     );
@@ -327,7 +327,7 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(location,
-                    style: GoogleFonts.outfit(color: Colors.white54, fontSize: 10)),
+                    style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 10)),
               ),
             ],
           ),
@@ -347,12 +347,12 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
                             fontSize: 32)),
                     Text(desc,
                         style: GoogleFonts.outfit(
-                            color: Colors.white70,
+                            color: Colors.white.withValues(alpha: 0.7),
                             fontWeight: FontWeight.w500,
                             fontSize: 13)),
                     Text('Feels like $feelsLike°C',
                         style: GoogleFonts.outfit(
-                            color: Colors.white38, fontSize: 11)),
+                            color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
                   ],
                 ),
               ),
@@ -392,7 +392,7 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
                         fontWeight: FontWeight.w600,
                         fontSize: 12)),
                 Text(label,
-                    style: GoogleFonts.outfit(color: Colors.white38, fontSize: 10)),
+                    style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
               ],
             ),
           ],
@@ -452,7 +452,7 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
                                 fontSize: 11)),
                         Text(item['event'] ?? '',
                             style: GoogleFonts.outfit(
-                                color: Colors.white70,
+                                color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 12,
                                 height: 1.3)),
                       ],
@@ -571,7 +571,7 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
                   const SizedBox(height: 8),
                   Text('No reminders for today!',
                       style: GoogleFonts.outfit(
-                          color: Colors.white54,
+                          color: Colors.white.withValues(alpha: 0.54),
                           fontWeight: FontWeight.w500,
                           fontSize: 13)),
                 ],
@@ -630,7 +630,7 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
                   Expanded(
                     child: Text(r.toString(),
                         style: GoogleFonts.outfit(
-                            color: Colors.white70, fontSize: 12, height: 1.3)),
+                            color: Colors.white.withValues(alpha: 0.7), fontSize: 12, height: 1.3)),
                   ),
                 ],
               ),
@@ -673,7 +673,7 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
                   const SizedBox(height: 8),
                   Text('No recent memories',
                       style: GoogleFonts.outfit(
-                          color: Colors.white54,
+                          color: Colors.white.withValues(alpha: 0.54),
                           fontWeight: FontWeight.w500,
                           fontSize: 13)),
                 ],
@@ -724,7 +724,7 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
                   Expanded(
                     child: Text(m.toString(),
                         style: GoogleFonts.outfit(
-                            color: Colors.white70,
+                            color: Colors.white.withValues(alpha: 0.7),
                             fontSize: 12,
                             height: 1.3,
                             fontStyle: FontStyle.italic)),
@@ -780,7 +780,7 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
           const SizedBox(height: 12),
           Text(aiTip,
               style: GoogleFonts.outfit(
-                  color: Colors.white70,
+                  color: Colors.white.withValues(alpha: 0.7),
                   fontSize: 13,
                   height: 1.5,
                   fontStyle: FontStyle.italic)),

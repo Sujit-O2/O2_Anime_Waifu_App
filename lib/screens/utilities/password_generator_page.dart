@@ -228,9 +228,9 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                 children: [
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.arrow_back_ios_new_rounded,
-                      color: Colors.white70,
+                      color: Colors.white.withValues(alpha: 0.7),
                     ),
                   ),
                   Expanded(
@@ -259,7 +259,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                   TextButton.icon(
                     onPressed: _clearHistory,
                     style: TextButton.styleFrom(
-                      foregroundColor: Colors.white70,
+                      foregroundColor: Colors.white.withValues(alpha: 0.7),
                     ),
                     icon: const Icon(Icons.delete_outline_rounded, size: 18),
                     label: const Text('Clear'),
@@ -281,7 +281,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                             Text(
                               'Security snapshot',
                               style: GoogleFonts.outfit(
-                                color: Colors.white70,
+                                color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -299,7 +299,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                             Text(
                               'Your current key is ${_length.round()} characters long and the vault remembers ${_history.length} recent generations.',
                               style: GoogleFonts.outfit(
-                                color: Colors.white60,
+                                color: Colors.white.withValues(alpha: 0.60),
                                 fontSize: 12,
                                 height: 1.35,
                               ),
@@ -331,7 +331,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                             Text(
                               'Chars',
                               style: GoogleFonts.outfit(
-                                color: Colors.white54,
+                                color: Colors.white.withValues(alpha: 0.54),
                                 fontSize: 11,
                               ),
                             ),
@@ -449,7 +449,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                         Text(
                           'Length',
                           style: GoogleFonts.outfit(
-                            color: Colors.white54,
+                            color: Colors.white.withValues(alpha: 0.54),
                             fontSize: 12,
                           ),
                         ),
@@ -539,7 +539,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                       child: Text(
                         'RECENT PASSWORDS',
                         style: GoogleFonts.outfit(
-                          color: Colors.white38,
+                          color: Colors.white.withValues(alpha: 0.38),
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 1,
@@ -549,7 +549,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                     Text(
                       'Tap any row to copy',
                       style: GoogleFonts.outfit(
-                        color: Colors.white30,
+                        color: Colors.white.withValues(alpha: 0.30),
                         fontSize: 10,
                       ),
                     ),
@@ -575,7 +575,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                                 child: Text(
                                   entry['pw']?.toString() ?? '',
                                   style: GoogleFonts.firaCode(
-                                    color: Colors.white54,
+                                    color: Colors.white.withValues(alpha: 0.54),
                                     fontSize: 11,
                                   ),
                                   overflow: TextOverflow.ellipsis,
@@ -585,14 +585,14 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                               Text(
                                 '${entry['length']}ch | ${_timeAgo(entry['time'] as int)}',
                                 style: GoogleFonts.outfit(
-                                  color: Colors.white24,
+                                  color: Colors.white.withValues(alpha: 0.24),
                                   fontSize: 9,
                                 ),
                               ),
                               const SizedBox(width: 8),
-                              const Icon(
+                              Icon(
                                 Icons.copy_rounded,
-                                color: Colors.white24,
+                                color: Colors.white.withValues(alpha: 0.24),
                                 size: 14,
                               ),
                             ],
@@ -637,7 +637,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                 child: Text(
                   badge,
                   style: GoogleFonts.firaCode(
-                    color: value ? Colors.greenAccent : Colors.white24,
+                    color: value ? Colors.greenAccent : Colors.white.withValues(alpha: 0.24),
                     fontSize: 8,
                     fontWeight: FontWeight.w700,
                   ),
@@ -648,14 +648,14 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
             Text(
               label,
               style: GoogleFonts.outfit(
-                color: value ? Colors.white : Colors.white38,
+                color: value ? Colors.white : Colors.white.withValues(alpha: 0.38),
                 fontSize: 12,
               ),
             ),
             const Spacer(),
             Icon(
               value ? Icons.toggle_on : Icons.toggle_off,
-              color: value ? Colors.greenAccent : Colors.white24,
+              color: value ? Colors.greenAccent : Colors.white.withValues(alpha: 0.24),
               size: 28,
             ),
           ],

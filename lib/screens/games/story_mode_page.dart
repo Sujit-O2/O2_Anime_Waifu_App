@@ -123,7 +123,7 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: Row(children: [
-            IconButton(icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white54, size: 20), onPressed: () => Navigator.pop(context)),
+            IconButton(icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white.withValues(alpha: 0.54), size: 20), onPressed: () => Navigator.pop(context)),
             const Spacer(),
             Text('📖 Story Mode', style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
             const Spacer(),
@@ -139,7 +139,7 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
         if (_activeStarter == null) ...[
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Text('Choose a story to begin~', style: GoogleFonts.outfit(color: Colors.white54, fontSize: 14)),
+            child: Text('Choose a story to begin~', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 14)),
           ),
           Expanded(
             child: ListView(
@@ -160,7 +160,7 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(s['title']!, style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 4),
-                      Text(s['seed']!, maxLines: 2, overflow: TextOverflow.ellipsis, style: GoogleFonts.outfit(color: Colors.white54, fontSize: 12)),
+                      Text(s['seed']!, maxLines: 2, overflow: TextOverflow.ellipsis, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
                     ])),
                   ]),
                 ),
@@ -172,9 +172,9 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             child: Row(children: [
               Text('${_activeStarter!['icon']} ', style: const TextStyle(fontSize: 18)),
-              Text(_activeStarter!['title']?.toString() ?? '', style: GoogleFonts.outfit(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w700)),
+              Text(_activeStarter!['title']?.toString() ?? '', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 14, fontWeight: FontWeight.w700)),
               const Spacer(),
-              Text('Chapter ${_chapters.length}', style: GoogleFonts.outfit(color: Colors.white30, fontSize: 12)),
+              Text('Chapter ${_chapters.length}', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 12)),
             ]),
           ),
           Expanded(

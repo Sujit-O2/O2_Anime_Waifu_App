@@ -87,7 +87,7 @@ class _CodeReviewerPageState extends State<CodeReviewerPage> {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent, elevation: 0,
-        leading: IconButton(icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70), onPressed: () => Navigator.pop(context)),
+        leading: IconButton(icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)), onPressed: () => Navigator.pop(context)),
         title: Text('CODE REVIEWER', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 1.5)),
         centerTitle: true,
       ),
@@ -110,7 +110,7 @@ class _CodeReviewerPageState extends State<CodeReviewerPage> {
             TextField(
               controller: _ctrl,
               maxLines: 8,
-              style: GoogleFonts.firaCode(color: Colors.white70, fontSize: 12),
+              style: GoogleFonts.firaCode(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
               cursorColor: Colors.cyanAccent,
               decoration: InputDecoration(
                 hintText: 'Paste your code here for review...\n\nExample:\nfunction add(a, b) {\n  return a + b;\n}',
@@ -160,10 +160,10 @@ class _CodeReviewerPageState extends State<CodeReviewerPage> {
               )),
               const SizedBox(width: 12),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('CODE QUALITY SCORE', style: GoogleFonts.outfit(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1)),
+                Text('CODE QUALITY SCORE', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: 1)),
                 Text(
                   _review!['score'] >= 80 ? 'Great code! Minor polish needed.' : _review!['score'] >= 60 ? 'Decent but has warnings.' : 'Needs significant improvement.',
-                  style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11),
+                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
                 ),
               ])),
             ]),
@@ -182,7 +182,7 @@ class _CodeReviewerPageState extends State<CodeReviewerPage> {
             child: Row(children: [
               Text(issue['icon'], style: const TextStyle(fontSize: 16)),
               const SizedBox(width: 8),
-              Expanded(child: Text(issue['msg'], style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12))),
+              Expanded(child: Text(issue['msg'], style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12))),
             ]),
           )),
 
@@ -197,7 +197,7 @@ class _CodeReviewerPageState extends State<CodeReviewerPage> {
               const SizedBox(height: 6),
               ...(_review!['suggestions'] as List).map((s) => Padding(
                 padding: const EdgeInsets.only(bottom: 3),
-                child: Text('• $s', style: GoogleFonts.outfit(color: Colors.white54, fontSize: 11)),
+                child: Text('• $s', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
               )),
             ]),
           ),

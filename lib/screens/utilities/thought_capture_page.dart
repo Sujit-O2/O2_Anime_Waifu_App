@@ -123,7 +123,7 @@ class _ThoughtCapturePageState extends State<ThoughtCapturePage>
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                          color: Colors.white24,
+                          color: Colors.white.withValues(alpha: 0.24),
                           borderRadius: BorderRadius.circular(2)))),
               const SizedBox(height: 20),
               const Text('Capture Thought',
@@ -139,14 +139,14 @@ class _ThoughtCapturePageState extends State<ThoughtCapturePage>
                   autofocus: true,
                   decoration: InputDecoration(
                       hintText: 'What\'s on your mind?',
-                      hintStyle: const TextStyle(color: Colors.white38),
+                      hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
                       filled: true,
                       fillColor: V2Theme.darkGlass,
                       border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                           borderSide: BorderSide.none))),
               const SizedBox(height: 20),
-              const Text('Mood/Type', style: TextStyle(color: Colors.white70)),
+              Text('Mood/Type', style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
               const SizedBox(height: 12),
               Wrap(
                   spacing: 8,
@@ -171,7 +171,7 @@ class _ThoughtCapturePageState extends State<ThoughtCapturePage>
                                   style: TextStyle(
                                       color: mood == m
                                           ? Colors.white
-                                          : Colors.white70)),
+                                          : Colors.white.withValues(alpha: 0.7))),
                             ),
                           ))
                       .toList()),
@@ -303,7 +303,7 @@ class _ThoughtCapturePageState extends State<ThoughtCapturePage>
                       selectedColor: V2Theme.primaryColor,
                       backgroundColor: V2Theme.darkGlass,
                       labelStyle: TextStyle(
-                          color: isSelected ? Colors.white : Colors.white70),
+                          color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.7)),
                     ));
               }).toList()))),
     );
@@ -356,7 +356,7 @@ class _ThoughtCapturePageState extends State<ThoughtCapturePage>
                                             width: 40,
                                             height: 4,
                                             decoration: BoxDecoration(
-                                                color: Colors.white24,
+                                                color: Colors.white.withValues(alpha: 0.24),
                                                 borderRadius:
                                                     BorderRadius.circular(2)))),
                                     const SizedBox(height: 24),
@@ -369,8 +369,8 @@ class _ThoughtCapturePageState extends State<ThoughtCapturePage>
                                         textAlign: TextAlign.center),
                                     const SizedBox(height: 16),
                                     Text(_formatDateTime(thought.createdAt),
-                                        style: const TextStyle(
-                                            color: Colors.white54)),
+                                        style: TextStyle(
+                                            color: Colors.white.withValues(alpha: 0.54))),
                                     const SizedBox(height: 24),
                                   ]),
                             ));
@@ -398,8 +398,8 @@ class _ThoughtCapturePageState extends State<ThoughtCapturePage>
                                   overflow: TextOverflow.ellipsis),
                               const SizedBox(height: 8),
                               Text(_formatTime(thought.createdAt),
-                                  style: const TextStyle(
-                                      color: Colors.white38, fontSize: 12)),
+                                  style: TextStyle(
+                                      color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
                             ])),
                       ]),
                 )));

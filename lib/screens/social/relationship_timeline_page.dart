@@ -527,7 +527,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
             TextButton(
                 onPressed: () => Navigator.pop(ctx),
                 child: Text('Cancel',
-                    style: GoogleFonts.outfit(color: Colors.white38))),
+                    style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)))),
             ElevatedButton(
               onPressed: () {
                 if (_titleCtrl.text.trim().isEmpty) return;
@@ -577,7 +577,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
               border: InputBorder.none,
               contentPadding: const EdgeInsets.all(12),
               hintText: hint,
-              hintStyle: GoogleFonts.outfit(color: Colors.white24)),
+              hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24))),
         ),
       );
 
@@ -589,7 +589,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('OUR STORY',
@@ -615,7 +615,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
                   const SizedBox(height: 12),
                   Text('Start adding memories, Darling~',
                       style: GoogleFonts.outfit(
-                          color: Colors.white38, fontSize: 16)),
+                          color: Colors.white.withValues(alpha: 0.38), fontSize: 16)),
                   const SizedBox(height: 6),
                   TextButton(
                     onPressed: _showAddDialog,
@@ -686,7 +686,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
                             const SizedBox(height: 8),
                             Text(dateStr,
                                 style: GoogleFonts.outfit(
-                                    color: Colors.white38,
+                                    color: Colors.white.withValues(alpha: 0.38),
                                     fontSize: 11,
                                     letterSpacing: 0.5)),
                             const SizedBox(height: 2),
@@ -699,7 +699,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
                               const SizedBox(height: 4),
                               Text(ev.note,
                                   style: GoogleFonts.outfit(
-                                      color: Colors.white54,
+                                      color: Colors.white.withValues(alpha: 0.54),
                                       fontSize: 12,
                                       height: 1.4)),
                             ],

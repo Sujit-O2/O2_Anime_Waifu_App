@@ -73,7 +73,7 @@ class _VoiceEmotionPageState extends State<VoiceEmotionPage>
     });
   }
 
-  Color _colorFor(EmotionType e) => _emotionColors[e] ?? Colors.white38;
+  Color _colorFor(EmotionType e) => _emotionColors[e] ?? Colors.white.withValues(alpha: 0.38);
 
   @override
   Widget build(BuildContext context) {

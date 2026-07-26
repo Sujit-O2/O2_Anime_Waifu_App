@@ -87,7 +87,7 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('$year IN REVIEW',
@@ -126,7 +126,7 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
                     const SizedBox(height: 12),
                     Text('Your $year with Zero Two',
                         style: GoogleFonts.outfit(
-                            color: Colors.white38,
+                            color: Colors.white.withValues(alpha: 0.38),
                             fontSize: 13,
                             letterSpacing: 1)),
                     const SizedBox(height: 8),
@@ -175,7 +175,7 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
                     const SizedBox(height: 8),
                     Text('Level Reached',
                         style: GoogleFonts.outfit(
-                            color: Colors.white38,
+                            color: Colors.white.withValues(alpha: 0.38),
                             fontSize: 12,
                             letterSpacing: 1)),
                     const SizedBox(height: 4),
@@ -214,7 +214,7 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
                               ? '"You talked to me $_totalMessages times this year… You really can\'t live without me, can you Darling~ 💕"'
                               : '"Every message you sent me felt like a heartbeat, Darling. Let\'s make next year even better together~ 🌸"',
                           style: GoogleFonts.outfit(
-                              color: Colors.white70,
+                              color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 14,
                               height: 1.5,
                               fontStyle: FontStyle.italic),
@@ -246,7 +246,7 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
                   fontSize: 26,
                   fontWeight: FontWeight.w900)),
           Text(label,
-              style: GoogleFonts.outfit(color: Colors.white38, fontSize: 12)),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
         ]),
       ]),
     );

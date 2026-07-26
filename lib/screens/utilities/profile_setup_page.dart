@@ -152,7 +152,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
                   'For weather and location-based features',
                   'For email tasks and account recovery'
                 ][_step],
-                style: GoogleFonts.outfit(color: Colors.white54, fontSize: 13),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 30),
@@ -173,7 +173,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
                     if (_step > 0)
                       TextButton(
                         onPressed: _prevStep,
-                        child: Text('Back', style: GoogleFonts.outfit(color: Colors.white54)),
+                        child: Text('Back', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
                       ),
                     const Spacer(),
                     ElevatedButton(
@@ -209,7 +209,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
           textCapitalization: TextCapitalization.words,
           decoration: InputDecoration(
             hintText: 'Your name',
-            hintStyle: GoogleFonts.outfit(color: Colors.white30),
+            hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30)),
             filled: true,
             fillColor: Colors.white.withValues(alpha: 0.06),
             border: OutlineInputBorder(
@@ -255,14 +255,14 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.cake_rounded, color: _dob != null ? accent : Colors.white38, size: 28),
+                Icon(Icons.cake_rounded, color: _dob != null ? accent : Colors.white.withValues(alpha: 0.38), size: 28),
                 const SizedBox(width: 12),
                 Text(
                   _dob != null
                       ? '${_dob!.day}/${_dob!.month}/${_dob!.year}'
                       : 'Tap to select your birthday',
                   style: GoogleFonts.outfit(
-                    color: _dob != null ? Colors.white : Colors.white38,
+                    color: _dob != null ? Colors.white : Colors.white.withValues(alpha: 0.38),
                     fontSize: 16,
                   ),
                 ),
@@ -279,7 +279,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
           textCapitalization: TextCapitalization.words,
           decoration: InputDecoration(
             hintText: 'City, Country',
-            hintStyle: GoogleFonts.outfit(color: Colors.white30),
+            hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30)),
             filled: true,
             fillColor: Colors.white.withValues(alpha: 0.06),
             border: OutlineInputBorder(
@@ -306,7 +306,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
           style: GoogleFonts.outfit(color: Colors.white, fontSize: 18),
           decoration: InputDecoration(
             hintText: 'your@email.com',
-            hintStyle: GoogleFonts.outfit(color: Colors.white30),
+            hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30)),
             filled: true,
             fillColor: Colors.white.withValues(alpha: 0.06),
             border: OutlineInputBorder(
@@ -348,10 +348,10 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
         ),
         child: Row(
           children: [
-            Icon(icon, color: selected ? accent : Colors.white54, size: 24),
+            Icon(icon, color: selected ? accent : Colors.white.withValues(alpha: 0.54), size: 24),
             const SizedBox(width: 14),
             Text(label, style: GoogleFonts.outfit(
-              color: selected ? Colors.white : Colors.white70,
+              color: selected ? Colors.white : Colors.white.withValues(alpha: 0.7),
               fontSize: 16,
               fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             )),

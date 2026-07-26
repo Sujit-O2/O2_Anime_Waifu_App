@@ -132,7 +132,7 @@ class _MeetingIntelligencePageState extends State<MeetingIntelligencePage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white60, size: 18),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.60), size: 18),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('🤝 Meeting Intelligence',
@@ -165,7 +165,7 @@ class _MeetingIntelligencePageState extends State<MeetingIntelligencePage> {
                   Expanded(
                     child: Text(_service.getMeetingInsights(),
                         style: GoogleFonts.outfit(
-                            color: Colors.white70, fontSize: 13, height: 1.4)),
+                            color: Colors.white.withValues(alpha: 0.7), fontSize: 13, height: 1.4)),
                   ),
                 ],
               ),
@@ -206,7 +206,7 @@ class _MeetingIntelligencePageState extends State<MeetingIntelligencePage> {
                   // Meeting type
                   Text('Meeting Type',
                       style: GoogleFonts.outfit(
-                          color: Colors.white54, fontSize: 12)),
+                          color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
@@ -236,7 +236,7 @@ class _MeetingIntelligencePageState extends State<MeetingIntelligencePage> {
                           ),
                           child: Text(t.name.toUpperCase(),
                               style: GoogleFonts.outfit(
-                                  color: sel ? c : Colors.white54,
+                                  color: sel ? c : Colors.white.withValues(alpha: 0.54),
                                   fontSize: 10,
                                   fontWeight: sel
                                       ? FontWeight.w700
@@ -342,8 +342,8 @@ class _MeetingIntelligencePageState extends State<MeetingIntelligencePage> {
       style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: GoogleFonts.outfit(color: Colors.white30, fontSize: 12),
-        prefixIcon: Icon(icon, color: Colors.white38, size: 18),
+        hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
+        prefixIcon: Icon(icon, color: Colors.white.withValues(alpha: 0.38), size: 18),
         filled: true,
         fillColor: Colors.white.withValues(alpha: 0.04),
         border: OutlineInputBorder(
@@ -381,7 +381,7 @@ class _MeetingIntelligencePageState extends State<MeetingIntelligencePage> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(label,
-                style: GoogleFonts.outfit(color: Colors.white38, fontSize: 10)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
             Text(value,
                 style: GoogleFonts.outfit(
                     color: Colors.white,

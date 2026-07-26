@@ -97,7 +97,7 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white60, size: 18),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.60), size: 18),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('📈 Investment Companion',
@@ -107,7 +107,7 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
           controller: _tabs,
           indicatorColor: _accent,
           labelColor: _accent,
-          unselectedLabelColor: Colors.white38,
+          unselectedLabelColor: Colors.white.withValues(alpha: 0.38),
           labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 13),
           tabs: const [
             Tab(text: 'Portfolio'),
@@ -147,7 +147,7 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
             const SizedBox(height: 12),
             Text(_service.getPortfolioSummary(),
                 style: GoogleFonts.outfit(
-                    color: Colors.white70, fontSize: 13, height: 1.5)),
+                    color: Colors.white.withValues(alpha: 0.7), fontSize: 13, height: 1.5)),
           ]),
           color: _accent,
         ),
@@ -192,7 +192,7 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
                     ),
                     child: Text(t.name,
                         style: GoogleFonts.outfit(
-                            color: sel ? _accent : Colors.white54,
+                            color: sel ? _accent : Colors.white.withValues(alpha: 0.54),
                             fontSize: 11,
                             fontWeight: sel
                                 ? FontWeight.w700
@@ -243,7 +243,7 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
               expandedContent: Text(
                 _service.getPortfolioPerformance(p.id),
                 style: GoogleFonts.outfit(
-                    color: Colors.white70, fontSize: 12, height: 1.5),
+                    color: Colors.white.withValues(alpha: 0.7), fontSize: 12, height: 1.5),
               ),
             );
           }),
@@ -294,7 +294,7 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
                 subtitle: '${w.name} • ${w.exchange}',
                 trailing: Text(w.type,
                     style: GoogleFonts.outfit(
-                        color: Colors.white38, fontSize: 11)),
+                        color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
               )),
         ],
         const SizedBox(height: 32),
@@ -329,7 +329,7 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
               expandedContent: Text(
                 _service.getFinancialConcept(c.title),
                 style: GoogleFonts.outfit(
-                    color: Colors.white70, fontSize: 12, height: 1.5),
+                    color: Colors.white.withValues(alpha: 0.7), fontSize: 12, height: 1.5),
               ),
             )),
         const SizedBox(height: 32),
@@ -410,7 +410,7 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
         const SizedBox(height: 8),
         Text(body,
             style: GoogleFonts.outfit(
-                color: Colors.white70, fontSize: 12, height: 1.5)),
+                color: Colors.white.withValues(alpha: 0.7), fontSize: 12, height: 1.5)),
       ]),
     );
   }
@@ -435,10 +435,10 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
             style: GoogleFonts.outfit(
                 color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13)),
         subtitle: Text(subtitle,
-            style: GoogleFonts.outfit(color: Colors.white54, fontSize: 11)),
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
         trailing: trailing,
-        iconColor: Colors.white38,
-        collapsedIconColor: Colors.white38,
+        iconColor: Colors.white.withValues(alpha: 0.38),
+        collapsedIconColor: Colors.white.withValues(alpha: 0.38),
         shape: const Border(),
         collapsedShape: const Border(),
         children: [
@@ -485,7 +485,7 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
                     fontSize: 13)),
             Text(subtitle,
                 style: GoogleFonts.outfit(
-                    color: Colors.white54, fontSize: 11)),
+                    color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
           ]),
         ),
         trailing,
@@ -506,10 +506,10 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
         const SizedBox(height: 12),
         Text(title,
             style: GoogleFonts.outfit(
-                color: Colors.white70, fontWeight: FontWeight.w600)),
+                color: Colors.white.withValues(alpha: 0.7), fontWeight: FontWeight.w600)),
         const SizedBox(height: 4),
         Text(subtitle,
-            style: GoogleFonts.outfit(color: Colors.white38, fontSize: 12),
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12),
             textAlign: TextAlign.center),
       ]),
     );
@@ -518,7 +518,7 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
   Widget _sectionLabel(String label) {
     return Text(label,
         style: GoogleFonts.outfit(
-            color: Colors.white54,
+            color: Colors.white.withValues(alpha: 0.54),
             fontWeight: FontWeight.w700,
             fontSize: 12,
             letterSpacing: 0.8));
@@ -532,8 +532,8 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
       style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: GoogleFonts.outfit(color: Colors.white30, fontSize: 12),
-        prefixIcon: Icon(icon, color: Colors.white38, size: 18),
+        hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
+        prefixIcon: Icon(icon, color: Colors.white.withValues(alpha: 0.38), size: 18),
         filled: true,
         fillColor: Colors.white.withValues(alpha: 0.04),
         border: OutlineInputBorder(

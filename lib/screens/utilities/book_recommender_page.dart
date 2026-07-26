@@ -105,7 +105,7 @@ class _BookRecommenderPageState extends State<BookRecommenderPage>
                       border: InputBorder.none,
                       hintText: 'Search any book or author...',
                       hintStyle: GoogleFonts.outfit(
-                          color: Colors.white30, fontSize: 13),
+                          color: Colors.white.withValues(alpha: 0.30), fontSize: 13),
                       isDense: true,
                       contentPadding: EdgeInsets.zero,
                     ),
@@ -164,7 +164,7 @@ class _BookRecommenderPageState extends State<BookRecommenderPage>
                   ),
                   child: Text(g,
                       style: GoogleFonts.outfit(
-                          color: sel ? Colors.amberAccent : Colors.white54,
+                          color: sel ? Colors.amberAccent : Colors.white.withValues(alpha: 0.54),
                           fontSize: 12,
                           fontWeight: sel ? FontWeight.w700 : FontWeight.w500)),
                 ),
@@ -189,7 +189,7 @@ class _BookRecommenderPageState extends State<BookRecommenderPage>
                           const Text('📚', style: TextStyle(fontSize: 48)),
                           const SizedBox(height: 12),
                           Text('No books found',
-                              style: GoogleFonts.outfit(color: Colors.white38)),
+                              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
                         ]))
                   : FadeTransition(
                       opacity: _fadeCtrl,
@@ -254,7 +254,7 @@ class _BookRecommenderPageState extends State<BookRecommenderPage>
                 const SizedBox(height: 2),
                 Text('Published ${book['year']}',
                     style: GoogleFonts.outfit(
-                        color: Colors.white38, fontSize: 11)),
+                        color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
               ],
               if ((book['subjects'] as List?)?.isNotEmpty == true) ...[
                 const SizedBox(height: 6),

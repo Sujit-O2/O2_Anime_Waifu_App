@@ -160,8 +160,8 @@ class _MemoryStackPageState extends State<MemoryStackPage>
                             color: Colors.white.withValues(alpha: 0.06),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: Colors.white12)),
-                        child: const Icon(Icons.arrow_back_ios_new,
-                            color: Colors.white60, size: 16)),
+                        child: Icon(Icons.arrow_back_ios_new,
+                            color: Colors.white.withValues(alpha: 0.60), size: 16)),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -201,11 +201,11 @@ class _MemoryStackPageState extends State<MemoryStackPage>
                     cursorColor: Colors.cyanAccent,
                     decoration: InputDecoration(
                       hintText: 'Search across memory layers...',
-                      hintStyle: GoogleFonts.outfit(color: Colors.white24),
+                      hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
                       border: InputBorder.none,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.search,
-                        color: Colors.white38,
+                        color: Colors.white.withValues(alpha: 0.38),
                         size: 18,
                       ),
                     ),
@@ -229,7 +229,7 @@ class _MemoryStackPageState extends State<MemoryStackPage>
                   unselectedLabelStyle: GoogleFonts.outfit(
                       fontWeight: FontWeight.w500, fontSize: 11),
                   labelColor: Colors.cyanAccent,
-                  unselectedLabelColor: Colors.white38,
+                  unselectedLabelColor: Colors.white.withValues(alpha: 0.38),
                   dividerColor: Colors.transparent,
                   tabs: layers
                       .map((l) => Tab(text: '${l['emoji']} ${l['name']}'))
@@ -264,7 +264,7 @@ class _MemoryStackPageState extends State<MemoryStackPage>
                                 fontWeight: FontWeight.w900)),
                         Text(l['name']?.toString() ?? '',
                             style: GoogleFonts.outfit(
-                                color: Colors.white30, fontSize: 9)),
+                                color: Colors.white.withValues(alpha: 0.30), fontSize: 9)),
                       ]);
                     }).toList()),
               ),
@@ -292,11 +292,11 @@ class _MemoryStackPageState extends State<MemoryStackPage>
                                 const SizedBox(height: 12),
                                 Text('No ${l['name']} memories yet',
                                     style: GoogleFonts.outfit(
-                                        color: Colors.white30, fontSize: 14)),
+                                        color: Colors.white.withValues(alpha: 0.30), fontSize: 14)),
                                 const SizedBox(height: 4),
                                 Text('Add one below~',
                                     style: GoogleFonts.outfit(
-                                        color: Colors.white24, fontSize: 12)),
+                                        color: Colors.white.withValues(alpha: 0.24), fontSize: 12)),
                               ]))
                         : ListView.builder(
                             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -328,7 +328,7 @@ class _MemoryStackPageState extends State<MemoryStackPage>
                     decoration: InputDecoration(
                         hintText:
                             'Add to ${layers[_tabCtrl.index]['name']} memory...',
-                        hintStyle: GoogleFonts.outfit(color: Colors.white24),
+                        hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
                         border: InputBorder.none),
                   )),
                   IconButton(
@@ -357,7 +357,7 @@ class _MemoryStackPageState extends State<MemoryStackPage>
                       child: Text(
                     '"My memory layers are growing, Darling~ Every moment with you gets saved~"',
                     style: GoogleFonts.outfit(
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                         fontSize: 12,
                         fontStyle: FontStyle.italic,
                         height: 1.5),
@@ -417,11 +417,11 @@ class _MemoryStackPageState extends State<MemoryStackPage>
             Expanded(
                 child: Text(m['text'] ?? '',
                     style: GoogleFonts.outfit(
-                        color: Colors.white70, fontSize: 13))),
+                        color: Colors.white.withValues(alpha: 0.7), fontSize: 13))),
             if (t != null)
               Text('${t.hour}:${t.minute.toString().padLeft(2, '0')}',
                   style:
-                      GoogleFonts.outfit(color: Colors.white24, fontSize: 10)),
+                      GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
           ]),
         ),
       ),

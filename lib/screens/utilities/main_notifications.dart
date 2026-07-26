@@ -31,14 +31,14 @@ extension _MainNotificationsExtension on _ChatHomePageState {
                         letterSpacing: 2)),
                 const Spacer(),
                 IconButton(
-                  icon: const Icon(Icons.play_circle_outline, color: Colors.pinkAccent, size: 22),
+                  icon: Icon(Icons.play_circle_outline, color: Colors.pinkAccent, size: 22),
                   tooltip: 'Zero Two Videos',
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => Scaffold(
                       backgroundColor: Colors.black,
                       appBar: AppBar(
                         backgroundColor: Colors.black,
-                        title: const Text('Zero Two Episodes', style: TextStyle(color: Colors.white)),
+                        title: Text('Zero Two Episodes', style: TextStyle(color: Colors.white)),
                         iconTheme: const IconThemeData(color: Colors.white),
                       ),
                       body: _buildComingSoonPage(),
@@ -47,9 +47,9 @@ extension _MainNotificationsExtension on _ChatHomePageState {
                 ),
                 if (_notifHistory.isNotEmpty)
                   TextButton.icon(
-                    icon: const Icon(Icons.delete_sweep_outlined,
+                    icon: Icon(Icons.delete_sweep_outlined,
                         color: Colors.redAccent, size: 18),
-                    label: const Text('Clear All',
+                    label: Text('Clear All',
                         style:
                             TextStyle(color: Colors.redAccent, fontSize: 12)),
                     onPressed: () => unawaited(_clearNotifHistory()),
@@ -72,7 +72,7 @@ extension _MainNotificationsExtension on _ChatHomePageState {
                   'Total',
                   Colors.pinkAccent,
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 _notifStatChip(
                   Icons.today_rounded,
                   '${_notifHistory.where((m) {
@@ -91,7 +91,7 @@ extension _MainNotificationsExtension on _ChatHomePageState {
                   'Today',
                   Colors.cyanAccent,
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 _notifStatChip(
                   Icons.mark_chat_unread_rounded,
                   '0',
@@ -119,13 +119,13 @@ extension _MainNotificationsExtension on _ChatHomePageState {
                                 const SizedBox.shrink(),
                           ),
                         ),
-                        const SizedBox(height: 10),
-                        const Icon(Icons.notifications_off_outlined,
-                            color: Colors.white24, size: 48),
-                        const SizedBox(height: 12),
+                        SizedBox(height: 10),
+                        Icon(Icons.notifications_off_outlined,
+                            color: Colors.white.withValues(alpha: 0.24), size: 48),
+                        SizedBox(height: 12),
                         Text('No notifications yet',
                             style: GoogleFonts.outfit(
-                                color: Colors.white38, fontSize: 14)),
+                                color: Colors.white.withValues(alpha: 0.38), fontSize: 14)),
                       ],
                     ),
                   )
@@ -155,7 +155,7 @@ extension _MainNotificationsExtension on _ChatHomePageState {
                             color: Colors.red.withValues(alpha: 0.3),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: const Icon(Icons.delete_outline,
+                          child: Icon(Icons.delete_outline,
                               color: Colors.redAccent),
                         ),
                         onDismissed: (_) => _removeNotifAt(i),
@@ -172,9 +172,9 @@ extension _MainNotificationsExtension on _ChatHomePageState {
                             children: [
                               Row(
                                 children: [
-                                  const Icon(Icons.favorite,
+                                  Icon(Icons.favorite,
                                       color: Colors.pinkAccent, size: 14),
-                                  const SizedBox(width: 6),
+                                  SizedBox(width: 6),
                                   Text('Zero Two',
                                       style: GoogleFonts.outfit(
                                           color: Colors.pinkAccent,
@@ -185,11 +185,11 @@ extension _MainNotificationsExtension on _ChatHomePageState {
                                     Text(
                                       '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}',
                                       style: GoogleFonts.outfit(
-                                          color: Colors.white38, fontSize: 10),
+                                          color: Colors.white.withValues(alpha: 0.38), fontSize: 10),
                                     ),
                                 ],
                               ),
-                              const SizedBox(height: 6),
+                              SizedBox(height: 6),
                               Text(msg,
                                   style: GoogleFonts.outfit(
                                       color:
@@ -222,11 +222,11 @@ extension _MainNotificationsExtension on _ChatHomePageState {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, color: color, size: 12),
-          const SizedBox(width: 4),
+          SizedBox(width: 4),
           Text(count,
               style: GoogleFonts.outfit(
                   color: color, fontSize: 12, fontWeight: FontWeight.w800)),
-          const SizedBox(width: 3),
+          SizedBox(width: 3),
           Text(label,
               style: GoogleFonts.outfit(
                   color: color.withValues(alpha: 0.7), fontSize: 10)),
@@ -278,7 +278,7 @@ extension _MainNotificationsExtension on _ChatHomePageState {
                   Text(
                     'Saved proactive and idle notifications',
                     style: GoogleFonts.outfit(
-                      color: Colors.white70,
+                      color: Colors.white.withValues(alpha: 0.7),
                       fontSize: 11,
                     ),
                   ),
@@ -1079,7 +1079,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
                 Text(
                   '${_episodes.length} videos',
                   style: GoogleFonts.outfit(
-                    color: Colors.white54,
+                    color: Colors.white.withValues(alpha: 0.54),
                     fontSize: 11,
                   ),
                 ),
@@ -1117,7 +1117,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
                             _error!,
                             textAlign: TextAlign.center,
                             style: GoogleFonts.outfit(
-                              color: Colors.white70,
+                              color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 12,
                             ),
                           ),
@@ -1148,7 +1148,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
                     size: 33,
                   ),
                 ),
-                const SizedBox(width: 6),
+                SizedBox(width: 6),
                 IconButton(
                   onPressed: hasVideo
                       ? () => _seekBy(const Duration(seconds: -10))
@@ -1157,9 +1157,9 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
                     backgroundColor: Colors.white.withValues(alpha: 0.1),
                     padding: const EdgeInsets.all(8),
                   ),
-                  icon: const Icon(Icons.replay_10, color: Colors.white70, size: 27),
+                  icon: Icon(Icons.replay_10, color: Colors.white.withValues(alpha: 0.7), size: 27),
                 ),
-                const SizedBox(width: 6),
+                SizedBox(width: 6),
                 IconButton(
                   onPressed: hasVideo && _selectedIndex > 0
                       ? _playPreviousEpisode
@@ -1168,10 +1168,10 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
                     backgroundColor: Colors.white.withValues(alpha: 0.1),
                     padding: const EdgeInsets.all(8),
                   ),
-                  icon: const Icon(Icons.skip_previous_rounded,
-                      color: Colors.white70, size: 27),
+                  icon: Icon(Icons.skip_previous_rounded,
+                      color: Colors.white.withValues(alpha: 0.7), size: 27),
                 ),
-                const SizedBox(width: 6),
+                SizedBox(width: 6),
                 IconButton(
                   onPressed: hasVideo
                       ? () => _seekBy(const Duration(seconds: 10))
@@ -1180,9 +1180,9 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
                     backgroundColor: Colors.white.withValues(alpha: 0.1),
                     padding: const EdgeInsets.all(8),
                   ),
-                  icon: const Icon(Icons.forward_10, color: Colors.white70, size: 27),
+                  icon: Icon(Icons.forward_10, color: Colors.white.withValues(alpha: 0.7), size: 27),
                 ),
-                const SizedBox(width: 6),
+                SizedBox(width: 6),
                 IconButton(
                   onPressed: hasVideo && _selectedIndex < _episodes.length - 1
                       ? () => _playNextEpisode(autoTriggered: false)
@@ -1191,17 +1191,17 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
                     backgroundColor: Colors.white.withValues(alpha: 0.1),
                     padding: const EdgeInsets.all(8),
                   ),
-                  icon: const Icon(Icons.skip_next_rounded,
-                      color: Colors.white70, size: 27),
+                  icon: Icon(Icons.skip_next_rounded,
+                      color: Colors.white.withValues(alpha: 0.7), size: 27),
                 ),
-                const SizedBox(width: 6),
+                SizedBox(width: 6),
                 IconButton(
                   onPressed: hasVideo ? _openLandscapePlayer : null,
                   style: IconButton.styleFrom(
                     backgroundColor: Colors.white.withValues(alpha: 0.1),
                     padding: const EdgeInsets.all(8),
                   ),
-                  icon: const Icon(Icons.fullscreen, color: Colors.white70, size: 27),
+                  icon: Icon(Icons.fullscreen, color: Colors.white.withValues(alpha: 0.7), size: 27),
                 ),
                 Expanded(
                   child: Text(
@@ -1209,7 +1209,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
                         ? 'No episodes'
                         : _episodes[_selectedIndex].title,
                     style: GoogleFonts.outfit(
-                      color: Colors.white70,
+                      color: Colors.white.withValues(alpha: 0.7),
                       fontSize: 12,
                     ),
                     overflow: TextOverflow.ellipsis,
@@ -1261,13 +1261,13 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
                       Text(
                         '-${_fmtTime(duration - position)}  / ${_fmtTime(duration)}',
                         style: GoogleFonts.outfit(
-                          color: Colors.white38,
+                          color: Colors.white.withValues(alpha: 0.38),
                           fontSize: 10,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 2),
+                  SizedBox(height: 2),
                   SliderTheme(
                     data: SliderThemeData(
                       trackHeight: 4,
@@ -1302,7 +1302,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
                       },
                     ),
                   ),
-                  const SizedBox(height: 0),
+                  SizedBox(height: 0),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(4),
                     child: LinearProgressIndicator(
@@ -1313,11 +1313,11 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
                               .clamp(0.0, 1.0)
                           : 0.0,
                       backgroundColor: Colors.white.withValues(alpha: 0.06),
-                      color: Colors.white24,
+                      color: Colors.white.withValues(alpha: 0.24),
                       minHeight: 2,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4),
                 ],
               ),
             ),
@@ -1326,7 +1326,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
             child: Text(
               'Cloud: ${widget.cloudName} | Source: $_sourceLabel',
               style: GoogleFonts.outfit(
-                color: Colors.white38,
+                color: Colors.white.withValues(alpha: 0.38),
                 fontSize: 10,
               ),
               maxLines: 1,
@@ -1337,7 +1337,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
             child: ListView.separated(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
               itemCount: _episodes.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 8),
+              separatorBuilder: (_, __) => SizedBox(height: 8),
               itemBuilder: (context, index) {
                 final item = _episodes[index];
                 final selected = _selectedIndex == index;
@@ -1372,9 +1372,9 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
                               : Icons.play_circle_outline_rounded,
                           color: selected
                               ? Theme.of(context).primaryColor
-                              : Colors.white54,
+                              : Colors.white.withValues(alpha: 0.54),
                         ),
-                        const SizedBox(width: 10),
+                        SizedBox(width: 10),
                         Expanded(
                           child: Text(
                             item.title,
@@ -1389,7 +1389,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
                         Text(
                           item.publicId,
                           style: GoogleFonts.outfit(
-                            color: Colors.white30,
+                            color: Colors.white.withValues(alpha: 0.30),
                             fontSize: 9,
                           ),
                         ),
@@ -1911,7 +1911,7 @@ class _LandscapeEpisodePlayerPageState
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(_feedbackIcon, color: Colors.white, size: 48),
-                      const SizedBox(height: 8),
+                      SizedBox(height: 8),
                       Text(
                         _feedbackText!,
                         style: GoogleFonts.outfit(
@@ -1925,7 +1925,7 @@ class _LandscapeEpisodePlayerPageState
                 ),
               ),
             if (_loading)
-              const Center(
+              Center(
                 child: CircularProgressIndicator(color: Colors.redAccent),
               ),
             if (_error != null && !_loading)
@@ -1933,7 +1933,7 @@ class _LandscapeEpisodePlayerPageState
                 child: Text(
                   _error!,
                   style:
-                      GoogleFonts.outfit(color: Colors.white70, fontSize: 13),
+                      GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
                 ),
               ),
             Positioned.fill(
@@ -1953,14 +1953,14 @@ class _LandscapeEpisodePlayerPageState
                             children: [
                               IconButton(
                                 onPressed: _close,
-                                icon: const Icon(Icons.close,
+                                icon: Icon(Icons.close,
                                     color: Colors.white),
                               ),
-                              const SizedBox(width: 4),
+                              SizedBox(width: 4),
                               Text(
                                 widget.title,
                                 style: GoogleFonts.outfit(
-                                  color: Colors.white70,
+                                  color: Colors.white.withValues(alpha: 0.7),
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -1989,21 +1989,21 @@ class _LandscapeEpisodePlayerPageState
                                     child: VideoProgressIndicator(
                                       controller,
                                       allowScrubbing: true,
-                                      colors: const VideoProgressColors(
+                                      colors: VideoProgressColors(
                                         playedColor: Colors.redAccent,
-                                        bufferedColor: Colors.white30,
+                                        bufferedColor: Colors.white.withValues(alpha: 0.30),
                                         backgroundColor: Colors.white12,
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(height: 6),
+                                  SizedBox(height: 6),
                                   Row(
                                     children: [
                                       IconButton(
                                         onPressed: _toggleLock,
-                                        icon: const Icon(
+                                        icon: Icon(
                                             Icons.lock_open_rounded,
-                                            color: Colors.white70,
+                                            color: Colors.white.withValues(alpha: 0.7),
                                             size: 22),
                                       ),
                                       const Spacer(),
@@ -2012,13 +2012,13 @@ class _LandscapeEpisodePlayerPageState
                                         icon: Icon(Icons.skip_previous_rounded,
                                             color: widget.onPrevious != null
                                                 ? Colors.white
-                                                : Colors.white24,
+                                                : Colors.white.withValues(alpha: 0.24),
                                             size: 28),
                                       ),
                                       IconButton(
                                         onPressed: () => _seekBy(
                                             const Duration(seconds: -10)),
-                                        icon: const Icon(Icons.replay_10,
+                                        icon: Icon(Icons.replay_10,
                                             color: Colors.white),
                                       ),
                                       IconButton(
@@ -2036,7 +2036,7 @@ class _LandscapeEpisodePlayerPageState
                                       IconButton(
                                         onPressed: () => _seekBy(
                                             const Duration(seconds: 10)),
-                                        icon: const Icon(Icons.forward_10,
+                                        icon: Icon(Icons.forward_10,
                                             color: Colors.white),
                                       ),
                                       IconButton(
@@ -2044,7 +2044,7 @@ class _LandscapeEpisodePlayerPageState
                                         icon: Icon(Icons.skip_next_rounded,
                                             color: widget.onNext != null
                                                 ? Colors.white
-                                                : Colors.white24,
+                                                : Colors.white.withValues(alpha: 0.24),
                                             size: 28),
                                       ),
                                       const Spacer(),
@@ -2063,11 +2063,11 @@ class _LandscapeEpisodePlayerPageState
                                               fontWeight: FontWeight.bold),
                                         ),
                                       ),
-                                      const SizedBox(width: 8),
+                                      SizedBox(width: 8),
                                       Text(
                                         '${_fmtTime(position)} / ${_fmtTime(duration)}',
                                         style: GoogleFonts.outfit(
-                                          color: Colors.white70,
+                                          color: Colors.white.withValues(alpha: 0.7),
                                           fontSize: 11,
                                         ),
                                       ),
@@ -2089,9 +2089,9 @@ class _LandscapeEpisodePlayerPageState
                               decoration: BoxDecoration(
                                 color: Colors.black.withValues(alpha: 0.5),
                                 shape: BoxShape.circle,
-                                border: Border.all(color: Colors.white30),
+                                border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
                               ),
-                              child: const Icon(Icons.lock_rounded,
+                              child: Icon(Icons.lock_rounded,
                                   color: Colors.white, size: 28),
                             ),
                           ),

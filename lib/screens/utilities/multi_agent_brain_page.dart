@@ -131,10 +131,10 @@ class _MultiAgentBrainPageState extends State<MultiAgentBrainPage> {
           border: Border.all(color: active ? color : Colors.white12),
         ),
         child: Row(children: [
-          Icon(a['icon'] as IconData, color: active ? color : Colors.white24, size: 20),
+          Icon(a['icon'] as IconData, color: active ? color : Colors.white.withValues(alpha: 0.24), size: 20),
           const SizedBox(width: 8),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text(a['name'] as String, style: TextStyle(color: active ? Colors.white : Colors.white38, fontSize: 11, fontWeight: FontWeight.bold)),
+            Text(a['name'] as String, style: TextStyle(color: active ? Colors.white : Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.bold)),
             if (active) Text('✓ Done', style: TextStyle(color: color, fontSize: 9)),
           ])),
         ]),
@@ -153,7 +153,7 @@ class _MultiAgentBrainPageState extends State<MultiAgentBrainPage> {
             style: const TextStyle(color: Colors.white, fontSize: 14),
             decoration: InputDecoration(
               hintText: 'Ask anything complex...',
-              hintStyle: const TextStyle(color: Colors.white24),
+              hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.24)),
               filled: true, fillColor: Colors.white10,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -204,7 +204,7 @@ class _MultiAgentBrainPageState extends State<MultiAgentBrainPage> {
               ),
             ]),
             const SizedBox(height: 4),
-            Text(o['output'] as String, style: const TextStyle(color: Colors.white70, fontSize: 12, height: 1.4)),
+            Text(o['output'] as String, style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12, height: 1.4)),
             const Divider(color: Colors.white12, height: 16),
           ]),
         );

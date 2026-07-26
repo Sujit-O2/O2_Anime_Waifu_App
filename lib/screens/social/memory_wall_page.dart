@@ -167,8 +167,8 @@ class _MemoryWallPageState extends State<MemoryWallPage>
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: Colors.white54),
+          icon: Icon(Icons.arrow_back_ios_new_rounded,
+              color: Colors.white.withValues(alpha: 0.54)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -197,14 +197,14 @@ class _MemoryWallPageState extends State<MemoryWallPage>
           else
             IconButton(
               onPressed: _refreshMemories,
-              icon: const Icon(Icons.refresh_rounded, color: Colors.white54),
+              icon: Icon(Icons.refresh_rounded, color: Colors.white.withValues(alpha: 0.54)),
             ),
           Padding(
             padding: const EdgeInsets.only(right: 16),
             child: Center(
               child: Text(
                 '${_filteredMemories.length} memories',
-                style: GoogleFonts.outfit(color: Colors.white38, fontSize: 12),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12),
               ),
             ),
           ),
@@ -224,9 +224,9 @@ class _MemoryWallPageState extends State<MemoryWallPage>
                       style: GoogleFonts.outfit(color: Colors.white),
                       decoration: InputDecoration(
                         hintText: 'Search memories...',
-                        hintStyle: GoogleFonts.outfit(color: Colors.white30),
+                        hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30)),
                         prefixIcon:
-                            const Icon(Icons.search, color: Colors.white38),
+                            Icon(Icons.search, color: Colors.white.withValues(alpha: 0.38)),
                         filled: true,
                         fillColor: Colors.white.withValues(alpha: 0.05),
                         border: OutlineInputBorder(
@@ -271,7 +271,7 @@ class _MemoryWallPageState extends State<MemoryWallPage>
                                   ? 'Your wall is ready for the moments you want to keep close, darling.'
                                   : _aiCommentary,
                               style: GoogleFonts.outfit(
-                                color: Colors.white70,
+                                color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 12,
                                 height: 1.5,
                                 fontStyle: FontStyle.italic,
@@ -369,9 +369,9 @@ class _MemoryCard extends StatelessWidget {
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => Container(
                   color: Colors.white.withValues(alpha: 0.05),
-                  child: const Center(
+                  child: Center(
                     child:
-                        Icon(Icons.broken_image_rounded, color: Colors.white24),
+                        Icon(Icons.broken_image_rounded, color: Colors.white.withValues(alpha: 0.24)),
                   ),
                 ),
               ),
@@ -425,8 +425,8 @@ class _MemoryDetailPage extends StatelessWidget {
         backgroundColor: Colors.black,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: Colors.white54),
+          icon: Icon(Icons.arrow_back_ios_new_rounded,
+              color: Colors.white.withValues(alpha: 0.54)),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -437,9 +437,9 @@ class _MemoryDetailPage extends StatelessWidget {
               child: Center(
                 child: Image.file(
                   File(memory.path),
-                  errorBuilder: (_, __, ___) => const Icon(
+                  errorBuilder: (_, __, ___) => Icon(
                     Icons.broken_image_rounded,
-                    color: Colors.white24,
+                    color: Colors.white.withValues(alpha: 0.24),
                     size: 80,
                   ),
                 ),
@@ -476,7 +476,7 @@ class _MemoryDetailPage extends StatelessWidget {
                         Text(
                           memory.date,
                           style: GoogleFonts.outfit(
-                            color: Colors.white38,
+                            color: Colors.white.withValues(alpha: 0.38),
                             fontSize: 11,
                           ),
                         ),

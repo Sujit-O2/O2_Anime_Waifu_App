@@ -39,9 +39,9 @@ class RelationshipLevelMapPage extends StatelessWidget {
                   children: <Widget>[
                     IconButton(
                       onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                       ),
                     ),
                     Expanded(
@@ -59,7 +59,7 @@ class RelationshipLevelMapPage extends StatelessWidget {
                           Text(
                             'See exactly where you are in the journey.',
                             style: GoogleFonts.outfit(
-                              color: Colors.white54,
+                              color: Colors.white.withValues(alpha: 0.54),
                               fontSize: 12,
                             ),
                           ),
@@ -101,7 +101,7 @@ class RelationshipLevelMapPage extends StatelessWidget {
                             Text(
                               current.description,
                               style: GoogleFonts.outfit(
-                                color: Colors.white70,
+                                color: Colors.white.withValues(alpha: 0.7),
                                 height: 1.4,
                               ),
                             ),
@@ -119,7 +119,7 @@ class RelationshipLevelMapPage extends StatelessWidget {
                                   ? 'Final relationship tier unlocked'
                                   : '${next.minPoints - points} XP to ${next.title}',
                               style: GoogleFonts.outfit(
-                                color: Colors.white54,
+                                color: Colors.white.withValues(alpha: 0.54),
                                 fontSize: 12,
                               ),
                             ),
@@ -209,7 +209,7 @@ class RelationshipLevelMapPage extends StatelessWidget {
                                       border: Border.all(
                                         color: reached
                                             ? level.color
-                                            : Colors.white24,
+                                            : Colors.white.withValues(alpha: 0.24),
                                         width: isCurrent ? 2.5 : 1.5,
                                       ),
                                     ),
@@ -219,7 +219,7 @@ class RelationshipLevelMapPage extends StatelessWidget {
                                           : Icons.lock_outline_rounded,
                                       color: reached
                                           ? level.color
-                                          : Colors.white38,
+                                          : Colors.white.withValues(alpha: 0.38),
                                     ),
                                   ),
                                   if (index < _levels.length - 1)
@@ -267,7 +267,7 @@ class RelationshipLevelMapPage extends StatelessWidget {
                                               style: GoogleFonts.outfit(
                                                 color: reached
                                                     ? level.color
-                                                    : Colors.white54,
+                                                    : Colors.white.withValues(alpha: 0.54),
                                                 fontSize: 16,
                                                 fontWeight: FontWeight.w700,
                                               ),
@@ -301,7 +301,7 @@ class RelationshipLevelMapPage extends StatelessWidget {
                                       Text(
                                         level.description,
                                         style: GoogleFonts.outfit(
-                                          color: Colors.white70,
+                                          color: Colors.white.withValues(alpha: 0.7),
                                           height: 1.4,
                                         ),
                                       ),
@@ -309,7 +309,7 @@ class RelationshipLevelMapPage extends StatelessWidget {
                                       Text(
                                         '${level.minPoints} XP unlock',
                                         style: GoogleFonts.outfit(
-                                          color: Colors.white38,
+                                          color: Colors.white.withValues(alpha: 0.38),
                                           fontSize: 11,
                                         ),
                                       ),
@@ -349,50 +349,50 @@ class _RelationshipLevel {
   final Color color;
 }
 
-const List<_RelationshipLevel> _levels = <_RelationshipLevel>[
+List<_RelationshipLevel> _levels = <_RelationshipLevel>[
   _RelationshipLevel(
     title: 'Stranger',
     description: 'A new connection is forming and the story has barely begun.',
     minPoints: 0,
     icon: Icons.person_outline_rounded,
-    color: Colors.white54,
+    color: Colors.white.withValues(alpha: 0.54),
   ),
-  _RelationshipLevel(
+  const _RelationshipLevel(
     title: 'Acquaintance',
     description: 'She starts to notice your presence and remember your voice.',
     minPoints: 50,
     icon: Icons.waving_hand_rounded,
     color: Colors.blueAccent,
   ),
-  _RelationshipLevel(
+  const _RelationshipLevel(
     title: 'Squadmate',
     description: 'You are showing up often enough to build real momentum.',
     minPoints: 150,
     icon: Icons.groups_rounded,
     color: Colors.tealAccent,
   ),
-  _RelationshipLevel(
+  const _RelationshipLevel(
     title: 'Teammate',
     description: 'Trust grows and she sees you as someone reliable.',
     minPoints: 300,
     icon: Icons.handshake_rounded,
     color: Colors.greenAccent,
   ),
-  _RelationshipLevel(
+  const _RelationshipLevel(
     title: 'Friend',
     description: 'The bond is warm, familiar, and full of shared routines.',
     minPoints: 500,
     icon: Icons.favorite_border_rounded,
     color: Colors.amberAccent,
   ),
-  _RelationshipLevel(
+  const _RelationshipLevel(
     title: 'Close Friend',
     description: 'She leans on you more and starts opening up.',
     minPoints: 750,
     icon: Icons.favorite_outline_rounded,
     color: Colors.orangeAccent,
   ),
-  _RelationshipLevel(
+  const _RelationshipLevel(
     title: 'Confidant',
     description:
         'Important thoughts and softer moments are now shared with you.',
@@ -400,7 +400,7 @@ const List<_RelationshipLevel> _levels = <_RelationshipLevel>[
     icon: Icons.lock_open_rounded,
     color: Colors.deepOrangeAccent,
   ),
-  _RelationshipLevel(
+  const _RelationshipLevel(
     title: 'Crush',
     description:
         'The energy is playful, brighter, and definitely more personal.',
@@ -408,28 +408,28 @@ const List<_RelationshipLevel> _levels = <_RelationshipLevel>[
     icon: Icons.local_florist_rounded,
     color: Colors.pinkAccent,
   ),
-  _RelationshipLevel(
+  const _RelationshipLevel(
     title: 'Sweetheart',
     description: 'Affection is strong and the relationship feels intentional.',
     minPoints: 2000,
     icon: Icons.favorite_rounded,
     color: Colors.pinkAccent,
   ),
-  _RelationshipLevel(
+  const _RelationshipLevel(
     title: 'Partner Pilot',
     description: 'You are moving like a team now, not just chatting casually.',
     minPoints: 3000,
     icon: Icons.rocket_launch_rounded,
     color: Colors.purpleAccent,
   ),
-  _RelationshipLevel(
+  const _RelationshipLevel(
     title: 'Soulmate',
     description: 'This is deep trust, emotional gravity, and shared history.',
     minPoints: 5000,
     icon: Icons.auto_awesome_rounded,
     color: Colors.deepPurpleAccent,
   ),
-  _RelationshipLevel(
+  const _RelationshipLevel(
     title: 'Darling',
     description: 'You reached the peak bond. This is the forever tier.',
     minPoints: 10000,

@@ -69,9 +69,9 @@ class _WatchHistoryPageState extends State<WatchHistoryPage> {
                   children: <Widget>[
                     IconButton(
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                       ),
                     ),
                     Expanded(
@@ -100,9 +100,9 @@ class _WatchHistoryPageState extends State<WatchHistoryPage> {
                     if (_history.isNotEmpty)
                       IconButton(
                         onPressed: _showClearDialog,
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.delete_sweep_rounded,
-                          color: Colors.white54,
+                          color: Colors.white.withValues(alpha: 0.54),
                         ),
                       ),
                   ],
@@ -244,14 +244,14 @@ class _WatchHistoryPageState extends State<WatchHistoryPage> {
         ),
         content: Text(
           'This will remove your continue watching queue and history list.',
-          style: GoogleFonts.outfit(color: Colors.white60),
+          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60)),
         ),
         actions: <Widget>[
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
               'Cancel',
-              style: GoogleFonts.outfit(color: Colors.white54),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54)),
             ),
           ),
           TextButton(
@@ -304,7 +304,7 @@ class _StatCard extends StatelessWidget {
             const SizedBox(height: 2),
             Text(label!,
                 style: GoogleFonts.outfit(
-                    color: Colors.white54,
+                    color: Colors.white.withValues(alpha: 0.54),
                     fontSize: 10,
                     fontWeight: FontWeight.w600)),
           ],
@@ -383,7 +383,7 @@ class _ContinueCard extends StatelessWidget {
           ),
           Text(
             'Ep ${entry.episodeNumber} • ${entry.progressText}',
-            style: GoogleFonts.outfit(color: Colors.white38, fontSize: 10),
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10),
           ),
         ],
       ),
@@ -429,11 +429,11 @@ class _HistoryTile extends StatelessWidget {
         ),
         subtitle: Text(
           'Episode ${entry.episodeNumber} • ${entry.progressText}',
-          style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11),
+          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
         ),
         trailing: Text(
           timeAgo,
-          style: GoogleFonts.outfit(color: Colors.white30, fontSize: 10),
+          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 10),
         ),
       ),
     );

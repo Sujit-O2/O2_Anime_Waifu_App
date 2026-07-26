@@ -104,8 +104,8 @@ class _AcademicResearchPageState extends State<AcademicResearchPage>
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new,
-              color: Colors.white60, size: 18),
+          icon: Icon(Icons.arrow_back_ios_new,
+              color: Colors.white.withValues(alpha: 0.60), size: 18),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('📚 Academic Research',
@@ -117,7 +117,7 @@ class _AcademicResearchPageState extends State<AcademicResearchPage>
           controller: _tabs,
           indicatorColor: _accent,
           labelColor: _accent,
-          unselectedLabelColor: Colors.white38,
+          unselectedLabelColor: Colors.white.withValues(alpha: 0.38),
           labelStyle:
               GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 13),
           tabs: const [
@@ -168,7 +168,7 @@ class _AcademicResearchPageState extends State<AcademicResearchPage>
                 Text(
                     'Organize your research projects, manage sources, and track progress.',
                     style: GoogleFonts.outfit(
-                        color: Colors.white54,
+                        color: Colors.white.withValues(alpha: 0.54),
                         fontSize: 12,
                         height: 1.4)),
               ]),
@@ -206,7 +206,7 @@ class _AcademicResearchPageState extends State<AcademicResearchPage>
             // Level selector
             Text('Research Level',
                 style: GoogleFonts.outfit(
-                    color: Colors.white54, fontSize: 12)),
+                    color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -234,7 +234,7 @@ class _AcademicResearchPageState extends State<AcademicResearchPage>
                     ),
                     child: Text(l.name,
                         style: GoogleFonts.outfit(
-                            color: sel ? _accent : Colors.white54,
+                            color: sel ? _accent : Colors.white.withValues(alpha: 0.54),
                             fontSize: 12,
                             fontWeight: sel
                                 ? FontWeight.w700
@@ -266,7 +266,7 @@ class _AcademicResearchPageState extends State<AcademicResearchPage>
                         children: [
                       Text('Deadline',
                           style: GoogleFonts.outfit(
-                              color: Colors.white38, fontSize: 10)),
+                              color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
                       Text(
                         '${_deadline.day}/${_deadline.month}/${_deadline.year}',
                         style: GoogleFonts.outfit(
@@ -341,7 +341,7 @@ class _AcademicResearchPageState extends State<AcademicResearchPage>
             const SizedBox(height: 10),
             Text(_service.getStudyAnalytics(),
                 style: GoogleFonts.outfit(
-                    color: Colors.white70,
+                    color: Colors.white.withValues(alpha: 0.7),
                     fontSize: 13,
                     height: 1.5)),
           ]),
@@ -360,9 +360,9 @@ class _AcademicResearchPageState extends State<AcademicResearchPage>
       decoration: InputDecoration(
         hintText: hint,
         hintStyle:
-            GoogleFonts.outfit(color: Colors.white30, fontSize: 12),
+            GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
         prefixIcon: maxLines == 1
-            ? Icon(icon, color: Colors.white38, size: 18)
+            ? Icon(icon, color: Colors.white.withValues(alpha: 0.38), size: 18)
             : null,
         filled: true,
         fillColor: Colors.white.withValues(alpha: 0.04),

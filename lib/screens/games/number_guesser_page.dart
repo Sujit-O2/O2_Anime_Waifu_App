@@ -166,7 +166,7 @@ class _NumberGuesserState extends State<NumberGuesserPage> {
                 child: Column(children: [
                   Text('🎯 Guesses left: $_guessesLeft / $_maxGuesses',
                       style: GoogleFonts.outfit(
-                          color: Colors.white70,
+                          color: Colors.white.withValues(alpha: 0.7),
                           fontSize: 14,
                           fontWeight: FontWeight.w600)),
                   const SizedBox(height: 16),
@@ -191,7 +191,7 @@ class _NumberGuesserState extends State<NumberGuesserPage> {
                       fontWeight: FontWeight.w800),
                   decoration: InputDecoration(
                     hintText: 'Your guess…',
-                    hintStyle: GoogleFonts.outfit(color: Colors.white38),
+                    hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)),
                     filled: true,
                     fillColor: Colors.white.withValues(alpha: 0.08),
                     border: OutlineInputBorder(

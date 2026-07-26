@@ -364,7 +364,7 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('${s.period} Spend',
-                  style: GoogleFonts.outfit(color: Colors.white70, fontSize: 14)),
+                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 14)),
               GestureDetector(
                 onTap: _scanReceipt,
                 child: Container(

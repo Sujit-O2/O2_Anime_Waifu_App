@@ -52,12 +52,12 @@ class _PerformanceMonitoringPageState extends State<PerformanceMonitoringPage> {
                   _buildSummaryRow(),
                   const SizedBox(height: 20),
                   if (_alerts.isNotEmpty) ...[
-                    Text('Active Alerts', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white70)),
+                    Text('Active Alerts', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
                     const SizedBox(height: 8),
                     ..._alerts.take(5).map((a) => _buildAlertCard(a)),
                     const SizedBox(height: 20),
                   ],
-                  Text('Metrics', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white70)),
+                  Text('Metrics', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
                   const SizedBox(height: 8),
                   if (_metrics.isEmpty)
                     _buildEmptyMetrics()
@@ -97,7 +97,7 @@ class _PerformanceMonitoringPageState extends State<PerformanceMonitoringPage> {
         Icon(icon, color: const Color(0xFF8B5CF6).withValues(alpha: 0.7), size: 20),
         const SizedBox(height: 4),
         Text(value, style: GoogleFonts.orbitron(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
-        Text(label, style: GoogleFonts.outfit(fontSize: 10, color: Colors.white38)),
+        Text(label, style: GoogleFonts.outfit(fontSize: 10, color: Colors.white.withValues(alpha: 0.38))),
       ],
     );
   }
@@ -109,9 +109,9 @@ class _PerformanceMonitoringPageState extends State<PerformanceMonitoringPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.show_chart_rounded, size: 32, color: Colors.white24),
+            Icon(Icons.show_chart_rounded, size: 32, color: Colors.white.withValues(alpha: 0.24)),
             const SizedBox(height: 8),
-            Text('No metrics recorded yet', style: GoogleFonts.outfit(fontSize: 12, color: Colors.white38)),
+            Text('No metrics recorded yet', style: GoogleFonts.outfit(fontSize: 12, color: Colors.white.withValues(alpha: 0.38))),
           ],
         ),
       ),
@@ -133,7 +133,7 @@ class _PerformanceMonitoringPageState extends State<PerformanceMonitoringPage> {
         children: [
           Icon(isWarning ? Icons.warning_amber_rounded : Icons.error_rounded, color: color, size: 18),
           const SizedBox(width: 10),
-          Expanded(child: Text(a.message, style: GoogleFonts.outfit(fontSize: 11, color: Colors.white70))),
+          Expanded(child: Text(a.message, style: GoogleFonts.outfit(fontSize: 11, color: Colors.white.withValues(alpha: 0.7)))),
         ],
       ),
     );
@@ -150,7 +150,7 @@ class _PerformanceMonitoringPageState extends State<PerformanceMonitoringPage> {
       child: Row(
         children: [
           Expanded(
-            child: Text(m.metricName, style: GoogleFonts.outfit(fontSize: 11, color: Colors.white70)),
+            child: Text(m.metricName, style: GoogleFonts.outfit(fontSize: 11, color: Colors.white.withValues(alpha: 0.7))),
           ),
           Text('${m.value}${m.unit}', style: GoogleFonts.orbitron(fontSize: 11, fontWeight: FontWeight.w600, color: const Color(0xFF8B5CF6).withValues(alpha: 0.8))),
         ],

@@ -354,7 +354,7 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.outfit(
-                                color: Colors.white60,
+                                color: Colors.white.withValues(alpha: 0.60),
                                 fontSize: 12,
                               ),
                             ),
@@ -380,7 +380,7 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
                             _rtlMode
                                 ? Icons.format_textdirection_r_to_l_rounded
                                 : Icons.format_textdirection_l_to_r_rounded,
-                            color: Colors.white70,
+                            color: Colors.white.withValues(alpha: 0.7),
                           ),
                           tooltip: 'Toggle reading direction',
                         ),
@@ -389,7 +389,7 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
                         icon: Icon(
                           _dataSaver ? Icons.hd_rounded : Icons.hd_outlined,
                           color:
-                              _dataSaver ? Colors.orangeAccent : Colors.white70,
+                              _dataSaver ? Colors.orangeAccent : Colors.white.withValues(alpha: 0.7),
                         ),
                         tooltip: 'Toggle data saver',
                       ),
@@ -514,9 +514,9 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
                                     curve: Curves.easeOutCubic,
                                   )
                               : null,
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.chevron_left_rounded,
-                            color: Colors.white70,
+                            color: Colors.white.withValues(alpha: 0.7),
                             size: 32,
                           ),
                         ),
@@ -543,9 +543,9 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
                                     curve: Curves.easeOutCubic,
                                   )
                               : null,
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.chevron_right_rounded,
-                            color: Colors.white70,
+                            color: Colors.white.withValues(alpha: 0.7),
                             size: 32,
                           ),
                         ),

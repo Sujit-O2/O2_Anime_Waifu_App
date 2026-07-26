@@ -91,8 +91,8 @@ class _MemoryExplorerPageState extends State<MemoryExplorerPage> {
                 hintText: 'Search memories...',
                 hintStyle:
                     TextStyle(color: theme.colorScheme.onSurface.withValues(alpha: 0.3)),
-                prefixIcon: const Icon(Icons.search_rounded,
-                    color: Colors.white38, size: 20),
+                prefixIcon: Icon(Icons.search_rounded,
+                    color: Colors.white.withValues(alpha: 0.38), size: 20),
                 filled: true,
                 fillColor: Colors.white.withValues(alpha: 0.05),
                 border: OutlineInputBorder(
@@ -113,7 +113,7 @@ class _MemoryExplorerPageState extends State<MemoryExplorerPage> {
                               : 'No results found',
                           textAlign: TextAlign.center,
                           style: GoogleFonts.outfit(
-                              color: Colors.white38, fontSize: 13),
+                              color: Colors.white.withValues(alpha: 0.38), fontSize: 13),
                         ),
                       )
                     : ListView.builder(

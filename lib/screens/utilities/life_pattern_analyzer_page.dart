@@ -112,8 +112,8 @@ class _LifePatternAnalyzerPageState extends State<LifePatternAnalyzerPage> {
       const SizedBox(height: 16),
       Text('Analyze Your Life Patterns', style: GoogleFonts.orbitron(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
       const SizedBox(height: 8),
-      const Text('AI will analyze your sleep, usage, mood, and productivity patterns to reveal hidden insights about your life.',
-          style: TextStyle(color: Colors.white54, fontSize: 13, height: 1.5), textAlign: TextAlign.center),
+      Text('AI will analyze your sleep, usage, mood, and productivity patterns to reveal hidden insights about your life.',
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 13, height: 1.5), textAlign: TextAlign.center),
       const SizedBox(height: 20),
       SizedBox(
         width: double.infinity,
@@ -137,7 +137,7 @@ class _LifePatternAnalyzerPageState extends State<LifePatternAnalyzerPage> {
       const SizedBox(height: 16),
       Text('Analyzing patterns...', style: GoogleFonts.orbitron(color: _accent, fontSize: 13)),
       const SizedBox(height: 8),
-      const Text('Scanning 30 days of usage, sleep, and mood data', style: TextStyle(color: Colors.white38, fontSize: 12)),
+      Text('Scanning 30 days of usage, sleep, and mood data', style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
     ]),
   );
 
@@ -149,7 +149,7 @@ class _LifePatternAnalyzerPageState extends State<LifePatternAnalyzerPage> {
             child: const Text('Refresh', style: TextStyle(color: _accent, fontSize: 12))),
       ]),
       const SizedBox(height: 4),
-      const Text('Based on last 30 days of activity', style: TextStyle(color: Colors.white38, fontSize: 11)),
+      Text('Based on last 30 days of activity', style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
     ]),
   );
 
@@ -180,12 +180,12 @@ class _LifePatternAnalyzerPageState extends State<LifePatternAnalyzerPage> {
         ),
       ),
       const SizedBox(height: 6),
-      const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Text('12AM', style: TextStyle(color: Colors.white24, fontSize: 9)),
-        Text('6AM', style: TextStyle(color: Colors.white24, fontSize: 9)),
-        Text('12PM', style: TextStyle(color: Colors.white24, fontSize: 9)),
-        Text('6PM', style: TextStyle(color: Colors.white24, fontSize: 9)),
-        Text('12AM', style: TextStyle(color: Colors.white24, fontSize: 9)),
+      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        Text('12AM', style: TextStyle(color: Colors.white.withValues(alpha: 0.24), fontSize: 9)),
+        Text('6AM', style: TextStyle(color: Colors.white.withValues(alpha: 0.24), fontSize: 9)),
+        Text('12PM', style: TextStyle(color: Colors.white.withValues(alpha: 0.24), fontSize: 9)),
+        Text('6PM', style: TextStyle(color: Colors.white.withValues(alpha: 0.24), fontSize: 9)),
+        Text('12AM', style: TextStyle(color: Colors.white.withValues(alpha: 0.24), fontSize: 9)),
       ]),
       const SizedBox(height: 8),
       Text('Peak: ${_patterns['peak_productivity']}', style: const TextStyle(color: _accent, fontSize: 12, fontWeight: FontWeight.bold)),
@@ -215,7 +215,7 @@ class _LifePatternAnalyzerPageState extends State<LifePatternAnalyzerPage> {
       const SizedBox(width: 8),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
         Text(value, style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.bold)),
-        Text(label, style: const TextStyle(color: Colors.white38, fontSize: 10)),
+        Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
       ])),
     ]),
   );
@@ -240,7 +240,7 @@ class _LifePatternAnalyzerPageState extends State<LifePatternAnalyzerPage> {
         child: Row(children: [
           const Icon(Icons.arrow_right, color: _accent, size: 16),
           const SizedBox(width: 4),
-          Expanded(child: Text(s, style: const TextStyle(color: Colors.white70, fontSize: 13))),
+          Expanded(child: Text(s, style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 13))),
         ]),
       )),
     ]),

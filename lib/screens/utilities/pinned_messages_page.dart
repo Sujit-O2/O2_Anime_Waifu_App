@@ -151,8 +151,8 @@ class _PinnedMessagesPageState extends State<PinnedMessagesPage>
                             ),
                           ],
                         ),
-                        child: const Icon(Icons.arrow_back_ios_new,
-                            color: Colors.white60, size: 16)),
+                        child: Icon(Icons.arrow_back_ios_new,
+                            color: Colors.white.withValues(alpha: 0.60), size: 16)),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -205,10 +205,10 @@ class _PinnedMessagesPageState extends State<PinnedMessagesPage>
                     cursorColor: Colors.deepPurpleAccent,
                     decoration: InputDecoration(
                         hintText: 'Search pinned messages...',
-                        hintStyle: GoogleFonts.outfit(color: Colors.white24),
+                        hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
                         border: InputBorder.none,
-                        icon: const Icon(Icons.search,
-                            color: Colors.white30, size: 18)),
+                        icon: Icon(Icons.search,
+                            color: Colors.white.withValues(alpha: 0.30), size: 18)),
                   ),
                 ),
               ),
@@ -248,12 +248,12 @@ class _PinnedMessagesPageState extends State<PinnedMessagesPage>
                                         ? 'No matching pins'
                                         : 'No pinned messages yet',
                                     style: GoogleFonts.outfit(
-                                        color: Colors.white30, fontSize: 14)),
+                                        color: Colors.white.withValues(alpha: 0.30), fontSize: 14)),
                                 const SizedBox(height: 4),
                                 Text(
                                     'Long-press any message in chat to pin it!',
                                     style: GoogleFonts.outfit(
-                                        color: Colors.white24, fontSize: 11)),
+                                        color: Colors.white.withValues(alpha: 0.24), fontSize: 11)),
                               ]))
                         : ListView.builder(
                             padding: const EdgeInsets.all(16),
@@ -295,7 +295,7 @@ class _PinnedMessagesPageState extends State<PinnedMessagesPage>
                 style: GoogleFonts.outfit(
                     color: color, fontSize: 12, fontWeight: FontWeight.w700)),
             Text(label,
-                style: GoogleFonts.outfit(color: Colors.white30, fontSize: 8)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 8)),
           ]),
         ),
       );
@@ -347,7 +347,7 @@ class _PinnedMessagesPageState extends State<PinnedMessagesPage>
               if (ts != null)
                 Text(ts.substring(0, 10),
                     style: GoogleFonts.outfit(
-                        color: Colors.white24, fontSize: 10)),
+                        color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
             ]),
             const SizedBox(height: 8),
             Text(p['content'] as String? ?? '',

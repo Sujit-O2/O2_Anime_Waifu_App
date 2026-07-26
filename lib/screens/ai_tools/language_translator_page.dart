@@ -194,8 +194,8 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: Colors.white12),
                     ),
-                    child: const Icon(Icons.arrow_back_ios_new,
-                        color: Colors.white60, size: 16),
+                    child: Icon(Icons.arrow_back_ios_new,
+                        color: Colors.white.withValues(alpha: 0.60), size: 16),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -284,7 +284,7 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
                                   border: InputBorder.none,
                                   hintText: 'Type something to translate...',
                                   hintStyle: GoogleFonts.outfit(
-                                      color: Colors.white30, fontSize: 14),
+                                      color: Colors.white.withValues(alpha: 0.30), fontSize: 14),
                                   contentPadding: const EdgeInsets.all(14),
                                 ),
                               ),
@@ -295,11 +295,11 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
                                     _textCtrl.clear();
                                     setState(() => _translated = '');
                                   },
-                                  child: const Padding(
-                                    padding: EdgeInsets.only(
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(
                                         right: 8, bottom: 8),
                                     child: Icon(Icons.close_rounded,
-                                        color: Colors.white24, size: 16),
+                                        color: Colors.white.withValues(alpha: 0.24), size: 16),
                                   ),
                                 ),
                             ]),
@@ -413,7 +413,7 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
                       const SizedBox(height: 20),
                       Text('Quick phrases ??',
                           style: GoogleFonts.outfit(
-                              color: Colors.white38,
+                              color: Colors.white.withValues(alpha: 0.38),
                               fontSize: 11,
                               fontWeight: FontWeight.w700)),
                       const SizedBox(height: 8),

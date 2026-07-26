@@ -81,7 +81,7 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
           IconButton(
             icon: Icon(
               _showFavoritesOnly ? Icons.favorite : Icons.favorite_border,
-              color: _showFavoritesOnly ? Colors.pinkAccent : Colors.white54,
+              color: _showFavoritesOnly ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.54),
             ),
             onPressed: () {
               setState(() => _showFavoritesOnly = !_showFavoritesOnly);
@@ -347,7 +347,7 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
                               child: Text(
                                 _formatTimestamp(memory.timestamp),
                                 style: GoogleFonts.outfit(
-                                  color: Colors.white70,
+                                  color: Colors.white.withValues(alpha: 0.7),
                                   fontSize: 10,
                                 ),
                               ),
@@ -575,7 +575,7 @@ class _MemoryDetailSheetState extends State<_MemoryDetailSheet> {
                     IconButton(
                       icon: Icon(
                         _isFavorite ? Icons.favorite : Icons.favorite_border,
-                        color: _isFavorite ? Colors.pinkAccent : Colors.white54,
+                        color: _isFavorite ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.54),
                       ),
                       onPressed: () async {
                         await _service.toggleFavorite(widget.memory.id);

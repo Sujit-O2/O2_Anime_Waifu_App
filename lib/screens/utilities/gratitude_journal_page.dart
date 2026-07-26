@@ -204,11 +204,11 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
             children: [
               Row(children: [
                 IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white38),
+                    icon: Icon(Icons.close, color: Colors.white.withValues(alpha: 0.38)),
                     onPressed: () => Navigator.pop(ctx)),
                 Expanded(
                     child: Text('Gratitude Entry',
-                        style: GoogleFonts.outfit(color: Colors.white54, fontSize: 13),
+                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13),
                         textAlign: TextAlign.center)),
                 IconButton(
                   icon: const Icon(Icons.check_rounded, color: Colors.amberAccent),
@@ -340,7 +340,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
                               decoration: InputDecoration(
                                 border: InputBorder.none,
                                 hintText: 'I\'m grateful for...',
-                                hintStyle: GoogleFonts.outfit(color: Colors.white24),
+                                hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
                               ),
                             ),
                           ),
@@ -406,7 +406,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
             ),
             child: Icon(
               _reminderEnabled ? Icons.notifications_active_rounded : Icons.notifications_none_rounded,
-              color: _reminderEnabled ? Colors.amberAccent : Colors.white38,
+              color: _reminderEnabled ? Colors.amberAccent : Colors.white.withValues(alpha: 0.38),
               size: 20,
             ),
           ),
@@ -460,7 +460,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
                               fontWeight: FontWeight.w600)),
                       const SizedBox(height: 4),
                       Text('Tap to write your daily gratitude',
-                          style: GoogleFonts.outfit(color: Colors.white24, fontSize: 11)),
+                          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 11)),
                     ],
                   ),
                 ),
@@ -477,10 +477,10 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
                       const Text('🙏', style: TextStyle(fontSize: 48)),
                       const SizedBox(height: 12),
                       Text('No entries yet',
-                          style: GoogleFonts.outfit(color: Colors.white38)),
+                          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
                       const SizedBox(height: 8),
                       Text('Start your gratitude practice today',
-                          style: GoogleFonts.outfit(color: Colors.white24, fontSize: 12)),
+                          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 12)),
                     ],
                   ),
                 ),
@@ -526,7 +526,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
                                 Expanded(
                                   child: Text(_date(e['time'] as int),
                                       style: GoogleFonts.outfit(
-                                          color: Colors.white54, fontSize: 11)),
+                                          color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
                                 ),
                                 Text(e['dateKey']?.toString() == _todayKey() ? 'Today' : '',
                                     style: GoogleFonts.outfit(
@@ -538,7 +538,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
                                 const SizedBox(height: 4),
                                 Text('💡 ${e['prompt']}',
                                     style: GoogleFonts.outfit(
-                                        color: Colors.white24,
+                                        color: Colors.white.withValues(alpha: 0.24),
                                         fontSize: 10,
                                         fontStyle: FontStyle.italic)),
                               ],
@@ -555,7 +555,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
                                         Expanded(
                                           child: Text(item,
                                               style: GoogleFonts.outfit(
-                                                  color: Colors.white70,
+                                                  color: Colors.white.withValues(alpha: 0.7),
                                                   fontSize: 13,
                                                   height: 1.4)),
                                         ),
@@ -587,7 +587,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
                     color: color, fontSize: 16, fontWeight: FontWeight.w800)),
             const SizedBox(height: 2),
             Text(label,
-                style: GoogleFonts.outfit(color: Colors.white38, fontSize: 10)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
           ],
         ),
       ),

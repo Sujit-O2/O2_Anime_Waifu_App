@@ -145,9 +145,9 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
               children: [
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_back_ios_new_rounded,
-                    color: Colors.white70,
+                    color: Colors.white.withValues(alpha: 0.7),
                   ),
                 ),
                 Expanded(
@@ -190,7 +190,7 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
                           Text(
                             'Current mode',
                             style: GoogleFonts.outfit(
-                              color: Colors.white70,
+                              color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -208,7 +208,7 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
                           Text(
                             active['desc']?.toString() ?? '',
                             style: GoogleFonts.outfit(
-                              color: Colors.white60,
+                              color: Colors.white.withValues(alpha: 0.60),
                               fontSize: 12,
                               height: 1.35,
                             ),
@@ -348,7 +348,7 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
                     Text(
                       mode['desc']?.toString() ?? '',
                       style: GoogleFonts.outfit(
-                        color: Colors.white60,
+                        color: Colors.white.withValues(alpha: 0.60),
                         fontSize: 12,
                       ),
                     ),

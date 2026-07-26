@@ -193,7 +193,7 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('GLOBAL QUEST BOARD',
@@ -270,7 +270,7 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
                                 Text(q['title'] as String? ?? '',
                                     style: GoogleFonts.outfit(
                                         color: done
-                                            ? Colors.white54
+                                            ? Colors.white.withValues(alpha: 0.54)
                                             : Colors.white,
                                         fontWeight: FontWeight.bold,
                                         fontSize: 13,
@@ -287,7 +287,7 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
                                   const SizedBox(width: 8),
                                   Text('$completions completed globally',
                                       style: GoogleFonts.outfit(
-                                          color: Colors.white24, fontSize: 10)),
+                                          color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
                                 ]),
                               ]),
                         ),

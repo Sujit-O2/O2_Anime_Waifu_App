@@ -117,7 +117,7 @@ class _DigitalClonePageState extends State<DigitalClonePage> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70), onPressed: () => Navigator.pop(context)),
+        leading: IconButton(icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)), onPressed: () => Navigator.pop(context)),
         title: Text('DIGITAL CLONE', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 1.5)),
         centerTitle: true,
       ),
@@ -138,7 +138,7 @@ class _DigitalClonePageState extends State<DigitalClonePage> {
                 const SizedBox(height: 6),
                 Text('Clone Accuracy: ${_accuracy.toStringAsFixed(1)}%', style: GoogleFonts.outfit(color: Colors.cyanAccent, fontSize: 16, fontWeight: FontWeight.w800)),
                 const SizedBox(height: 4),
-                Text('${_samples.length} training samples', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 12)),
+                Text('${_samples.length} training samples', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
                 const SizedBox(height: 8),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(4),
@@ -184,9 +184,9 @@ class _DigitalClonePageState extends State<DigitalClonePage> {
             child: _cloneChat.isEmpty
                 ? Center(
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      Text('Train your clone by typing how you think', style: GoogleFonts.outfit(color: Colors.white30, fontSize: 13)),
+                      Text('Train your clone by typing how you think', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 13)),
                       const SizedBox(height: 4),
-                      Text('Then ask "What would I do?" 🧬', style: GoogleFonts.outfit(color: Colors.white24, fontSize: 12)),
+                      Text('Then ask "What would I do?" 🧬', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 12)),
                     ]),
                   )
                 : ListView.builder(
@@ -211,7 +211,7 @@ class _DigitalClonePageState extends State<DigitalClonePage> {
                             children: [
                               Text(isClone ? '🧬 Your Clone' : '👤 You', style: GoogleFonts.outfit(color: isClone ? Colors.cyanAccent : Colors.purpleAccent, fontSize: 10, fontWeight: FontWeight.w800)),
                               const SizedBox(height: 2),
-                              Text(m['text'] ?? '', style: GoogleFonts.outfit(color: Colors.white70, fontSize: 13)),
+                              Text(m['text'] ?? '', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13)),
                             ],
                           ),
                         ),
@@ -237,7 +237,7 @@ class _DigitalClonePageState extends State<DigitalClonePage> {
                   cursorColor: Colors.cyanAccent,
                   decoration: InputDecoration(
                     hintText: _samples.length < 5 ? 'Train: type how you think/decide...' : 'Ask your clone anything...',
-                    hintStyle: GoogleFonts.outfit(color: Colors.white24),
+                    hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
                     border: InputBorder.none,
                   ),
                 ),
@@ -258,7 +258,7 @@ class _DigitalClonePageState extends State<DigitalClonePage> {
   Widget _miniStat(String label, String val, Color c) {
     return Column(children: [
       Text(val, style: GoogleFonts.outfit(color: c, fontSize: 11, fontWeight: FontWeight.w700)),
-      Text(label, style: GoogleFonts.outfit(color: Colors.white30, fontSize: 10)),
+      Text(label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 10)),
     ]);
   }
 }

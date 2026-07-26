@@ -146,9 +146,9 @@ class _CommandsPageState extends State<CommandsPage> {
                             children: <Widget>[
                               IconButton(
                                 onPressed: _handleBack,
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.arrow_back_ios_new_rounded,
-                                  color: Colors.white70,
+                                  color: Colors.white.withValues(alpha: 0.7),
                                 ),
                               ),
                               Expanded(
@@ -166,7 +166,7 @@ class _CommandsPageState extends State<CommandsPage> {
                                     Text(
                                       'Search everything your assistant can trigger.',
                                       style: GoogleFonts.outfit(
-                                        color: Colors.white54,
+                                        color: Colors.white.withValues(alpha: 0.54),
                                         fontSize: 12,
                                       ),
                                     ),
@@ -298,7 +298,7 @@ class _CommandsPageState extends State<CommandsPage> {
                                                 Text(
                                                   '${category.commands.length} examples',
                                                   style: GoogleFonts.outfit(
-                                                    color: Colors.white54,
+                                                    color: Colors.white.withValues(alpha: 0.54),
                                                     fontSize: 12,
                                                   ),
                                                 ),

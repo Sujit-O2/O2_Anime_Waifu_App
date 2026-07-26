@@ -140,7 +140,7 @@ class UltimatesHubPage extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           '${_ultimates.length} Ultimate Abilities — Tap to play',
-          style: const TextStyle(color: Colors.white54, fontSize: 13),
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 13),
         ),
       ]),
     );
@@ -214,14 +214,14 @@ class UltimatesHubPage extends StatelessWidget {
                                 fontWeight: FontWeight.bold)),
                         const SizedBox(height: 3),
                         Text(ult['subtitle'] as String,
-                            style: const TextStyle(
-                                color: Colors.white54, fontSize: 11)),
+                            style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
                         const SizedBox(height: 6),
                         Wrap(
                           spacing: 4,
                           children: [
                             _tag('Impact: ${ult['impact']}', color),
-                            ...tags.map((t) => _tag(t, Colors.white24)),
+                            ...tags.map((t) => _tag(t, Colors.white.withValues(alpha: 0.24))),
                           ],
                         ),
                       ]),
@@ -247,7 +247,7 @@ class UltimatesHubPage extends StatelessWidget {
       ),
       child: Text(label,
           style: TextStyle(
-              color: color == Colors.white24 ? Colors.white38 : color,
+              color: color == Colors.white.withValues(alpha: 0.24) ? Colors.white.withValues(alpha: 0.38) : color,
               fontSize: 9,
               fontWeight: FontWeight.bold)),
     );

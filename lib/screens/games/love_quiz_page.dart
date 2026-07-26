@@ -152,17 +152,17 @@ class _LoveQuizPageState extends State<LoveQuizPage>
           ),
       ],
       content: _loading
-          ? const Center(
+          ? Center(
               child: Column(mainAxisSize: MainAxisSize.min, children: [
-              CircularProgressIndicator(color: Colors.pinkAccent),
-              SizedBox(height: 16),
+              const CircularProgressIndicator(color: Colors.pinkAccent),
+              const SizedBox(height: 16),
               Text('Generating love quiz with AI…',
-                  style: TextStyle(color: Colors.white54)),
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.54))),
             ]))
           : _questions.isEmpty
               ? Center(
                   child: Text('Could not load quiz.',
-                      style: GoogleFonts.outfit(color: Colors.white54)))
+                      style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))))
               : _finished
                   ? _buildResult()
                   : FadeTransition(opacity: _fadeCtrl, child: _buildQuestion()),
@@ -204,7 +204,7 @@ class _LoveQuizPageState extends State<LoveQuizPage>
         ...List.generate(options.length, (i) {
           Color borderColor = Colors.white12;
           Color bgColor = Colors.white.withValues(alpha: 0.03);
-          Color textColor = Colors.white70;
+          Color textColor = Colors.white.withValues(alpha: 0.7);
           if (_answered) {
             if (i == correct) {
               borderColor = Colors.greenAccent;
@@ -309,7 +309,7 @@ class _LoveQuizPageState extends State<LoveQuizPage>
             style: GoogleFonts.outfit(color: Colors.pinkAccent, fontSize: 16)),
         const SizedBox(height: 8),
         Text('You got $_score hearts from Zero Two~ ??',
-            style: GoogleFonts.outfit(color: Colors.white54, fontSize: 14),
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 14),
             textAlign: TextAlign.center),
         const SizedBox(height: 32),
         ElevatedButton(

@@ -245,8 +245,8 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new,
-              color: Colors.white70, size: 20),
+          icon: Icon(Icons.arrow_back_ios_new,
+              color: Colors.white.withValues(alpha: 0.7), size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('Budget Coach',
@@ -266,7 +266,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
           indicatorColor: _accent,
           indicatorSize: TabBarIndicatorSize.label,
           labelColor: _accent,
-          unselectedLabelColor: Colors.white38,
+          unselectedLabelColor: Colors.white.withValues(alpha: 0.38),
           labelStyle:
               GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 14),
           tabs: const [
@@ -358,7 +358,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
                   children: [
                     Text('TOTAL SAVINGS',
                         style: GoogleFonts.outfit(
-                            color: Colors.white54,
+                            color: Colors.white.withValues(alpha: 0.54),
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 1.2)),
@@ -426,7 +426,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
           children: [
             Text(label,
                 style: GoogleFonts.outfit(
-                    color: Colors.white38,
+                    color: Colors.white.withValues(alpha: 0.38),
                     fontSize: 10,
                     fontWeight: FontWeight.w600)),
             Text(_money(val),
@@ -463,8 +463,8 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
             Colors.white.withValues(alpha: 0.05),
             Colors.white.withValues(alpha: 0.02)
           ]),
-          borderGradient: const LinearGradient(
-              colors: [Colors.white24, Colors.transparent]),
+          borderGradient: LinearGradient(
+              colors: [Colors.white.withValues(alpha: 0.24), Colors.transparent]),
           child: Row(
             children: [
               Expanded(
@@ -507,7 +507,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
                             Expanded(
                                 child: Text(e.key,
                                     style: GoogleFonts.outfit(
-                                        color: Colors.white70,
+                                        color: Colors.white.withValues(alpha: 0.7),
                                         fontSize: 13,
                                         fontWeight: FontWeight.w500))),
                             Text('$pct%',
@@ -655,7 +655,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
                   padding: const EdgeInsets.only(top: 4),
                   child: Text('$dateStr • ${tx.category}',
                       style: GoogleFonts.outfit(
-                          color: Colors.white38, fontSize: 12)),
+                          color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
                 ),
                 trailing: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -667,8 +667,8 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
                             fontWeight: FontWeight.w900,
                             fontSize: 18)),
                     if (tx.notes?.isNotEmpty ?? false)
-                      const Icon(Icons.notes_rounded,
-                          color: Colors.white24, size: 12),
+                      Icon(Icons.notes_rounded,
+                          color: Colors.white.withValues(alpha: 0.24), size: 12),
                   ],
                 ),
               ),
@@ -760,7 +760,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
                       Text(
                           '${_money(g.currentAmount)} of ${_money(g.targetAmount)} saved',
                           style: GoogleFonts.outfit(
-                              color: Colors.white38, fontSize: 12)),
+                              color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
                     ],
                   ),
                 ),
@@ -850,7 +850,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
             const SizedBox(height: 8),
             Text(sub,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.outfit(color: Colors.white38, fontSize: 14)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 14)),
           ],
         ),
       ),
@@ -867,7 +867,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: GoogleFonts.outfit(
-            color: Colors.white24, fontWeight: FontWeight.w400),
+            color: Colors.white.withValues(alpha: 0.24), fontWeight: FontWeight.w400),
         prefixIcon: Icon(icon, color: _accent.withValues(alpha: 0.5), size: 20),
         filled: true,
         fillColor: Colors.white.withValues(alpha: 0.05),
@@ -917,7 +917,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
                   Text(
                       'You are saving more than 60% of users this week! Keep it up, Darling~ 💕',
                       style: GoogleFonts.outfit(
-                          color: Colors.white70, fontSize: 13, height: 1.4)),
+                          color: Colors.white.withValues(alpha: 0.7), fontSize: 13, height: 1.4)),
                 ],
               ),
             ),
@@ -992,7 +992,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
                   IconButton(
                     onPressed: () => Navigator.pop(sheetContext),
                     icon:
-                        const Icon(Icons.close_rounded, color: Colors.white54),
+                        Icon(Icons.close_rounded, color: Colors.white.withValues(alpha: 0.54)),
                   ),
                 ],
               ),
@@ -1103,13 +1103,13 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: selected ? color : Colors.white38, size: 18),
+              Icon(icon, color: selected ? color : Colors.white.withValues(alpha: 0.38), size: 18),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(label,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.outfit(
-                        color: selected ? color : Colors.white38,
+                        color: selected ? color : Colors.white.withValues(alpha: 0.38),
                         fontSize: 12,
                         fontWeight: FontWeight.w800)),
               ),
@@ -1158,7 +1158,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
                             fontWeight: FontWeight.w900)),
                     Text('We found ${transactions.length} entries for you.',
                         style: GoogleFonts.outfit(
-                            color: Colors.white38, fontSize: 13)),
+                            color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
                   ],
                 ),
                 const Spacer(),
@@ -1169,8 +1169,8 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
                     decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.05),
                         shape: BoxShape.circle),
-                    child: const Icon(Icons.close_rounded,
-                        color: Colors.white54, size: 20),
+                    child: Icon(Icons.close_rounded,
+                        color: Colors.white.withValues(alpha: 0.54), size: 20),
                   ),
                 ),
               ],
@@ -1200,7 +1200,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
                       subtitle: Text(
                           '${DateFormat('MMM dd').format(tx.date)} • ${tx.category}',
                           style: GoogleFonts.outfit(
-                              color: Colors.white38, fontSize: 11)),
+                              color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
                       trailing: Text(
                           '${tx.type == TransactionType.income ? '+' : '-'}${_money(tx.amount)}',
                           style: GoogleFonts.outfit(

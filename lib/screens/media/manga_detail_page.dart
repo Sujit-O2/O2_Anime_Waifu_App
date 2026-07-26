@@ -215,7 +215,7 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
               _statusColor(manga.status),
               icon: Icons.circle,
             ),
-            if (manga.year != null) _infoBadge('${manga.year}', Colors.white38),
+            if (manga.year != null) _infoBadge('${manga.year}', Colors.white.withValues(alpha: 0.38)),
             _infoBadge(manga.contentRating.toUpperCase(), Colors.blueGrey),
           ]),
           const SizedBox(height: 14),

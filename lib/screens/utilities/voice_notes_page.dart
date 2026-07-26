@@ -113,8 +113,8 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: Row(children: [
             IconButton(
-                icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                    color: Colors.white54, size: 20),
+                icon: Icon(Icons.arrow_back_ios_new_rounded,
+                    color: Colors.white.withValues(alpha: 0.54), size: 20),
                 onPressed: () => Navigator.pop(context)),
             const Spacer(),
             Text('📓 Voice Notes',
@@ -168,7 +168,7 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
                             decoration: InputDecoration(
                               hintText: 'Note title...',
                               hintStyle:
-                                  GoogleFonts.outfit(color: Colors.white30),
+                                  GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30)),
                               border: InputBorder.none,
                               contentPadding: EdgeInsets.zero,
                             ),
@@ -177,12 +177,12 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
                           TextField(
                             controller: _contentCtrl,
                             style: GoogleFonts.outfit(
-                                color: Colors.white70, fontSize: 14),
+                                color: Colors.white.withValues(alpha: 0.7), fontSize: 14),
                             maxLines: 4,
                             decoration: InputDecoration(
                               hintText: 'What\'s on your mind, Darling?',
                               hintStyle: GoogleFonts.outfit(
-                                  color: Colors.white24, fontSize: 13),
+                                  color: Colors.white.withValues(alpha: 0.24), fontSize: 13),
                               border: InputBorder.none,
                               contentPadding: EdgeInsets.zero,
                             ),
@@ -234,11 +234,11 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
                           const SizedBox(height: 16),
                           Text('No notes yet, Darling~',
                               style: GoogleFonts.outfit(
-                                  color: Colors.white38, fontSize: 16)),
+                                  color: Colors.white.withValues(alpha: 0.38), fontSize: 16)),
                           const SizedBox(height: 6),
                           Text('Tap + to write your first one',
                               style: GoogleFonts.outfit(
-                                  color: Colors.white24, fontSize: 13)),
+                                  color: Colors.white.withValues(alpha: 0.24), fontSize: 13)),
                         ]))
                   : GridView.builder(
                       key: const ValueKey('voice_notes_grid'),
@@ -296,13 +296,13 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
                                         child: Text(note['content']?.toString() ?? '',
                                             overflow: TextOverflow.fade,
                                             style: GoogleFonts.outfit(
-                                                color: Colors.white70,
+                                                color: Colors.white.withValues(alpha: 0.7),
                                                 fontSize: 12,
                                                 height: 1.5))),
                                     if (ts != null)
                                       Text('${ts.day}/${ts.month}',
                                           style: GoogleFonts.outfit(
-                                              color: Colors.white38,
+                                              color: Colors.white.withValues(alpha: 0.38),
                                               fontSize: 10)),
                                   ]),
                             ),

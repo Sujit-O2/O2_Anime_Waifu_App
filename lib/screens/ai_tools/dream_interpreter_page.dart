@@ -115,8 +115,8 @@ class _DreamInterpreterPageState extends State<DreamInterpreterPage> {
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: Row(children: [
                 IconButton(
-                  icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                      color: Colors.white54, size: 20),
+                  icon: Icon(Icons.arrow_back_ios_new_rounded,
+                      color: Colors.white.withValues(alpha: 0.54), size: 20),
                   onPressed: () => Navigator.pop(context),
                 ),
                 const Spacer(),
@@ -139,7 +139,7 @@ class _DreamInterpreterPageState extends State<DreamInterpreterPage> {
                   children: <Widget>[
                     Text('Dream archive',
                         style: GoogleFonts.outfit(
-                            color: Colors.white54,
+                            color: Colors.white.withValues(alpha: 0.54),
                             fontSize: 12,
                             letterSpacing: 1.2,
                             fontWeight: FontWeight.w700)),
@@ -195,7 +195,7 @@ class _DreamInterpreterPageState extends State<DreamInterpreterPage> {
                   style: GoogleFonts.outfit(color: Colors.white, fontSize: 14),
                   decoration: InputDecoration(
                     hintText: 'Describe your dream...',
-                    hintStyle: GoogleFonts.outfit(color: Colors.white38, fontSize: 13),
+                    hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13),
                     contentPadding: const EdgeInsets.all(16),
                     border: InputBorder.none,
                     suffixIcon: Padding(
@@ -249,7 +249,7 @@ class _DreamInterpreterPageState extends State<DreamInterpreterPage> {
                               children: <Widget>[
                                 Text('Dream',
                                     style: GoogleFonts.outfit(
-                                        color: Colors.white54,
+                                        color: Colors.white.withValues(alpha: 0.54),
                                         fontSize: 11,
                                         letterSpacing: 1.2,
                                         fontWeight: FontWeight.w700)),

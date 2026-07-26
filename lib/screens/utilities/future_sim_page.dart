@@ -97,13 +97,13 @@ class _FutureSimPageState extends State<FutureSimPage> with TickerProviderStateM
                         const SizedBox(height: 10),
                         Text('If I keep doing this,\nwhere will I be?', textAlign: TextAlign.center, style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
                         const SizedBox(height: 6),
-                        Text('Based on your habits, streaks & XP', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 12)),
+                        Text('Based on your habits, streaks & XP', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
                       ]),
                     ),
                     const SizedBox(height: 20),
 
                     // Time period buttons
-                    Text('SELECT TIME PERIOD', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+                    Text('SELECT TIME PERIOD', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                     const SizedBox(height: 10),
                     Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
                       _timeBtn('1 Month', 1),
@@ -138,9 +138,9 @@ class _FutureSimPageState extends State<FutureSimPage> with TickerProviderStateM
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text('🧠 AI Assessment (${_prediction['months']}mo)', style: GoogleFonts.outfit(color: Colors.deepPurpleAccent, fontSize: 14, fontWeight: FontWeight.w800)),
                             const SizedBox(height: 8),
-                            Text('${_prediction['personality']}', style: GoogleFonts.outfit(color: Colors.white70, fontSize: 13, fontStyle: FontStyle.italic, height: 1.5)),
+                            Text('${_prediction['personality']}', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13, fontStyle: FontStyle.italic, height: 1.5)),
                             const SizedBox(height: 12),
-                            Text('Projected Skills:', style: GoogleFonts.outfit(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.w700)),
+                            Text('Projected Skills:', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 12, fontWeight: FontWeight.w700)),
                             const SizedBox(height: 4),
                             ...(_prediction['skills'] as List).map((s) => Padding(
                               padding: const EdgeInsets.only(left: 8, bottom: 4),
@@ -161,7 +161,7 @@ class _FutureSimPageState extends State<FutureSimPage> with TickerProviderStateM
                     : _selectedMonths >= 12
                       ? '"A whole year together? I\'ll make sure it\'s amazing, Darling~ 💕"'
                       : '"Your future is looking bright, Darling! Keep going~"',
-                  style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12, fontStyle: FontStyle.italic, height: 1.5),
+                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12, fontStyle: FontStyle.italic, height: 1.5),
                 )),
               ]),
             ),
@@ -198,7 +198,7 @@ class _FutureSimPageState extends State<FutureSimPage> with TickerProviderStateM
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(color: c.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(14), border: Border.all(color: c.withValues(alpha: 0.2))),
         child: Row(children: [
-          Expanded(child: Text(label, style: GoogleFonts.outfit(color: Colors.white60, fontSize: 12, fontWeight: FontWeight.w600))),
+          Expanded(child: Text(label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 12, fontWeight: FontWeight.w600))),
           Text(value, style: GoogleFonts.outfit(color: c, fontSize: 12, fontWeight: FontWeight.w800)),
         ]),
       ),

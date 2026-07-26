@@ -244,7 +244,7 @@ class _TapReactionState extends State<TapReactionPage> {
                             !_missed)
                           Text('Get ready…',
                               style: GoogleFonts.outfit(
-                                  color: Colors.white70,
+                                  color: Colors.white.withValues(alpha: 0.7),
                                   fontSize: 22,
                                   fontWeight: FontWeight.w600)),
                         if (_tooEarly)
@@ -317,7 +317,7 @@ class _TapReactionState extends State<TapReactionPage> {
                           ),
                         Text('Round ${_round + 1} / $_roundsPerLevel',
                             style: GoogleFonts.outfit(
-                                color: Colors.white54, fontSize: 13)),
+                                color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
                       ])),
                     )),
         ]),
