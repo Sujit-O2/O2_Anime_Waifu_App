@@ -127,7 +127,7 @@ class _WhackAMolePageState extends State<WhackAMolePage>
       context: context,
       barrierDismissible: false,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1A0025),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('🎮 Game Over', style: GoogleFonts.outfit(color: const Color(0xFFFF0057), fontSize: 22)),
         content: Column(
           mainAxisSize: MainAxisSize.min,

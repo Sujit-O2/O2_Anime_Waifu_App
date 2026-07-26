@@ -136,7 +136,7 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
     final waterPct =
         _waterGoal > 0 ? (_waterGlasses / _waterGoal).clamp(0.0, 1.0) : 0.0;
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A16),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
           child: Column(children: [
         _buildHeader(),

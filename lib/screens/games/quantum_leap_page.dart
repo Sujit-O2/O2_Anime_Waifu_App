@@ -95,9 +95,9 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A1A),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0A0A1A),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('⚡ Quantum Leap',
             style: GoogleFonts.orbitron(
                 color: const Color(0xFF44DDFF), fontWeight: FontWeight.bold)),

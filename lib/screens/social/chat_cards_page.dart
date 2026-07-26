@@ -63,7 +63,7 @@ class _ChatCardsPageState extends State<ChatCardsPage>
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1A0025),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('${template['icon']} ${template['title']}', style: GoogleFonts.outfit(color: Colors.white)),
         content: TextField(
           controller: textCtrl,

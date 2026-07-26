@@ -134,9 +134,9 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A1A),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0A0A1A),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('👻 Phantom Echo',
             style: GoogleFonts.orbitron(
                 color: const Color(0xFFCC44FF), fontWeight: FontWeight.bold)),

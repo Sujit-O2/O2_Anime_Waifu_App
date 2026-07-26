@@ -139,7 +139,7 @@ class _MemoryStackPageState extends State<MemoryStackPage>
     ];
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A1A),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: WaifuBackground(
         opacity: 0.07,
         tint: const Color(0xFF080C18),

@@ -66,9 +66,9 @@ class _MemoryExplorerPageState extends State<MemoryExplorerPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0D1A),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0D0D1A),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('Memory Explorer',
             style: GoogleFonts.outfit(
                 color: Colors.white,

@@ -139,7 +139,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
 
     await showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A1B2E),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -294,7 +294,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
   void _showResultDetails(KnowledgeSearchResult result) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A1B2E),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),

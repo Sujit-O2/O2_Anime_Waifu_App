@@ -478,7 +478,7 @@ class _DownloadsPageState extends State<DownloadsPage>
     showDialog(
         context: context,
         builder: (_) => AlertDialog(
-              backgroundColor: const Color(0xFF1A1A2E),
+              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20)),
               title: Text('Delete Download?',
