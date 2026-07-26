@@ -71,12 +71,12 @@ class _ChatCardsPageState extends State<ChatCardsPage>
           style: GoogleFonts.outfit(color: Colors.white),
           decoration: InputDecoration(
             hintText: 'Write your message...',
-            hintStyle: GoogleFonts.outfit(color: Colors.white38),
-            border: const OutlineInputBorder(borderSide: BorderSide(color: Colors.white24)),
+            hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)),
+            border: OutlineInputBorder(borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.24))),
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel', style: TextStyle(color: Colors.white54))),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text('Cancel', style: TextStyle(color: Colors.white.withValues(alpha: 0.54)))),
           TextButton(
             onPressed: () {
               if (textCtrl.text.trim().isNotEmpty) {

@@ -668,7 +668,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.outfit(
-                                    color: Colors.white60,
+                                    color: Colors.white.withValues(alpha: 0.60),
                                     fontSize: _isUltraCompactScreen ? 10.5 : 11.5,
                                   ),
                                 ),
@@ -728,7 +728,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                     Text(
                       'Shelf mood',
                       style: GoogleFonts.outfit(
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -750,7 +750,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                     Text(
                       'Save favorites, switch sources, and keep your next chapter close.',
                       style: GoogleFonts.outfit(
-                        color: Colors.white60,
+                        color: Colors.white.withValues(alpha: 0.60),
                         fontSize: 12,
                         height: 1.35,
                       ),
@@ -783,7 +783,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                     Text(
                       'Visible',
                       style: GoogleFonts.outfit(
-                        color: Colors.white54,
+                        color: Colors.white.withValues(alpha: 0.54),
                         fontSize: 11,
                       ),
                     ),
@@ -1090,7 +1090,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                 'All',
                 style: GoogleFonts.outfit(
                   color:
-                      _selectedGenreId == null ? Colors.white : Colors.white70,
+                      _selectedGenreId == null ? Colors.white : Colors.white.withValues(alpha: 0.7),
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -1114,7 +1114,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                     style: GoogleFonts.outfit(
                       color: _selectedGenreId == entry.key
                           ? Colors.white
-                          : Colors.white70,
+                          : Colors.white.withValues(alpha: 0.7),
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
@@ -1210,10 +1210,10 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                   ? const CircularProgressIndicator(color: Color(0xFFBB52FF))
                   : TextButton.icon(
                       onPressed: _loadMoreTrending,
-                      icon: const Icon(Icons.expand_more_rounded,
-                          color: Colors.white54),
+                      icon: Icon(Icons.expand_more_rounded,
+                          color: Colors.white.withValues(alpha: 0.54)),
                       label: Text('Load More',
-                          style: GoogleFonts.outfit(color: Colors.white54)),
+                          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
                     ),
             ),
           ),
@@ -1307,7 +1307,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                         style: GoogleFonts.outfit(
                             color: manga.status == 'ongoing'
                                 ? Colors.greenAccent
-                                : Colors.white54,
+                                : Colors.white.withValues(alpha: 0.54),
                             fontSize: 7,
                             fontWeight: FontWeight.bold)),
                   ),
@@ -1326,7 +1326,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
           if (manga.tags.isNotEmpty)
             Text(
               manga.tags.take(2).join(' · '),
-              style: GoogleFonts.outfit(color: Colors.white38, fontSize: 9),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 9),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -1349,7 +1349,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
       child: Text(
         safeTitle.isNotEmpty ? safeTitle[0].toUpperCase() : '?',
         style: GoogleFonts.outfit(
-            color: Colors.white38, fontSize: 36, fontWeight: FontWeight.w900),
+            color: Colors.white.withValues(alpha: 0.38), fontSize: 36, fontWeight: FontWeight.w900),
       ),
     );
   }

@@ -288,7 +288,7 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage>
             glowColor: rewardColor,
             child: Row(
               children: [
-                Text(r['emoji'] as String, style: TextStyle(fontSize: 28, color: unlocked ? null : Colors.white30)),
+                Text(r['emoji'] as String, style: TextStyle(fontSize: 28, color: unlocked ? null : Colors.white.withValues(alpha: 0.30))),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

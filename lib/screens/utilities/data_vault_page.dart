@@ -284,13 +284,13 @@ class _DataVaultPageState extends State<DataVaultPage>
                 color: Colors.redAccent, fontWeight: FontWeight.w800)),
         content: Text(
           'This will permanently delete ALL your data from the cloud database ? chat history, notes, XP, achievements, everything.\n\nThis cannot be undone.',
-          style: GoogleFonts.outfit(color: Colors.white70, height: 1.5),
+          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), height: 1.5),
         ),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
               child: Text('Cancel',
-                  style: GoogleFonts.outfit(color: Colors.white38))),
+                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)))),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
@@ -353,12 +353,12 @@ class _DataVaultPageState extends State<DataVaultPage>
                     color: Colors.white, fontWeight: FontWeight.w800)),
             content: Text(
                 'This will permanently delete this data from the cloud. Are you sure?',
-                style: GoogleFonts.outfit(color: Colors.white60, height: 1.5)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), height: 1.5)),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context, false),
                 child: Text('Cancel',
-                    style: GoogleFonts.outfit(color: Colors.white38)),
+                    style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
               ),
               ElevatedButton(
                 onPressed: () => Navigator.pop(context, true),
@@ -410,8 +410,8 @@ class _DataVaultPageState extends State<DataVaultPage>
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: Colors.white12),
                       ),
-                      child: const Icon(Icons.arrow_back_ios_new,
-                          color: Colors.white60, size: 16),
+                      child: Icon(Icons.arrow_back_ios_new,
+                          color: Colors.white.withValues(alpha: 0.60), size: 16),
                     ),
                   ),
                   const SizedBox(width: 14),
@@ -439,7 +439,7 @@ class _DataVaultPageState extends State<DataVaultPage>
                           Text(
                               'All cloud data ? ${uid != null ? '${uid.substring(0, 8)}...' : 'Not signed in'}',
                               style: GoogleFonts.outfit(
-                                  color: Colors.white24, fontSize: 10)),
+                                  color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
                         ]),
                   ),
                   if (!_loading)
@@ -453,8 +453,8 @@ class _DataVaultPageState extends State<DataVaultPage>
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: Colors.white12),
                         ),
-                        child: const Icon(Icons.refresh_rounded,
-                            color: Colors.white38, size: 18),
+                        child: Icon(Icons.refresh_rounded,
+                            color: Colors.white.withValues(alpha: 0.38), size: 18),
                       ),
                     ),
                 ]),
@@ -478,7 +478,7 @@ class _DataVaultPageState extends State<DataVaultPage>
                   child: Text(
                     'Deleting data here removes it permanently from the cloud. Local cached data may remain until app restart.',
                     style: GoogleFonts.outfit(
-                        color: Colors.white54, fontSize: 11, height: 1.4),
+                        color: Colors.white.withValues(alpha: 0.54), fontSize: 11, height: 1.4),
                   ),
                 ),
               ]),
@@ -497,12 +497,12 @@ class _DataVaultPageState extends State<DataVaultPage>
                               strokeWidth: 2, color: Colors.redAccent),
                           const SizedBox(height: 14),
                           Text('Reading cloud data...',
-                              style: GoogleFonts.outfit(color: Colors.white38)),
+                              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
                         ]))
                   : uid == null
                       ? Center(
                           child: Text('Please sign in to view your data vault.',
-                              style: GoogleFonts.outfit(color: Colors.white38)))
+                              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))))
                       : ListView.builder(
                           padding: const EdgeInsets.fromLTRB(16, 4, 16, 100),
                           itemCount: _defs.length,
@@ -563,7 +563,7 @@ class _DataVaultPageState extends State<DataVaultPage>
                   color: cat.def.color.withValues(alpha: hasData ? 0.3 : 0.1)),
             ),
             child: Icon(cat.def.icon,
-                color: hasData ? cat.def.color : Colors.white24, size: 22),
+                color: hasData ? cat.def.color : Colors.white.withValues(alpha: 0.24), size: 22),
           ),
           const SizedBox(width: 14),
 
@@ -573,13 +573,13 @@ class _DataVaultPageState extends State<DataVaultPage>
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(cat.def.label,
                   style: GoogleFonts.outfit(
-                      color: hasData ? Colors.white : Colors.white38,
+                      color: hasData ? Colors.white : Colors.white.withValues(alpha: 0.38),
                       fontSize: 13,
                       fontWeight: FontWeight.w700)),
               const SizedBox(height: 2),
               Text(cat.def.subtitle,
                   style:
-                      GoogleFonts.outfit(color: Colors.white30, fontSize: 11)),
+                      GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 11)),
               if (hasData) ...[
                 const SizedBox(height: 4),
                 Row(children: [
@@ -604,14 +604,14 @@ class _DataVaultPageState extends State<DataVaultPage>
                     const SizedBox(width: 8),
                     Text('Updated ${cat.lastUpdated}',
                         style: GoogleFonts.outfit(
-                            color: Colors.white24, fontSize: 10)),
+                            color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
                   ],
                 ]),
               ] else ...[
                 const SizedBox(height: 4),
                 Text('No data stored',
                     style: GoogleFonts.outfit(
-                        color: Colors.white24, fontSize: 11)),
+                        color: Colors.white.withValues(alpha: 0.24), fontSize: 11)),
               ],
             ]),
           ),

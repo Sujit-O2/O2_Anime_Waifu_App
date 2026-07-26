@@ -148,7 +148,7 @@ class _WritingHelperPageState extends State<WritingHelperPage>
                     child: Container(
                       width: 36, height: 36,
                       decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white12)),
-                      child: const Icon(Icons.arrow_back_ios_new, color: Colors.white60, size: 16)),
+                      child: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.60), size: 16)),
                   ),
                   const SizedBox(width: 12),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -170,7 +170,7 @@ class _WritingHelperPageState extends State<WritingHelperPage>
                 padding: const EdgeInsets.all(16),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   // ── Type Selection ──
-                  Text('TYPE OF WRITING', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+                  Text('TYPE OF WRITING', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                   const SizedBox(height: 8),
                   SizedBox(
                     height: 60,
@@ -195,7 +195,7 @@ class _WritingHelperPageState extends State<WritingHelperPage>
                             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                               Text(t['emoji'] as String, style: const TextStyle(fontSize: 20)),
                               const SizedBox(height: 2),
-                              Text(t['label'] as String, style: GoogleFonts.outfit(color: sel ? color : Colors.white38, fontSize: 9, fontWeight: FontWeight.w700)),
+                              Text(t['label'] as String, style: GoogleFonts.outfit(color: sel ? color : Colors.white.withValues(alpha: 0.38), fontSize: 9, fontWeight: FontWeight.w700)),
                             ]),
                           ),
                         );
@@ -205,7 +205,7 @@ class _WritingHelperPageState extends State<WritingHelperPage>
                   const SizedBox(height: 14),
 
                   // ── Tone Selection ──
-                  Text('TONE', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+                  Text('TONE', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                   const SizedBox(height: 8),
                   Wrap(spacing: 8, runSpacing: 6, children: _tones.asMap().entries.map((e) {
                     final sel = e.key == _selectedTone;
@@ -220,14 +220,14 @@ class _WritingHelperPageState extends State<WritingHelperPage>
                           border: Border.all(color: sel ? Colors.pinkAccent.withValues(alpha: 0.5) : Colors.white12),
                         ),
                         child: Text('${e.value['emoji']} ${e.value['label']}',
-                          style: GoogleFonts.outfit(color: sel ? Colors.pinkAccent : Colors.white54, fontSize: 11, fontWeight: sel ? FontWeight.bold : FontWeight.normal)),
+                          style: GoogleFonts.outfit(color: sel ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.54), fontSize: 11, fontWeight: sel ? FontWeight.bold : FontWeight.normal)),
                       ),
                     );
                   }).toList()),
                   const SizedBox(height: 14),
 
                   // ── Input ──
-                  Text('TOPIC OR PROMPT', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+                  Text('TOPIC OR PROMPT', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                   const SizedBox(height: 8),
                   Container(
                     decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.04), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.purpleAccent.withValues(alpha: 0.15))),
@@ -237,7 +237,7 @@ class _WritingHelperPageState extends State<WritingHelperPage>
                       style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
                       cursorColor: Colors.purpleAccent,
                       decoration: InputDecoration(border: InputBorder.none, contentPadding: const EdgeInsets.all(14),
-                        hintText: 'What should I write about?…', hintStyle: GoogleFonts.outfit(color: Colors.white24)),
+                        hintText: 'What should I write about?…', hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24))),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -279,10 +279,10 @@ class _WritingHelperPageState extends State<WritingHelperPage>
                         Row(children: [
                           Text('📝 Result', style: GoogleFonts.outfit(color: Colors.purpleAccent, fontSize: 12, fontWeight: FontWeight.w800)),
                           const Spacer(),
-                          Text('${_result.split(' ').length} words', style: GoogleFonts.outfit(color: Colors.white24, fontSize: 10)),
+                          Text('${_result.split(' ').length} words', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
                         ]),
                         const SizedBox(height: 10),
-                        Text(_result, style: GoogleFonts.outfit(color: Colors.white70, fontSize: 13, height: 1.7)),
+                        Text(_result, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13, height: 1.7)),
                       ]),
                     ),
                     const SizedBox(height: 6),
@@ -293,7 +293,7 @@ class _WritingHelperPageState extends State<WritingHelperPage>
                   // ── History ──
                   if (_history.isNotEmpty) ...[
                     const SizedBox(height: 20),
-                    Text('RECENT WRITINGS', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+                    Text('RECENT WRITINGS', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                     const SizedBox(height: 8),
                     ..._history.take(5).map((h) => Container(
                       margin: const EdgeInsets.only(bottom: 6),
@@ -304,8 +304,8 @@ class _WritingHelperPageState extends State<WritingHelperPage>
                         const SizedBox(width: 8),
                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(h['topic']?.toString() ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(color: Colors.white60, fontSize: 12, fontWeight: FontWeight.w600)),
-                          Text('${h['type']} • ${h['tone']}', style: GoogleFonts.outfit(color: Colors.white30, fontSize: 9)),
+                            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 12, fontWeight: FontWeight.w600)),
+                          Text('${h['type']} • ${h['tone']}', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 9)),
                         ])),
                       ]),
                     )),

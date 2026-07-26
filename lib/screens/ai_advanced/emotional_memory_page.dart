@@ -72,7 +72,7 @@ class _EmotionalMemoryPageState extends State<EmotionalMemoryPage> {
       case MemoryEmotion.angry: return Colors.redAccent;
       case MemoryEmotion.scared: return Colors.orangeAccent;
       case MemoryEmotion.amused: return Colors.yellowAccent;
-      case MemoryEmotion.neutral: return Colors.white38;
+      case MemoryEmotion.neutral: return Colors.white.withValues(alpha: 0.38);
     }
   }
 
@@ -94,8 +94,8 @@ class _EmotionalMemoryPageState extends State<EmotionalMemoryPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new,
-              color: Colors.white60, size: 18),
+          icon: Icon(Icons.arrow_back_ios_new,
+              color: Colors.white.withValues(alpha: 0.60), size: 18),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('🧠 Emotional Memory',
@@ -103,7 +103,7 @@ class _EmotionalMemoryPageState extends State<EmotionalMemoryPage> {
                 color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18)),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: Colors.white38),
+            icon: Icon(Icons.refresh_rounded, color: Colors.white.withValues(alpha: 0.38)),
             onPressed: _load,
           ),
         ],
@@ -153,7 +153,7 @@ class _EmotionalMemoryPageState extends State<EmotionalMemoryPage> {
                   decoration: InputDecoration(
                     hintText: 'What should I remember?',
                     hintStyle:
-                        GoogleFonts.outfit(color: Colors.white30, fontSize: 12),
+                        GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
                     filled: true,
                     fillColor: Colors.white.withValues(alpha: 0.04),
                     border: OutlineInputBorder(
@@ -188,7 +188,7 @@ class _EmotionalMemoryPageState extends State<EmotionalMemoryPage> {
                           ),
                           child: Text('${e.emoji} ${e.label}',
                               style: GoogleFonts.outfit(
-                                  color: sel ? c : Colors.white38,
+                                  color: sel ? c : Colors.white.withValues(alpha: 0.38),
                                   fontSize: 11)),
                         ),
                       );
@@ -199,7 +199,7 @@ class _EmotionalMemoryPageState extends State<EmotionalMemoryPage> {
                 Row(children: [
                   Text('Importance: ${(_importance * 10).round()}/10',
                       style: GoogleFonts.outfit(
-                          color: Colors.white54, fontSize: 11)),
+                          color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
                   Expanded(
                     child: Slider(
                       value: _importance,
@@ -242,10 +242,10 @@ class _EmotionalMemoryPageState extends State<EmotionalMemoryPage> {
                           const SizedBox(height: 12),
                           Text('No memories yet',
                               style: GoogleFonts.outfit(
-                                  color: Colors.white38, fontSize: 16)),
+                                  color: Colors.white.withValues(alpha: 0.38), fontSize: 16)),
                           Text('Add your first emotional memory above',
                               style: GoogleFonts.outfit(
-                                  color: Colors.white24, fontSize: 13)),
+                                  color: Colors.white.withValues(alpha: 0.24), fontSize: 13)),
                         ]))
                   : ListView.builder(
                       padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
@@ -314,12 +314,12 @@ class _EmotionalMemoryPageState extends State<EmotionalMemoryPage> {
                                         Text(
                                             '${(m.importance * 10).round()}/10',
                                             style: GoogleFonts.outfit(
-                                                color: Colors.white38,
+                                                color: Colors.white.withValues(alpha: 0.38),
                                                 fontSize: 10)),
                                         const Spacer(),
                                         Text(_timeAgo(m.timestamp),
                                             style: GoogleFonts.outfit(
-                                                color: Colors.white24,
+                                                color: Colors.white.withValues(alpha: 0.24),
                                                 fontSize: 10)),
                                       ]),
                                     ]),
@@ -331,7 +331,7 @@ class _EmotionalMemoryPageState extends State<EmotionalMemoryPage> {
                                   m.pinned
                                       ? Icons.push_pin_rounded
                                       : Icons.push_pin_outlined,
-                                  color: m.pinned ? c : Colors.white24,
+                                  color: m.pinned ? c : Colors.white.withValues(alpha: 0.24),
                                   size: 20,
                                 ),
                               ),
@@ -359,7 +359,7 @@ class _EmotionalMemoryPageState extends State<EmotionalMemoryPage> {
                 color: color, fontWeight: FontWeight.w800, fontSize: 14)),
         const SizedBox(width: 4),
         Text(label,
-            style: GoogleFonts.outfit(color: Colors.white54, fontSize: 11)),
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
       ]),
     );
   }

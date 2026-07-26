@@ -197,7 +197,7 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
             ),
             if (_berserkActive)
               Text('$_berserkSec s remaining',
-                  style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
             if (_exhausted)
               Text('Exhausted: $_exhaustSec s',
                   style: const TextStyle(color: Colors.grey, fontSize: 12)),
@@ -228,7 +228,7 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
   Widget _statBar(String label, double value, double max, Color color) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Text(label, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+        Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
         Text('${value.toInt()}',
             style: TextStyle(
                 color: color, fontWeight: FontWeight.bold, fontSize: 13)),
@@ -287,7 +287,7 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
         ),
         style: ElevatedButton.styleFrom(
           backgroundColor: canFire ? const Color(0xFFFF4400) : const Color(0xFF1A1A1A),
-          foregroundColor: canFire ? Colors.white : Colors.white38,
+          foregroundColor: canFire ? Colors.white : Colors.white.withValues(alpha: 0.38),
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
@@ -335,13 +335,13 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
             style: GoogleFonts.orbitron(
                 color: const Color(0xFFFF4400), fontSize: 11)),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           '• Transforms into a raging berserker for 8 seconds\n'
           '• Attack power ×2, Move speed ×1.3\n'
           '• Defense reduced — high risk, high reward!\n'
           '• 3-second exhaustion phase after berserk ends\n'
           '• 20-second cooldown — pure power fantasy',
-          style: TextStyle(color: Colors.white54, fontSize: 12, height: 1.6),
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12, height: 1.6),
         ),
       ]),
     );

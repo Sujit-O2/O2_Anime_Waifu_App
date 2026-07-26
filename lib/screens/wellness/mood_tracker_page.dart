@@ -191,8 +191,8 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: Colors.white12),
                   ),
-                  child: const Icon(Icons.arrow_back_ios_new,
-                      color: Colors.white60, size: 16),
+                  child: Icon(Icons.arrow_back_ios_new,
+                      color: Colors.white.withValues(alpha: 0.60), size: 16),
                 ),
               ),
               const SizedBox(width: 12),
@@ -214,8 +214,8 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
               ),
               GestureDetector(
                 onTap: _loadEntries,
-                child: const Icon(Icons.refresh_rounded,
-                    color: Colors.white38, size: 20),
+                child: Icon(Icons.refresh_rounded,
+                    color: Colors.white.withValues(alpha: 0.38), size: 20),
               ),
             ]),
           ),
@@ -236,7 +236,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
                             Text(
                               'Mood snapshot',
                               style: GoogleFonts.outfit(
-                                color: Colors.white70,
+                                color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -258,7 +258,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
                                   ? 'Start your first mood entry and build a clearer emotional history over time.'
                                   : 'You logged $_weeklyEntries entries in the last 7 days. Short notes help the pattern make sense later.',
                               style: GoogleFonts.outfit(
-                                color: Colors.white60,
+                                color: Colors.white.withValues(alpha: 0.60),
                                 fontSize: 12,
                                 height: 1.35,
                               ),
@@ -291,7 +291,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
                             Text(
                               'Entries',
                               style: GoogleFonts.outfit(
-                                color: Colors.white54,
+                                color: Colors.white.withValues(alpha: 0.54),
                                 fontSize: 11,
                               ),
                             ),
@@ -354,7 +354,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('How are you feeling?',
                   style: GoogleFonts.outfit(
-                      color: Colors.white54,
+                      color: Colors.white.withValues(alpha: 0.54),
                       fontSize: 12,
                       fontWeight: FontWeight.w700)),
               const SizedBox(height: 10),
@@ -396,7 +396,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
                                 style: GoogleFonts.outfit(
                                     color: sel
                                         ? Color(_moods[i]['color'] as int)
-                                        : Colors.white38,
+                                        : Colors.white.withValues(alpha: 0.38),
                                     fontSize: 8)),
                           ]),
                     ),
@@ -413,7 +413,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
                 decoration: InputDecoration(
                   hintText: 'Add a note... (optional)',
                   hintStyle:
-                      GoogleFonts.outfit(color: Colors.white30, fontSize: 12),
+                      GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
                   filled: true,
                   fillColor: Colors.white.withValues(alpha: 0.04),
                   border: OutlineInputBorder(
@@ -524,7 +524,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
                                               .isNotEmpty)
                                             Text(e['note'].toString(),
                                                 style: GoogleFonts.outfit(
-                                                    color: Colors.white54,
+                                                    color: Colors.white.withValues(alpha: 0.54),
                                                     fontSize: 12),
                                                 maxLines: 2,
                                                 overflow:
@@ -533,7 +533,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
                                   ),
                                   Text(_timeAgo(e['time'] as int),
                                       style: GoogleFonts.outfit(
-                                          color: Colors.white24, fontSize: 10)),
+                                          color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
                                 ]),
                               ),
                             );

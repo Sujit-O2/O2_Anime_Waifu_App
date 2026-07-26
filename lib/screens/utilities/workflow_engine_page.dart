@@ -181,7 +181,7 @@ class _WorkflowEnginePageState extends State<WorkflowEnginePage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70),
+            icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
             onPressed: () => Navigator.pop(context)),
         title: Text('WORKFLOW ENGINE',
             style: GoogleFonts.outfit(
@@ -220,7 +220,7 @@ class _WorkflowEnginePageState extends State<WorkflowEnginePage> {
                         fontWeight: FontWeight.w700)),
                 subtitle: Text('${steps.length} steps',
                     style: GoogleFonts.outfit(
-                        color: Colors.white38, fontSize: 11)),
+                        color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
                 trailing: ElevatedButton(
                   onPressed: () => _activate(i),
                   style: ElevatedButton.styleFrom(
@@ -270,7 +270,7 @@ class _WorkflowEnginePageState extends State<WorkflowEnginePage> {
                               : Colors.white.withValues(alpha: 0.05),
                           border: Border.all(
                               color:
-                                  done ? Colors.greenAccent : Colors.white24),
+                                  done ? Colors.greenAccent : Colors.white.withValues(alpha: 0.24)),
                         ),
                         child: done
                             ? const Icon(Icons.check_rounded,
@@ -281,7 +281,7 @@ class _WorkflowEnginePageState extends State<WorkflowEnginePage> {
                     title: Text(
                       e.value,
                       style: GoogleFonts.outfit(
-                        color: done ? Colors.white30 : Colors.white70,
+                        color: done ? Colors.white.withValues(alpha: 0.30) : Colors.white.withValues(alpha: 0.7),
                         fontSize: 12,
                         decoration: done ? TextDecoration.lineThrough : null,
                       ),

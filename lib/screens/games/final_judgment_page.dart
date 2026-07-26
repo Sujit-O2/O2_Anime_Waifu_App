@@ -182,7 +182,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
               style: GoogleFonts.orbitron(
                   color: _executing
                       ? const Color(0xFFFF2244)
-                      : Colors.white38,
+                      : Colors.white.withValues(alpha: 0.38),
                   fontSize: 11),
             ),
           ]),
@@ -220,7 +220,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
                       ? Colors.white12
                       : executable
                           ? const Color(0xFFFF2244)
-                          : Colors.white38,
+                          : Colors.white.withValues(alpha: 0.38),
                   size: 20),
               const SizedBox(width: 10),
               Expanded(
@@ -229,20 +229,20 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
                     Text(t['name'] as String,
                         style: TextStyle(
                             color: dead
-                                ? Colors.white24
+                                ? Colors.white.withValues(alpha: 0.24)
                                 : executable
                                     ? const Color(0xFFFF2244)
-                                    : Colors.white70,
+                                    : Colors.white.withValues(alpha: 0.7),
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                             decoration: dead ? TextDecoration.lineThrough : null)),
                     Text(dead ? 'DEAD' : '$hp/$maxHp',
                         style: TextStyle(
                             color: dead
-                                ? Colors.white24
+                                ? Colors.white.withValues(alpha: 0.24)
                                 : executable
                                     ? const Color(0xFFFF2244)
-                                    : Colors.white38,
+                                    : Colors.white.withValues(alpha: 0.38),
                             fontSize: 11)),
                   ]),
                   const SizedBox(height: 3),
@@ -273,8 +273,8 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
                       color: Colors.white12,
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const Text('HIT',
-                        style: TextStyle(color: Colors.white54, fontSize: 10)),
+                    child: Text('HIT',
+                        style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 10)),
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -297,7 +297,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
                       style: TextStyle(
                           color: executable && !_onCooldown
                               ? Colors.white
-                              : Colors.white24,
+                              : Colors.white.withValues(alpha: 0.24),
                           fontSize: 10,
                           fontWeight: FontWeight.bold),
                     ),
@@ -308,8 +308,8 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
           );
         }),
         const SizedBox(height: 4),
-        const Text('Tap HIT to damage enemies. EXECUTE appears when HP \u226420%',
-            style: TextStyle(color: Colors.white24, fontSize: 10)),
+        Text('Tap HIT to damage enemies. EXECUTE appears when HP \u226420%',
+            style: TextStyle(color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
       ]),
     );
   }
@@ -334,7 +334,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
         style: TextStyle(
             color: executableCount > 0 && !_onCooldown
                 ? const Color(0xFFFF2244)
-                : Colors.white54,
+                : Colors.white.withValues(alpha: 0.54),
             fontSize: 13),
         textAlign: TextAlign.center,
       ),
@@ -381,13 +381,13 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
             style: GoogleFonts.orbitron(
                 color: const Color(0xFFFF2244), fontSize: 11)),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           '• Instantly kills a target at or below 20% HP\n'
           '• Tap HIT to damage enemies, then EXECUTE to finish\n'
           '• Cannot execute healthy targets — requires setup!\n'
           '• 30-second cooldown after each execution\n'
           '• High skill ceiling: requires strategic damage setup',
-          style: TextStyle(color: Colors.white54, fontSize: 12, height: 1.6),
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12, height: 1.6),
         ),
       ]),
     );

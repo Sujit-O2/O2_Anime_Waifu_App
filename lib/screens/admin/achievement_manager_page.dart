@@ -101,7 +101,7 @@ class _AchievementManagerPageState extends State<AchievementManagerPage> {
         Icon(icon, color: const Color(0xFFEAB308).withValues(alpha: 0.7), size: 20),
         const SizedBox(height: 4),
         Text(value, style: GoogleFonts.orbitron(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
-        Text(label, style: GoogleFonts.outfit(fontSize: 10, color: Colors.white38)),
+        Text(label, style: GoogleFonts.outfit(fontSize: 10, color: Colors.white.withValues(alpha: 0.38))),
       ],
     );
   }
@@ -113,9 +113,9 @@ class _AchievementManagerPageState extends State<AchievementManagerPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.emoji_events_outlined, size: 48, color: Colors.white24),
+            Icon(Icons.emoji_events_outlined, size: 48, color: Colors.white.withValues(alpha: 0.24)),
             const SizedBox(height: 8),
-            Text('No achievements configured', style: GoogleFonts.outfit(fontSize: 14, color: Colors.white38)),
+            Text('No achievements configured', style: GoogleFonts.outfit(fontSize: 14, color: Colors.white.withValues(alpha: 0.38))),
           ],
         ),
       ),
@@ -142,15 +142,15 @@ class _AchievementManagerPageState extends State<AchievementManagerPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(a.title, style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: isUnlocked ? Colors.white : Colors.white54)),
+                Text(a.title, style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: isUnlocked ? Colors.white : Colors.white.withValues(alpha: 0.54))),
                 const SizedBox(height: 2),
-                Text(a.description, style: GoogleFonts.outfit(fontSize: 10, color: Colors.white38)),
+                Text(a.description, style: GoogleFonts.outfit(fontSize: 10, color: Colors.white.withValues(alpha: 0.38))),
               ],
             ),
           ),
           Icon(
             isUnlocked ? Icons.check_circle_rounded : Icons.lock_rounded,
-            color: isUnlocked ? const Color(0xFF22C55E) : Colors.white24,
+            color: isUnlocked ? const Color(0xFF22C55E) : Colors.white.withValues(alpha: 0.24),
             size: 20,
           ),
         ],

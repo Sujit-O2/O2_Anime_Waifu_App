@@ -142,7 +142,7 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
                   ),
                   const SizedBox(width: 6),
                   Text(_callDuration,
-                      style: GoogleFonts.outfit(color: Colors.white70, fontSize: 16)),
+                      style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 16)),
                 ]),
                 const Spacer(),
                 // Avatar with pulse rings
@@ -383,10 +383,10 @@ class _ControlBtn extends StatelessWidget {
                   : Colors.white.withValues(alpha: 0.06),
               border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
             ),
-            child: Icon(icon, color: isActive ? color : Colors.white38, size: 24),
+            child: Icon(icon, color: isActive ? color : Colors.white.withValues(alpha: 0.38), size: 24),
           ),
           const SizedBox(height: 6),
-          Text(label, style: GoogleFonts.outfit(color: Colors.white54, fontSize: 11)),
+          Text(label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
         ],
       ),
     );

@@ -196,7 +196,7 @@ class _CognitiveLoadDetectorPageState extends State<CognitiveLoadDetectorPage>
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       _label('MANUAL CALIBRATION', _stateColor),
       const SizedBox(height: 4),
-      const Text('How stressed are you right now?', style: TextStyle(color: Colors.white54, fontSize: 12)),
+      Text('How stressed are you right now?', style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
       Slider(
         value: _loadScore,
         onChanged: _manualSet,
@@ -204,9 +204,9 @@ class _CognitiveLoadDetectorPageState extends State<CognitiveLoadDetectorPage>
         inactiveColor: Colors.white12,
         divisions: 20,
       ),
-      const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Text('😌 Relaxed', style: TextStyle(color: Colors.white38, fontSize: 11)),
-        Text('😰 Overwhelmed', style: TextStyle(color: Colors.white38, fontSize: 11)),
+      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        Text('😌 Relaxed', style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
+        Text('😰 Overwhelmed', style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
       ]),
     ]),
   );
@@ -226,7 +226,7 @@ class _CognitiveLoadDetectorPageState extends State<CognitiveLoadDetectorPage>
   Widget _signal(String label, String value, bool alert) => Padding(
     padding: const EdgeInsets.only(bottom: 6),
     child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-      Text(label, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+      Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
       Text(value, style: TextStyle(color: alert ? Colors.orange : Colors.greenAccent, fontSize: 12, fontWeight: FontWeight.bold)),
     ]),
   );
@@ -239,11 +239,11 @@ class _CognitiveLoadDetectorPageState extends State<CognitiveLoadDetectorPage>
       ..._history.take(5).map((h) => Padding(
         padding: const EdgeInsets.only(bottom: 4),
         child: Row(children: [
-          Text(h['time'] as String, style: const TextStyle(color: Colors.white24, fontSize: 10)),
+          Text(h['time'] as String, style: TextStyle(color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
           const SizedBox(width: 8),
           Text(h['state'] as String, style: TextStyle(color: Color(_states[h['state']]!['color'] as int), fontSize: 11, fontWeight: FontWeight.bold)),
           const Spacer(),
-          Text('${((h['score'] as double) * 100).toInt()}%', style: const TextStyle(color: Colors.white38, fontSize: 11)),
+          Text('${((h['score'] as double) * 100).toInt()}%', style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
         ]),
       )),
     ]),

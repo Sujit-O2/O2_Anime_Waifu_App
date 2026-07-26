@@ -903,7 +903,7 @@ class _CouplesModePageState extends State<CouplesModePage>
         decoration: InputDecoration(
           hintText: 'Add a shared note...',
           hintStyle:
-              GoogleFonts.outfit(color: Colors.white30, fontSize: 12),
+              GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
           filled: true,
           fillColor: Colors.white.withValues(alpha: 0.04),
           border: OutlineInputBorder(
@@ -999,7 +999,7 @@ class _CouplesModePageState extends State<CouplesModePage>
         if (time.isNotEmpty)
           Text(time,
               style: GoogleFonts.outfit(
-                  color: Colors.white24, fontSize: 10)),
+                  color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
       ]),
     );
   }

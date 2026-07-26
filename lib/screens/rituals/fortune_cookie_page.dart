@@ -134,7 +134,7 @@ class _FortuneCookiePageState extends State<FortuneCookiePage>
                                 Text(
                                   'Fortune stream',
                                   style: GoogleFonts.outfit(
-                                    color: Colors.white70,
+                                    color: Colors.white.withValues(alpha: 0.7),
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -156,7 +156,7 @@ class _FortuneCookiePageState extends State<FortuneCookiePage>
                                       ? 'Start cracking to build a tiny archive of fortunes and signs.'
                                       : 'You have opened ${_history.length} cookies this session and kept the recent messages below.',
                                   style: GoogleFonts.outfit(
-                                    color: Colors.white60,
+                                    color: Colors.white.withValues(alpha: 0.60),
                                     fontSize: 12,
                                     height: 1.35,
                                   ),
@@ -188,7 +188,7 @@ class _FortuneCookiePageState extends State<FortuneCookiePage>
                                 Text(
                                   'Opened',
                                   style: GoogleFonts.outfit(
-                                    color: Colors.white54,
+                                    color: Colors.white.withValues(alpha: 0.54),
                                     fontSize: 11,
                                   ),
                                 ),
@@ -289,7 +289,7 @@ class _FortuneCookiePageState extends State<FortuneCookiePage>
                                 ? 'Tap for another fortune'
                                 : 'Tap the cookie',
                             style: GoogleFonts.outfit(
-                              color: Colors.white38,
+                              color: Colors.white.withValues(alpha: 0.38),
                               fontSize: 13,
                             ),
                           ),
@@ -321,7 +321,7 @@ class _FortuneCookiePageState extends State<FortuneCookiePage>
                             Text(
                               'Recent Fortunes',
                               style: GoogleFonts.outfit(
-                                color: Colors.white70,
+                                color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -335,7 +335,7 @@ class _FortuneCookiePageState extends State<FortuneCookiePage>
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: GoogleFonts.outfit(
-                                        color: Colors.white38,
+                                        color: Colors.white.withValues(alpha: 0.38),
                                         fontSize: 11,
                                       ),
                                     ),

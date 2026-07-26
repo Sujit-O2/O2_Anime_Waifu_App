@@ -107,7 +107,7 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             child: Row(children: [
               IconButton(
-                icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white54, size: 20),
+                icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white.withValues(alpha: 0.54), size: 20),
                 onPressed: () => Navigator.pop(context),
               ),
               const Spacer(),
@@ -142,7 +142,7 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
                   onSubmitted: _addItem,
                   decoration: InputDecoration(
                     hintText: 'Add a dream to our list~',
-                    hintStyle: GoogleFonts.outfit(color: Colors.white30, fontSize: 13),
+                    hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 13),
                     filled: true,
                     fillColor: Colors.white.withValues(alpha: 0.06),
                     border: OutlineInputBorder(
@@ -174,7 +174,7 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
                         padding: const EdgeInsets.all(16),
                         children: [
                           Center(child: Text('Start with one of these~',
-                              style: GoogleFonts.outfit(color: Colors.white54, fontSize: 13))),
+                              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13))),
                           const SizedBox(height: 12),
                           ..._suggestions.map((s) => GestureDetector(
                                 onTap: () => _addItem(s),
@@ -187,7 +187,7 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
                                     border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.2)),
                                   ),
                                   child: Text(s,
-                                      style: GoogleFonts.outfit(color: Colors.white70, fontSize: 14)),
+                                      style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 14)),
                                 ),
                               )),
                         ],
@@ -234,7 +234,7 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
                                       shape: BoxShape.circle,
                                       color: isDone ? Colors.pinkAccent : Colors.transparent,
                                       border: Border.all(
-                                          color: isDone ? Colors.pinkAccent : Colors.white38,
+                                          color: isDone ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.38),
                                           width: 2),
                                     ),
                                     child: isDone
@@ -245,7 +245,7 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
                                   Expanded(
                                     child: Text(item['text']?.toString() ?? '',
                                         style: GoogleFonts.outfit(
-                                          color: isDone ? Colors.white54 : Colors.white,
+                                          color: isDone ? Colors.white.withValues(alpha: 0.54) : Colors.white,
                                           fontSize: 14,
                                           decoration: isDone ? TextDecoration.lineThrough : null,
                                         )),

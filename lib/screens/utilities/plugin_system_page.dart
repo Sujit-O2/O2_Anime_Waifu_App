@@ -85,7 +85,7 @@ class _PluginSystemPageState extends State<PluginSystemPage>
         ])),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx),
-              child: Text('Cancel', style: GoogleFonts.outfit(color: Colors.white54))),
+              child: Text('Cancel', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54)))),
           TextButton(
             onPressed: () {
               if (nameCtrl.text.isNotEmpty && triggerCtrl.text.isNotEmpty) {
@@ -113,7 +113,7 @@ class _PluginSystemPageState extends State<PluginSystemPage>
       style: GoogleFonts.outfit(color: Colors.white, fontSize: 14),
       cursorColor: Colors.cyanAccent,
       decoration: InputDecoration(
-        hintText: hint, hintStyle: GoogleFonts.outfit(color: Colors.white24),
+        hintText: hint, hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
         prefixIcon: Icon(icon, color: Colors.cyanAccent.withValues(alpha: 0.6), size: 18),
         filled: true, fillColor: Colors.white.withValues(alpha: 0.05),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
@@ -148,7 +148,7 @@ class _PluginSystemPageState extends State<PluginSystemPage>
                       child: Container(
                         width: 36, height: 36,
                         decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white12)),
-                        child: const Icon(Icons.arrow_back_ios_new, color: Colors.white60, size: 16)),
+                        child: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.60), size: 16)),
                     ),
                     const SizedBox(width: 12),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -175,7 +175,7 @@ class _PluginSystemPageState extends State<PluginSystemPage>
                       onChanged: (v) => setState(() => _searchQuery = v),
                       style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
                       cursorColor: Colors.cyanAccent,
-                      decoration: InputDecoration(hintText: 'Search plugins...', hintStyle: GoogleFonts.outfit(color: Colors.white24), border: InputBorder.none, icon: const Icon(Icons.search, color: Colors.white30, size: 18)),
+                      decoration: InputDecoration(hintText: 'Search plugins...', hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)), border: InputBorder.none, icon: Icon(Icons.search, color: Colors.white.withValues(alpha: 0.30), size: 18)),
                     ),
                   ),
                 ),
@@ -186,7 +186,7 @@ class _PluginSystemPageState extends State<PluginSystemPage>
                       ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
                           const Text('🔌', style: TextStyle(fontSize: 48)),
                           const SizedBox(height: 12),
-                          Text('No plugins found', style: GoogleFonts.outfit(color: Colors.white30, fontSize: 14)),
+                          Text('No plugins found', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 14)),
                         ]))
                       : ListView.builder(
                           padding: const EdgeInsets.all(16),
@@ -209,7 +209,7 @@ class _PluginSystemPageState extends State<PluginSystemPage>
                     const SizedBox(width: 10),
                     Expanded(child: Text(
                       '"Want to add a new ability, Darling? Plugins let me do even more for you~"',
-                      style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12, fontStyle: FontStyle.italic, height: 1.5),
+                      style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12, fontStyle: FontStyle.italic, height: 1.5),
                     )),
                   ]),
                 ),
@@ -246,8 +246,8 @@ class _PluginSystemPageState extends State<PluginSystemPage>
                     child: Text('BUILT-IN', style: GoogleFonts.outfit(color: Colors.cyanAccent, fontSize: 8, fontWeight: FontWeight.w700))),
                 ],
               ]),
-              Text('Trigger: "${p['trigger']}"', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11)),
-              if ((p['desc'] ?? '').isNotEmpty) Text(p['desc'], style: GoogleFonts.outfit(color: Colors.white54, fontSize: 10)),
+              Text('Trigger: "${p['trigger']}"', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
+              if ((p['desc'] ?? '').isNotEmpty) Text(p['desc'], style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 10)),
             ])),
             Switch(
               value: p['enabled'] == true,

@@ -74,7 +74,7 @@ class _LifeSimPageState extends State<LifeSimPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('HER LIFE',
@@ -108,7 +108,7 @@ class _LifeSimPageState extends State<LifeSimPage> {
                   color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900)),
               const SizedBox(height: 4),
               Text(_currentActivity, style: GoogleFonts.outfit(
-                  color: Colors.white70, fontSize: 14)),
+                  color: Colors.white.withValues(alpha: 0.7), fontSize: 14)),
               const SizedBox(height: 16),
               // Stats
               Row(
@@ -166,7 +166,7 @@ class _LifeSimPageState extends State<LifeSimPage> {
           Align(
             alignment: Alignment.centerLeft,
             child: Text('TODAY\'S TIMELINE', style: GoogleFonts.outfit(
-                color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700,
+                color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700,
                 letterSpacing: 1.5)),
           ),
           const SizedBox(height: 10),
@@ -187,7 +187,7 @@ class _LifeSimPageState extends State<LifeSimPage> {
       ),
       child: Column(children: [
         Text(label, style: GoogleFonts.outfit(
-            color: Colors.white38, fontSize: 9, fontWeight: FontWeight.w600)),
+            color: Colors.white.withValues(alpha: 0.38), fontSize: 9, fontWeight: FontWeight.w600)),
         Text(value, style: GoogleFonts.outfit(
             color: color, fontSize: 11, fontWeight: FontWeight.w700)),
       ]),
@@ -210,9 +210,9 @@ class _LifeSimPageState extends State<LifeSimPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(event['text']!, style: GoogleFonts.outfit(
-                color: Colors.white70, fontSize: 12)),
+                color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
             Text(event['time']!, style: GoogleFonts.outfit(
-                color: Colors.white30, fontSize: 10)),
+                color: Colors.white.withValues(alpha: 0.30), fontSize: 10)),
           ],
         )),
       ]),

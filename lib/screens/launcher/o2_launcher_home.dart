@@ -1391,15 +1391,15 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
           PremiumGlassCard(
             accentColor: GlassAccents.cyan,
             onTap: () => _showAddWidgetMenu(),
-            child: const SizedBox(
+            child: SizedBox(
               height: 80,
               child: Center(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.add_circle_outline, color: Colors.white70, size: 28),
-                    SizedBox(width: 8),
-                    Text('Add Widget', style: TextStyle(color: Colors.white70, fontSize: 15)),
+                    Icon(Icons.add_circle_outline, color: Colors.white.withValues(alpha: 0.7), size: 28),
+                    const SizedBox(width: 8),
+                    Text('Add Widget', style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 15)),
                   ],
                 ),
               ),
@@ -1496,13 +1496,13 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
             const Text('Add Widget', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
             if (disabledWidgets.isEmpty)
-              const Padding(
-                padding: EdgeInsets.all(24),
-                child: Text('All widgets are already enabled!', style: TextStyle(color: Colors.white54)),
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text('All widgets are already enabled!', style: TextStyle(color: Colors.white.withValues(alpha: 0.54))),
               )
             else
               ...disabledWidgets.map((key) => ListTile(
-                leading: const Icon(Icons.widgets, color: Colors.white70),
+                leading: Icon(Icons.widgets, color: Colors.white.withValues(alpha: 0.7)),
                 title: Text(key.replaceAll('_', ' ').split(' ').map((w) => w.isNotEmpty ? '${w[0].toUpperCase()}${w.substring(1)}' : '').join(' ')),
                 onTap: () {
                   sp.toggleLauncherWidget(key);
@@ -1589,7 +1589,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                           fontWeight: FontWeight.w600)),
                   Text(desc,
                       style: GoogleFonts.outfit(
-                          color: Colors.white38, fontSize: 11)),
+                          color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
                 ],
               ),
             ),

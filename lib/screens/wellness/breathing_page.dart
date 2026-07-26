@@ -333,7 +333,7 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                     child: Text(
                       _waifuMsg,
                       style: GoogleFonts.outfit(
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                         fontSize: 12,
                       ),
                     ),
@@ -348,7 +348,7 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                   Text(
                     '4 - 7 - 8 Breathing',
                     style: GoogleFonts.outfit(
-                      color: Colors.white38,
+                      color: Colors.white.withValues(alpha: 0.38),
                       fontSize: 13,
                       letterSpacing: 1,
                     ),
@@ -414,7 +414,7 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                                   Text(
                                     'Tap to start',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white54,
+                                      color: Colors.white.withValues(alpha: 0.54),
                                       fontSize: 11,
                                     ),
                                   ),
@@ -429,7 +429,7 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                   Text(
                     _instruction,
                     style: GoogleFonts.outfit(
-                      color: Colors.white60,
+                      color: Colors.white.withValues(alpha: 0.60),
                       fontSize: 14,
                     ),
                     textAlign: TextAlign.center,
@@ -456,7 +456,7 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                   Text(
                     '$_cyclesLeft cycles remaining',
                     style: GoogleFonts.outfit(
-                      color: Colors.white38,
+                      color: Colors.white.withValues(alpha: 0.38),
                       fontSize: 12,
                     ),
                   ),

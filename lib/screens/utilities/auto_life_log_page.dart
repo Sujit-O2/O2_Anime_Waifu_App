@@ -107,7 +107,7 @@ class _AutoLifeLogPageState extends State<AutoLifeLogPage>
                   border: Border.all(
                       color: _autoTrack ? Colors.greenAccent : Colors.white12)),
               child: Icon(_autoTrack ? Icons.toggle_on : Icons.toggle_off,
-                  color: _autoTrack ? Colors.greenAccent : Colors.white30,
+                  color: _autoTrack ? Colors.greenAccent : Colors.white.withValues(alpha: 0.30),
                   size: 24)),
         ),
       ],
@@ -130,7 +130,7 @@ class _AutoLifeLogPageState extends State<AutoLifeLogPage>
                           letterSpacing: 1)),
                   Text('${todayLogs.length} activities logged',
                       style: GoogleFonts.outfit(
-                          color: Colors.white54, fontSize: 12)),
+                          color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
                 ]),
                 const Spacer(),
                 Column(children: [
@@ -141,7 +141,7 @@ class _AutoLifeLogPageState extends State<AutoLifeLogPage>
                           fontWeight: FontWeight.w900)),
                   Text('TOTAL',
                       style: GoogleFonts.outfit(
-                          color: Colors.white30, fontSize: 10)),
+                          color: Colors.white.withValues(alpha: 0.30), fontSize: 10)),
                 ]),
               ]),
             ),
@@ -151,12 +151,12 @@ class _AutoLifeLogPageState extends State<AutoLifeLogPage>
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
             child: Row(children: [
-              const Icon(Icons.timeline_rounded,
-                  color: Colors.white38, size: 16),
+              Icon(Icons.timeline_rounded,
+                  color: Colors.white.withValues(alpha: 0.38), size: 16),
               const SizedBox(width: 6),
               Text('ACTIVITY TIMELINE',
                   style: GoogleFonts.outfit(
-                      color: Colors.white38,
+                      color: Colors.white.withValues(alpha: 0.38),
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 1)),
@@ -171,11 +171,11 @@ class _AutoLifeLogPageState extends State<AutoLifeLogPage>
                     const SizedBox(height: 12),
                     Text('No activities logged yet',
                         style: GoogleFonts.outfit(
-                            color: Colors.white30, fontSize: 14)),
+                            color: Colors.white.withValues(alpha: 0.30), fontSize: 14)),
                     const SizedBox(height: 4),
                     Text('I\'ll track your day automatically~',
                         style: GoogleFonts.outfit(
-                            color: Colors.white24, fontSize: 12)),
+                            color: Colors.white.withValues(alpha: 0.24), fontSize: 12)),
                   ]))
                 : ListView.builder(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -247,12 +247,12 @@ class _AutoLifeLogPageState extends State<AutoLifeLogPage>
                         children: [
                       Text(log['activity'] ?? '',
                           style: GoogleFonts.outfit(
-                              color: Colors.white70,
+                              color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 13,
                               fontWeight: FontWeight.w600)),
                       Text(log['detail'] ?? '',
                           style: GoogleFonts.outfit(
-                              color: Colors.white30, fontSize: 11)),
+                              color: Colors.white.withValues(alpha: 0.30), fontSize: 11)),
                     ])),
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                   Text(timeStr,
@@ -262,7 +262,7 @@ class _AutoLifeLogPageState extends State<AutoLifeLogPage>
                           fontWeight: FontWeight.w700)),
                   Text(dateStr,
                       style: GoogleFonts.outfit(
-                          color: Colors.white24, fontSize: 10)),
+                          color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
                 ]),
               ]),
             ),

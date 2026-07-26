@@ -126,7 +126,7 @@ class _ThoughtToTextPageState extends State<ThoughtToTextPage> {
         style: const TextStyle(color: Colors.white, fontSize: 14),
         decoration: InputDecoration(
           hintText: 'uh bro idea like app where people can... idk like track stuff and AI helps...',
-          hintStyle: const TextStyle(color: Colors.white24, fontSize: 13),
+          hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.24), fontSize: 13),
           filled: true, fillColor: Colors.white10,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
           contentPadding: const EdgeInsets.all(12),
@@ -151,9 +151,9 @@ class _ThoughtToTextPageState extends State<ThoughtToTextPage> {
               decoration: BoxDecoration(
                 color: sel ? _accent.withAlpha(40) : Colors.white10,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: sel ? _accent : Colors.white24),
+                border: Border.all(color: sel ? _accent : Colors.white.withValues(alpha: 0.24)),
               ),
-              child: Text(t, style: TextStyle(color: sel ? _accent : Colors.white54, fontSize: 12, fontWeight: sel ? FontWeight.bold : FontWeight.normal)),
+              child: Text(t, style: TextStyle(color: sel ? _accent : Colors.white.withValues(alpha: 0.54), fontSize: 12, fontWeight: sel ? FontWeight.bold : FontWeight.normal)),
             ),
           );
         }).toList(),
@@ -183,7 +183,7 @@ class _ThoughtToTextPageState extends State<ThoughtToTextPage> {
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
         _label('STRUCTURED OUTPUT'),
         IconButton(
-          icon: const Icon(Icons.copy, color: Colors.white54, size: 18),
+          icon: Icon(Icons.copy, color: Colors.white.withValues(alpha: 0.54), size: 18),
           onPressed: () => Clipboard.setData(ClipboardData(text: _structured)),
           padding: EdgeInsets.zero, constraints: const BoxConstraints(),
         ),
@@ -206,7 +206,7 @@ class _ThoughtToTextPageState extends State<ThoughtToTextPage> {
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(8)),
             child: Text('"${h['raw']!.length > 60 ? '${h['raw']!.substring(0, 60)}...' : h['raw']}"',
-                style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
           ),
         ),
       )),

@@ -90,13 +90,13 @@ class _CrashReportingPageState extends State<CrashReportingPage> {
                     _buildEmptyState()
                   else ...[
                     if (_reports.isNotEmpty) ...[
-                      Text('Recent Crashes', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white70)),
+                      Text('Recent Crashes', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
                       const SizedBox(height: 8),
                       ..._reports.take(10).map((r) => _buildCrashCard(r)),
                       const SizedBox(height: 20),
                     ],
                     if (_logs.isNotEmpty) ...[
-                      Text('Error Log', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white70)),
+                      Text('Error Log', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
                       const SizedBox(height: 8),
                       ..._logs.take(20).map((l) => _buildLogTile(l)),
                     ],
@@ -135,7 +135,7 @@ class _CrashReportingPageState extends State<CrashReportingPage> {
         Icon(icon, color: const Color(0xFFEF4444).withValues(alpha: 0.7), size: 20),
         const SizedBox(height: 4),
         Text(value, style: GoogleFonts.orbitron(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
-        Text(label, style: GoogleFonts.outfit(fontSize: 10, color: Colors.white38)),
+        Text(label, style: GoogleFonts.outfit(fontSize: 10, color: Colors.white.withValues(alpha: 0.38))),
       ],
     );
   }
@@ -149,9 +149,9 @@ class _CrashReportingPageState extends State<CrashReportingPage> {
           children: [
             Icon(Icons.check_circle_outline_rounded, size: 56, color: Colors.green.withValues(alpha: 0.5)),
             const SizedBox(height: 12),
-            Text('No crashes recorded', style: GoogleFonts.outfit(fontSize: 16, color: Colors.white54)),
+            Text('No crashes recorded', style: GoogleFonts.outfit(fontSize: 16, color: Colors.white.withValues(alpha: 0.54))),
             const SizedBox(height: 4),
-            Text('Your app is running smoothly', style: GoogleFonts.outfit(fontSize: 12, color: Colors.white30)),
+            Text('Your app is running smoothly', style: GoogleFonts.outfit(fontSize: 12, color: Colors.white.withValues(alpha: 0.30))),
           ],
         ),
       ),
@@ -181,13 +181,13 @@ class _CrashReportingPageState extends State<CrashReportingPage> {
               ),
               const SizedBox(width: 8),
               Expanded(
-                child: Text(r.exception, style: GoogleFonts.outfit(fontSize: 11, color: Colors.white70), maxLines: 2, overflow: TextOverflow.ellipsis),
+                child: Text(r.exception, style: GoogleFonts.outfit(fontSize: 11, color: Colors.white.withValues(alpha: 0.7)), maxLines: 2, overflow: TextOverflow.ellipsis),
               ),
-              Text(_formatDate(r.timestamp), style: GoogleFonts.outfit(fontSize: 9, color: Colors.white38)),
+              Text(_formatDate(r.timestamp), style: GoogleFonts.outfit(fontSize: 9, color: Colors.white.withValues(alpha: 0.38))),
             ],
           ),
           const SizedBox(height: 6),
-          Text(r.stackTrace, style: GoogleFonts.outfit(fontSize: 9, color: Colors.white24, height: 1.3), maxLines: 3, overflow: TextOverflow.ellipsis),
+          Text(r.stackTrace, style: GoogleFonts.outfit(fontSize: 9, color: Colors.white.withValues(alpha: 0.24), height: 1.3), maxLines: 3, overflow: TextOverflow.ellipsis),
         ],
       ),
     );
@@ -206,9 +206,9 @@ class _CrashReportingPageState extends State<CrashReportingPage> {
           Icon(Icons.circle, size: 6, color: _logLevelColor(l.level)),
           const SizedBox(width: 8),
           Expanded(
-            child: Text(l.message, style: GoogleFonts.outfit(fontSize: 10, color: Colors.white54), maxLines: 1, overflow: TextOverflow.ellipsis),
+            child: Text(l.message, style: GoogleFonts.outfit(fontSize: 10, color: Colors.white.withValues(alpha: 0.54)), maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
-          Text(_formatDate(l.timestamp), style: GoogleFonts.outfit(fontSize: 8, color: Colors.white24)),
+          Text(_formatDate(l.timestamp), style: GoogleFonts.outfit(fontSize: 8, color: Colors.white.withValues(alpha: 0.24))),
         ],
       ),
     );

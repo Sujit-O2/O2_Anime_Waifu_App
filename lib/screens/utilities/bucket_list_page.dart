@@ -218,9 +218,9 @@ class _BucketListPageState extends State<BucketListPage>
                   children: [
                     IconButton(
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                       ),
                     ),
                     Expanded(
@@ -248,9 +248,9 @@ class _BucketListPageState extends State<BucketListPage>
                     ),
                     IconButton(
                       onPressed: _refresh,
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.refresh_rounded,
-                        color: Colors.white54,
+                        color: Colors.white.withValues(alpha: 0.54),
                       ),
                     ),
                   ],
@@ -282,7 +282,7 @@ class _BucketListPageState extends State<BucketListPage>
                                         Text(
                                           'Dream board',
                                           style: GoogleFonts.outfit(
-                                            color: Colors.white70,
+                                            color: Colors.white.withValues(alpha: 0.7),
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
                                           ),
@@ -304,7 +304,7 @@ class _BucketListPageState extends State<BucketListPage>
                                               ? 'Capture places to go, things to build, or memories you want to make.'
                                               : 'You have $_done completed milestones and ${visibleItems.length} items in the current view.',
                                           style: GoogleFonts.outfit(
-                                            color: Colors.white60,
+                                            color: Colors.white.withValues(alpha: 0.60),
                                             fontSize: 12,
                                             height: 1.35,
                                           ),
@@ -338,7 +338,7 @@ class _BucketListPageState extends State<BucketListPage>
                                         Text(
                                           'Done',
                                           style: GoogleFonts.outfit(
-                                            color: Colors.white54,
+                                            color: Colors.white.withValues(alpha: 0.54),
                                             fontSize: 11,
                                           ),
                                         ),
@@ -415,7 +415,7 @@ class _BucketListPageState extends State<BucketListPage>
                                       labelStyle: GoogleFonts.outfit(
                                         color: _selCat == i
                                             ? Colors.white
-                                            : Colors.white70,
+                                            : Colors.white.withValues(alpha: 0.7),
                                         fontWeight: FontWeight.w600,
                                       ),
                                       selectedColor: Colors.amberAccent
@@ -450,7 +450,7 @@ class _BucketListPageState extends State<BucketListPage>
                                         hintText:
                                             'Add a new bucket list item...',
                                         hintStyle: GoogleFonts.outfit(
-                                          color: Colors.white30,
+                                          color: Colors.white.withValues(alpha: 0.30),
                                           fontSize: 12,
                                         ),
                                         border: InputBorder.none,
@@ -546,7 +546,7 @@ class _BucketListPageState extends State<BucketListPage>
                                                           .radio_button_unchecked_rounded,
                                                   color: done
                                                       ? Colors.amberAccent
-                                                      : Colors.white24,
+                                                      : Colors.white.withValues(alpha: 0.24),
                                                   size: 22,
                                                 ),
                                                 const SizedBox(width: 12),
@@ -563,7 +563,7 @@ class _BucketListPageState extends State<BucketListPage>
                                                         style:
                                                             GoogleFonts.outfit(
                                                           color: done
-                                                              ? Colors.white54
+                                                              ? Colors.white.withValues(alpha: 0.54)
                                                               : Colors.white,
                                                           fontSize: 14,
                                                           fontWeight:

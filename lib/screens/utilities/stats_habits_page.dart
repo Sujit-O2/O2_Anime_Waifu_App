@@ -202,10 +202,10 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
         content: TextField(
           controller: tc,
           style: const TextStyle(color: Colors.white),
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             hintText: 'e.g. Drink Water, Read 10 pages',
-            hintStyle: TextStyle(color: Colors.white54),
-            border: OutlineInputBorder(),
+            hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.54)),
+            border: const OutlineInputBorder(),
           ),
           autofocus: true,
         ),
@@ -213,7 +213,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child:
-                const Text('Cancel', style: TextStyle(color: Colors.white54)),
+                Text('Cancel', style: TextStyle(color: Colors.white.withValues(alpha: 0.54))),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -234,7 +234,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
       padding: const EdgeInsets.all(20),
       children: [
         Text('Relationship status',
-            style: GoogleFonts.outfit(color: Colors.white54, fontSize: 16)),
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 16)),
         const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.all(20),
@@ -272,7 +272,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
         const SizedBox(height: 30),
         if (_topicCounts.isNotEmpty) ...[
           Text('Favorite Topics',
-              style: GoogleFonts.outfit(color: Colors.white54, fontSize: 16)),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 16)),
           const SizedBox(height: 10),
           Wrap(
             spacing: 10,
@@ -298,7 +298,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
               ? Center(
                   child: Text('No habits yet.\nZero Two will cheer you on!',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.outfit(color: Colors.white54)))
+                      style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))))
               : ListView.builder(
                   padding: const EdgeInsets.all(16),
                   itemCount: _habits.length,
@@ -316,7 +316,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
                         leading: IconButton(
                           icon: Icon(
                             isDone ? Icons.check_circle : Icons.circle_outlined,
-                            color: isDone ? Colors.greenAccent : Colors.white54,
+                            color: isDone ? Colors.greenAccent : Colors.white.withValues(alpha: 0.54),
                             size: 32,
                           ),
                           onPressed: () => _toggleHabit(i),
@@ -328,15 +328,15 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
                             fontSize: 18,
                             decoration:
                                 isDone ? TextDecoration.lineThrough : null,
-                            decorationColor: Colors.white54,
+                            decorationColor: Colors.white.withValues(alpha: 0.54),
                           ),
                         ),
                         subtitle: Text('🔥 ${hab['streak']} day streak',
                             style:
                                 TextStyle(color: Colors.orangeAccent.shade200)),
                         trailing: IconButton(
-                          icon: const Icon(Icons.delete_outline,
-                              color: Colors.white38),
+                          icon: Icon(Icons.delete_outline,
+                              color: Colors.white.withValues(alpha: 0.38)),
                           onPressed: () => _deleteHabit(i),
                         ),
                       ),
@@ -377,7 +377,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
           controller: _tabController,
           indicatorColor: Theme.of(context).primaryColor,
           labelColor: Colors.white,
-          unselectedLabelColor: Colors.white54,
+          unselectedLabelColor: Colors.white.withValues(alpha: 0.54),
           tabs: const [
             Tab(text: 'Stats', icon: Icon(Icons.bar_chart)),
             Tab(text: 'Habits', icon: Icon(Icons.check_box)),

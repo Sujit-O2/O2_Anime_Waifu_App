@@ -129,7 +129,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                          color: Colors.white24,
+                          color: Colors.white.withValues(alpha: 0.24),
                           borderRadius: BorderRadius.circular(2)))),
               const SizedBox(height: 20),
               const Text('New Goal',
@@ -143,7 +143,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                       hintText: 'Goal Title',
-                      hintStyle: const TextStyle(color: Colors.white38),
+                      hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
                       filled: true,
                       fillColor: V2Theme.darkGlass,
                       border: OutlineInputBorder(
@@ -156,14 +156,14 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                   maxLines: 2,
                   decoration: InputDecoration(
                       hintText: 'Description',
-                      hintStyle: const TextStyle(color: Colors.white38),
+                      hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
                       filled: true,
                       fillColor: V2Theme.darkGlass,
                       border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide.none))),
               const SizedBox(height: 16),
-              const Text('Category', style: TextStyle(color: Colors.white70)),
+              Text('Category', style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
               const SizedBox(height: 8),
               Wrap(
                   spacing: 8,
@@ -183,10 +183,10 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                           labelStyle: TextStyle(
                               color: category == c
                                   ? Colors.white
-                                  : Colors.white70)))
+                                  : Colors.white.withValues(alpha: 0.7))))
                       .toList()),
               const SizedBox(height: 16),
-              const Text('Priority', style: TextStyle(color: Colors.white70)),
+              Text('Priority', style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
               const SizedBox(height: 8),
               Wrap(
                   spacing: 8,
@@ -200,10 +200,10 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                           labelStyle: TextStyle(
                               color: priority == p
                                   ? Colors.white
-                                  : Colors.white70)))
+                                  : Colors.white.withValues(alpha: 0.7))))
                       .toList()),
               const SizedBox(height: 16),
-              const Text('Timeline', style: TextStyle(color: Colors.white70)),
+              Text('Timeline', style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
               Slider(
                   value: days.toDouble(),
                   min: 7,
@@ -211,7 +211,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                   divisions: 51,
                   activeColor: V2Theme.primaryColor,
                   onChanged: (v) => setModalState(() => days = v.round())),
-              Text('$days days', style: const TextStyle(color: Colors.white54)),
+              Text('$days days', style: TextStyle(color: Colors.white.withValues(alpha: 0.54))),
               const Spacer(),
               SizedBox(
                   width: double.infinity,
@@ -370,7 +370,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                         backgroundColor: V2Theme.darkGlass,
                         labelStyle: TextStyle(
                             color:
-                                isSelected ? Colors.white : Colors.white70)));
+                                isSelected ? Colors.white : Colors.white.withValues(alpha: 0.7))));
               }).toList()))),
     );
   }
@@ -483,7 +483,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                         Row(children: [
                           Icon(Icons.calendar_today,
                               size: 14,
-                              color: isOverdue ? Colors.red : Colors.white54),
+                              color: isOverdue ? Colors.red : Colors.white.withValues(alpha: 0.54)),
                           const SizedBox(width: 4),
                           Text(
                               isOverdue
@@ -492,7 +492,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                               style: TextStyle(
                                   fontSize: 12,
                                   color:
-                                      isOverdue ? Colors.red : Colors.white54)),
+                                      isOverdue ? Colors.red : Colors.white.withValues(alpha: 0.54))),
                           const Spacer(),
                           Slider(
                               value: goal.progress,
@@ -527,7 +527,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                             width: 40,
                             height: 4,
                             decoration: BoxDecoration(
-                                color: Colors.white24,
+                                color: Colors.white.withValues(alpha: 0.24),
                                 borderRadius: BorderRadius.circular(2)))),
                     const SizedBox(height: 24),
                     Text(goal.title,
@@ -537,7 +537,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                             color: Colors.white)),
                     const SizedBox(height: 8),
                     Text(goal.description,
-                        style: const TextStyle(color: Colors.white70)),
+                        style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
                     const SizedBox(height: 24),
                     Row(children: [
                       _buildDetailItem('Priority', goal.priority,
@@ -557,7 +557,7 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
   Widget _buildDetailItem(String label, String value, Color color) =>
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(label,
-            style: const TextStyle(color: Colors.white54, fontSize: 12)),
+            style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
         const SizedBox(height: 4),
         Text(value,
             style: TextStyle(color: color, fontWeight: FontWeight.bold)),

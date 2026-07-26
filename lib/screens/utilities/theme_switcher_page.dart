@@ -174,9 +174,9 @@ class _ThemeSwitcherPageState extends State<ThemeSwitcherPage> {
               children: [
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_back_ios_new_rounded,
-                    color: Colors.white70,
+                    color: Colors.white.withValues(alpha: 0.7),
                   ),
                 ),
                 Expanded(
@@ -219,7 +219,7 @@ class _ThemeSwitcherPageState extends State<ThemeSwitcherPage> {
                           Text(
                             'Theme snapshot',
                             style: GoogleFonts.outfit(
-                              color: Colors.white70,
+                              color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -237,7 +237,7 @@ class _ThemeSwitcherPageState extends State<ThemeSwitcherPage> {
                           Text(
                             _selected.subtitle,
                             style: GoogleFonts.outfit(
-                              color: Colors.white60,
+                              color: Colors.white.withValues(alpha: 0.60),
                               fontSize: 12,
                               height: 1.35,
                             ),
@@ -401,7 +401,7 @@ class _ThemeCard extends StatelessWidget {
                 Text(
                   variant.subtitle,
                   style: GoogleFonts.outfit(
-                    color: Colors.white60,
+                    color: Colors.white.withValues(alpha: 0.60),
                     fontSize: 12,
                   ),
                 ),

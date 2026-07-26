@@ -122,9 +122,9 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
                           children: <Widget>[
                             IconButton(
                               onPressed: () => Navigator.of(context).pop(),
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.arrow_back_ios_new_rounded,
-                                color: Colors.white70,
+                                color: Colors.white.withValues(alpha: 0.7),
                               ),
                             ),
                             Expanded(
@@ -142,7 +142,7 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
                                   Text(
                                     'Emotional moments, pins, and important memories.',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white54,
+                                      color: Colors.white.withValues(alpha: 0.54),
                                       fontSize: 12,
                                     ),
                                   ),
@@ -308,7 +308,7 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
                                           Text(
                                             '${(memory.importance * 10).round()}/10 importance',
                                             style: GoogleFonts.outfit(
-                                              color: Colors.white54,
+                                              color: Colors.white.withValues(alpha: 0.54),
                                               fontSize: 11,
                                             ),
                                           ),
@@ -316,7 +316,7 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
                                           Text(
                                             _formatDate(memory.timestamp),
                                             style: GoogleFonts.outfit(
-                                              color: Colors.white38,
+                                              color: Colors.white.withValues(alpha: 0.38),
                                               fontSize: 11,
                                             ),
                                           ),
@@ -377,7 +377,7 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
       MemoryEmotion.angry => Colors.deepOrangeAccent,
       MemoryEmotion.scared => Colors.amberAccent,
       MemoryEmotion.amused => Colors.purpleAccent,
-      MemoryEmotion.neutral => Colors.white54,
+      MemoryEmotion.neutral => Colors.white.withValues(alpha: 0.54),
     };
   }
 

@@ -213,8 +213,8 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
               child: Row(
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new,
-                        color: Colors.white70, size: 20),
+                    icon: Icon(Icons.arrow_back_ios_new,
+                        color: Colors.white.withValues(alpha: 0.7), size: 20),
                     onPressed: () => Navigator.pop(context),
                   ),
                   const Spacer(),
@@ -226,8 +226,8 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
                           letterSpacing: 1.5)),
                   const Spacer(),
                   IconButton(
-                    icon: const Icon(Icons.refresh_rounded,
-                        color: Colors.white54, size: 20),
+                    icon: Icon(Icons.refresh_rounded,
+                        color: Colors.white.withValues(alpha: 0.54), size: 20),
                     onPressed: _loadData,
                   ),
                 ],
@@ -237,7 +237,7 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
             TabBar(
               controller: _tabCtrl,
               labelColor: const Color(0xFF00BCD4),
-              unselectedLabelColor: Colors.white38,
+              unselectedLabelColor: Colors.white.withValues(alpha: 0.38),
               indicatorColor: const Color(0xFF00BCD4),
               indicatorWeight: 2,
               labelStyle: GoogleFonts.outfit(
@@ -273,7 +273,7 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
           Center(
             child: Text('Tap a command or use voice input',
                 style: GoogleFonts.outfit(
-                    color: Colors.white38, fontSize: 12)),
+                    color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
           ),
           const SizedBox(height: 16),
           GridView.builder(
@@ -330,7 +330,7 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.outfit(
-                              color: Colors.white54, fontSize: 11)),
+                              color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
                     ],
                   ),
                 ),
@@ -392,7 +392,7 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
         ),
         child: Text('"$example"',
             style: GoogleFonts.outfit(
-                color: Colors.white70, fontSize: 11)),
+                color: Colors.white.withValues(alpha: 0.7), fontSize: 11)),
       ),
     );
   }
@@ -408,11 +408,11 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
                 const SizedBox(height: 12),
                 Text('No commands yet',
                     style: GoogleFonts.outfit(
-                        color: Colors.white38, fontSize: 16)),
+                        color: Colors.white.withValues(alpha: 0.38), fontSize: 16)),
                 const SizedBox(height: 4),
                 Text('Your voice commands will appear here',
                     style: GoogleFonts.outfit(
-                        color: Colors.white24, fontSize: 12)),
+                        color: Colors.white.withValues(alpha: 0.24), fontSize: 12)),
               ],
             ),
           )
@@ -462,7 +462,7 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
                           Text(
                               '${_formatActionName(entry.actionType)} • ${_formatTimestamp(entry.timestamp)}',
                               style: GoogleFonts.outfit(
-                                  color: Colors.white38, fontSize: 11)),
+                                  color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
                         ],
                       ),
                     ),
@@ -560,7 +560,7 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
                     decoration: InputDecoration(
                       hintText: 'Type a command...',
                       hintStyle: GoogleFonts.outfit(
-                          color: Colors.white38, fontSize: 13),
+                          color: Colors.white.withValues(alpha: 0.38), fontSize: 13),
                       border: InputBorder.none,
                       suffixIcon: IconButton(
                         icon: const Icon(Icons.send_rounded,
@@ -633,7 +633,7 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
                                     : Icons.mic_none_rounded,
                                 color: _speechReady
                                     ? const Color(0xFF00BCD4)
-                                    : Colors.white24,
+                                    : Colors.white.withValues(alpha: 0.24),
                                 size: 28),
                           ),
                         ),
@@ -655,14 +655,14 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
               style: GoogleFonts.outfit(
                   color: _isListening
                       ? const Color(0xFF00BCD4)
-                      : Colors.white38,
+                      : Colors.white.withValues(alpha: 0.38),
                   fontSize: 11)),
           if (_recognizedText.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text('"$_recognizedText"',
                   style: GoogleFonts.outfit(
-                      color: Colors.white60,
+                      color: Colors.white.withValues(alpha: 0.60),
                       fontSize: 12,
                       fontStyle: FontStyle.italic)),
             ),

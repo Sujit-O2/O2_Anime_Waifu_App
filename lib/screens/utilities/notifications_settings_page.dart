@@ -210,9 +210,9 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                 children: [
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.arrow_back_ios_new_rounded,
-                      color: Colors.white70,
+                      color: Colors.white.withValues(alpha: 0.7),
                     ),
                   ),
                   Expanded(
@@ -274,7 +274,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                             Text(
                               'Notification mission control',
                               style: GoogleFonts.outfit(
-                                color: Colors.white70,
+                                color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -292,7 +292,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                             Text(
                               'Choose which signals matter so the app feels thoughtful instead of noisy.',
                               style: GoogleFonts.outfit(
-                                color: Colors.white60,
+                                color: Colors.white.withValues(alpha: 0.60),
                                 fontSize: 12,
                                 height: 1.35,
                               ),
@@ -324,7 +324,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                             Text(
                               'Live',
                               style: GoogleFonts.outfit(
-                                color: Colors.white54,
+                                color: Colors.white.withValues(alpha: 0.54),
                                 fontSize: 11,
                               ),
                             ),
@@ -387,7 +387,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
               Text(
                 'NOTIFICATION CHANNELS',
                 style: GoogleFonts.outfit(
-                  color: Colors.white38,
+                  color: Colors.white.withValues(alpha: 0.38),
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 1,
@@ -401,7 +401,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
                 child: Text(
                   'Notifications sync through Firebase, but your phone still needs system permission enabled for the full experience.',
                   style: GoogleFonts.outfit(
-                    color: Colors.white70,
+                    color: Colors.white.withValues(alpha: 0.7),
                     fontSize: 12,
                     height: 1.45,
                   ),
@@ -432,14 +432,14 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
         minTileHeight: 64,
         secondary: Icon(
           item.icon,
-          color: item.enabled ? item.color : Colors.white24,
+          color: item.enabled ? item.color : Colors.white.withValues(alpha: 0.24),
         ),
         title: Text(
           item.title,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: GoogleFonts.outfit(
-            color: item.enabled ? Colors.white : Colors.white54,
+            color: item.enabled ? Colors.white : Colors.white.withValues(alpha: 0.54),
             fontSize: 13,
             fontWeight: item.enabled ? FontWeight.w700 : FontWeight.w500,
           ),
@@ -449,7 +449,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: GoogleFonts.outfit(
-            color: Colors.white38,
+            color: Colors.white.withValues(alpha: 0.38),
             fontSize: 11,
           ),
         ),

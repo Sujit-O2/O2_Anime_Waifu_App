@@ -59,7 +59,7 @@ class _ABTestingPageState extends State<ABTestingPage> {
                   if (_tests.isEmpty)
                     _buildEmptyState()
                   else ...[
-                    Text('Active Tests', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white70)),
+                    Text('Active Tests', style: GoogleFonts.outfit(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
                     const SizedBox(height: 8),
                     ..._tests.map((t) => _buildTestCard(t)),
                   ],
@@ -96,7 +96,7 @@ class _ABTestingPageState extends State<ABTestingPage> {
         Icon(icon, color: const Color(0xFF10B981).withValues(alpha: 0.7), size: 20),
         const SizedBox(height: 4),
         Text(value, style: GoogleFonts.orbitron(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
-        Text(label, style: GoogleFonts.outfit(fontSize: 10, color: Colors.white38)),
+        Text(label, style: GoogleFonts.outfit(fontSize: 10, color: Colors.white.withValues(alpha: 0.38))),
       ],
     );
   }
@@ -108,11 +108,11 @@ class _ABTestingPageState extends State<ABTestingPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.science_outlined, size: 48, color: Colors.white24),
+            Icon(Icons.science_outlined, size: 48, color: Colors.white.withValues(alpha: 0.24)),
             const SizedBox(height: 8),
-            Text('No active tests', style: GoogleFonts.outfit(fontSize: 14, color: Colors.white38)),
+            Text('No active tests', style: GoogleFonts.outfit(fontSize: 14, color: Colors.white.withValues(alpha: 0.38))),
             const SizedBox(height: 4),
-            Text('Tap + to create one', style: GoogleFonts.outfit(fontSize: 11, color: Colors.white24)),
+            Text('Tap + to create one', style: GoogleFonts.outfit(fontSize: 11, color: Colors.white.withValues(alpha: 0.24))),
           ],
         ),
       ),
@@ -146,7 +146,7 @@ class _ABTestingPageState extends State<ABTestingPage> {
             ],
           ),
           const SizedBox(height: 4),
-          Text(t.description, style: GoogleFonts.outfit(fontSize: 10, color: Colors.white38), maxLines: 2, overflow: TextOverflow.ellipsis),
+          Text(t.description, style: GoogleFonts.outfit(fontSize: 10, color: Colors.white.withValues(alpha: 0.38)), maxLines: 2, overflow: TextOverflow.ellipsis),
           const SizedBox(height: 10),
           Row(
             children: [
@@ -154,7 +154,7 @@ class _ABTestingPageState extends State<ABTestingPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Variant A ($pctA%)', style: GoogleFonts.outfit(fontSize: 9, color: Colors.white54)),
+                    Text('Variant A ($pctA%)', style: GoogleFonts.outfit(fontSize: 9, color: Colors.white.withValues(alpha: 0.54))),
                     const SizedBox(height: 2),
                     Text('${t.participantsA} users', style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.white)),
                   ],
@@ -164,7 +164,7 @@ class _ABTestingPageState extends State<ABTestingPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Variant B (${100 - int.parse(pctA)}%)', style: GoogleFonts.outfit(fontSize: 9, color: Colors.white54)),
+                    Text('Variant B (${100 - int.parse(pctA)}%)', style: GoogleFonts.outfit(fontSize: 9, color: Colors.white.withValues(alpha: 0.54))),
                     const SizedBox(height: 2),
                     Text('${t.participantsB} users', style: GoogleFonts.outfit(fontSize: 10, fontWeight: FontWeight.w600, color: Colors.white)),
                   ],
@@ -219,7 +219,7 @@ class _ABTestingPageState extends State<ABTestingPage> {
               style: GoogleFonts.outfit(fontSize: 13, color: Colors.white),
               decoration: InputDecoration(
                 hintText: 'Test name',
-                hintStyle: GoogleFonts.outfit(fontSize: 13, color: Colors.white24),
+                hintStyle: GoogleFonts.outfit(fontSize: 13, color: Colors.white.withValues(alpha: 0.24)),
                 filled: true,
                 fillColor: Colors.white.withValues(alpha: 0.05),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
@@ -232,7 +232,7 @@ class _ABTestingPageState extends State<ABTestingPage> {
               style: GoogleFonts.outfit(fontSize: 13, color: Colors.white),
               decoration: InputDecoration(
                 hintText: 'Description',
-                hintStyle: GoogleFonts.outfit(fontSize: 13, color: Colors.white24),
+                hintStyle: GoogleFonts.outfit(fontSize: 13, color: Colors.white.withValues(alpha: 0.24)),
                 filled: true,
                 fillColor: Colors.white.withValues(alpha: 0.05),
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),

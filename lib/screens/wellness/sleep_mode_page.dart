@@ -99,7 +99,7 @@ class _SleepModePageState extends State<SleepModePage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white54),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white.withValues(alpha: 0.54)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('Sleep Mode',
@@ -115,9 +115,9 @@ class _SleepModePageState extends State<SleepModePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('🌙 SLEEP PROTOCOL',
+                Text('🌙 SLEEP PROTOCOL',
                   style: TextStyle(
-                    color: Colors.white54,
+                    color: Colors.white.withValues(alpha: 0.54),
                     fontSize: 11,
                     letterSpacing: 1.5,
                     fontWeight: FontWeight.w700,
@@ -135,7 +135,7 @@ class _SleepModePageState extends State<SleepModePage> {
                 const SizedBox(height: 8),
                 Text('Quiet the app overnight, preserve a softer mood, and keep your wake-up greeting on schedule.',
                   style: GoogleFonts.outfit(
-                    color: Colors.white70,
+                    color: Colors.white.withValues(alpha: 0.7),
                     fontSize: 13,
                     height: 1.4,
                   ),
@@ -170,7 +170,7 @@ class _SleepModePageState extends State<SleepModePage> {
                   title: 'Status',
                   value: _sleepModeEnabled ? 'Armed' : 'Off',
                   icon: _sleepModeEnabled ? Icons.bedtime_rounded : Icons.notifications_active_outlined,
-                  color: _sleepModeEnabled ? Colors.pinkAccent : Colors.white70,
+                  color: _sleepModeEnabled ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.7),
                 ),
               ),
             ],
@@ -193,7 +193,7 @@ class _SleepModePageState extends State<SleepModePage> {
                 await _save();
               },
               activeColor: Colors.pinkAccent,
-              inactiveThumbColor: Colors.white38,
+              inactiveThumbColor: Colors.white.withValues(alpha: 0.38),
               inactiveTrackColor: Colors.white12,
             ),
           ),
@@ -228,7 +228,7 @@ class _SleepModePageState extends State<SleepModePage> {
                 await _save();
               },
               activeColor: Colors.pinkAccent,
-              inactiveThumbColor: Colors.white38,
+              inactiveThumbColor: Colors.white.withValues(alpha: 0.38),
               inactiveTrackColor: Colors.white12,
             ),
           ),
@@ -247,7 +247,7 @@ class _SleepModePageState extends State<SleepModePage> {
                 await _save();
               },
               activeColor: Colors.pinkAccent,
-              inactiveThumbColor: Colors.white38,
+              inactiveThumbColor: Colors.white.withValues(alpha: 0.38),
               inactiveTrackColor: Colors.white12,
             ),
           ),
@@ -258,7 +258,7 @@ class _SleepModePageState extends State<SleepModePage> {
               _sleepModeEnabled
                   ? 'Sleep mode is on. The app will stay quiet from ${_formatTime(_sleepTime)} to ${_formatTime(_wakeTime)}.'
                   : 'Sleep mode is off. Turn it on to silence notifications during sleep hours.',
-              style: GoogleFonts.outfit(color: Colors.white60, fontSize: 12),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 12),
               textAlign: TextAlign.center,
             ),
           ),
@@ -299,12 +299,12 @@ class _SleepModePageState extends State<SleepModePage> {
                       fontSize: 14,
                       fontWeight: FontWeight.w600)),
               Text(subtitle,
-                  style: GoogleFonts.outfit(color: Colors.white54, fontSize: 11)),
+                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
             ]),
           ),
           if (trailing != null) trailing,
           if (onTap != null && trailing == null)
-            const Icon(Icons.chevron_right_rounded, color: Colors.white30, size: 20),
+            Icon(Icons.chevron_right_rounded, color: Colors.white.withValues(alpha: 0.30), size: 20),
         ]),
       ),
     );

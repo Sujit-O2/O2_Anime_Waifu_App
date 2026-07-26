@@ -121,7 +121,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                     Text(
                       page.subtitle,
                       style: GoogleFonts.outfit(
-                        color: Colors.white60,
+                        color: Colors.white.withValues(alpha: 0.60),
                         fontSize: 16,
                         height: 1.4,
                       ),
@@ -143,7 +143,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                   children: [
                     Text(
                       'Step ${_page + 1} of ${_pages.length}',
-                      style: GoogleFonts.outfit(color: Colors.white38, fontSize: 12),
+                      style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12),
                     ),
                     const Spacer(),
                     ElevatedButton(

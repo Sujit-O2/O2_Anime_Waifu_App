@@ -107,7 +107,7 @@ class _DailyAffirmationsPageState extends State<DailyAffirmationsPage>
                         title: 'Saved',
                         value: _liked ? 'Yes' : 'No',
                         icon: _liked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                        color: _liked ? Colors.pinkAccent : Colors.white38,
+                        color: _liked ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.38),
                       ),
                     ),
                   ),
@@ -116,24 +116,24 @@ class _DailyAffirmationsPageState extends State<DailyAffirmationsPage>
             ),
 
             if (_loading)
-              const Expanded(
+              Expanded(
                 child: Center(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      CircularProgressIndicator(color: Colors.pinkAccent),
-                      SizedBox(height: 16),
+                      const CircularProgressIndicator(color: Colors.pinkAccent),
+                      const SizedBox(height: 16),
                       Text('Generating affirmations with AI...',
-                          style: TextStyle(color: Colors.white54)),
+                          style: TextStyle(color: Colors.white.withValues(alpha: 0.54))),
                     ],
                   ),
                 ),
               )
             else if (_affirmations.isEmpty)
-              const Expanded(
+              Expanded(
                 child: Center(
                   child: Text('Could not load affirmations. Try again later.',
-                      style: TextStyle(color: Colors.white54)),
+                      style: TextStyle(color: Colors.white.withValues(alpha: 0.54))),
                 ),
               )
             else ...[
@@ -249,7 +249,7 @@ class _DailyAffirmationsPageState extends State<DailyAffirmationsPage>
                 child: Text(
                   '${_idx + 1} / ${_affirmations.length}',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.outfit(color: Colors.white24, fontSize: 11),
+                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 11),
                 ),
               ),
             ],
@@ -270,7 +270,7 @@ class _DailyAffirmationsPageState extends State<DailyAffirmationsPage>
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: Colors.white12),
         ),
-        child: Icon(icon, color: Colors.white54, size: 18),
+        child: Icon(icon, color: Colors.white.withValues(alpha: 0.54), size: 18),
       ),
     );
   }

@@ -86,7 +86,7 @@ class _WaifuXpLevelPageState extends State<WaifuXpLevelPage>
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('XP & LEVEL',
@@ -141,7 +141,7 @@ class _WaifuXpLevelPageState extends State<WaifuXpLevelPage>
                 const SizedBox(height: 4),
                 Text('$_totalXp XP Total',
                     style: GoogleFonts.outfit(
-                        color: Colors.white54, fontSize: 13)),
+                        color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
                 const SizedBox(height: 16),
                 // Progress bar
                 ClipRRect(
@@ -159,7 +159,7 @@ class _WaifuXpLevelPageState extends State<WaifuXpLevelPage>
                         ? '$xpToNextLevel XP to next level'
                         : 'MAX LEVEL REACHED ✨',
                     style: GoogleFonts.outfit(
-                        color: Colors.white38, fontSize: 11)),
+                        color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
               ]),
             ),
             const SizedBox(height: 24),
@@ -194,11 +194,11 @@ class _WaifuXpLevelPageState extends State<WaifuXpLevelPage>
 
   Widget _sectionLabel(String text, IconData icon) {
     return Row(children: [
-      Icon(icon, color: Colors.white38, size: 16),
+      Icon(icon, color: Colors.white.withValues(alpha: 0.38), size: 16),
       const SizedBox(width: 8),
       Text(text,
           style: GoogleFonts.outfit(
-              color: Colors.white38,
+              color: Colors.white.withValues(alpha: 0.38),
               fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.5)),
@@ -236,7 +236,7 @@ class _WaifuXpLevelPageState extends State<WaifuXpLevelPage>
                           q.isCompleted ? TextDecoration.lineThrough : null)),
               Text(q.description,
                   style: GoogleFonts.outfit(
-                      color: Colors.white54, fontSize: 11)),
+                      color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
             ],
           ),
         ),
@@ -286,7 +286,7 @@ class _WaifuXpLevelPageState extends State<WaifuXpLevelPage>
       ),
       child: Row(children: [
         Icon(icon,
-            color: unlocked ? Colors.amberAccent : Colors.white24, size: 24),
+            color: unlocked ? Colors.amberAccent : Colors.white.withValues(alpha: 0.24), size: 24),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
@@ -294,12 +294,12 @@ class _WaifuXpLevelPageState extends State<WaifuXpLevelPage>
             children: [
               Text(title,
                   style: GoogleFonts.outfit(
-                      color: unlocked ? Colors.white : Colors.white38,
+                      color: unlocked ? Colors.white : Colors.white.withValues(alpha: 0.38),
                       fontSize: 14,
                       fontWeight: FontWeight.w700)),
               Text(desc,
                   style: GoogleFonts.outfit(
-                      color: Colors.white38, fontSize: 11)),
+                      color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
             ],
           ),
         ),
@@ -314,7 +314,7 @@ class _WaifuXpLevelPageState extends State<WaifuXpLevelPage>
           child: Text(
             unlocked ? 'UNLOCKED' : 'LVL $reqLevel',
             style: GoogleFonts.outfit(
-                color: unlocked ? Colors.greenAccent : Colors.white30,
+                color: unlocked ? Colors.greenAccent : Colors.white.withValues(alpha: 0.30),
                 fontSize: 10,
                 fontWeight: FontWeight.w700),
           ),
@@ -328,7 +328,7 @@ class _WaifuXpLevelPageState extends State<WaifuXpLevelPage>
       padding: const EdgeInsets.all(20),
       child: Text(text,
           textAlign: TextAlign.center,
-          style: GoogleFonts.outfit(color: Colors.white30, fontSize: 13)),
+          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 13)),
     );
   }
 }

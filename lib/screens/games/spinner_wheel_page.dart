@@ -119,8 +119,8 @@ class _SpinnerWheelPageState extends State<SpinnerWheelPage>
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: Colors.white12),
                   ),
-                  child: const Icon(Icons.arrow_back_ios_new,
-                      color: Colors.white60, size: 16),
+                  child: Icon(Icons.arrow_back_ios_new,
+                      color: Colors.white.withValues(alpha: 0.60), size: 16),
                 ),
               ),
               const SizedBox(width: 12),
@@ -267,7 +267,7 @@ class _SpinnerWheelPageState extends State<SpinnerWheelPage>
                       decoration: InputDecoration(
                         hintText: 'Add option...',
                         hintStyle: GoogleFonts.outfit(
-                            color: Colors.white30, fontSize: 12),
+                            color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
                         filled: true,
                         fillColor: Colors.white.withValues(alpha: 0.05),
                         border: OutlineInputBorder(

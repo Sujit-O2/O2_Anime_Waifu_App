@@ -150,7 +150,7 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
                     Text(
                       subtitle,
                       style: GoogleFonts.outfit(
-                        color: Colors.white54,
+                        color: Colors.white.withValues(alpha: 0.54),
                         fontSize: 11,
                       ),
                     ),
@@ -166,7 +166,7 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
                   await _save();
                 },
                 activeColor: color,
-                inactiveThumbColor: Colors.white38,
+                inactiveThumbColor: Colors.white.withValues(alpha: 0.38),
                 inactiveTrackColor: Colors.white12,
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
@@ -206,9 +206,9 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: Colors.white12),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white60,
+                        color: Colors.white.withValues(alpha: 0.60),
                         size: 18,
                       ),
                     ),
@@ -255,7 +255,7 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
                             Text(
                               'Reminder cockpit',
                               style: GoogleFonts.outfit(
-                                color: Colors.white70,
+                                color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -273,7 +273,7 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
                             Text(
                               'Keep hydration, posture, eye care, and mornings aligned without overloading your day.',
                               style: GoogleFonts.outfit(
-                                color: Colors.white60,
+                                color: Colors.white.withValues(alpha: 0.60),
                                 fontSize: 12,
                                 height: 1.35,
                               ),
@@ -305,7 +305,7 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
                             Text(
                               'On',
                               style: GoogleFonts.outfit(
-                                color: Colors.white54,
+                                color: Colors.white.withValues(alpha: 0.54),
                                 fontSize: 11,
                               ),
                             ),
@@ -377,7 +377,7 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
                     Text(
                       'Remind every $_hydrationIntervalMins minutes',
                       style: GoogleFonts.outfit(
-                        color: Colors.white60,
+                        color: Colors.white.withValues(alpha: 0.60),
                         fontSize: 12,
                       ),
                     ),
@@ -426,7 +426,7 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
                     Text(
                       'Time: ${_morningTime.format(context)}',
                       style: GoogleFonts.outfit(
-                        color: Colors.white60,
+                        color: Colors.white.withValues(alpha: 0.60),
                         fontSize: 12,
                       ),
                     ),
@@ -454,7 +454,7 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
                 child: Text(
                   'Reminder delivery still depends on the app being active or allowed to run in the background by your device.',
                   style: GoogleFonts.outfit(
-                    color: Colors.white54,
+                    color: Colors.white.withValues(alpha: 0.54),
                     fontSize: 11,
                     height: 1.45,
                   ),

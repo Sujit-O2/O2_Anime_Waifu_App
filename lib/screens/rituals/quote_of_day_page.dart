@@ -203,8 +203,8 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: Colors.white12),
                         ),
-                        child: const Icon(Icons.arrow_back_ios_new,
-                            color: Colors.white60, size: 16),
+                        child: Icon(Icons.arrow_back_ios_new,
+                            color: Colors.white.withValues(alpha: 0.60), size: 16),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -248,7 +248,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                         ),
                         child: Text(cat,
                             style: GoogleFonts.outfit(
-                                color: sel ? Colors.pinkAccent : Colors.white54,
+                                color: sel ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.54),
                                 fontSize: 12,
                                 fontWeight:
                                     sel ? FontWeight.w700 : FontWeight.w500)),
@@ -275,7 +275,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                             const SizedBox(height: 12),
                             Text('Finding wisdom for you, Darling~',
                                 style:
-                                    GoogleFonts.outfit(color: Colors.white38)),
+                                    GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
                           ]))
                     : SingleChildScrollView(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -406,7 +406,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                                         : Icons.favorite_border_rounded,
                                     color: _liked
                                         ? Colors.pinkAccent
-                                        : Colors.white38,
+                                        : Colors.white.withValues(alpha: 0.38),
                                     size: 20),
                               ),
                             ),
@@ -421,8 +421,8 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                                   color: Colors.white.withValues(alpha: 0.06),
                                   border: Border.all(color: Colors.white12),
                                 ),
-                                child: const Icon(Icons.copy_rounded,
-                                    color: Colors.white38, size: 18),
+                                child: Icon(Icons.copy_rounded,
+                                    color: Colors.white.withValues(alpha: 0.38), size: 18),
                               ),
                             ),
                           ]),
@@ -433,7 +433,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                             Row(children: [
                               Text('RECENT QUOTES',
                                   style: GoogleFonts.outfit(
-                                      color: Colors.white30,
+                                      color: Colors.white.withValues(alpha: 0.30),
                                       fontSize: 10,
                                       letterSpacing: 1.5)),
                             ]),
@@ -454,7 +454,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                                       children: [
                                         Text('"${h['quote']}"',
                                             style: GoogleFonts.outfit(
-                                                color: Colors.white54,
+                                                color: Colors.white.withValues(alpha: 0.54),
                                                 fontSize: 12,
                                                 height: 1.5),
                                             maxLines: 2,

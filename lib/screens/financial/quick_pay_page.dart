@@ -187,12 +187,12 @@ class _QuickPayPageState extends State<QuickPayPage>
             style: GoogleFonts.outfit(
                 color: Colors.white, fontWeight: FontWeight.w800)),
         content: Text('Remove ${payee.name} from your payees?',
-            style: GoogleFonts.outfit(color: Colors.white70)),
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7))),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text('Cancel',
-                style: GoogleFonts.outfit(color: Colors.white54)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -347,7 +347,7 @@ class _QuickPayPageState extends State<QuickPayPage>
                 fontSize: 20)),
         content: Text(
           'Did you complete ₹${amount.toStringAsFixed(2)} to $name?',
-          style: GoogleFonts.outfit(color: Colors.white70, fontSize: 14),
+          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 14),
         ),
         actions: [
           TextButton(
@@ -531,8 +531,8 @@ class _QuickPayPageState extends State<QuickPayPage>
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new,
-              color: Colors.white70, size: 20),
+          icon: Icon(Icons.arrow_back_ios_new,
+              color: Colors.white.withValues(alpha: 0.7), size: 20),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('Quick Pay',
@@ -545,7 +545,7 @@ class _QuickPayPageState extends State<QuickPayPage>
           indicatorColor: Colors.greenAccent,
           indicatorSize: TabBarIndicatorSize.label,
           labelColor: Colors.greenAccent,
-          unselectedLabelColor: Colors.white38,
+          unselectedLabelColor: Colors.white.withValues(alpha: 0.38),
           labelStyle:
               GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 14),
           tabs: const [
@@ -625,7 +625,7 @@ class _QuickPayPageState extends State<QuickPayPage>
               const SizedBox(height: 10),
               Text('Point camera at any UPI QR code',
                   style: GoogleFonts.outfit(
-                      color: Colors.white70, fontSize: 14)),
+                      color: Colors.white.withValues(alpha: 0.7), fontSize: 14)),
               const Spacer(),
               Container(
                 width: 260,
@@ -682,7 +682,7 @@ class _QuickPayPageState extends State<QuickPayPage>
             const Spacer(),
             Text('${_payees.length}',
                 style: GoogleFonts.outfit(
-                    color: Colors.white38,
+                    color: Colors.white.withValues(alpha: 0.38),
                     fontSize: 14,
                     fontWeight: FontWeight.w600)),
           ],
@@ -743,7 +743,7 @@ class _QuickPayPageState extends State<QuickPayPage>
                 const SizedBox(height: 2),
                 Text('Scan any UPI QR code to pay instantly',
                     style: GoogleFonts.outfit(
-                        color: Colors.white38, fontSize: 12)),
+                        color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
               ],
             ),
             const Spacer(),
@@ -774,7 +774,7 @@ class _QuickPayPageState extends State<QuickPayPage>
             Text('Add people you pay frequently for one-tap payments.',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.outfit(
-                    color: Colors.white38, fontSize: 14)),
+                    color: Colors.white.withValues(alpha: 0.38), fontSize: 14)),
           ],
         ),
       ),
@@ -821,7 +821,7 @@ class _QuickPayPageState extends State<QuickPayPage>
                     fontSize: 16)),
             subtitle: Text(payee.upiId,
                 style: GoogleFonts.outfit(
-                    color: Colors.white38, fontSize: 12)),
+                    color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -889,7 +889,7 @@ class _QuickPayPageState extends State<QuickPayPage>
             const Spacer(),
             Text('${_receivedPayments.length}',
                 style: GoogleFonts.outfit(
-                    color: Colors.white38,
+                    color: Colors.white.withValues(alpha: 0.38),
                     fontSize: 14,
                     fontWeight: FontWeight.w600)),
           ],
@@ -953,7 +953,7 @@ class _QuickPayPageState extends State<QuickPayPage>
           const SizedBox(height: 4),
           Text('Add your UPI ID to generate a QR code',
               style: GoogleFonts.outfit(
-                  color: Colors.white38, fontSize: 12)),
+                  color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
         ],
       ),
     );
@@ -1007,7 +1007,7 @@ class _QuickPayPageState extends State<QuickPayPage>
                   ),
                   child: Text('Edit',
                       style: GoogleFonts.outfit(
-                          color: Colors.white54,
+                          color: Colors.white.withValues(alpha: 0.54),
                           fontSize: 13,
                           fontWeight: FontWeight.w700)),
                 ),
@@ -1059,7 +1059,7 @@ class _QuickPayPageState extends State<QuickPayPage>
               children: [
                 Text('TOTAL RECEIVED',
                     style: GoogleFonts.outfit(
-                        color: Colors.white38,
+                        color: Colors.white.withValues(alpha: 0.38),
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1)),
@@ -1073,7 +1073,7 @@ class _QuickPayPageState extends State<QuickPayPage>
             const Spacer(),
             Text('${_receivedPayments.length} payments',
                 style: GoogleFonts.outfit(
-                    color: Colors.white38, fontSize: 12)),
+                    color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
           ],
         ),
       ),
@@ -1098,7 +1098,7 @@ class _QuickPayPageState extends State<QuickPayPage>
             Text('Share your QR code or log money you receive.',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.outfit(
-                    color: Colors.white38, fontSize: 13)),
+                    color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
           ],
         ),
       ),
@@ -1143,7 +1143,7 @@ class _QuickPayPageState extends State<QuickPayPage>
             DateFormat('MMM dd, yyyy • HH:mm')
                 .format(payment.receivedAt),
             style: GoogleFonts.outfit(
-                color: Colors.white38, fontSize: 11)),
+                color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -1155,8 +1155,8 @@ class _QuickPayPageState extends State<QuickPayPage>
             const SizedBox(width: 8),
             GestureDetector(
               onTap: () => _deleteReceivedPayment(payment),
-              child: const Icon(Icons.close_rounded,
-                  color: Colors.white24, size: 16),
+              child: Icon(Icons.close_rounded,
+                  color: Colors.white.withValues(alpha: 0.24), size: 16),
             ),
           ],
         ),
@@ -1237,7 +1237,7 @@ class _QuickPayPageState extends State<QuickPayPage>
             subtitle: Text(
                 DateFormat('MMM dd, yyyy').format(item.date),
                 style: GoogleFonts.outfit(
-                    color: Colors.white38, fontSize: 11)),
+                    color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
             trailing: Text(
                 '${isInc ? '+' : ''}${_money(item.amount)}',
                 style: GoogleFonts.outfit(
@@ -1268,7 +1268,7 @@ class _QuickPayPageState extends State<QuickPayPage>
             Text(sub,
                 textAlign: TextAlign.center,
                 style: GoogleFonts.outfit(
-                    color: Colors.white38, fontSize: 13)),
+                    color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
           ],
         ),
       ),
@@ -1327,8 +1327,8 @@ class _QuickPayPageState extends State<QuickPayPage>
                   const Spacer(),
                   IconButton(
                     onPressed: () => Navigator.pop(sheetContext),
-                    icon: const Icon(Icons.close_rounded,
-                        color: Colors.white54),
+                    icon: Icon(Icons.close_rounded,
+                        color: Colors.white.withValues(alpha: 0.54)),
                   ),
                 ],
               ),
@@ -1416,15 +1416,15 @@ class _QuickPayPageState extends State<QuickPayPage>
                   const Spacer(),
                   IconButton(
                     onPressed: () => Navigator.pop(sheetContext),
-                    icon: const Icon(Icons.close_rounded,
-                        color: Colors.white54),
+                    icon: Icon(Icons.close_rounded,
+                        color: Colors.white.withValues(alpha: 0.54)),
                   ),
                 ],
               ),
               const SizedBox(height: 6),
               Text('Others can scan your QR to pay you.',
                   style: GoogleFonts.outfit(
-                      color: Colors.white38, fontSize: 13)),
+                      color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
               const SizedBox(height: 20),
               _field(_upiIdCtrl, 'Your UPI ID (e.g. name@okaxis)',
                   Icons.alternate_email_rounded),
@@ -1521,15 +1521,15 @@ class _QuickPayPageState extends State<QuickPayPage>
                   const Spacer(),
                   IconButton(
                     onPressed: () => Navigator.pop(sheetContext),
-                    icon: const Icon(Icons.close_rounded,
-                        color: Colors.white54),
+                    icon: Icon(Icons.close_rounded,
+                        color: Colors.white.withValues(alpha: 0.54)),
                   ),
                 ],
               ),
               const SizedBox(height: 6),
               Text('Record money someone sent you.',
                   style: GoogleFonts.outfit(
-                      color: Colors.white38, fontSize: 13)),
+                      color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
               const SizedBox(height: 20),
               _field(_recvAmountCtrl, 'Amount (₹)',
                   Icons.payments_rounded,
@@ -1640,7 +1640,7 @@ class _QuickPayPageState extends State<QuickPayPage>
                                 fontSize: 16)),
                         Text(upiId,
                             style: GoogleFonts.outfit(
-                                color: Colors.white38,
+                                color: Colors.white.withValues(alpha: 0.38),
                                 fontSize: 12)),
                       ],
                     ),
@@ -1703,7 +1703,7 @@ class _QuickPayPageState extends State<QuickPayPage>
       decoration: InputDecoration(
         hintText: hint,
         hintStyle: GoogleFonts.outfit(
-            color: Colors.white24, fontWeight: FontWeight.w400),
+            color: Colors.white.withValues(alpha: 0.24), fontWeight: FontWeight.w400),
         prefixIcon: Icon(icon,
             color: Colors.greenAccent.withValues(alpha: 0.5), size: 20),
         filled: true,

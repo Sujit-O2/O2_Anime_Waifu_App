@@ -73,7 +73,7 @@ class _ZeroTwoCalendarPageState extends State<ZeroTwoCalendarPage> {
           style: const TextStyle(color: Colors.white),
           decoration: InputDecoration(
             hintText: 'Event title...',
-            hintStyle: const TextStyle(color: Colors.white38),
+            hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
             enabledBorder: OutlineInputBorder(
               borderSide:
                   BorderSide(color: Colors.pinkAccent.withValues(alpha: 0.4)),
@@ -89,7 +89,7 @@ class _ZeroTwoCalendarPageState extends State<ZeroTwoCalendarPage> {
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text('Cancel',
-                style: GoogleFonts.outfit(color: Colors.white54)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: Colors.pinkAccent),
@@ -138,8 +138,8 @@ class _ZeroTwoCalendarPageState extends State<ZeroTwoCalendarPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: Colors.white54),
+          icon: Icon(Icons.arrow_back_ios_new_rounded,
+              color: Colors.white.withValues(alpha: 0.54)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('Zero Two Calendar',
@@ -167,7 +167,7 @@ class _ZeroTwoCalendarPageState extends State<ZeroTwoCalendarPage> {
           child: Row(children: [
             IconButton(
               icon:
-                  const Icon(Icons.chevron_left_rounded, color: Colors.white54),
+                  Icon(Icons.chevron_left_rounded, color: Colors.white.withValues(alpha: 0.54)),
               onPressed: () => setState(() {
                 _selectedMonth =
                     DateTime(_selectedMonth.year, _selectedMonth.month - 1);
@@ -184,8 +184,8 @@ class _ZeroTwoCalendarPageState extends State<ZeroTwoCalendarPage> {
               ),
             ),
             IconButton(
-              icon: const Icon(Icons.chevron_right_rounded,
-                  color: Colors.white54),
+              icon: Icon(Icons.chevron_right_rounded,
+                  color: Colors.white.withValues(alpha: 0.54)),
               onPressed: () => setState(() {
                 _selectedMonth =
                     DateTime(_selectedMonth.year, _selectedMonth.month + 1);
@@ -203,7 +203,7 @@ class _ZeroTwoCalendarPageState extends State<ZeroTwoCalendarPage> {
                 child: Center(
                   child: Text(d,
                       style: GoogleFonts.outfit(
-                          color: Colors.white38,
+                          color: Colors.white.withValues(alpha: 0.38),
                           fontSize: 11,
                           fontWeight: FontWeight.w600)),
                 ),
@@ -257,7 +257,7 @@ class _ZeroTwoCalendarPageState extends State<ZeroTwoCalendarPage> {
                     children: [
                       Text('$day',
                           style: GoogleFonts.outfit(
-                            color: isSelected ? Colors.white : Colors.white70,
+                            color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.7),
                             fontSize: 13,
                             fontWeight: isToday || isSelected
                                 ? FontWeight.w700
@@ -310,14 +310,14 @@ class _ZeroTwoCalendarPageState extends State<ZeroTwoCalendarPage> {
                   padding: const EdgeInsets.only(top: 20),
                   child: Text('No events — tap + to add one 💕',
                       style: GoogleFonts.outfit(
-                          color: Colors.white38, fontSize: 13),
+                          color: Colors.white.withValues(alpha: 0.38), fontSize: 13),
                       textAlign: TextAlign.center),
                 ),
               if (monthEvents.isNotEmpty) ...[
                 const SizedBox(height: 20),
                 Text('This Month (${monthEvents.length})',
                     style: GoogleFonts.outfit(
-                        color: Colors.white54,
+                        color: Colors.white.withValues(alpha: 0.54),
                         fontSize: 12,
                         fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
@@ -326,7 +326,7 @@ class _ZeroTwoCalendarPageState extends State<ZeroTwoCalendarPage> {
                       child: Text(
                         '${e.emoji} ${e.date.day}/${e.date.month} — ${e.title}',
                         style: GoogleFonts.outfit(
-                            color: Colors.white60, fontSize: 12),
+                            color: Colors.white.withValues(alpha: 0.60), fontSize: 12),
                       ),
                     )),
               ],
@@ -376,8 +376,8 @@ class _EventTile extends StatelessWidget {
               style: GoogleFonts.outfit(color: Colors.white, fontSize: 13)),
         ),
         IconButton(
-          icon: const Icon(Icons.delete_outline_rounded,
-              color: Colors.white30, size: 18),
+          icon: Icon(Icons.delete_outline_rounded,
+              color: Colors.white.withValues(alpha: 0.30), size: 18),
           onPressed: onDelete,
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(),

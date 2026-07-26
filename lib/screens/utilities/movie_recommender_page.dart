@@ -128,8 +128,8 @@ class _MovieRecommenderPageState extends State<MovieRecommenderPage>
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: Colors.white12),
                   ),
-                  child: const Icon(Icons.arrow_back_ios_new,
-                      color: Colors.white60, size: 16),
+                  child: Icon(Icons.arrow_back_ios_new,
+                      color: Colors.white.withValues(alpha: 0.60), size: 16),
                 ),
               ),
               const SizedBox(width: 12),
@@ -171,7 +171,7 @@ class _MovieRecommenderPageState extends State<MovieRecommenderPage>
                       border: InputBorder.none,
                       hintText: 'Search anime movies...',
                       hintStyle: GoogleFonts.outfit(
-                          color: Colors.white30, fontSize: 13),
+                          color: Colors.white.withValues(alpha: 0.30), fontSize: 13),
                       isDense: true,
                       contentPadding: EdgeInsets.zero,
                     ),
@@ -227,7 +227,7 @@ class _MovieRecommenderPageState extends State<MovieRecommenderPage>
                     ),
                     child: Text(g,
                         style: GoogleFonts.outfit(
-                            color: sel ? Colors.purpleAccent : Colors.white54,
+                            color: sel ? Colors.purpleAccent : Colors.white.withValues(alpha: 0.54),
                             fontSize: 12,
                             fontWeight:
                                 sel ? FontWeight.w700 : FontWeight.w500)),
@@ -254,7 +254,7 @@ class _MovieRecommenderPageState extends State<MovieRecommenderPage>
                             const SizedBox(height: 12),
                             Text('No results found',
                                 style:
-                                    GoogleFonts.outfit(color: Colors.white38)),
+                                    GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
                           ]))
                     : FadeTransition(
                         opacity: _fadeCtrl,
@@ -388,7 +388,7 @@ class _MovieRecommenderPageState extends State<MovieRecommenderPage>
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.white24,
+                  color: Colors.white.withValues(alpha: 0.24),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -459,13 +459,13 @@ class _MovieRecommenderPageState extends State<MovieRecommenderPage>
             if ((movie['synopsis'] as String?)?.isNotEmpty == true) ...[
               Text('Synopsis',
                   style: GoogleFonts.outfit(
-                      color: Colors.white60,
+                      color: Colors.white.withValues(alpha: 0.60),
                       fontSize: 12,
                       fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
               Text(movie['synopsis'],
                   style: GoogleFonts.outfit(
-                      color: Colors.white70, fontSize: 13, height: 1.6)),
+                      color: Colors.white.withValues(alpha: 0.7), fontSize: 13, height: 1.6)),
             ],
           ]),
         ),

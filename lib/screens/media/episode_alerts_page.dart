@@ -205,7 +205,7 @@ class _EpisodeAlertsPageState extends State<EpisodeAlertsPage>
                     ),
                     dividerColor: Colors.transparent,
                     labelColor: Colors.white,
-                    unselectedLabelColor: Colors.white54,
+                    unselectedLabelColor: Colors.white.withValues(alpha: 0.54),
                     tabs: <Widget>[
                       Tab(text: 'Following (${_followed.length})'),
                       Tab(text: 'Alerts (${_alerts.length})'),
@@ -297,9 +297,9 @@ class _EpisodeAlertsPageState extends State<EpisodeAlertsPage>
                           width: 58,
                           height: 78,
                           color: Colors.white10,
-                          child: const Icon(
+                          child: Icon(
                             Icons.movie_creation_outlined,
-                            color: Colors.white38,
+                            color: Colors.white.withValues(alpha: 0.38),
                           ),
                         )
                       : AppCachedImage(
@@ -333,14 +333,14 @@ class _EpisodeAlertsPageState extends State<EpisodeAlertsPage>
                               shape: BoxShape.circle,
                               color: anime.isAiring
                                   ? Colors.lightGreenAccent
-                                  : Colors.white38,
+                                  : Colors.white.withValues(alpha: 0.38),
                             ),
                           ),
                           const SizedBox(width: 8),
                           Text(
                             anime.isAiring ? 'Currently airing' : 'Finished',
                             style: GoogleFonts.outfit(
-                              color: Colors.white60,
+                              color: Colors.white.withValues(alpha: 0.60),
                               fontSize: 12,
                             ),
                           ),
@@ -420,9 +420,9 @@ class _EpisodeAlertsPageState extends State<EpisodeAlertsPage>
                               width: 58,
                               height: 78,
                               color: Colors.white10,
-                              child: const Icon(
+                              child: Icon(
                                 Icons.notifications_active_outlined,
-                                color: Colors.white38,
+                                color: Colors.white.withValues(alpha: 0.38),
                               ),
                             )
                           : AppCachedImage(
@@ -458,7 +458,7 @@ class _EpisodeAlertsPageState extends State<EpisodeAlertsPage>
                           Text(
                             'Previous checkpoint: ${alert.previousEpisode} • ${_timeAgo(alert.createdAt)}',
                             style: GoogleFonts.outfit(
-                              color: Colors.white60,
+                              color: Colors.white.withValues(alpha: 0.60),
                               fontSize: 12,
                             ),
                           ),

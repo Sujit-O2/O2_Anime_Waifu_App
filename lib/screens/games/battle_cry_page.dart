@@ -147,20 +147,20 @@ class _BattleCryPageState extends State<BattleCryPage>
             Icon(
               Icons.campaign,
               size: 60 * (_buffActive ? _auraAnim.value : 0.8),
-              color: _buffActive ? const Color(0xFF00FF88) : Colors.white38,
+              color: _buffActive ? const Color(0xFF00FF88) : Colors.white.withValues(alpha: 0.38),
             ),
             const SizedBox(height: 8),
             Text(
               _buffActive ? '⚔️ BATTLE CRY ACTIVE!' : 'FOR HONOR!',
               style: GoogleFonts.orbitron(
-                color: _buffActive ? const Color(0xFF00FF88) : Colors.white38,
+                color: _buffActive ? const Color(0xFF00FF88) : Colors.white.withValues(alpha: 0.38),
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
               ),
             ),
             if (_buffActive)
               Text('$_buffSec s remaining',
-                  style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
           ]),
         ),
       ),
@@ -188,7 +188,7 @@ class _BattleCryPageState extends State<BattleCryPage>
           ),
           child: Row(children: [
             Icon(ally['icon'] as IconData,
-                color: buffed ? const Color(0xFF00FF88) : Colors.white38,
+                color: buffed ? const Color(0xFF00FF88) : Colors.white.withValues(alpha: 0.38),
                 size: 20),
             const SizedBox(width: 8),
             Expanded(
@@ -198,14 +198,14 @@ class _BattleCryPageState extends State<BattleCryPage>
                   children: [
                     Text(ally['name'] as String,
                         style: TextStyle(
-                            color: buffed ? Colors.white : Colors.white54,
+                            color: buffed ? Colors.white : Colors.white.withValues(alpha: 0.54),
                             fontSize: 12,
                             fontWeight: FontWeight.bold)),
                     Text(buffed ? '+30% DMG ⚡' : ally['role'] as String,
                         style: TextStyle(
                             color: buffed
                                 ? const Color(0xFF00FF88)
-                                : Colors.white38,
+                                : Colors.white.withValues(alpha: 0.38),
                             fontSize: 10)),
                   ]),
             ),
@@ -244,7 +244,7 @@ class _BattleCryPageState extends State<BattleCryPage>
 
   Widget _buffRow(String label, String value, bool active) {
     return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-      Text(label, style: const TextStyle(color: Colors.white54, fontSize: 13)),
+      Text(label, style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         decoration: BoxDecoration(
@@ -253,11 +253,11 @@ class _BattleCryPageState extends State<BattleCryPage>
               : Colors.transparent,
           borderRadius: BorderRadius.circular(4),
           border: Border.all(
-              color: active ? const Color(0xFF00FF88) : Colors.white24),
+              color: active ? const Color(0xFF00FF88) : Colors.white.withValues(alpha: 0.24)),
         ),
         child: Text(value,
             style: TextStyle(
-                color: active ? const Color(0xFF00FF88) : Colors.white38,
+                color: active ? const Color(0xFF00FF88) : Colors.white.withValues(alpha: 0.38),
                 fontSize: 12,
                 fontWeight: FontWeight.bold)),
       ),
@@ -282,7 +282,7 @@ class _BattleCryPageState extends State<BattleCryPage>
         style: ElevatedButton.styleFrom(
           backgroundColor:
               canFire ? const Color(0xFF00FF88) : const Color(0xFF1A2A1A),
-          foregroundColor: canFire ? Colors.black : Colors.white38,
+          foregroundColor: canFire ? Colors.black : Colors.white.withValues(alpha: 0.38),
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
@@ -330,13 +330,13 @@ class _BattleCryPageState extends State<BattleCryPage>
             style: GoogleFonts.orbitron(
                 color: const Color(0xFF00FF88), fontSize: 11)),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           '• Rallies all nearby allies with a powerful war cry\n'
           '• Grants +30% damage, armor buff, and +15% speed\n'
           '• Lasts 8 seconds — coordinate your team push!\n'
           '• 45-second cooldown after buff expires\n'
           '• Affects all allies within 20m radius',
-          style: TextStyle(color: Colors.white54, fontSize: 12, height: 1.6),
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12, height: 1.6),
         ),
       ]),
     );

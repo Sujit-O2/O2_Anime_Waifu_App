@@ -63,7 +63,7 @@ class _ProjectGeneratorPageState extends State<ProjectGeneratorPage> with Ticker
                     child: Container(
                       width: 36, height: 36,
                       decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white12)),
-                      child: const Icon(Icons.arrow_back_ios_new, color: Colors.white60, size: 16)),
+                      child: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.60), size: 16)),
                   ),
                   const SizedBox(width: 12),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -118,14 +118,14 @@ class _ProjectGeneratorPageState extends State<ProjectGeneratorPage> with Ticker
                         ])),
                       ]),
                       const SizedBox(height: 14),
-                      Text('Pick a template and instantly generate a clean starter structure with matching commands.', style: GoogleFonts.outfit(color: Colors.white70, fontSize: 13, height: 1.5)),
+                      Text('Pick a template and instantly generate a clean starter structure with matching commands.', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13, height: 1.5)),
                     ]),
                   ),
                   const SizedBox(height: 16),
 
                   // ── Template Grid ──
                   Row(children: [
-                    Text('TEMPLATES', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+                    Text('TEMPLATES', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                     const Spacer(),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -133,7 +133,7 @@ class _ProjectGeneratorPageState extends State<ProjectGeneratorPage> with Ticker
                         color: Colors.white.withValues(alpha: 0.05),
                         borderRadius: BorderRadius.circular(999),
                       ),
-                      child: Text('${_templates.length} options', style: GoogleFonts.outfit(color: Colors.white60, fontSize: 10)),
+                      child: Text('${_templates.length} options', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 10)),
                     ),
                   ]),
                   const SizedBox(height: 10),
@@ -180,7 +180,7 @@ class _ProjectGeneratorPageState extends State<ProjectGeneratorPage> with Ticker
                   const SizedBox(width: 10),
                   Expanded(child: Text(
                     '"I\'ll help you build amazing projects, Darling! Just pick a template~"',
-                    style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12, fontStyle: FontStyle.italic, height: 1.5),
+                    style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12, fontStyle: FontStyle.italic, height: 1.5),
                   )),
                 ]),
               ),
@@ -229,7 +229,7 @@ class _ProjectGeneratorPageState extends State<ProjectGeneratorPage> with Ticker
             const SizedBox(height: 8),
             Text(t['name']?.toString() ?? '', style: GoogleFonts.outfit(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
             const SizedBox(height: 2),
-            Text(t['desc']?.toString() ?? '', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 10, height: 1.3)),
+            Text(t['desc']?.toString() ?? '', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10, height: 1.3)),
           ]),
         ),
       ),
@@ -272,7 +272,7 @@ class _ProjectGeneratorPageState extends State<ProjectGeneratorPage> with Ticker
           child: Row(children: [
             Icon(f.contains('.') ? Icons.insert_drive_file_rounded : Icons.folder_rounded, size: 14, color: Colors.cyanAccent.withValues(alpha: 0.6)),
             const SizedBox(width: 8),
-            Text(f.split('/').last, style: GoogleFonts.firaCode(color: Colors.white60, fontSize: 11)),
+            Text(f.split('/').last, style: GoogleFonts.firaCode(color: Colors.white.withValues(alpha: 0.60), fontSize: 11)),
           ]),
         );
       }),

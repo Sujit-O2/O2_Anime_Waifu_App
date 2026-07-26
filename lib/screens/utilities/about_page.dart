@@ -46,7 +46,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                 child: Align(
                   alignment: Alignment.topCenter,
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 860),
+                    constraints: BoxConstraints(maxWidth: 860),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 12,
@@ -88,60 +88,60 @@ extension _AboutPageExtension on _ChatHomePageState {
                                       index: 2,
                                       child: _buildSectionTitle('DASHBOARD'),
                                     ),
-                                    const SizedBox(height: 12),
+                                    SizedBox(height: 12),
                                     _AboutAnimatedItem(
                                       index: 3,
                                       child: _buildSubNavigationDashboard(),
                                     ),
-                                    const SizedBox(height: 28),
+                                    SizedBox(height: 28),
                                     _AboutAnimatedItem(
                                       index: 4,
                                       child: _buildSectionTitle(
                                         'SYSTEM STATUS',
                                       ),
                                     ),
-                                    const SizedBox(height: 12),
+                                    SizedBox(height: 12),
                                     _AboutAnimatedItem(
                                       index: 5,
                                       child: _buildStatusGrid(),
                                     ),
-                                    const SizedBox(height: 28),
+                                    SizedBox(height: 28),
                                     _AboutAnimatedItem(
                                       index: 6,
                                       child: _buildSectionTitle(
                                         'DEVELOPER & PROJECT INFO',
                                       ),
                                     ),
-                                    const SizedBox(height: 12),
+                                    SizedBox(height: 12),
                                     _AboutAnimatedItem(
                                       index: 7,
                                       child: _buildProjectInfoCard(),
                                     ),
-                                    const SizedBox(height: 28),
+                                    SizedBox(height: 28),
                                     _AboutAnimatedItem(
                                       index: 8,
                                       child: _buildSectionTitle(
                                         'WHAT\'S NEW IN V16.0.2',
                                       ),
                                     ),
-                                    const SizedBox(height: 12),
+                                    SizedBox(height: 12),
                                     _AboutAnimatedItem(
                                       index: 9,
                                       child: _buildV2FeaturesCard(),
                                     ),
-                                    const SizedBox(height: 28),
+                                    SizedBox(height: 28),
                                     _AboutAnimatedItem(
                                       index: 10,
                                       child: _buildSectionTitle(
                                         'ABOUT US & CREDITS',
                                       ),
                                     ),
-                                    const SizedBox(height: 12),
+                                    SizedBox(height: 12),
                                     _AboutAnimatedItem(
                                       index: 11,
                                       child: _buildAboutUsCard(),
                                     ),
-                                    const SizedBox(height: 30),
+                                    SizedBox(height: 30),
                                   ],
                                 ),
                               ),
@@ -193,16 +193,16 @@ extension _AboutPageExtension on _ChatHomePageState {
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => Container(
                   color: Colors.white10,
-                  child: const Icon(
+                  child: Icon(
                     Icons.face,
-                    color: Colors.white38,
+                    color: Colors.white.withValues(alpha: 0.38),
                     size: 40,
                   ),
                 ),
               ),
             ),
           ),
-          const SizedBox(height: 20),
+          SizedBox(height: 20),
           GestureDetector(
             onTap: () {
               final now = DateTime.now();
@@ -242,7 +242,7 @@ extension _AboutPageExtension on _ChatHomePageState {
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             decoration: BoxDecoration(
@@ -271,7 +271,7 @@ extension _AboutPageExtension on _ChatHomePageState {
       height: 1,
       width: double.infinity,
       margin: const EdgeInsets.symmetric(horizontal: 28),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [Colors.transparent, Colors.white10, Colors.transparent],
         ),
@@ -296,7 +296,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                 ),
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             Expanded(
               child: _buildDashboardCard(
                 title: 'Stats & Habits',
@@ -311,7 +311,7 @@ extension _AboutPageExtension on _ChatHomePageState {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: 12),
         Row(
           children: [
             Expanded(
@@ -326,7 +326,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                 ),
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             Expanded(
               child: _buildDashboardCard(
                 title: 'App Guide',
@@ -382,7 +382,7 @@ extension _AboutPageExtension on _ChatHomePageState {
               ),
               child: Icon(icon, color: color, size: 24),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             Text(
               title,
               style: GoogleFonts.outfit(
@@ -391,11 +391,11 @@ extension _AboutPageExtension on _ChatHomePageState {
                 fontWeight: FontWeight.w800,
               ),
             ),
-            const SizedBox(height: 2),
+            SizedBox(height: 2),
             Text(
               subtitle,
               style: GoogleFonts.outfit(
-                color: Colors.white60,
+                color: Colors.white.withValues(alpha: 0.60),
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
               ),
@@ -436,12 +436,12 @@ extension _AboutPageExtension on _ChatHomePageState {
         _statusChip(
           'Assistant',
           _assistantModeEnabled ? 'ON' : 'OFF',
-          _assistantModeEnabled ? Colors.pinkAccent : Colors.white54,
+          _assistantModeEnabled ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.54),
         ),
         _statusChip(
           'Idle Timer',
           _idleTimerEnabled ? 'ON' : 'OFF',
-          _idleTimerEnabled ? Colors.yellowAccent : Colors.white54,
+          _idleTimerEnabled ? Colors.yellowAccent : Colors.white.withValues(alpha: 0.54),
         ),
       ],
     );
@@ -468,7 +468,7 @@ extension _AboutPageExtension on _ChatHomePageState {
             TextSpan(
               text: '$label: ',
               style: GoogleFonts.outfit(
-                color: Colors.white54,
+                color: Colors.white.withValues(alpha: 0.54),
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),
@@ -495,7 +495,7 @@ extension _AboutPageExtension on _ChatHomePageState {
     final ok = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (ok || !mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Could not open GitHub link.')),
+      SnackBar(content: Text('Could not open GitHub link.')),
     );
   }
 
@@ -528,7 +528,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                 'Sujit 02',
                 Colors.pinkAccent,
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: 10),
               _buildModernDevChip(
                 Icons.new_releases,
                 'Version',
@@ -537,17 +537,17 @@ extension _AboutPageExtension on _ChatHomePageState {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
           Row(
             children: [
               _buildStatChip(Icons.favorite, '${AffectionService.instance.affection}', 'Love'),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               _buildStatChip(Icons.local_fire_department, '${AffectionService.instance.streakDays}', 'Streak'),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               _buildStatChip(Icons.emoji_events, '${AffectionService.instance.level}', 'Level'),
             ],
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
           InkWell(
             onTap: _openProjectGitHub,
             borderRadius: BorderRadius.circular(12),
@@ -562,17 +562,17 @@ extension _AboutPageExtension on _ChatHomePageState {
                 children: [
                   Container(
                     padding: const EdgeInsets.all(6),
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: Colors.white10,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.link,
                       color: Colors.white,
                       size: 18,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -588,16 +588,16 @@ extension _AboutPageExtension on _ChatHomePageState {
                         Text(
                           'Sujit-O2/O2_Anime_Waifu',
                           style: GoogleFonts.outfit(
-                            color: Colors.white54,
+                            color: Colors.white.withValues(alpha: 0.54),
                             fontSize: 11,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.open_in_new,
-                    color: Colors.white38,
+                    color: Colors.white.withValues(alpha: 0.38),
                     size: 16,
                   ),
                 ],
@@ -641,42 +641,42 @@ extension _AboutPageExtension on _ChatHomePageState {
             'Earn love points, build streaks, unlock levels',
             Colors.pinkAccent,
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           _v2FeatureRow(
             Icons.record_voice_over,
             'Advanced Voice AI',
             'Natural TTS with custom voice configurations',
             Colors.cyanAccent,
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           _v2FeatureRow(
             Icons.psychology,
             'Smart Memory',
             'Deep conversation memory & personality learning',
             Colors.amberAccent,
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           _v2FeatureRow(
             Icons.waving_hand,
             'Proactive Messages',
             'Random intervals - she reaches out on her own',
             Colors.greenAccent,
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           _v2FeatureRow(
             Icons.auto_awesome,
             'Premium UI',
             'Glassmorphism, animations & smooth gestures',
             Colors.purpleAccent,
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           _v2FeatureRow(
             Icons.bookmark,
             'Custom Favorites',
             'Add quick access to favorite features in sidebar',
             Colors.orangeAccent,
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           _v2FeatureRow(
             Icons.mic,
             'Wake Word Detection',
@@ -700,7 +700,7 @@ extension _AboutPageExtension on _ChatHomePageState {
           ),
           child: Icon(icon, color: color, size: 18),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -713,10 +713,10 @@ extension _AboutPageExtension on _ChatHomePageState {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 2),
+              SizedBox(height: 2),
               Text(
                 desc,
-                style: GoogleFonts.outfit(color: Colors.white60, fontSize: 11),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 11),
               ),
             ],
           ),
@@ -742,7 +742,7 @@ extension _AboutPageExtension on _ChatHomePageState {
         child: Row(
           children: [
             Icon(icon, color: color, size: 16),
-            const SizedBox(width: 8),
+            SizedBox(width: 8),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -750,7 +750,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                   Text(
                     label,
                     style: GoogleFonts.outfit(
-                      color: Colors.white54,
+                      color: Colors.white.withValues(alpha: 0.54),
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
                     ),
@@ -790,7 +790,7 @@ extension _AboutPageExtension on _ChatHomePageState {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(icon, color: Colors.pinkAccent, size: 14),
-            const SizedBox(width: 6),
+            SizedBox(width: 6),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -805,7 +805,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                 Text(
                   label,
                   style: GoogleFonts.outfit(
-                    color: Colors.white54,
+                    color: Colors.white.withValues(alpha: 0.54),
                     fontSize: 9,
                     fontWeight: FontWeight.w500,
                   ),
@@ -865,14 +865,14 @@ extension _AboutPageExtension on _ChatHomePageState {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 Text(
                   'Building the most immersive AI companion experience — '
                   'with deep emotional intelligence, proactive care, and '
                   'the soul of a true anime waifu.',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.outfit(
-                    color: Colors.white70,
+                    color: Colors.white.withValues(alpha: 0.7),
                     fontSize: 11,
                     height: 1.5,
                   ),
@@ -880,19 +880,19 @@ extension _AboutPageExtension on _ChatHomePageState {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
 
           // Developer info
           Text(
             'DEVELOPER',
             style: GoogleFonts.outfit(
-              color: Colors.white38,
+              color: Colors.white.withValues(alpha: 0.38),
               fontSize: 10,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.5,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Row(
             children: [
               Container(
@@ -900,7 +900,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                 height: 44,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: const LinearGradient(
+                  gradient: LinearGradient(
                     colors: [Color(0xFFFF4D8D), Color(0xFFB44FD6)],
                   ),
                   boxShadow: [
@@ -910,7 +910,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                     ),
                   ],
                 ),
-                child: const Center(
+                child: Center(
                   child: Text(
                     'S',
                     style: TextStyle(
@@ -921,7 +921,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -937,7 +937,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                     Text(
                       'Solo Developer & Creator',
                       style: GoogleFonts.outfit(
-                        color: Colors.white54,
+                        color: Colors.white.withValues(alpha: 0.54),
                         fontSize: 11,
                       ),
                     ),
@@ -946,19 +946,19 @@ extension _AboutPageExtension on _ChatHomePageState {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
 
           // Tech stack
           Text(
             'TECH STACK',
             style: GoogleFonts.outfit(
-              color: Colors.white38,
+              color: Colors.white.withValues(alpha: 0.38),
               fontSize: 10,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.5,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Wrap(
             spacing: 6,
             runSpacing: 6,
@@ -972,25 +972,25 @@ extension _AboutPageExtension on _ChatHomePageState {
               _techBadge('Cloudinary', Colors.lightBlueAccent),
             ],
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
 
           // Open source credits
           Text(
             'OPEN SOURCE',
             style: GoogleFonts.outfit(
-              color: Colors.white38,
+              color: Colors.white.withValues(alpha: 0.38),
               fontSize: 10,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.5,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Text(
             'Built with love using open source libraries including '
             'flutter_tts, speech_to_text, just_audio, cached_network_image, '
             'google_fonts, provider, and many more. ❤️',
             style: GoogleFonts.outfit(
-              color: Colors.white54,
+              color: Colors.white.withValues(alpha: 0.54),
               fontSize: 10,
               height: 1.5,
             ),
@@ -1246,17 +1246,17 @@ class _FeatureGuideDialog extends StatelessWidget {
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(bottom: BorderSide(color: Colors.white10)),
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.menu_book_rounded,
                     color: Colors.white,
                     size: 22,
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       'Feature Guide',
@@ -1269,7 +1269,7 @@ class _FeatureGuideDialog extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white54),
+                    icon: Icon(Icons.close, color: Colors.white.withValues(alpha: 0.54)),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
@@ -1289,7 +1289,7 @@ class _FeatureGuideDialog extends StatelessWidget {
                     howTo:
                         'Tap the mic and say: "Start a 25 minute pomodoro" or "Set a focus timer for 30 minutes".',
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20),
                   _buildFeatureItem(
                     icon: Icons.summarize,
                     color: Colors.blueAccent,
@@ -1298,7 +1298,7 @@ class _FeatureGuideDialog extends StatelessWidget {
                     howTo:
                         'Tap the mic and say: "Summarize our conversation" or "What were we just talking about?".',
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20),
                   _buildFeatureItem(
                     icon: Icons.file_download,
                     color: Colors.greenAccent,
@@ -1307,7 +1307,7 @@ class _FeatureGuideDialog extends StatelessWidget {
                     howTo:
                         'Tap the mic and say: "Export the chat history" or "Save our conversation".',
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20),
                   _buildFeatureItem(
                     icon: Icons.content_paste,
                     color: Colors.orangeAccent,
@@ -1316,7 +1316,7 @@ class _FeatureGuideDialog extends StatelessWidget {
                     howTo:
                         'Tap the mic and say: "What did I copy?" or "Read my clipboard".',
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20),
                   _buildFeatureItem(
                     icon: Icons.sms,
                     color: Colors.pinkAccent,
@@ -1326,7 +1326,7 @@ class _FeatureGuideDialog extends StatelessWidget {
                     howTo:
                         'Tap the mic and say: "Read my last SMS" or "Check my texts".',
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20),
                   _buildFeatureItem(
                     icon: Icons.person_pin_circle,
                     color: Colors.cyanAccent,
@@ -1335,7 +1335,7 @@ class _FeatureGuideDialog extends StatelessWidget {
                     howTo:
                         'Open Settings -> AI PERSONA -> Select Personality. Choose between Zero Two, Rem, Miku, or Custom.',
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20),
                   _buildFeatureItem(
                     icon: Icons.lock,
                     color: Colors.purpleAccent,
@@ -1345,7 +1345,7 @@ class _FeatureGuideDialog extends StatelessWidget {
                     howTo:
                         'Open Settings -> APPS & TOOLS -> Secret Notes (or say "Open my notes").',
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20),
                   _buildFeatureItem(
                     icon: Icons.casino,
                     color: Colors.amberAccent,
@@ -1355,7 +1355,7 @@ class _FeatureGuideDialog extends StatelessWidget {
                     howTo:
                         'Open Settings -> APPS & TOOLS -> Gacha Quotes (Or say "Roll a quote").',
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20),
                   _buildFeatureItem(
                     icon: Icons.mood,
                     color: Colors.tealAccent,
@@ -1364,7 +1364,7 @@ class _FeatureGuideDialog extends StatelessWidget {
                     howTo:
                         'Open Settings → APPS & TOOLS → Mood Tracker (Or say "Track my mood").',
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20),
 
                   // ── NEW FEATURES ──────────────────────────────────────────
                   _buildFeatureItem(
@@ -1376,7 +1376,7 @@ class _FeatureGuideDialog extends StatelessWidget {
                     howTo:
                         'Say "Play music" or "Play [song name]". Or open via Settings → APPS & TOOLS → Music Player. The mini-player bar appears above chat input while music is playing.',
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20),
                   _buildFeatureItem(
                     icon: Icons.alarm_rounded,
                     color: Colors.orangeAccent,
@@ -1386,7 +1386,7 @@ class _FeatureGuideDialog extends StatelessWidget {
                     howTo:
                         'Say "Wake me up at 7 AM" or "Set an alarm for 6:30". Fires even when app is closed.',
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20),
                   _buildFeatureItem(
                     icon: Icons.contacts_rounded,
                     color: Colors.greenAccent,
@@ -1396,7 +1396,7 @@ class _FeatureGuideDialog extends StatelessWidget {
                     howTo:
                         'Say "Who is John?" or "Find contact for Priya". Requires Contacts permission.',
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20),
                   _buildFeatureItem(
                     icon: Icons.auto_fix_high_rounded,
                     color: Colors.cyanAccent,
@@ -1406,7 +1406,7 @@ class _FeatureGuideDialog extends StatelessWidget {
                     howTo:
                         'Say "Draw me a cat", "Generate an anime girl", or "Draw [anything]". The image appears in-chat.',
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20),
                   _buildFeatureItem(
                     icon: Icons.games_rounded,
                     color: Colors.amberAccent,
@@ -1416,7 +1416,7 @@ class _FeatureGuideDialog extends StatelessWidget {
                     howTo:
                         'RPS: Say "Rock", "Paper", or "Scissors"\nTic-Tac-Toe: Say "tic tac toe" then a number 1–9\nTrivia: Say "trivia" to get a question',
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20),
                   _buildFeatureItem(
                     icon: Icons.fingerprint_rounded,
                     color: Colors.redAccent,
@@ -1426,7 +1426,7 @@ class _FeatureGuideDialog extends StatelessWidget {
                     howTo:
                         'Open Settings → SECURITY → App Lock → Enable Biometric Lock.',
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20),
                   _buildFeatureItem(
                     icon: Icons.cloud_sync_rounded,
                     color: Colors.blueAccent,
@@ -1436,10 +1436,10 @@ class _FeatureGuideDialog extends StatelessWidget {
                     howTo:
                         'Open Settings → BACKUP → Cloud Sync → tap "Backup". Setup: create OAuth credentials at console.cloud.google.com, download google-services.json to android/app/.',
                   ),
-                  const SizedBox(height: 20),
+                  SizedBox(height: 20),
                   _buildFeatureItem(
                     icon: Icons.search_rounded,
-                    color: Colors.white70,
+                    color: Colors.white.withValues(alpha: 0.7),
                     title: '🔎 Chat Search',
                     description:
                         'Find any old message in the chat history instantly with a live search bar.',
@@ -1476,7 +1476,7 @@ class _FeatureGuideDialog extends StatelessWidget {
               ),
               child: Icon(icon, color: color, size: 20),
             ),
-            const SizedBox(width: 14),
+            SizedBox(width: 14),
             Expanded(
               child: Text(
                 title,
@@ -1490,16 +1490,16 @@ class _FeatureGuideDialog extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 10),
+        SizedBox(height: 10),
         Text(
           description,
           style: GoogleFonts.outfit(
-            color: Colors.white70,
+            color: Colors.white.withValues(alpha: 0.7),
             fontSize: 13,
             height: 1.4,
           ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
@@ -1510,8 +1510,8 @@ class _FeatureGuideDialog extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.mic, color: Colors.white54, size: 16),
-              const SizedBox(width: 10),
+              Icon(Icons.mic, color: Colors.white.withValues(alpha: 0.54), size: 16),
+              SizedBox(width: 10),
               Expanded(
                 child: Text(
                   howTo,

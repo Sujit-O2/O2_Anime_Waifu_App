@@ -207,7 +207,7 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
                     color: Colors.cyanAccent, fontSize: 20, fontWeight: FontWeight.w800)),
             const SizedBox(height: 8),
             Text('You drank ${_goalGlasses * _glassMl ~/ 1000}L today!',
-                style: GoogleFonts.outfit(color: Colors.white54, fontSize: 14)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 14)),
             if (_streak > 1) ...[
               const SizedBox(height: 8),
               Text('🔥 $_streak day streak!',
@@ -242,15 +242,15 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
           cursorColor: Colors.cyanAccent,
           decoration: InputDecoration(
             hintText: 'Glasses per day',
-            hintStyle: GoogleFonts.outfit(color: Colors.white24),
+            hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
             suffixText: 'glasses',
-            suffixStyle: GoogleFonts.outfit(color: Colors.white38),
+            suffixStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('Cancel', style: GoogleFonts.outfit(color: Colors.white38)),
+            child: Text('Cancel', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
           ),
           TextButton(
             onPressed: () {
@@ -298,7 +298,7 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: Colors.white12),
             ),
-            child: const Icon(Icons.edit_outlined, color: Colors.white38, size: 20),
+            child: Icon(Icons.edit_outlined, color: Colors.white.withValues(alpha: 0.38), size: 20),
           ),
         ),
         const SizedBox(width: 6),
@@ -322,7 +322,7 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
             ),
             child: Icon(
               _reminderEnabled ? Icons.notifications_active_rounded : Icons.notifications_none_rounded,
-              color: _reminderEnabled ? Colors.cyanAccent : Colors.white38,
+              color: _reminderEnabled ? Colors.cyanAccent : Colors.white.withValues(alpha: 0.38),
               size: 20,
             ),
           ),
@@ -385,7 +385,7 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
                               ),
                               Text(
                                 '${(ml / 1000).toStringAsFixed(1)}L',
-                                style: GoogleFonts.outfit(color: Colors.white54, fontSize: 14),
+                                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 14),
                               ),
                               const SizedBox(height: 12),
                             ],
@@ -402,7 +402,7 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _actionButton(icon: Icons.remove_rounded, onTap: _removeGlass, color: Colors.white24),
+                _actionButton(icon: Icons.remove_rounded, onTap: _removeGlass, color: Colors.white.withValues(alpha: 0.24)),
                 const SizedBox(width: 16),
                 _actionButton(icon: Icons.add_rounded, onTap: _addGlass, color: Colors.cyanAccent, large: true),
                 const SizedBox(width: 16),
@@ -436,7 +436,7 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
                 alignment: Alignment.centerLeft,
                 child: Text('This Week',
                     style: GoogleFonts.outfit(
-                        color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w600)),
+                        color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w600)),
               ),
               const SizedBox(height: 8),
               GlassCard(
@@ -480,7 +480,7 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
                                 ),
                                 const SizedBox(height: 4),
                                 Text(day,
-                                    style: GoogleFonts.outfit(color: Colors.white24, fontSize: 9)),
+                                    style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 9)),
                               ],
                             ),
                           );
@@ -536,7 +536,7 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
                     color: color, fontSize: 16, fontWeight: FontWeight.w800)),
             const SizedBox(height: 2),
             Text(label,
-                style: GoogleFonts.outfit(color: Colors.white38, fontSize: 10)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
           ],
         ),
       ),

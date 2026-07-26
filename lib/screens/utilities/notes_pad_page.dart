@@ -101,12 +101,12 @@ class _NotesPadPageState extends State<NotesPadPage> {
                 child: Column(children: [
                   Row(children: [
                     IconButton(
-                        icon: const Icon(Icons.close, color: Colors.white38),
+                        icon: Icon(Icons.close, color: Colors.white.withValues(alpha: 0.38)),
                         onPressed: () => Navigator.pop(ctx)),
                     Expanded(
                         child: Text(note == null ? 'New Note' : 'Edit Note',
                             style: GoogleFonts.outfit(
-                                color: Colors.white54, fontSize: 13),
+                                color: Colors.white.withValues(alpha: 0.54), fontSize: 13),
                             textAlign: TextAlign.center)),
                     IconButton(
                         icon: const Icon(Icons.check_rounded,
@@ -172,7 +172,7 @@ class _NotesPadPageState extends State<NotesPadPage> {
                               border: InputBorder.none,
                               hintText: 'Title…',
                               hintStyle: GoogleFonts.outfit(
-                                  color: Colors.white24, fontSize: 18)))),
+                                  color: Colors.white.withValues(alpha: 0.24), fontSize: 18)))),
                   Expanded(
                       child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -181,7 +181,7 @@ class _NotesPadPageState extends State<NotesPadPage> {
                               maxLines: null,
                               expands: true,
                               style: GoogleFonts.outfit(
-                                  color: Colors.white70,
+                                  color: Colors.white.withValues(alpha: 0.7),
                                   fontSize: 14,
                                   height: 1.6),
                               cursorColor: Colors.pinkAccent,
@@ -190,7 +190,7 @@ class _NotesPadPageState extends State<NotesPadPage> {
                                   border: InputBorder.none,
                                   hintText: 'Write your note here…',
                                   hintStyle: GoogleFonts.outfit(
-                                      color: Colors.white24))))),
+                                      color: Colors.white.withValues(alpha: 0.24)))))),
                 ]))));
   }
 
@@ -221,7 +221,7 @@ class _NotesPadPageState extends State<NotesPadPage> {
           backgroundColor: Colors.transparent,
           elevation: 0,
           leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70),
+              icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
               onPressed: () => Navigator.pop(context)),
           title: Text('NOTES',
               style: GoogleFonts.outfit(
@@ -256,11 +256,11 @@ class _NotesPadPageState extends State<NotesPadPage> {
                         border: InputBorder.none,
                         contentPadding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 12),
-                        prefixIcon: const Icon(Icons.search_rounded,
-                            color: Colors.white38, size: 20),
+                        prefixIcon: Icon(Icons.search_rounded,
+                            color: Colors.white.withValues(alpha: 0.38), size: 20),
                         hintText: 'Search notes…',
                         hintStyle:
-                            GoogleFonts.outfit(color: Colors.white24))))),
+                            GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)))))),
         Expanded(
             child: filtered.isEmpty
                 ? Center(
@@ -274,7 +274,7 @@ class _NotesPadPageState extends State<NotesPadPage> {
                                 ? 'No notes yet, Darling~'
                                 : 'No notes match your search',
                             style: GoogleFonts.outfit(
-                                color: Colors.white38, fontSize: 16))
+                                color: Colors.white.withValues(alpha: 0.38), fontSize: 16))
                       ]))
                 : GridView.builder(
                     padding: const EdgeInsets.fromLTRB(16, 12, 16, 80),
@@ -327,7 +327,7 @@ class _NotesPadPageState extends State<NotesPadPage> {
                                     Expanded(
                                         child: Text(n.body,
                                             style: GoogleFonts.outfit(
-                                                color: Colors.white54,
+                                                color: Colors.white.withValues(alpha: 0.54),
                                                 fontSize: 12,
                                                 height: 1.5),
                                             overflow: TextOverflow.fade)),
@@ -335,7 +335,7 @@ class _NotesPadPageState extends State<NotesPadPage> {
                                     Text(
                                         '${months[n.date.month - 1]} ${n.date.day}',
                                         style: GoogleFonts.outfit(
-                                            color: Colors.white24,
+                                            color: Colors.white.withValues(alpha: 0.24),
                                             fontSize: 10)),
                                   ])));
                     })),

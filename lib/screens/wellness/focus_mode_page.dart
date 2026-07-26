@@ -216,7 +216,7 @@ class _FocusModePageState extends State<FocusModePage>
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: V2Theme.glassGradient,
-                    border: Border.all(color: Colors.white24),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
                   ),
                   child: ProgressRing(
                     progress: progress,
@@ -332,7 +332,7 @@ class _FocusModePageState extends State<FocusModePage>
                         child: Text(mode,
                             style: TextStyle(
                                 color:
-                                    isSelected ? Colors.white : Colors.white70,
+                                    isSelected ? Colors.white : Colors.white.withValues(alpha: 0.7),
                                 fontWeight: isSelected
                                     ? FontWeight.bold
                                     : FontWeight.normal)),
@@ -392,7 +392,7 @@ class _FocusModePageState extends State<FocusModePage>
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
                               color:
-                                  isSelected ? Colors.white : Colors.white70)),
+                                  isSelected ? Colors.white : Colors.white.withValues(alpha: 0.7))),
                     ),
                   );
                 }).toList(),
@@ -487,8 +487,8 @@ class _FocusModePageState extends State<FocusModePage>
                       ),
                     ),
                     Text(_formatDate(session.completedAt),
-                        style: const TextStyle(
-                            color: Colors.white54, fontSize: 12)),
+                        style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
                   ],
                 ),
               ),

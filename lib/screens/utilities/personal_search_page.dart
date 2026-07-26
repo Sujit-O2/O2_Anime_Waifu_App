@@ -113,7 +113,7 @@ class _PersonalSearchPageState extends State<PersonalSearchPage> {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent, elevation: 0,
-        leading: IconButton(icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70), onPressed: () => Navigator.pop(context)),
+        leading: IconButton(icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)), onPressed: () => Navigator.pop(context)),
         title: Text('PERSONAL SEARCH', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 1.5)),
         centerTitle: true,
       ),
@@ -137,7 +137,7 @@ class _PersonalSearchPageState extends State<PersonalSearchPage> {
               cursorColor: Colors.cyanAccent,
               decoration: InputDecoration(
                 hintText: 'Search notes, ideas, errors, goals...',
-                hintStyle: GoogleFonts.outfit(color: Colors.white24),
+                hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
                 border: InputBorder.none,
               ),
             )),
@@ -151,9 +151,9 @@ class _PersonalSearchPageState extends State<PersonalSearchPage> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(children: [
-              Text('${_results.length} results', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700)),
+              Text('${_results.length} results', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700)),
               const Spacer(),
-              Text('across 6 data sources', style: GoogleFonts.outfit(color: Colors.white24, fontSize: 10)),
+              Text('across 6 data sources', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
             ]),
           ),
 
@@ -165,10 +165,10 @@ class _PersonalSearchPageState extends State<PersonalSearchPage> {
                   const SizedBox(height: 8),
                   Text('Your Personal Search Engine', style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 4),
-                  Text('Search everything: notes, thoughts,\nerrors, goals, knowledge — all at once', textAlign: TextAlign.center, style: GoogleFonts.outfit(color: Colors.white30, fontSize: 12)),
+                  Text('Search everything: notes, thoughts,\nerrors, goals, knowledge — all at once', textAlign: TextAlign.center, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 12)),
                 ]))
               : _results.isEmpty
-                  ? Center(child: Text('No results for "$_query"', style: GoogleFonts.outfit(color: Colors.white30)))
+                  ? Center(child: Text('No results for "$_query"', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30))))
                   : ListView.builder(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       itemCount: _results.length,
@@ -191,13 +191,13 @@ class _PersonalSearchPageState extends State<PersonalSearchPage> {
                                 child: Text(r['source'], style: GoogleFonts.outfit(color: c, fontSize: 9, fontWeight: FontWeight.w800)),
                               ),
                               const Spacer(),
-                              if (r['time'] != null) Text(_formatTime(r['time']), style: GoogleFonts.outfit(color: Colors.white24, fontSize: 9)),
+                              if (r['time'] != null) Text(_formatTime(r['time']), style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 9)),
                             ]),
                             const SizedBox(height: 6),
-                            Text(r['title'], style: GoogleFonts.outfit(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600)),
+                            Text(r['title'], style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13, fontWeight: FontWeight.w600)),
                             if ((r['preview']?.toString() ?? '').isNotEmpty) ...[
                               const SizedBox(height: 2),
-                              Text(r['preview'], style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11)),
+                              Text(r['preview'], style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
                             ],
                           ]),
                         );

@@ -89,10 +89,10 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
     return InputDecoration(
       labelText: label,
       hintText: hint,
-      hintStyle: const TextStyle(color: Colors.white30),
-      labelStyle: const TextStyle(color: Colors.white70),
-      enabledBorder: const UnderlineInputBorder(
-        borderSide: BorderSide(color: Colors.white24),
+      hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.30)),
+      labelStyle: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
+      enabledBorder: UnderlineInputBorder(
+        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.24)),
       ),
     );
   }
@@ -113,8 +113,8 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
         const SizedBox(height: 2),
         Text(
           subtitle,
-          style: const TextStyle(
-            color: Colors.white54,
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.54),
             fontSize: 11,
           ),
         ),
@@ -134,8 +134,8 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
       ),
       child: Text(
         text,
-        style: const TextStyle(
-          color: Colors.white60,
+        style: TextStyle(
+          color: Colors.white.withValues(alpha: 0.60),
           fontSize: 11,
           fontFamily: 'monospace',
         ),
@@ -162,9 +162,9 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Leave fields empty to use default .env values.',
-              style: TextStyle(color: Colors.white54, fontSize: 12),
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12),
             ),
             const SizedBox(height: 12),
             _sectionTitle(

@@ -74,9 +74,9 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
               children: [
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_back_ios_new_rounded,
-                    color: Colors.white70,
+                    color: Colors.white.withValues(alpha: 0.7),
                   ),
                 ),
                 Expanded(
@@ -119,7 +119,7 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
                           Text(
                             'Accent preview',
                             style: GoogleFonts.outfit(
-                              color: Colors.white70,
+                              color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -139,7 +139,7 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
                                 ? 'Automatic mode follows the personality theme so the whole app can shift with the mood.'
                                 : 'Manual mode locks a custom glow across cards, highlights, and primary actions.',
                             style: GoogleFonts.outfit(
-                              color: Colors.white60,
+                              color: Colors.white.withValues(alpha: 0.60),
                               fontSize: 12,
                               height: 1.35,
                             ),
@@ -249,7 +249,7 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
                         Text(
                           'Let the app choose the accent based on the active personality and theme mood.',
                           style: GoogleFonts.outfit(
-                            color: Colors.white60,
+                            color: Colors.white.withValues(alpha: 0.60),
                             fontSize: 12,
                           ),
                         ),
@@ -268,7 +268,7 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
             Text(
               'MANUAL OVERRIDES',
               style: GoogleFonts.outfit(
-                color: Colors.white38,
+                color: Colors.white.withValues(alpha: 0.38),
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 1,
@@ -321,7 +321,7 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
                   Text(
                     'Live preview',
                     style: GoogleFonts.outfit(
-                      color: Colors.white70,
+                      color: Colors.white.withValues(alpha: 0.7),
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
@@ -377,7 +377,7 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
                               Text(
                                 'Buttons, highlights, rings, and focused states will follow this glow.',
                                 style: GoogleFonts.outfit(
-                                  color: Colors.white60,
+                                  color: Colors.white.withValues(alpha: 0.60),
                                   fontSize: 12,
                                 ),
                               ),

@@ -181,9 +181,9 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                       ),
                     ),
                     const SizedBox(width: 4),
@@ -207,7 +207,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.outfit(
-                              color: Colors.white60,
+                              color: Colors.white.withValues(alpha: 0.60),
                               fontSize: 11,
                             ),
                           ),
@@ -229,7 +229,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                             Text(
                               'Core tuning profile',
                               style: GoogleFonts.outfit(
-                                color: Colors.white70,
+                                color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -249,7 +249,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                             Text(
                               'Current memory retention is $_memoryLimit messages with ${_debugLogs ? 'debug traces on' : 'debug traces off'} and ${_strictWake ? 'strict wake sensitivity' : 'relaxed wake sensitivity'}.',
                               style: GoogleFonts.outfit(
-                                color: Colors.white60,
+                                color: Colors.white.withValues(alpha: 0.60),
                                 fontSize: 12,
                                 height: 1.35,
                               ),
@@ -281,7 +281,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                             Text(
                               'Msgs',
                               style: GoogleFonts.outfit(
-                                color: Colors.white54,
+                                color: Colors.white.withValues(alpha: 0.54),
                                 fontSize: 11,
                               ),
                             ),
@@ -353,7 +353,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                       Text(
                         'Higher retention improves continuity but increases token usage and prompt cost.',
                         style: GoogleFonts.outfit(
-                          color: Colors.white60,
+                          color: Colors.white.withValues(alpha: 0.60),
                           fontSize: 12,
                         ),
                       ),
@@ -364,7 +364,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                           Text(
                             'Message retention',
                             style: GoogleFonts.outfit(
-                              color: Colors.white70,
+                              color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 13,
                             ),
                           ),
@@ -441,14 +441,14 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                       Text(
                         'Live cache usage and cleanup controls for smoother performance.',
                         style: GoogleFonts.outfit(
-                          color: Colors.white60,
+                          color: Colors.white.withValues(alpha: 0.60),
                           fontSize: 12,
                         ),
                       ),
                       const SizedBox(height: 12),
                       Text(
                         'Memory cache objects: ${_cacheStats?.memoryCacheSize ?? 0}',
-                        style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12),
+                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
                       ),
                       const SizedBox(height: 4),
                       LinearProgressIndicator(
@@ -460,7 +460,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                       const SizedBox(height: 8),
                       Text(
                         'Disk cache objects: ${_cacheStats?.diskCacheSize ?? 0}',
-                        style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12),
+                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
                       ),
                       const SizedBox(height: 4),
                       LinearProgressIndicator(
@@ -471,11 +471,11 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                       ),
                       Text(
                         'Temporary storage: ${_formatBytes(_tempStorageBytes)}',
-                        style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12),
+                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
                       ),
                       Text(
                         'Last maintenance: ${_lastMaintenanceEpochMs == 0 ? 'never' : DateTime.fromMillisecondsSinceEpoch(_lastMaintenanceEpochMs).toLocal().toString().split('.').first}',
-                        style: GoogleFonts.outfit(color: Colors.white54, fontSize: 11),
+                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11),
                       ),
                       const SizedBox(height: 12),
                       Wrap(
@@ -559,7 +559,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                 Text(
                   subtitle,
                   style: GoogleFonts.outfit(
-                    color: Colors.white60,
+                    color: Colors.white.withValues(alpha: 0.60),
                     fontSize: 12,
                     height: 1.35,
                   ),
@@ -574,7 +574,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
             activeColor: Colors.white,
             activeTrackColor: accentColor,
             inactiveTrackColor: Colors.white12,
-            inactiveThumbColor: Colors.white54,
+            inactiveThumbColor: Colors.white.withValues(alpha: 0.54),
           ),
         ],
       ),

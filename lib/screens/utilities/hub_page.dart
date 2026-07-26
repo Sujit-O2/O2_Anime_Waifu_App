@@ -280,10 +280,10 @@ class _HubPageState extends State<HubPage> with TickerProviderStateMixin {
                   _searchCtrl.clear();
                   setState(() => _searchQuery = '');
                 },
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 10),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Icon(Icons.close_rounded,
-                      color: Colors.white38, size: 16),
+                      color: Colors.white.withValues(alpha: 0.38), size: 16),
                 ),
               ),
           ],

@@ -91,9 +91,9 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
                                   borderRadius: BorderRadius.circular(10),
                                   border: Border.all(color: Colors.white12),
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.arrow_back_ios_new_rounded,
-                                  color: Colors.white60,
+                                  color: Colors.white.withValues(alpha: 0.60),
                                   size: 18,
                                 ),
                               ),
@@ -114,7 +114,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
                                   Text(
                                     'Launch a site inside the app browser with the clean ad-block shell.',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white54,
+                                      color: Colors.white.withValues(alpha: 0.54),
                                       fontSize: 12,
                                     ),
                                   ),
@@ -160,7 +160,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
                                     Text(
                                       'Pick a source, browse inside the in-app shell, and keep the navigation consistent.',
                                       style: GoogleFonts.outfit(
-                                        color: Colors.white70,
+                                        color: Colors.white.withValues(alpha: 0.7),
                                         height: 1.4,
                                       ),
                                     ),
@@ -242,7 +242,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
                               backgroundColor: Colors.white10,
                               label: Text(filter),
                               labelStyle: GoogleFonts.outfit(
-                                color: selected ? Colors.white : Colors.white70,
+                                color: selected ? Colors.white : Colors.white.withValues(alpha: 0.7),
                                 fontWeight: FontWeight.w600,
                               ),
                               shape: RoundedRectangleBorder(
@@ -322,7 +322,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
                                     maxLines: 3,
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white70,
+                                      color: Colors.white.withValues(alpha: 0.7),
                                       fontSize: 12,
                                       height: 1.4,
                                     ),

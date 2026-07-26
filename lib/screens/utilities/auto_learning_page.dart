@@ -108,7 +108,7 @@ class _AutoLearningPageState extends State<AutoLearningPage> with TickerProvider
                   const Text('🧬', style: TextStyle(fontSize: 42)),
                   const SizedBox(height: 8),
                   Text('Self-Evolving AI', style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
-                  Text('I learn from your feedback~', style: GoogleFonts.outfit(color: Colors.white54, fontSize: 12)),
+                  Text('I learn from your feedback~', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
                 ]),
               ),
             ),
@@ -130,7 +130,7 @@ class _AutoLearningPageState extends State<AutoLearningPage> with TickerProvider
                       Text('$val%', style: GoogleFonts.outfit(color: info.$3, fontSize: 12, fontWeight: FontWeight.w800)),
                     ]),
                     const SizedBox(height: 2),
-                    Text(info.$2, style: GoogleFonts.outfit(color: Colors.white30, fontSize: 10)),
+                    Text(info.$2, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 10)),
                     const SizedBox(height: 6),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(4),
@@ -153,7 +153,7 @@ class _AutoLearningPageState extends State<AutoLearningPage> with TickerProvider
                 if (_feedbackLog.isNotEmpty) ...[
                   Align(
                     alignment: Alignment.centerLeft,
-                    child: Text('RECENT ADAPTATIONS', style: GoogleFonts.outfit(color: Colors.white54, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1)),
+                    child: Text('RECENT ADAPTATIONS', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 1)),
                   ),
                   const SizedBox(height: 6),
                   ...(_feedbackLog.take(5).map((f) => Container(
@@ -163,7 +163,7 @@ class _AutoLearningPageState extends State<AutoLearningPage> with TickerProvider
                     child: Row(children: [
                       Text(f['positive'] ? '📈' : '📉', style: const TextStyle(fontSize: 14)),
                       const SizedBox(width: 8),
-                      Text('${f['type']}', style: GoogleFonts.outfit(color: Colors.white60, fontSize: 12)),
+                      Text('${f['type']}', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 12)),
                       const Spacer(),
                       Text(f['positive'] ? '+5%' : '-5%', style: GoogleFonts.outfit(color: f['positive'] ? Colors.greenAccent : Colors.redAccent, fontSize: 11, fontWeight: FontWeight.w700)),
                     ]),

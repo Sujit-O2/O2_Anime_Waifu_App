@@ -94,7 +94,7 @@ class _ErrorMemoryPageState extends State<ErrorMemoryPage>
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+            Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.24), borderRadius: BorderRadius.circular(2))),
             const SizedBox(height: 16),
             Text('Log Error 🐛', style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
             const SizedBox(height: 16),
@@ -114,7 +114,7 @@ class _ErrorMemoryPageState extends State<ErrorMemoryPage>
                       color: lang == l ? Colors.redAccent.withValues(alpha: 0.15) : Colors.white.withValues(alpha: 0.04),
                       border: Border.all(color: lang == l ? Colors.redAccent : Colors.white12),
                     ),
-                    child: Text(l, style: GoogleFonts.sourceCodePro(color: lang == l ? Colors.redAccent : Colors.white38, fontSize: 11, fontWeight: FontWeight.w700)),
+                    child: Text(l, style: GoogleFonts.sourceCodePro(color: lang == l ? Colors.redAccent : Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700)),
                   ),
                 )).toList(),
               ),
@@ -135,7 +135,7 @@ class _ErrorMemoryPageState extends State<ErrorMemoryPage>
                     color: active ? c.withValues(alpha: 0.15) : Colors.white.withValues(alpha: 0.03),
                     border: Border.all(color: active ? c : Colors.white12),
                   ),
-                  child: Center(child: Text('${e.value['icon']} ${e.value['label']}', style: GoogleFonts.outfit(color: active ? c : Colors.white38, fontSize: 9, fontWeight: FontWeight.w700))),
+                  child: Center(child: Text('${e.value['icon']} ${e.value['label']}', style: GoogleFonts.outfit(color: active ? c : Colors.white.withValues(alpha: 0.38), fontSize: 9, fontWeight: FontWeight.w700))),
                 ),
               ));
             }).toList()),
@@ -194,7 +194,7 @@ class _ErrorMemoryPageState extends State<ErrorMemoryPage>
 
   InputDecoration _inputDeco(String hint, IconData icon) => InputDecoration(
     hintText: hint,
-    hintStyle: GoogleFonts.outfit(color: Colors.white24),
+    hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
     prefixIcon: Icon(icon, color: Colors.redAccent.withValues(alpha: 0.5), size: 18),
     filled: true,
     fillColor: Colors.white.withValues(alpha: 0.05),
@@ -237,7 +237,7 @@ class _ErrorMemoryPageState extends State<ErrorMemoryPage>
                     controller: _searchCtrl,
                     style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
                     cursorColor: Colors.redAccent,
-                    decoration: InputDecoration(hintText: 'Search errors & solutions...', hintStyle: GoogleFonts.outfit(color: Colors.white24), border: InputBorder.none, icon: const Icon(Icons.search, color: Colors.redAccent, size: 18)),
+                    decoration: InputDecoration(hintText: 'Search errors & solutions...', hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)), border: InputBorder.none, icon: const Icon(Icons.search, color: Colors.redAccent, size: 18)),
                   ),
                 ),
               ),
@@ -279,9 +279,9 @@ class _ErrorMemoryPageState extends State<ErrorMemoryPage>
                   ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
                       const Text('🐛', style: TextStyle(fontSize: 48)),
                       const SizedBox(height: 12),
-                      Text('No bugs logged yet', style: GoogleFonts.outfit(color: Colors.white30, fontSize: 14)),
+                      Text('No bugs logged yet', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 14)),
                       const SizedBox(height: 4),
-                      Text('Tap + to log an error', style: GoogleFonts.outfit(color: Colors.white24, fontSize: 11)),
+                      Text('Tap + to log an error', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 11)),
                     ]))
                   : ListView.builder(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -304,7 +304,7 @@ class _ErrorMemoryPageState extends State<ErrorMemoryPage>
         margin: const EdgeInsets.only(right: 6),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: active ? Colors.redAccent.withValues(alpha: 0.15) : Colors.white.withValues(alpha: 0.04), border: Border.all(color: active ? Colors.redAccent : Colors.white12)),
-        child: Text('$label ($count)', style: GoogleFonts.sourceCodePro(color: active ? Colors.redAccent : Colors.white38, fontSize: 10, fontWeight: FontWeight.w600)),
+        child: Text('$label ($count)', style: GoogleFonts.sourceCodePro(color: active ? Colors.redAccent : Colors.white.withValues(alpha: 0.38), fontSize: 10, fontWeight: FontWeight.w600)),
       ),
     );
   }
@@ -315,7 +315,7 @@ class _ErrorMemoryPageState extends State<ErrorMemoryPage>
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: color.withValues(alpha: 0.05), border: Border.all(color: color.withValues(alpha: 0.15))),
       child: Column(children: [
         Text('$emoji $value', style: GoogleFonts.outfit(color: color, fontSize: 12, fontWeight: FontWeight.w700)),
-        Text(label, style: GoogleFonts.outfit(color: Colors.white30, fontSize: 8)),
+        Text(label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 8)),
       ]),
     ),
   );
@@ -383,7 +383,7 @@ class _ErrorMemoryPageState extends State<ErrorMemoryPage>
                 child: Text(sevConfig['label'] as String, style: GoogleFonts.outfit(color: sevColor, fontSize: 8, fontWeight: FontWeight.w700)),
               ),
               const Spacer(),
-              Text(timeStr, style: GoogleFonts.outfit(color: Colors.white24, fontSize: 9)),
+              Text(timeStr, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 9)),
               const SizedBox(width: 4),
               if (hasSolution) const Icon(Icons.check_circle, color: Colors.greenAccent, size: 14),
             ]),

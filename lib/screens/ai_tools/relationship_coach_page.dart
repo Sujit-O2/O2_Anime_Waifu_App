@@ -94,7 +94,7 @@ class _RelationshipCoachPageState extends State<RelationshipCoachPage> with Sing
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: Row(children: [
-            IconButton(icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white54, size: 20),
+            IconButton(icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white.withValues(alpha: 0.54), size: 20),
                 onPressed: () => Navigator.pop(context)),
             const Spacer(),
             Text('💬 Relationship Coach', style: GoogleFonts.outfit(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
@@ -120,7 +120,7 @@ class _RelationshipCoachPageState extends State<RelationshipCoachPage> with Sing
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.3)),
                 ),
-                child: Text(_tips[i], style: GoogleFonts.outfit(color: Colors.white70, fontSize: 11), maxLines: 1, overflow: TextOverflow.ellipsis),
+                child: Text(_tips[i], style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 11), maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
             ),
           ),
@@ -198,7 +198,7 @@ class _RelationshipCoachPageState extends State<RelationshipCoachPage> with Sing
                 maxLines: null,
                 decoration: InputDecoration(
                   hintText: 'Ask me anything about love~',
-                  hintStyle: GoogleFonts.outfit(color: Colors.white30, fontSize: 13),
+                  hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 13),
                   filled: true,
                   fillColor: Colors.white.withValues(alpha: 0.07),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide.none),

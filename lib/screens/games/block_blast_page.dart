@@ -374,7 +374,7 @@ class _BlockBlastState extends State<BlockBlastPage> {
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.white24),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
                   ),
                   child: Stack(children: [
                     Column(
@@ -463,7 +463,7 @@ class _BlockBlastState extends State<BlockBlastPage> {
                 const SizedBox(height: 12),
                 Text('Drag pieces onto the board',
                     style: GoogleFonts.outfit(
-                        color: Colors.white38, fontSize: 11)),
+                        color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
                 const SizedBox(height: 16),
               ]),
       ]),

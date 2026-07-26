@@ -69,7 +69,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -183,7 +183,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Text(
                     user?.email ?? '',
                     style:
-                        GoogleFonts.outfit(color: Colors.white54, fontSize: 13),
+                        GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13),
                   ),
                   const SizedBox(height: 24),
 
@@ -252,7 +252,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           Text(
                             '✏️ Display Name',
                             style: GoogleFonts.outfit(
-                                color: Colors.white70, fontSize: 14),
+                                color: Colors.white.withValues(alpha: 0.7), fontSize: 14),
                           ),
                           TextButton(
                             onPressed: () => _editDisplayName(context),
@@ -287,14 +287,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     fontWeight: FontWeight.bold)),
                             content: Text(
                               'Are you sure you want to sign out, Darling?',
-                              style: GoogleFonts.outfit(color: Colors.white70),
+                              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7)),
                             ),
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(context, false),
                                 child: Text('Cancel',
                                     style: GoogleFonts.outfit(
-                                        color: Colors.white54)),
+                                        color: Colors.white.withValues(alpha: 0.54))),
                               ),
                               TextButton(
                                 onPressed: () => Navigator.pop(context, true),
@@ -377,7 +377,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label,
-              style: GoogleFonts.outfit(color: Colors.white60, fontSize: 13)),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 13)),
           Text(value,
               style: GoogleFonts.outfit(
                   color: Colors.white,
@@ -406,10 +406,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           style: const TextStyle(color: Colors.white),
           decoration: InputDecoration(
             hintText: 'Your name',
-            hintStyle: const TextStyle(color: Colors.white38),
+            hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Colors.white24),
+              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.24)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
@@ -421,7 +421,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text('Cancel',
-                style: GoogleFonts.outfit(color: Colors.white54)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, ctrl.text.trim()),

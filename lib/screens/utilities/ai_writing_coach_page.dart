@@ -372,8 +372,8 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
               borderRadius: BorderRadius.circular(10),
               border: Border.all(color: Colors.white12),
             ),
-            child: const Icon(Icons.history_rounded,
-                color: Colors.white38, size: 20),
+            child: Icon(Icons.history_rounded,
+                color: Colors.white.withValues(alpha: 0.38), size: 20),
           ),
         ),
       ],
@@ -412,7 +412,7 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
                         '${mode['icon']} ${mode['label']}',
                         style: GoogleFonts.outfit(
                           color:
-                              selected ? Colors.cyanAccent : Colors.white54,
+                              selected ? Colors.cyanAccent : Colors.white.withValues(alpha: 0.54),
                           fontSize: 12,
                           fontWeight:
                               selected ? FontWeight.w700 : FontWeight.w400,
@@ -446,11 +446,11 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.all(16),
                   hintText: 'Paste or type your text here...',
-                  hintStyle: GoogleFonts.outfit(color: Colors.white24),
+                  hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
                   suffixIcon: _inputCtrl.text.isNotEmpty
                       ? IconButton(
-                          icon: const Icon(Icons.clear_rounded,
-                              color: Colors.white24, size: 18),
+                          icon: Icon(Icons.clear_rounded,
+                              color: Colors.white.withValues(alpha: 0.24), size: 18),
                           onPressed: () {
                             _inputCtrl.clear();
                             setState(() => _currentAnalysis = null);
@@ -501,7 +501,7 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
                           style: GoogleFonts.outfit(
                             color: _inputCtrl.text.trim().isNotEmpty
                                 ? Colors.white
-                                : Colors.white24,
+                                : Colors.white.withValues(alpha: 0.24),
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
@@ -526,7 +526,7 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
                 alignment: Alignment.centerLeft,
                 child: Text('Recent Analyses',
                     style: GoogleFonts.outfit(
-                        color: Colors.white38,
+                        color: Colors.white.withValues(alpha: 0.38),
                         fontSize: 11,
                         fontWeight: FontWeight.w600)),
               ),
@@ -546,7 +546,7 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
                       Expanded(
                         child: Text(h['text']?.toString() ?? '',
                             style: GoogleFonts.outfit(
-                                color: Colors.white54, fontSize: 11),
+                                color: Colors.white.withValues(alpha: 0.54), fontSize: 11),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis),
                       ),
@@ -626,7 +626,7 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
                         children: [
                           Text('Writing Score',
                               style: GoogleFonts.outfit(
-                                  color: Colors.white54, fontSize: 11)),
+                                  color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
                           if (_usedAi) ...[
                             const SizedBox(width: 6),
                             Container(
@@ -687,7 +687,7 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
                         padding: const EdgeInsets.only(bottom: 4),
                         child: Text('• $s',
                             style: GoogleFonts.outfit(
-                                color: Colors.white54,
+                                color: Colors.white.withValues(alpha: 0.54),
                                 fontSize: 12,
                                 height: 1.5)),
                       )),
@@ -717,7 +717,7 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
                         padding: const EdgeInsets.only(bottom: 4),
                         child: Text('• $s',
                             style: GoogleFonts.outfit(
-                                color: Colors.white54,
+                                color: Colors.white.withValues(alpha: 0.54),
                                 fontSize: 12,
                                 height: 1.5)),
                       )),
@@ -815,7 +815,7 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
                 const SizedBox(height: 6),
                 Text(original,
                     style: GoogleFonts.outfit(
-                        color: Colors.white54, fontSize: 13, height: 1.6)),
+                        color: Colors.white.withValues(alpha: 0.54), fontSize: 13, height: 1.6)),
               ],
             ),
           ),
@@ -841,7 +841,7 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
                   const SizedBox(width: 8),
                   Text('${diff.unchanged} unchanged',
                       style: GoogleFonts.outfit(
-                          color: Colors.white38, fontSize: 10)),
+                          color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
                 ],
               ),
             ),
@@ -889,7 +889,7 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
                     }
                     return Text(seg.text,
                         style: GoogleFonts.outfit(
-                            color: Colors.white54, fontSize: 13, height: 1.6));
+                            color: Colors.white.withValues(alpha: 0.54), fontSize: 13, height: 1.6));
                   }).toList(),
                 ),
               ],
@@ -910,7 +910,7 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
 
     return Row(
       children: [
-        _diffStatChip('$origWords words', '~${origReadingTime}min read', Colors.white54),
+        _diffStatChip('$origWords words', '~${origReadingTime}min read', Colors.white.withValues(alpha: 0.54)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6),
           child: Icon(Icons.arrow_forward_rounded,
@@ -935,7 +935,7 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
                   ? Colors.greenAccent
                   : wordDiff < 0
                       ? Colors.redAccent.withValues(alpha: 0.8)
-                      : Colors.white38,
+                      : Colors.white.withValues(alpha: 0.38),
               fontSize: 10,
               fontWeight: FontWeight.w600,
             ),
@@ -1030,7 +1030,7 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(label,
-          style: GoogleFonts.outfit(color: Colors.white38, fontSize: 10)),
+          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
     );
   }
 }

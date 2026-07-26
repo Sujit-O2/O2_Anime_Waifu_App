@@ -272,7 +272,7 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
               children: [
                 Row(
                   children: [
-                    Text(goal['icon'] ?? '', style: TextStyle(fontSize: 28, color: completed ? Colors.white30 : null)),
+                    Text(goal['icon'] ?? '', style: TextStyle(fontSize: 28, color: completed ? Colors.white.withValues(alpha: 0.30) : null)),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(

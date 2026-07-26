@@ -100,12 +100,12 @@ class _DiscordIntegrationPageState extends State<DiscordIntegrationPage> {
                 Text('Discord', style: GoogleFonts.outfit(fontSize: 15, fontWeight: FontWeight.w600, color: Colors.white)),
                 Text(
                   _webhookEnabled ? 'Webhook connected' : 'Not connected',
-                  style: GoogleFonts.outfit(fontSize: 11, color: _webhookEnabled ? const Color(0xFF22C55E) : Colors.white38),
+                  style: GoogleFonts.outfit(fontSize: 11, color: _webhookEnabled ? const Color(0xFF22C55E) : Colors.white.withValues(alpha: 0.38)),
                 ),
               ],
             ),
           ),
-          Icon(Icons.check_circle_rounded, color: _webhookEnabled ? const Color(0xFF22C55E) : Colors.white24),
+          Icon(Icons.check_circle_rounded, color: _webhookEnabled ? const Color(0xFF22C55E) : Colors.white.withValues(alpha: 0.24)),
         ],
       ),
     );
@@ -122,14 +122,14 @@ class _DiscordIntegrationPageState extends State<DiscordIntegrationPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Webhook URL', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white70)),
+          Text('Webhook URL', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
           const SizedBox(height: 8),
           TextField(
             controller: _webhookCtrl,
             style: GoogleFonts.outfit(fontSize: 12, color: Colors.white),
             decoration: InputDecoration(
               hintText: 'https://discord.com/api/webhooks/...',
-              hintStyle: GoogleFonts.outfit(fontSize: 12, color: Colors.white24),
+              hintStyle: GoogleFonts.outfit(fontSize: 12, color: Colors.white.withValues(alpha: 0.24)),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.05),
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
@@ -170,7 +170,7 @@ class _DiscordIntegrationPageState extends State<DiscordIntegrationPage> {
                       border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Center(child: Text('Disconnect', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white54))),
+                    child: Center(child: Text('Disconnect', style: GoogleFonts.outfit(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.54)))),
                   ),
                 ),
               ),
@@ -192,7 +192,7 @@ class _DiscordIntegrationPageState extends State<DiscordIntegrationPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Stream Events', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white70)),
+          Text('Stream Events', style: GoogleFonts.outfit(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white.withValues(alpha: 0.7))),
           const SizedBox(height: 12),
           _toggleTile('Achievements', Icons.emoji_events_rounded, _streamAchievements, (v) => setState(() => _streamAchievements = v)),
           _toggleTile('Game Victories', Icons.sports_esports_rounded, _streamGameVictories, (v) => setState(() => _streamGameVictories = v)),
@@ -207,9 +207,9 @@ class _DiscordIntegrationPageState extends State<DiscordIntegrationPage> {
       padding: const EdgeInsets.only(bottom: 4),
       child: Row(
         children: [
-          Icon(icon, size: 16, color: Colors.white38),
+          Icon(icon, size: 16, color: Colors.white.withValues(alpha: 0.38)),
           const SizedBox(width: 10),
-          Expanded(child: Text(label, style: GoogleFonts.outfit(fontSize: 12, color: Colors.white60))),
+          Expanded(child: Text(label, style: GoogleFonts.outfit(fontSize: 12, color: Colors.white.withValues(alpha: 0.60)))),
           Switch(
             value: value,
             activeColor: const Color(0xFF5865F2),

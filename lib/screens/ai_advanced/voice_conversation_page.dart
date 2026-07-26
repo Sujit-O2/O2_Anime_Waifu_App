@@ -148,7 +148,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
       child: Row(
         children: [
           IconButton(
-            icon: const Icon(Icons.arrow_back_rounded, color: Colors.white70),
+            icon: Icon(Icons.arrow_back_rounded, color: Colors.white.withValues(alpha: 0.7)),
             onPressed: () => Navigator.pop(context),
           ),
           const Spacer(),
@@ -167,7 +167,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
               Text(
                 'Auto',
                 style: GoogleFonts.outfit(
-                  color: service.autoRelisten ? Colors.greenAccent : Colors.white38,
+                  color: service.autoRelisten ? Colors.greenAccent : Colors.white.withValues(alpha: 0.38),
                   fontSize: 11,
                 ),
               ),
@@ -175,7 +175,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
                 value: service.autoRelisten,
                 onChanged: (_) => service.toggleAutoRelisten(),
                 activeColor: Colors.greenAccent,
-                inactiveThumbColor: Colors.white24,
+                inactiveThumbColor: Colors.white.withValues(alpha: 0.24),
                 inactiveTrackColor: Colors.white10,
               ),
             ],
@@ -231,7 +231,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.person_rounded, color: Colors.white54, size: 18),
+                  Icon(Icons.person_rounded, color: Colors.white.withValues(alpha: 0.54), size: 18),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Container(
@@ -290,7 +290,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
                     Text(
                       'Thinking...',
                       style: GoogleFonts.outfit(
-                        color: Colors.white38,
+                        color: Colors.white.withValues(alpha: 0.38),
                         fontSize: 13,
                         fontStyle: FontStyle.italic,
                       ),
@@ -351,7 +351,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
                         ? const Color(0xFFFF2D6F).withValues(alpha: 0.2)
                         : Colors.white.withValues(alpha: 0.05),
                   ),
-                  child: Icon(icon, color: active ? const Color(0xFFFF2D6F) : Colors.white38, size: 22),
+                  child: Icon(icon, color: active ? const Color(0xFFFF2D6F) : Colors.white.withValues(alpha: 0.38), size: 22),
                 ),
               );
             },
@@ -360,7 +360,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
           Text(
             stateText,
             style: GoogleFonts.outfit(
-              color: Colors.white54,
+              color: Colors.white.withValues(alpha: 0.54),
               fontSize: 13,
             ),
           ),

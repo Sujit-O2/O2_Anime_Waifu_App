@@ -158,8 +158,8 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
           mainAxisSize: MainAxisSize.min,
           children: [
             Text('Score: $_score', style: GoogleFonts.outfit(color: Colors.white, fontSize: 18)),
-            Text('Time left: ${_timer}s', style: GoogleFonts.outfit(color: Colors.white70)),
-            Text('Hints remaining: $_hints', style: GoogleFonts.outfit(color: Colors.white70)),
+            Text('Time left: ${_timer}s', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7))),
+            Text('Hints remaining: $_hints', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7))),
           ],
         ),
         actions: [

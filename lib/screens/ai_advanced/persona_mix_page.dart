@@ -29,7 +29,7 @@ class _PersonaMixPageState extends State<PersonaMixPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: Colors.white70),
+          icon: Icon(Icons.arrow_back_rounded, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -40,10 +40,10 @@ class _PersonaMixPageState extends State<PersonaMixPage> {
           Consumer<PersonaProvider>(
             builder: (context, pp, _) => TextButton.icon(
               onPressed: () => pp.resetBlend(),
-              icon: const Icon(Icons.restart_alt_rounded, color: Colors.white54, size: 18),
+              icon: Icon(Icons.restart_alt_rounded, color: Colors.white.withValues(alpha: 0.54), size: 18),
               label: Text(
                 'Reset',
-                style: GoogleFonts.outfit(color: Colors.white54, fontSize: 13),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13),
               ),
             ),
           ),
@@ -59,7 +59,7 @@ class _PersonaMixPageState extends State<PersonaMixPage> {
                 child: Text(
                   'Drag sliders to blend personality archetypes.\nHigher weight = stronger influence on responses.',
                   style: GoogleFonts.outfit(
-                    color: Colors.white54,
+                    color: Colors.white.withValues(alpha: 0.54),
                     fontSize: 13,
                     height: 1.5,
                   ),
@@ -107,7 +107,7 @@ class _PersonaMixPageState extends State<PersonaMixPage> {
           Text(
             'Active Blend',
             style: GoogleFonts.outfit(
-              color: Colors.white38,
+              color: Colors.white.withValues(alpha: 0.38),
               fontSize: 11,
               fontWeight: FontWeight.w600,
               letterSpacing: 1,
@@ -117,7 +117,7 @@ class _PersonaMixPageState extends State<PersonaMixPage> {
           if (active.isEmpty)
             Text(
               'No archetypes blended — using selected persona directly',
-              style: GoogleFonts.outfit(color: Colors.white24, fontSize: 12, fontStyle: FontStyle.italic),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 12, fontStyle: FontStyle.italic),
             )
           else
             Wrap(
@@ -204,7 +204,7 @@ class _ArchetypeSlider extends StatelessWidget {
                     ),
                     Text(
                       meta.description,
-                      style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11),
+                      style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
                     ),
                   ],
                 ),

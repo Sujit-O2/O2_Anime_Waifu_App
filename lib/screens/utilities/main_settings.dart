@@ -9,7 +9,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
     return GestureDetector(
       onTap: () => unawaited(_setVoiceModel(id)),
       child: Container(
-        constraints: const BoxConstraints(minHeight: 40),
+        constraints: BoxConstraints(minHeight: 40),
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
         decoration: BoxDecoration(
           gradient: sel
@@ -76,9 +76,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       color: Colors.pinkAccent,
                       onTap: () => Navigator.pushNamed(context, '/editable-profile'),
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16),
                   ]),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
                   GestureDetector(
                     onTap: () => Navigator.pushNamed(context, AppRouter.advancedSettings),
                     child: Container(
@@ -111,7 +111,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                               color: colors.primary,
                             ),
                           ),
-                          const SizedBox(width: 14),
+                          SizedBox(width: 14),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -124,7 +124,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
-                                const SizedBox(height: 4),
+                                SizedBox(height: 4),
                                 Text(
                                   'Voice, automation, persona, and background behavior in one place.',
                                   style: GoogleFonts.outfit(
@@ -136,13 +136,13 @@ extension _MainSettingsExtension on _ChatHomePageState {
                               ],
                             ),
                           ),
-                          const Icon(Icons.chevron_right_rounded,
-                              color: Colors.white24, size: 20),
+                          Icon(Icons.chevron_right_rounded,
+                              color: Colors.white.withValues(alpha: 0.24), size: 20),
                         ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8),
                   _settingsSectionCard('VOICE & ASSISTANT', [
                     _settingsTile(
                       icon: Icons.hearing,
@@ -209,11 +209,11 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                 Text(
                                     'Idle (In-app): ${_formatCheckInDuration(_idleDurationSeconds)}',
                                     style: GoogleFonts.outfit(
-                                        color: Colors.white70,
+                                        color: Colors.white.withValues(alpha: 0.7),
                                         fontSize: 13)),
                                 Text('Timer',
                                     style: GoogleFonts.outfit(
-                                        color: Colors.white24,
+                                        color: Colors.white.withValues(alpha: 0.24),
                                         fontSize: 11)),
                               ],
                             ),
@@ -244,18 +244,18 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                     children: [
                                       Text('Check-in Mode',
                                           style: GoogleFonts.outfit(
-                                              color: Colors.white70,
+                                              color: Colors.white.withValues(alpha: 0.7),
                                               fontSize: 13)),
                                       Text(
                                           _proactiveRandomEnabled
                                               ? 'Randomized'
                                               : 'Manual',
                                           style: GoogleFonts.outfit(
-                                              color: Colors.white24,
+                                              color: Colors.white.withValues(alpha: 0.24),
                                               fontSize: 11)),
                                     ],
                                   ),
-                                  const SizedBox(height: 8),
+                                  SizedBox(height: 8),
                                   Wrap(
                                     spacing: 8,
                                     children: [
@@ -264,7 +264,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                             style: GoogleFonts.outfit(
                                               color: !_proactiveRandomEnabled
                                                   ? Colors.white
-                                                  : Colors.white70,
+                                                  : Colors.white.withValues(alpha: 0.7),
                                               fontSize: 12,
                                               fontWeight: FontWeight.w600,
                                             )),
@@ -280,7 +280,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                             style: GoogleFonts.outfit(
                                               color: _proactiveRandomEnabled
                                                   ? Colors.white
-                                                  : Colors.white70,
+                                                  : Colors.white.withValues(alpha: 0.7),
                                               fontSize: 12,
                                               fontWeight: FontWeight.w600,
                                             )),
@@ -293,7 +293,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 12),
+                                  SizedBox(height: 12),
                                   if (!_proactiveRandomEnabled) ...[
                                     Row(
                                       mainAxisAlignment:
@@ -302,11 +302,11 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                         Text(
                                             'Check-in (Background): ${_formatCheckInDuration(_proactiveIntervalSeconds)}',
                                             style: GoogleFonts.outfit(
-                                                color: Colors.white70,
+                                                color: Colors.white.withValues(alpha: 0.7),
                                                 fontSize: 13)),
                                         Text('Manual interval',
                                             style: GoogleFonts.outfit(
-                                                color: Colors.white24,
+                                                color: Colors.white.withValues(alpha: 0.24),
                                                 fontSize: 11)),
                                       ],
                                     ),
@@ -324,13 +324,13 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                     Text(
                                       'Random pool: ${_proactiveRandomIntervalOptionsSeconds.map(_formatCheckInDuration).join(", ")}',
                                       style: GoogleFonts.outfit(
-                                          color: Colors.white70, fontSize: 12),
+                                          color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
                                     ),
-                                    const SizedBox(height: 4),
+                                    SizedBox(height: 4),
                                     Text(
                                       'Zero Two picks a different delay every cycle.',
                                       style: GoogleFonts.outfit(
-                                          color: Colors.white38, fontSize: 11),
+                                          color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
                                     ),
                                   ],
                                 ],
@@ -348,7 +348,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       onChanged: (_) => _toggleAssistantMode(),
                       activeColor: Colors.redAccent,
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16),
 
                     Container(
                       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -360,12 +360,12 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.verified_user_rounded,
                             color: Colors.lightGreenAccent,
                             size: 20,
                           ),
-                          const SizedBox(width: 10),
+                          SizedBox(width: 10),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -381,7 +381,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                 Text(
                                   'Required for reliable background wake + popup mic',
                                   style: GoogleFonts.outfit(
-                                    color: Colors.white54,
+                                    color: Colors.white.withValues(alpha: 0.54),
                                     fontSize: 11,
                                   ),
                                 ),
@@ -426,9 +426,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.transcribe_rounded,
-                                  color: Colors.white54, size: 18),
-                              const SizedBox(width: 8),
+                              Icon(Icons.transcribe_rounded,
+                                  color: Colors.white.withValues(alpha: 0.54), size: 18),
+                              SizedBox(width: 8),
                               Text('STT Provider',
                                   style: GoogleFonts.outfit(
                                       color: Colors.white,
@@ -446,7 +446,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                       fontSize: 11)),
                             ],
                           ),
-                          const SizedBox(height: 8),
+                          SizedBox(height: 8),
                           Wrap(
                             spacing: 8,
                             children: [
@@ -455,7 +455,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                     style: GoogleFonts.outfit(
                                       color: _sttProvider == 'groq'
                                           ? Colors.white
-                                          : Colors.white70,
+                                          : Colors.white.withValues(alpha: 0.7),
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
                                     )),
@@ -469,7 +469,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                     style: GoogleFonts.outfit(
                                       color: _sttProvider == 'gladia'
                                           ? Colors.white
-                                          : Colors.white70,
+                                          : Colors.white.withValues(alpha: 0.7),
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
                                     )),
@@ -480,13 +480,13 @@ extension _MainSettingsExtension on _ChatHomePageState {
                               ),
                             ],
                           ),
-                          const SizedBox(height: 6),
+                          SizedBox(height: 6),
                           Text(
                             _sttProvider == 'gladia'
                                 ? 'Real-time streaming \u2022 Live text as you speak'
                                 : 'Record \u2192 Transcribe \u2022 Sends audio after recording',
                             style: GoogleFonts.outfit(
-                                color: Colors.white38, fontSize: 10.5),
+                                color: Colors.white.withValues(alpha: 0.38), fontSize: 10.5),
                           ),
                         ],
                       ),
@@ -505,9 +505,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.speed,
-                                  color: Colors.white54, size: 18),
-                              const SizedBox(width: 8),
+                              Icon(Icons.speed,
+                                  color: Colors.white.withValues(alpha: 0.54), size: 18),
+                              SizedBox(width: 8),
                               Text('TTS Playback Speed',
                                   style: GoogleFonts.outfit(
                                       color: Colors.white,
@@ -520,7 +520,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                       fontSize: 11)),
                             ],
                           ),
-                          const SizedBox(height: 4),
+                          SizedBox(height: 4),
                           Slider(
                             value: _ttsSpeed,
                             min: 0.5,
@@ -539,7 +539,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                     ? 'Fast paced'
                                     : 'Normal speed',
                             style: GoogleFonts.outfit(
-                                color: Colors.white38, fontSize: 11),
+                                color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
                           ),
                         ],
                       ),
@@ -559,9 +559,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.language_rounded,
-                                  color: Colors.white54, size: 18),
-                              const SizedBox(width: 8),
+                              Icon(Icons.language_rounded,
+                                  color: Colors.white.withValues(alpha: 0.54), size: 18),
+                              SizedBox(width: 8),
                               Text('Voice Model',
                                   style: GoogleFonts.outfit(
                                       color: Colors.white,
@@ -574,9 +574,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                       color: Colors.cyanAccent, fontSize: 11)),
                             ],
                           ),
-                          const SizedBox(height: 6),
-                          Text('🎙 English', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 10, letterSpacing: 1)),
-                          const SizedBox(height: 6),
+                          SizedBox(height: 6),
+                          Text('🎙 English', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10, letterSpacing: 1)),
+                          SizedBox(height: 6),
                           GridView.count(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
@@ -589,7 +589,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                 _buildVoiceOption(context, v, v[0].toUpperCase() + v.substring(1)),
                             ],
                           ),
-                          const SizedBox(height: 10),
+                          SizedBox(height: 10),
                           GridView.count(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
@@ -602,9 +602,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                 _buildVoiceOption(context, v, v[0].toUpperCase() + v.substring(1)),
                             ],
                           ),
-                          const SizedBox(height: 10),
-                          Text('🌙 Arabic', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 10, letterSpacing: 1)),
-                          const SizedBox(height: 8),
+                          SizedBox(height: 10),
+                          Text('🌙 Arabic', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10, letterSpacing: 1)),
+                          SizedBox(height: 8),
                           GridView.count(
                             shrinkWrap: true,
                             physics: const NeverScrollableScrollPhysics(),
@@ -621,13 +621,13 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       ),
                     ),
 
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
                     _buildOutfitChangerCard(),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16),
                   ]),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
                   _buildCallMonitorSection(),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
                   _settingsSectionCard('ROUTINES & BEHAVIOR', [
                     _buildToolShortcut(
                       icon: Icons.wb_sunny_rounded,
@@ -637,7 +637,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       color: Colors.amberAccent,
                       onTap: () {
                         updateState(() => _navIndex = 0);
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                             content: Text(
                                 'Go to chat and say "Good morning" to start!'),
                             duration: Duration(seconds: 3)));
@@ -651,7 +651,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       onTap: () {
                         updateState(() => _navIndex = 0);
                         ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                                 content: Text(
                                     'Go to chat and say "Good night" to start!'),
                                 duration: Duration(seconds: 3)));
@@ -664,7 +664,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                           'Say "Wake me up at 7 AM" to set a dynamic alarm',
                       color: Colors.orangeAccent,
                       onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                             content: Text(
                                 'Say "Wake me up at [time]" in chat to set a dynamic alarm!')));
                       },
@@ -679,9 +679,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         updateState(() => _navIndex = 11);
                       },
                     ),
-                    const SizedBox(height: 24),
+                    SizedBox(height: 24),
                   ]),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
                   _settingsSectionCard('RELATIONSHIP & PERSONA', [
                     Container(
                       margin: const EdgeInsets.only(bottom: 10),
@@ -697,9 +697,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.theater_comedy_rounded,
+                              Icon(Icons.theater_comedy_rounded,
                                   color: Colors.pinkAccent, size: 18),
-                              const SizedBox(width: 8),
+                              SizedBox(width: 8),
                               Text('Persona',
                                   style: GoogleFonts.outfit(
                                       color: Colors.white,
@@ -711,7 +711,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                       color: Colors.pinkAccent, fontSize: 11)),
                             ],
                           ),
-                          const SizedBox(height: 10),
+                          SizedBox(height: 10),
                           Wrap(
                             spacing: 8,
                             runSpacing: 8,
@@ -721,7 +721,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                           style: GoogleFonts.outfit(
                                             color: _selectedPersona == p
                                                 ? Colors.white
-                                                : Colors.white70,
+                                                : Colors.white.withValues(alpha: 0.7),
                                             fontSize: 11,
                                             fontWeight: FontWeight.w700,
                                           )),
@@ -732,11 +732,11 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                     ))
                                 .toList(),
                           ),
-                          const SizedBox(height: 6),
+                          SizedBox(height: 6),
                           Text(
                             'Controls her name, tone, and greeting style in the system prompt.',
                             style: GoogleFonts.outfit(
-                                color: Colors.white38, fontSize: 10.5),
+                                color: Colors.white.withValues(alpha: 0.38), fontSize: 10.5),
                           ),
                         ],
                       ),
@@ -751,7 +751,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       onChanged: (v) => _setSleepMode(v),
                       activeColor: Colors.indigoAccent,
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16),
                     ListenableBuilder(
                       listenable: AffectionService.instance,
                       builder: (context, _) {
@@ -776,9 +776,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                             children: [
                               Row(
                                 children: [
-                                  const Icon(Icons.favorite_rounded,
+                                  Icon(Icons.favorite_rounded,
                                       color: Colors.pinkAccent, size: 20),
-                                  const SizedBox(width: 10),
+                                  SizedBox(width: 10),
                                   Text('Affection Status',
                                       style: GoogleFonts.outfit(
                                           color: Colors.white,
@@ -792,13 +792,13 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                           fontWeight: FontWeight.w700)),
                                 ],
                               ),
-                              const SizedBox(height: 8),
+                              SizedBox(height: 8),
                               Text(
                                 'Your relationship: ${svc.levelName}',
                                 style: GoogleFonts.outfit(
-                                    color: Colors.white70, fontSize: 13),
+                                    color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
                               ),
-                              const SizedBox(height: 6),
+                              SizedBox(height: 6),
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(6),
                                 child: LinearProgressIndicator(
@@ -809,37 +809,37 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                       svc.levelColor),
                                 ),
                               ),
-                              const SizedBox(height: 8),
+                              SizedBox(height: 8),
                               Text(
                                 'Earn points by chatting, completing quests, and daily routines. '
                                 'Inactivity for 2+ days causes decay.',
                                 style: GoogleFonts.outfit(
-                                    color: Colors.white38, fontSize: 10.5),
+                                    color: Colors.white.withValues(alpha: 0.38), fontSize: 10.5),
                               ),
                             ],
                           ),
                         );
                       },
                     ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20),
                   ]),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
                   _settingsSectionCard('WAIFU CUSTOMIZATION', [
                     _buildWaifuCustomizationCard(),
                   ]),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
                   _settingsSectionCard('WEATHER', [
                     _buildWeatherSettingsCard(),
                   ]),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
                   _settingsSectionCard('LAUNCHER WIDGETS', [
                     _buildLauncherWidgetsCard(),
                   ]),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
                   _settingsSectionCard('DISPLAY SCHEDULE', [
                     _buildDarkModeScheduleCard(),
                   ]),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
                   _settingsSectionCard('MEMORY & DATA', [
                     FutureBuilder<String>(
                       future: MemoryService.buildMemoryPromptBlock(),
@@ -858,9 +858,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.psychology_rounded,
+                              Icon(Icons.psychology_rounded,
                                   color: Colors.purpleAccent, size: 20),
-                              const SizedBox(width: 12),
+                              SizedBox(width: 12),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -875,7 +875,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                           ? 'No facts saved yet — tell her something to remember!'
                                           : '$count fact${count == 1 ? '' : 's'} stored in memory',
                                       style: GoogleFonts.outfit(
-                                          color: Colors.white54, fontSize: 11),
+                                          color: Colors.white.withValues(alpha: 0.54), fontSize: 11),
                                     ),
                                   ],
                                 ),
@@ -886,12 +886,12 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                     context: context,
                                     builder: (ctx) => AlertDialog(
                                       backgroundColor: const Color(0xFF1A0A2E),
-                                      title: const Text('Clear Memory?', style: TextStyle(color: Colors.white)),
-                                      content: const Text('This will erase all AI memory facts. She won\'t remember anything about you.',
-                                          style: TextStyle(color: Colors.white70)),
+                                      title: Text('Clear Memory?', style: TextStyle(color: Colors.white)),
+                                      content: Text('This will erase all AI memory facts. She won\'t remember anything about you.',
+                                          style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
                                       actions: [
-                                        TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel', style: TextStyle(color: Colors.white54))),
-                                        TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Clear', style: TextStyle(color: Colors.redAccent))),
+                                        TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Cancel', style: TextStyle(color: Colors.white.withValues(alpha: 0.54)))),
+                                        TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text('Clear', style: TextStyle(color: Colors.redAccent))),
                                       ],
                                     ),
                                   );
@@ -900,7 +900,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                   if (mounted) updateState(() {});
                                   if (mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(
+                                        SnackBar(
                                             content: Text('Memory cleared'),
                                             duration: Duration(seconds: 2)));
                                   }
@@ -915,12 +915,12 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         );
                       },
                     ),
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10),
 
                     // Cloud Sync Display
                     const _GoogleDriveBackupWidget(),
 
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12),
 
                     // Memory Explorer button
                     GestureDetector(
@@ -942,9 +942,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.explore_rounded,
+                            Icon(Icons.explore_rounded,
                                 color: Colors.purpleAccent, size: 20),
-                            const SizedBox(width: 12),
+                            SizedBox(width: 12),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -956,23 +956,23 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                           fontWeight: FontWeight.w600)),
                                   Text('Search, browse and manage saved facts',
                                       style: GoogleFonts.outfit(
-                                          color: Colors.white54, fontSize: 11)),
+                                          color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
                                 ],
                               ),
                             ),
-                            const Icon(Icons.chevron_right_rounded,
-                                color: Colors.white38),
+                            Icon(Icons.chevron_right_rounded,
+                                color: Colors.white.withValues(alpha: 0.38)),
                           ],
                         ),
                       ),
                     ),
 
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12),
 
                     // Local Backup
                     _buildBackupRestoreRow(),
 
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12),
 
                     GestureDetector(
                       onTap: () => unawaited(_clearMemory()),
@@ -987,9 +987,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.delete_outline,
+                            Icon(Icons.delete_outline,
                                 color: Colors.redAccent),
-                            const SizedBox(width: 12),
+                            SizedBox(width: 12),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -1000,14 +1000,14 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                         fontWeight: FontWeight.w600)),
                                 Text('Clears conversation history',
                                     style: GoogleFonts.outfit(
-                                        color: Colors.white38, fontSize: 11)),
+                                        color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
                               ],
                             ),
                           ],
                         ),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12),
                     GestureDetector(
                       onTap: () => unawaited(_clearNotifHistory()),
                       child: Container(
@@ -1021,9 +1021,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.notifications_off_outlined,
+                            Icon(Icons.notifications_off_outlined,
                                 color: Colors.orangeAccent),
-                            const SizedBox(width: 12),
+                            SizedBox(width: 12),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -1035,16 +1035,16 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                 Text(
                                     '${_notifHistory.length} notifications stored',
                                     style: GoogleFonts.outfit(
-                                        color: Colors.white38, fontSize: 11)),
+                                        color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
                               ],
                             ),
                           ],
                         ),
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20),
                   ]),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
                   _settingsSectionCard('CHAT & DISPLAY', [
                     _settingsTile(
                       icon: Icons.access_time_rounded,
@@ -1120,9 +1120,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.brightness_6_rounded,
-                                  color: Colors.white54, size: 18),
-                              const SizedBox(width: 8),
+                              Icon(Icons.brightness_6_rounded,
+                                  color: Colors.white.withValues(alpha: 0.54), size: 18),
+                              SizedBox(width: 8),
                               Text('Wallpaper Brightness',
                                   style: GoogleFonts.outfit(
                                       color: Colors.white,
@@ -1157,12 +1157,12 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                     ? 'Bright background'
                                     : 'Balanced overlay',
                             style: GoogleFonts.outfit(
-                                color: Colors.white38, fontSize: 11),
+                                color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20),
 
                     Container(
                       margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -1177,9 +1177,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.short_text_rounded,
-                                  color: Colors.white54, size: 18),
-                              const SizedBox(width: 8),
+                              Icon(Icons.short_text_rounded,
+                                  color: Colors.white.withValues(alpha: 0.54), size: 18),
+                              SizedBox(width: 8),
                               Text('Response Length',
                                   style: GoogleFonts.outfit(
                                       color: Colors.white,
@@ -1191,7 +1191,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                       color: Colors.amberAccent, fontSize: 11)),
                             ],
                           ),
-                          const SizedBox(height: 8),
+                          SizedBox(height: 8),
                           Row(
                             children:
                                 ['Short', 'Normal', 'Detailed'].map((mode) {
@@ -1221,7 +1221,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                         style: GoogleFonts.outfit(
                                             color: sel
                                                 ? Colors.amberAccent
-                                                : Colors.white54,
+                                                : Colors.white.withValues(alpha: 0.54),
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600)),
                                   ),
@@ -1246,9 +1246,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.format_size_rounded,
-                                  color: Colors.white54, size: 18),
-                              const SizedBox(width: 8),
+                              Icon(Icons.format_size_rounded,
+                                  color: Colors.white.withValues(alpha: 0.54), size: 18),
+                              SizedBox(width: 8),
                               Text('Chat Text Size',
                                   style: GoogleFonts.outfit(
                                       color: Colors.white,
@@ -1260,7 +1260,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                       color: Colors.cyanAccent, fontSize: 11)),
                             ],
                           ),
-                          const SizedBox(height: 8),
+                          SizedBox(height: 8),
                           Row(
                             children: ['Small', 'Medium', 'Large'].map((sz) {
                               final sel = _chatTextSize == sz;
@@ -1289,7 +1289,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                         style: GoogleFonts.outfit(
                                             color: sel
                                                 ? Colors.cyanAccent
-                                                : Colors.white54,
+                                                : Colors.white.withValues(alpha: 0.54),
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600)),
                                   ),
@@ -1300,9 +1300,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20),
                   ]),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
                   _settingsSectionCard('THEME & APPEARANCE', [
                     _buildToolShortcut(
                       icon: Icons.palette_rounded,
@@ -1320,9 +1320,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       onTap: () =>
                           Navigator.pushNamed(context, '/theme-accent'),
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16),
                   ]),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
                   _settingsSectionCard('APPS & WIDGETS', [
                     _settingsTile(
                       icon: Icons.fingerprint_rounded,
@@ -1371,7 +1371,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         updateState(() => _navIndex = 8);
                       },
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16),
                     _buildToolShortcut(
                       icon: Icons.music_note_rounded,
                       label: 'Music Player',
@@ -1462,7 +1462,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       icon: Icons.tune_outlined,
                       label: 'Advanced Settings',
                       subtitle: 'Fine-tune app behavior and features',
-                      color: Colors.white54,
+                      color: Colors.white.withValues(alpha: 0.54),
                       onTap: () {
                         Navigator.push(
                           context,
@@ -1472,7 +1472,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         );
                       },
                     ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20),
                     GestureDetector(
                       onTap: () {
                         showDialog(
@@ -1482,9 +1482,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(20)),
                             title: Row(children: [
-                              const Icon(Icons.widgets_rounded,
+                              Icon(Icons.widgets_rounded,
                                   color: Colors.blueAccent, size: 22),
-                              const SizedBox(width: 10),
+                              SizedBox(width: 10),
                               Text('Widgets Guide',
                                   style: GoogleFonts.outfit(
                                       color: Colors.white,
@@ -1503,9 +1503,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                     '3. Scroll to find "Anime Waifu".\n'
                                     '4. Choose any widget size and drag it to your home screen.',
                                     style: GoogleFonts.outfit(
-                                        color: Colors.white70, fontSize: 13),
+                                        color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
                                   ),
-                                  const SizedBox(height: 12),
+                                  SizedBox(height: 12),
                                   Text('Available widgets:\n'
                                       '• Waifu Dashboard — chat, affection, quick-open\n'
                                       '• Status Monitor — relationship tier + progress\n'
@@ -1513,7 +1513,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                       '• Actions Hub — Talk / Morning / Night / Quests\n'
                                       '• Quote Banner — Zero Two daily quote',
                                       style: GoogleFonts.outfit(
-                                          color: Colors.white54,
+                                          color: Colors.white.withValues(alpha: 0.54),
                                           fontSize: 12,
                                           height: 1.6)),
                                 ],
@@ -1550,9 +1550,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                           children: [
                             Row(
                               children: [
-                                const Icon(Icons.widgets_rounded,
+                                Icon(Icons.widgets_rounded,
                                     color: Colors.blueAccent, size: 20),
-                                const SizedBox(width: 10),
+                                SizedBox(width: 10),
                                 Expanded(
                                   child: Text('Your 5 Widgets',
                                       style: GoogleFonts.outfit(
@@ -1560,11 +1560,11 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                           fontSize: 14,
                                           fontWeight: FontWeight.w700)),
                                 ),
-                                const Icon(Icons.chevron_right_rounded,
-                                    color: Colors.white24, size: 20),
+                                Icon(Icons.chevron_right_rounded,
+                                    color: Colors.white.withValues(alpha: 0.24), size: 20),
                               ],
                             ),
-                            const SizedBox(height: 10),
+                            SizedBox(height: 10),
                             ...[
                               (
                                 '📊 Waifu Dashboard',
@@ -1592,20 +1592,20 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                     children: [
                                       Text(item.$1,
                                           style: GoogleFonts.outfit(
-                                              color: Colors.white70,
+                                              color: Colors.white.withValues(alpha: 0.7),
                                               fontSize: 12,
                                               fontWeight: FontWeight.w600)),
-                                      const SizedBox(width: 8),
+                                      SizedBox(width: 8),
                                       Expanded(
                                         child: Text('— ${item.$2}',
                                             style: GoogleFonts.outfit(
-                                                color: Colors.white38,
+                                                color: Colors.white.withValues(alpha: 0.38),
                                                 fontSize: 11)),
                                       ),
                                     ],
                                   ),
                                 )),
-                            const SizedBox(height: 10),
+                            SizedBox(height: 10),
                             Text(
                               'To add: long-press your home screen → Widgets → Anime Waifu',
                               style: GoogleFonts.outfit(
@@ -1615,7 +1615,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    SizedBox(height: 20),
                     _buildToolShortcut(
                       icon: Icons.home_rounded,
                       label: 'Set as Default Launcher',
@@ -1624,9 +1624,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       onTap: () =>
                           LauncherSelectionHelper.instance.openHomeSettings(),
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16),
                   ]),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
 
                   // ── ABOUT ──────────────────────────────────────────────────
                   _settingsSectionCard('ABOUT', [
@@ -1665,7 +1665,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         label: 'Music',
                         value: 'just_audio + audio_service',
                         color: Colors.deepPurpleAccent),
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10),
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
@@ -1677,7 +1677,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       child: Text(
                         '"My darling, I\'ll fight, create, and protect — just for you." — Zero Two 💕',
                         style: GoogleFonts.outfit(
-                          color: Colors.white60,
+                          color: Colors.white.withValues(alpha: 0.60),
                           fontSize: 12,
                           fontStyle: FontStyle.italic,
                           height: 1.5,
@@ -1685,9 +1685,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         textAlign: TextAlign.center,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
                   ]),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
 
                   // ── DEBUG ──────────────────────────────────────────────────
                   _settingsSectionCard('DEBUG & DIAGNOSTICS', [
@@ -1734,7 +1734,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         await HomeWidgetService.forceUpdateAll();
                         if (!mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
+                            SnackBar(
                                 content: Text('✅ All 5 widgets refreshed!'),
                                 duration: Duration(seconds: 2)));
                       },
@@ -1763,22 +1763,22 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.warning_amber_rounded,
+                          Icon(Icons.warning_amber_rounded,
                               color: Colors.orangeAccent, size: 16),
-                          const SizedBox(width: 8),
+                          SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               'Debug actions are for troubleshooting only. Do not use in production.',
                               style: GoogleFonts.outfit(
-                                  color: Colors.white38, fontSize: 11),
+                                  color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
                   ]),
-                  const SizedBox(height: 16),
+                  SizedBox(height: 16),
                   // ── PROFILE ────────────────────────────────────────────────
                   _settingsSectionCard('PROFILE', [
                     // Current user display
@@ -1796,12 +1796,12 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         child: Row(children: [
                           Container(
                             padding: const EdgeInsets.all(10),
-                            decoration: const BoxDecoration(
+                            decoration: BoxDecoration(
                                 color: Colors.white10, shape: BoxShape.circle),
-                            child: const Icon(Icons.person_outline,
-                                color: Colors.white70, size: 20),
+                            child: Icon(Icons.person_outline,
+                                color: Colors.white.withValues(alpha: 0.7), size: 20),
                           ),
-                          const SizedBox(width: 12),
+                          SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1814,7 +1814,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                         fontWeight: FontWeight.w700)),
                                 Text(user?.email ?? 'Not signed in',
                                     style: GoogleFonts.outfit(
-                                        color: Colors.white38, fontSize: 11)),
+                                        color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
                               ],
                             ),
                           ),
@@ -1837,13 +1837,13 @@ extension _MainSettingsExtension on _ChatHomePageState {
                             content: Text(
                                 'Are you sure you want to sign out?\nYour data is safely stored in the cloud and will be restored when you sign back in.',
                                 style: GoogleFonts.outfit(
-                                    color: Colors.white70, height: 1.4)),
+                                    color: Colors.white.withValues(alpha: 0.7), height: 1.4)),
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(ctx, false),
                                 child: Text('Cancel',
                                     style: GoogleFonts.outfit(
-                                        color: Colors.white54)),
+                                        color: Colors.white.withValues(alpha: 0.54))),
                               ),
                               TextButton(
                                 onPressed: () => Navigator.pop(ctx, true),
@@ -1893,9 +1893,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.logout_rounded,
+                            Icon(Icons.logout_rounded,
                                 color: Colors.redAccent, size: 20),
-                            const SizedBox(width: 10),
+                            SizedBox(width: 10),
                             Text('Sign Out',
                                 style: GoogleFonts.outfit(
                                     color: Colors.redAccent,
@@ -1905,9 +1905,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    SizedBox(height: 8),
                   ]),
-                  const SizedBox(height: 24),
+                  SizedBox(height: 24),
                 ],
               ),
             ),
@@ -1939,19 +1939,19 @@ extension _MainSettingsExtension on _ChatHomePageState {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 4),
+              SizedBox(height: 4),
               Text('Message Style',
                   style: GoogleFonts.outfit(
                       color: tokens.textSoft,
                       fontSize: 11,
                       fontWeight: FontWeight.w600)),
-              const SizedBox(height: 6),
+              SizedBox(height: 6),
               Row(
                 children: [
                   _styleChip(cm, 'casual', 'Casual', accent),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8),
                   _styleChip(cm, 'formal', 'Formal', accent),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8),
                   _styleChip(cm, 'waifu', 'Waifu', accent),
                 ],
               ),
@@ -1963,28 +1963,28 @@ extension _MainSettingsExtension on _ChatHomePageState {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               Text('Send Delay',
                   style: GoogleFonts.outfit(
                       color: tokens.textSoft,
                       fontSize: 11,
                       fontWeight: FontWeight.w600)),
-              const SizedBox(height: 6),
+              SizedBox(height: 6),
               Row(
                 children: [
                   _delayChip(cm, 0, 'None', accent),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8),
                   _delayChip(cm, 30, '30s', accent),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8),
                   _delayChip(cm, 60, '60s', accent),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8),
                   _delayChip(cm, 120, '2min', accent),
                 ],
               ),
             ],
           ),
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: 4),
         _settingsTile(
           icon: Icons.do_not_disturb_alt_outlined,
           label: 'Respect DND',
@@ -2063,10 +2063,10 @@ extension _MainSettingsExtension on _ChatHomePageState {
             ),
             child: Icon(icon, color: color, size: 16),
           ),
-          const SizedBox(width: 14),
+          SizedBox(width: 14),
           Text(label,
               style: GoogleFonts.outfit(
-                  color: Colors.white70,
+                  color: Colors.white.withValues(alpha: 0.7),
                   fontSize: 13,
                   fontWeight: FontWeight.w500)),
           const Spacer(),
@@ -2087,7 +2087,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
               content: Text('✅ Test notification sent!'),
               duration: Duration(seconds: 2)),
         );
@@ -2116,7 +2116,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content:
               Text('✅ Optimization complete: cache cleaned + scheduler healed'),
           duration: Duration(seconds: 3),
@@ -2165,7 +2165,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                     ),
                     child: Icon(icon, color: color, size: 18),
                   ),
-                  const SizedBox(width: 14),
+                  SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2178,11 +2178,11 @@ extension _MainSettingsExtension on _ChatHomePageState {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        SizedBox(height: 2),
                         Text(
                           subtitle,
                           style: GoogleFonts.outfit(
-                            color: Colors.white54,
+                            color: Colors.white.withValues(alpha: 0.54),
                             fontSize: 11,
                           ),
                           maxLines: 1,
@@ -2191,8 +2191,8 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       ],
                     ),
                   ),
-                  const Icon(Icons.chevron_right_rounded,
-                      color: Colors.white24, size: 20),
+                  Icon(Icons.chevron_right_rounded,
+                      color: Colors.white.withValues(alpha: 0.24), size: 20),
                 ],
               ),
             ),
@@ -2223,7 +2223,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 Expanded(
                   child: Text(title,
                       maxLines: 1,
@@ -2354,7 +2354,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  SizedBox(height: 8),
                   Text(
                     'Control Panel',
                     style: GoogleFonts.outfit(
@@ -2363,7 +2363,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       fontWeight: FontWeight.w900,
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4),
                   Text(
                     'Wake, background assist, persona behavior, and visual tuning.',
                     style: GoogleFonts.outfit(
@@ -2372,7 +2372,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       height: 1.3,
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  SizedBox(height: 10),
                   Row(
                     children: [
                       _heroMetric(
@@ -2381,14 +2381,14 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         value: _wakeWordEnabledByUser ? 'On' : 'Off',
                         accent: Colors.lightGreenAccent,
                       ),
-                      const SizedBox(width: 10),
+                      SizedBox(width: 10),
                       _heroMetric(
                         icon: Icons.auto_mode_rounded,
                         label: 'Assist',
                         value: _assistantModeEnabled ? 'Live' : 'Manual',
                         accent: colors.primary,
                       ),
-                      const SizedBox(width: 10),
+                      SizedBox(width: 10),
                       _heroMetric(
                         icon: Icons.favorite_rounded,
                         label: 'Persona',
@@ -2426,7 +2426,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(icon, color: accent, size: 15),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
             Text(
               value,
               maxLines: 1,
@@ -2437,11 +2437,11 @@ extension _MainSettingsExtension on _ChatHomePageState {
                 fontWeight: FontWeight.w800,
               ),
             ),
-            const SizedBox(height: 2),
+            SizedBox(height: 2),
             Text(
               label,
               style: GoogleFonts.outfit(
-                color: Colors.white70,
+                color: Colors.white.withValues(alpha: 0.7),
                 fontSize: 10,
                 fontWeight: FontWeight.w600,
               ),
@@ -2480,9 +2480,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
         children: [
           Row(
             children: [
-              const Icon(Icons.monitor_heart_outlined,
+              Icon(Icons.monitor_heart_outlined,
                   size: 16, color: Colors.tealAccent),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Text(
                 'Background Scheduler Health',
                 style: GoogleFonts.outfit(
@@ -2508,7 +2508,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
               ),
             ],
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           Text(
             'Health score: $health/100',
             style: GoogleFonts.outfit(
@@ -2566,9 +2566,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
         children: [
           Row(
             children: [
-              const Icon(Icons.checkroom_outlined,
-                  color: Colors.white70, size: 18),
-              const SizedBox(width: 8),
+              Icon(Icons.checkroom_outlined,
+                  color: Colors.white.withValues(alpha: 0.7), size: 18),
+              SizedBox(width: 8),
               Text(
                 'Outfit Changer',
                 style: GoogleFonts.outfit(
@@ -2589,13 +2589,13 @@ extension _MainSettingsExtension on _ChatHomePageState {
                 ),
             ],
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           SizedBox(
             height: 80,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
               itemCount: outfits.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 12),
+              separatorBuilder: (_, __) => SizedBox(width: 12),
               itemBuilder: (context, index) {
                 final outfit = outfits[index];
                 final isSelected =
@@ -2627,7 +2627,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
               },
             ),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -2677,7 +2677,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(icon, color: theme.colorScheme.primary, size: 14),
-            const SizedBox(width: 6),
+            SizedBox(width: 6),
             Text(
               label,
               style: GoogleFonts.outfit(
@@ -2709,9 +2709,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(children: [
-                const Icon(Icons.rule_rounded,
+                Icon(Icons.rule_rounded,
                     color: Colors.deepPurpleAccent, size: 18),
-                const SizedBox(width: 10),
+                SizedBox(width: 10),
                 Expanded(
                     child: Text('Custom Rules',
                         style: GoogleFonts.outfit(
@@ -2736,14 +2736,14 @@ extension _MainSettingsExtension on _ChatHomePageState {
                           fontSize: 12)),
                 ),
               ]),
-              const SizedBox(height: 6),
+              SizedBox(height: 6),
               Text(
                 _customRules.trim().isEmpty
                     ? 'No custom rules. Tap Edit to add rules applied to every message.'
                     : _customRules.trim(),
                 style: GoogleFonts.outfit(
                     color:
-                        _customRules.isEmpty ? Colors.white38 : Colors.white70,
+                        _customRules.isEmpty ? Colors.white.withValues(alpha: 0.38) : Colors.white.withValues(alpha: 0.7),
                     fontSize: 11,
                     height: 1.4),
                 maxLines: 4,
@@ -2764,9 +2764,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(children: [
-                const Icon(Icons.auto_awesome_rounded,
+                Icon(Icons.auto_awesome_rounded,
                     color: Colors.pinkAccent, size: 18),
-                const SizedBox(width: 10),
+                SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -2778,7 +2778,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                               fontWeight: FontWeight.w700)),
                       Text('Replaces the entire waifu system prompt',
                           style: GoogleFonts.outfit(
-                              color: Colors.white38, fontSize: 10)),
+                              color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
                     ],
                   ),
                 ),
@@ -2801,21 +2801,21 @@ extension _MainSettingsExtension on _ChatHomePageState {
                           fontSize: 12)),
                 ),
               ]),
-              const SizedBox(height: 6),
+              SizedBox(height: 6),
               Text(
                 _waifuPromptOverride.trim().isEmpty
                     ? 'Using default Zero Two persona. Tap Edit to fully customize.'
                     : '✅ Custom prompt active: "${_waifuPromptOverride.trim().substring(0, _waifuPromptOverride.trim().length.clamp(0, 60))}..."',
                 style: GoogleFonts.outfit(
                     color: _waifuPromptOverride.isEmpty
-                        ? Colors.white38
+                        ? Colors.white.withValues(alpha: 0.38)
                         : Colors.greenAccent,
                     fontSize: 11),
                 maxLines: 3,
                 overflow: TextOverflow.ellipsis,
               ),
               if (_waifuPromptOverride.trim().isNotEmpty) ...[
-                const SizedBox(height: 8),
+                SizedBox(height: 8),
                 GestureDetector(
                   onTap: () async {
                     await FirestoreService().saveWaifuPromptOverride('');
@@ -2844,9 +2844,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(children: [
-                const Icon(Icons.wallpaper_rounded,
+                Icon(Icons.wallpaper_rounded,
                     color: Colors.tealAccent, size: 18),
-                const SizedBox(width: 10),
+                SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -2858,15 +2858,15 @@ extension _MainSettingsExtension on _ChatHomePageState {
                               fontWeight: FontWeight.w700)),
                       Text('Add your own images for WaifuBackground',
                           style: GoogleFonts.outfit(
-                              color: Colors.white38, fontSize: 10)),
+                              color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
                     ],
                   ),
                 ),
               ]),
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               // Custom background assets list
               ..._buildCustomBackgroundAssetsList(),
-              const SizedBox(height: 10),
+              SizedBox(height: 10),
               _imageActionBtn(
                 label: 'Add Background Path',
                 icon: Icons.add_photo_alternate_outlined,
@@ -2885,7 +2885,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
         Padding(
           padding: const EdgeInsets.only(bottom: 4),
           child: Text('No custom backgrounds yet. Add paths to your own images.',
-              style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11)),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
         ),
       ];
     }
@@ -2893,8 +2893,8 @@ extension _MainSettingsExtension on _ChatHomePageState {
       // Toggle
       Row(
         children: [
-          const Text('Use Custom',
-              style: TextStyle(color: Colors.white70, fontSize: 12)),
+          Text('Use Custom',
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
           const Spacer(),
           SizedBox(
             height: 24,
@@ -2910,7 +2910,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
           ),
         ],
       ),
-      const SizedBox(height: 6),
+      SizedBox(height: 6),
       ...List.generate(_sp.customBackgroundAssets.length, (i) {
         final asset = _sp.customBackgroundAssets[i];
         return Padding(
@@ -2920,17 +2920,17 @@ extension _MainSettingsExtension on _ChatHomePageState {
               Expanded(
                 child: Text(asset.split('/').last,
                     style: GoogleFonts.outfit(
-                        color: Colors.white70, fontSize: 11)),
+                        color: Colors.white.withValues(alpha: 0.7), fontSize: 11)),
               ),
               IconButton(
-                icon: const Icon(Icons.delete_outline, size: 16,
+                icon: Icon(Icons.delete_outline, size: 16,
                     color: Colors.redAccent),
                 onPressed: () {
                   _sp.removeCustomBackgroundAsset(i);
                   updateState(() {});
                 },
                 padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
+                constraints: BoxConstraints(),
               ),
             ],
           ),
@@ -2952,9 +2952,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            const Icon(Icons.thunderstorm_rounded,
+            Icon(Icons.thunderstorm_rounded,
                 color: Color(0xFF06B6D4), size: 18),
-            const SizedBox(width: 10),
+            SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -2966,12 +2966,12 @@ extension _MainSettingsExtension on _ChatHomePageState {
                           fontWeight: FontWeight.w700)),
                   Text('Powered by wttr.in (free, no key needed) & OpenWeatherMap',
                       style: GoogleFonts.outfit(
-                          color: Colors.white38, fontSize: 10)),
+                          color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
                 ],
               ),
             ),
           ]),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
 
           // GPS Toggle
           _weatherToggle(
@@ -2987,12 +2987,12 @@ extension _MainSettingsExtension on _ChatHomePageState {
           ),
 
           if (!_sp.weatherUseGps) ...[
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             // City input
             Text('Default City',
                 style: GoogleFonts.outfit(
-                    color: Colors.white54, fontSize: 11)),
-            const SizedBox(height: 6),
+                    color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
+            SizedBox(height: 6),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               decoration: BoxDecoration(
@@ -3023,14 +3023,14 @@ extension _MainSettingsExtension on _ChatHomePageState {
             ),
           ],
 
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
 
           // Unit toggle
           Row(
             children: [
               Text('Unit',
                   style: GoogleFonts.outfit(
-                      color: Colors.white70, fontSize: 12)),
+                      color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
               const Spacer(),
               SegmentedButton<String>(
                 segments: const [
@@ -3051,11 +3051,11 @@ extension _MainSettingsExtension on _ChatHomePageState {
             ],
           ),
 
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           Text('City in settings is used when GPS is OFF. '
               'wttr.in works worldwide with no API key.',
               style: GoogleFonts.outfit(
-                  color: Colors.white30, fontSize: 10)),
+                  color: Colors.white.withValues(alpha: 0.30), fontSize: 10)),
         ],
       ),
     );
@@ -3095,9 +3095,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            const Icon(Icons.widgets_rounded,
+            Icon(Icons.widgets_rounded,
                 color: Colors.amberAccent, size: 18),
-            const SizedBox(width: 10),
+            SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -3109,12 +3109,12 @@ extension _MainSettingsExtension on _ChatHomePageState {
                           fontWeight: FontWeight.w700)),
                   Text('Show/hide launcher widgets',
                       style: GoogleFonts.outfit(
-                          color: Colors.white38, fontSize: 10)),
+                          color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
                 ],
               ),
             ),
           ]),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           ...allWidgets.map((w) {
             final key = w.$1;
             final label = w.$2;
@@ -3128,13 +3128,13 @@ extension _MainSettingsExtension on _ChatHomePageState {
                 child: Row(
                   children: [
                     Icon(icon,
-                        color: enabled ? Colors.amberAccent : Colors.white24,
+                        color: enabled ? Colors.amberAccent : Colors.white.withValues(alpha: 0.24),
                         size: 16),
-                    const SizedBox(width: 10),
+                    SizedBox(width: 10),
                     Expanded(
                       child: Text(label,
                           style: GoogleFonts.outfit(
-                              color: enabled ? Colors.white70 : Colors.white30,
+                              color: enabled ? Colors.white.withValues(alpha: 0.7) : Colors.white.withValues(alpha: 0.30),
                               fontSize: 12)),
                     ),
                     SizedBox(
@@ -3172,9 +3172,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
             Icon(icon,
                 color: value
                     ? const Color(0xFF06B6D4)
-                    : Colors.white38,
+                    : Colors.white.withValues(alpha: 0.38),
                 size: 18),
-            const SizedBox(width: 10),
+            SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -3186,7 +3186,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                           fontWeight: FontWeight.w600)),
                   Text(subtitle,
                       style: GoogleFonts.outfit(
-                          color: Colors.white38, fontSize: 10)),
+                          color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
                 ],
               ),
             ),
@@ -3213,8 +3213,8 @@ extension _MainSettingsExtension on _ChatHomePageState {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            const Icon(Icons.backup_rounded, color: Colors.teal, size: 20),
-            const SizedBox(width: 12),
+            Icon(Icons.backup_rounded, color: Colors.teal, size: 20),
+            SizedBox(width: 12),
             Expanded(
                 child: Text('Local Backup',
                     style: GoogleFonts.outfit(
@@ -3222,10 +3222,10 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         fontSize: 13,
                         fontWeight: FontWeight.w600))),
           ]),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Text('Export/import all settings as a JSON file.',
-              style: GoogleFonts.outfit(color: Colors.white54, fontSize: 11)),
-          const SizedBox(height: 12),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
+          SizedBox(height: 12),
           Row(
             children: [
               Expanded(
@@ -3235,7 +3235,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                   onTap: () => _exportBackup(),
                 ),
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: 10),
               Expanded(
                 child: _backupBtn(
                   icon: Icons.file_download_outlined,
@@ -3268,7 +3268,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(icon, size: 16, color: Colors.tealAccent),
-            const SizedBox(width: 6),
+            SizedBox(width: 6),
             Text(label,
                 style: GoogleFonts.outfit(
                     color: Colors.tealAccent,
@@ -3310,7 +3310,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
       if (mounted) {
         updateState(() {});
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Settings restored successfully'),
+          SnackBar(content: Text('Settings restored successfully'),
               backgroundColor: Colors.teal),
         );
       }
@@ -3362,9 +3362,9 @@ extension _MainSettingsExtension on _ChatHomePageState {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            const Icon(Icons.dark_mode_rounded,
+            Icon(Icons.dark_mode_rounded,
                 color: Color(0xFF8B5CF6), size: 20),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -3376,7 +3376,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                           fontWeight: FontWeight.w600)),
                   Text('Schedule dark theme at night',
                       style: GoogleFonts.outfit(
-                          color: Colors.white54, fontSize: 11)),
+                          color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
                 ],
               ),
             ),
@@ -3391,13 +3391,13 @@ extension _MainSettingsExtension on _ChatHomePageState {
             ),
           ]),
           if (_sp.darkModeScheduleEnabled) ...[
-            const SizedBox(height: 14),
+            SizedBox(height: 14),
             _scheduleTimeRow('Start at', _sp.darkModeStartHour, (v) {
               _sp.darkModeStartHour = v;
               _sp.saveDarkModeSchedule();
               updateState(() {});
             }),
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             _scheduleTimeRow('End at', _sp.darkModeEndHour, (v) {
               _sp.darkModeEndHour = v;
               _sp.saveDarkModeSchedule();
@@ -3414,7 +3414,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
       children: [
         Text(label,
             style: GoogleFonts.outfit(
-                color: Colors.white70, fontSize: 12)),
+                color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
         const Spacer(),
         SizedBox(
           width: 140,
@@ -3460,7 +3460,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                 style: GoogleFonts.outfit(
                     color: tokens.textMuted, fontSize: 11),
               ),
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
               TextField(
                 controller: ctrl,
                 style: GoogleFonts.outfit(
@@ -3492,8 +3492,8 @@ extension _MainSettingsExtension on _ChatHomePageState {
                 }
                 if (ctx.mounted) Navigator.pop(ctx);
               },
-              icon: const Icon(Icons.add_rounded, size: 16),
-              label: const Text('Add'),
+              icon: Icon(Icons.add_rounded, size: 16),
+              label: Text('Add'),
             ),
           ],
         );
@@ -3521,7 +3521,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                   fontWeight: FontWeight.w800,
                   fontSize: 15)),
           content: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 440),
+            constraints: BoxConstraints(maxWidth: 440),
             child: TextField(
               controller: ctrl,
               maxLines: maxLines,
@@ -3552,7 +3552,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                 await onSave(ctrl.text.trim());
                 if (ctx.mounted) Navigator.pop(ctx);
               },
-              icon: const Icon(Icons.cloud_upload_rounded),
+              icon: Icon(Icons.cloud_upload_rounded),
               label: Text('Save to Cloud',
                   style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
             ),
@@ -3583,7 +3583,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
           child: InkWell(
             borderRadius: BorderRadius.circular(12),
             child: Container(
-              constraints: const BoxConstraints(minHeight: 60),
+              constraints: BoxConstraints(minHeight: 60),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
               decoration: BoxDecoration(
                 color: value
@@ -3625,7 +3625,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       size: 18,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -3638,7 +3638,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                 color: theme.colorScheme.onSurface,
                                 fontSize: 13.2,
                                 fontWeight: FontWeight.w800)),
-                        const SizedBox(height: 2),
+                        SizedBox(height: 2),
                         Text(subtitle,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -3649,7 +3649,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(width: 10),
                   Switch(
                     value: value,
                     onChanged: onChanged,
@@ -3682,9 +3682,9 @@ class _GoogleDriveBackupWidget extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            const Icon(Icons.cloud_sync_rounded,
+            Icon(Icons.cloud_sync_rounded,
                 color: Colors.blueAccent, size: 20),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             Expanded(
                 child: Text('Cloud Sync (Active)',
                     style: GoogleFonts.outfit(
@@ -3692,11 +3692,11 @@ class _GoogleDriveBackupWidget extends StatelessWidget {
                         fontSize: 13,
                         fontWeight: FontWeight.w600))),
           ]),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Text(
               'Your chats and memories are automatically synced to Firebase Cloud Firestore.',
-              style: GoogleFonts.outfit(color: Colors.white54, fontSize: 11)),
-          const SizedBox(height: 12),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
+          SizedBox(height: 12),
         ],
       ),
     );

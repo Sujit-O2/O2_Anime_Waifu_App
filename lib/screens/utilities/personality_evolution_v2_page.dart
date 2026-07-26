@@ -154,7 +154,7 @@ class _PersonalityEvolutionV2PageState extends State<PersonalityEvolutionV2Page>
           Text(_currentPersona, style: GoogleFonts.orbitron(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
           Text('Evolution Level $_evolutionLevel / 5', style: const TextStyle(color: _accent, fontSize: 12)),
-          Text('$_totalInteractions total interactions', style: const TextStyle(color: Colors.white38, fontSize: 11)),
+          Text('$_totalInteractions total interactions', style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
         ])),
       ]),
       const SizedBox(height: 12),
@@ -169,7 +169,7 @@ class _PersonalityEvolutionV2PageState extends State<PersonalityEvolutionV2Page>
       ),
       const SizedBox(height: 4),
       Text('${50 - (_totalInteractions % 50)} interactions to next evolution',
-          style: const TextStyle(color: Colors.white38, fontSize: 11)),
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
     ]),
   );
 
@@ -237,12 +237,12 @@ class _PersonalityEvolutionV2PageState extends State<PersonalityEvolutionV2Page>
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: reached ? _accent.withAlpha(current ? 80 : 40) : Colors.white10,
-                  border: Border.all(color: reached ? _accent : Colors.white24, width: current ? 2 : 1),
+                  border: Border.all(color: reached ? _accent : Colors.white.withValues(alpha: 0.24), width: current ? 2 : 1),
                 ),
-                child: Center(child: Text('${e.key}', style: TextStyle(color: reached ? _accent : Colors.white38, fontSize: 12, fontWeight: FontWeight.bold))),
+                child: Center(child: Text('${e.key}', style: TextStyle(color: reached ? _accent : Colors.white.withValues(alpha: 0.38), fontSize: 12, fontWeight: FontWeight.bold))),
               ),
               const SizedBox(height: 4),
-              Text(e.value.split(' ').first, style: TextStyle(color: reached ? _accent : Colors.white24, fontSize: 8), textAlign: TextAlign.center),
+              Text(e.value.split(' ').first, style: TextStyle(color: reached ? _accent : Colors.white.withValues(alpha: 0.24), fontSize: 8), textAlign: TextAlign.center),
             ]),
           );
         }).toList(),
@@ -257,11 +257,11 @@ class _PersonalityEvolutionV2PageState extends State<PersonalityEvolutionV2Page>
       ..._events.take(5).map((e) => Padding(
         padding: const EdgeInsets.only(bottom: 6),
         child: Row(children: [
-          Text(e['time'] as String, style: const TextStyle(color: Colors.white24, fontSize: 10)),
+          Text(e['time'] as String, style: TextStyle(color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
           const SizedBox(width: 8),
           Text(e['type'] as String, style: const TextStyle(color: _accent, fontSize: 11, fontWeight: FontWeight.bold)),
           const SizedBox(width: 6),
-          Expanded(child: Text('→ ${e['drift']}', style: const TextStyle(color: Colors.white38, fontSize: 11))),
+          Expanded(child: Text('→ ${e['drift']}', style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 11))),
         ]),
       )),
     ]),

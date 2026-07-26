@@ -342,7 +342,7 @@ class _SmartMoodJournalPageState extends State<SmartMoodJournalPage>
                 Text(m['emoji'] as String, style: const TextStyle(fontSize: 22)),
                 const SizedBox(height: 2),
                 Text(m['label'] as String, style: GoogleFonts.outfit(
-                  color: selected ? Color(m['color'] as int) : Colors.white38, fontSize: 8)),
+                  color: selected ? Color(m['color'] as int) : Colors.white.withValues(alpha: 0.38), fontSize: 8)),
               ],
             ),
           ),
@@ -358,7 +358,7 @@ class _SmartMoodJournalPageState extends State<SmartMoodJournalPage>
       maxLines: 3,
       decoration: InputDecoration(
         hintText: 'Add a note... (optional)',
-        hintStyle: GoogleFonts.outfit(color: Colors.white30, fontSize: 12),
+        hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
         filled: true,
         fillColor: Colors.white.withValues(alpha: 0.04),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
@@ -393,7 +393,7 @@ class _SmartMoodJournalPageState extends State<SmartMoodJournalPage>
           child: Text(
             'Save Mood Entry',
             style: GoogleFonts.outfit(
-              color: _selectedMood >= 0 ? Colors.white : Colors.white30,
+              color: _selectedMood >= 0 ? Colors.white : Colors.white.withValues(alpha: 0.30),
               fontSize: 14,
               fontWeight: FontWeight.w700,
             ),
@@ -422,12 +422,12 @@ class _SmartMoodJournalPageState extends State<SmartMoodJournalPage>
                 Text(entry.label, style: GoogleFonts.outfit(
                   color: Color(entry.color), fontSize: 14, fontWeight: FontWeight.w700)),
                 if (entry.note.isNotEmpty)
-                  Text(entry.note, style: GoogleFonts.outfit(color: Colors.white54, fontSize: 12),
+                  Text(entry.note, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 12),
                       maxLines: 2, overflow: TextOverflow.ellipsis),
               ],
             ),
           ),
-          Text(_timeAgo(entry.time), style: GoogleFonts.outfit(color: Colors.white24, fontSize: 10)),
+          Text(_timeAgo(entry.time), style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
         ],
       ),
     );

@@ -101,7 +101,7 @@ class _PoemGeneratorPageState extends State<PoemGeneratorPage> with SingleTicker
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('POEM GENERATOR',
@@ -121,7 +121,7 @@ class _PoemGeneratorPageState extends State<PoemGeneratorPage> with SingleTicker
           // Style selector
           Text('Poem Style',
               style: GoogleFonts.outfit(
-                  color: Colors.white60, fontSize: 11, letterSpacing: 1.5)),
+                  color: Colors.white.withValues(alpha: 0.60), fontSize: 11, letterSpacing: 1.5)),
           const SizedBox(height: 8),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -145,7 +145,7 @@ class _PoemGeneratorPageState extends State<PoemGeneratorPage> with SingleTicker
                   ),
                   child: Text(s,
                       style: GoogleFonts.outfit(
-                          color: sel ? Colors.pinkAccent : Colors.white54,
+                          color: sel ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.54),
                           fontSize: 12,
                           fontWeight:
                               sel ? FontWeight.bold : FontWeight.normal)),
@@ -158,7 +158,7 @@ class _PoemGeneratorPageState extends State<PoemGeneratorPage> with SingleTicker
           // Theme quick picks
           Text('Theme',
               style: GoogleFonts.outfit(
-                  color: Colors.white60, fontSize: 11, letterSpacing: 1.5)),
+                  color: Colors.white.withValues(alpha: 0.60), fontSize: 11, letterSpacing: 1.5)),
           const SizedBox(height: 8),
           Wrap(
               spacing: 8,
@@ -189,7 +189,7 @@ class _PoemGeneratorPageState extends State<PoemGeneratorPage> with SingleTicker
                     child: Text(t,
                         style: GoogleFonts.outfit(
                             color:
-                                sel ? Colors.deepPurpleAccent : Colors.white54,
+                                sel ? Colors.deepPurpleAccent : Colors.white.withValues(alpha: 0.54),
                             fontSize: 12)),
                   ),
                 );
@@ -211,11 +211,11 @@ class _PoemGeneratorPageState extends State<PoemGeneratorPage> with SingleTicker
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.all(14),
                 hintText: 'Or type a custom topic…',
-                hintStyle: GoogleFonts.outfit(color: Colors.white24),
+                hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
                 suffixIcon: _ctrl.text.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear,
-                            color: Colors.white24, size: 18),
+                        icon: Icon(Icons.clear,
+                            color: Colors.white.withValues(alpha: 0.24), size: 18),
                         onPressed: () => setState(() => _ctrl.clear()),
                       )
                     : null,
@@ -300,8 +300,8 @@ class _PoemGeneratorPageState extends State<PoemGeneratorPage> with SingleTicker
                           letterSpacing: 1)),
                   const Spacer(),
                   IconButton(
-                    icon: const Icon(Icons.copy_outlined,
-                        color: Colors.white38, size: 18),
+                    icon: Icon(Icons.copy_outlined,
+                        color: Colors.white.withValues(alpha: 0.38), size: 18),
                     onPressed: _copy,
                   ),
                 ]),

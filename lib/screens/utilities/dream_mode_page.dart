@@ -271,7 +271,7 @@ class _DreamModePageState extends State<DreamModePage>
                       backgroundColor:
                           Colors.white.withValues(alpha: 0.05),
                       labelStyle: TextStyle(
-                        color: _savedOnly ? Colors.white : Colors.white70,
+                        color: _savedOnly ? Colors.white : Colors.white.withValues(alpha: 0.7),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -293,7 +293,7 @@ class _DreamModePageState extends State<DreamModePage>
                           labelStyle: TextStyle(
                             color: isSelected
                                 ? Colors.white
-                                : Colors.white70,
+                                : Colors.white.withValues(alpha: 0.7),
                           ),
                         ),
                       );
@@ -310,7 +310,7 @@ class _DreamModePageState extends State<DreamModePage>
                   alignment: Alignment.centerLeft,
                   child: Text('DREAM JOURNAL',
                       style: GoogleFonts.outfit(
-                          color: Colors.white38,
+                          color: Colors.white.withValues(alpha: 0.38),
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1.5))),
@@ -329,11 +329,11 @@ class _DreamModePageState extends State<DreamModePage>
                     const SizedBox(height: 12),
                     Text('No dreams yet...',
                         style: GoogleFonts.outfit(
-                            color: Colors.white30, fontSize: 14)),
+                            color: Colors.white.withValues(alpha: 0.30), fontSize: 14)),
                     const SizedBox(height: 4),
                     Text('She\'s still awake, waiting for you 💕',
                         style: GoogleFonts.outfit(
-                            color: Colors.white24, fontSize: 11)),
+                            color: Colors.white.withValues(alpha: 0.24), fontSize: 11)),
                   ])),
 
             const SizedBox(height: 30),
@@ -361,7 +361,7 @@ class _DreamModePageState extends State<DreamModePage>
                     fontWeight: FontWeight.w900)),
             const SizedBox(height: 4),
             Text('When you\'re away, she dreams of you...',
-                style: GoogleFonts.outfit(color: Colors.white54, fontSize: 12)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
             if (_generating) ...[
               const SizedBox(height: 16),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -398,7 +398,7 @@ class _DreamModePageState extends State<DreamModePage>
                 style: GoogleFonts.outfit(
                     color: color, fontSize: 14, fontWeight: FontWeight.w800)),
             Text(label,
-                style: GoogleFonts.outfit(color: Colors.white30, fontSize: 9)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 9)),
           ]),
         ),
       );
@@ -427,7 +427,7 @@ class _DreamModePageState extends State<DreamModePage>
                       fontWeight: FontWeight.w700)),
               Text('${_formatDate(time)} • $mood',
                   style:
-                      GoogleFonts.outfit(color: Colors.white30, fontSize: 9)),
+                      GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 9)),
             ]),
             const Spacer(),
             Container(
@@ -445,13 +445,13 @@ class _DreamModePageState extends State<DreamModePage>
             GestureDetector(
               onTap: () => _toggleSave(dream),
               child: Icon(saved ? Icons.bookmark : Icons.bookmark_border,
-                  color: saved ? Colors.amberAccent : Colors.white24, size: 20),
+                  color: saved ? Colors.amberAccent : Colors.white.withValues(alpha: 0.24), size: 20),
             ),
           ]),
           const SizedBox(height: 12),
           Text(dream['dream']?.toString() ?? '',
               style: GoogleFonts.outfit(
-                  color: Colors.white70,
+                  color: Colors.white.withValues(alpha: 0.7),
                   fontSize: 13,
                   height: 1.7,
                   fontStyle: FontStyle.italic)),

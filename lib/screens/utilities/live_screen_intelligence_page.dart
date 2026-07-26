@@ -145,7 +145,7 @@ class _LiveScreenIntelligencePageState extends State<LiveScreenIntelligencePage>
         Text(_active ? 'MONITORING ACTIVE' : 'MONITORING OFF',
             style: GoogleFonts.orbitron(color: _active ? _accent : Colors.red, fontSize: 12, fontWeight: FontWeight.bold)),
         Text(_active ? 'Scanning screen every 5 seconds' : 'Toggle to start real-time screen analysis',
-            style: const TextStyle(color: Colors.white38, fontSize: 11)),
+            style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
       ])),
     ]),
   );
@@ -166,9 +166,9 @@ class _LiveScreenIntelligencePageState extends State<LiveScreenIntelligencePage>
               decoration: BoxDecoration(
                 color: sel ? _accent.withAlpha(30) : Colors.white10,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: sel ? _accent : Colors.white24),
+                border: Border.all(color: sel ? _accent : Colors.white.withValues(alpha: 0.24)),
               ),
-              child: Text(app, style: TextStyle(color: sel ? _accent : Colors.white54, fontSize: 11, fontWeight: sel ? FontWeight.bold : FontWeight.normal)),
+              child: Text(app, style: TextStyle(color: sel ? _accent : Colors.white.withValues(alpha: 0.54), fontSize: 11, fontWeight: sel ? FontWeight.bold : FontWeight.normal)),
             ),
           );
         }).toList(),
@@ -216,13 +216,13 @@ class _LiveScreenIntelligencePageState extends State<LiveScreenIntelligencePage>
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       _label('HOW IT WORKS'),
       const SizedBox(height: 8),
-      const Text(
+      Text(
         '• OCR scans your screen every 5 seconds\n'
         '• AI identifies the app and current context\n'
         '• Provides real-time hints, fixes, and suggestions\n'
         '• Works with: coding, email, YouTube, social media\n'
         '• Privacy: all processing happens on-device',
-        style: TextStyle(color: Colors.white54, fontSize: 12, height: 1.6),
+        style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12, height: 1.6),
       ),
     ]),
   );

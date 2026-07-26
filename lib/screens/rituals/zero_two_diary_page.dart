@@ -272,7 +272,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('ZERO TWO\'S DIARY',
@@ -328,7 +328,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
                 fontWeight: FontWeight.bold)),
         const SizedBox(height: 8),
         Text('Zero Two is writing her first entry…',
-            style: GoogleFonts.outfit(color: Colors.white54, fontSize: 13)),
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
         const SizedBox(height: 24),
         if (_generating)
           const CircularProgressIndicator(color: Colors.pinkAccent)
@@ -357,7 +357,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
         const SizedBox(height: 12),
         Text(_error!,
             textAlign: TextAlign.center,
-            style: GoogleFonts.outfit(color: Colors.white70, fontSize: 14)),
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 14)),
       ]),
     );
   }
@@ -411,7 +411,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
           const SizedBox(width: 8),
           Text(_formatDate(entry.date),
               style: GoogleFonts.outfit(
-                  color: isToday ? Colors.pinkAccent : Colors.white54,
+                  color: isToday ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.54),
                   fontSize: 12,
                   fontWeight: FontWeight.bold)),
           if (isToday) ...[

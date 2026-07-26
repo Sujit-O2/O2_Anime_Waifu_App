@@ -142,7 +142,7 @@ class _SelfImprovementPageState extends State<SelfImprovementPage>
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                          color: Colors.white24,
+                          color: Colors.white.withValues(alpha: 0.24),
                           borderRadius: BorderRadius.circular(2)))),
               const SizedBox(height: 20),
               const Text('Add Improvement',
@@ -156,7 +156,7 @@ class _SelfImprovementPageState extends State<SelfImprovementPage>
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                       hintText: 'Title',
-                      hintStyle: const TextStyle(color: Colors.white38),
+                      hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
                       filled: true,
                       fillColor: V2Theme.darkGlass,
                       border: OutlineInputBorder(
@@ -169,14 +169,14 @@ class _SelfImprovementPageState extends State<SelfImprovementPage>
                   maxLines: 2,
                   decoration: InputDecoration(
                       hintText: 'Description',
-                      hintStyle: const TextStyle(color: Colors.white38),
+                      hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
                       filled: true,
                       fillColor: V2Theme.darkGlass,
                       border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide.none))),
               const SizedBox(height: 16),
-              const Text('Type', style: TextStyle(color: Colors.white70)),
+              Text('Type', style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
               const SizedBox(height: 8),
               Wrap(
                   spacing: 8,
@@ -189,10 +189,10 @@ class _SelfImprovementPageState extends State<SelfImprovementPage>
                           backgroundColor: V2Theme.darkGlass,
                           labelStyle: TextStyle(
                               color:
-                                  type == t ? Colors.white : Colors.white70)))
+                                  type == t ? Colors.white : Colors.white.withValues(alpha: 0.7))))
                       .toList()),
               const SizedBox(height: 16),
-              const Text('Icon', style: TextStyle(color: Colors.white70)),
+              Text('Icon', style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
               const SizedBox(height: 8),
               Wrap(
                   spacing: 8,
@@ -385,7 +385,7 @@ class _SelfImprovementPageState extends State<SelfImprovementPage>
         child: Text(label,
             textAlign: TextAlign.center,
             style: TextStyle(
-                color: isSelected ? Colors.white : Colors.white54,
+                color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.54),
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
       ),
     );
@@ -431,7 +431,7 @@ class _SelfImprovementPageState extends State<SelfImprovementPage>
                           borderRadius: BorderRadius.circular(14),
                           border: item.isCompleted
                               ? null
-                              : Border.all(color: Colors.white24),
+                              : Border.all(color: Colors.white.withValues(alpha: 0.24)),
                         ),
                         child: Icon(item.isCompleted ? Icons.check : item.icon,
                             color:
@@ -484,8 +484,8 @@ class _SelfImprovementPageState extends State<SelfImprovementPage>
                                           minHeight: 6))),
                               const SizedBox(width: 8),
                               Text('${(item.progress * 100).round()}%',
-                                  style: const TextStyle(
-                                      fontSize: 12, color: Colors.white54))
+                                  style: TextStyle(
+                                      fontSize: 12, color: Colors.white.withValues(alpha: 0.54)))
                             ])
                           ],
                         ])),

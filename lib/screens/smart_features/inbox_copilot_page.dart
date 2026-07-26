@@ -81,12 +81,12 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
         title: Text('Clear All Emails?',
             style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w700)),
         content: Text('This will remove all analyzed emails, action items, and suggested replies.',
-            style: GoogleFonts.outfit(color: Colors.white70)),
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7))),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
             child: Text('Cancel',
-                style: GoogleFonts.outfit(color: Colors.white54)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
@@ -119,7 +119,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
       case 'urgent':
         return Colors.orangeAccent;
       default:
-        return Colors.white38;
+        return Colors.white.withValues(alpha: 0.38);
     }
   }
 
@@ -145,7 +145,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
       case 'low':
         return Colors.greenAccent;
       default:
-        return Colors.white38;
+        return Colors.white.withValues(alpha: 0.38);
     }
   }
 
@@ -170,8 +170,8 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new,
-              color: Colors.white60, size: 18),
+          icon: Icon(Icons.arrow_back_ios_new,
+              color: Colors.white.withValues(alpha: 0.60), size: 18),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('📬 Inbox Copilot',
@@ -181,8 +181,8 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
                 fontSize: 18)),
         actions: [
           IconButton(
-            icon: const Icon(Icons.delete_outline_rounded,
-                color: Colors.white54, size: 20),
+            icon: Icon(Icons.delete_outline_rounded,
+                color: Colors.white.withValues(alpha: 0.54), size: 20),
             onPressed: _service.getEmailSummaries().isEmpty ? null : _clearAll,
           ),
         ],
@@ -190,7 +190,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
           controller: _tabs,
           indicatorColor: _accent,
           labelColor: _accent,
-          unselectedLabelColor: Colors.white38,
+          unselectedLabelColor: Colors.white.withValues(alpha: 0.38),
           labelStyle:
               GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 13),
           tabs: const [
@@ -250,7 +250,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
                   hintText:
                       'Paste your emails here...\n\nFrom: sender@example.com\nSubject: Meeting Tomorrow\nBody: Hi, can we meet tomorrow at 3 PM?',
                   hintStyle:
-                      GoogleFonts.outfit(color: Colors.white30, fontSize: 12),
+                      GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
                   filled: true,
                   fillColor: Colors.white.withValues(alpha: 0.03),
                   border: OutlineInputBorder(
@@ -310,17 +310,17 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
               const SizedBox(height: 16),
               Text('No emails analyzed yet',
                   style: GoogleFonts.outfit(
-                      color: Colors.white70, fontWeight: FontWeight.w600, fontSize: 16)),
+                      color: Colors.white.withValues(alpha: 0.7), fontWeight: FontWeight.w600, fontSize: 16)),
               const SizedBox(height: 8),
               Text('Paste your emails above and tap Analyze',
-                  style: GoogleFonts.outfit(color: Colors.white38, fontSize: 13)),
+                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
             ]),
           ),
 
         if (summaries.isNotEmpty)
           Text('Email Summaries (${summaries.length})',
               style: GoogleFonts.outfit(
-                  color: Colors.white54,
+                  color: Colors.white.withValues(alpha: 0.54),
                   fontWeight: FontWeight.w700,
                   fontSize: 12,
                   letterSpacing: 0.8)),
@@ -376,7 +376,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
                               fontSize: 13)),
                       Text(email.subject,
                           style: GoogleFonts.outfit(
-                              color: Colors.white54,
+                              color: Colors.white.withValues(alpha: 0.54),
                               fontSize: 11,
                               fontStyle: FontStyle.italic),
                           maxLines: 1,
@@ -426,7 +426,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
                     Expanded(
                       child: Text(email.summary,
                           style: GoogleFonts.outfit(
-                              color: Colors.white70,
+                              color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 12,
                               height: 1.4)),
                     ),
@@ -437,7 +437,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
                 const SizedBox(height: 10),
                 Text('Action Items:',
                     style: GoogleFonts.outfit(
-                        color: Colors.white54,
+                        color: Colors.white.withValues(alpha: 0.54),
                         fontWeight: FontWeight.w600,
                         fontSize: 11)),
                 const SizedBox(height: 6),
@@ -453,7 +453,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
                           Expanded(
                             child: Text(item,
                                 style: GoogleFonts.outfit(
-                                    color: Colors.white70, fontSize: 12)),
+                                    color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
                           ),
                         ],
                       ),
@@ -464,7 +464,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
               Center(
                 child: Text('Tap Analyze to summarize',
                     style: GoogleFonts.outfit(
-                        color: Colors.white30,
+                        color: Colors.white.withValues(alpha: 0.30),
                         fontStyle: FontStyle.italic,
                         fontSize: 12)),
               ),
@@ -495,12 +495,12 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
               const SizedBox(height: 16),
               Text('No action items',
                   style: GoogleFonts.outfit(
-                      color: Colors.white70,
+                      color: Colors.white.withValues(alpha: 0.7),
                       fontWeight: FontWeight.w600,
                       fontSize: 16)),
               const SizedBox(height: 8),
               Text('Analyze emails to extract action items',
-                  style: GoogleFonts.outfit(color: Colors.white38, fontSize: 13)),
+                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
             ]),
           ),
 
@@ -520,7 +520,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
                 Expanded(
                   child: Text('${actionItems.length} action items found',
                       style: GoogleFonts.outfit(
-                          color: Colors.white70, fontSize: 13, height: 1.4)),
+                          color: Colors.white.withValues(alpha: 0.7), fontSize: 13, height: 1.4)),
                 ),
               ],
             ),
@@ -555,7 +555,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
                       const SizedBox(height: 4),
                       Text('From: ${item.from}',
                           style: GoogleFonts.outfit(
-                              color: Colors.white38, fontSize: 11)),
+                              color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
                     ],
                   ),
                 ),
@@ -602,12 +602,12 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
               const SizedBox(height: 16),
               Text('No suggested replies',
                   style: GoogleFonts.outfit(
-                      color: Colors.white70,
+                      color: Colors.white.withValues(alpha: 0.7),
                       fontWeight: FontWeight.w600,
                       fontSize: 16)),
               const SizedBox(height: 8),
               Text('Analyze emails to generate reply suggestions',
-                  style: GoogleFonts.outfit(color: Colors.white38, fontSize: 13)),
+                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
             ]),
           ),
 
@@ -627,7 +627,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
                 Expanded(
                   child: Text('${replies.length} suggested replies ready',
                       style: GoogleFonts.outfit(
-                          color: Colors.white70, fontSize: 13, height: 1.4)),
+                          color: Colors.white.withValues(alpha: 0.7), fontSize: 13, height: 1.4)),
                 ),
               ],
             ),
@@ -671,7 +671,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
                                     fontSize: 13)),
                             Text(reply.subject,
                                 style: GoogleFonts.outfit(
-                                    color: Colors.white54, fontSize: 11)),
+                                    color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
                           ],
                         ),
                       ),
@@ -684,7 +684,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
                         ),
                         child: Text(reply.tone,
                             style: GoogleFonts.outfit(
-                                color: Colors.white54, fontSize: 10)),
+                                color: Colors.white.withValues(alpha: 0.54), fontSize: 10)),
                       ),
                     ],
                   ),
@@ -699,7 +699,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
                     ),
                     child: Text(reply.body,
                         style: GoogleFonts.outfit(
-                            color: Colors.white70,
+                            color: Colors.white.withValues(alpha: 0.7),
                             fontSize: 12,
                             height: 1.5)),
                   ),

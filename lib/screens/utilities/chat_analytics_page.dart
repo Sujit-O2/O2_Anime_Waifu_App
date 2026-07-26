@@ -292,7 +292,7 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
                   Text(
                     'Conversation health',
                     style: GoogleFonts.outfit(
-                      color: Colors.white70,
+                      color: Colors.white.withValues(alpha: 0.7),
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
@@ -314,7 +314,7 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
                         ? 'Start chatting and I will build a richer picture of your shared rhythm.'
                         : 'Your side contributes ${(_averageWordsPerMessage).toStringAsFixed(1)} words per message on average, with a $_longestStreak day streak currently stored.',
                     style: GoogleFonts.outfit(
-                      color: Colors.white60,
+                      color: Colors.white.withValues(alpha: 0.60),
                       fontSize: 12,
                       height: 1.35,
                     ),
@@ -346,7 +346,7 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
                   Text(
                     'Your share',
                     style: GoogleFonts.outfit(
-                      color: Colors.white54,
+                      color: Colors.white.withValues(alpha: 0.54),
                       fontSize: 11,
                     ),
                   ),
@@ -379,7 +379,7 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
             Text(
               'Peak daily volume: $_peakDayCount messages',
               style: GoogleFonts.outfit(
-                color: Colors.white60,
+                color: Colors.white.withValues(alpha: 0.60),
                 fontSize: 12,
               ),
             ),
@@ -411,7 +411,7 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
             Text(
               'Your most frequent mood markers from chat history.',
               style: GoogleFonts.outfit(
-                color: Colors.white60,
+                color: Colors.white.withValues(alpha: 0.60),
                 fontSize: 12,
               ),
             ),
@@ -420,7 +420,7 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
               Text(
                 'No emojis found in chats yet.',
                 style: GoogleFonts.outfit(
-                  color: Colors.white38,
+                  color: Colors.white.withValues(alpha: 0.38),
                   fontSize: 13,
                 ),
               )
@@ -449,7 +449,7 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
                         Text(
                           'x${entry.value}',
                           style: GoogleFonts.outfit(
-                            color: Colors.white54,
+                            color: Colors.white.withValues(alpha: 0.54),
                             fontSize: 11,
                           ),
                         ),
@@ -507,7 +507,7 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
                   Text(
                     message,
                     style: GoogleFonts.outfit(
-                      color: Colors.white70,
+                      color: Colors.white.withValues(alpha: 0.7),
                       fontSize: 12,
                       height: 1.4,
                     ),
@@ -580,7 +580,7 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
             Text(
               '$count',
               style: GoogleFonts.outfit(
-                color: count == 0 ? Colors.white38 : V2Theme.primaryColor,
+                color: count == 0 ? Colors.white.withValues(alpha: 0.38) : V2Theme.primaryColor,
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
               ),
@@ -607,7 +607,7 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
             Text(
               day['day']?.toString() ?? '',
               style: GoogleFonts.outfit(
-                color: Colors.white54,
+                color: Colors.white.withValues(alpha: 0.54),
                 fontSize: 10,
               ),
             ),

@@ -302,7 +302,7 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
-              Text(sub['icon'] ?? '', style: TextStyle(fontSize: 24, color: active ? null : Colors.white30)),
+              Text(sub['icon'] ?? '', style: TextStyle(fontSize: 24, color: active ? null : Colors.white.withValues(alpha: 0.30))),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

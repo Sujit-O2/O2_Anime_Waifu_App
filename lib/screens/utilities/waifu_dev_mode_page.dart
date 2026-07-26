@@ -190,7 +190,7 @@ class _WaifuDevModePageState extends State<WaifuDevModePage> {
         backgroundColor: Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.95),
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('WAIFU DEV MODE',
@@ -240,7 +240,7 @@ class _WaifuDevModePageState extends State<WaifuDevModePage> {
                 contentPadding: const EdgeInsets.all(14),
                 hintText: '// Write your code here...',
                 hintStyle: GoogleFonts.sourceCodePro(
-                    color: Colors.white24, fontSize: 13),
+                    color: Colors.white.withValues(alpha: 0.24), fontSize: 13),
               ),
             ),
           ),
@@ -274,7 +274,7 @@ class _WaifuDevModePageState extends State<WaifuDevModePage> {
               expands: true,
               readOnly: true,
               style: GoogleFonts.sourceCodePro(
-                  color: Colors.white70, fontSize: 12, height: 1.5),
+                  color: Colors.white.withValues(alpha: 0.7), fontSize: 12, height: 1.5),
               decoration: InputDecoration(
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.all(14),
@@ -301,7 +301,7 @@ class _WaifuDevModePageState extends State<WaifuDevModePage> {
             child: SingleChildScrollView(
               child: Text(_waifuReaction,
                   style: GoogleFonts.outfit(
-                      color: Colors.white70, fontSize: 12, height: 1.5)),
+                      color: Colors.white.withValues(alpha: 0.7), fontSize: 12, height: 1.5)),
             ),
           ),
       ]),
