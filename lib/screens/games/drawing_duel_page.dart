@@ -97,7 +97,7 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1A0025),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('Round $_round Complete!', style: GoogleFonts.outfit(color: Colors.white)),
         content: Text(
           'You: $_playerScore | Zero Two: $_aiScore',
@@ -130,7 +130,7 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
       context: context,
       barrierDismissible: false,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1A0025),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text(result, style: GoogleFonts.outfit(color: Colors.white, fontSize: 22)),
         content: Text(
           'Final Score\nYou: $_playerScore\nZero Two: $_aiScore',

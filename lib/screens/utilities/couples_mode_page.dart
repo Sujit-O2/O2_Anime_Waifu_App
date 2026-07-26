@@ -205,7 +205,7 @@ class _CouplesModePageState extends State<CouplesModePage>
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text('Room created! Share code: $code',
                 style: GoogleFonts.outfit(color: Colors.white)),
-            backgroundColor: const Color(0xFF1A1025),
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             duration: const Duration(seconds: 6),
             action: SnackBarAction(
               label: 'COPY',
@@ -229,9 +229,9 @@ class _CouplesModePageState extends State<CouplesModePage>
   @override
   Widget build(BuildContext context) {
     if (_loading) {
-      return const Scaffold(
-        backgroundColor: Color(0xFF0A0A1A),
-        body: Center(child: CircularProgressIndicator(color: Color(0xFFFF4081))),
+      return Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        body: const Center(child: CircularProgressIndicator(color: Color(0xFFFF4081))),
       );
     }
     if (!_setupDone) return _buildSetupPrompt();
@@ -379,7 +379,7 @@ class _CouplesModePageState extends State<CouplesModePage>
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                   content: Text('Code $_roomCode copied!',
                       style: GoogleFonts.outfit(color: Colors.white)),
-                  backgroundColor: const Color(0xFF1A1025),
+                  backgroundColor: Theme.of(context).scaffoldBackgroundColor,
                   duration: const Duration(seconds: 2),
                 ));
               },
@@ -838,7 +838,7 @@ class _CouplesModePageState extends State<CouplesModePage>
                           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                             content: Text('Invalid code or room is full',
                                 style: GoogleFonts.outfit(color: Colors.white)),
-                            backgroundColor: const Color(0xFF1A1025),
+                            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
                           ));
                         }
                       },

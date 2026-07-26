@@ -109,9 +109,9 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A1A),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0A0A1A),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('☄️ Orbital Strike',
             style: GoogleFonts.orbitron(
                 color: const Color(0xFFFF4500), fontWeight: FontWeight.bold)),
@@ -215,7 +215,7 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
           child: LinearProgressIndicator(
             value: _ultimateMeter,
             minHeight: 12,
-            backgroundColor: const Color(0xFF222233),
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             valueColor: AlwaysStoppedAnimation<Color>(
                 _ultimateMeter >= 1.0 ? Colors.orange : const Color(0xFFFF4500)),
           ),
@@ -256,7 +256,7 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
           icon: const Icon(Icons.bolt),
           label: const Text('CHARGE'),
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF222244),
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 14),
           ),

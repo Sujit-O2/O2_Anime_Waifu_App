@@ -127,7 +127,7 @@ class _MeetingIntelligencePageState extends State<MeetingIntelligencePage> {
   Widget build(BuildContext context) {
     final activeColor = _typeColor(_type);
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0B14),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,

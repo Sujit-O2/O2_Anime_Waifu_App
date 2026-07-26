@@ -95,9 +95,9 @@ class _BattleCryPageState extends State<BattleCryPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0A1A0A),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0A1A0A),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('📯 Battle Cry',
             style: GoogleFonts.orbitron(
                 color: const Color(0xFF00FF88), fontWeight: FontWeight.bold)),

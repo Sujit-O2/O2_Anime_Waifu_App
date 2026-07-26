@@ -314,7 +314,7 @@ Future<void> openDevConfigSheet(
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: const Color(0xFF1A1A1A),
+    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
     builder: (_) => DevConfigSheet(
       initialApiKey: initialApiKey,
       initialModel: initialModel,

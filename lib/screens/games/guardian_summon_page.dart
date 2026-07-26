@@ -141,9 +141,9 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
     final guardianColor = Color(guardian['color'] as int);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A1A),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0A0A1A),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('🛡️ Guardian Summon',
             style: GoogleFonts.orbitron(
                 color: const Color(0xFF8844FF), fontWeight: FontWeight.bold)),
@@ -279,7 +279,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
           child: LinearProgressIndicator(
             value: _ultimateMeter / _maxMeter,
             minHeight: 12,
-            backgroundColor: const Color(0xFF222233),
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF8844FF)),
           ),
         ),
@@ -300,7 +300,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
           icon: const Icon(Icons.add_circle),
           label: const Text('CHARGE'),
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF222244),
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 14),
           ),

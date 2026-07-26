@@ -1478,7 +1478,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         showDialog(
                           context: context,
                           builder: (ctx) => AlertDialog(
-                            backgroundColor: const Color(0xFF1A1A2E),
+                            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(20)),
                             title: Row(children: [

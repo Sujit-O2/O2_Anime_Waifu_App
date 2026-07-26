@@ -195,7 +195,7 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF12101E),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -231,7 +231,7 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF12101E),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text('Daily Goal',
             style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w700)),

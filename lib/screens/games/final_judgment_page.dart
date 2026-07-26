@@ -113,9 +113,9 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A0A),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0A0A0A),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('⚔️ Final Judgment',
             style: GoogleFonts.orbitron(
                 color: const Color(0xFFFF2244), fontWeight: FontWeight.bold)),

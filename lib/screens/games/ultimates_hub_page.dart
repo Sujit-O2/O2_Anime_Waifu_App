@@ -100,9 +100,9 @@ class UltimatesHubPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF080810),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF080810),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('⚡ Ultimate Abilities',
             style: GoogleFonts.orbitron(
                 color: Colors.white, fontWeight: FontWeight.bold)),

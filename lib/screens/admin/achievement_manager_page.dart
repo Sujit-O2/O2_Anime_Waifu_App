@@ -38,7 +38,7 @@ class _AchievementManagerPageState extends State<AchievementManagerPage> {
     final pct = total > 0 ? (unlocked / total * 100).toStringAsFixed(0) : '0';
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0D0A14),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,

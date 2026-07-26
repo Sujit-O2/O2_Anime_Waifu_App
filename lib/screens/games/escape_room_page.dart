@@ -152,7 +152,7 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
       context: context,
       barrierDismissible: false,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1A0025),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('🎉 Escaped!', style: GoogleFonts.outfit(color: const Color(0xFFFFD700), fontSize: 24)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -180,7 +180,7 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
       context: context,
       barrierDismissible: false,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1A0025),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('⏰ Time\'s Up!', style: GoogleFonts.outfit(color: const Color(0xFFFF0057), fontSize: 24)),
         content: Text('Score: $_score', style: GoogleFonts.outfit(color: Colors.white)),
         actions: [

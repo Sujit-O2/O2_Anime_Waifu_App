@@ -76,7 +76,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1B2E),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text('Clear All Emails?',
             style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w700)),

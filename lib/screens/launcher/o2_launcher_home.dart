@@ -1519,7 +1519,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       BuildContext context, String widgetKey, SettingsProvider sp) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A1025),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -1646,7 +1646,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                     style:
                         GoogleFonts.outfit(color: Colors.white, fontSize: 12),
                   ),
-                  backgroundColor: const Color(0xFF1A1025),
+                  backgroundColor: Theme.of(context).scaffoldBackgroundColor,
                   behavior: SnackBarBehavior.floating,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12)),
