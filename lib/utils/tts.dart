@@ -198,10 +198,6 @@ class TtsService {
       AppLogger.warn('TTS', 'Empty text provided');
       return;
     }
-    if (cleanText.length < 10) {
-      AppLogger.debug('TTS', 'Skipping short message (<10 chars): "$cleanText"');
-      return;
-    }
 
     if (kDebugMode) {
       AppLogger.debug('TTS', 'Starting speech: "${cleanText.substring(0, cleanText.length > 50 ? 50 : cleanText.length)}..."');
