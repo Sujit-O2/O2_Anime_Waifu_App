@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -13,11 +14,17 @@ class ImageUnderstandingService {
 
   static const String _visionApiUrl = 'https://api.openai.com/v1/chat/completions';
   
-  // TODO(#171): Store API key using flutter_secure_storage instead of a plain String.
+  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
   String? _apiKey;
 
   Future<void> init(String apiKey) async {
+    await _secureStorage.write(key: 'openai_api_key', value: apiKey);
     _apiKey = apiKey;
+  }
+
+  Future<String?> loadApiKey() async {
+    _apiKey = await _secureStorage.read(key: 'openai_api_key');
+    return _apiKey;
   }
 
   Future<ImageAnalysis?> analyzeImage(Uint8List imageBytes, {String? prompt}) async {

@@ -566,30 +566,60 @@ class PremiumBadge extends StatelessWidget {
     );
 
     if (isPulse) {
-      // TODO(#200): TweenAnimationBuilder only runs once. Replace with a
-      // StatefulWidget + AnimationController that calls repeat() for a
-      // continuous pulse effect.
-      return TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0.0, end: 1.0),
-        duration: const Duration(milliseconds: 1500),
-        curve: Curves.easeInOut,
-        builder: (context, value, child) {
-          return Transform.scale(
-            scale: 1.0 + (value * 0.05),
-            child: Opacity(
-              opacity: 1.0 - (value * 0.2),
-              child: child,
-            ),
-          );
-        },
-        onEnd: () {
-          // Restart animation
-        },
-        child: badge,
-      );
+      return _PulsingBadge(badge: badge);
     }
 
     return badge;
+  }
+}
+
+class _PulsingBadge extends StatefulWidget {
+  final Widget badge;
+  const _PulsingBadge({required this.badge});
+
+  @override
+  State<_PulsingBadge> createState() => _PulsingBadgeState();
+}
+
+class _PulsingBadgeState extends State<_PulsingBadge>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _ctrl;
+  late Animation<double> _anim;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      duration: const Duration(milliseconds: 1500),
+      vsync: this,
+    )..repeat(reverse: true);
+    _anim = Tween(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _anim,
+      builder: (context, child) {
+        final value = _anim.value;
+        return Transform.scale(
+          scale: 1.0 + (value * 0.05),
+          child: Opacity(
+            opacity: 1.0 - (value * 0.2),
+            child: child,
+          ),
+        );
+      },
+      child: widget.badge,
+    );
   }
 }
 

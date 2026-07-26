@@ -1,6 +1,5 @@
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/providers/theme_provider.dart';
-import 'package:anime_waifu/main.dart' show themeNotifier;
 import 'package:anime_waifu/services/user_profile/custom_theme_service.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'dart:async';
@@ -631,7 +630,6 @@ class _ThemesPageState extends State<ThemesPage> {
       child: GestureDetector(
         onTap: () async {
           await tp.setMode(mode);
-          themeNotifier.value = mode;
         },
         child: AnimatedContainer(
         duration: const Duration(milliseconds: 350),

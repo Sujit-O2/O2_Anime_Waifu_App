@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:ui';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:crypto/crypto.dart';
 import 'package:anime_waifu/core/constants.dart';
 
 class AppLockWrapper extends StatefulWidget {
@@ -14,6 +16,12 @@ class AppLockWrapper extends StatefulWidget {
 
   @override
   State<AppLockWrapper> createState() => AppLockWrapperState();
+}
+
+String _hashPin(String pin) {
+  final bytes = utf8.encode(pin);
+  final digest = sha256.convert(bytes);
+  return digest.toString();
 }
 
 class AppLockWrapperState extends State<AppLockWrapper>
@@ -105,6 +113,12 @@ class AppLockWrapperState extends State<AppLockWrapper>
     if (enabled) unawaited(_authenticate());
   }
 
+  Future<void> setPin(String pin) async {
+    final prefs = PrefsCache.instance;
+    await prefs.setString(PrefsKeys.appLockPin, _hashPin(pin));
+    await prefs.setBool(PrefsKeys.appLockPinFallback, true);
+  }
+
   Future<void> _authenticate() async {
     if (_isAuthenticating) return;
     final generation = ++_authGeneration;
@@ -153,11 +167,11 @@ class AppLockWrapperState extends State<AppLockWrapper>
 
   Future<void> _verifyPin() async {
     final prefs = PrefsCache.instance;
-    // TODO(#206): PIN is compared with ==. Hash the PIN before storing/checking.
     final savedPin = prefs.getString(PrefsKeys.appLockPin) ?? '';
     final enteredPin = _pinController.text.trim();
+    final enteredPinHash = _hashPin(enteredPin);
 
-    if (enteredPin.isEmpty || savedPin != enteredPin) {
+    if (enteredPin.isEmpty || savedPin != enteredPinHash) {
       if (!mounted) return;
       setState(() {
         _authError = 'Incorrect credentials. Try again.';

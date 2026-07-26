@@ -2,9 +2,9 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:anime_waifu/config/app_themes.dart';
-import 'package:anime_waifu/main.dart'
-    show themeNotifier, customBackgroundUrlNotifier;
+import 'package:anime_waifu/core/providers/theme_provider.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import 'package:flutter/rendering.dart';
 
@@ -259,9 +259,9 @@ class _AnimatedBackgroundState extends State<AnimatedBackground>
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        return ValueListenableBuilder<AppThemeMode>(
-          valueListenable: themeNotifier,
-          builder: (context, mode, _) {
+        return Consumer<ThemeProvider>(
+          builder: (context, themeProv, _) {
+            final mode = themeProv.mode;
             final pType = AppThemes.getParticleType(mode);
             if (_lastMode == null || _lastMode != mode || particles.isEmpty) {
               _lastMode = mode;
@@ -334,65 +334,61 @@ class _StaticBackgroundLayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<AppThemeMode>(
-      valueListenable: themeNotifier,
-      builder: (context, mode, _) {
+    return Consumer<ThemeProvider>(
+      builder: (context, themeProv, _) {
+        final mode = themeProv.mode;
         final gradientColors = AppThemes.getGradient(mode);
-        return ValueListenableBuilder<String?>(
-          valueListenable: customBackgroundUrlNotifier,
-          builder: (context, bgUrl, _) {
-            if (bgUrl != null && bgUrl.isNotEmpty) {
-              final screenSize = MediaQuery.sizeOf(context);
-              final dpr = MediaQuery.devicePixelRatioOf(context);
-              final cacheW = (screenSize.width * dpr).toInt().clamp(1, 1920);
-              final cacheH = (screenSize.height * dpr).toInt().clamp(1, 1920);
-              return SizedBox(
-                width: double.infinity,
-                height: double.infinity,
-                child: bgUrl.startsWith('http')
-                    ? Image.network(
+        final bgUrl = themeProv.customBackgroundUrl;
+        if (bgUrl != null && bgUrl.isNotEmpty) {
+          final screenSize = MediaQuery.sizeOf(context);
+          final dpr = MediaQuery.devicePixelRatioOf(context);
+          final cacheW = (screenSize.width * dpr).toInt().clamp(1, 1920);
+          final cacheH = (screenSize.height * dpr).toInt().clamp(1, 1920);
+          return SizedBox(
+            width: double.infinity,
+            height: double.infinity,
+            child: bgUrl.startsWith('http')
+                ? Image.network(
+                    bgUrl,
+                    fit: BoxFit.cover,
+                    filterQuality: FilterQuality.low,
+                    cacheWidth: cacheW,
+                    cacheHeight: cacheH,
+                    errorBuilder: (_, __, ___) => Container(
+                      color: const Color(0xFF0A0A1A),
+                      child: const Center(
+                        child: Icon(Icons.broken_image_outlined,
+                            color: Colors.white24, size: 32),
+                      ),
+                    ),
+                  )
+                : bgUrl.startsWith('assets/')
+                    ? Image.asset(bgUrl, fit: BoxFit.cover)
+                    : Image.network(
                         bgUrl,
                         fit: BoxFit.cover,
-                        filterQuality: FilterQuality.low,
                         cacheWidth: cacheW,
                         cacheHeight: cacheH,
-                        errorBuilder: (_, __, ___) => Container(
-                          color: const Color(0xFF0A0A1A),
-                          child: const Center(
-                            child: Icon(Icons.broken_image_outlined,
-                                color: Colors.white24, size: 32),
-                          ),
+                        errorBuilder: (c, e, s) => Image.asset(
+                          'assets/gif/background_of_about_section_blurry.gif',
+                          fit: BoxFit.cover,
+                          filterQuality: FilterQuality.low,
+                          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
                         ),
-                      )
-                    : bgUrl.startsWith('assets/')
-                        ? Image.asset(bgUrl, fit: BoxFit.cover)
-                        : Image.network(
-                            bgUrl,
-                            fit: BoxFit.cover,
-                            cacheWidth: cacheW,
-                            cacheHeight: cacheH,
-                            errorBuilder: (c, e, s) => Image.asset(
-                              'assets/gif/background_of_about_section_blurry.gif',
-                              fit: BoxFit.cover,
-                              filterQuality: FilterQuality.low,
-                              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                            ),
-                          ),
-              );
-            }
+                      ),
+          );
+        }
 
-            return Container(
-              width: double.infinity,
-              height: double.infinity,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: gradientColors,
-                ),
-              ),
-            );
-          },
+        return Container(
+          width: double.infinity,
+          height: double.infinity,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: gradientColors,
+            ),
+          ),
         );
       },
     );

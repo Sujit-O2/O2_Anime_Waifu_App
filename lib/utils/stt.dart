@@ -294,7 +294,8 @@ class SpeechService {
       return;
     }
     try {
-      path = await _recorder.stop();
+      path = await _recorder.stop().timeout(const Duration(seconds: 5),
+          onTimeout: () => null);
     } catch (e) {
       AppLogger.error('STT', 'Record stop error', e);
       if (onError != null) onError!('record_stop_failed: $e');
@@ -491,7 +492,10 @@ class SpeechService {
     await _amplitudeSub?.cancel();
     _amplitudeSub = null;
     try {
-      if (listening) await _recorder.stop();
+      if (listening) {
+        await _recorder.stop().timeout(const Duration(seconds: 3),
+            onTimeout: () => null);
+      }
     } catch (e) {
       AppLogger.error('STT', 'dispose recorder stop failed', e);
     }

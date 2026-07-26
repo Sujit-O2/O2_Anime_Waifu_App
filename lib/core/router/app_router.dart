@@ -16,8 +16,6 @@ import 'package:anime_waifu/screens/ai_tools/relationship_advice_page.dart';
 import 'package:anime_waifu/screens/ai_tools/relationship_coach_page.dart';
 import 'package:anime_waifu/screens/ai_tools/writing_helper_page.dart';
 import 'package:anime_waifu/screens/games/ai_story_game_page.dart';
-import 'package:anime_waifu/screens/games/anime_quiz_page.dart';
-import 'package:anime_waifu/screens/games/anime_wordle_page.dart';
 import 'package:anime_waifu/screens/games/draw_lots_page.dart';
 import 'package:anime_waifu/screens/games/gacha_collector_page.dart';
 import 'package:anime_waifu/screens/games/love_quiz_page.dart';

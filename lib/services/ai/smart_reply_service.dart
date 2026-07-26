@@ -1,68 +1,94 @@
-import 'package:flutter/material.dart';
+import 'dart:convert';
+
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:http/http.dart' as http;
+import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class SmartReplyService {
-  static const List<List<String>> _replyTemplates = [
-    ["I'm fine, thanks!", 'How about you?', 'Nice to hear from you!'],
-    ["What's on your mind?", 'Tell me more about that.', "I'm listening."],
-    ['That sounds great!', "I'd love to hear more.", 'Thanks for sharing.'],
-    ['I understand.', 'That means a lot.', "You're amazing."],
-  ];
+  static const _defaultUrl = 'https://api.groq.com/openai/v1/chat/completions';
+  static final http.Client _client = CertificatePinningClient();
 
   static Future<List<String>> generateSmartReplies({
     required String lastMessageText,
     required String apiKey,
   }) async {
-    if (apiKey.isEmpty) {
+    final trimmedKey = apiKey.trim();
+    if (trimmedKey.isEmpty) {
       return _getFallbackReplies(lastMessageText);
     }
-    
-    return await _generateWithAI(lastMessageText, apiKey);
+
+    try {
+      return await _generateWithAI(lastMessageText, trimmedKey);
+    } catch (e) {
+      AppLogger.warn('SmartReply', 'AI generation failed: $e');
+      return _getFallbackReplies(lastMessageText);
+    }
   }
 
   static List<String> _getFallbackReplies(String messageText) {
     final lowerText = messageText.toLowerCase();
     
     if (lowerText.contains('hello') || lowerText.contains('hi')) {
-      return _replyTemplates[0];
+      return ["I'm fine, thanks!", 'How about you?', 'Nice to hear from you!'];
     }
     if (lowerText.contains('how') || lowerText.contains('doing')) {
-      return _replyTemplates[1];
+      return ["What's on your mind?", 'Tell me more about that.', "I'm listening."];
     }
     if (lowerText.contains('great') || lowerText.contains('good') || lowerText.contains('nice')) {
-      return _replyTemplates[2];
+      return ['That sounds great!', "I'd love to hear more.", 'Thanks for sharing.'];
     }
-    return _replyTemplates[3];
+    return ['I understand.', 'That means a lot.', "You're amazing."];
   }
 
-  // TODO(#155): Implement actual AI-based smart reply generation using the apiKey.
-  // Currently returns fallback replies without calling any AI API.
   static Future<List<String>> _generateWithAI(String text, String apiKey) async {
     try {
+      final url = Uri.parse(_defaultUrl);
+      final prompt =
+          'Generate exactly 3 short, casual chat reply suggestions (each 8 words or less) for this message: "$text". '
+          'Return only a JSON array of strings, no explanation. Example: ["Sure!", "Maybe later", "Sounds good"]';
+
+      final response = await _client
+          .post(
+            url,
+            headers: {
+              'Authorization': 'Bearer $apiKey',
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode({
+              'model': 'llama-3.1-8b-instant',
+              'messages': [
+                {'role': 'user', 'content': prompt}
+              ],
+              'max_tokens': 120,
+              'temperature': 0.7,
+            }),
+          )
+          .timeout(const Duration(seconds: 12));
+
+      if (response.statusCode != 200) {
+        AppLogger.warn('SmartReply', 'API returned ${response.statusCode}');
+        return _getFallbackReplies(text);
+      }
+
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final content =
+          data['choices']?[0]?['message']?['content']?.toString() ?? '';
+
+      final cleaned = content
+          .replaceAll('```json', '')
+          .replaceAll('```', '')
+          .trim();
+
+      final parsed = jsonDecode(cleaned);
+      if (parsed is List && parsed.length >= 3) {
+        return parsed.take(3).map((e) => e.toString()).toList();
+      }
+
+      return _getFallbackReplies(text);
+    } on FormatException {
       return _getFallbackReplies(text);
     } catch (e) {
       return _getFallbackReplies(text);
     }
-  }
-
-  static Widget buildReplyChips({
-    required List<String> replies,
-    required Function(String) onSelected,
-  }) {
-    return SizedBox(
-      height: 50,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        itemCount: replies.length,
-        itemBuilder: (context, index) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: ActionChip(
-              label: Text(replies[index]),
-              onPressed: () => onSelected(replies[index]),
-            ),
-          );
-        },
-      ),
-    );
   }
 }
