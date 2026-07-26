@@ -229,9 +229,8 @@ class _ParticleEffectsState extends State<ParticleEffects>
       }
     }
 
-    // TODO(#201): setState every frame forces full rebuild. Replace with
-    // ValueNotifier + AnimatedBuilder to only repaint CustomPaint.
-    if (mounted) setState(() {});
+    // AnimatedBuilder already rebuilds CustomPaint on every _ctrl tick,
+    // so no extra setState is needed here.
   }
 
   double _lerp(double a, double b, double t) => a + (b - a) * t;

@@ -150,6 +150,8 @@ import 'widgets/chat_bubble_renderer.dart';
 import 'widgets/chat_header_area.dart';
 import 'widgets/chat_message_list.dart';
 import 'screens/dev_config_sheet.dart';
+import 'package:anime_waifu/core/notifiers/theme_notifiers.dart'
+    show themeNotifier, defaultThemeMode;
 
 part 'screens/utilities/about_page.dart';
 part 'screens/utilities/features_page.dart';
@@ -160,15 +162,9 @@ part 'screens/utilities/main_features.dart';
 part 'screens/utilities/main_notifications.dart';
 part 'screens/utilities/main_settings.dart';
 
-final ValueNotifier<AppThemeMode> themeNotifier =
-    ValueNotifier(_defaultThemeMode);
-final ValueNotifier<Color?> accentColorNotifier = ValueNotifier(null);
-final ValueNotifier<String?> customBackgroundUrlNotifier = ValueNotifier(null);
-
 bool _firebaseInitFailed = false;
 bool get firebaseInitFailed => _firebaseInitFailed;
 
-const AppThemeMode _defaultThemeMode = AppThemeMode.zeroTwo;
 const Set<AppThemeMode> _activeThemeModes = {
   AppThemeMode.zeroTwo,
   AppThemeMode.cyberPhantom,
@@ -320,27 +316,15 @@ Future<void> _restoreThemePreferences() async {
     final prefs = await SharedPreferences.getInstance();
     final index = prefs.getInt(PrefsKeys.appThemeIndex) ?? 0;
 
-    final savedAccent = prefs.getInt('flutter.theme_accent_color');
-    if (savedAccent != null) {
-      final accent = Color(savedAccent);
-      AppThemes.customAccentColor = accent;
-      accentColorNotifier.value = accent;
-    }
-
-    final savedBgUrl = prefs.getString('flutter.custom_bg_url');
-    if (savedBgUrl != null && savedBgUrl.isNotEmpty) {
-      customBackgroundUrlNotifier.value = savedBgUrl;
-    }
-
     final savedTheme = AppThemeMode.values[index % AppThemeMode.values.length];
 
     if (_activeThemeModes.contains(savedTheme)) {
       themeNotifier.value = savedTheme;
     } else {
-      themeNotifier.value = _defaultThemeMode;
+      themeNotifier.value = defaultThemeMode;
       await prefs.setInt(
         PrefsKeys.appThemeIndex,
-        AppThemeMode.values.indexOf(_defaultThemeMode),
+        AppThemeMode.values.indexOf(defaultThemeMode),
       );
     }
   } catch (e, st) {
@@ -372,18 +356,18 @@ void _disableRuntimeLogs() {
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.25)),
         ),
-        child: Row(
+        child: const Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.broken_image_rounded,
+            Icon(Icons.broken_image_rounded,
                 color: Colors.pinkAccent, size: 18),
-            const SizedBox(width: 8),
+            SizedBox(width: 8),
             Flexible(
               child: Text(
                 'Widget unavailable',
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white54, fontSize: 11),
+                style: TextStyle(color: Colors.white54, fontSize: 11),
               ),
             ),
           ],
@@ -605,15 +589,7 @@ class _VoiceAiAppState extends State<VoiceAiApp> {
   void _syncThemeNotifiers() {
     final themeProv = context.read<ThemeProvider>();
     final newMode = themeProv.mode;
-    final newAccent = themeProv.accentColor;
-    final newBgUrl = themeProv.customBackgroundUrl;
     if (themeNotifier.value != newMode) themeNotifier.value = newMode;
-    if (accentColorNotifier.value != newAccent) {
-      accentColorNotifier.value = newAccent;
-    }
-    if (customBackgroundUrlNotifier.value != newBgUrl) {
-      customBackgroundUrlNotifier.value = newBgUrl;
-    }
     _themeSynced = true;
   }
 
@@ -1156,6 +1132,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   bool get _wakeInitInProgress => _vp.wakeInitInProgress;
   set _wakeInitInProgress(bool v) => _vp.wakeInitInProgress = v;
   bool _isDisposed = false;
+  bool _ttsSpeaking = false;
   bool _showScrollToBottom = false;
   Timer? _scrollDebounceTimer;
   bool get _wakeWordEnabledByUser => _vp.wakeWordEnabledByUser;
@@ -2043,7 +2020,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       }
       try {
         if (!isChatScreenVisible) {
-          await _speakAssistantText(msg);
+          await _speakAssistantText(msg).timeout(const Duration(seconds: 15), onTimeout: () {});
         }
       } catch (e) {
         if (kDebugMode) AppLogger.debug('ProactiveEngine', 'TTS failed: $e');
@@ -2070,7 +2047,8 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         {'role': 'user', 'content': '...'}
       ];
 
-      final aiMessage = await _apiService.sendConversation(prompt);
+      final aiMessage = await _apiService.sendConversation(prompt)
+          .timeout(const Duration(seconds: 20), onTimeout: () => '');
       if (aiMessage.isEmpty) return;
 
       _appendMessage(ChatMessage(role: 'assistant', content: aiMessage));
@@ -2083,7 +2061,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
           status: 'Zero Two',
           transcript: aiMessage,
           pulse: true,
-        );
+        ).timeout(const Duration(seconds: 5), onTimeout: () {});
       }
     } catch (e) {
       if (kDebugMode)
@@ -2809,6 +2787,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     _wakeInitRetryTimer?.cancel();
     _widgetRefreshTimer?.cancel();
     _busyTimer?.cancel();
+    _scrollDebounceTimer?.cancel();
     _inAppNotifHideTimer?.cancel();
     _searchDebounce?.cancel();
     _scheduledMsgTimer?.cancel();
@@ -3134,6 +3113,9 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         return;
       }
 
+      // Set cooldown immediately to block concurrent detections before any await
+      _lastWakeDetectedAt = now;
+
       // --- STAGE 2 VERIFICATION (Optional Groq Whisper Bypass for Anti-False Alarms) ---
       // Re-enabled to categorically eliminate all false-positive triggers from background noise.
       const bool useSmartVerification = true;
@@ -3159,7 +3141,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       }
       // ---------------------------------------------------------------------
 
-      _lastWakeDetectedAt = now;
+      if (!mounted || _isDisposed) return;
       _showWakeEffect();
 
       // Map keywordIndex to wake word label
@@ -3191,8 +3173,9 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       );
 
       _suspendWakeWord = true;
-      await _wakeWordService.stop();
+      await _wakeWordService.stop().timeout(const Duration(seconds: 3), onTimeout: () {});
       await Future.delayed(const Duration(milliseconds: 80));
+      if (!mounted || _isDisposed) return;
       if (!_speechService.listening && !_isBusy) {
         await _startSttFromWake();
       }
@@ -3202,7 +3185,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       await _showBackgroundListeningNotification(
         status: 'Mic error',
         transcript: 'Retrying wake word...',
-      );
+      ).timeout(const Duration(seconds: 3), onTimeout: () {});
       await _ensureWakeWordActive();
     }
   }
@@ -3358,7 +3341,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       if (_wakeWordService.isRunning) {
         // ignore: avoid_print
         AppLogger.info('WakeGuard', 'Stopping: user disabled wake word');
-        await _wakeWordService.stop();
+        await _wakeWordService.stop().timeout(const Duration(seconds: 3), onTimeout: () {});
       }
       _wakeWordReady = false;
       return;
@@ -3381,7 +3364,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       AppLogger.info('WakeGuard',
           'Blocked: speaking=$_isSpeaking busy=$_isBusy autoListen=$_isAutoListening sttListening=${_speechService.listening}');
       if (_wakeWordService.isRunning) {
-        await _wakeWordService.stop();
+        await _wakeWordService.stop().timeout(const Duration(seconds: 3), onTimeout: () {});
       }
       return;
     }
@@ -3417,7 +3400,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
 
     try {
       AppLogger.info('WakeGuard', 'Starting wake word service...');
-      await _wakeWordService.start();
+      await _wakeWordService.start().timeout(const Duration(seconds: 10), onTimeout: () {});
       AppLogger.info('WakeGuard', 'Wake word service started OK');
     } catch (e) {
       AppLogger.info('WakeWord', 'start error: $e');
@@ -3462,9 +3445,12 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
               ? const Duration(seconds: 15)
               : const Duration(seconds: 5);
       if (_consecutiveWakeMisses > 0 && _consecutiveWakeMisses <= 3) {
-        Future.delayed(backoffDelay, _ensureWakeWordActive);
+        Future.delayed(backoffDelay, () {
+          if (mounted && !_isDisposed) _ensureWakeWordActive();
+        });
       } else if (_consecutiveWakeMisses > 3) {
         Future.delayed(backoffDelay, () {
+          if (!mounted || _isDisposed) return;
           _consecutiveWakeMisses = 0;
           _ensureWakeWordActive();
         });
@@ -3485,11 +3471,13 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
 
   Future<void> _startSttFromWake() async {
     _isManualMicSession = false;
-    var started = await _speechService.startListening();
+    var started = await _speechService.startListening().timeout(const Duration(seconds: 5), onTimeout: () => false);
     if (started) return;
+    if (!mounted || _isDisposed) return;
 
-    await _speechService.recover();
-    started = await _speechService.startListening();
+    await _speechService.recover().timeout(const Duration(seconds: 3), onTimeout: () => false);
+    if (!mounted || _isDisposed) return;
+    started = await _speechService.startListening().timeout(const Duration(seconds: 5), onTimeout: () => false);
     if (!started) {
       _suspendWakeWord = false;
       await _showBackgroundListeningNotification(
@@ -3501,9 +3489,9 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   }
 
   Future<void> _recoverMicAndWake() async {
-    await _speechService.stopListening();
+    await _speechService.stopListening().timeout(const Duration(seconds: 5), onTimeout: () {});
     await Future.delayed(const Duration(milliseconds: 300));
-    await _speechService.recover();
+    await _speechService.recover().timeout(const Duration(seconds: 3), onTimeout: () => false);
     if (!mounted || _isDisposed) return;
     _suspendWakeWord = false;
     await _ensureWakeWordActive();
@@ -3900,37 +3888,45 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     if (_isBusy) return;
     if (!mounted) return;
     setState(() => _isBusy = true);
+    Timer? fastPathSafetyTimer;
+    fastPathSafetyTimer = Timer(const Duration(seconds: 30), () {
+      if (_isBusy) {
+        if (kDebugMode) AppLogger.debug('VoiceFastPath', 'Safety timer fired — resetting _isBusy');
+        if (mounted) setState(() => _isBusy = false); else _isBusy = false;
+      }
+    });
     try {
       OpenAppActionResult? result;
 
+      const _fastPathActionTimeout = Duration(seconds: 8);
       // Try all action handlers in priority order
-      result ??= await OpenAppService.handleMusicAction(syntheticAction);
-      result ??= await OpenAppService.handleAssistantReply(syntheticAction);
-      result ??= await OpenAppService.handleCallAction(syntheticAction);
-      result ??= await OpenAppService.handleWebSearchAction(syntheticAction);
-      result ??= await OpenAppService.handleYoutubeAction(syntheticAction);
-      result ??= await OpenAppService.handleMapsAction(syntheticAction);
-      result ??= await OpenAppService.handleSetAlarmAction(syntheticAction);
-      result ??= await OpenAppService.handleSetTimerAction(syntheticAction);
-      result ??= await OpenAppService.handleWeatherAction(syntheticAction);
-      result ??= await OpenAppService.handleBatteryAction(syntheticAction);
-      result ??= await OpenAppService.handleFlashlightAction(syntheticAction);
-      result ??= await OpenAppService.handleVolumeAction(syntheticAction);
-      result ??= await OpenAppService.handleWhatsAppAction(syntheticAction);
-      result ??= await OpenAppService.handleNewsAction(syntheticAction);
-      result ??= await OpenAppService.handleReminderAction(syntheticAction);
-      result ??= await OpenAppService.handleOpenCalendarAction(syntheticAction);
+      result ??= await OpenAppService.handleMusicAction(syntheticAction).timeout(_fastPathActionTimeout, onTimeout: () => null);
+      result ??= await OpenAppService.handleAssistantReply(syntheticAction).timeout(_fastPathActionTimeout, onTimeout: () => null);
+      result ??= await OpenAppService.handleCallAction(syntheticAction).timeout(_fastPathActionTimeout, onTimeout: () => null);
+      result ??= await OpenAppService.handleWebSearchAction(syntheticAction).timeout(_fastPathActionTimeout, onTimeout: () => null);
+      result ??= await OpenAppService.handleYoutubeAction(syntheticAction).timeout(_fastPathActionTimeout, onTimeout: () => null);
+      result ??= await OpenAppService.handleMapsAction(syntheticAction).timeout(_fastPathActionTimeout, onTimeout: () => null);
+      result ??= await OpenAppService.handleSetAlarmAction(syntheticAction).timeout(_fastPathActionTimeout, onTimeout: () => null);
+      result ??= await OpenAppService.handleSetTimerAction(syntheticAction).timeout(_fastPathActionTimeout, onTimeout: () => null);
+      result ??= await OpenAppService.handleWeatherAction(syntheticAction).timeout(_fastPathActionTimeout, onTimeout: () => null);
+      result ??= await OpenAppService.handleBatteryAction(syntheticAction).timeout(_fastPathActionTimeout, onTimeout: () => null);
+      result ??= await OpenAppService.handleFlashlightAction(syntheticAction).timeout(_fastPathActionTimeout, onTimeout: () => null);
+      result ??= await OpenAppService.handleVolumeAction(syntheticAction).timeout(_fastPathActionTimeout, onTimeout: () => null);
+      result ??= await OpenAppService.handleWhatsAppAction(syntheticAction).timeout(_fastPathActionTimeout, onTimeout: () => null);
+      result ??= await OpenAppService.handleNewsAction(syntheticAction).timeout(_fastPathActionTimeout, onTimeout: () => null);
+      result ??= await OpenAppService.handleReminderAction(syntheticAction).timeout(_fastPathActionTimeout, onTimeout: () => null);
+      result ??= await OpenAppService.handleOpenCalendarAction(syntheticAction).timeout(_fastPathActionTimeout, onTimeout: () => null);
       result ??=
-          await OpenAppService.handleCalendarEventAction(syntheticAction);
-      result ??= await OpenAppService.handleWifiCheckAction(syntheticAction);
-      result ??= await OpenAppService.handleDndAction(syntheticAction);
-      result ??= await OpenAppService.handleShareAction(syntheticAction);
-      result ??= await OpenAppService.handleMorningRoutine(syntheticAction);
-      result ??= await OpenAppService.handleNightRoutine(syntheticAction);
-      result ??= await OpenAppService.handleTranslateAction(syntheticAction);
+          await OpenAppService.handleCalendarEventAction(syntheticAction).timeout(_fastPathActionTimeout, onTimeout: () => null);
+      result ??= await OpenAppService.handleWifiCheckAction(syntheticAction).timeout(_fastPathActionTimeout, onTimeout: () => null);
+      result ??= await OpenAppService.handleDndAction(syntheticAction).timeout(_fastPathActionTimeout, onTimeout: () => null);
+      result ??= await OpenAppService.handleShareAction(syntheticAction).timeout(_fastPathActionTimeout, onTimeout: () => null);
+      result ??= await OpenAppService.handleMorningRoutine(syntheticAction).timeout(_fastPathActionTimeout, onTimeout: () => null);
+      result ??= await OpenAppService.handleNightRoutine(syntheticAction).timeout(_fastPathActionTimeout, onTimeout: () => null);
+      result ??= await OpenAppService.handleTranslateAction(syntheticAction).timeout(_fastPathActionTimeout, onTimeout: () => null);
       result ??=
-          await OpenAppService.handleSummarizeChatAction(syntheticAction);
-      result ??= await OpenAppService.handleDailySummaryAction(syntheticAction);
+          await OpenAppService.handleSummarizeChatAction(syntheticAction).timeout(_fastPathActionTimeout, onTimeout: () => null);
+      result ??= await OpenAppService.handleDailySummaryAction(syntheticAction).timeout(_fastPathActionTimeout, onTimeout: () => null);
 
       // Handle SUMMARIZE_CHAT sentinel — inline because we need access to _messages
       if (result?.assistantMessage == '__SUMMARIZE_CHAT__') {
@@ -3962,14 +3958,19 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
 
       // Proactive: resume listening after action
       await Future.delayed(const Duration(milliseconds: 600));
+    } catch (e) {
+      if (kDebugMode) AppLogger.debug('VoiceFastPath', 'Error: $e');
+    } finally {
+      fastPathSafetyTimer.cancel();
+      _pendingReplyDispatch = false;
+      _pendingReplyNeedsVoice = false;
       if (mounted) {
         setState(() => _isBusy = false);
         _suspendWakeWord = false;
         unawaited(_ensureWakeWordActive());
+      } else {
+        _isBusy = false;
       }
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('VoiceFastPath', 'Error: $e');
-      if (mounted) setState(() => _isBusy = false);
     }
   }
 
@@ -4289,6 +4290,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       await _sendToApiAndReply(readOutReply: false);
     } finally {
       _isSubmittingText = false;
+      _suspendWakeWord = false;
       if (mounted) {
         setState(() => _isBusy = false);
       } else {
@@ -4343,12 +4345,16 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         }
       }
     });
-    await _speechService.stopListening();
-
-    // ── Phase 2: Refresh personality + memory + context block before each LLM call
-    await _refreshPhase2Extras();
 
     try {
+      await _speechService.stopListening()
+          .timeout(const Duration(seconds: 5), onTimeout: () {});
+
+      // ── Phase 2: Refresh personality + memory + context block before each LLM call
+      await _refreshPhase2Extras().timeout(const Duration(seconds: 8), onTimeout: () {
+        if (kDebugMode) AppLogger.debug('Phase2', 'extras refresh timed out');
+        _phase2PromptExtras = '';
+      });
       final contextMessages = _messages.reversed
           .take(_maxPayloadMessages)
           .toList()
@@ -4406,50 +4412,52 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
 
       final visionModel = hasImageInLastMsg ? _defaultModel : null;
 
-      final reply = await _sendWithRetry(payload, modelOverride: visionModel);
+      final reply = await _sendWithRetry(payload, modelOverride: visionModel)
+          .timeout(const Duration(seconds: 60), onTimeout: () => '');
 
       if (reply.isNotEmpty) {
         // Sequential dispatch — first match wins; refresh memory after save
+        const _actionTimeout = Duration(seconds: 10);
         OpenAppActionResult? actionResult;
-        final memorySave = await OpenAppService.handleMemorySaveAction(reply);
-        actionResult ??= await OpenAppService.handleAssistantReply(reply);
-        actionResult ??= await OpenAppService.handleSendMailAction(reply);
-        actionResult ??= await OpenAppService.handleCallAction(reply);
-        actionResult ??= await OpenAppService.handleWebSearchAction(reply);
-        actionResult ??= await OpenAppService.handleOpenUrlAction(reply);
-        actionResult ??= await OpenAppService.handleMapsAction(reply);
-        actionResult ??= await OpenAppService.handleSetAlarmAction(reply);
-        actionResult ??= await OpenAppService.handleSetTimerAction(reply);
-        actionResult ??= await OpenAppService.handleShareAction(reply);
-        actionResult ??= await OpenAppService.handleOpenCalendarAction(reply);
-        actionResult ??= await OpenAppService.handleFlashlightAction(reply);
-        actionResult ??= await OpenAppService.handleBatteryAction(reply);
-        actionResult ??= await OpenAppService.handleVolumeAction(reply);
-        actionResult ??= await OpenAppService.handleWifiCheckAction(reply);
-        actionResult ??= await OpenAppService.handleMusicAction(reply);
-        actionResult ??= await OpenAppService.handleWeatherAction(reply);
-        actionResult ??= await OpenAppService.handleReminderAction(reply);
+        final memorySave = await OpenAppService.handleMemorySaveAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleAssistantReply(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleSendMailAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleCallAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleWebSearchAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleOpenUrlAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleMapsAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleSetAlarmAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleSetTimerAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleShareAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleOpenCalendarAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleFlashlightAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleBatteryAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleVolumeAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleWifiCheckAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleMusicAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleWeatherAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleReminderAction(reply).timeout(_actionTimeout, onTimeout: () => null);
         actionResult ??= memorySave;
-        actionResult ??= await OpenAppService.handleMemoryRecallAction(reply);
-        actionResult ??= await OpenAppService.handleDailySummaryAction(reply);
-        actionResult ??= await OpenAppService.handleYoutubeAction(reply);
-        actionResult ??= await OpenAppService.handleWhatsAppAction(reply);
-        actionResult ??= await OpenAppService.handleDndAction(reply);
-        actionResult ??= await OpenAppService.handleCalendarEventAction(reply);
-        actionResult ??= await OpenAppService.handleNewsAction(reply);
-        actionResult ??= await OpenAppService.handleTranslateAction(reply);
-        actionResult ??= await OpenAppService.handlePomodoroAction(reply);
-        actionResult ??= await OpenAppService.handleMoodAction(reply);
-        actionResult ??= await OpenAppService.handleQuoteAction(reply);
-        actionResult ??= await OpenAppService.handleClipboardAction(reply);
-        actionResult ??= await OpenAppService.handleSummarizeChatAction(reply);
-        actionResult ??= await OpenAppService.handleExportChatAction(reply);
+        actionResult ??= await OpenAppService.handleMemoryRecallAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleDailySummaryAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleYoutubeAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleWhatsAppAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleDndAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleCalendarEventAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleNewsAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleTranslateAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handlePomodoroAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleMoodAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleQuoteAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleClipboardAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleSummarizeChatAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleExportChatAction(reply).timeout(_actionTimeout, onTimeout: () => null);
         actionResult ??=
-            await OpenAppService.handleReadNotificationsAction(reply);
-        actionResult ??= await OpenAppService.handleReadSmsAction(reply);
-        actionResult ??= await OpenAppService.handleContactLookupAction(reply);
-        actionResult ??= await OpenAppService.handleMorningRoutine(reply);
-        actionResult ??= await OpenAppService.handleNightRoutine(reply);
+            await OpenAppService.handleReadNotificationsAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleReadSmsAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleContactLookupAction(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleMorningRoutine(reply).timeout(_actionTimeout, onTimeout: () => null);
+        actionResult ??= await OpenAppService.handleNightRoutine(reply).timeout(_actionTimeout, onTimeout: () => null);
         // Refresh memory cache so next prompt includes newly saved fact
         if (memorySave != null && memorySave.launched) {
           unawaited(_refreshMemoryCache());
@@ -4540,10 +4548,11 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
             status: 'Zero Two replied',
             transcript: assistantText,
             pulse: true,
-          );
+          ).timeout(const Duration(seconds: 5), onTimeout: () {});
         }
         if (shouldSpeak) {
-          await _speakAssistantText(assistantText);
+          await _speakAssistantText(assistantText)
+              .timeout(const Duration(seconds: 15), onTimeout: () {});
         }
       }
     } catch (e) {
@@ -4592,12 +4601,13 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   Future<void> _startContinuousListening() async {
     if (_speechService.listening) return;
     final hasMic = await _ensureMicPermission(requestIfNeeded: true);
-    if (!hasMic) return;
+    if (!hasMic || !mounted || _isDisposed) return;
     try {
       _isManualMicSession = false;
       _suspendWakeWord = true;
-      await _wakeWordService.stop();
-      final started = await _speechService.startListening();
+      await _wakeWordService.stop().timeout(const Duration(seconds: 3), onTimeout: () {});
+      if (!mounted || _isDisposed) return;
+      final started = await _speechService.startListening().timeout(const Duration(seconds: 5), onTimeout: () => false);
       if (!started) {
         _suspendWakeWord = false;
         await _ensureWakeWordActive();
@@ -4605,12 +4615,12 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     } catch (e) {
       if (kDebugMode) AppLogger.debug('General', 'start listening error: $e');
       _suspendWakeWord = false;
-      await _ensureWakeWordActive();
+      if (mounted) await _ensureWakeWordActive();
     }
   }
 
   Future<void> _stopContinuousListening() async {
-    await _speechService.stopListening();
+    await _speechService.stopListening().timeout(const Duration(seconds: 5), onTimeout: () {});
     _suspendWakeWord = false;
     await _ensureWakeWordActive();
   }
@@ -4623,7 +4633,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     } else {
       await _stopContinuousListening();
     }
-    unawaited(_ensureWakeWordActive());
+    if (mounted) unawaited(_ensureWakeWordActive());
   }
 
   Future<void> _setSttProvider(String provider) async {
@@ -4633,6 +4643,12 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   }
 
   Future<void> _speakAssistantText(String text) async {
+    if (_ttsSpeaking) {
+      if (kDebugMode) AppLogger.debug('TTS', 'Already speaking — skipping re-entrant call');
+      return;
+    }
+    _ttsSpeaking = true;
+    try {
     // Configure voice regardless of dual voice mode
     final voiceOverride = _devTtsVoiceOverride.trim().isNotEmpty
         ? _devTtsVoiceOverride.trim()
@@ -4685,6 +4701,9 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     }
 
     await _ttsService.speak(text);
+    } finally {
+      _ttsSpeaking = false;
+    }
   }
 
   Future<void> _toggleIdleTimer() async {
@@ -5203,9 +5222,11 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   Future<void> _reloadWakeWordService() async {
     try {
       _wakeWordReady = false;
-      await _wakeWordService.stop();
+      await _wakeWordService.stop().timeout(const Duration(seconds: 3), onTimeout: () {});
       if (!_wakeWordEnabledByUser) return;
+      if (!mounted || _isDisposed) return;
       await _initWakeWord();
+      if (!mounted || _isDisposed) return;
       await _ensureWakeWordActive();
     } catch (e) {
       if (kDebugMode) AppLogger.debug('WakeWord', 'Wake word reload error: $e');
@@ -5236,10 +5257,12 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     if (_logoTapCount >= 5) {
       _logoTapCount = 0;
       _logoTapResetTimer?.cancel();
-      Navigator.of(context).pushNamed(
-        '/wake-debug',
-        arguments: _wakeWordService,
-      );
+      if (mounted) {
+        Navigator.of(context).pushNamed(
+          '/wake-debug',
+          arguments: _wakeWordService,
+        );
+      }
     }
   }
 

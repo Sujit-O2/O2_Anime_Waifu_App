@@ -6,7 +6,9 @@ import 'package:anime_waifu/models/chat_message.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../main.dart' show themeNotifier;
+import 'package:provider/provider.dart';
+
+import '../core/providers/theme_provider.dart';
 import '../utils/highlight_text.dart';
 
 String formatChatTime(DateTime? time) {
@@ -65,7 +67,7 @@ class ChatBubbleRenderer extends StatelessWidget {
     final isUser = msg.role == 'user';
     if (msg.role == 'system') return const SizedBox.shrink();
 
-    final mode = themeNotifier.value;
+    final mode = context.watch<ThemeProvider>().mode;
     final style = AppThemes.getStyle(mode);
     final theme = Theme.of(context);
     final colors = theme.colorScheme;

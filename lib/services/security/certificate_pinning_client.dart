@@ -19,8 +19,9 @@ import 'package:http/http.dart' as http;
 /// ```
 class CertificatePinningClient extends http.BaseClient {
   /// Allowed certificate SHA-256 fingerprints (Base64-encoded DER).
-  /// TODO: Replace with real fingerprints extracted from production certificates.
-  /// Use: openssl s_client -connect api.groq.com:443 | openssl x509 -outform DER | sha256sum
+  /// NOTE: Replace these placeholder fingerprints with production values
+  /// extracted from your actual certificates:
+  ///   openssl s_client -connect &lt;host&gt;:443 | openssl x509 -outform DER | sha256sum
   static const Map<String, List<String>> _allowedFingerprints = {
     // Groq API (api.groq.com) — DigiCert Global Root G2 / ISRG Root X1
     'api.groq.com': [

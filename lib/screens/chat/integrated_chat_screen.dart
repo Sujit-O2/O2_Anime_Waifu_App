@@ -35,8 +35,10 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
   final List<ChatMessage> _messages = [];
   final TextEditingController _controller = TextEditingController();
   bool _isTyping = false;
+  bool _isBusy = false;
   bool _isMicActive = false;
   bool _hasText = false;
+  bool _isSubmitting = false;
   final ScrollController _scrollController = ScrollController();
   final FocusNode _focusNode = FocusNode();
   late VoiceResponseService _voiceService;
@@ -125,6 +127,8 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
 
   // ─── SEND MESSAGE → Action Dispatcher + Real AI ─────────────────────────────
   Future<void> _sendMessage() async {
+    if (_isSubmitting || _isBusy) return;
+    
     final text = _controller.text.trim();
     if (text.isEmpty) return;
 
@@ -143,6 +147,8 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
     setState(() {
       _messages.add(userMsg);
       _isTyping = true;
+      _isBusy = true;
+      _isSubmitting = true;
     });
     _controller.clear();
     _scrollToBottom();
@@ -164,6 +170,8 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
           timestamp: DateTime.now(),
         ));
         _isTyping = false;
+        _isBusy = false;
+        _isSubmitting = false;
       });
       _scrollToBottom();
       _voiceService.speak(replyContent, mood: 'happy');
@@ -197,6 +205,8 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
     setState(() {
       _messages.add(aiMsg);
       _isTyping = false;
+      _isBusy = false;
+      _isSubmitting = false;
     });
     _scrollToBottom();
 
@@ -243,6 +253,12 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
 
   // ─── Mic toggle ───────────────────────────────────────────────────────────
   void _toggleMic() {
+    if (_isBusy || _isSubmitting) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please wait, processing previous message...')),
+      );
+      return;
+    }
     HapticFeedback.mediumImpact();
     setState(() => _isMicActive = !_isMicActive);
     if (_isMicActive) {
@@ -500,7 +516,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
           children: [
             // ── Mic button — GestureDetector OUTSIDE AnimatedBuilder ─────
             GestureDetector(
-              onTap: _toggleMic,
+              onTap: _isBusy || _isSubmitting ? null : _toggleMic,
               child: AnimatedBuilder(
                 animation: _micPulseAnim,
                 builder: (_, __) {
@@ -587,9 +603,11 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
                         height: 1.4,
                       ),
                       decoration: InputDecoration(
-                        hintText: _isMicActive
-                            ? 'Listening…'
-                            : 'Type something, darling…',
+                        hintText: _isBusy || _isSubmitting
+                            ? 'Zero Two is thinking...'
+                            : (_isMicActive
+                                ? 'Listening…'
+                                : 'Type something, darling…'),
                         hintStyle: GoogleFonts.outfit(
                           color: tokens.textSoft.withValues(alpha: 0.7),
                           fontSize: 14,
@@ -609,13 +627,15 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
 
             // ── Send / voice button — GestureDetector OUTSIDE AnimatedBuilder
             GestureDetector(
-              onTap: () {
-                if (_hasText) {
-                  _sendMessage();
-                } else {
-                  _toggleMic();
-                }
-              },
+              onTap: _isBusy || _isSubmitting
+                  ? null
+                  : () {
+                      if (_hasText) {
+                        _sendMessage();
+                      } else {
+                        _toggleMic();
+                      }
+                    },
               child: AnimatedBuilder(
                 animation: _sendBounceAnim,
                 builder: (_, __) => Transform.scale(
@@ -628,16 +648,25 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: tokens.heroGradient,
-                      boxShadow: [
-                        BoxShadow(
-                          color: tokens.glowColor
-                              .withValues(alpha: _hasText ? 0.5 : 0.3),
-                          blurRadius: _hasText ? 18 : 12,
-                          offset: const Offset(0, 4),
-                          spreadRadius: -2,
-                        ),
-                      ],
+                      gradient: _isBusy || _isSubmitting
+                          ? LinearGradient(
+                              colors: [
+                                tokens.textMuted.withValues(alpha: 0.2),
+                                tokens.textMuted.withValues(alpha: 0.1),
+                              ],
+                            )
+                          : tokens.heroGradient,
+                      boxShadow: _isBusy || _isSubmitting
+                          ? []
+                          : [
+                              BoxShadow(
+                                color: tokens.glowColor
+                                    .withValues(alpha: _hasText ? 0.5 : 0.3),
+                                blurRadius: _hasText ? 18 : 12,
+                                offset: const Offset(0, 4),
+                                spreadRadius: -2,
+                              ),
+                            ],
                     ),
                     child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 220),
@@ -649,8 +678,10 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
                         ),
                       ),
                       child: Icon(
-                        key: ValueKey(_hasText),
-                        _hasText ? Icons.send_rounded : Icons.keyboard_voice_rounded,
+                        key: ValueKey(_hasText || _isBusy || _isSubmitting),
+                        _isBusy || _isSubmitting
+                            ? Icons.hourglass_top_rounded
+                            : (_hasText ? Icons.send_rounded : Icons.keyboard_voice_rounded),
                         color: Colors.white,
                         size: 21,
                       ),

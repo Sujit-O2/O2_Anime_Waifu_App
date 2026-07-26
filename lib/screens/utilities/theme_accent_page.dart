@@ -3,8 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
-import 'package:anime_waifu/main.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/core/providers/theme_provider.dart';
+import 'package:provider/provider.dart';
 
 class ThemeAccentPage extends StatefulWidget {
   const ThemeAccentPage({super.key});
@@ -42,23 +42,15 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
   }
 
   Future<void> _setAccentColor(Color? color) async {
-    final prefs = PrefsCache.instance;
-    if (color == null) {
-      await prefs.remove('flutter.theme_accent_color');
-    } else {
-      await prefs.setInt('flutter.theme_accent_color', color.value);
-    }
-
     if (!mounted) return;
     setState(() {
       _selectedAccent = color;
-      AppThemes.customAccentColor = color;
     });
 
-    accentColorNotifier.value = color;
-    if (!mounted) {
-      return;
+    if (mounted) {
+      context.read<ThemeProvider>().setAccentColor(color);
     }
+    if (!mounted) return;
     showSuccessSnackbar(
       context,
       color == null

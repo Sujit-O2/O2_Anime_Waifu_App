@@ -159,6 +159,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
   }
 
   void _handleSend() {
+    if (widget.isThinking) return;
     final hasText = widget.controller.text.trim().isNotEmpty;
     if (!hasText) return;
     HapticFeedback.mediumImpact();
@@ -397,17 +398,20 @@ Widget _buildTextField() {
       animation: _sendMorph,
       builder: (_, __) {
         final isSend = _hasText || _sendMorph.value > 0.5;
+        final isDisabled = widget.isThinking;
         return GestureDetector(
           key: const ValueKey('chat_input_action_button'),
           behavior: HitTestBehavior.opaque,
-          onTap: () {
-            HapticFeedback.heavyImpact();
-            if (_hasText) {
-              _handleSend();
-              return;
-            }
-            widget.onMicTap();
-          },
+          onTap: isDisabled
+              ? null
+              : () {
+                  HapticFeedback.heavyImpact();
+                  if (_hasText || isSend) {
+                    _handleSend();
+                  } else {
+                    widget.onMicTap();
+                  }
+                },
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: AnimatedContainer(
@@ -419,22 +423,24 @@ Widget _buildTextField() {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: widget.isListening
-                      ? [accent, const Color(0xFF6C00FF)]
-                      : isSend
-                          ? [accent, const Color(0xFFFF6B9D)]
-                          : [
-                              Colors.white.withValues(alpha: 0.12),
-                              Colors.white.withValues(alpha: 0.06),
-                            ],
+                  colors: isDisabled
+                      ? [Colors.white.withValues(alpha: 0.2), Colors.white.withValues(alpha: 0.1)]
+                      : widget.isListening
+                          ? [accent, const Color(0xFF6C00FF)]
+                          : isSend
+                              ? [accent, const Color(0xFFFF6B9D)]
+                              : [
+                                  Colors.white.withValues(alpha: 0.12),
+                                  Colors.white.withValues(alpha: 0.06),
+                                ],
                 ),
                 border: Border.all(
-                  color: (isSend || widget.isListening)
+                  color: (isSend || widget.isListening) && !isDisabled
                       ? Colors.transparent
                       : Colors.white.withValues(alpha: 0.15),
                   width: 1,
                 ),
-                boxShadow: (isSend || widget.isListening)
+                boxShadow: (isSend || widget.isListening) && !isDisabled
                     ? [
                         BoxShadow(
                           color: accent.withValues(alpha: 0.5),
@@ -460,7 +466,7 @@ Widget _buildTextField() {
                             size: 18)
                         : Icon(Icons.mic_rounded,
                             key: const ValueKey('mic'),
-                            color: Colors.white.withValues(alpha: 0.6),
+                            color: Colors.white.withValues(alpha: isDisabled ? 0.3 : 0.6),
                             size: 20),
               ),
             ),
