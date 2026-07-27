@@ -28,8 +28,8 @@ extension _MainDevConfigExtension on _ChatHomePageState {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ElevatedButton.icon(
-                    icon: Icon(Icons.edit_note_rounded),
-                    label: Text('Edit All Config Fields'),
+                    icon: const Icon(Icons.edit_note_rounded),
+                    label: const Text('Edit All Config Fields'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.white10,
                       foregroundColor: Colors.white,
@@ -40,7 +40,7 @@ extension _MainDevConfigExtension on _ChatHomePageState {
                     ),
                     onPressed: _openDevConfigSheet,
                   ),
-                  SizedBox(height: 16),
+                  const SizedBox(height: 16),
                   // ── AI / API ──────────────────────────────────────────────
                   _devSectionLabel('AI / API'),
                   _devInfoCard(
@@ -67,7 +67,7 @@ extension _MainDevConfigExtension on _ChatHomePageState {
                           ? 'Custom active (${_devSystemQuery.length} chars)'
                           : 'Default persona',
                       _devSystemQuery.isNotEmpty),
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
                   // ── TTS ───────────────────────────────────────────────────
                   _devSectionLabel('TTS'),
                   _devInfoCard(
@@ -88,7 +88,7 @@ extension _MainDevConfigExtension on _ChatHomePageState {
                           ? _devTtsModelOverride
                           : 'Using .env default',
                       _devTtsModelOverride.isNotEmpty),
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
                   // ── Wake Word ─────────────────────────────────────────────
                   _devSectionLabel('WAKE WORD'),
                   _devInfoCard(
@@ -97,7 +97,7 @@ extension _MainDevConfigExtension on _ChatHomePageState {
                           ? 'Custom key set'
                           : 'Using .env default',
                       _devWakeKeyOverride.isNotEmpty),
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
                   // ── STT ───────────────────────────────────────────────────
                   _devSectionLabel('STT (Speech-to-Text)'),
                   _devInfoCard(
@@ -112,7 +112,7 @@ extension _MainDevConfigExtension on _ChatHomePageState {
                           ? '$_devSttTimeoutOverride seconds'
                           : 'System Default',
                       _devSttTimeoutOverride > 0),
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
                   // ── Email Service ─────────────────────────────────────────
                   _devSectionLabel('EMAIL (Brevo)'),
                   _devInfoCard(
@@ -149,7 +149,7 @@ extension _MainDevConfigExtension on _ChatHomePageState {
                       );
                     }
                   }),
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
 
                   // ── SYSTEM LIMITS & DEBUG ─────────────────────────────────
                   _devSectionLabel('SYSTEM LIMITS (Advanced)'),
@@ -167,7 +167,7 @@ extension _MainDevConfigExtension on _ChatHomePageState {
                           ? 'Enabled (Lower false positives)'
                           : 'Disabled',
                       _advancedStrictWake),
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
 
                   // ── FEATURE STATUS ────────────────────────────────────────
                   _devSectionLabel('FEATURE STATUS'),
@@ -191,7 +191,7 @@ extension _MainDevConfigExtension on _ChatHomePageState {
                           ? 'Enabled (mutes midnight–7AM)'
                           : 'Disabled',
                       _sleepModeEnabled),
-                  SizedBox(height: 20),
+                  const SizedBox(height: 20),
                 ],
               ),
             ),
@@ -294,11 +294,11 @@ extension _MainDevConfigExtension on _ChatHomePageState {
             style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 12),
           ),
           if (isOverriding) ...[
-            SizedBox(width: 6),
+            const SizedBox(width: 6),
             Container(
               width: 6,
               height: 6,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: Colors.greenAccent,
                 shape: BoxShape.circle,
               ),
@@ -354,7 +354,7 @@ extension _MainDevConfigExtension on _ChatHomePageState {
             right: 20,
             top: 20,
           ),
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             color: Color(0xFF1A1A2E),
             borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
           ),
@@ -367,7 +367,7 @@ extension _MainDevConfigExtension on _ChatHomePageState {
                   Row(
                     children: [
                       Icon(Icons.tune_rounded, color: Colors.white.withValues(alpha: 0.7)),
-                      SizedBox(width: 10),
+                      const SizedBox(width: 10),
                       Text('Runtime Config',
                           style: GoogleFonts.outfit(
                             color: Colors.white,
@@ -376,37 +376,37 @@ extension _MainDevConfigExtension on _ChatHomePageState {
                           )),
                     ],
                   ),
-                  SizedBox(height: 18),
+                  const SizedBox(height: 18),
                   _cfgLabel('AI / API'),
                   _buildConfigTextField('Gemini API Key Override', apiKeyC),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   _buildConfigTextField('Model Override', modelC),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   _buildConfigTextField('API URL Override', apiUrlC),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   _buildConfigTextField('System Persona Prompt', systemC,
                       maxLines: 3),
-                  SizedBox(height: 14),
+                  const SizedBox(height: 14),
                   _cfgLabel('TTS (Text-to-Speech)'),
                   _buildConfigTextField('TTS Voice Override', ttsVoiceC),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   _buildConfigTextField('TTS API Key Override', ttsApiKeyC),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   _buildConfigTextField('TTS Model Override', ttsModelC),
-                  SizedBox(height: 14),
+                  const SizedBox(height: 14),
                   _cfgLabel('WAKE WORD'),
                   _buildConfigTextField('Wake-Word API Key Override', wakeKeyC),
-                  SizedBox(height: 14),
+                  const SizedBox(height: 14),
                   _cfgLabel('STT (Speech-to-Text)'),
                   _buildConfigTextField(
                       'STT Language Code (e.g., en-US)', sttLangC),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   _buildConfigTextField(
                       'STT Timeout (seconds, e.g., 5)', sttTimeoutC),
-                  SizedBox(height: 14),
+                  const SizedBox(height: 14),
                   _cfgLabel('EMAIL SERVICE'),
                   _buildConfigTextField('Brevo API Key', brevoApiC),
-                  SizedBox(height: 22),
+                  const SizedBox(height: 22),
                   Row(
                     children: [
                       Expanded(
@@ -443,7 +443,7 @@ extension _MainDevConfigExtension on _ChatHomePageState {
                                   fontWeight: FontWeight.w600)),
                         ),
                       ),
-                      SizedBox(width: 12),
+                      const SizedBox(width: 12),
                       Expanded(
                         flex: 2,
                         child: ElevatedButton(
@@ -481,7 +481,7 @@ extension _MainDevConfigExtension on _ChatHomePageState {
                       ),
                     ],
                   ),
-                  SizedBox(height: 20),
+                  const SizedBox(height: 20),
                 ],
               ),
             ),
@@ -523,7 +523,7 @@ extension _MainDevConfigExtension on _ChatHomePageState {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: Colors.cyanAccent),
+          borderSide: const BorderSide(color: Colors.cyanAccent),
         ),
       ),
     );

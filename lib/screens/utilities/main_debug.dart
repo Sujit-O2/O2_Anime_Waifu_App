@@ -34,7 +34,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                 children: [
                   // ── FEATURE STATUS ──────────────────────────────────────────
                   _debugSectionLabel('FEATURE STATUS'),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
 
                   _debugStatusCard(
                     label: 'Wake Word Engine (ONNX)',
@@ -422,11 +422,11 @@ extension _MainDebugExtension on _ChatHomePageState {
                         'Android intent warnings (-Xlint:unchecked) are harmless library notices',
                   ),
 
-                  SizedBox(height: 20),
+                  const SizedBox(height: 20),
 
                   // ── ACTION BUTTONS ──────────────────────────────────────────
                   _debugSectionLabel('TESTS & ACTIONS'),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
@@ -502,9 +502,9 @@ extension _MainDebugExtension on _ChatHomePageState {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Row(children: [
-                              Icon(Icons.notifications_active,
+                              const Icon(Icons.notifications_active,
                                   color: Colors.pinkAccent, size: 16),
-                              SizedBox(width: 8),
+                              const SizedBox(width: 8),
                               Text('Test notification added!',
                                   style: GoogleFonts.outfit(fontSize: 12)),
                             ]),
@@ -568,7 +568,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                           });
                         });
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
+                          const SnackBar(
                             content: Text('Test notification injected'),
                             duration: Duration(seconds: 2),
                           ),
@@ -628,7 +628,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                           _sp.devBrevoApiKeyOverride = '';
                         });
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
+                          const SnackBar(
                               content: Text('Dev config reset to defaults'),
                               duration: Duration(seconds: 2)),
                         );
@@ -650,7 +650,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                         } else {
                           if (mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
+                                const SnackBar(
                                     content: Text(
                                         'No local music found on device')));
                           }
@@ -709,7 +709,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                           () async {
                         await HomeWidgetService.forceUpdateAll();
                         if (mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
                               content: Text(
                                   'Sent force-refresh to all Android widgets!')));
                         }
@@ -731,7 +731,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                         await _runQuickStorageCleanup();
                         if (mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
+                            const SnackBar(
                               content: Text('Quick cleanup complete'),
                               duration: Duration(seconds: 2),
                             ),
@@ -744,7 +744,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                         await _runDeepStorageCleanup();
                         if (mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
+                            const SnackBar(
                               content: Text('Deep cleanup complete'),
                               duration: Duration(seconds: 2),
                             ),
@@ -954,7 +954,7 @@ extension _MainDebugExtension on _ChatHomePageState {
             ),
             child: Icon(icon, color: color, size: 18),
           ),
-          SizedBox(width: 12),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1009,7 +1009,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(icon, color: Colors.white.withValues(alpha: 0.54), size: 16),
-                  SizedBox(width: 6),
+                  const SizedBox(width: 6),
                   Text(label,
                       style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
                 ],
