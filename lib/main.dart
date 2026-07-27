@@ -3429,6 +3429,8 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         // Manual voice typing still needs the final transcription callback.
         // Clearing this flag here routes dictated text through the wake-word
         // path instead of placing it in the input field for the send button.
+        _isManualMicSession = false;
+        _suspendWakeWord = false;
         unawaited(_setBackgroundIdleNotification());
         if (mounted) setState(() {});
         return;
@@ -3471,13 +3473,13 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
 
   Future<void> _startSttFromWake() async {
     _isManualMicSession = false;
-    var started = await _speechService.startListening().timeout(const Duration(seconds: 5), onTimeout: () => false);
+    var started = await _speechService.startListening();
     if (started) return;
     if (!mounted || _isDisposed) return;
 
-    await _speechService.recover().timeout(const Duration(seconds: 3), onTimeout: () => false);
+    await _speechService.recover();
     if (!mounted || _isDisposed) return;
-    started = await _speechService.startListening().timeout(const Duration(seconds: 5), onTimeout: () => false);
+    started = await _speechService.startListening();
     if (!started) {
       _suspendWakeWord = false;
       await _showBackgroundListeningNotification(
@@ -4009,40 +4011,40 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       }
     }
 
-    _isSubmittingText = true;
-    if (mounted) {
-      setState(() {
-        _isBusy = true;
-      });
-    } else {
-      _isBusy = true;
-    }
-
-    _idleBlockedUntilUserMessage = false;
-    _resetIdleTimer();
-    _suspendWakeWord = true;
-
-    if (_speechService.listening) {
-      await _speechService.cancel();
-    }
-    await _ttsService.stop();
-
-    _textController.clear();
-    _currentVoiceText = '';
-    if (mounted) setState(() => _selectedImage = null);
-
-    _appendMessage(ChatMessage(
-      role: 'user',
-      content: text,
-      imagePath: image?.path,
-    ));
-
-    // Record chat time for proactive idle detection
-    unawaited(ProactiveEngineService.instance.recordUserChat());
-
-    _scrollToBottom();
-
     try {
+      _isSubmittingText = true;
+      if (mounted) {
+        setState(() {
+          _isBusy = true;
+        });
+      } else {
+        _isBusy = true;
+      }
+
+      _idleBlockedUntilUserMessage = false;
+      _resetIdleTimer();
+      _suspendWakeWord = true;
+
+      if (_speechService.listening) {
+        await _speechService.cancel();
+      }
+      await _ttsService.stop();
+
+      _textController.clear();
+      _currentVoiceText = '';
+      if (mounted) setState(() => _selectedImage = null);
+
+      _appendMessage(ChatMessage(
+        role: 'user',
+        content: text,
+        imagePath: image?.path,
+      ));
+
+      // Record chat time for proactive idle detection
+      unawaited(ProactiveEngineService.instance.recordUserChat());
+
+      _scrollToBottom();
+
       // Logic delegated to LLM via system prompt "Action: SELFIE" rule.
 
       // ── Typed Command Fast-Path (same coverage as voice) ─────────────────
@@ -4052,7 +4054,10 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         if (syntheticAction != null) {
           if (kDebugMode)
             AppLogger.debug('TypedNorm', 'Fast-path: $syntheticAction');
-          unawaited(_handleVoiceFastPath(syntheticAction, readOut: false));
+          // Temporarily clear _isBusy so _handleVoiceFastPath can proceed
+          // (it checks _isBusy at entry and returns immediately if true)
+          _isBusy = false;
+          await _handleVoiceFastPath(syntheticAction, readOut: false);
           return;
         }
       }
@@ -4607,7 +4612,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       _suspendWakeWord = true;
       await _wakeWordService.stop().timeout(const Duration(seconds: 3), onTimeout: () {});
       if (!mounted || _isDisposed) return;
-      final started = await _speechService.startListening().timeout(const Duration(seconds: 5), onTimeout: () => false);
+      final started = await _speechService.startListening();
       if (!started) {
         _suspendWakeWord = false;
         await _ensureWakeWordActive();
@@ -5370,17 +5375,12 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     if (mounted) {
       setState(() {});
     }
-    await _wakeWordService
-        .stop()
-        .timeout(const Duration(seconds: 3), onTimeout: () {});
-    await _speechService
-        .recover()
-        .timeout(const Duration(seconds: 5), onTimeout: () => false);
+    await _wakeWordService.stop().timeout(const Duration(seconds: 3), onTimeout: () {});
+    await _speechService.recover().timeout(const Duration(seconds: 3), onTimeout: () => false);
 
     if (!_isManualMicSession) return;
-    final started = await _speechService
-        .startListening()
-        .timeout(const Duration(seconds: 8), onTimeout: () => false);
+    final started = await _speechService.startListening()
+        .timeout(const Duration(seconds: 5), onTimeout: () => false);
 
     if (started) {
       if (mounted) setState(() {});

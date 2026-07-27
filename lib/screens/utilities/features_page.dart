@@ -33,7 +33,7 @@ class FeaturesPage extends StatelessWidget {
           elevation: 0,
           centerTitle: true,
           leading: IconButton(
-            icon: Icon(Icons.arrow_back_ios_new, color: Colors.white),
+            icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
             onPressed: () {
               if (Navigator.canPop(context)) {
                 Navigator.pop(context);
@@ -77,9 +77,9 @@ class FeaturesPage extends StatelessWidget {
           // Tree root: O2-WAIFU
           Row(
             children: [
-              Icon(Icons.account_tree_rounded,
+              const Icon(Icons.account_tree_rounded,
                   color: Colors.pinkAccent, size: 16),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Text(
                 'O2-WAIFU',
                 style: GoogleFonts.outfit(
@@ -91,7 +91,7 @@ class FeaturesPage extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           // Each section is a branch off the root
           for (int s = 0; s < sections.length; s++)
             _AboutStaggerReveal(
@@ -102,12 +102,12 @@ class FeaturesPage extends StatelessWidget {
                 isLast: s == sections.length - 1,
               ),
             ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           _AboutStaggerReveal(
             delayMs: sections.length * 60,
             child: _buildCommandExamples(),
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           _AboutStaggerReveal(
             delayMs: sections.length * 60 + 100,
             child: _buildHowToUseRules(),
@@ -154,7 +154,7 @@ class FeaturesPage extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(width: 6),
+          const SizedBox(width: 6),
           // Branch content
           Expanded(
             child: Padding(
@@ -179,7 +179,7 @@ class FeaturesPage extends StatelessWidget {
                           ],
                         ),
                       ),
-                      SizedBox(width: 7),
+                      const SizedBox(width: 7),
                       Text(
                         title,
                         style: GoogleFonts.outfit(
@@ -191,7 +191,7 @@ class FeaturesPage extends StatelessWidget {
                       ),
                     ],
                   ),
-                  SizedBox(height: 4),
+                  const SizedBox(height: 4),
                   // Leaf nodes with tree connectors
                   Padding(
                     padding: const EdgeInsets.only(left: 14),
@@ -234,11 +234,11 @@ class FeaturesPage extends StatelessWidget {
                     child: Container(width: 1, color: Colors.white.withValues(alpha: 0.24)),
                   )
                 else
-                  SizedBox(height: 8),
+                  const SizedBox(height: 8),
               ],
             ),
           ),
-          SizedBox(width: 6),
+          const SizedBox(width: 6),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(bottom: 6),
@@ -271,8 +271,8 @@ class FeaturesPage extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.mic, color: Colors.pinkAccent, size: 20),
-              SizedBox(width: 8),
+              const Icon(Icons.mic, color: Colors.pinkAccent, size: 20),
+              const SizedBox(width: 8),
               Text(
                 'VOICE COMMANDS',
                 style: GoogleFonts.outfit(
@@ -284,7 +284,7 @@ class FeaturesPage extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           _buildCmd('📝 Summarize Chat', '"Summarize our conversation"'),
           _buildCmd('📄 Export Chat', '"Export the chat history"'),
           _buildCmd('🎲 Gacha Quote', '"Roll a random quote"'),
@@ -345,9 +345,9 @@ class FeaturesPage extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.menu_book_rounded,
+              const Icon(Icons.menu_book_rounded,
                   color: Colors.amberAccent, size: 20),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Text(
                 'HOW TO USE & RULES',
                 style: GoogleFonts.outfit(
@@ -359,13 +359,13 @@ class FeaturesPage extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           Text(
             'The App is designed to act as your personal AI companion. Here are the core rules and guidelines to get the most out of your experience:',
             style: GoogleFonts.outfit(
                 color: Colors.white.withValues(alpha: 0.7), fontSize: 12, height: 1.5),
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           _buildRuleItem('1', 'Wake Word',
               'Say the wake word to activate hands-free listening. You can change sensitivity in Advanced Settings.'),
           _buildRuleItem('2', 'Memory Limit',
@@ -376,7 +376,7 @@ class FeaturesPage extends StatelessWidget {
               'Use the Settings panel to apply custom backgrounds (Image Pack) or change the entire app\'s neon accent color.'),
           _buildRuleItem('5', 'Dev Config',
               'For power users: Override the LLM model, Voice, API Keys, or System Persona live without restarting.'),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           Text(
             '⚠️ Note: Do not share your API keys if you set custom ones in Dev Config. The core features run on secure edge functions by default.',
             style: GoogleFonts.outfit(
@@ -409,7 +409,7 @@ class FeaturesPage extends StatelessWidget {
                   fontWeight: FontWeight.bold),
             ),
           ),
-          SizedBox(width: 10),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -419,7 +419,7 @@ class FeaturesPage extends StatelessWidget {
                         color: Colors.white,
                         fontSize: 13,
                         fontWeight: FontWeight.w600)),
-                SizedBox(height: 2),
+                const SizedBox(height: 2),
                 Text(body,
                     style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.54), fontSize: 11, height: 1.4)),

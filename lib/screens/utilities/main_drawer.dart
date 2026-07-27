@@ -85,7 +85,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                     child: Icon(icon,
                         color: selected ? primary : tokens.textMuted, size: 20),
                   ),
-                  SizedBox(width: 14),
+                  const SizedBox(width: 14),
                   Expanded(
                     child: Text(label,
                         style: GoogleFonts.outfit(
@@ -187,7 +187,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                   ),
                   child: Icon(icon, color: color, size: 16),
                 ),
-                SizedBox(width: 14),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Text(label,
                       style: GoogleFonts.outfit(
@@ -349,7 +349,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
           ),
           child: Icon(icon, color: color, size: 20),
         ),
-        SizedBox(height: 8),
+        const SizedBox(height: 8),
         Text(value,
             style: GoogleFonts.outfit(
               color: colors.onSurface,
@@ -526,7 +526,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
           child: Row(
             children: [
               Icon(_getIconFromString(iconName), color: color, size: 20),
-              SizedBox(width: 12),
+              const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   name,
@@ -554,7 +554,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                     ),
                   ),
                 ),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               GestureDetector(
                 onTap: () async {
                   final currentFavs =
@@ -620,7 +620,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
             Icon(icon,
                 color: isAdded ? color : color.withValues(alpha: 0.6),
                 size: 24),
-            SizedBox(height: 4),
+            const SizedBox(height: 4),
             Text(name,
                 style: GoogleFonts.outfit(
                   color: isAdded ? colors.onSurface : tokens.textMuted,
@@ -631,7 +631,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis),
             if (isAdded) ...[
-              SizedBox(height: 2),
+              const SizedBox(height: 2),
               Icon(Icons.check_circle, color: color, size: 12),
             ],
           ],
@@ -854,7 +854,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
               child: Row(
                 children: [
                   Icon(Icons.add_circle_outline, color: primary, size: 18),
-                  SizedBox(width: 10),
+                  const SizedBox(width: 10),
                   Text('Customize Favorites',
                       style: GoogleFonts.outfit(
                         color: primary,
@@ -897,14 +897,14 @@ extension _MainDrawerExtension on _ChatHomePageState {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(Icons.explore_rounded, color: primary, size: 18),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Text('See All Features',
                   style: GoogleFonts.outfit(
                       color: colors.onSurface,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.5)),
-              SizedBox(width: 4),
+              const SizedBox(width: 4),
               Icon(Icons.arrow_forward_ios_rounded,
                   color: tokens.textMuted, size: 14),
             ],
@@ -1024,7 +1024,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                       ),
                                     ),
                                   ),
-                                  SizedBox(width: 12),
+                                  const SizedBox(width: 12),
                                   Expanded(
                                     child: Padding(
                                       padding: const EdgeInsets.only(bottom: 6),
@@ -1049,18 +1049,18 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                                     fontWeight: FontWeight.w900,
                                                     letterSpacing: 3)),
                                           ),
-                                          SizedBox(height: 2),
+                                          const SizedBox(height: 2),
                                           Row(
                                             children: [
                                               Container(
                                                 width: 6,
                                                 height: 6,
-                                                decoration: BoxDecoration(
+                                                decoration: const BoxDecoration(
                                                   shape: BoxShape.circle,
                                                   color: Colors.greenAccent,
                                                 ),
                                               ),
-                                              SizedBox(width: 6),
+                                              const SizedBox(width: 6),
                                               Text('SYSTEM ONLINE',
                                                   style:
                                                       GoogleFonts.jetBrainsMono(
@@ -1077,7 +1077,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                   ),
                                 ],
                               ),
-                              SizedBox(height: 12),
+                              const SizedBox(height: 12),
                             ],
                           ),
                         ),
@@ -1144,7 +1144,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                 children: [
                                   Icon(Icons.auto_awesome_rounded,
                                       color: color, size: 12),
-                                  SizedBox(width: 6),
+                                  const SizedBox(width: 6),
                                   Text(srv.levelName.toUpperCase(),
                                       style: GoogleFonts.outfit(
                                           color: Colors.white
@@ -1173,7 +1173,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                               ),
                             ],
                           ),
-                          SizedBox(height: 10),
+                          const SizedBox(height: 10),
                           Stack(
                             clipBehavior: Clip.none,
                             children: [
@@ -1221,7 +1221,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                               ),
                             ],
                           ),
-                          SizedBox(height: 8),
+                          const SizedBox(height: 8),
                           Text('${srv.points} / $maxPts XP TO NEXT LEVEL',
                               textAlign: TextAlign.center,
                               style: GoogleFonts.jetBrainsMono(
@@ -1234,7 +1234,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                     );
                   },
                 ),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
 
                 Expanded(
                   child: SingleChildScrollView(
@@ -1242,7 +1242,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        SizedBox(height: 8),
+                        const SizedBox(height: 8),
 
                         // ═══ COOL HEADER ═══
                         Container(
@@ -1291,13 +1291,13 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                     ),
                                   ],
                                 ),
-                                child: Icon(
+                                child: const Icon(
                                   Icons.favorite_rounded,
                                   color: Colors.white,
                                   size: 26,
                                 ),
                               ),
-                              SizedBox(width: 14),
+                              const SizedBox(width: 14),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1311,7 +1311,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                         letterSpacing: 2,
                                       ),
                                     ),
-                                    SizedBox(height: 2),
+                                    const SizedBox(height: 2),
                                     Text(
                                       'Neural Companion',
                                       style: GoogleFonts.outfit(
@@ -1342,7 +1342,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
-                                    SizedBox(width: 6),
+                                    const SizedBox(width: 6),
                                     GestureDetector(
                                       onTap: () {
                                         _sp.liteModeEnabled = !_liteModeEnabled;
@@ -1374,7 +1374,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                           ),
                         ),
 
-                        SizedBox(height: 8),
+                        const SizedBox(height: 8),
 
                         // ═══ USER STATS ═══
                         Container(
@@ -1412,17 +1412,17 @@ extension _MainDrawerExtension on _ChatHomePageState {
                           ),
                         ),
 
-                        SizedBox(height: 12),
+                        const SizedBox(height: 12),
 
                         _DrawerStaggerItem(
                             index: 0,
                             child:
                                 navItem('Chat', Icons.chat_bubble_outline, 0)),
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                         _DrawerStaggerItem(
                             index: 1, child: seeAllFeaturesButton()),
 
-                        SizedBox(height: 12),
+                        const SizedBox(height: 12),
 
                         // ═══ MY PROFILE ═══
                         _DrawerStaggerItem(
@@ -1434,13 +1434,13 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                 () => Navigator.pushNamed(
                                     context, '/editable-profile'))),
 
-                        SizedBox(height: 4),
+                        const SizedBox(height: 4),
                         Divider(
                             color: Colors.white.withValues(alpha: 0.06),
                             height: 1,
                             indent: 20,
                             endIndent: 20),
-                        SizedBox(height: 12),
+                        const SizedBox(height: 12),
 
                         // ═══ FAVORITES (Customizable) ═══
                         _DrawerStaggerItem(
@@ -2185,14 +2185,14 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                 badge: 'Config')),
 
                         // ── SEE ALL FEATURES BUTTON ─────────────────────────────
-                        SizedBox(height: 20),
+                        const SizedBox(height: 20),
                       ],
                     ),
                   ),
                 ),
                 // ── STATIC BOTTOM STATUS STRIP (always visible) ──────────
                 const _DrawerStatusFooter(),
-                SizedBox(height: 16),
+                const SizedBox(height: 16),
               ],
             ),
             // Stack children end
@@ -2345,7 +2345,7 @@ class _DrawerStatusFooterState extends State<_DrawerStatusFooter>
                     ],
                   ),
                 ),
-                SizedBox(width: 8),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

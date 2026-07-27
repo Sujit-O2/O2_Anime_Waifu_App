@@ -318,7 +318,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
     );
   }
 
-Widget _buildTextField() {
+  Widget _buildTextField() {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4),
       decoration: BoxDecoration(
