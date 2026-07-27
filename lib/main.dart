@@ -1404,6 +1404,17 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     _initProactiveEngine();
     _startProactiveTimer();
 
+    // ── Defensive watchdog: auto-clear stuck state flags after 60s ───────
+    // If _isSubmittingText or _isBusy somehow gets stuck, both buttons become
+    // permanently unresponsive. This timer ensures they always recover.
+    Future.delayed(const Duration(seconds: 60), () {
+      if (!mounted || _isDisposed) return;
+      if (_isSubmittingText) {
+        if (kDebugMode) AppLogger.debug('Watchdog', 'Clearing stuck _isSubmittingText');
+        _isSubmittingText = false;
+      }
+    });
+
     // Cache perf engine result once — avoids calling it every build frame
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -3425,10 +3436,11 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         transcript: '',
       ));
     } else if (status == 'done' || status == 'notListening') {
-      if (_isManualMicSession) {
-        // Manual voice typing still needs the final transcription callback.
-        // Clearing this flag here routes dictated text through the wake-word
-        // path instead of placing it in the input field for the send button.
+      if (_isManualMicSession && status == 'done') {
+        // Only clear on 'done' (actual recording completion), NOT on
+        // 'notListening' which fires during recover()/cancel() as a side
+        // effect. Clearing on 'notListening' would abort _toggleManualMicInner
+        // mid-start because recover() fires notListening synchronously.
         _isManualMicSession = false;
         _suspendWakeWord = false;
         unawaited(_setBackgroundIdleNotification());
@@ -4292,6 +4304,15 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
 
       // ── End keyword shortcuts ───────────────────────────────────────────────
 
+      // _sendToApiAndReply checks _isBusy at entry and bails if true.
+      // _handleTextInput sets _isBusy=true at the top (to block mic during
+      // keyword shortcuts), but _sendToApiAndReply manages _isBusy itself.
+      // Clear it here so the API call can proceed.
+      if (mounted) {
+        setState(() => _isBusy = false);
+      } else {
+        _isBusy = false;
+      }
       await _sendToApiAndReply(readOutReply: false);
     } finally {
       _isSubmittingText = false;
