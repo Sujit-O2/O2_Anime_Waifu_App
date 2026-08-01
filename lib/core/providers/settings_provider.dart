@@ -60,9 +60,8 @@ class SettingsProvider extends ChangeNotifier {
   static const String _trueBackgroundProactiveEnabledPrefKey =
       'true_background_proactive_enabled';
   static const String _proactiveIntervalSecondsPrefKey =
-      'proactive_interval_seconds_v2';
-  static const String _proactiveRandomIntervalPrefKey =
-      'proactive_random_interval_v1';
+      'proactive_interval_seconds_v2';  static const String _proactiveRandomIntervalPrefKey = 'proactive_random_interval_v1';
+  static const String _glassModeEnabledPrefKey = 'glass_mode_enabled_v1';
 
   Future<SharedPreferences>? _prefsFuture;
   final ImagePicker _imagePicker = ImagePicker();
@@ -114,6 +113,7 @@ class SettingsProvider extends ChangeNotifier {
   int darkModeStartHour = 20; // 8 PM
   int darkModeEndHour = 7; // 7 AM
   bool liteModeEnabled = false;
+  bool glassModeEnabled = true;
   bool appLockEnabled = false;
   bool dailyRitualAutoShow = true;
   bool notificationsAllowed = false;
@@ -418,6 +418,7 @@ class SettingsProvider extends ChangeNotifier {
     darkModeStartHour = prefs.getInt('dark_mode_start_hour_v1') ?? 20;
     darkModeEndHour = prefs.getInt('dark_mode_end_hour_v1') ?? 7;
     liteModeEnabled = prefs.getBool(_liteModeEnabledPrefKey) ?? false;
+    glassModeEnabled = prefs.getBool(_glassModeEnabledPrefKey) ?? true;
     appLockEnabled = prefs.getBool(_appLockEnabledPrefKey) ?? false;
     dailyRitualAutoShow = prefs.getBool(_dailyRitualAutoShowPrefKey) ?? true;
     dualVoiceEnabled = prefs.getBool(_dualVoiceEnabledPrefKey) ?? false;
@@ -910,6 +911,13 @@ class SettingsProvider extends ChangeNotifier {
     notifyListeners();
     final prefs = await _prefs();
     await prefs.setBool(_liteModeEnabledPrefKey, liteModeEnabled);
+  }
+
+  Future<void> toggleGlassMode() async {
+    glassModeEnabled = !glassModeEnabled;
+    notifyListeners();
+    final prefs = await _prefs();
+    await prefs.setBool(_glassModeEnabledPrefKey, glassModeEnabled);
   }
 
   Future<void> saveDarkModeSchedule() async {

@@ -4004,6 +4004,16 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     return 'Hey darling~ I’m here 💕';
   }
 
+  void _resetInputLock() {
+    _isSubmittingText = false;
+    _suspendWakeWord = false;
+    if (mounted) {
+      setState(() => _isBusy = false);
+    } else {
+      _isBusy = false;
+    }
+  }
+
   Future<void> _handleTextInput() async {
     if (_isSubmittingText || _isBusy) return;
 
@@ -4070,6 +4080,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
           // (it checks _isBusy at entry and returns immediately if true)
           _isBusy = false;
           await _handleVoiceFastPath(syntheticAction, readOut: false);
+          _resetInputLock();
           return;
         }
       }
@@ -4078,7 +4089,10 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       // Users can type commands directly in chat: /forget, /remember, /mode, /mood
       if (text.startsWith('/')) {
         final handled = await _handlePhase3SlashCommand(text.trim());
-        if (handled) return;
+        if (handled) {
+          _resetInputLock();
+          return;
+        }
       }
 
       // ── Keyword shortcut handlers (no API call needed) ──────────────────────
@@ -4095,6 +4109,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
             lowerText.contains('rps')) {
           final result = await MiniGameService.playRPS(text);
           _appendMessage(ChatMessage(role: 'assistant', content: result));
+          _isSubmittingText = false;
           if (mounted) setState(() => _isBusy = false);
           return;
         }
@@ -4106,6 +4121,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
           lowerText.contains('anime question')) {
         final q = MiniGameService.getNextTrivia();
         _appendMessage(ChatMessage(role: 'assistant', content: q));
+        _isSubmittingText = false;
         if (mounted) setState(() => _isBusy = false);
         return;
       }
@@ -4114,6 +4130,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       if (MiniGameService.hasPendingTrivia()) {
         final ans = MiniGameService.checkTriviaAnswer(text);
         _appendMessage(ChatMessage(role: 'assistant', content: ans));
+        _isSubmittingText = false;
         if (mounted) setState(() => _isBusy = false);
         return;
       }
@@ -4134,6 +4151,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
                 .trim();
         final contact = await ContactsLookupService.findContact(rawQuery);
         _appendMessage(ChatMessage(role: 'assistant', content: contact));
+        _isSubmittingText = false;
         if (mounted) setState(() => _isBusy = false);
         return;
       }
@@ -4141,6 +4159,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       if (ChatInputControls.shouldUseLightweightResponse(text)) {
         final reply = _buildFastGreetingReply(text);
         _appendMessage(ChatMessage(role: 'assistant', content: reply));
+        _isSubmittingText = false;
         if (mounted) setState(() => _isBusy = false);
         return;
       }
@@ -4187,6 +4206,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
                     'I wasn\'t able to create that image right now, Darling. Want to try something else?'));
           }
         }
+        _isSubmittingText = false;
         if (mounted) setState(() => _isBusy = false);
         return;
       }
@@ -4196,6 +4216,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
           lowerText.contains('tictactoe')) {
         final result = MiniGameService.startTicTacToe();
         _appendMessage(ChatMessage(role: 'assistant', content: result));
+        _isSubmittingText = false;
         if (mounted) setState(() => _isBusy = false);
         return;
       }
@@ -4204,6 +4225,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       if (MiniGameService.hasPendingTTT()) {
         final result = MiniGameService.playTTT(text);
         _appendMessage(ChatMessage(role: 'assistant', content: result));
+        _isSubmittingText = false;
         if (mounted) setState(() => _isBusy = false);
         return;
       }
@@ -4251,6 +4273,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
               content:
                   '🎵 Playing **$songName**! Enjoy the music, darling~ 🎶'));
         }
+        _isSubmittingText = false;
         if (mounted) setState(() => _isBusy = false);
         return;
       }
@@ -4280,6 +4303,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
               role: 'assistant',
               content: '⏮️ Going back to the previous one.'));
         }
+        _isSubmittingText = false;
         if (mounted) setState(() => _isBusy = false);
         return;
       }
@@ -4298,6 +4322,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
               role: 'assistant',
               content: '⏰ Tell me the time! E.g. "Wake me up at 7 AM"'));
         }
+        _isSubmittingText = false;
         if (mounted) setState(() => _isBusy = false);
         return;
       }
@@ -4315,13 +4340,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       }
       await _sendToApiAndReply(readOutReply: false);
     } finally {
-      _isSubmittingText = false;
-      _suspendWakeWord = false;
-      if (mounted) {
-        setState(() => _isBusy = false);
-      } else {
-        _isBusy = false;
-      }
+      _resetInputLock();
     }
   }
 
