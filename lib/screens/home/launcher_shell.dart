@@ -33,6 +33,30 @@ class _LauncherShellState extends State<LauncherShell> {
   int _currentIndex = 0;
   bool _showAppDrawer = false;
 
+  static void _applySystemUi(int index) {
+    if (index == 0) {
+      // Launcher: hide the status bar (notification bar), keep bottom bar.
+      SystemChrome.setEnabledSystemUIMode(
+        SystemUiMode.manual,
+        overlays: [SystemUiOverlay.bottom],
+      );
+    } else {
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _applySystemUi(_currentIndex);
+  }
+
+  @override
+  void dispose() {
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    super.dispose();
+  }
+
   void _openChat() => _switchTab(1);
   void _openAppsDrawer() => setState(() => _showAppDrawer = true);
   void _closeAppsDrawer() => setState(() => _showAppDrawer = false);
@@ -56,6 +80,7 @@ class _LauncherShellState extends State<LauncherShell> {
 
   void _switchTab(int index) {
     if (index == _currentIndex) return;
+    _applySystemUi(index);
     setState(() => _currentIndex = index);
   }
 
@@ -74,21 +99,19 @@ class _LauncherShellState extends State<LauncherShell> {
       },
       child: Stack(
         children: [
-          // Main content — IndexedStack preserves state across tabs
+          // Main content — Offstage keeps hidden tabs mounted (for wake word)
+          // but does NOT lay them out, preventing layout cascade errors.
           Scaffold(
             backgroundColor: const Color(0xFF05000A),
             body: Stack(
               children: [
-                // IndexedStack keeps BOTH tabs mounted and alive. This is
-                // required for wake word: all wake-word/assistant init lives in
-                // ChatHomePage.initState, so if the Chat tab were only built
-                // when opened, the hotword listener would never start at launch.
-                IndexedStack(
-                  index: _currentIndex,
-                  children: [
-                    _buildTab(0),
-                    _buildTab(1),
-                  ],
+                Offstage(
+                  offstage: _currentIndex != 0,
+                  child: _buildTab(0),
+                ),
+                Offstage(
+                  offstage: _currentIndex != 1,
+                  child: _buildTab(1),
                 ),
                 // Back-to-launcher button on the Chat tab. The bottom nav is
                 // hidden there, so without this there's no visible way home.

@@ -254,9 +254,9 @@ class AppLockWrapperState extends State<AppLockWrapper>
           tween: Tween(begin: 0.0, end: 1.0),
           duration: entranceDuration,
           curve: Curves.easeOutBack,
-          builder: (_, val, child) => Transform.scale(
-            scale: 0.72 + val * 0.28,
-            child: Opacity(opacity: val, child: child),
+           builder: (_, val, child) => Transform.scale(
+             scale: 0.72 + val * 0.28,
+             child: Opacity(opacity: val.clamp(0.0, 1.0), child: child),
           ),
           child: Semantics(
             label: 'App locked',

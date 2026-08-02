@@ -61,18 +61,18 @@ class _QuickSettingsPanelState extends State<QuickSettingsPanel> {
 
     return Container(
       margin: EdgeInsets.only(top: topPadding + 40),
-      decoration: BoxDecoration(
-        color: const Color(0xFF0D0020),
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-        border: Border(
-          top: BorderSide(
-            color: Colors.white.withValues(alpha: 0.1),
-          ),
-        ),
+      decoration: const BoxDecoration(
+        color: Color(0xFF0D0020),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          Container(
+            width: double.infinity,
+            height: 1,
+            color: Colors.white.withValues(alpha: 0.1),
+          ),
           // Drag Handle
           Container(
             margin: const EdgeInsets.only(top: 12, bottom: 20),

@@ -12,6 +12,7 @@ import 'package:anime_waifu/services/games_gamification/game_sounds_service.dart
 import 'package:anime_waifu/services/integrations/open_app_service.dart';
 import 'package:anime_waifu/services/ui/particle_effects_engine.dart';
 import 'package:anime_waifu/utils/api_call.dart';
+import 'package:anime_waifu/utils/stt.dart';
 import 'package:anime_waifu/widgets/chat/typing_indicator.dart';
 import 'package:anime_waifu/widgets/chat/enhanced_chat_bubble.dart';
 import 'package:provider/provider.dart';
@@ -43,6 +44,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
   final ScrollController _scrollController = ScrollController();
   final FocusNode _focusNode = FocusNode();
   late VoiceResponseService _voiceService;
+  final SpeechService _speechService = SpeechService();
   StreamSubscription<String>? _wakeWordSubscription;
 
   /// Full conversation history sent to Groq each time (includes system prompt)
@@ -151,6 +153,43 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
     try {
       _voiceService = VoiceResponseService();
       await _voiceService.initialize();
+      await _speechService.init();
+      _speechService.onResult = (String text, bool isFinal) {
+        if (!mounted) return;
+        if (isFinal && text.isNotEmpty) {
+          _controller.text = text;
+          _controller.selection = TextSelection.fromPosition(
+            TextPosition(offset: text.length),
+          );
+          // Auto-send after STT completes
+          _sendMessage();
+        }
+      };
+      _speechService.onStatus = (String status) {
+        if (!mounted) return;
+        if (status == 'notListening' || status == 'done') {
+          if (_isMicActive) {
+            setState(() => _isMicActive = false);
+            _micPulseController.stop();
+            _micPulseController.reset();
+          }
+        }
+      };
+      _speechService.onError = (String error) {
+        debugPrint('[IntegratedChatScreen] STT error: $error');
+        if (mounted) {
+          setState(() {
+            _isMicActive = false;
+            _isBusy = false;
+            _isSubmitting = false;
+          });
+          _micPulseController.stop();
+          _micPulseController.reset();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Voice recognition failed. Please try again.')),
+          );
+        }
+      };
     } catch (e) {
       debugPrint('[IntegratedChatScreen] _initServices failed: $e');
     }
@@ -295,7 +334,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
   }
 
   // ─── Mic toggle ───────────────────────────────────────────────────────────
-  void _toggleMic() {
+  void _toggleMic() async {
     if (_isBusy || _isSubmitting) {
       GameSoundsService.instance.playAlert();
       ScaffoldMessenger.of(context).showSnackBar(
@@ -305,12 +344,27 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
     }
     // Distinct haptic pattern for mic toggle
     GameSoundsService.instance.playSpin();
-    setState(() => _isMicActive = !_isMicActive);
+    
     if (_isMicActive) {
-      _micPulseController.repeat(reverse: true);
-    } else {
+      // Stop listening
+      await _speechService.stopListening();
+      setState(() => _isMicActive = false);
       _micPulseController.stop();
       _micPulseController.reset();
+    } else {
+      // Start listening
+      setState(() => _isMicActive = true);
+      _micPulseController.repeat(reverse: true);
+      
+      final started = await _speechService.startListening();
+      if (!started && mounted) {
+        setState(() => _isMicActive = false);
+        _micPulseController.stop();
+        _micPulseController.reset();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not start voice recognition. Check microphone permission.')),
+        );
+      }
     }
   }
 
@@ -348,6 +402,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
   @override
   void dispose() {
     _wakeWordSubscription?.cancel();
+    _speechService.cancel();
     _controller.removeListener(_onTextChanged);
     _controller.dispose();
     _scrollController.dispose();

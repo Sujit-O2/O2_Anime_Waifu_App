@@ -27,7 +27,6 @@ import 'package:anime_waifu/screens/media/anime_recommender_page.dart';
 import 'package:anime_waifu/screens/media/hianime_webview_page.dart';
 import 'package:anime_waifu/screens/media/manga_section_page.dart';
 import 'package:anime_waifu/screens/media/web_streamers_hub_page.dart';
-import 'package:anime_waifu/screens/rituals/morning_greeting_card.dart';
 import 'package:anime_waifu/screens/utilities/daily_ritual_page.dart';
 import 'package:anime_waifu/screens/utilities/advanced_settings_page.dart';
 import 'package:anime_waifu/screens/utilities/animated_splash_screen.dart';
@@ -834,7 +833,6 @@ class _ChatHomePageState extends State<ChatHomePage>
   bool get _wakeEffectVisible => _vp.wakeEffectVisible;
   set _wakeEffectVisible(bool v) => _vp.wakeEffectVisible = v;
   String get _apiKeyStatus => _cp.apiKeyStatus;
-  set _apiKeyStatus(String v) => _cp.apiKeyStatus = v;
   // ── Provider getters (bridge while migrating from local state) ──────────
   SettingsProvider get _sp => context.read<SettingsProvider>();
   ChatProvider get _cp => context.read<ChatProvider>();
@@ -1117,6 +1115,8 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   static const int _maxWakeInitRetries = 5;
   Timer? _widgetRefreshTimer;
   Timer? _busyTimer;
+  Timer? _inputStuckWatchdog;
+  Timer? _togglingMicTimeout;
   Future<void>? _ensureWakeWordActiveTask;
   int _titleTapCount = 0;
   int _logoTapCount = 0;
@@ -1380,7 +1380,9 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       }
     };
 
-    _checkApiKey();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _checkApiKey();
+    });
     _loadNotifHistory();
     unawaited(_loadOutfitPreference());
     unawaited(_loadCustomImagePaths());
@@ -1404,14 +1406,22 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     _initProactiveEngine();
     _startProactiveTimer();
 
-    // ── Defensive watchdog: auto-clear stuck state flags after 60s ───────
+    // ── Defensive watchdog: periodically clear stuck state flags ─────────
     // If _isSubmittingText or _isBusy somehow gets stuck, both buttons become
-    // permanently unresponsive. This timer ensures they always recover.
-    Future.delayed(const Duration(seconds: 60), () {
-      if (!mounted || _isDisposed) return;
-      if (_isSubmittingText) {
+    // permanently unresponsive. This timer checks every 30s and resets them.
+    _inputStuckWatchdog?.cancel();
+    _inputStuckWatchdog = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (!mounted || _isDisposed) {
+        _inputStuckWatchdog?.cancel();
+        return;
+      }
+      if (_isSubmittingText && !_isBusy) {
         if (kDebugMode) AppLogger.debug('Watchdog', 'Clearing stuck _isSubmittingText');
         _isSubmittingText = false;
+      }
+      if (_isBusy && !_isManualMicSession && !_speechService.listening) {
+        if (kDebugMode) AppLogger.debug('Watchdog', 'Clearing stuck _isBusy');
+        setState(() => _isBusy = false);
       }
     });
 
@@ -1427,9 +1437,8 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     // Check if we were woken up by WaifuAlarmService
     Future.delayed(const Duration(seconds: 2), _checkTriggeredAlarms);
 
-    // --- Orphan Integration: Morning Greeting Card ---
+    // --- Orphan Integration: Daily Ritual ---
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      MorningGreetingCard.showIfNeeded(context);
       _showDailyRitualIfNeeded();
     });
   }
@@ -1513,17 +1522,11 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     final persona = prefs.getString(_personaPrefKey) ?? 'Default';
     final sleep = prefs.getBool(_sleepModePrefKey) ?? false;
     final memoryBlock = await MemoryService.buildMemoryPromptBlock();
-    if (!mounted) {
-      _selectedPersona = persona;
-      _sleepModeEnabled = sleep;
-      _cachedMemoryBlock = memoryBlock;
-      return;
-    }
-    setState(() {
-      _selectedPersona = persona;
-      _sleepModeEnabled = sleep;
-      _cachedMemoryBlock = memoryBlock;
-    });
+    if (!mounted) return;
+    _cp.selectedPersona = persona;
+    _cp.sleepModeEnabled = sleep;
+    _cp.cachedMemoryBlock = memoryBlock;
+    setState(() {});
     unawaited(_checkDailySummaryTrigger());
   }
 
@@ -2198,7 +2201,21 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         if (kDebugMode)
           AppLogger.debug(
               'Permissions', 'Permission denied, requesting now...');
-        status = await Permission.microphone.request();
+        // Other widgets (activity rings, calendar, etc.) may request
+        // permissions concurrently at startup, which makes permission_handler
+        // throw "A request for permissions is already running". Retry instead
+        // of letting the mic permission silently fail.
+        for (int attempt = 0; attempt < 3; attempt++) {
+          try {
+            status = await Permission.microphone.request();
+            break;
+          } on PlatformException catch (e) {
+            if (kDebugMode)
+              AppLogger.debug(
+                  'Permissions', 'Mic request raced, retry ${attempt + 1}: $e');
+            await Future.delayed(Duration(milliseconds: 500 * (attempt + 1)));
+          }
+        }
         if (kDebugMode)
           AppLogger.debug('Permissions', 'Request result: $status');
       } else if (status.isPermanentlyDenied) {
@@ -2798,6 +2815,8 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     _wakeInitRetryTimer?.cancel();
     _widgetRefreshTimer?.cancel();
     _busyTimer?.cancel();
+    _inputStuckWatchdog?.cancel();
+    _togglingMicTimeout?.cancel();
     _scrollDebounceTimer?.cancel();
     _inAppNotifHideTimer?.cancel();
     _searchDebounce?.cancel();
@@ -3425,9 +3444,10 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   }
 
   void _onSpeechStatusChanged(String status) {
+    if (!mounted || _isDisposed) return;
     final updatesUi =
         status == 'listening' || status == 'done' || status == 'notListening';
-    if (mounted && updatesUi) {
+    if (updatesUi) {
       setState(() {});
     }
     if (status == 'listening') {
@@ -3517,11 +3537,12 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         : (dotenv.env['API_KEY'] ?? '');
     final nextStatus = key.isNotEmpty ? 'Systems Online' : 'API Key Error';
     if (_apiKeyStatus == nextStatus) return;
-    if (mounted) {
-      setState(() => _apiKeyStatus = nextStatus);
-    } else {
-      _apiKeyStatus = nextStatus;
-    }
+    // Write directly to ChatProvider — it handles notifyListeners.
+    // Avoid setState here because initState → addPostFrameCallback
+    // can fire during the build phase, and setState triggers
+    // notifyListeners which marks InheritedProviderScope dirty
+    // while the framework is still building descendants.
+    _cp.apiKeyStatus = nextStatus;
   }
 
   Future<void> _saveMemory() async {
@@ -4015,7 +4036,17 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   }
 
   Future<void> _handleTextInput() async {
-    if (_isSubmittingText || _isBusy) return;
+    if (_isSubmittingText || _isBusy) {
+      if (_isBusy && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Still processing the previous message…'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+      return;
+    }
 
     var text = _textController.text.trim();
     final image = _selectedImage;
@@ -5358,6 +5389,17 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   Future<void> _toggleManualMic() async {
     if (_togglingMic) return;
     _togglingMic = true;
+    // Safety: auto-unlock _togglingMic after 10s so mic isn't permanently blocked
+    _togglingMicTimeout?.cancel();
+    _togglingMicTimeout = Timer(const Duration(seconds: 10), () {
+      if (_togglingMic) {
+        if (kDebugMode) AppLogger.debug('Mic', '_togglingMic stuck — force resetting');
+        _togglingMic = false;
+        _isManualMicSession = false;
+        _suspendWakeWord = false;
+        if (mounted) setState(() {});
+      }
+    });
     try {
       await _toggleManualMicInner();
     } catch (e) {
@@ -5367,6 +5409,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       _suspendWakeWord = false;
       if (mounted) setState(() {});
     } finally {
+      _togglingMicTimeout?.cancel();
       _togglingMic = false;
     }
   }
@@ -6715,6 +6758,7 @@ class _MiniMusicPlayerBarState extends State<_MiniMusicPlayerBar> {
   }
 
   void _onPlayingChanged(bool playing) {
+    if (!mounted) return;
     if (playing) {
       _hideTimer?.cancel();
       if (!_visible) setState(() => _visible = true);

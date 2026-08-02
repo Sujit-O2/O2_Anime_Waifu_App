@@ -396,7 +396,13 @@ class _QuickReplyChipsState extends State<_QuickReplyChips>
           return ScaleTransition(
             scale: anim,
             child: FadeTransition(
-              opacity: anim,
+              opacity: CurvedAnimation(
+                parent: _ctrl,
+                curve: Interval(
+                  delay, (delay + 0.5).clamp(0.0, 1.0),
+                  curve: Curves.easeOut,
+                ),
+              ),
               child: _QuickReplyChip(
                 text: widget.replies[i],
                 onTap: () {
