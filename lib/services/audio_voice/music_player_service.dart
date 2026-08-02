@@ -4,6 +4,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:on_audio_query/on_audio_query.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:anime_waifu/services/utilities_core/home_widget_service.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 
@@ -65,18 +66,23 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
   AudioPlayer get player => _player;
 
   Future<bool> requestPermission() async {
-    return await _query.permissionsRequest();
+    final status = await Permission.audio.request();
+    if (status.isGranted) return true;
+    // Fallback for older Android versions
+    final storageStatus = await Permission.storage.request();
+    return storageStatus.isGranted;
   }
 
   Future<void> init() async {
     if (_initialized) return;
 
-    // Small delay to ensure native plugin is fully bound
-    await Future.delayed(const Duration(seconds: 1));
+    // Use permission_handler to avoid on_audio_query PluginProvider crash
+    final hasPermission = await Permission.audio.isGranted ||
+        await Permission.storage.isGranted;
 
-    final hasPermission = await _query.permissionsStatus();
-
-    if (!hasPermission) await _query.permissionsRequest();
+    if (!hasPermission) {
+      await requestPermission();
+    }
 
     try {
       final allSongs = await _query.querySongs(

@@ -24,19 +24,39 @@ class LongTermMemoryDb {
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, 'zerotwo_memory.db');
 
-    return await openDatabase(
-      path,
-      version: 1,
-      onCreate: (db, version) async {
-        // Create an FTS5 virtual table for extremely fast, efficient sentence-level keyword matching
-        await db.execute('''
-          CREATE VIRTUAL TABLE memories USING fts5(
-            fact,
-            timestamp UNINDEXED
-          )
-        ''');
-      },
-    );
+    // Try FTS5 first; if the Android SQLite build doesn't include FTS5
+    // (common on some OEM builds), fall back to a regular table with LIKE queries.
+    try {
+      return await openDatabase(
+        path,
+        version: 1,
+        onCreate: (db, version) async {
+          await db.execute('''
+            CREATE VIRTUAL TABLE memories USING fts5(
+              fact,
+              timestamp UNINDEXED
+            )
+          ''');
+        },
+      );
+    } catch (e) {
+      if (kDebugMode) debugPrint('[MemoryVault] FTS5 not available, falling back to regular table: $e');
+      return await openDatabase(
+        path,
+        version: 1,
+        onCreate: (db, version) async {
+          // Fallback: regular table with LIKE-based search
+          await db.execute('''
+            CREATE TABLE memories (
+              fact TEXT,
+              timestamp TEXT
+            )
+          ''');
+          await db.execute('CREATE INDEX idx_memories_timestamp ON memories(timestamp)');
+          await db.execute('CREATE INDEX idx_memories_fact ON memories(fact)');
+        },
+      );
+    }
   }
 
   /// Silent background processor that analyzes the conversation for permanent facts
@@ -103,17 +123,37 @@ AI: $aiResponse
       
       if (words.isEmpty) return [];
 
-      // Create an OR search query: "word1 OR word2 OR word3*"
-      final ftsQuery = words.map((w) => '$w*').join(' OR ');
+      // Try FTS5 MATCH query first; if it fails (table is regular, not FTS5),
+      // fall back to LIKE-based search.
+      try {
+        // Create an OR search query: "word1 OR word2 OR word3*"
+        final ftsQuery = words.map((w) => '$w*').join(' OR ');
 
-      final results = await db.query(
-        'memories',
-        where: 'memories MATCH ?',
-        whereArgs: [ftsQuery],
-        limit: 5,
-      );
+        final results = await db.query(
+          'memories',
+          where: 'memories MATCH ?',
+          whereArgs: [ftsQuery],
+          limit: 5,
+        );
 
-      return results.map((e) => e['fact'] as String).toList();
+        return results.map((e) => e['fact'] as String).toList();
+      } catch (e) {
+        // FTS5 MATCH not available — fall back to LIKE queries
+        if (kDebugMode) debugPrint('[MemoryVault] FTS MATCH failed, using LIKE fallback: $e');
+        
+        // Build OR conditions: fact LIKE '%word1%' OR fact LIKE '%word2%' ...
+        final whereClauses = words.map((w) => 'fact LIKE ?').join(' OR ');
+        final whereArgs = words.map((w) => '%$w%').toList();
+
+        final results = await db.query(
+          'memories',
+          where: whereClauses,
+          whereArgs: whereArgs,
+          limit: 5,
+        );
+
+        return results.map((e) => e['fact'] as String).toList();
+      }
     } catch (e) {
       if (kDebugMode) debugPrint('[MemoryVault] Query error: $e');
       return [];
@@ -137,5 +177,3 @@ AI: $aiResponse
     await db.insert('memories', {'fact': fact, 'timestamp': timestamp});
   }
 }
-
-
