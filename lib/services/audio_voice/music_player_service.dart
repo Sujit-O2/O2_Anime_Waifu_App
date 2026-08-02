@@ -17,8 +17,11 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
   // This holds the wrapped AudioHandler returned by AudioService.init()
   static AudioHandler? _audioHandlerProxy;
 
-  // Called in main.dart to setup the service
+  // Called in main.dart to setup the service. Guarded so a second caller
+  // (e.g. the launcher music widget) can't re-init audio_service, which
+  // asserts with '_cacheManager == null' on double init.
   static Future<AudioHandler> initHandler() async {
+    if (_audioHandlerProxy != null) return _audioHandlerProxy!;
     _audioHandlerProxy = await AudioService.init(
       builder: () => _instance,
       config: const AudioServiceConfig(
