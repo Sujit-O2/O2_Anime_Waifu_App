@@ -22,7 +22,6 @@ import 'package:anime_waifu/widgets/launcher/quick_settings_grid.dart';
 import 'package:anime_waifu/widgets/launcher/music_player_widget.dart';
 import 'package:anime_waifu/widgets/launcher/activity_rings_widget.dart';
 import 'package:anime_waifu/widgets/launcher/weather_card_widget.dart';
-import 'package:anime_waifu/widgets/launcher/weather_forecast_widget.dart';
 import 'package:anime_waifu/widgets/launcher/news_headlines_widget.dart';
 import 'package:anime_waifu/widgets/launcher/recent_apps_widget.dart';
 import 'package:anime_waifu/widgets/launcher/smart_suggestions_widget.dart';
@@ -51,7 +50,6 @@ import 'package:anime_waifu/widgets/launcher/zero_two_companion_widget.dart';
 import 'package:anime_waifu/widgets/launcher/tasks_widget.dart';
 import 'package:anime_waifu/widgets/launcher/countdown_widget.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
-import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:provider/provider.dart';
 import 'package:anime_waifu/core/providers/voice_provider.dart';
 import 'package:anime_waifu/services/launcher/suggestion_engine.dart';
@@ -109,7 +107,6 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   int _notificationCount = 0;
   bool _showConfetti = false;
   final Set<int> _dismissedNotifs = {};
-  bool _isCustomizing = false;
   bool _showScrollToTop = false;
   double _scrollOffset = 0;
   final ScrollController _scrollController = ScrollController();
@@ -203,7 +200,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     _fadeController = AnimationController(
       duration: const Duration(milliseconds: 800),
       vsync: this,
-    )..forward();
+    )..value = 1.0; // Start fully visible — no black screen during init
 
     _staggerController = AnimationController(
       duration: const Duration(milliseconds: 1600),
@@ -529,7 +526,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     return AnimatedBuilder(
       animation: animation,
       builder: (context, _) {
-        final t = animation.value;
+        final t = animation.value.clamp(0.0, 1.0);
         return Opacity(
           opacity: t,
           child: Transform.translate(
@@ -549,6 +546,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     final hourStr = _now.hour.toString().padLeft(2, '0');
     final minStr = _now.minute.toString().padLeft(2, '0');
     final dateStr = '${_now.day}/${_now.month}/${_now.year}';
+    final showCustomizeLabel = MediaQuery.sizeOf(context).width >= 380;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -671,15 +669,47 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                     child: Text(
                       _notificationCount > 9 ? '9+' : '$_notificationCount',
                       style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                      ),
+                      color: Colors.white,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                 ),
               ),
-            ],
+            ),
+            // Customize launcher — opens the full catalog editor
+            const SizedBox(width: 8),
+            Tooltip(
+              message:
+                  'Hold & drag any section or widget to rearrange it. Tap to customize.',
+              waitDuration: const Duration(milliseconds: 600),
+              child: GestureDetector(
+                onTap: _openCustomizeSheet,
+                child: _FrostedPill(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.tune_rounded,
+                        color: LauncherColors.secondary,
+                        size: 13,
+                      ),
+                      const SizedBox(width: 5),
+                      if (showCustomizeLabel)
+                        Text(
+                          'Customize',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.75),
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
           ],
         ),
       ),
@@ -1245,12 +1275,22 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   // ═══════════════════════════════════════════════════════════════════
 
   Widget _buildDateAndWeatherRow() {
-    return const Row(
-      children: [
-        Expanded(child: DateWidget()),
-        SizedBox(width: 12),
-        Expanded(child: WeatherCardWidget()),
-      ],
+    // NOTE: `start`, NOT `stretch`. This Row sits inside the scroll
+    // view's unbounded-height Column, and CrossAxisAlignment.stretch with
+    // an infinite maxHeight forces children to an infinite height
+    // ("BoxConstraints forces an infinite height"). Cards size to their
+    // intrinsic height instead.
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 96),
+      child: const Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: DateWidget()),
+          SizedBox(width: 12),
+          Expanded(child: WeatherCardWidget()),
+        ],
+      ),
     );
   }
 
@@ -1265,66 +1305,23 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   }
 
   Widget _buildAnalyticsSection() {
-    return const Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        AnalyticsDashboardWidget(),
-      ],
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 96),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AnalyticsDashboardWidget(),
+        ],
+      ),
     );
   }
 
   Widget _buildScreenTimeSection() {
-    return Column(
+    return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SectionHeader(
-          label: 'Digital Wellbeing',
-          trailing: GestureDetector(
-            onTap: () {
-              HapticFeedback.lightImpact();
-              setState(() => _isCustomizing = !_isCustomizing);
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: _isCustomizing
-                    ? LauncherColors.secondary.withValues(alpha: 0.15)
-                    : Colors.white.withValues(alpha: 0.06),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: _isCustomizing
-                      ? LauncherColors.secondary.withValues(alpha: 0.3)
-                      : Colors.white.withValues(alpha: 0.08),
-                  width: 0.5,
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    _isCustomizing ? Icons.check_rounded : Icons.tune_rounded,
-                    color: _isCustomizing
-                        ? LauncherColors.secondary
-                        : Colors.white.withValues(alpha: 0.4),
-                    size: 12,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    _isCustomizing ? 'Done' : 'Edit',
-                    style: GoogleFonts.outfit(
-                      color: _isCustomizing
-                          ? LauncherColors.secondary
-                          : Colors.white.withValues(alpha: 0.4),
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        const ScreenTimeTrackerWidget(),
+        SectionHeader(label: 'Digital Wellbeing'),
+        ScreenTimeTrackerWidget(),
       ],
     );
   }
@@ -1360,7 +1357,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       'upcoming_events': () => const UpcomingEventsWidget(),
       'clock_face': () => const ClockFaceWidget(),
       'habit_tracker': () => const HabitTrackerWidget(),
-      'weather_forecast': () => const WeatherForecastWidget(),
+      // 'weather_forecast' removed — weather already shows in the Date+Weather
+      // row above, so the forecast duplicate was the 3rd overlapping weather area.
       'news_headlines': () => const NewsHeadlinesWidget(),
       // 'weather_card' intentionally NOT in the grid — weather already shows in
       // the Date+Weather row above, so this removes the duplicate weather card.
@@ -1386,25 +1384,39 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SectionHeader(label: 'Widgets'),
-        ..._buildPackedWidgetRows(order, sizes, widgetRegistry, sp),
-        if (_isCustomizing)
-          PremiumGlassCard(
-            accentColor: GlassAccents.cyan,
-            onTap: () => _showAddWidgetMenu(),
-            child: SizedBox(
-              height: 80,
-              child: Center(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.add_circle_outline, color: Colors.white.withValues(alpha: 0.7), size: 28),
-                    const SizedBox(width: 8),
-                    Text('Add Widget', style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 15)),
-                  ],
-                ),
+        if (order.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 18),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.03),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+            ),
+            child: GestureDetector(
+              onTap: _openCustomizeSheet,
+              child: Column(
+                children: [
+                  Icon(
+                    Icons.add_circle_outline_rounded,
+                    color: Colors.white.withValues(alpha: 0.35),
+                    size: 26,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'All widgets hidden — tap to add some back',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.45),
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
+          )
+        else
+          ..._buildPackedWidgetRows(order, sizes, widgetRegistry, sp),
       ],
     );
   }
@@ -1424,12 +1436,41 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       if (builder == null) return const SizedBox.shrink();
       final content =
           height != null ? SizedBox(height: height, child: builder()) : builder();
-      return GestureDetector(
-        onLongPressStart: (_) {
-          HapticFeedback.mediumImpact();
-          _showWidgetSizeMenu(context, key, sp);
-        },
-        child: content,
+      final accent =
+          _catalogAccents[order.indexOf(key) % _catalogAccents.length];
+      return LongPressDraggable<String>(
+        data: _widgetDragId(key),
+        delay: const Duration(milliseconds: 180),
+        feedback: _dragFeedbackPill(
+            _widgetLabels[key] ?? key,
+            _widgetIcons[key] ?? Icons.widgets_rounded,
+            accent),
+        childWhenDragging: Opacity(opacity: 0.3, child: content),
+        onDragStarted: () => HapticFeedback.mediumImpact(),
+        child: DragTarget<String>(
+          onWillAcceptWithDetails: (d) =>
+              d.data.startsWith('wid:') && d.data != _widgetDragId(key),
+          onAcceptWithDetails: (d) => _swapWidgetDrag(d.data, key, sp),
+          builder: (context, candidate, rejected) {
+            final hovering = candidate.isNotEmpty;
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 120),
+              decoration: hovering
+                  ? BoxDecoration(
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                          color: accent.withValues(alpha: 0.8), width: 1.6),
+                      boxShadow: [
+                        BoxShadow(
+                            color: accent.withValues(alpha: 0.3),
+                            blurRadius: 18),
+                      ],
+                    )
+                  : null,
+              child: content,
+            );
+          },
+        ),
       );
     }
 
@@ -1441,12 +1482,12 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       if (pendingSmall.length == 1) {
         // Lone small → span full width so there's no half-empty gap.
         rows.add(Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.only(bottom: 10),
           child: SizedBox(width: double.infinity, child: tile(pendingSmall[0])),
         ));
       } else {
         rows.add(Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.only(bottom: 10),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1469,7 +1510,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       } else {
         flushSmall();
         rows.add(Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.only(bottom: 10),
           child: SizedBox(
             width: double.infinity,
             child: tile(key, height: size == 'large' ? 280 : null),
@@ -1479,127 +1520,6 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     }
     flushSmall();
     return rows;
-  }
-
-  void _showAddWidgetMenu() {
-    final sp = context.read<SettingsProvider>();
-    final disabledWidgets = sp.launcherWidgetsEnabled.keys
-        .where((key) => !(sp.launcherWidgetsEnabled[key] ?? false))
-        .toList();
-    showModalBottomSheet(
-      context: context,
-      builder: (ctx) => Container(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('Add Widget', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 12),
-            if (disabledWidgets.isEmpty)
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text('All widgets are already enabled!', style: TextStyle(color: Colors.white.withValues(alpha: 0.54))),
-              )
-            else
-              ...disabledWidgets.map((key) => ListTile(
-                leading: Icon(Icons.widgets, color: Colors.white.withValues(alpha: 0.7)),
-                title: Text(key.replaceAll('_', ' ').split(' ').map((w) => w.isNotEmpty ? '${w[0].toUpperCase()}${w.substring(1)}' : '').join(' ')),
-                onTap: () {
-                  sp.toggleLauncherWidget(key);
-                  Navigator.pop(ctx);
-                },
-              )),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _showWidgetSizeMenu(
-      BuildContext context, String widgetKey, SettingsProvider sp) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Widget Size',
-                    style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700)),
-                const SizedBox(height: 16),
-                _sizeOption(ctx, widgetKey, 'small', 'Small',
-                    'Half width, single row', sp),
-                const SizedBox(height: 8),
-                _sizeOption(ctx, widgetKey, 'medium', 'Medium',
-                    'Full width, single row', sp),
-                const SizedBox(height: 8),
-                _sizeOption(ctx, widgetKey, 'large', 'Large',
-                    'Full width, double height', sp),
-                const SizedBox(height: 12),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _sizeOption(BuildContext ctx, String widgetKey, String value,
-      String label, String desc, SettingsProvider sp) {
-    final current = sp.launcherWidgetSizes[widgetKey] ?? 'small';
-    final selected = current == value;
-    return GestureDetector(
-      onTap: () {
-        sp.setWidgetSize(widgetKey, value);
-        Navigator.pop(ctx);
-      },
-      child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: selected
-              ? const Color(0xFFFF2D6F).withValues(alpha: 0.1)
-              : Colors.white.withValues(alpha: 0.03),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: selected
-                ? const Color(0xFFFF2D6F).withValues(alpha: 0.3)
-                : Colors.white.withValues(alpha: 0.06),
-          ),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label,
-                      style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600)),
-                  Text(desc,
-                      style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
-                ],
-              ),
-            ),
-            if (selected)
-              const Icon(Icons.check_circle_rounded,
-                  color: Color(0xFFFF2D6F), size: 22),
-          ],
-        ),
-      ),
-    );
   }
 
   // ═══════════════════════════════════════════════════════════════════
@@ -1805,19 +1725,11 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       }
 
       if (section != null) {
-        if (_isCustomizing) {
-          final realIndex = _widgetOrder.indexOf(key);
-          sections.add(_wrapWithReorderHandle(
-            _stagger(staggerIdx++, section),
-            key,
-            realIndex,
-          ));
-        } else {
-          sections.add(_stagger(staggerIdx++, section));
-        }
+        sections.add(_stagger(
+            staggerIdx++, _wrapSectionForDrag(section, key, i)));
         // Clean, consistent vertical rhythm between sections (no busy dividers).
         if (i < visibleOrder.length - 1) {
-          sections.add(const SizedBox(height: 18));
+          sections.add(const SizedBox(height: 12));
         }
       }
     }
@@ -1825,148 +1737,156 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   }
 
   // ═══════════════════════════════════════════════════════════════════
-  // WIDGET REORDER — drag handles when customizing
+  // SECTION REORDER — used by the Customize sheet
   // ═══════════════════════════════════════════════════════════════════
 
-  Widget _wrapWithReorderHandle(Widget child, String sectionKey, int index) {
-    if (!_isCustomizing) return child;
-    final isHidden = _hiddenSections.contains(sectionKey);
-    return Column(
-      children: [
-        Row(
-          children: [
-            // Drag handle icon
-            Container(
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(
-                color: const Color(0xFF8B5CF6).withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.2),
-                  width: 0.5,
-                ),
-              ),
-              child: Icon(
-                Icons.drag_handle_rounded,
-                color: const Color(0xFF8B5CF6).withValues(alpha: 0.7),
-                size: 16,
-              ),
-            ),
-            const SizedBox(width: 8),
-            // Section name
-            Expanded(
-              child: Text(
-                sectionKey.replaceAll('_', ' ').toUpperCase(),
-                style: GoogleFonts.outfit(
-                  color: isHidden
-                      ? Colors.white.withValues(alpha: 0.2)
-                      : const Color(0xFF8B5CF6).withValues(alpha: 0.5),
-                  fontSize: 9,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 1.5,
-                ),
-              ),
-            ),
-            // Visibility toggle
-            GestureDetector(
-              onTap: () {
-                HapticFeedback.lightImpact();
-                setState(() {
-                  if (_hiddenSections.contains(sectionKey)) {
-                    _hiddenSections.remove(sectionKey);
-                  } else {
-                    _hiddenSections.add(sectionKey);
-                  }
-                });
-                LauncherMemoryService.instance
-                    .saveHiddenSections(_hiddenSections);
-              },
-              child: Container(
-                width: 28,
-                height: 28,
-                decoration: BoxDecoration(
-                  color: isHidden
-                      ? const Color(0xFFEF4444).withValues(alpha: 0.1)
-                      : const Color(0xFF00E676).withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: isHidden
-                        ? const Color(0xFFEF4444).withValues(alpha: 0.2)
-                        : const Color(0xFF00E676).withValues(alpha: 0.2),
-                    width: 0.5,
-                  ),
-                ),
-                child: Icon(
-                  isHidden
-                      ? Icons.visibility_off_rounded
-                      : Icons.visibility_rounded,
-                  color: isHidden
-                      ? const Color(0xFFEF4444).withValues(alpha: 0.6)
-                      : const Color(0xFF00E676).withValues(alpha: 0.6),
-                  size: 14,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            // Up/Down arrows
-            GestureDetector(
-              onTap: index > 0 ? () => _moveWidgetUp(index) : null,
-              child: Icon(
-                Icons.keyboard_arrow_up_rounded,
-                color: index > 0
-                    ? Colors.white.withValues(alpha: 0.5)
-                    : Colors.white.withValues(alpha: 0.1),
-                size: 18,
-              ),
-            ),
-            GestureDetector(
-              onTap: index < _widgetOrder.length - 1
-                  ? () => _moveWidgetDown(index)
-                  : null,
-              child: Icon(
-                Icons.keyboard_arrow_down_rounded,
-                color: index < _widgetOrder.length - 1
-                    ? Colors.white.withValues(alpha: 0.5)
-                    : Colors.white.withValues(alpha: 0.1),
-                size: 18,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        // Dimmed overlay when hidden
-        if (isHidden)
-          Opacity(
-            opacity: 0.3,
+  /// Moves a section one step within the *visible* ordering, translating the
+  /// swap back into the full [_widgetOrder] (hidden sections stay put).
+  void _moveSectionRelative(String key, int dir) {
+    final visible = _widgetOrder
+        .where((k) => !_hiddenSections.contains(k))
+        .toList();
+    final from = visible.indexOf(key);
+    final to = from + dir;
+    if (from < 0 || to < 0 || to >= visible.length) return;
+    HapticFeedback.lightImpact();
+    setState(() {
+      final a = _widgetOrder.indexOf(visible[from]);
+      final b = _widgetOrder.indexOf(visible[to]);
+      final tmp = _widgetOrder[a];
+      _widgetOrder[a] = _widgetOrder[b];
+      _widgetOrder[b] = tmp;
+    });
+    LauncherMemoryService.instance.saveWidgetOrder(_widgetOrder);
+  }
+
+  // ── Drag & Drop Reorder ────────────────────────────────────────────
+  // Namespace the drag payloads so a section ('sec:…') can never be
+  // dropped onto a grid widget ('wid:…') and vice-versa.
+
+  String _sectionDragId(String key) => 'sec:$key';
+  String _widgetDragId(String key) => 'wid:$key';
+
+  /// Wraps a whole section so it can be long-pressed and dragged onto
+  /// another section to swap their positions.
+  Widget _wrapSectionForDrag(Widget child, String key, int index) {
+    final accent = _catalogAccents[index % _catalogAccents.length];
+    return LongPressDraggable<String>(
+      data: _sectionDragId(key),
+      delay: const Duration(milliseconds: 220),
+      feedback: _dragFeedbackPill(
+          _sectionLabels[key] ?? key,
+          _sectionIcons[key] ?? Icons.grid_view_rounded,
+          accent),
+      childWhenDragging: Opacity(opacity: 0.3, child: child),
+      onDragStarted: () => HapticFeedback.mediumImpact(),
+      child: DragTarget<String>(
+        onWillAcceptWithDetails: (d) =>
+            d.data.startsWith('sec:') && d.data != _sectionDragId(key),
+        onAcceptWithDetails: (d) => _swapSectionDrag(d.data, key),
+        builder: (context, candidate, rejected) {
+          final hovering = candidate.isNotEmpty;
+          return AnimatedContainer(
+            duration: const Duration(milliseconds: 120),
+            decoration: hovering
+                ? BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                        color: accent.withValues(alpha: 0.7), width: 1.6),
+                    boxShadow: [
+                      BoxShadow(
+                          color: accent.withValues(alpha: 0.25),
+                          blurRadius: 16),
+                    ],
+                  )
+                : null,
             child: child,
-          )
-        else
-          child,
-      ],
+          );
+        },
+      ),
     );
   }
 
-  void _moveWidgetUp(int index) {
-    if (index <= 0) return;
+  /// Drop handler for sections: swaps the dragged section with the
+  /// section it was dropped onto (visible-relative, like the sheet arrows).
+  void _swapSectionDrag(String dragId, String targetKey) {
+    if (!dragId.startsWith('sec:')) return;
+    final fromKey = dragId.substring(4);
+    if (fromKey == targetKey) return;
+    final visible =
+        _widgetOrder.where((k) => !_hiddenSections.contains(k)).toList();
+    final from = visible.indexOf(fromKey);
+    final to = visible.indexOf(targetKey);
+    if (from < 0 || to < 0) return;
     HapticFeedback.lightImpact();
     setState(() {
-      final temp = _widgetOrder[index];
-      _widgetOrder[index] = _widgetOrder[index - 1];
-      _widgetOrder[index - 1] = temp;
+      final a = _widgetOrder.indexOf(visible[from]);
+      final b = _widgetOrder.indexOf(visible[to]);
+      final tmp = _widgetOrder[a];
+      _widgetOrder[a] = _widgetOrder[b];
+      _widgetOrder[b] = tmp;
     });
     LauncherMemoryService.instance.saveWidgetOrder(_widgetOrder);
   }
 
-  void _moveWidgetDown(int index) {
-    if (index >= _widgetOrder.length - 1) return;
+  /// Drop handler for grid widgets: swaps the dragged widget with the
+  /// one it was dropped onto in the *full* order so hidden widgets keep
+  /// their place in the list.
+  void _swapWidgetDrag(String dragId, String targetKey, SettingsProvider sp) {
+    if (!dragId.startsWith('wid:')) return;
+    final fromKey = dragId.substring(4);
+    if (fromKey == targetKey) return;
     HapticFeedback.lightImpact();
     setState(() {
-      final temp = _widgetOrder[index];
-      _widgetOrder[index] = _widgetOrder[index + 1];
-      _widgetOrder[index + 1] = temp;
+      final order = sp.launcherWidgetOrder;
+      final a = order.indexOf(fromKey);
+      final b = order.indexOf(targetKey);
+      if (a < 0 || b < 0) return;
+      final tmp = order[a];
+      order[a] = order[b];
+      order[b] = tmp;
     });
-    LauncherMemoryService.instance.saveWidgetOrder(_widgetOrder);
+    sp.setLauncherWidgetOrder(List.of(sp.launcherWidgetOrder));
+  }
+
+  /// Compact pill shown under the finger while dragging.
+  Widget _dragFeedbackPill(String label, IconData icon, Color accent) {
+    return Material(
+      color: Colors.transparent,
+      elevation: 10,
+      shadowColor: accent.withValues(alpha: 0.6),
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF2A1440), Color(0xFF140A22)],
+          ),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: accent.withValues(alpha: 0.7), width: 1.5),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: accent, size: 18),
+            const SizedBox(width: 10),
+            Text(
+              label,
+              style: GoogleFonts.outfit(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(Icons.drag_indicator_rounded,
+                color: Colors.white.withValues(alpha: 0.4), size: 16),
+          ],
+        ),
+      ),
+    );
   }
 
   // ═══════════════════════════════════════════════════════════════════
@@ -1991,6 +1911,53 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     HapticFeedback.lightImpact();
     _trackInteraction('search', 'open');
     LauncherSearchBar.show(context);
+  }
+
+  /// Opens the full launcher catalog editor: every section + grid widget,
+  /// with toggles, reorder arrows, widget sizes and a "Hidden & Removed"
+  /// group so anything removed can be re-added.
+  void _openCustomizeSheet() {
+    HapticFeedback.lightImpact();
+    _trackInteraction('customize', 'open');
+    final sp = context.read<SettingsProvider>();
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.6),
+      builder: (ctx) => _LauncherCustomizeSheet(
+        sectionOrder: List.from(_widgetOrder),
+        hiddenSections: Set.from(_hiddenSections),
+        widgetEnabled: Map.from(sp.launcherWidgetsEnabled),
+        widgetSizes: Map.from(sp.launcherWidgetSizes),
+        widgetOrder: List.from(sp.launcherWidgetOrder),
+        onToggleSection: (key) {
+          setState(() {
+            if (!_hiddenSections.remove(key)) _hiddenSections.add(key);
+          });
+          LauncherMemoryService.instance.saveHiddenSections(_hiddenSections);
+        },
+        onMoveSection: (key, up) => _moveSectionRelative(key, up ? -1 : 1),
+        onToggleWidget: (key) => sp.toggleLauncherWidget(key),
+        onSetWidgetSize: (key, size) => sp.setWidgetSize(key, size),
+        onMoveWidget: (key, up) {
+          final visible = sp.launcherWidgetOrder
+              .where((k) => (sp.launcherWidgetsEnabled[k] ?? false))
+              .toList();
+          final from = visible.indexOf(key);
+          final to = from + (up ? -1 : 1);
+          if (from < 0 || to < 0 || to >= visible.length) return;
+          final order = List.of(sp.launcherWidgetOrder);
+          final a = order.indexOf(visible[from]);
+          final b = order.indexOf(visible[to]);
+          final tmp = order[a];
+          order[a] = order[b];
+          order[b] = tmp;
+          sp.setLauncherWidgetOrder(order);
+        },
+      ),
+    );
   }
 
   // ═══════════════════════════════════════════════════════════════════
@@ -2118,6 +2085,798 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     return CustomizableDock(
       onVoiceActivate: () => context.read<VoiceProvider>().startManualMicCallback?.call(),
       onOpenChat: widget.onOpenChat,
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// CUSTOMIZE SHEET — full launcher catalog editor
+// ═══════════════════════════════════════════════════════════════════════
+
+const Map<String, String> _sectionLabels = {
+  'greeting': 'Greeting',
+  'search': 'Search Bar',
+  'orb': 'AI Orb',
+  'quick_actions': 'Quick Actions',
+  'suggested_apps': 'Smart Suggestions',
+  'suggestions': 'Suggestions',
+  'now_card': 'Now Card',
+  'today': "Today's Events",
+  'date_weather': 'Date & Weather',
+  'widgets': 'Widget Grid',
+  'more': 'More',
+  'focus': 'Focus Mode',
+  'screen_time': 'Digital Wellbeing',
+  'analytics': 'Analytics',
+  'notifications': 'Notifications',
+};
+
+const Map<String, IconData> _sectionIcons = {
+  'greeting': Icons.waving_hand_rounded,
+  'search': Icons.search_rounded,
+  'orb': Icons.auto_awesome_rounded,
+  'quick_actions': Icons.bolt_rounded,
+  'suggested_apps': Icons.apps_rounded,
+  'suggestions': Icons.tips_and_updates_rounded,
+  'now_card': Icons.today_rounded,
+  'today': Icons.event_rounded,
+  'date_weather': Icons.wb_sunny_rounded,
+  'widgets': Icons.grid_view_rounded,
+  'more': Icons.more_horiz_rounded,
+  'focus': Icons.center_focus_strong_rounded,
+  'screen_time': Icons.insights_rounded,
+  'analytics': Icons.bar_chart_rounded,
+  'notifications': Icons.notifications_rounded,
+};
+
+const Map<String, String> _widgetLabels = {
+  'zero_two_companion': 'Zero Two Companion',
+  'tasks': 'Tasks',
+  'countdown': 'Countdown',
+  'quick_settings': 'Quick Settings',
+  'ai_quick_actions': 'AI Quick Actions',
+  'conversation_context': 'Conversation Context',
+  'wellness_dashboard': 'Wellness Dashboard',
+  'music_player': 'Music Player',
+  'activity_rings': 'Activity Rings',
+  'world_clock': 'World Clock',
+  'battery_tips': 'Battery Tips',
+  'quick_notes': 'Quick Notes',
+  'pomodoro': 'Pomodoro',
+  'daily_quote': 'Daily Quote',
+  'recent_apps': 'Recent Apps',
+  'magic_ball': 'Magic 8 Ball',
+  'system_stats': 'System Stats',
+  'mini_calendar': 'Mini Calendar',
+  'quick_contacts': 'Quick Contacts',
+  'upcoming_events': 'Upcoming Events',
+  'clock_face': 'Clock Face',
+  'habit_tracker': 'Habit Tracker',
+  'weather_forecast': 'Weather Forecast',
+  'news_headlines': 'News Headlines',
+  'weather_card': 'Weather Card',
+  'focus_mode': 'Focus Mode',
+  'screen_time': 'Screen Time',
+  'date': 'Date',
+  'analytics_dashboard': 'Analytics Dashboard',
+  'crypto_tracker': 'Crypto Tracker',
+  'ai_insights': 'AI Insights',
+  'expense_tracker': 'Expense Tracker',
+  'system_monitor': 'System Monitor',
+  'notes': 'Notes',
+  'smart_search': 'Smart Search',
+  'smart_home': 'Smart Home',
+};
+
+const Map<String, IconData> _widgetIcons = {
+  'zero_two_companion': Icons.favorite_rounded,
+  'tasks': Icons.checklist_rounded,
+  'countdown': Icons.timer_rounded,
+  'quick_settings': Icons.settings_rounded,
+  'ai_quick_actions': Icons.auto_awesome_rounded,
+  'conversation_context': Icons.forum_rounded,
+  'wellness_dashboard': Icons.spa_rounded,
+  'music_player': Icons.music_note_rounded,
+  'activity_rings': Icons.donut_large_rounded,
+  'world_clock': Icons.public_rounded,
+  'battery_tips': Icons.battery_charging_full_rounded,
+  'quick_notes': Icons.sticky_note_2_rounded,
+  'pomodoro': Icons.timelapse_rounded,
+  'daily_quote': Icons.format_quote_rounded,
+  'recent_apps': Icons.history_rounded,
+  'magic_ball': Icons.circle_rounded,
+  'system_stats': Icons.memory_rounded,
+  'mini_calendar': Icons.calendar_month_rounded,
+  'quick_contacts': Icons.contacts_rounded,
+  'upcoming_events': Icons.event_rounded,
+  'clock_face': Icons.schedule_rounded,
+  'habit_tracker': Icons.repeat_rounded,
+  'weather_forecast': Icons.cloud_rounded,
+  'news_headlines': Icons.newspaper_rounded,
+  'weather_card': Icons.cloud_queue_rounded,
+  'focus_mode': Icons.center_focus_strong_rounded,
+  'screen_time': Icons.insights_rounded,
+  'date': Icons.today_rounded,
+  'analytics_dashboard': Icons.bar_chart_rounded,
+  'crypto_tracker': Icons.currency_bitcoin_rounded,
+  'ai_insights': Icons.psychology_rounded,
+  'expense_tracker': Icons.account_balance_wallet_rounded,
+  'system_monitor': Icons.monitor_heart_rounded,
+  'notes': Icons.note_alt_rounded,
+  'smart_search': Icons.travel_explore_rounded,
+  'smart_home': Icons.home_rounded,
+};
+
+const List<Color> _catalogAccents = [
+  Color(0xFFFF2D6F),
+  Color(0xFF8B5CF6),
+  Color(0xFF06B6D4),
+  Color(0xFFFFC107),
+  Color(0xFF10B981),
+  Color(0xFFF97316),
+];
+
+/// Keys that can actually render in the widget grid (mirrors the registry in
+/// [_buildWidgetGrid]). Legacy keys (smart_home, weather_card, weather_forecast)
+/// are excluded so the editor never offers something that can't be shown.
+const List<String> _gridWidgetKeys = [
+  'zero_two_companion',
+  'tasks',
+  'countdown',
+  'quick_settings',
+  'ai_quick_actions',
+  'conversation_context',
+  'wellness_dashboard',
+  'music_player',
+  'activity_rings',
+  'world_clock',
+  'battery_tips',
+  'quick_notes',
+  'pomodoro',
+  'daily_quote',
+  'recent_apps',
+  'magic_ball',
+  'system_stats',
+  'mini_calendar',
+  'quick_contacts',
+  'upcoming_events',
+  'clock_face',
+  'habit_tracker',
+  'news_headlines',
+  'focus_mode',
+  'screen_time',
+  'date',
+  'analytics_dashboard',
+  'crypto_tracker',
+  'ai_insights',
+  'expense_tracker',
+  'system_monitor',
+  'notes',
+  'smart_search',
+];
+
+class _LauncherCustomizeSheet extends StatefulWidget {
+  final List<String> sectionOrder;
+  final Set<String> hiddenSections;
+  final Map<String, bool> widgetEnabled;
+  final Map<String, String> widgetSizes;
+  final List<String> widgetOrder;
+  final void Function(String key) onToggleSection;
+  final void Function(String key, bool up) onMoveSection;
+  final void Function(String key) onToggleWidget;
+  final void Function(String key, String size) onSetWidgetSize;
+  final void Function(String key, bool up) onMoveWidget;
+
+  const _LauncherCustomizeSheet({
+    required this.sectionOrder,
+    required this.hiddenSections,
+    required this.widgetEnabled,
+    required this.widgetSizes,
+    required this.widgetOrder,
+    required this.onToggleSection,
+    required this.onMoveSection,
+    required this.onToggleWidget,
+    required this.onSetWidgetSize,
+    required this.onMoveWidget,
+  });
+
+  @override
+  State<_LauncherCustomizeSheet> createState() =>
+      _LauncherCustomizeSheetState();
+}
+
+class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
+  late final Set<String> _hidden = Set.from(widget.hiddenSections);
+  late final Map<String, bool> _enabled = Map.from(widget.widgetEnabled);
+  late final Map<String, String> _sizes = Map.from(widget.widgetSizes);
+  late final List<String> _sectionOrder = List.from(widget.sectionOrder);
+  late final List<String> _widgetOrder = List.from(widget.widgetOrder);
+
+  List<String> get _visibleSections =>
+      _sectionOrder.where((k) => !_hidden.contains(k)).toList();
+
+  List<String> get _hiddenSections =>
+      _sectionOrder.where(_hidden.contains).toList();
+
+  List<String> get _enabledWidgets => _widgetOrder
+      .where((k) => _enabled[k] == true && _gridWidgetKeys.contains(k))
+      .toList();
+
+  List<String> get _disabledWidgets => _gridWidgetKeys
+      .where((k) => (_enabled[k] ?? false) == false)
+      .toList();
+
+  void _toggleSection(String key) {
+    setState(() {
+      if (!_hidden.remove(key)) _hidden.add(key);
+    });
+    widget.onToggleSection(key);
+  }
+
+  void _toggleWidget(String key) {
+    final nowEnabled = !(_enabled[key] ?? true);
+    setState(() {
+      _enabled[key] = nowEnabled;
+      if (nowEnabled && !_widgetOrder.contains(key)) {
+        _widgetOrder.add(key);
+      }
+    });
+    widget.onToggleWidget(key);
+  }
+
+  void _setSize(String key, String size) {
+    setState(() => _sizes[key] = size);
+    widget.onSetWidgetSize(key, size);
+  }
+
+  void _moveSection(String key, bool up) {
+    final visible = _visibleSections;
+    final from = visible.indexOf(key);
+    final to = from + (up ? -1 : 1);
+    if (from < 0 || to < 0 || to >= visible.length) return;
+    setState(() => _swap(_sectionOrder, visible[from], visible[to]));
+    widget.onMoveSection(key, up);
+  }
+
+  void _moveWidget(String key, bool up) {
+    final visible = _enabledWidgets;
+    final from = visible.indexOf(key);
+    final to = from + (up ? -1 : 1);
+    if (from < 0 || to < 0 || to >= visible.length) return;
+    setState(() => _swap(_widgetOrder, visible[from], visible[to]));
+    widget.onMoveWidget(key, up);
+  }
+
+  void _swap(List<String> list, String a, String b) {
+    final i = list.indexOf(a);
+    final j = list.indexOf(b);
+    final tmp = list[i];
+    list[i] = list[j];
+    list[j] = tmp;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final screenH = MediaQuery.sizeOf(context).height;
+    return Container(
+      height: screenH * 0.9,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF241032), Color(0xFF12071E)],
+        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      child: Column(
+        children: [
+          const SizedBox(height: 10),
+          Container(
+            width: 42,
+            height: 4,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.18),
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 12, 8),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.tune_rounded,
+                  color: LauncherColors.secondary,
+                  size: 22,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Customize Launcher',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        'Show, hide, reorder and resize anything',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.4),
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.06),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.1),
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.close_rounded,
+                      color: Colors.white.withValues(alpha: 0.7),
+                      size: 18,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Divider(color: Color(0x33FFFFFF), height: 1),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+              children: [
+                _groupHeader('Sections', _visibleSections.length),
+                for (final key in _visibleSections)
+                  _sectionRow(key, index: _visibleSections.indexOf(key)),
+                if (_hiddenSections.isNotEmpty ||
+                    _disabledWidgets.isNotEmpty) ...[
+                  const SizedBox(height: 20),
+                  _groupHeader(
+                    'Hidden & Removed',
+                    _hiddenSections.length + _disabledWidgets.length,
+                    color: LauncherColors.red,
+                  ),
+                  for (final key in _hiddenSections) _hiddenRow(key, isWidget: false),
+                  for (final key in _disabledWidgets) _hiddenRow(key, isWidget: true),
+                ],
+                const SizedBox(height: 20),
+                _groupHeader('Grid Widgets', _enabledWidgets.length),
+                for (final key in _enabledWidgets)
+                  _widgetRow(key, index: _enabledWidgets.indexOf(key)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _groupHeader(String label, int count, {Color color = LauncherColors.secondary}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        children: [
+          Container(
+            width: 3,
+            height: 13,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          const SizedBox(width: 9),
+          Text(
+            label.toUpperCase(),
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.55),
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 2,
+            ),
+          ),
+          const Spacer(),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              '$count',
+              style: GoogleFonts.orbitron(
+                color: Colors.white.withValues(alpha: 0.45),
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Color _accentFor(int index) => _catalogAccents[index % _catalogAccents.length];
+
+  Widget _sectionRow(String key, {required int index}) {
+    final accent = _accentFor(index);
+    final upEnabled = index > 0;
+    final downEnabled = index < _visibleSections.length - 1;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.035),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+      ),
+      child: Row(
+        children: [
+          _iconChip(_sectionIcons[key] ?? Icons.widgets_rounded, accent),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              _sectionLabels[key] ?? key,
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.85),
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          _moveArrow(up: true, enabled: upEnabled, onTap: () => _moveSection(key, true)),
+          _moveArrow(up: false, enabled: downEnabled, onTap: () => _moveSection(key, false)),
+          _toggleSwitch(
+            value: true,
+            onChanged: () => _toggleSection(key),
+            color: LauncherColors.red,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _widgetRow(String key, {required int index}) {
+    final accent = _accentFor(index);
+    final upEnabled = index > 0;
+    final downEnabled = index < _enabledWidgets.length - 1;
+    final size = _sizes[key] ?? 'small';
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.035),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+      ),
+      child: Row(
+        children: [
+          _iconChip(_widgetIcons[key] ?? Icons.widgets_rounded, accent),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  _widgetLabels[key] ?? key,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.85),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 2),
+                GestureDetector(
+                  onTap: () => _showSizeChooser(key, accent),
+                  child: Text(
+                    _sizeName(size),
+                    style: GoogleFonts.outfit(
+                      color: accent.withValues(alpha: 0.8),
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          _moveArrow(up: true, enabled: upEnabled, onTap: () => _moveWidget(key, true)),
+          _moveArrow(up: false, enabled: downEnabled, onTap: () => _moveWidget(key, false)),
+          _toggleSwitch(
+            value: true,
+            onChanged: () => _toggleWidget(key),
+            color: LauncherColors.red,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _hiddenRow(String key, {required bool isWidget}) {
+    const accent = LauncherColors.red;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.02),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+      ),
+      child: Row(
+        children: [
+          Opacity(
+            opacity: 0.4,
+            child: _iconChip(
+              isWidget
+                  ? _widgetIcons[key] ?? Icons.widgets_rounded
+                  : _sectionIcons[key] ?? Icons.widgets_rounded,
+              accent,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              isWidget
+                  ? (_widgetLabels[key] ?? key)
+                  : (_sectionLabels[key] ?? key),
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.35),
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          Text(
+            isWidget ? _sizeName(_sizes[key] ?? 'small') : '',
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.25),
+              fontSize: 10,
+            ),
+          ),
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: () {
+              HapticFeedback.mediumImpact();
+              if (isWidget) {
+                _toggleWidget(key);
+              } else {
+                _toggleSection(key);
+              }
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFFF2D6F), Color(0xFF8B5CF6)],
+                ),
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFFFF2D6F).withValues(alpha: 0.35),
+                    blurRadius: 12,
+                    spreadRadius: -3,
+                  ),
+                ],
+              ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.add_rounded,
+                        color: Colors.white, size: 14),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Add back',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _iconChip(IconData icon, Color accent) {
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            accent.withValues(alpha: 0.2),
+            accent.withValues(alpha: 0.05),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(11),
+        border: Border.all(color: accent.withValues(alpha: 0.2)),
+      ),
+      child: Icon(icon, color: accent, size: 18),
+    );
+  }
+
+  Widget _moveArrow({
+    required bool up,
+    required bool enabled,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: enabled ? onTap : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+        child: Icon(
+          up ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
+          color: enabled
+              ? Colors.white.withValues(alpha: 0.5)
+              : Colors.white.withValues(alpha: 0.1),
+          size: 20,
+        ),
+      ),
+    );
+  }
+
+  Widget _toggleSwitch({
+    required bool value,
+    required VoidCallback onChanged,
+    required Color color,
+  }) {
+    return GestureDetector(
+      onTap: onChanged,
+      child: Container(
+        width: 34,
+        height: 20,
+        padding: const EdgeInsets.all(2),
+        decoration: BoxDecoration(
+          color: value ? color.withValues(alpha: 0.25) : Colors.white.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: value
+                ? color.withValues(alpha: 0.5)
+                : Colors.white.withValues(alpha: 0.1),
+          ),
+        ),
+        child: AnimatedAlign(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+          child: Container(
+            width: 14,
+            height: 14,
+            decoration: BoxDecoration(
+              color: value ? color : Colors.white.withValues(alpha: 0.4),
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _sizeName(String size) {
+    switch (size) {
+      case 'medium':
+        return 'Medium';
+      case 'large':
+        return 'Large';
+      default:
+        return 'Small';
+    }
+  }
+
+  void _showSizeChooser(String key, Color accent) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1C0F2B),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Widget Size',
+                style: GoogleFonts.outfit(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                _widgetLabels[key] ?? key,
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.4),
+                  fontSize: 12,
+                ),
+              ),
+              const SizedBox(height: 16),
+              for (final (value, label, desc) in [
+                ('small', 'Small', 'Half width, single row'),
+                ('medium', 'Medium', 'Full width, single row'),
+                ('large', 'Large', 'Full width, double height'),
+              ])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: GestureDetector(
+                    onTap: () {
+                      _setSize(key, value);
+                      Navigator.pop(ctx);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: (_sizes[key] ?? 'small') == value
+                            ? accent.withValues(alpha: 0.12)
+                            : Colors.white.withValues(alpha: 0.03),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: (_sizes[key] ?? 'small') == value
+                              ? accent.withValues(alpha: 0.35)
+                              : Colors.white.withValues(alpha: 0.06),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  label,
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.white,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                Text(
+                                  desc,
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.white.withValues(alpha: 0.38),
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if ((_sizes[key] ?? 'small') == value)
+                            Icon(Icons.check_circle_rounded,
+                                color: accent, size: 22),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

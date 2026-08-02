@@ -554,7 +554,7 @@ class ChatBubbleRenderer extends StatelessWidget {
         final borderColor = style.borderColor(primary);
         final hasAccentBar = style.leftAccentBar && !isUser;
 
-        bubble = Container(
+        final solidBubble = Container(
           constraints: BoxConstraints(maxWidth: maxW),
           decoration: BoxDecoration(
             borderRadius: radius,
@@ -570,22 +570,9 @@ class ChatBubbleRenderer extends StatelessWidget {
                   )
                 : null,
             color: isUser ? Colors.transparent : bgColor,
-            border: Border(
-              top: BorderSide(
-                  color: borderColor.withValues(alpha: isUser ? 1.0 : 0.4),
-                  width: 1.0),
-              right: BorderSide(
-                  color: borderColor.withValues(alpha: isUser ? 1.0 : 0.4),
-                  width: 1.0),
-              bottom: BorderSide(
-                  color: borderColor.withValues(alpha: isUser ? 1.0 : 0.4),
-                  width: 1.0),
-              left: BorderSide(
-                color: hasAccentBar
-                    ? primary.withValues(alpha: 0.6)
-                    : borderColor.withValues(alpha: isUser ? 1.0 : 0.4),
-                width: hasAccentBar ? 3.0 : 1.0,
-              ),
+            border: Border.all(
+              color: borderColor.withValues(alpha: isUser ? 1.0 : 0.4),
+              width: 1.0,
             ),
             boxShadow: [
               if (!isUser)
@@ -608,6 +595,31 @@ class ChatBubbleRenderer extends StatelessWidget {
             child: content,
           ),
         );
+
+        bubble = hasAccentBar
+            ? ClipRRect(
+                borderRadius: radius,
+                child: Stack(
+                  children: [
+                    solidBubble,
+                    Positioned(
+                      left: 0,
+                      top: 0,
+                      bottom: 0,
+                      width: 3,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: primary.withValues(alpha: 0.6),
+                          borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(12),
+                              bottom: Radius.circular(12)),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            : solidBubble;
         break;
 
       case BubbleStyle.glassmorphic:

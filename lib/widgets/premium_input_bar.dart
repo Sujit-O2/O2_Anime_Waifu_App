@@ -55,6 +55,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
 
   late Animation<double> _sendMorph;
   late Animation<double> _chipSlide;
+  late Animation<double> _chipFade;
 
   bool _hasText = false;
   bool _showChips = false;
@@ -80,6 +81,8 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
         CurvedAnimation(parent: _sendMorphCtrl, curve: Curves.easeInOut);
     _chipSlide =
         CurvedAnimation(parent: _chipCtrl, curve: Curves.easeOutBack);
+    _chipFade =
+        CurvedAnimation(parent: _chipCtrl, curve: Curves.easeOut);
 
     _hasText = widget.controller.text.trim().isNotEmpty;
     widget.controller.addListener(_onTextChanged);
@@ -476,7 +479,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
         end: Offset.zero,
       ).animate(_chipSlide),
       child: FadeTransition(
-        opacity: _chipSlide,
+        opacity: _chipFade,
         child: SizedBox(
           height: 44,
           child: ListView(

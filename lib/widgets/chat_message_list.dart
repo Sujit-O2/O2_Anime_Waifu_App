@@ -61,7 +61,7 @@ class ChatMessageList extends StatelessWidget {
           .where((m) => m.content.toLowerCase().contains(query))
           .toList();
     }
-    return Expanded(
+    return Flexible(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
         child: Column(
@@ -73,7 +73,7 @@ class ChatMessageList extends StatelessWidget {
                 curve: Curves.easeOutCubic,
                 builder: (context, value, child) => Transform.translate(
                   offset: Offset(0, -8 * (1 - value)),
-                  child: Opacity(opacity: value, child: child),
+                  child: Opacity(opacity: value.clamp(0.0, 1.0), child: child),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 10),
@@ -190,7 +190,7 @@ class ChatMessageList extends StatelessWidget {
                                 builder: (context, value, child) =>
                                     Transform.translate(
                                   offset: Offset(0, 8 * (1 - value)),
-                                  child: Opacity(opacity: value, child: child),
+                                  child: Opacity(opacity: value.clamp(0.0, 1.0), child: child),
                                 ),
                                 child: GestureDetector(
                                   onTap: () {
