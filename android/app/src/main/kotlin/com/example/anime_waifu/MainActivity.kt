@@ -83,9 +83,6 @@ class MainActivity : AudioServiceFragmentActivity() {
         // Start the native call monitor service
         CallMonitorService.start(this)
 
-        // Check battery optimization on first launch
-        checkBatteryOptimizationOnFirstLaunch()
-
         // Register wake-word audio capture EventChannel
         io.flutter.plugin.common.EventChannel(
             flutterEngine.dartExecutor.binaryMessenger,
@@ -447,6 +444,79 @@ class MainActivity : AudioServiceFragmentActivity() {
             }
     }
 
+    /**
+     * Registers the com.animewaifu/* MethodChannels that RealWorldPresenceEngine
+     * and ContextAwarenessService call from Dart. Without these handlers,
+     * every invokeMethod call throws MissingPluginException.
+     *
+     * The implementation methods (getForegroundApp, getNowPlayingInfo,
+     * isCharging, getBatteryLevel) already exist in this class — they were
+     * previously only reachable via the anime_waifu/assistant_mode channel.
+     */
+    private fun registerPresenceChannels(flutterEngine: FlutterEngine) {
+        val messenger = flutterEngine.dartExecutor.binaryMessenger
+
+        // com.animewaifu/usage_stats → getForegroundApp
+        MethodChannel(messenger, "com.animewaifu/usage_stats")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "getForegroundApp" -> {
+                        val pkg = getForegroundApp()
+                        if (pkg != null) {
+                            val appName = try {
+                                val ai = packageManager.getApplicationInfo(pkg, 0)
+                                packageManager.getApplicationLabel(ai).toString()
+                            } catch (_: Exception) {
+                                pkg
+                            }
+                            result.success(mapOf("package" to pkg, "appName" to appName))
+                        } else {
+                            result.success(mapOf("package" to "", "appName" to ""))
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+
+        // com.animewaifu/media_info → getNowPlaying
+        MethodChannel(messenger, "com.animewaifu/media_info")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "getNowPlaying" -> {
+                        val info = getNowPlayingInfo()
+                        if (info != null) {
+                            val parts = info.split(",")
+                            val title = parts.firstOrNull() ?: ""
+                            val artist = if (parts.size > 1) parts[1] else ""
+                            result.success(mapOf("title" to title, "artist" to artist))
+                        } else {
+                            result.success(mapOf("title" to "", "artist" to ""))
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+
+        // com.animewaifu/motion → getActivityState
+        MethodChannel(messenger, "com.animewaifu/motion")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "getActivityState" -> result.success("STATIONARY")
+                    else -> result.notImplemented()
+                }
+            }
+
+        // com.animewaifu/battery → getBatteryLevel, isCharging
+        MethodChannel(messenger, "com.animewaifu/battery")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "getBatteryLevel" -> result.success(getBatteryLevel())
+                    "isCharging" -> result.success(isCharging())
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
     private fun enterPipMode(): Boolean {
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -650,33 +720,6 @@ class MainActivity : AudioServiceFragmentActivity() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true
         val pm = getSystemService(POWER_SERVICE) as PowerManager
         return pm.isIgnoringBatteryOptimizations(packageName)
-    }
-
-    private fun checkBatteryOptimizationOnFirstLaunch() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
-        
-        val prefs = getSharedPreferences("app_prefs", Context.MODE_PRIVATE)
-        val hasAsked = prefs.getBoolean("battery_optimization_asked", false)
-        
-        if (!hasAsked && !isIgnoringBatteryOptimizations()) {
-            // Show prompt after 3 seconds to avoid interfering with splash
-            android.os.Handler(mainLooper).postDelayed({
-                showBatteryOptimizationDialog()
-                prefs.edit().putBoolean("battery_optimization_asked", true).apply()
-            }, 3000)
-        }
-    }
-
-    private fun showBatteryOptimizationDialog() {
-        val builder = android.app.AlertDialog.Builder(this)
-        builder.setTitle("Enable Background Notifications")
-        builder.setMessage("Zero Two wants to send you messages even when the app is closed. Please allow unrestricted battery usage for the best experience.")
-        builder.setPositiveButton("Enable") { _, _ ->
-            requestIgnoreBatteryOptimizations()
-        }
-        builder.setNegativeButton("Later", null)
-        builder.setCancelable(true)
-        builder.show()
     }
 
     private fun requestIgnoreBatteryOptimizations() {

@@ -10,8 +10,7 @@ allprojects {
     }
 }
 
-// Force Flutter SDK to use symlink path (no spaces)
-System.setProperty("FLUTTER_ROOT", """C:\flutter""")
+// Let Flutter SDK path be resolved from local.properties
 
 val newBuildDir: Directory =
     rootProject.layout.buildDirectory
