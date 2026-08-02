@@ -109,101 +109,105 @@ class _ThoughtCapturePageState extends State<ThoughtCapturePage>
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => Container(
-          height: MediaQuery.of(ctx).size.height * 0.65,
-          decoration: const BoxDecoration(
-              color: V2Theme.surfaceLight,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(30))),
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                  child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.24),
-                          borderRadius: BorderRadius.circular(2)))),
-              const SizedBox(height: 20),
-              const Text('Capture Thought',
-                  style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white)),
-              const SizedBox(height: 24),
-              TextField(
-                  controller: contentController,
-                  style: const TextStyle(color: Colors.white),
-                  maxLines: 4,
-                  autofocus: true,
-                  decoration: InputDecoration(
-                      hintText: 'What\'s on your mind?',
-                      hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
-                      filled: true,
-                      fillColor: V2Theme.darkGlass,
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide.none))),
-              const SizedBox(height: 20),
-              Text('Mood/Type', style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
-              const SizedBox(height: 12),
-              Wrap(
-                  spacing: 8,
-                  children: _moods
-                      .where((m) => m != 'All')
-                      .map((m) => GestureDetector(
-                            onTap: () => setModalState(() => mood = m),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 10),
-                              decoration: BoxDecoration(
-                                gradient:
-                                    mood == m ? V2Theme.primaryGradient : null,
-                                color: mood == m ? null : V2Theme.darkGlass,
-                                borderRadius: BorderRadius.circular(20),
-                                border: mood == m
-                                    ? null
-                                    : Border.all(color: Colors.white12),
+        builder: (ctx, setModalState) => SingleChildScrollView(
+          padding: EdgeInsets.only(
+              bottom: MediaQuery.of(ctx).viewInsets.bottom),
+          child: Container(
+            height: MediaQuery.of(ctx).size.height * 0.65,
+            decoration: const BoxDecoration(
+                color: V2Theme.surfaceLight,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(30))),
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                    child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.24),
+                            borderRadius: BorderRadius.circular(2)))),
+                const SizedBox(height: 20),
+                const Text('Capture Thought',
+                    style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white)),
+                const SizedBox(height: 24),
+                TextField(
+                    controller: contentController,
+                    style: const TextStyle(color: Colors.white),
+                    maxLines: 4,
+                    autofocus: true,
+                    decoration: InputDecoration(
+                        hintText: 'What\'s on your mind?',
+                        hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
+                        filled: true,
+                        fillColor: V2Theme.darkGlass,
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide.none))),
+                const SizedBox(height: 20),
+                Text('Mood/Type', style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
+                const SizedBox(height: 12),
+                Wrap(
+                    spacing: 8,
+                    children: _moods
+                        .where((m) => m != 'All')
+                        .map((m) => GestureDetector(
+                              onTap: () => setModalState(() => mood = m),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 16, vertical: 10),
+                                decoration: BoxDecoration(
+                                  gradient:
+                                      mood == m ? V2Theme.primaryGradient : null,
+                                  color: mood == m ? null : V2Theme.darkGlass,
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: mood == m
+                                      ? null
+                                      : Border.all(color: Colors.white12),
+                                ),
+                                child: Text(m,
+                                    style: TextStyle(
+                                        color: mood == m
+                                            ? Colors.white
+                                            : Colors.white.withValues(alpha: 0.7))),
                               ),
-                              child: Text(m,
-                                  style: TextStyle(
-                                      color: mood == m
-                                          ? Colors.white
-                                          : Colors.white.withValues(alpha: 0.7))),
-                            ),
-                          ))
-                      .toList()),
-              const Spacer(),
-              SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                      onPressed: () {
-                        if (contentController.text.isEmpty) return;
-                        HapticFeedback.mediumImpact();
-                        final thought = CapturedThought(
-                            id: DateTime.now()
-                                .millisecondsSinceEpoch
-                                .toString(),
-                            content: contentController.text,
-                            mood: mood,
-                            createdAt: DateTime.now());
-                        if (!mounted) return;
-                        setState(() => _thoughts.insert(0, thought));
-                        _saveData();
-                        Navigator.pop(ctx);
-                        showSuccessSnackbar(context, 'Thought captured! 💭');
-                      },
-                      style: ElevatedButton.styleFrom(
-                          backgroundColor: V2Theme.primaryColor,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16))),
-                      child: const Text('Save',
-                          style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.bold)))),
-            ],
+                            ))
+                        .toList()),
+                const Spacer(),
+                SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                        onPressed: () {
+                          if (contentController.text.isEmpty) return;
+                          HapticFeedback.mediumImpact();
+                          final thought = CapturedThought(
+                              id: DateTime.now()
+                                  .millisecondsSinceEpoch
+                                  .toString(),
+                              content: contentController.text,
+                              mood: mood,
+                              createdAt: DateTime.now());
+                          if (!mounted) return;
+                          setState(() => _thoughts.insert(0, thought));
+                          _saveData();
+                          Navigator.pop(ctx);
+                          showSuccessSnackbar(context, 'Thought captured! 💭');
+                        },
+                        style: ElevatedButton.styleFrom(
+                            backgroundColor: V2Theme.primaryColor,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16))),
+                        child: const Text('Save',
+                            style: TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.bold)))),
+              ],
+            ),
           ),
         ),
       ),

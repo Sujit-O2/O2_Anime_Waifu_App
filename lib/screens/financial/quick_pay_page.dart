@@ -526,9 +526,8 @@ class _QuickPayPageState extends State<QuickPayPage>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _bg,
-      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: _bg,
         elevation: 0,
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios_new,
@@ -1279,7 +1278,7 @@ class _QuickPayPageState extends State<QuickPayPage>
   Widget _buildAddPayeeSheet(
       BuildContext sheetContext,
       void Function(void Function()) setSheetState) {
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsets.only(
           bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
       child: GlassmorphicContainer(
@@ -1368,7 +1367,7 @@ class _QuickPayPageState extends State<QuickPayPage>
   Widget _buildSetupMyUpiSheet(
       BuildContext sheetContext,
       void Function(void Function()) setSheetState) {
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsets.only(
           bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
       child: GlassmorphicContainer(
@@ -1473,7 +1472,7 @@ class _QuickPayPageState extends State<QuickPayPage>
   Widget _buildLogReceivedSheet(
       BuildContext sheetContext,
       void Function(void Function()) setSheetState) {
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsets.only(
           bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
       child: GlassmorphicContainer(
@@ -1571,7 +1570,7 @@ class _QuickPayPageState extends State<QuickPayPage>
     String upiId,
     String name,
   ) {
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsets.only(
           bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
       child: GlassmorphicContainer(
