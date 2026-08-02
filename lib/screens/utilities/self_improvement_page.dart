@@ -128,130 +128,134 @@ class _SelfImprovementPageState extends State<SelfImprovementPage>
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => Container(
-          height: MediaQuery.of(ctx).size.height * 0.75,
-          decoration: const BoxDecoration(
-              color: V2Theme.surfaceLight,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(30))),
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                  child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.24),
-                          borderRadius: BorderRadius.circular(2)))),
-              const SizedBox(height: 20),
-              const Text('Add Improvement',
-                  style: TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white)),
-              const SizedBox(height: 24),
-              TextField(
-                  controller: titleController,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: InputDecoration(
-                      hintText: 'Title',
-                      hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
-                      filled: true,
-                      fillColor: V2Theme.darkGlass,
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide.none))),
-              const SizedBox(height: 16),
-              TextField(
-                  controller: descController,
-                  style: const TextStyle(color: Colors.white),
-                  maxLines: 2,
-                  decoration: InputDecoration(
-                      hintText: 'Description',
-                      hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
-                      filled: true,
-                      fillColor: V2Theme.darkGlass,
-                      border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide.none))),
-              const SizedBox(height: 16),
-              Text('Type', style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
-              const SizedBox(height: 8),
-              Wrap(
-                  spacing: 8,
-                  children: ['habit', 'goal']
-                      .map((t) => ChoiceChip(
-                          label: Text(t == 'habit' ? 'Habit' : 'Goal'),
-                          selected: type == t,
-                          onSelected: (s) => setModalState(() => type = t),
-                          selectedColor: V2Theme.primaryColor,
-                          backgroundColor: V2Theme.darkGlass,
-                          labelStyle: TextStyle(
-                              color:
-                                  type == t ? Colors.white : Colors.white.withValues(alpha: 0.7))))
-                      .toList()),
-              const SizedBox(height: 16),
-              Text('Icon', style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
-              const SizedBox(height: 8),
-              Wrap(
-                  spacing: 8,
-                  children: [
-                    Icons.star,
-                    Icons.fitness_center,
-                    Icons.menu_book,
-                    Icons.self_improvement,
-                    Icons.code,
-                    Icons.brush
-                  ]
-                      .map((i) => GestureDetector(
-                            onTap: () => setModalState(() => icon = i),
-                            child: Container(
-                                padding: const EdgeInsets.all(12),
-                                decoration: BoxDecoration(
-                                    color: icon == i
-                                        ? V2Theme.primaryColor
-                                            .withValues(alpha: 0.3)
-                                        : V2Theme.darkGlass,
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: icon == i
-                                        ? Border.all(
-                                            color: V2Theme.primaryColor)
-                                        : null),
-                                child: Icon(icon, color: Colors.white)),
-                          ))
-                      .toList()),
-              const Spacer(),
-              SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                      onPressed: () {
-                        if (titleController.text.isEmpty) return;
-                        HapticFeedback.mediumImpact();
-                        final item = ImprovementItem(
-                            id: DateTime.now()
-                                .millisecondsSinceEpoch
-                                .toString(),
-                            title: titleController.text,
-                            description: descController.text,
-                            type: type,
-                            streak: 0,
-                            icon: icon,
-                            color: color);
-                        setState(() => _items.insert(0, item));
-                        _saveData();
-                        Navigator.pop(ctx);
-                        showSuccessSnackbar(context, 'Added! 💪');
-                      },
-                      style: ElevatedButton.styleFrom(
-                          backgroundColor: V2Theme.primaryColor,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16))),
-                      child: const Text('Add',
-                          style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.bold)))),
-            ],
+        builder: (ctx, setModalState) => SingleChildScrollView(
+          padding: EdgeInsets.only(
+              bottom: MediaQuery.of(ctx).viewInsets.bottom),
+          child: Container(
+            height: MediaQuery.of(ctx).size.height * 0.75,
+            decoration: const BoxDecoration(
+                color: V2Theme.surfaceLight,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(30))),
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                    child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.24),
+                            borderRadius: BorderRadius.circular(2)))),
+                const SizedBox(height: 20),
+                const Text('Add Improvement',
+                    style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white)),
+                const SizedBox(height: 24),
+                TextField(
+                    controller: titleController,
+                    style: const TextStyle(color: Colors.white),
+                    decoration: InputDecoration(
+                        hintText: 'Title',
+                        hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
+                        filled: true,
+                        fillColor: V2Theme.darkGlass,
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none))),
+                const SizedBox(height: 16),
+                TextField(
+                    controller: descController,
+                    style: const TextStyle(color: Colors.white),
+                    maxLines: 2,
+                    decoration: InputDecoration(
+                        hintText: 'Description',
+                        hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
+                        filled: true,
+                        fillColor: V2Theme.darkGlass,
+                        border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none))),
+                const SizedBox(height: 16),
+                Text('Type', style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
+                const SizedBox(height: 8),
+                Wrap(
+                    spacing: 8,
+                    children: ['habit', 'goal']
+                        .map((t) => ChoiceChip(
+                            label: Text(t == 'habit' ? 'Habit' : 'Goal'),
+                            selected: type == t,
+                            onSelected: (s) => setModalState(() => type = t),
+                            selectedColor: V2Theme.primaryColor,
+                            backgroundColor: V2Theme.darkGlass,
+                            labelStyle: TextStyle(
+                                color:
+                                    type == t ? Colors.white : Colors.white.withValues(alpha: 0.7))))
+                        .toList()),
+                const SizedBox(height: 16),
+                Text('Icon', style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
+                const SizedBox(height: 8),
+                Wrap(
+                    spacing: 8,
+                    children: [
+                      Icons.star,
+                      Icons.fitness_center,
+                      Icons.menu_book,
+                      Icons.self_improvement,
+                      Icons.code,
+                      Icons.brush
+                    ]
+                        .map((i) => GestureDetector(
+                              onTap: () => setModalState(() => icon = i),
+                              child: Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                      color: icon == i
+                                          ? V2Theme.primaryColor
+                                              .withValues(alpha: 0.3)
+                                          : V2Theme.darkGlass,
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: icon == i
+                                          ? Border.all(
+                                              color: V2Theme.primaryColor)
+                                          : null),
+                                  child: Icon(icon, color: Colors.white)),
+                            ))
+                        .toList()),
+                const Spacer(),
+                SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                        onPressed: () {
+                          if (titleController.text.isEmpty) return;
+                          HapticFeedback.mediumImpact();
+                          final item = ImprovementItem(
+                              id: DateTime.now()
+                                  .millisecondsSinceEpoch
+                                  .toString(),
+                              title: titleController.text,
+                              description: descController.text,
+                              type: type,
+                              streak: 0,
+                              icon: icon,
+                              color: color);
+                          setState(() => _items.insert(0, item));
+                          _saveData();
+                          Navigator.pop(ctx);
+                          showSuccessSnackbar(context, 'Added! 💪');
+                        },
+                        style: ElevatedButton.styleFrom(
+                            backgroundColor: V2Theme.primaryColor,
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(16))),
+                        child: const Text('Add',
+                            style: TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.bold)))),
+              ],
+            ),
           ),
         ),
       ),

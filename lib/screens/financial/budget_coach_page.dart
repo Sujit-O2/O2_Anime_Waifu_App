@@ -948,7 +948,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
   ) {
     final isIncome = _manualType == TransactionType.income;
     final color = isIncome ? _green : _red;
-    return Padding(
+    return SingleChildScrollView(
       padding: EdgeInsets.only(
           bottom: MediaQuery.of(sheetContext).viewInsets.bottom),
       child: GlassmorphicContainer(
