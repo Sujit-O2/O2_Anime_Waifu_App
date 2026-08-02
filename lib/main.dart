@@ -179,7 +179,10 @@ const Set<AppThemeMode> _activeThemeModes = {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  if (kDebugMode) debugPrint('O2TRACE: main start');
+  if (kDebugMode) {
+    _installLayoutErrorDump();
+    debugPrint('O2TRACE: main start');
+  }
   try {
     await Firebase.initializeApp();
     if (kDebugMode) debugPrint('O2TRACE: firebase ok');
@@ -330,6 +333,30 @@ Future<void> _restoreThemePreferences() async {
     if (kDebugMode)
       AppLogger.debug('Theme', 'Failed to restore theme preferences: $e\n$st');
   }
+}
+
+/// Debug-only: re-dumps the FULL widget tree (with the culprit widget named)
+/// for the first occurrence of each unique layout/render error, wrapped in
+/// findable markers. Flutter only prints the tree once per error type, and
+/// that first block can scroll out of the terminal — this guarantees we can
+/// always recover it.
+void _installLayoutErrorDump() {
+  final originalOnError = FlutterError.onError;
+  final seen = <String>{};
+  FlutterError.onError = (details) {
+    final signature = details.exceptionAsString().split('\n').first;
+    if (details.library == 'rendering library' ||
+        details.library == 'widgets library' ||
+        signature.contains('opacity') ||
+        signature.contains('overflow')) {
+      if (seen.add(signature)) {
+        debugPrint('══════ [LAYOUT-DUMP] $signature ══════');
+        FlutterError.dumpErrorToConsole(details);
+        debugPrint('══════ [LAYOUT-DUMP] END ══════');
+      }
+    }
+    originalOnError?.call(details);
+  };
 }
 
 void _disableRuntimeLogs() {
