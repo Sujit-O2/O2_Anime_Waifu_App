@@ -14,6 +14,7 @@ import android.net.NetworkCapabilities
 import android.net.Uri
 import android.net.wifi.WifiManager
 import android.bluetooth.BluetoothManager
+import android.media.AudioManager
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Environment
@@ -28,6 +29,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import android.view.KeyEvent
 import java.util.*
 
 class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
@@ -442,10 +444,33 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         }
     }
 
-    private fun mediaPlay(result: MethodChannel.Result) { result.success(true) }
-    private fun mediaPause(result: MethodChannel.Result) { result.success(true) }
-    private fun mediaNext(result: MethodChannel.Result) { result.success(true) }
-    private fun mediaPrevious(result: MethodChannel.Result) { result.success(true) }
+    private fun dispatchMediaKey(keyCode: Int) {
+        try {
+            val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
+            am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, keyCode))
+        } catch (_: Exception) {}
+    }
+
+    private fun mediaPlay(result: MethodChannel.Result) {
+        dispatchMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY)
+        result.success(true)
+    }
+
+    private fun mediaPause(result: MethodChannel.Result) {
+        dispatchMediaKey(KeyEvent.KEYCODE_MEDIA_PAUSE)
+        result.success(true)
+    }
+
+    private fun mediaNext(result: MethodChannel.Result) {
+        dispatchMediaKey(KeyEvent.KEYCODE_MEDIA_NEXT)
+        result.success(true)
+    }
+
+    private fun mediaPrevious(result: MethodChannel.Result) {
+        dispatchMediaKey(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+        result.success(true)
+    }
 
     @Suppress("DEPRECATION")
     private fun sendSms(call: MethodCall, result: MethodChannel.Result) {

@@ -60,3 +60,12 @@ package-lock.json
 
 # Claude
 .claude/
+.aider*
+
+# Platform scaffolding not used in this Android-only project
+ios/
+macos/
+windows/
+
+# Tool state
+.autohand/
