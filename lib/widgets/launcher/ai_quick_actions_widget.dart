@@ -225,11 +225,15 @@ class _ActionChip extends StatelessWidget {
           children: [
             Icon(icon, size: 14, color: const Color(0xFFFF2D6F)),
             const SizedBox(width: 6),
-            Text(label,
-                style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.85),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500)),
+            Flexible(
+              child: Text(label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.85),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w500)),
+            ),
           ],
         ),
       ),

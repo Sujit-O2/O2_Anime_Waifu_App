@@ -302,12 +302,15 @@
                 android:resource="@xml/waifu_widget_info" />
         </receiver>
 
-        <!-- Call Monitor Service — detects missed calls and auto-replies via SMS -->
+        <!-- Call Monitor Service — detects missed calls and auto-replies via SMS.
+             Uses dataSync type: phoneCall FGS type is gated behind
+             MANAGE_OWN_CALLS/default-dialer role on Android 15+, which this
+             app cannot hold, so startForeground() would throw. -->
         <service
             android:name=".CallMonitorService"
             android:enabled="true"
             android:exported="false"
-            android:foregroundServiceType="phoneCall|dataSync" />
+            android:foregroundServiceType="dataSync" />
 
         <!-- android_alarm_manager_plus: RebootBroadcastReceiver for alarm scheduling -->
         <receiver
