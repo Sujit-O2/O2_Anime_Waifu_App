@@ -17,7 +17,6 @@ const _allProviders = [
   'WaifuWeatherTimeWidgetProvider',
   'WaifuActionsHubWidgetProvider',
   'WaifuQuoteBannerWidgetProvider',
-  'WaifuWatchProgressWidgetProvider',
 ];
 
 class HomeWidgetService {
@@ -152,7 +151,6 @@ class HomeWidgetService {
       
       // Trigger a specific update for the lock screen activity provider
       await HomeWidget.updateWidget(
-        androidName: 'WaifuWatchProgressWidgetProvider', 
         iOSName: 'WaifuWatchProgressActivity'
       );
     } catch (e) {

@@ -124,9 +124,20 @@ class CertificatePinningClient extends http.BaseClient {
         httpRequest.headers.set(name, value);
       });
 
-      // Write request body
+       // Write request body. Use the raw pre-encoded bodyBytes instead of
+       // request.body / httpRequest.write(...):
+       //  - httpRequest.write(String) re-encodes with latin1 (dart:io's
+       //    default), which throws "Contains invalid characters." on any
+       //    non-ASCII content (emojis in prompts).
+       //  - request.body decodes + re-encodes, a pointless round trip.
+       // bodyBytes are already final UTF-8 bytes; HttpClientRequest.add()
+       // sends them verbatim.
       if (request is http.Request) {
-        httpRequest.write(request.body);
+        final bodyBytes = request.bodyBytes;
+        if (bodyBytes.isNotEmpty) {
+          httpRequest.contentLength = bodyBytes.length;
+          httpRequest.add(bodyBytes);
+        }
       } else if (request is http.MultipartRequest) {
         // SEC-004: For multipart requests, fall back to inner client
         // as Dart's HttpClient doesn't natively support multipart encoding.
@@ -152,12 +163,16 @@ class CertificatePinningClient extends http.BaseClient {
           test: (error) => error is Exception,
         ),
         response.statusCode,
-        contentLength: response.contentLength,
+        // Dart's HttpClientResponse.contentLength returns -1 when unknown;
+        // http.StreamedResponse rejects negative values.
+        contentLength:
+            response.contentLength >= 0 ? response.contentLength : null,
         headers: responseHeaders,
         reasonPhrase: response.reasonPhrase,
       );
-    } catch (e) {
-      AppLogger.error('CertPin', 'Request failed for ${request.url}', e);
+    } catch (e, stackTrace) {
+      AppLogger.error(
+          'CertPin', 'Request failed for ${request.url}', e, stackTrace);
       rethrow;
     } finally {
       httpClient.close();

@@ -15,12 +15,14 @@ class PerformanceMonitoringService {
 
   /// Log app launch event
   static Future<void> logAppLaunch() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
     try {
       await FirebaseFirestore.instance.collection('analytics_events').add({
         'event': 'app_launch',
         'timestamp': FieldValue.serverTimestamp(),
         'platform': Platform.operatingSystem,
-        'userId': FirebaseAuth.instance.currentUser?.uid ?? 'anonymous',
+        'userId': uid,
       });
     } catch (e) {
       if (kDebugMode) debugPrint('Error logging app launch: $e');
@@ -32,13 +34,15 @@ class PerformanceMonitoringService {
     required String? characterId,
     required int messageLength,
   }) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
     try {
       await FirebaseFirestore.instance.collection('analytics_events').add({
         'event': 'chat_sent',
         'characterId': characterId,
         'messageLength': messageLength,
         'timestamp': FieldValue.serverTimestamp(),
-        'userId': FirebaseAuth.instance.currentUser?.uid ?? 'anonymous',
+        'userId': uid,
       });
     } catch (e) {
       if (kDebugMode) debugPrint('Error logging chat sent: $e');
@@ -50,13 +54,15 @@ class PerformanceMonitoringService {
     required String featureName,
     required String screen,
   }) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
     try {
       await FirebaseFirestore.instance.collection('analytics_events').add({
         'event': 'feature_accessed',
         'featureName': featureName,
         'screen': screen,
         'timestamp': FieldValue.serverTimestamp(),
-        'userId': FirebaseAuth.instance.currentUser?.uid ?? 'anonymous',
+        'userId': uid,
       });
     } catch (e) {
       if (kDebugMode) debugPrint('Error logging feature accessed: $e');
@@ -69,6 +75,8 @@ class PerformanceMonitoringService {
     required String errorMessage,
     String? stackTrace,
   }) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
     try {
       await FirebaseFirestore.instance.collection('analytics_events').add({
         'event': 'error_occurred',
@@ -76,7 +84,7 @@ class PerformanceMonitoringService {
         'errorMessage': errorMessage,
         'stackTrace': stackTrace,
         'timestamp': FieldValue.serverTimestamp(),
-        'userId': FirebaseAuth.instance.currentUser?.uid ?? 'anonymous',
+        'userId': uid,
         'platform': Platform.operatingSystem,
       });
     } catch (e) {
@@ -89,12 +97,14 @@ class PerformanceMonitoringService {
     required String eventName,
     Map<String, dynamic>? metadata,
   }) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
     try {
       await FirebaseFirestore.instance.collection('analytics_events').add({
         'event': eventName,
         'metadata': metadata ?? {},
         'timestamp': FieldValue.serverTimestamp(),
-        'userId': FirebaseAuth.instance.currentUser?.uid ?? 'anonymous',
+        'userId': uid,
       });
     } catch (e) {
       if (kDebugMode) debugPrint('Error logging custom event: $e');

@@ -35,7 +35,9 @@ class GeofencingService {
 
   @pragma('vm:entry-point')
   static Future<void> _checkLocationTask() async {
-    WidgetsFlutterBinding.ensureInitialized();
+    // No WidgetsFlutterBinding.ensureInitialized() here: android_alarm_manager_plus
+    // already initializes the binding inside its own background callback
+    // dispatcher, so calling it again is redundant.
     if (kDebugMode) debugPrint('[Geofencing] Background check started...');
 
     final prefs = PrefsCache.instance;

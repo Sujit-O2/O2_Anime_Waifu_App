@@ -165,7 +165,7 @@ class SettingsProvider extends ChangeNotifier {
     'upcoming_events': true,
     'clock_face': true,
     'habit_tracker': true,
-    'weather_forecast': true,
+    'weather_forecast': false, // de-duped: weather already in Date+Weather row
     'news_headlines': true,
     'weather_card': false, // de-duped: shown in the Date+Weather row already
     'focus_mode': true,
@@ -185,7 +185,6 @@ class SettingsProvider extends ChangeNotifier {
     'zero_two_companion': 'medium',
     'tasks': 'medium',
     'countdown': 'small',
-    'weather_forecast': 'medium',
     'news_headlines': 'medium',
     'crypto_tracker': 'medium',
     'ai_insights': 'medium',
@@ -220,7 +219,6 @@ class SettingsProvider extends ChangeNotifier {
     'upcoming_events',
     'clock_face',
     'habit_tracker',
-    'weather_forecast',
     'news_headlines',
     'crypto_tracker',
     'ai_insights',
@@ -558,7 +556,11 @@ class SettingsProvider extends ChangeNotifier {
 
   Future<void> toggleLauncherWidget(String key) async {
     if (launcherWidgetsEnabled.containsKey(key)) {
-      launcherWidgetsEnabled[key] = !(launcherWidgetsEnabled[key] ?? true);
+      final enabling = !(launcherWidgetsEnabled[key] ?? true);
+      launcherWidgetsEnabled[key] = enabling;
+      if (enabling && !launcherWidgetOrder.contains(key)) {
+        launcherWidgetOrder.add(key);
+      }
       await saveLauncherWidgetSettings();
       notifyListeners();
     }
