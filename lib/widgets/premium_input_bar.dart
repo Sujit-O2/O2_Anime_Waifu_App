@@ -73,16 +73,14 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
       ..addListener(_updateWave);
     _chipCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 400));
-    _glowCtrl = AnimationController(
-        vsync: this, duration: const Duration(seconds: 2));
+    _glowCtrl =
+        AnimationController(vsync: this, duration: const Duration(seconds: 2));
     // Only start glow when listening — started in didUpdateWidget
 
     _sendMorph =
         CurvedAnimation(parent: _sendMorphCtrl, curve: Curves.easeInOut);
-    _chipSlide =
-        CurvedAnimation(parent: _chipCtrl, curve: Curves.easeOutBack);
-    _chipFade =
-        CurvedAnimation(parent: _chipCtrl, curve: Curves.easeOut);
+    _chipSlide = CurvedAnimation(parent: _chipCtrl, curve: Curves.easeOutBack);
+    _chipFade = CurvedAnimation(parent: _chipCtrl, curve: Curves.easeOut);
 
     _hasText = widget.controller.text.trim().isNotEmpty;
     widget.controller.addListener(_onTextChanged);
@@ -138,14 +136,15 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
 
     final hasReplies =
         widget.smartReplies.isNotEmpty || widget.onSurpriseMe != null;
-    final hadReplies =
-        old.smartReplies.isNotEmpty || old.onSurpriseMe != null;
+    final hadReplies = old.smartReplies.isNotEmpty || old.onSurpriseMe != null;
 
     if (hasReplies && !hadReplies) {
       _showChips = true;
       _chipCtrl.forward(from: 0);
     } else if (!hasReplies && hadReplies) {
-      _chipCtrl.reverse().then((_) { if (mounted) setState(() => _showChips = false); });
+      _chipCtrl.reverse().then((_) {
+        if (mounted) setState(() => _showChips = false);
+      });
     } else if (widget.smartReplies != old.smartReplies && hasReplies) {
       _chipCtrl.forward(from: 0);
     }
@@ -356,7 +355,8 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
           border: InputBorder.none,
           focusedBorder: InputBorder.none,
           enabledBorder: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         ),
       ),
     );
@@ -452,9 +452,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
                     ScaleTransition(scale: anim, child: child),
                 child: widget.isListening
                     ? const Icon(Icons.stop_rounded,
-                        key: ValueKey('stop'),
-                        color: Colors.white,
-                        size: 20)
+                        key: ValueKey('stop'), color: Colors.white, size: 20)
                     : isSend
                         ? const Icon(Icons.send_rounded,
                             key: ValueKey('send'),
@@ -505,8 +503,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
                           borderRadius: BorderRadius.circular(20),
                           color: accent.withValues(alpha: 0.15),
                           border: Border.all(
-                              color: accent.withValues(alpha: 0.35),
-                              width: 1),
+                              color: accent.withValues(alpha: 0.35), width: 1),
                         ),
                         child: Text(
                           reply,
@@ -607,8 +604,8 @@ class _ThinkingIndicatorState extends State<ThinkingIndicator>
         if (mounted) ctrl.forward();
       });
       _ctrls.add(ctrl);
-      _anims.add(Tween<double>(begin: 0, end: -6).animate(
-          CurvedAnimation(parent: ctrl, curve: Curves.easeInOut)));
+      _anims.add(Tween<double>(begin: 0, end: -6)
+          .animate(CurvedAnimation(parent: ctrl, curve: Curves.easeInOut)));
     }
   }
 

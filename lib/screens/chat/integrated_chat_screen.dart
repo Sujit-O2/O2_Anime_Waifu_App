@@ -869,9 +869,12 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
           ),
           child: SafeArea(
             top: false,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
+              child: Transform.translate(
+                offset: const Offset(-14, 0),
+                child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
                 // ── Mic button with glass effect ──────────────────────────
                 GestureDetector(
                   onTap: _isBusy || _isSubmitting ? null : _toggleMic,
@@ -1033,6 +1036,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
                   child: AnimatedBuilder(
                     animation: _sendBounceAnim,
                     builder: (_, __) => Transform.scale(
+                      alignment: Alignment.centerLeft,
                       scale: _sendBounceAnim.value,
                       child: Container(
                         width: 48,
@@ -1105,6 +1109,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
                 ),
               ],
             ),
+          ),
           ),
         ),
       ),

@@ -114,11 +114,18 @@ class _ConversationContextWidgetState
                 color: Colors.white.withValues(alpha: 0.5),
                 fontSize: 11)),
         const Spacer(),
-        Text(value,
+        Expanded(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            overflow: TextOverflow.ellipsis,
+            maxLines: 1,
             style: GoogleFonts.outfit(
                 color: Colors.white.withValues(alpha: 0.85),
                 fontSize: 11,
-                fontWeight: FontWeight.w500)),
+                fontWeight: FontWeight.w500),
+          ),
+        ),
       ],
     );
   }
