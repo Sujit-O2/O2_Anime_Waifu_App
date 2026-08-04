@@ -445,7 +445,7 @@ class MainActivity : AudioServiceFragmentActivity() {
     }
 
     /**
-     * Registers the com.animewaifu/* MethodChannels that RealWorldPresenceEngine
+     * Registers the com.animewaifu. MethodChannels that RealWorldPresenceEngine
      * and ContextAwarenessService call from Dart. Without these handlers,
      * every invokeMethod call throws MissingPluginException.
      *
