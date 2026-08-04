@@ -254,9 +254,9 @@ class AppLockWrapperState extends State<AppLockWrapper>
           tween: Tween(begin: 0.0, end: 1.0),
           duration: entranceDuration,
           curve: Curves.easeOutBack,
-           builder: (_, val, child) => Transform.scale(
-             scale: 0.72 + val * 0.28,
-             child: Opacity(opacity: val.clamp(0.0, 1.0), child: child),
+          builder: (_, val, child) => Transform.scale(
+            scale: 0.72 + val * 0.28,
+            child: Opacity(opacity: val.clamp(0.0, 1.0), child: child),
           ),
           child: Semantics(
             label: 'App locked',
@@ -406,7 +406,8 @@ class AppLockWrapperState extends State<AppLockWrapper>
             fillColor: Colors.white.withValues(alpha: 0.06),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+              borderSide:
+                  BorderSide(color: Colors.white.withValues(alpha: 0.15)),
             ),
           ),
         ),
@@ -427,7 +428,8 @@ class AppLockWrapperState extends State<AppLockWrapper>
                   _pinController.clear();
                 });
               },
-              child: Text('Back', style: GoogleFonts.outfit(color: Colors.white54)),
+              child: Text('Back',
+                  style: GoogleFonts.outfit(color: Colors.white54)),
             ),
             const Spacer(),
             ElevatedButton(
@@ -435,10 +437,13 @@ class AppLockWrapperState extends State<AppLockWrapper>
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.pinkAccent,
                 foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
               ),
-              child: Text('Unlock', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+              child: Text('Unlock',
+                  style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
             ),
           ],
         ),

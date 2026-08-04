@@ -60,8 +60,7 @@ class EnhancedChatTheme {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final yesterday = today.subtract(const Duration(days: 1));
-    final msgDate =
-        DateTime(timestamp.year, timestamp.month, timestamp.day);
+    final msgDate = DateTime(timestamp.year, timestamp.month, timestamp.day);
 
     if (msgDate == today) {
       return 'Today ${_formatHour(timestamp)}';
@@ -149,9 +148,8 @@ class _AnimatedBubbleState extends State<_AnimatedBubble>
         position: _slideAnim,
         child: ScaleTransition(
           scale: _scaleAnim,
-          alignment: widget.isUser
-              ? Alignment.centerRight
-              : Alignment.centerLeft,
+          alignment:
+              widget.isUser ? Alignment.centerRight : Alignment.centerLeft,
           child: GestureDetector(
             onLongPress: () {
               HapticFeedback.mediumImpact();
@@ -279,9 +277,7 @@ class _BubbleContainer extends StatelessWidget {
                 Text(
                   text,
                   style: GoogleFonts.outfit(
-                    color: isUser
-                        ? Colors.white
-                        : theme.colorScheme.onSurface,
+                    color: isUser ? Colors.white : theme.colorScheme.onSurface,
                     fontSize: 15,
                     fontWeight: isUser ? FontWeight.w600 : FontWeight.w500,
                     height: 1.55,
@@ -399,7 +395,8 @@ class _QuickReplyChipsState extends State<_QuickReplyChips>
               opacity: CurvedAnimation(
                 parent: _ctrl,
                 curve: Interval(
-                  delay, (delay + 0.5).clamp(0.0, 1.0),
+                  delay,
+                  (delay + 0.5).clamp(0.0, 1.0),
                   curve: Curves.easeOut,
                 ),
               ),
@@ -456,8 +453,10 @@ class _QuickReplyChipState extends State<_QuickReplyChip> {
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                theme.colorScheme.primary.withValues(alpha: _pressed ? 0.2 : 0.1),
-                theme.colorScheme.primary.withValues(alpha: _pressed ? 0.08 : 0.03),
+                theme.colorScheme.primary
+                    .withValues(alpha: _pressed ? 0.2 : 0.1),
+                theme.colorScheme.primary
+                    .withValues(alpha: _pressed ? 0.08 : 0.03),
               ],
             ),
             borderRadius: BorderRadius.circular(22),
