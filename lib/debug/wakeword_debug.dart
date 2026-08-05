@@ -2,75 +2,177 @@ import 'package:anime_waifu/utils/load_wakeword_code.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
-/// Simple developer debug page for wake-word state and manual triggers.
-class WakewordDebugPage extends StatelessWidget {
+/// Developer debug page for the wake-word engine.
+///
+/// Open via the toolbar debug button (route name: `wakeDebug`). Uses the
+/// [WakeWordService] singleton directly, exposing running state plus
+/// Start / Stop / Restart / Test-trigger controls so the full wake -> STT ->
+/// assistant tunnel can be verified on-device without speaking.
+class WakewordDebugPage extends StatefulWidget {
   const WakewordDebugPage({super.key});
 
   @override
+  State<WakewordDebugPage> createState() => _WakewordDebugPageState();
+}
+
+class _WakewordDebugPageState extends State<WakewordDebugPage> {
+  final svc = WakeWordService();
+
+  Future<void> _start() async {
+    try {
+      await svc.start();
+      _snack(svc.isRunning
+          ? 'Wake engine started'
+          : 'Wake engine not initialised — enable wake word in settings first');
+    } catch (e) {
+      _snack('Start failed: $e');
+    }
+    setState(() {});
+  }
+
+  Future<void> _stop() async {
+    await svc.stop();
+    _snack('Wake engine stopped');
+    setState(() {});
+  }
+
+  Future<void> _restart() async {
+    await svc.stop();
+    await _start();
+  }
+
+  void _testTrigger() {
+    svc.testTriggerByIndex(0);
+    _snack('Manual trigger fired (index 0)');
+  }
+
+  void _snack(String msg) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final svc = ModalRoute.of(context)?.settings.arguments as WakeWordService?;
-
-    final keywords = svc?.loadedKeywords ?? [];
-
+    final keywords = svc.loadedKeywords;
+    final running = svc.isRunning;
+    final debug = WakeWordService.enableDebugLogging;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Wakeword Debug'),
         centerTitle: true,
+        actions: [
+          if (kDebugMode)
+            IconButton(
+              tooltip: 'Toggle verbose logs',
+              icon: Icon(
+                  debug ? Icons.bug_report_rounded : Icons.bug_report_outlined),
+              onPressed: () {
+                WakeWordService.enableDebugLogging = !debug;
+                setState(() {});
+              },
+            )
+        ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Loaded Keywords',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            const Text('Engine State',
+                style: TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 10,
+              children: [
+                _statusChip(
+                    'Running', running, running ? Colors.green : Colors.red),
+                _statusChip('Debug logs', debug,
+                    debug ? Colors.amber : Colors.grey),
+              ],
             ),
+            const SizedBox(height: 20),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                ElevatedButton.icon(
+                  onPressed: running ? null : _start,
+                  icon: const Icon(Icons.play_arrow_rounded),
+                  label: const Text('Start'),
+                ),
+                ElevatedButton.icon(
+                  onPressed: running ? _stop : null,
+                  icon: const Icon(Icons.stop_rounded),
+                  label: const Text('Stop'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _restart,
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: const Text('Restart'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _testTrigger,
+                  icon: const Icon(Icons.mic_rounded),
+                  label: const Text('Test trigger'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 24),
+            const Text('Loaded Keywords',
+                style: TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             if (keywords.isEmpty)
-              const Text('No keywords available (service not passed).')
+              const Text('No keywords available (service not initialised).')
             else
-              for (var i = 0; i < keywords.length; i++)
-                ListTile(
-                  title: Text(keywords[i].split('/').last),
-                  trailing: ElevatedButton(
-                    onPressed: svc == null
-                        ? null
-                        : () {
-                            try {
-                              svc.testTriggerByIndex(i);
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Triggered: $i')),
-                              );
-                            } catch (e) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Trigger error: $e')),
-                              );
-                            }
-                          },
-                    child: const Text('Test'),
-                  ),
-                ),
-            const SizedBox(height: 16),
-            const Text(
-              'Notes',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-            ),
+              ...keywords.asMap().entries.map((e) => ListTile(
+                    leading: const CircleAvatar(child: Icon(Icons.mic_none_rounded)),
+                    title: Text(e.value.split('/').last),
+                    trailing: ElevatedButton(
+                      onPressed: () {
+                        svc.testTriggerByIndex(e.key);
+                        _snack('Triggered: ${e.key}');
+                      },
+                      child: const Text('Test'),
+                    ),
+                  )),
+            const SizedBox(height: 24),
+            const Text('Notes',
+                style:
+                    TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: 6),
-            const Text(
-              'Use the app toolbar debug button to open this page. '
-              'Manual triggers call the running WakeWordService callback.',
+            Text(
+              'Toggle "Debug logs" and speak "Zerotwo" to watch [WakeWord] '
+              'Prob= logs in `flutter logs | grep WakeWord`.\n\n'
+              'Use "Test trigger" to fire the wake callback directly — this '
+              'proves the wake -> STT -> assistant tunnel without the ONNX '
+              'model, isolating detection from response.',
+              style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
             ),
             const SizedBox(height: 12),
             if (kDebugMode)
-              const Text('Debug mode: ON')
-            else
-              const Text('Debug mode: OFF'),
+              const Text('Debug mode: ON',
+                  style: TextStyle(color: Colors.amberAccent)),
           ],
         ),
       ),
     );
   }
+
+  Widget _statusChip(String label, bool on, Color color) => Chip(
+        avatar: CircleAvatar(
+            backgroundColor: color.withValues(alpha: 0.2),
+            child: Icon(Icons.circle_rounded,
+                size: 12, color: on ? color : Colors.grey)),
+        label: Text(label,
+            style: TextStyle(
+                color: on ? color : Colors.white70, fontSize: 12)),
+        backgroundColor:
+            Colors.white.withValues(alpha: on ? 0.1 : 0.05),
+        side: BorderSide(
+            color: (on ? color : Colors.white30).withValues(alpha: 0.3)),
+      );
 }
-
-
