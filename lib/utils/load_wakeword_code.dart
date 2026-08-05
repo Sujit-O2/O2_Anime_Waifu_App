@@ -3,43 +3,58 @@ import 'dart:isolate';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode, visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 
+import 'package:anime_waifu/services/wake/wake_confirmation_engine.dart';
+
 // ══════════════════════════════════════════════════════════════════════════════
-// WakeWordService — zerotwo_v3.onnx
+// WakeWordService — zerotwo_livekit.onnx
 //
 // Model spec (confirmed by ONNX runtime inspection):
-//   INPUT  : 'melspectrogram'  shape=[1, 1, 80, 100]  float32
-//   OUTPUT : 'logits'          shape=[1, 2]            float32
+//   INPUT  : 'melspectrogram'  float32, shape [1, 3, 80, 100]
+//     channel 0 = mel-spectrogram (dB), 80 mel bins, 100 frames
+//     channel 1 = delta  (1st derivative, Savitzky-Golay, width=9)
+//     channel 2 = delta-delta (2nd derivative, Savitzky-Golay, width=9)
+//   OUTPUT : 'logits'  float32, shape [1, 2]   (0=neg / 1=wake "Zerotwo")
 //
-// Feature pipeline (MUST match training):
-//   • 16 kHz mono audio, sliding 1.0-sec window (16 000 samples)
-//   • n_fft=512, hop_length=160, n_mels=80, fmin=0, fmax=8000
-//   • Hann window, center=True
-//   • Power → dB: 10*log10(max(S, 1e-10)), ref=max
-//   • Global mean/std normalisation → shape [80, 100]
-//   • Reshape to [1, 1, 80, 100] float32, pass as 'melspectrogram'
+// Feature pipeline (MUST match training notebook — librosa 0.11):
+//   • 16 kHz mono audio, padded/trimmed to exactly 1.0 s (16 000 samples)
+//   • librosa.melspectrogram: n_fft=512, hop=160, win_length=400,
+//     n_mels=80, fmin=0, fmax=8000, periodic Hann, center=True ZERO-pad
+//   • Slaney mel scale with logstep = 27/ln(2) ≈ 38.96 (librosa Slaney) and
+//     continuous-frequency ramps (librosa.filters.mel math)
+//   • Power → dB: 10*log10((S + 1e-9) / max(S)), top_db=80  (power_to_db
+//     in librosa ≥0.11 does NOT square its input)
+//   • delta / delta-delta via scipy.signal.savgol_filter(width=9, deriv=order,
+//     mode='interp') — edges = polyfit through the first/last 9 frames
+//   • PER-CHANNEL normalisation: (c - c.mean()) / (c.std() + 1e-9) over ALL
+//     101 frames, then keep the first 100 → (1, 3, 80, 100) float32
 //   • wakeProb = softmax(logits)[1]
+//
+// Detection thresholds (training recommended):
+//   • Detection threshold: 0.55
+//   • Confirmation: 3 consecutive detections above threshold
+//   • Sliding window step: 0.5 s (5 chunks of 100 ms)
 // ══════════════════════════════════════════════════════════════════════════════
 
 typedef WakeWordCallback = void Function(int keywordIndex);
 
 class WakeWordService {
-  // ── Singleton pattern ─────────────────────────────────────────────────────
+  // ── Singleton ─────────────────────────────────────────────────────────────
   static WakeWordService? _instance;
   factory WakeWordService() => _instance ??= WakeWordService._();
   WakeWordService._();
 
   // ── Model asset ──────────────────────────────────────────────────────────
-  static const String _modelAsset = 'assets/wakeword/zerotwo_v3.onnx';
+  static const String _modelAsset = 'assets/wakeword/zerotwo_livekit.onnx';
 
   // ── ONNX session ─────────────────────────────────────────────────────────
   final OnnxRuntime _ort = OnnxRuntime();
   OrtSession? _session;
 
-  // ── Audio channel (native Android AudioRecord @16 kHz) ───────────────────
+  // ── Audio channel (native Android AudioRecord @16 kHz, 100 ms chunks) ────
   static const EventChannel _audioChannel =
       EventChannel('com.example.anime_waifu/wake_audio');
   StreamSubscription<dynamic>? _audioSub;
@@ -53,45 +68,38 @@ class WakeWordService {
   WakeWordCallback? _onDetected;
 
   // ── Sliding audio window ──────────────────────────────────────────────────
-  // Window: 1.0 s = 16 000 samples @ 16 kHz  (matches training DURATION_SEC=1.0)
-  // 16000/160 = 100 STFT frames → take first 100 for model input [1,1,80,100]
+  /// 1.0 s = 16 000 samples @ 16 kHz  (matches training DURATION_SEC=1.0)
   static const int _sampleRate = 16000;
-  static const int _windowSamples = 16000; // 1.0 sec — MUST match training
+  static const int _windowSamples = 16000;
   final Float32List _audioWindow = Float32List(_windowSamples);
   int _chunksReceived = 0;
   int _chunksSinceLastInference = 0;
-  static const int _inferenceStrideChunks = 2;
+  static const int _warmupChunks = 10;   // first second to fill a full window
+  static const int _inferenceStrideChunks = 5; // 0.5 s step (5 × 100 ms)
 
-  // Mel-spectrogram params — defined locally in static _buildMelTensor().
-  // Kept here for use in _log messages only:
+  // ── Mel / model dims ─────────────────────────────────────────────────────
   static const int _nMels = 80;
-  static const int _targetFrames = 100; // 1.0 sec at 100 frames/sec
+  static const int _targetFrames = 100; // 1.0 s @ 100 frames / sec
 
-  // ── Multi-threshold confirmation engine ──────────────────────────────────
-  // Thresholds are mutable — set via setStrictMode().
-  //
-  // NOTE: the previous defaults (pass=0.78, floor=0.55) were low enough that
-  // ordinary conversation cleared the bar and fired the wake word constantly —
-  // which is exactly what caused the assistant popup to reappear every few
-  // seconds. Raised to sane values so only a real "Zero Two" utterance fires.
+  // ── Detection thresholds + confirmation engine ───────────────────────────
+  // Relaxed defaults match the training recommended settings (0.55 / 3 consecutive).
+  double _detectionThreshold = 0.55;
   double _fastPassThreshold = 0.92;
-  double _detectFloor = 0.70;
-  int _confirmWindow = 8;
-  int _confirmQuorum = 4;
-  double _varianceCap = 0.020;
-  final Float64List _confirmBuf = Float64List(8); // matches _confirmWindow
-  int _confirmCount = 0;
-  int _confirmWriteIndex = 0;
-  bool _isStrictMode = false;
+  int _consecutiveNeeded = 3;
+  Duration _cooldown = const Duration(seconds: 4);
+  late WakeConfirmationEngine _engine = _buildEngine();
+
+  WakeConfirmationEngine _buildEngine() => WakeConfirmationEngine(
+        threshold: _detectionThreshold,
+        fastPassThreshold: _fastPassThreshold,
+        consecutiveNeeded: _consecutiveNeeded,
+        cooldown: _cooldown,
+      );
 
   // ── Energy gate ────────────────────────────────────────────────────────────
-  double _energyFloor = 0.003;
+  double _energyFloor = 0.004;
 
-  // ── Cooldown after a trigger ──────────────────────────────────────────────
-  Duration _cooldown = const Duration(seconds: 4);
-  DateTime? _lastTrigger;
-
-  // ── Recent audio buffer (2-sec window for STT hand-off) ──────────────────
+  // ── Recent audio buffer (2 s window for STT hand-off) ─────────────────────
   static const int _recentAudioCapacity = _sampleRate * 2;
   final Float32List _recentAudioRing = Float32List(_recentAudioCapacity);
   int _recentAudioWriteIndex = 0;
@@ -107,7 +115,6 @@ class WakeWordService {
   Float32List getRecentAudio() {
     final result = Float32List(_recentAudioCount);
     if (_recentAudioCount == 0) return result;
-
     final start =
         (_recentAudioWriteIndex - _recentAudioCount) % _recentAudioCapacity;
     for (int i = 0; i < _recentAudioCount; i++) {
@@ -117,36 +124,32 @@ class WakeWordService {
   }
 
   static bool enableDebugLogging = kDebugMode;
+  bool _isStrictMode = false;
 
   // ── Strict / Relaxed mode ─────────────────────────────────────────────────
   /// Adjusts detection thresholds. Call before start() or while running.
-  /// [strict] = true  → fewer false positives (higher thresholds)
-  /// [strict] = false → easier to trigger (current defaults)
+  /// [strict] = true  → fewer false positives (higher thresholds, longer cooldown)
+  /// [strict] = false → training defaults (0.55 / 3 consecutive)
   void setStrictMode(bool strict) {
     _isStrictMode = strict;
     if (strict) {
-      _fastPassThreshold = 0.88;   // was 0.78
-      _detectFloor = 0.65;         // was 0.55
-      _confirmWindow = 8;          // keep at 8 — buffer sized to match
-      _confirmQuorum = 5;          // was 3
-      _varianceCap = 0.018;        // was 0.025
-      _energyFloor = 0.006;        // was 0.003
-      _cooldown = const Duration(seconds: 5); // was 4s
+      _detectionThreshold = 0.60;
+      _fastPassThreshold = 0.95;
+      _consecutiveNeeded = 3;
+      _cooldown = const Duration(seconds: 5);
+      _energyFloor = 0.006;
     } else {
-      // "Relaxed" is still meant to detect the wake word, not all speech.
+      _detectionThreshold = 0.55;
       _fastPassThreshold = 0.92;
-      _detectFloor = 0.70;
-      _confirmWindow = 8;
-      _confirmQuorum = 4;
-      _varianceCap = 0.020;
-      _energyFloor = 0.004;
+      _consecutiveNeeded = 3;
       _cooldown = const Duration(seconds: 4);
+      _energyFloor = 0.004;
     }
-    _clearConfirmation();
+    _engine = _buildEngine();
     _log('Thresholds updated → ${strict ? 'STRICT' : 'RELAXED'} '
-        '(pass=$_fastPassThreshold floor=$_detectFloor '
-        'quorum=$_confirmQuorum/$_confirmWindow '
-        'varCap=$_varianceCap energy=$_energyFloor)');
+        '(threshold=$_detectionThreshold fastPass=$_fastPassThreshold '
+        'consecutive=$_consecutiveNeeded cooldown=${_cooldown.inSeconds}s '
+        'energy=$_energyFloor)');
   }
 
   // ── Public API ────────────────────────────────────────────────────────────
@@ -164,7 +167,8 @@ class WakeWordService {
     try {
       _session = await _ort.createSessionFromAsset(_modelAsset);
       _initialized = true;
-      _log('zerotwo_v3.onnx loaded ✅  [in=$_nMels×$_targetFrames → out=2]');
+      _log('zerotwo_livekit.onnx loaded ✅  '
+          '[in=(1,3,$_nMels,$_targetFrames) → out=(1,2)]');
     } catch (e) {
       _initialized = false;
       _log('init FAILED: $e');
@@ -190,28 +194,29 @@ class WakeWordService {
     _audioWindow.fillRange(0, _audioWindow.length, 0.0);
     _chunksReceived = 0;
     _chunksSinceLastInference = 0;
-    _clearConfirmation();
     _inferenceInFlight = false;
+    _engine.reset();
     _recentAudioWriteIndex = 0;
     _recentAudioCount = 0;
     _restartTimer?.cancel();
 
     await _audioSub?.cancel();
     _audioSub = _audioChannel.receiveBroadcastStream().listen(
-      _onAudioChunk,
-      onError: (dynamic e) {
-        _log('Audio error: $e');
-        _running = false;
-        _scheduleRestart();
-      },
-      onDone: () {
-        _log('Audio stream ended unexpectedly');
-        _running = false;
-        _scheduleRestart();
-      },
-    );
+          _onAudioChunk,
+          onError: (dynamic e) {
+            _log('Audio error: $e');
+            _running = false;
+            _scheduleRestart();
+          },
+          onDone: () {
+            _log('Audio stream ended unexpectedly');
+            _running = false;
+            _scheduleRestart();
+          },
+        );
     _running = true;
-    _log('STARTED — listening for "Zerotwo"');
+    _log('STARTED — listening for "Zerotwo" '
+        '(threshold=$_detectionThreshold consecutive=$_consecutiveNeeded)');
   }
 
   Future<void> stop() async {
@@ -221,7 +226,7 @@ class WakeWordService {
     final sub = _audioSub;
     _audioSub = null;
     await sub?.cancel();
-    _clearConfirmation();
+    _engine.reset();
     _inferenceInFlight = false;
     _log('STOPPED');
   }
@@ -263,7 +268,6 @@ class WakeWordService {
           samples[i] = byteData.getInt16(i * 2, Endian.little) / 32768.0;
         }
       } else if (data is List) {
-        // Fallback for older buffered data if any
         samples = Float32List(data.length);
         for (int i = 0; i < data.length; i++) {
           samples[i] = ((data[i] as num?)?.toDouble() ?? 0.0)
@@ -277,7 +281,7 @@ class WakeWordService {
 
       _appendRecentAudio(samples);
 
-      // Slide window
+      // Slide the 1.0 s window forward by [incoming] samples.
       final incoming = samples.length;
       if (incoming < _windowSamples) {
         final shift = _windowSamples - incoming;
@@ -293,31 +297,26 @@ class WakeWordService {
       }
 
       _chunksReceived++;
-      // Wait until buffer is ~full (10 chunks ≈ first second)
-      if (_chunksReceived < 10) return;
+      // Wait until the window is full (~first second) before inferring.
+      if (_chunksReceived < _warmupChunks) return;
 
-      // Rate-limit inference to keep continuous listening light on the CPU.
+      // Rate-limit inference (0.5 s step).
       _chunksSinceLastInference++;
-      if (_chunksSinceLastInference < _inferenceStrideChunks) {
-        return;
-      }
+      if (_chunksSinceLastInference < _inferenceStrideChunks) return;
       _chunksSinceLastInference = 0;
-
       if (_inferenceInFlight) return;
 
-      // Energy gate — skip silence. Run it only for inference candidates so
-      // quiet rooms do not spend every audio chunk scanning the full window.
+      // Energy gate — skip silence.
       final rms = _computeRms(_audioWindow);
       if (enableDebugLogging && kDebugMode && _chunksReceived % 20 == 0) {
         _logV('RMS=${rms.toStringAsFixed(5)} (floor=$_energyFloor)');
       }
       if (rms < _energyFloor) {
-        _clearConfirmation();
+        _engine.reset();
         return;
       }
 
       _inferenceInFlight = true;
-
       final copy = Float32List.fromList(_audioWindow);
       unawaited(_processAsync(copy, rms));
     } catch (e) {
@@ -338,7 +337,6 @@ class WakeWordService {
       _recentAudioCount = _recentAudioCapacity;
       return;
     }
-
     final firstPart =
         math.min(incoming, _recentAudioCapacity - _recentAudioWriteIndex);
     _recentAudioRing.setRange(
@@ -346,12 +344,10 @@ class WakeWordService {
       _recentAudioWriteIndex + firstPart,
       samples,
     );
-
     final remaining = incoming - firstPart;
     if (remaining > 0) {
       _recentAudioRing.setRange(0, remaining, samples, firstPart);
     }
-
     _recentAudioWriteIndex =
         (_recentAudioWriteIndex + incoming) % _recentAudioCapacity;
     _recentAudioCount =
@@ -369,7 +365,6 @@ class WakeWordService {
   Future<void> _processAsync(Float32List audio, double rms) async {
     try {
       if (!_running || _session == null) return;
-      // Isolate.run works with static methods in Dart 3+
       final tensor = await Isolate.run(() => _buildMelTensor(audio));
       await _runInference(tensor, rms);
     } catch (e, st) {
@@ -383,14 +378,10 @@ class WakeWordService {
     if (!_running || _session == null) return;
     OrtValue? input;
     try {
-      // Pass Float32List directly (supported typed data — no .toList() needed)
-      // Shape: [batch=1, channels=1, mel_bins=80, time_frames=96]
-      input = await OrtValue.fromList(melTensor, [1, 1, _nMels, _targetFrames]);
-
+      // Shape MUST be [1, 3, 80, 100] (mel + delta + delta-delta).
+      input = await OrtValue.fromList(melTensor, [1, 3, _nMels, _targetFrames]);
       final outputs = await _session!.run({'melspectrogram': input});
 
-      // Parse logits [1, 2] -> softmax -> P(wake)
-      // asList() on shape [1,2] returns [[l0, l1]]
       final logitsOut = outputs['logits'] ?? outputs.values.first;
       final raw = await logitsOut.asList();
 
@@ -404,8 +395,6 @@ class WakeWordService {
           l1 = (inner[0] as num).toDouble();
         }
       }
-
-      // Release output OrtValues (native memory)
       for (final v in outputs.values) {
         try {
           await v.dispose();
@@ -414,22 +403,20 @@ class WakeWordService {
         }
       }
 
-      // Softmax
       final maxLogit = math.max(l0, l1);
       final exp0 = math.exp(l0 - maxLogit);
       final exp1 = math.exp(l1 - maxLogit);
       final wakeProb = exp1 / (exp0 + exp1);
 
       if (enableDebugLogging && kDebugMode) {
-        _logV(
-            'Prob=${wakeProb.toStringAsFixed(4)}  RMS=${rms.toStringAsFixed(4)}');
+        _logV('Prob=${wakeProb.toStringAsFixed(4)}  RMS=${rms.toStringAsFixed(4)} '
+            'engine=${_engine.lastReason}');
       }
 
       _processConfirmation(wakeProb);
     } catch (e) {
       _log('Inference error: $e');
     } finally {
-      // Always release input tensor memory
       try {
         await input?.dispose();
       } catch (e) {
@@ -439,70 +426,15 @@ class WakeWordService {
   }
 
   void _processConfirmation(double wakeProb) {
-    // Cooldown check
-    if (_lastTrigger != null &&
-        DateTime.now().difference(_lastTrigger!) < _cooldown) {
-      return;
-    }
-
-    // Tier 1: Fast-pass
-    if (wakeProb >= _fastPassThreshold) {
-      _log(
-          '🚀 FAST-PASS (prob=${wakeProb.toStringAsFixed(4)} ≥ $_fastPassThreshold)');
-      _clearConfirmation();
+    if (_engine.process(wakeProb)) {
+      _log('🔊 "Zerotwo" DETECTED '
+          '(prob=${wakeProb.toStringAsFixed(4)} reason=${_engine.lastReason})');
       _fire();
-      return;
     }
-
-    // Tier 2: Accumulate for temporal confirmation
-    if (wakeProb >= _detectFloor) {
-      _confirmBuf[_confirmWriteIndex] = wakeProb;
-      _confirmWriteIndex = (_confirmWriteIndex + 1) % _confirmWindow;
-      if (_confirmCount < _confirmWindow) _confirmCount++;
-
-      if (_confirmCount >= _confirmQuorum) {
-        var aboveFloor = 0;
-        var sum = 0.0;
-        final count = _confirmCount;
-        for (int i = 0; i < count; i++) {
-          final p = _confirmBuf[i];
-          if (p >= _detectFloor) aboveFloor++;
-          sum += p;
-        }
-        final mean = sum / count;
-        double varSum = 0;
-        for (int i = 0; i < count; i++) {
-          final p = _confirmBuf[i];
-          varSum += (p - mean) * (p - mean);
-        }
-        final stdDev = math.sqrt(varSum / count);
-
-        if (enableDebugLogging && kDebugMode) {
-          _logV('Confirming: $aboveFloor/$count above floor '
-              'stdDev=${stdDev.toStringAsFixed(4)} cap=$_varianceCap');
-        }
-
-        if (aboveFloor >= _confirmQuorum && stdDev <= _varianceCap) {
-          _log('✅ CONFIRMED ($aboveFloor/$count, '
-              'stdDev=${stdDev.toStringAsFixed(4)})');
-          _clearConfirmation();
-          _fire();
-        }
-      }
-    } else {
-      // Tier 3: Below floor — decay buffer
-      _clearConfirmation();
-    }
-  }
-
-  void _clearConfirmation() {
-    _confirmCount = 0;
-    _confirmWriteIndex = 0;
   }
 
   void _fire() {
     if (!_running || _onDetected == null) return;
-    _lastTrigger = DateTime.now();
     _log('🔊 "Zerotwo" DETECTED');
     try {
       _onDetected!(0);
@@ -512,65 +444,54 @@ class WakeWordService {
   }
 
   // ══════════════════════════════════════════════════════════════════════════
-  // FEATURE EXTRACTION — Pure Dart mel-spectrogram [1, 1, 80, 96]
+  // FEATURE EXTRACTION — Pure Dart mel-spectrogram + SG delta → [1, 3, 80, 100]
   //
-  // MUST MATCH training script 06_train.py EXACTLY:
-  //   sr=16000, n_fft=512, hop_length=160, win_length=400, n_mels=80
-  //   mel = librosa.feature.melspectrogram(y, sr, n_mels, n_fft, hop, win)
-  //   mel_db = librosa.power_to_db(mel + 1e-9, ref=np.max)
-  //   mel_db = (mel_db - mel_db.mean()) / (mel_db.std() + 1e-9)  ← GLOBAL
-  //   mel_db = mel_db[:, :96]  ← FIRST 96 frames
+  // Matches training (librosa): sr=16000, n_fft=512, hop_length=160,
+  // win_length=400, n_mels=80, n_frames=100, power_to_db(ref=max, top_db=80),
+  // savgol_filter width=9 (mode='interp') for delta/order-2, PER-CHANNEL
+  // normalisation, stack [mel, delta, delta-delta].
   // ══════════════════════════════════════════════════════════════════════════
 
   static Float32List _buildMelTensor(Float32List audio) {
     const int nFft = 512;
     const int hopLength = 160;
-    const int winLength = 400; // 25ms window — MUST match training
+    const int winLength = 400;
     const int nMels = 80;
-    const int targetFrames = 100;
-    const int halfFft = nFft ~/ 2 + 1; // 257
+    const int nFrames = 100;
     const int sampleRate = 16000;
+    const int halfFft = nFft ~/ 2 + 1; // 257
+    const int targetSamples = nFrames * hopLength; // 16000 (1.0 s)
 
-    // 1. Hann window of length winLength, zero-padded to nFft
-    //    librosa uses win_length=400 centered inside n_fft=512
+    // 1. Pad/trim to exactly 1.0 s.
+    final y = Float64List(targetSamples);
+    final take = audio.length < targetSamples ? audio.length : targetSamples;
+    for (int i = 0; i < take; i++) {
+      y[i] = audio[i];
+    }
+
+    // 2. Hann window of length winLength, zero-padded to nFft (librosa center=True).
     final hann = Float64List(nFft); // zero-initialized
     const padLeft = (nFft - winLength) ~/ 2; // 56
     for (int i = 0; i < winLength; i++) {
       hann[padLeft + i] = 0.5 * (1.0 - math.cos(2.0 * math.pi * i / winLength));
     }
-
-    // 2. Centre-pad (librosa center=True, mode='reflect')
     const padLen = nFft ~/ 2; // 256
-    final paddedLen = audio.length + 2 * padLen;
+    final paddedLen = y.length + 2 * padLen;
     final padded = Float64List(paddedLen);
-    // Reflect left
-    for (int i = 0; i < padLen; i++) {
-      final srcIdx = padLen - i;
-      padded[i] = srcIdx < audio.length ? audio[srcIdx] : 0.0;
-    }
-    // Centre copy
-    for (int i = 0; i < audio.length; i++) {
-      padded[padLen + i] = audio[i];
-    }
-    // Reflect right
-    for (int i = 0; i < padLen; i++) {
-      final srcIdx = audio.length - 2 - i;
-      padded[padLen + audio.length + i] = srcIdx >= 0 ? audio[srcIdx] : 0.0;
+    // Zero-pad both sides (librosa center=True uses mode='constant' by default).
+    for (int i = 0; i < y.length; i++) {
+      padded[padLen + i] = y[i];
     }
 
-    // 3. Mel filters + STFT. Apply filters frame-by-frame so we do not keep
-    // the full [257 x frames] power spectrogram in memory.
-    final nFrames = 1 + audio.length ~/ hopLength;
-    final melFilters = _computeMelFiltersSlaney(
-        nMels, nFft, sampleRate, 0.0, sampleRate / 2.0);
+    // 3. STFT + mel filterbank (power) → melSpec[m][f]
+    final nFramesRaw = 1 + y.length ~/ hopLength; // 101
+    final filters =
+        _computeMelFiltersSlaney(nMels, nFft, sampleRate, 0.0, sampleRate / 2.0);
     final melSpec =
-        List<Float64List>.generate(nMels, (_) => Float64List(nFrames));
+        List<Float64List>.generate(nMels, (_) => Float64List(nFramesRaw));
     final frameR = Float64List(nFft);
     final frameI = Float64List(nFft);
     final powerFrame = Float64List(halfFft);
-    double globalMax = 1e-10;
-
-    // Twiddle factors for FFT
     final twR = Float64List(nFft ~/ 2);
     final twI = Float64List(nFft ~/ 2);
     for (int i = 0; i < nFft ~/ 2; i++) {
@@ -578,8 +499,8 @@ class WakeWordService {
       twR[i] = math.cos(a);
       twI[i] = math.sin(a);
     }
-
-    for (int frame = 0; frame < nFrames; frame++) {
+    double globalMax = 1e-10;
+    for (int frame = 0; frame < nFramesRaw; frame++) {
       final start = frame * hopLength;
       for (int i = 0; i < nFft; i++) {
         final idx = start + i;
@@ -587,77 +508,271 @@ class WakeWordService {
         frameR[i] = s * hann[i];
         frameI[i] = 0.0;
       }
-
       _fft(frameR, frameI, nFft, twR, twI);
-
       for (int k = 0; k < halfFft; k++) {
         powerFrame[k] = frameR[k] * frameR[k] + frameI[k] * frameI[k];
       }
-
       for (int m = 0; m < nMels; m++) {
-        final filter = melFilters[m];
+        final filter = filters[m];
         double sum = 0;
         for (int k = 0; k < halfFft; k++) {
           sum += filter[k] * powerFrame[k];
         }
-        sum += 1e-9; // Match: power_to_db(mel + 1e-9, ...)
+        sum += 1e-9; // match power_to_db(mel + 1e-9, ref=max)
         melSpec[m][frame] = sum;
         if (sum > globalMax) globalMax = sum;
       }
     }
 
-    // Convert to dB: 10 * log10(S / ref) where ref = globalMax
+    // 4. dB: 10*log10(p / globalMax), top_db=80
     for (int m = 0; m < nMels; m++) {
-      for (int f = 0; f < nFrames; f++) {
+      for (int f = 0; f < nFramesRaw; f++) {
         double db = 10.0 * math.log(melSpec[m][f] / globalMax) / math.ln10;
-        if (db < -80.0) db = -80.0; // top_db=80 (librosa default)
+        if (db < -80.0) db = -80.0;
         melSpec[m][f] = db;
       }
     }
 
-    // 6. GLOBAL normalization: (mel_db - mean) / (std + 1e-9)
-    //    This is THE critical difference — training uses GLOBAL, not per-channel
-    final int totalElements = nMels * nFrames;
-    double globalMean = 0;
+    // 5. delta (1st) + delta-delta (2nd) via Savitzky-Golay, width=9, mode='interp',
+    //    applied per mel-bin along the time axis.
+    final delta1 =
+        List<Float64List>.generate(nMels, (_) => Float64List(nFramesRaw));
+    final delta2 =
+        List<Float64List>.generate(nMels, (_) => Float64List(nFramesRaw));
     for (int m = 0; m < nMels; m++) {
-      for (int f = 0; f < nFrames; f++) {
-        globalMean += melSpec[m][f];
-      }
-    }
-    globalMean /= totalElements;
-
-    double globalVar = 0;
-    for (int m = 0; m < nMels; m++) {
-      for (int f = 0; f < nFrames; f++) {
-        final d = melSpec[m][f] - globalMean;
-        globalVar += d * d;
-      }
-    }
-    final globalStd = math.sqrt(globalVar / totalElements);
-    final stdSafe = globalStd < 1e-9 ? 1e-9 : globalStd;
-
-    for (int m = 0; m < nMels; m++) {
-      for (int f = 0; f < nFrames; f++) {
-        melSpec[m][f] = (melSpec[m][f] - globalMean) / stdSafe;
-      }
+      _savgolDeltaInto(melSpec[m], delta1[m], 9, 1);
+      _savgolDeltaInto(melSpec[m], delta2[m], 9, 2);
     }
 
-    // 7. Pack into [1, 1, nMels, targetFrames] = 7680 floats
-    //    Take FIRST 96 frames (training: mel_db[:, :target_frames])
-    final result = Float32List(nMels * targetFrames);
-    for (int m = 0; m < nMels; m++) {
-      for (int f = 0; f < targetFrames; f++) {
-        result[m * targetFrames + f] =
-            f < nFrames ? melSpec[m][f].toDouble() : 0.0;
+    // 6. Stack 3 channels, PER-CHANNEL norm computed over ALL nFramesRaw frames
+    //    (librosa stats over the full [1,3,80,101] tensor), then keep the first
+    //    nFrames → pack [1,3,80,100].
+    final result = Float32List(3 * nMels * nFrames); // 24000
+    final channels = <List<Float64List>>[melSpec, delta1, delta2];
+    int dst = 0;
+    for (int c = 0; c < 3; c++) {
+      final ch = channels[c];
+      double mean = 0, sumSq = 0;
+      int count = 0;
+      for (int m = 0; m < nMels; m++) {
+        for (int f = 0; f < nFramesRaw; f++) {
+          final v = ch[m][f];
+          mean += v;
+          sumSq += v * v;
+          count++;
+        }
+      }
+      mean /= count;
+      double variance = sumSq / count - mean * mean;
+      if (variance < 0) variance = 0;
+      final std = math.sqrt(variance);
+      final stdSafe = std + 1e-9;
+      for (int m = 0; m < nMels; m++) {
+        for (int f = 0; f < nFrames; f++) {
+          result[dst++] = ((ch[m][f] - mean) / stdSafe).toDouble();
+        }
       }
     }
-
     return result;
   }
 
-  static void _fft(
-      Float64List r, Float64List im, int n, Float64List twR, Float64List twI) {
-    // Bit-reversal
+  /// Savitzky-Golay derivative of `series` (length n) into `out` (length n),
+  /// matching scipy.signal.savgol_filter(series, window, polyorder=order,
+  /// deriv=order, mode='interp'). `order` is 1 (delta) or 2 (delta-delta).
+  ///
+  /// Strategy (matches scipy): build coefficients `c` once, pad `series` at
+  /// both edges by polynomial extrapolation of the nearest full window
+  /// (mode='interp'), then apply the centered convolution
+  /// `out[t] = Σ_k c[k] · padded[t + k]`.
+  static void _savgolDeltaInto(
+      Float64List series, Float64List out, int width, int order) {
+    final n = series.length;
+    final m = (width - 1) ~/ 2;
+    if (n == 0) return;
+    if (n < width) {
+      out.fillRange(0, n, 0.0);
+      return;
+    }
+    final coeffs = _savgolCoeffs(width, order, order);
+
+    // 'interp' padding: extrapolate the polynomial fit of the nearest edge
+    // window to the m samples just outside each boundary.
+    final pad = _interpPad(series, m, order);
+    final padded = Float64List(n + 2 * m);
+    for (int i = 0; i < m; i++) {
+      padded[i] = pad[i];
+    }
+    for (int i = 0; i < n; i++) {
+      padded[m + i] = series[i];
+    }
+    for (int i = 0; i < m; i++) {
+      padded[m + n + i] = pad[m + i];
+    }
+
+    for (int t = 0; t < n; t++) {
+      double acc = 0;
+      for (int k = 0; k < width; k++) {
+        acc += coeffs[k] * padded[t + k];
+      }
+      out[t] = acc;
+    }
+  }
+
+  /// Builds 2*m boundary samples for mode='interp': the left `m` are a
+  /// polynomial extrapolation of the first `2m+1` samples, the right `m` of the
+  /// last `2m+1` samples (same as scipy savgol_filter edge handling).
+  static Float64List _interpPad(Float64List series, int m, int order) {
+    final pad = Float64List(2 * m);
+    final xs = List<double>.generate(2 * m + 1, (i) => i.toDouble());
+    final cl = _polyFit(xs, series.sublist(0, 2 * m + 1), order);
+    for (int i = 0; i < m; i++) {
+      pad[i] = _polyVal(cl, -(m - i).toDouble());
+    }
+    final cr =
+        _polyFit(xs, series.sublist(series.length - (2 * m + 1)), order);
+    for (int i = 0; i < m; i++) {
+      pad[m + i] = _polyVal(cr, (2 * m + 1 + i).toDouble());
+    }
+    return pad;
+  }
+
+  /// Savitzky-Golay coefficients for a centered window of length `window`,
+  /// polynomial order `polyorder`, derivative order `deriv`. Matches
+  /// scipy.signal.savgol_coeffs(window, polyorder, deriv=deriv).
+  static List<double> _savgolCoeffs(int window, int polyorder, int deriv) {
+    final m = (window - 1) ~/ 2;
+    final xs = List<double>.generate(window, (i) => (i - m).toDouble());
+    final a = List.generate(
+        window, (i) => List<double>.generate(polyorder + 1, (j) => 0.0));
+    for (int i = 0; i < window; i++) {
+      double p = 1.0;
+      for (int j = 0; j <= polyorder; j++) {
+        a[i][j] = p;
+        p *= xs[i];
+      }
+    }
+    // Normal equations: (A^T A) w = A^T e_deriv  ; coeffs = A w * factorial(deriv)
+    final ata = _matMul(_transpose(a), a); // (p+1 x p+1)
+    final rhs = List<double>.filled(polyorder + 1, 0.0);
+    rhs[deriv] = 1.0;
+    final w = _solve(ata, rhs);
+    final coeffs = List<double>.filled(window, 0.0);
+    double fact = 1.0;
+    for (int k = 2; k <= deriv; k++) {
+      fact *= k;
+    }
+    for (int i = 0; i < window; i++) {
+      double s = 0;
+      for (int j = 0; j <= polyorder; j++) {
+        s += a[i][j] * w[j];
+      }
+      coeffs[i] = s * fact;
+    }
+    return coeffs;
+  }
+
+  static List<double> _polyFit(
+      List<double> xs, List<double> ys, int degree) {
+    final p = degree + 1;
+    final a = List.generate(
+        xs.length, (i) => List<double>.generate(p, (j) => 0.0));
+    for (int i = 0; i < xs.length; i++) {
+      double v = 1.0;
+      for (int j = 0; j < p; j++) {
+        a[i][j] = v;
+        v *= xs[i];
+      }
+    }
+    final ata = _matMul(_transpose(a), a);
+    final aty = List<double>.filled(p, 0.0);
+    for (int j = 0; j < p; j++) {
+      double s = 0;
+      for (int i = 0; i < xs.length; i++) {
+        s += a[i][j] * ys[i];
+      }
+      aty[j] = s;
+    }
+    return _solve(ata, aty);
+  }
+
+  static double _polyVal(List<double> coef, double x) {
+    double v = 0;
+    for (int j = coef.length - 1; j >= 0; j--) {
+      v = v * x + coef[j];
+    }
+    return v;
+  }
+
+  static List<List<double>> _transpose(List<List<double>> m) {
+    final rows = m.length, cols = m[0].length;
+    final t = List.generate(cols, (_) => List<double>.filled(rows, 0.0));
+    for (int i = 0; i < rows; i++) {
+      for (int j = 0; j < cols; j++) {
+        t[j][i] = m[i][j];
+      }
+    }
+    return t;
+  }
+
+  static List<List<double>> _matMul(List<List<double>> a, List<List<double>> b) {
+    final r = a.length, n = b[0].length, k = b.length;
+    final out = List.generate(r, (_) => List<double>.filled(n, 0.0));
+    for (int i = 0; i < r; i++) {
+      for (int j = 0; j < n; j++) {
+        double s = 0;
+        for (int x = 0; x < k; x++) {
+          s += a[i][x] * b[x][j];
+        }
+        out[i][j] = s;
+      }
+    }
+    return out;
+  }
+
+  static List<double> _solve(List<List<double>> a, List<double> b) {
+    final n = a.length;
+    // Augmented copy.
+    final m = List.generate(n, (i) {
+      final row = List<double>.filled(n + 1, 0.0);
+      for (int j = 0; j < n; j++) {
+        row[j] = a[i][j];
+      }
+      row[n] = b[i];
+      return row;
+    });
+    for (int col = 0; col < n; col++) {
+      // Partial pivot.
+      int piv = col;
+      double best = m[col][col].abs();
+      for (int r = col + 1; r < n; r++) {
+        if (m[r][col].abs() > best) {
+          best = m[r][col].abs();
+          piv = r;
+        }
+      }
+      if (piv != col) {
+        final tmp = m[col];
+        m[col] = m[piv];
+        m[piv] = tmp;
+      }
+      final pv = m[col][col];
+      if (pv.abs() < 1e-14) {
+        // Singular — fall back to zeros (degenerate input).
+        return List<double>.filled(n, 0.0);
+      }
+      for (int r = 0; r < n; r++) {
+        if (r == col) continue;
+        final factor = m[r][col] / pv;
+        for (int c = col; c <= n; c++) {
+          m[r][c] -= factor * m[col][c];
+        }
+      }
+    }
+    return List<double>.generate(n, (i) => m[i][n] / m[i][i]);
+  }
+
+  static void _fft(Float64List r, Float64List im, int n,
+      Float64List twR, Float64List twI) {
     int j = 0;
     for (int i = 0; i < n - 1; i++) {
       if (i < j) {
@@ -675,7 +790,6 @@ class WakeWordService {
       }
       j += k;
     }
-    // Butterfly
     int step = 1;
     while (step < n) {
       final half = step;
@@ -697,15 +811,15 @@ class WakeWordService {
     }
   }
 
-  /// Slaney-scale mel filter bank — matches librosa.filters.mel default
-  /// (NOT HTK scale — librosa uses Slaney by default unless htk=True)
+  /// Slaney-scale mel filter bank — matches librosa.filters.mel ≥0.11
+  /// (NOT HTK scale). Uses librosa Slaney logstep = 27/ln(2) ≈ 38.96; the
+  /// FFT-bin sampling is a direct lookup, so filter edges match librosa.
   static List<Float64List> _computeMelFiltersSlaney(
       int nMels, int nFft, int sr, double fMin, double fMax) {
-    // Slaney mel scale: linear below 1kHz, log above
     double hzToMel(double hz) {
       const double minLogHz = 1000.0;
-      const double minLogMel = 15.0; // 1000/200*3
-      const double logStep = 27.0 / math.ln2; // ~38.96
+      const double minLogMel = 15.0;
+      const double logStep = 27.0 / math.ln2; // 27 / ln(2) ≈ 38.96 (librosa Slaney)
       if (hz < minLogHz) return 3.0 * hz / 200.0;
       return minLogMel + math.log(hz / minLogHz) * logStep;
     }
@@ -713,7 +827,7 @@ class WakeWordService {
     double melToHz(double mel) {
       const double minLogHz = 1000.0;
       const double minLogMel = 15.0;
-      const double logStep = 27.0 / math.ln2;
+      const double logStep = 27.0 / math.ln2; // 27 / ln(2) ≈ 38.96 (librosa Slaney)
       if (mel < minLogMel) return 200.0 * mel / 3.0;
       return minLogHz * math.exp((mel - minLogMel) / logStep);
     }
@@ -721,41 +835,34 @@ class WakeWordService {
     final melMin = hzToMel(fMin);
     final melMax = hzToMel(fMax);
     final nPoints = nMels + 2;
-
-    // Evenly spaced in mel, then convert back to Hz
     final melPts = List<double>.generate(
         nPoints, (i) => melMin + i * (melMax - melMin) / (nPoints - 1));
     final hzPts = melPts.map(melToHz).toList();
 
-    // Convert Hz to FFT bin indices
     final halfFft = nFft ~/ 2 + 1;
-    final bins = hzPts
-        .map((hz) => ((hz * nFft) / sr).floor().clamp(0, halfFft - 1))
-        .toList();
+    final fftBins = List<double>.generate(halfFft, (k) => k * sr / nFft);
 
-    // Build triangular filters with Slaney normalization (area = 1)
+    // librosa: for each filter m, fftfreqs ∈ [freqs[m], freqs[m+2]] get the
+    // triangular weights
+    //   lower = (fftFreq - fL) / (fC - fL)        for fL ≤ f ≤ fC
+    //   upper = (fR - fftFreq) / (fR - fC)        for fC ≤ f ≤ fR
+    //   weight = (f ≤ fC ? lower : upper) * norm, clipped at 0.
     final filters =
         List<Float64List>.generate(nMels, (_) => Float64List(halfFft));
-
     for (int m = 0; m < nMels; m++) {
-      final fL = bins[m];
-      final fC = bins[m + 1];
-      final fR = bins[m + 2];
-
-      // Slaney normalization: 2 / (hzPts[m+2] - hzPts[m])
-      final norm = 2.0 / (hzPts[m + 2] - hzPts[m]);
-
-      // Rising slope
-      if (fC > fL) {
-        for (int k = fL; k < fC && k < halfFft; k++) {
-          filters[m][k] = (k - fL) / (fC - fL) * norm;
-        }
-      }
-      // Falling slope
-      if (fR > fC) {
-        for (int k = fC; k <= fR && k < halfFft; k++) {
-          filters[m][k] = (fR - k) / (fR - fC) * norm;
-        }
+      final fL = hzPts[m];
+      final fC = hzPts[m + 1];
+      final fR = hzPts[m + 2];
+      final norm = 2.0 / (fR - fL);
+      final fdl = fC - fL;
+      final fdh = fR - fC;
+      for (int k = 0; k < halfFft; k++) {
+        final hz = fftBins[k];
+        if (hz < fL || hz > fR) continue;
+        final lower = (hz - fL) / fdl;
+        final upper = (fR - hz) / fdh;
+        final weight = (hz <= fC ? lower : upper).clamp(0.0, 1.0) * norm;
+        filters[m][k] = weight;
       }
     }
     return filters;
@@ -773,4 +880,37 @@ class WakeWordService {
       debugPrint('[WakeWord] $msg');
     }
   }
+
+  // ── Test-only facades (no ONNX runtime / audio channel required) ──────────
+  /// Pure function: builds the [1, 3, 80, 100] feature tensor from 16 kHz PCM.
+  @visibleForTesting
+  static Float32List buildMelTensorForTest(Float32List audio) =>
+      _buildMelTensor(audio);
+
+  /// SG coefficients exposed for unit testing against scipy reference values.
+  @visibleForTesting
+  static List<double> savgolCoeffsForTest(int width, int order, int deriv) =>
+      _savgolCoeffs(width, order, deriv);
+
+  /// Runs the SG delta/delta-delta pipeline on an arbitrary series (test only).
+  @visibleForTesting
+  static Float64List savgolDeltaForTest(Float64List series, int width, int order) {
+    final out = Float64List(series.length);
+    _savgolDeltaInto(series, out, width, order);
+    return out;
+  }
+
+  /// Drives the confirmation engine with a synthetic probability (test only).
+  @visibleForTesting
+  bool testProcessProbability(double prob) => _engine.process(prob);
+
+  /// Force-set the detection callback so a test can observe `_fire()`.
+  @visibleForTesting
+  void setTestCallback(WakeWordCallback cb) {
+    _onDetected = cb;
+    _initialized = true;
+  }
+
+  @visibleForTesting
+  int get testFireCount => _engine.fireCount;
 }
