@@ -59,6 +59,14 @@ class WakeWordService {
       EventChannel('com.example.anime_waifu/wake_audio');
   StreamSubscription<dynamic>? _audioSub;
 
+  // ── Detection broadcast stream (string label, for UI listeners) ───────────
+  final StreamController<String> _detectionController =
+      StreamController<String>.broadcast();
+
+  /// Emits the detected keyword label (e.g. 'zerotwo') each time the wake
+  /// word fires. Subscribe via [WakeWordService().onDetected.listen(…)].
+  Stream<String> get onDetected => _detectionController.stream;
+
   // ── State ─────────────────────────────────────────────────────────────────
   bool _running = false;
   bool _initialized = false;
@@ -241,6 +249,11 @@ class WakeWordService {
     _session = null;
     _initialized = false;
     _onDetected = null;
+    // Clear singleton so a fresh instance can be created if needed.
+    _instance = null;
+    try {
+      await _detectionController.close();
+    } catch (_) {}
   }
 
   // ── Private: audio pipeline ───────────────────────────────────────────────
@@ -250,7 +263,11 @@ class WakeWordService {
     _restartTimer = Timer(const Duration(seconds: 2), () {
       if (!_running && _initialized && _onDetected != null) {
         _log('Auto-restarting...');
-        unawaited(start());
+        unawaited(
+          start().catchError((Object e) {
+            _log('Auto-restart failed: $e');
+          }),
+        );
       }
     });
   }
@@ -308,8 +325,8 @@ class WakeWordService {
 
       // Energy gate — skip silence.
       final rms = _computeRms(_audioWindow);
-      if (enableDebugLogging && kDebugMode && _chunksReceived % 20 == 0) {
-        _logV('RMS=${rms.toStringAsFixed(5)} (floor=$_energyFloor)');
+      if (enableDebugLogging && _chunksReceived % 20 == 0) {
+        _logV('chunk=$_chunksReceived rms=${rms.toStringAsFixed(5)} (floor=$_energyFloor)');
       }
       if (rms < _energyFloor) {
         _engine.reset();
@@ -408,9 +425,10 @@ class WakeWordService {
       final exp1 = math.exp(l1 - maxLogit);
       final wakeProb = exp1 / (exp0 + exp1);
 
-      if (enableDebugLogging && kDebugMode) {
-        _logV('Prob=${wakeProb.toStringAsFixed(4)}  RMS=${rms.toStringAsFixed(4)} '
-            'engine=${_engine.lastReason}');
+      if (enableDebugLogging) {
+        _logV('chunk=$_chunksReceived prob=${wakeProb.toStringAsFixed(4)} '
+            'logits=[${l0.toStringAsFixed(3)},${l1.toStringAsFixed(3)}] '
+            'rms=${rms.toStringAsFixed(4)} engine=${_engine.lastReason}');
       }
 
       _processConfirmation(wakeProb);
@@ -436,6 +454,11 @@ class WakeWordService {
   void _fire() {
     if (!_running || _onDetected == null) return;
     _log('🔊 "Zerotwo" DETECTED');
+    // Broadcast to stream listeners (e.g. UI snackbar in IntegratedChatScreen).
+    final label = _labels.isNotEmpty ? _labels[0] : 'zerotwo';
+    if (!_detectionController.isClosed) {
+      _detectionController.add(label);
+    }
     try {
       _onDetected!(0);
     } catch (e) {
@@ -580,10 +603,11 @@ class WakeWordService {
   /// matching scipy.signal.savgol_filter(series, window, polyorder=order,
   /// deriv=order, mode='interp'). `order` is 1 (delta) or 2 (delta-delta).
   ///
-  /// Strategy (matches scipy): build coefficients `c` once, pad `series` at
-  /// both edges by polynomial extrapolation of the nearest full window
-  /// (mode='interp'), then apply the centered convolution
-  /// `out[t] = Σ_k c[k] · padded[t + k]`.
+  /// scipy convolution: `out[t] = Σ_k c[k]·series[t + m - k]` for t ∈ [m, n-m)
+  /// where `c = savgol_coeffs`. The Dart normal-equation kernel is `−c` for
+  /// ODD derivative orders (antisymmetric) and `c` for EVEN orders, hence the
+  /// parity `sign`. Edges use scipy's mode='interp': polyval at the edge
+  /// positions of the polynomial fit through the first/last window.
   static void _savgolDeltaInto(
       Float64List series, Float64List out, int width, int order) {
     final n = series.length;
@@ -595,45 +619,38 @@ class WakeWordService {
     }
     final coeffs = _savgolCoeffs(width, order, order);
 
-    // 'interp' padding: extrapolate the polynomial fit of the nearest edge
-    // window to the m samples just outside each boundary.
-    final pad = _interpPad(series, m, order);
-    final padded = Float64List(n + 2 * m);
-    for (int i = 0; i < m; i++) {
-      padded[i] = pad[i];
-    }
-    for (int i = 0; i < n; i++) {
-      padded[m + i] = series[i];
-    }
-    for (int i = 0; i < m; i++) {
-      padded[m + n + i] = pad[m + i];
-    }
-
-    for (int t = 0; t < n; t++) {
+    final double sign = (order % 2 == 1) ? -1.0 : 1.0;
+    for (int t = m; t < n - m; t++) {
       double acc = 0;
       for (int k = 0; k < width; k++) {
-        acc += coeffs[k] * padded[t + k];
+        acc += coeffs[k] * series[t + m - k];
       }
-      out[t] = acc;
+      out[t] = sign * acc;
+    }
+
+    // Edges (scipy mode='interp'): fit the edge window and evaluate polyval of
+    // its `order`-th derivative at out positions 0..m-1 and n-m..n-1.
+    final xs = List<double>.generate(width, (i) => i.toDouble());
+    var pL = _polyFit(xs, series.sublist(0, width), order);
+    for (int d = 0; d < order; d++) {
+      pL = _polyDer(pL);
+    }
+    for (int i = 0; i < m; i++) {
+      out[i] = _polyVal(pL, i.toDouble());
+    }
+    var pR = _polyFit(xs, series.sublist(n - width), order);
+    for (int d = 0; d < order; d++) {
+      pR = _polyDer(pR);
+    }
+    for (int i = 0; i < m; i++) {
+      out[n - m + i] = _polyVal(pR, (m + 1 + i).toDouble());
     }
   }
 
-  /// Builds 2*m boundary samples for mode='interp': the left `m` are a
-  /// polynomial extrapolation of the first `2m+1` samples, the right `m` of the
-  /// last `2m+1` samples (same as scipy savgol_filter edge handling).
-  static Float64List _interpPad(Float64List series, int m, int order) {
-    final pad = Float64List(2 * m);
-    final xs = List<double>.generate(2 * m + 1, (i) => i.toDouble());
-    final cl = _polyFit(xs, series.sublist(0, 2 * m + 1), order);
-    for (int i = 0; i < m; i++) {
-      pad[i] = _polyVal(cl, -(m - i).toDouble());
-    }
-    final cr =
-        _polyFit(xs, series.sublist(series.length - (2 * m + 1)), order);
-    for (int i = 0; i < m; i++) {
-      pad[m + i] = _polyVal(cr, (2 * m + 1 + i).toDouble());
-    }
-    return pad;
+  /// Differentiate a polynomial stored in ascending coefficient order.
+  static List<double> _polyDer(List<double> coef) {
+    if (coef.length <= 1) return [0.0];
+    return [for (int i = 1; i < coef.length; i++) coef[i] * i];
   }
 
   /// Savitzky-Golay coefficients for a centered window of length `window`,
@@ -812,14 +829,14 @@ class WakeWordService {
   }
 
   /// Slaney-scale mel filter bank — matches librosa.filters.mel ≥0.11
-  /// (NOT HTK scale). Uses librosa Slaney logstep = 27/ln(2) ≈ 38.96; the
-  /// FFT-bin sampling is a direct lookup, so filter edges match librosa.
+  /// (NOT HTK scale): Slaney logstep = 27/ln(6.4) and continuous-frequency
+  /// ramps (the FFT-bin sampling is purely a lookup).
   static List<Float64List> _computeMelFiltersSlaney(
       int nMels, int nFft, int sr, double fMin, double fMax) {
     double hzToMel(double hz) {
       const double minLogHz = 1000.0;
       const double minLogMel = 15.0;
-      const double logStep = 27.0 / math.ln2; // 27 / ln(2) ≈ 38.96 (librosa Slaney)
+      const double logStep = 27.0 / 1.8562979903656263; // 27 / ln(6.4) (librosa ≥0.11)
       if (hz < minLogHz) return 3.0 * hz / 200.0;
       return minLogMel + math.log(hz / minLogHz) * logStep;
     }
@@ -827,7 +844,7 @@ class WakeWordService {
     double melToHz(double mel) {
       const double minLogHz = 1000.0;
       const double minLogMel = 15.0;
-      const double logStep = 27.0 / math.ln2; // 27 / ln(2) ≈ 38.96 (librosa Slaney)
+      const double logStep = 27.0 / 1.8562979903656263; // 27 / ln(6.4) (librosa ≥0.11)
       if (mel < minLogMel) return 200.0 * mel / 3.0;
       return minLogHz * math.exp((mel - minLogMel) / logStep);
     }

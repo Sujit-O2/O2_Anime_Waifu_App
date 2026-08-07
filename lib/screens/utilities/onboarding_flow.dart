@@ -83,7 +83,8 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                       curve: Curves.easeOutBack,
                       builder: (_, val, child) => Transform.scale(
                         scale: 0.6 + val * 0.4,
-                        child: Opacity(opacity: val, child: child),
+                        child: Opacity(
+                            opacity: val.clamp(0.0, 1.0), child: child),
                       ),
                       child: Container(
                         width: 100,

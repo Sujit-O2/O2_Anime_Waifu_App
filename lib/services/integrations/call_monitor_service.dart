@@ -3,8 +3,8 @@ import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/utils/api_call.dart';
-import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -20,16 +20,17 @@ class CallMonitorService {
 
   bool _initialized = false;
   StreamSubscription<BridgeEvent>? _eventSub;
-  final _cancelCompleter = Completer<void>();
+  // Use a nullable completer so it can be refreshed after dispose.
+  Completer<void>? _cancelCompleter;
 
   bool _enabled = true;
-  String _style = 'casual';
+  String _style = 'waifu'; // Default to waifu persona
   int _delaySec = 0;
   bool _respectDnd = true;
   bool _logChat = true;
 
   bool _contactsPermissionCached = false;
-  PermissionStatus _contactsPermStatus = PermissionStatus.denied;
+  bool _contactsPermGranted = false;
 
   DateTime _lastHandledAt = DateTime(2000);
   static const _cooldown = Duration(seconds: 30);
@@ -45,6 +46,7 @@ class CallMonitorService {
   Future<void> initialize() async {
     if (_initialized) return;
     _initialized = true;
+    _cancelCompleter = Completer<void>();
 
     _prefs = await SharedPreferences.getInstance();
     _loadPrefs();
@@ -74,7 +76,9 @@ class CallMonitorService {
 
   Future<void> dispose() async {
     _initialized = false;
-    if (!_cancelCompleter.isCompleted) _cancelCompleter.complete();
+    final c = _cancelCompleter;
+    if (c != null && !c.isCompleted) c.complete();
+    _cancelCompleter = null;
     await _eventSub?.cancel();
   }
 
@@ -82,7 +86,7 @@ class CallMonitorService {
     final p = _prefs;
     if (p == null) return;
     _enabled = p.getBool(_prefEnabled) ?? true;
-    _style = p.getString(_prefStyle) ?? 'casual';
+    _style = p.getString(_prefStyle) ?? 'waifu';
     _delaySec = p.getInt(_prefDelay) ?? 0;
     _respectDnd = p.getBool(_prefRespectDnd) ?? true;
     _logChat = p.getBool(_prefLogChat) ?? true;
@@ -143,6 +147,7 @@ class CallMonitorService {
       } catch (_) {}
     }
 
+    // Resolve caller name from contacts
     String callerName = number;
     try {
       final hasPerm = await _ensureContactsPermission();
@@ -155,15 +160,16 @@ class CallMonitorService {
           for (final p in c.phones) {
             final cleanContact = p.number.replaceAll(RegExp(r'[^\d]'), '');
             if (cleanNum.endsWith(cleanContact) || cleanContact.endsWith(cleanNum)) {
-              callerName = c.displayName ?? number;
+              final name = c.displayName;
+              if (name != null && name.isNotEmpty) callerName = name;
               break;
             }
           }
           if (callerName != number) break;
         }
       }
-    } catch (_) {
-      // FlutterContacts may throw PlatformException or NoSuchMethodError on some devices
+    } catch (e) {
+      debugPrint('CallMonitor: contacts lookup failed: $e');
     }
 
     if (!_enabled) return;
@@ -181,24 +187,31 @@ class CallMonitorService {
     final message = await _generateMissedCallMessage(callerName, number);
     if (message.isEmpty) return;
 
-    await AndroidBridge.instance.sendSms(
+    // Send SMS silently
+    final smsSent = await AndroidBridge.instance.sendSms(
       number: number,
       body: message,
     );
+    debugPrint('CallMonitor: SMS sent=$smsSent to $number');
 
-    _openWhatsApp(number, message);
+    // Only open WhatsApp if user explicitly chose 'whatsapp' style
+    if (_style == 'whatsapp') {
+      await _openWhatsApp(number, message);
+    }
 
     if (_logChat) {
-      _logToChat(callerName, number);
+      unawaited(_logToChat(callerName, number, message));
     }
   }
 
   /// Waits for [duration] and returns true if cancelled.
   Future<bool> _waitWithCancellation(Duration duration) async {
+    final completer = _cancelCompleter;
+    if (completer == null || completer.isCompleted) return !_initialized;
     try {
       await Future.any([
         Future.delayed(duration),
-        _cancelCompleter.future,
+        completer.future,
       ]);
       return !_initialized;
     } catch (_) {
@@ -206,18 +219,21 @@ class CallMonitorService {
     }
   }
 
+  /// Request contacts permission using the flutter_contacts 2.x API.
   Future<bool> _ensureContactsPermission() async {
-    if (_contactsPermissionCached) {
-      return _contactsPermStatus == PermissionStatus.granted ||
-          _contactsPermStatus == PermissionStatus.limited;
+    if (_contactsPermissionCached) return _contactsPermGranted;
+    try {
+      final status = await FlutterContacts.permissions.request(PermissionType.read);
+      _contactsPermissionCached = true;
+      _contactsPermGranted = status == PermissionStatus.granted ||
+          status == PermissionStatus.limited;
+      return _contactsPermGranted;
+    } catch (e) {
+      debugPrint('CallMonitor: contacts permission error: $e');
+      _contactsPermissionCached = true;
+      _contactsPermGranted = false;
+      return false;
     }
-    final status = await FlutterContacts.permissions.request(
-      PermissionType.read,
-    );
-    _contactsPermissionCached = true;
-    _contactsPermStatus = status;
-    return status == PermissionStatus.granted ||
-        status == PermissionStatus.limited;
   }
 
   Future<String> _generateMissedCallMessage(
@@ -228,49 +244,73 @@ class CallMonitorService {
       final api = ApiService();
       if (!api.hasApiKey) return _defaultMessage(callerName);
 
-      final styleGuide = _stylePrompt(_style);
+      final systemPrompt = _buildPersonaSystemPrompt();
+      final userPrompt = _buildUserPrompt(callerName, number);
 
       final response = await api.sendConversation([
         {
           'role': 'system',
-          'content': 'You are a polite AI assistant. $styleGuide'
-              ' No markdown, no quotes, no formatting. Just plain text.',
+          'content': systemPrompt,
         },
         {
           'role': 'user',
-          'content': 'Caller: $callerName ($number). Generate a missed-call reply.',
+          'content': userPrompt,
         },
       ]);
 
-      return response.trim();
-    } catch (_) {
+      final trimmed = response.trim();
+      return trimmed.isNotEmpty ? trimmed : _defaultMessage(callerName);
+    } catch (e) {
+      debugPrint('CallMonitor: AI message generation failed: $e');
       return _defaultMessage(callerName);
     }
   }
 
-  String _stylePrompt(String style) {
-    switch (style) {
+  /// Builds the Zero Two waifu persona system prompt.
+  String _buildPersonaSystemPrompt() {
+    switch (_style) {
       case 'formal':
-        return 'Generate a formal, professional SMS message (max 2 sentences)'
-            ' apologizing for missing the call and stating you will return it shortly.';
+        return 'You are a professional personal assistant. '
+            'Write a concise, formal SMS (1–2 sentences) apologizing for '
+            'missing the call and stating you will return it shortly. '
+            'No markdown, no quotes, plain text only.';
+
+      case 'casual':
+        return 'You are a warm and friendly personal assistant. '
+            'Write a short, natural SMS (1–2 sentences) telling the caller '
+            'you missed their call and will call them back soon. '
+            'Be warm but brief. No markdown, no quotes, plain text only.';
+
       case 'waifu':
-        return 'Generate a cute, affectionate SMS message (max 2 sentences)'
-            ' in a warm anime-girl style, apologizing for missing the call.';
       default:
-        return 'Generate a short, natural SMS message (max 2 sentences)'
-            ' telling the caller that you missed their call and are currently busy.'
-            ' Say you\'ll call them back later. Use the caller\'s name if known.'
-            ' Be warm but brief.';
+        return 'You are Zero Two, a confident, playful, and affectionate anime girl '
+            'who speaks with a mix of charm, teasing, and warmth. '
+            'You sometimes call people "darling". '
+            'Write a cute, short SMS reply (1–2 sentences) in Zero Two\'s voice '
+            'telling the caller you missed their call and will reach them soon. '
+            'Stay in character — be charming, slightly cheeky, and warm. '
+            'No markdown, no quotes, just plain SMS text.';
     }
   }
 
+  /// Builds the user turn prompt with caller context.
+  String _buildUserPrompt(String callerName, String number) {
+    final nameContext = callerName != number
+        ? 'The caller\'s name is $callerName.'
+        : 'The caller\'s number is $number (name unknown).';
+    return '$nameContext Write the missed-call SMS reply now.';
+  }
+
   String _defaultMessage(String callerName) {
-    return 'Sorry $callerName, I missed your call. I\'m busy right now — I\'ll call you back later. Thanks!';
+    final name = callerName.isNotEmpty ? callerName : 'darling';
+    return _style == 'waifu'
+        ? 'Oops~ missed your call, $name! 📞 I\'ll reach you soon, I promise! 💕'
+        : 'Sorry $name, I missed your call. I\'m busy right now — I\'ll call you back later!';
   }
 
   Future<void> _openWhatsApp(String number, String message) async {
     try {
-      final cleanNum = number.replaceAll(RegExp(r'[^\d+]'), '');
+      final cleanNum = number.replaceAll(RegExp(r'[^+\d]'), '');
       final encoded = Uri.encodeQueryComponent(message);
       final uri = Uri.parse('https://wa.me/$cleanNum?text=$encoded');
       if (await canLaunchUrl(uri)) {
@@ -281,14 +321,14 @@ class CallMonitorService {
     }
   }
 
-  Future<void> _logToChat(String callerName, String number) async {
+  Future<void> _logToChat(String callerName, String number, String sentMessage) async {
     try {
       final displayName = callerName != number
           ? callerName
           : '${number.substring(0, number.length > 4 ? number.length - 4 : 0)}****';
       final msg = ChatMessage(
         role: 'system',
-        content: '📞 Auto-replied to missed call from $displayName',
+        content: '📞 Missed call from $displayName — auto-replied:\n"$sentMessage"',
         timestamp: DateTime.now(),
       );
       await FirestoreService().addMessage(msg);

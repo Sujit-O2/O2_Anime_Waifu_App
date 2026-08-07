@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:anime_waifu/services/ai/voice_response_service.dart';
-import 'package:anime_waifu/services/ai/wake_word_service.dart';
 import 'package:anime_waifu/services/ui/haptic_feedback_service.dart';
 import 'package:anime_waifu/services/ui/live2d_service.dart';
 import 'package:anime_waifu/services/ai/image_understanding_service.dart';
@@ -20,7 +19,10 @@ class FeatureInitializer {
 
   static Future<void> _initAIServices() async {
     await VoiceResponseService().initialize();
-    await WakeWordService().startListening();
+    // WakeWordService (ONNX) is fully managed by ChatHomePageState in main.dart.
+    // Full init (model load + audio capture) requires the detection callback
+    // (_onWakeWordDetected) which only exists there, so we do not call init()
+    // here to avoid creating a headless engine with no callback.
     final apiKey = dotenv.env['OPENAI_API_KEY'];
     if (apiKey != null && apiKey.isNotEmpty) {
       await ImageUnderstandingService().init(apiKey);
