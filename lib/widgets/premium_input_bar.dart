@@ -399,19 +399,19 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
       animation: _sendMorph,
       builder: (_, __) {
         final isSend = _hasText || _sendMorph.value > 0.5;
-        return GestureDetector(
-          key: const ValueKey('chat_input_action_button'),
-          behavior: HitTestBehavior.opaque,
-          onTap: () {
-            HapticFeedback.heavyImpact();
-            if (_hasText) {
-              _handleSend();
-            } else {
-              widget.onMicTap();
-            }
-          },
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: GestureDetector(
+            key: const ValueKey('chat_input_action_button'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
+              HapticFeedback.heavyImpact();
+              if (_hasText) {
+                _handleSend();
+              } else {
+                widget.onMicTap();
+              }
+            },
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 250),
               width: 48,

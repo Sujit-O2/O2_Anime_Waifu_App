@@ -3,7 +3,6 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 import 'dart:convert';
-import 'package:http/http.dart' as http;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -13,7 +12,7 @@ void main() {
       await dotenv.load(fileName: '.env');
     });
 
-    test('CertificatePinningClient can reach api.groq.com chat', () async {
+    test('CertificatePinningClient can reach api.groq.com chat', skip: 'Requires live API keys and network', () async {
       final client = CertificatePinningClient();
       final res = await client
           .post(
@@ -41,7 +40,7 @@ void main() {
       print('PINNED CLIENT BODY: ${body['choices']?[0]?['message']?['content']}');
     });
 
-    test('ApiService.sendConversation works end-to-end', () async {
+    test('ApiService.sendConversation works end-to-end', skip: 'Requires live API keys and network', () async {
       final svc = ApiService();
       final result = await svc.sendConversation([
         {'role': 'user', 'content': 'Say hi in 2 words'}
