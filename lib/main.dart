@@ -3278,6 +3278,9 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         if (kDebugMode) AppLogger.debug('WakeGuard', 'STT Transcript: "$text"');
 
         if (cleanText.contains('zerotwo') ||
+            cleanText.contains('02') ||
+            cleanText.contains('zero2') ||
+            cleanText.contains('0two') ||
             (cleanText.contains('zero') && cleanText.contains('two')) ||
             cleanText.contains('darling')) {
           return true; // Confirmed!
