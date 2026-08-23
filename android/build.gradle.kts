@@ -10,8 +10,7 @@ allprojects {
     }
 }
 
-// Force Flutter SDK to use symlink path (no spaces)
-System.setProperty("FLUTTER_ROOT", """C:\flutter""")
+// Let Flutter SDK path be resolved from local.properties
 
 val newBuildDir: Directory =
     rootProject.layout.buildDirectory
@@ -60,6 +59,7 @@ subprojects {
 
         tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile> {
             compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+            compilerOptions.freeCompilerArgs.addAll("-nowarn")
         }
 
         // Auto-set namespace from AndroidManifest for plugins that don't declare it

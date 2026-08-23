@@ -38,7 +38,7 @@ class ProactiveEngineService {
   // Random interval config (0-3 hours)
   static const _minIntervalHours = 0.5;
   static const _maxIntervalHours = 3;
-  static const _randomIntervalKey = 'pe2_use_random_interval';
+  static const _randomIntervalKey = 'proactive_random_enabled';
   static const _nextMsgTimeKey = 'pe2_next_msg_time';
 
   // ── Prefs keys ─────────────────────────────────────────────────────────────
@@ -51,6 +51,7 @@ class ProactiveEngineService {
   // ── State ──────────────────────────────────────────────────────────────────
   Timer? _timer;
   bool   _running = false;
+  bool   _startupSuppress = true;
   final  _rng = Random();
 
   /// Callbacks invoked when a proactive message should be shown.
@@ -109,8 +110,6 @@ class ProactiveEngineService {
     await _initNotifications();
     _timer = Timer.periodic(
         const Duration(seconds: _checkIntervalSec), (_) => _check());
-    // Run immediately on start
-    unawaited(_check());
   }
 
   void dispose() {
@@ -130,6 +129,10 @@ class ProactiveEngineService {
   // ── Core check loop ────────────────────────────────────────────────────────
   Future<void> _check() async {
     if (!_running) return;
+    if (_startupSuppress) {
+      _startupSuppress = false;
+      return;
+    }
     try {
       final p    = PrefsCache.instance;
       final now  = DateTime.now();
@@ -190,10 +193,14 @@ class ProactiveEngineService {
         }
 
         // ── Priority 5: Mood-based message ───────────────────────────────────
-        final mood = PersonalityEngine.instance.mood;
-        if (mood == WaifuMood.jealous || mood == WaifuMood.sad) {
-          await _send(p, _moodMessage(mood), ProactiveTrigger.moodShift);
-          return;
+        try {
+          final mood = PersonalityEngine.instance.mood;
+          if (mood == WaifuMood.jealous || mood == WaifuMood.sad) {
+            await _send(p, _moodMessage(mood), ProactiveTrigger.moodShift);
+            return;
+          }
+        } catch (_) {
+          // PersonalityEngine not ready yet — skip mood check
         }
 
         // ── Priority 6: Task nudge ────────────────────────────────────────────

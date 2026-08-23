@@ -356,9 +356,9 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
                             children: [
                               IconButton(
                                 onPressed: () => Navigator.pop(context),
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.arrow_back_ios_new_rounded,
-                                  color: Colors.white70,
+                                  color: Colors.white.withValues(alpha: 0.7),
                                 ),
                               ),
                               Expanded(
@@ -377,7 +377,7 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
                                     Text(
                                       'Milestones, rarity, and progression',
                                       style: GoogleFonts.outfit(
-                                        color: Colors.white60,
+                                        color: Colors.white.withValues(alpha: 0.60),
                                         fontSize: 11,
                                       ),
                                     ),
@@ -404,7 +404,7 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
                                       Text(
                                         'Vault progress',
                                         style: GoogleFonts.outfit(
-                                          color: Colors.white70,
+                                          color: Colors.white.withValues(alpha: 0.7),
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
                                         ),
@@ -422,7 +422,7 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
                                       Text(
                                         'Total XP: $_totalXp and $completion% completion across every tracked category.',
                                         style: GoogleFonts.outfit(
-                                          color: Colors.white60,
+                                          color: Colors.white.withValues(alpha: 0.60),
                                           fontSize: 12,
                                           height: 1.35,
                                         ),
@@ -454,7 +454,7 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
                                       Text(
                                         'Complete',
                                         style: GoogleFonts.outfit(
-                                          color: Colors.white54,
+                                          color: Colors.white.withValues(alpha: 0.54),
                                           fontSize: 11,
                                         ),
                                       ),
@@ -555,7 +555,7 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
                                 Text(
                                   '${_achievements.where((a) => a.category == category && _isUnlocked(a)).length}/${_achievements.where((a) => a.category == category).length}',
                                   style: GoogleFonts.outfit(
-                                    color: Colors.white38,
+                                    color: Colors.white.withValues(alpha: 0.38),
                                     fontSize: 12,
                                   ),
                                 ),
@@ -651,7 +651,7 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
                             child: Text(
                               achievement.title,
                               style: GoogleFonts.outfit(
-                                color: unlocked ? Colors.white : Colors.white54,
+                                color: unlocked ? Colors.white : Colors.white.withValues(alpha: 0.54),
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -665,7 +665,7 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
                       Text(
                         achievement.description,
                         style: GoogleFonts.outfit(
-                          color: Colors.white60,
+                          color: Colors.white.withValues(alpha: 0.60),
                           fontSize: 11,
                         ),
                         maxLines: 2,
@@ -678,7 +678,7 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
                           value: progress,
                           backgroundColor: Colors.white10,
                           valueColor: AlwaysStoppedAnimation<Color>(
-                            unlocked ? rarityColor : Colors.white38,
+                            unlocked ? rarityColor : Colors.white.withValues(alpha: 0.38),
                           ),
                           minHeight: 6,
                         ),
@@ -689,7 +689,7 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
                             ? 'Completed'
                             : '$current / ${achievement.goal}',
                         style: GoogleFonts.outfit(
-                          color: unlocked ? rarityColor : Colors.white38,
+                          color: unlocked ? rarityColor : Colors.white.withValues(alpha: 0.38),
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
                         ),
@@ -703,7 +703,7 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
                     Text(
                       '+${achievement.xp}',
                       style: GoogleFonts.outfit(
-                        color: unlocked ? rarityColor : Colors.white24,
+                        color: unlocked ? rarityColor : Colors.white.withValues(alpha: 0.24),
                         fontSize: 13,
                         fontWeight: FontWeight.w800,
                       ),
@@ -711,7 +711,7 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
                     Text(
                       'XP',
                       style: GoogleFonts.outfit(
-                        color: Colors.white24,
+                        color: Colors.white.withValues(alpha: 0.24),
                         fontSize: 9,
                       ),
                     ),
@@ -748,7 +748,7 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
   Color _rarityColor(_Rarity rarity) {
     switch (rarity) {
       case _Rarity.common:
-        return Colors.white70;
+        return Colors.white.withValues(alpha: 0.7);
       case _Rarity.rare:
         return Colors.blueAccent;
       case _Rarity.epic:
@@ -801,7 +801,7 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
       case 'Special':
         return Colors.purpleAccent;
       default:
-        return Colors.white70;
+        return Colors.white.withValues(alpha: 0.7);
     }
   }
 }

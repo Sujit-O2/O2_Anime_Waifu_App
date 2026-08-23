@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/utilities_core/presence_message_generator.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
@@ -189,7 +188,7 @@ class MultiAgentBrainService {
         personaName: personaName,
         context: {'aiReply': aiReply},
         maxTokens: 40,
-        timeout: const Duration(seconds: 3),
+        timeout: const Duration(seconds: 15),
       );
       if (note != null && note != 'ok' && note.isNotEmpty) {
         final prefs = PrefsCache.instance;

@@ -199,7 +199,7 @@ class _FriendsPageState extends State<FriendsPage>
           children: [
             Text(
               'Enter their email address',
-              style: GoogleFonts.outfit(color: Colors.white54, fontSize: 13),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -208,16 +208,16 @@ class _FriendsPageState extends State<FriendsPage>
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
                 hintText: 'friend@example.com',
-                hintStyle: const TextStyle(color: Colors.white38),
+                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
                 filled: true,
                 fillColor: Colors.white.withValues(alpha: 0.06),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Colors.white24),
+                  borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.24)),
                 ),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide: const BorderSide(color: Colors.white24),
+                  borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.24)),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
@@ -232,7 +232,7 @@ class _FriendsPageState extends State<FriendsPage>
             onPressed: () => Navigator.pop(context),
             child: Text(
               'Cancel',
-              style: GoogleFonts.outfit(color: Colors.white38),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)),
             ),
           ),
           TextButton(
@@ -321,7 +321,7 @@ class _FriendsPageState extends State<FriendsPage>
                                   Text(
                                     'Social snapshot',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white70,
+                                      color: Colors.white.withValues(alpha: 0.7),
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -343,7 +343,7 @@ class _FriendsPageState extends State<FriendsPage>
                                         ? 'Share your account email and start comparing progress with other players.'
                                         : 'You have ${_requests.length} pending requests waiting for a response.',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white60,
+                                      color: Colors.white.withValues(alpha: 0.60),
                                       fontSize: 12,
                                       height: 1.35,
                                     ),
@@ -375,7 +375,7 @@ class _FriendsPageState extends State<FriendsPage>
                                   Text(
                                     'Friends',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white54,
+                                      color: Colors.white.withValues(alpha: 0.54),
                                       fontSize: 11,
                                     ),
                                   ),
@@ -427,7 +427,7 @@ class _FriendsPageState extends State<FriendsPage>
                       ),
                       dividerColor: Colors.transparent,
                       labelColor: Colors.white,
-                      unselectedLabelColor: Colors.white38,
+                      unselectedLabelColor: Colors.white.withValues(alpha: 0.38),
                       labelStyle: GoogleFonts.outfit(
                         fontWeight: FontWeight.bold,
                         fontSize: 12,
@@ -545,7 +545,7 @@ class _FriendsPageState extends State<FriendsPage>
                       Text(
                         request['email']?.toString() ?? '',
                         style: GoogleFonts.outfit(
-                          color: Colors.white38,
+                          color: Colors.white.withValues(alpha: 0.38),
                           fontSize: 11,
                         ),
                       ),
@@ -601,7 +601,7 @@ class _FriendsPageState extends State<FriendsPage>
                 Text(
                   friend['level']?.toString() ?? '',
                   style: GoogleFonts.outfit(
-                    color: Colors.white38,
+                    color: Colors.white.withValues(alpha: 0.38),
                     fontSize: 11,
                   ),
                 ),

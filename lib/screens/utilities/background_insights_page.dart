@@ -4,7 +4,6 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -119,7 +118,7 @@ class _BackgroundInsightsPageState extends State<BackgroundInsightsPage> with Ti
                     const SizedBox(height: 8),
                     Text('Background AI Thinking', style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 4),
-                    Text('Your AI processes past interactions\nand generates insights about YOU', textAlign: TextAlign.center, style: GoogleFonts.outfit(color: Colors.white30, fontSize: 12)),
+                    Text('Your AI processes past interactions\nand generates insights about YOU', textAlign: TextAlign.center, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 12)),
                     const SizedBox(height: 16),
                     ElevatedButton.icon(
                       onPressed: _generateInsight,
@@ -175,10 +174,10 @@ class _BackgroundInsightsPageState extends State<BackgroundInsightsPage> with Ti
             Text(ins['emoji'] ?? '🧠', style: const TextStyle(fontSize: 22)),
             const SizedBox(width: 10),
             Expanded(child: Text(ins['title'] ?? '', style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700))),
-            Text(timeStr, style: GoogleFonts.outfit(color: Colors.white24, fontSize: 10)),
+            Text(timeStr, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
           ]),
           const SizedBox(height: 10),
-          Text(ins['insight'] ?? '', style: GoogleFonts.outfit(color: Colors.white60, fontSize: 12, height: 1.5, fontStyle: FontStyle.italic)),
+          Text(ins['insight'] ?? '', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 12, height: 1.5, fontStyle: FontStyle.italic)),
           const SizedBox(height: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

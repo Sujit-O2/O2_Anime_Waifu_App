@@ -3,7 +3,6 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/games_gamification/game_progress_db.dart';
@@ -199,7 +198,7 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                         Text(
                           'Match status',
                           style: GoogleFonts.outfit(
-                            color: Colors.white70,
+                            color: Colors.white.withValues(alpha: 0.7),
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -217,7 +216,7 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                         Text(
                           'Select an element to challenge Zero Two.',
                           style: GoogleFonts.outfit(
-                            color: Colors.white60,
+                            color: Colors.white.withValues(alpha: 0.60),
                             fontSize: 12,
                             height: 1.35,
                           ),
@@ -305,13 +304,13 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                 margin: EdgeInsets.zero,
                 child: Row(
                   children: [
-                    const Icon(Icons.chat_bubble_rounded, color: Colors.white70),
+                    Icon(Icons.chat_bubble_rounded, color: Colors.white.withValues(alpha: 0.7)),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         _comment ?? '',
                         style: GoogleFonts.outfit(
-                          color: Colors.white70,
+                          color: Colors.white.withValues(alpha: 0.7),
                           fontSize: 13,
                         ),
                       ),
@@ -341,7 +340,7 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                       border: Border.all(
                         color: _playerChoice == i
                             ? V2Theme.primaryColor
-                            : Colors.white24,
+                            : Colors.white.withValues(alpha: 0.24),
                       ),
                       boxShadow: _playerChoice == i ? [
                           BoxShadow(
@@ -372,7 +371,7 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
           margin: EdgeInsets.zero,
           child: Column(
               children: [
-                  Text('ARENA', style: GoogleFonts.outfit(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 2)),
+                  Text('ARENA', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 2)),
                   const SizedBox(height: 24),
                   Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -380,7 +379,7 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                           // Player Choice
                           Column(
                               children: [
-                                  Text('You', style: GoogleFonts.outfit(color: Colors.white54, fontSize: 13)),
+                                  Text('You', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
                                   const SizedBox(height: 12),
                                   if (_playerChoice != null)
                                       ScaleTransition(
@@ -388,7 +387,7 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                                           child: Text(_emojis[_playerChoice!], style: const TextStyle(fontSize: 48)),
                                       )
                                   else
-                                      const Icon(Icons.help_outline, color: Colors.white24, size: 48),
+                                      Icon(Icons.help_outline, color: Colors.white.withValues(alpha: 0.24), size: 48),
                                   
                               ]
                           ),
@@ -397,7 +396,7 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                           // 02 Choice
                           Column(
                               children: [
-                                  Text('Zero Two', style: GoogleFonts.outfit(color: Colors.white54, fontSize: 13)),
+                                  Text('Zero Two', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
                                   const SizedBox(height: 12),
                                   if (_zeroChoice != null)
                                       ScaleTransition(
@@ -410,7 +409,7 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                                           child: const Icon(Icons.sync_rounded, color: V2Theme.primaryColor, size: 48)
                                       )
                                   else 
-                                      const Icon(Icons.help_outline, color: Colors.white24, size: 48),
+                                      Icon(Icons.help_outline, color: Colors.white.withValues(alpha: 0.24), size: 48),
                               ]
                           )
                       ]

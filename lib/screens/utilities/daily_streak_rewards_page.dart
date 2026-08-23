@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -289,7 +288,7 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage>
             glowColor: rewardColor,
             child: Row(
               children: [
-                Text(r['emoji'] as String, style: TextStyle(fontSize: 28, color: unlocked ? null : Colors.white30)),
+                Text(r['emoji'] as String, style: TextStyle(fontSize: 28, color: unlocked ? null : Colors.white.withValues(alpha: 0.30))),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

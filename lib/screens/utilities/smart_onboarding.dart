@@ -3,7 +3,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
@@ -163,8 +162,8 @@ class _SmartOnboardingState extends State<SmartOnboarding>
               alignment: Alignment.topRight,
               child: TextButton(
                 onPressed: _finish,
-                child: const Text('Skip',
-                    style: TextStyle(color: Colors.white38, fontSize: 13)),
+                child: Text('Skip',
+                    style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
               ),
             ),
             // Page view
@@ -263,8 +262,8 @@ class _SmartOnboardingState extends State<SmartOnboarding>
                   border: Border.all(color: Colors.white.withAlpha(15)),
                 ),
                 child: Text(step['body'] as String,
-                    style: const TextStyle(
-                        color: Colors.white70,
+                    style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.7),
                         fontSize: 14,
                         height: 1.6),
                     textAlign: TextAlign.center),
@@ -280,7 +279,7 @@ class _SmartOnboardingState extends State<SmartOnboarding>
               textAlign: TextAlign.center,
               decoration: InputDecoration(
                 hintText: 'What should Zero Two call you?',
-                hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
+                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 13),
                 filled: true,
                 fillColor: Colors.white.withAlpha(8),
                 border: OutlineInputBorder(
@@ -318,7 +317,7 @@ class _SmartOnboardingState extends State<SmartOnboarding>
               width: active ? 24 : 8,
               height: 8,
               decoration: BoxDecoration(
-                color: active ? color : Colors.white24,
+                color: active ? color : Colors.white.withValues(alpha: 0.24),
                 borderRadius: BorderRadius.circular(4),
               ),
             );

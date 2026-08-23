@@ -4,12 +4,10 @@ import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/security_privacy/secure_encryption_service.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// Single cloud-storage service. All per-user data lives here.
 /// Collections:
@@ -25,7 +23,7 @@ class FirestoreService {
   factory FirestoreService() => _instance;
   FirestoreService._internal();
 
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  late final FirebaseFirestore _db = FirebaseFirestore.instance;
   bool _initialized = false;
 
   // ── Init ──────────────────────────────────────────────────────────────────
@@ -310,22 +308,16 @@ class FirestoreService {
     return [];
   }
 
-  static int _vaultQueue = 0; // 0 = idle, >0 = operations queued
-  static Future<void> Function()? _nextVaultOp;
+  // Monotonic tail of the vault-operation chain. Each new op is appended so it
+  // runs strictly after the previous one completes, without re-running history.
+  static Future<void> _vaultChain = Future<void>.value();
 
-  Future<void> _enqueueVaultOp(Future<void> Function() op) async {
-    // Chain operations so they never overlap
-    final prev = _nextVaultOp;
-    final completer = Completer<void>();
-    _nextVaultOp = () async {
-      if (prev != null) await prev();
-      await op();
-      completer.complete();
-    };
-    if (prev == null) {
-      unawaited(_nextVaultOp!());
-    }
-    return completer.future;
+  Future<void> _enqueueVaultOp(Future<void> Function() op) {
+    // Append to the chain; swallow a prior op's error so one failure doesn't
+    // permanently poison every future vault operation.
+    final result = _vaultChain.then((_) => op());
+    _vaultChain = result.catchError((_) {});
+    return result;
   }
 
   Future<void> saveSecretNote(String title, String content) async {
@@ -791,6 +783,137 @@ class FirestoreService {
       await _doc('profiles').set(map, SetOptions(merge: true));
     } catch (e) {
       AppLogger.debug('General', 'saveUserProfile: $e');
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // COUPLES MODE (shared partner sync)
+  // ─────────────────────────────────────────────────────────────────────────
+
+  /// Generates a short 6-char invite code.
+  static String _generateCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    final rng = DateTime.now().microsecondsSinceEpoch;
+    return List.generate(6, (_) => chars[rng.hashCode.abs() % chars.length]).join();
+  }
+
+  /// Creates a new couple room. Returns the invite code.
+  Future<String> createCoupleRoom({
+    required String partner1Name,
+    String? anniversary,
+  }) async {
+    await init();
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) throw StateError('Not signed in');
+    final code = _generateCode();
+    await _db.collection('couples').doc(code).set({
+      'partner1Uid': uid,
+      'partner1Name': partner1Name,
+      'partner2Uid': null,
+      'partner2Name': null,
+      'anniversary': anniversary,
+      'loveStreak': 0,
+      'sharedNotes': <String>[],
+      'thinkingOfYou': <Map<String, dynamic>>[],
+      'createdAt': FieldValue.serverTimestamp(),
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+    // Also save the room code on the user's profile so we can look it up
+    await _db.collection('profiles').doc(uid).set({
+      'coupleRoomCode': code,
+    }, SetOptions(merge: true));
+    return code;
+  }
+
+  /// Joins an existing couple room using the invite code.
+  /// Returns the room data, or null if invalid.
+  Future<Map<String, dynamic>?> joinCoupleRoom(String code, String myName) async {
+    await init();
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) throw StateError('Not signed in');
+    final docRef = _db.collection('couples').doc(code.toUpperCase());
+    final snap = await docRef.get();
+    if (!snap.exists) return null;
+    final data = snap.data()!;
+    // Reject if already full by a different user
+    if (data['partner2Uid'] != null && data['partner2Uid'] != uid) {
+      return null;
+    }
+    await docRef.set({
+      'partner2Uid': uid,
+      'partner2Name': myName,
+      'updatedAt': FieldValue.serverTimestamp(),
+    }, SetOptions(merge: true));
+    await _db.collection('profiles').doc(uid).set({
+      'coupleRoomCode': code.toUpperCase(),
+    }, SetOptions(merge: true));
+    return data;
+  }
+
+  /// Looks up the current user's couple room code from their profile.
+  Future<String?> getCoupleRoomCode() async {
+    await init();
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return null;
+    final snap = await _db.collection('profiles').doc(uid).get();
+    if (snap.exists) {
+      return (snap.data()?['coupleRoomCode']) as String?;
+    }
+    return null;
+  }
+
+  /// Real-time stream of couple room data.
+  Stream<Map<String, dynamic>>? watchCoupleRoom(String roomCode) {
+    if (!_initialized) init();
+    return _db.collection('couples').doc(roomCode).snapshots().map((snap) {
+      if (snap.exists && snap.data() != null) {
+        return snap.data()!;
+      }
+      return <String, dynamic>{};
+    });
+  }
+
+  /// Saves full couple data to the shared room document.
+  Future<void> saveCoupleData(String roomCode, Map<String, dynamic> data) async {
+    await init();
+    try {
+      await _db.collection('couples').doc(roomCode).set({
+        ...data,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    } catch (e) {
+      AppLogger.debug('Firestore', 'saveCoupleData: $e');
+    }
+  }
+
+  /// Sends a "thinking of you" message to the shared room.
+  Future<void> sendThinkingOfYou(String roomCode, String fromName, String message) async {
+    await init();
+    try {
+      await _db.collection('couples').doc(roomCode).set({
+        'thinkingOfYou': FieldValue.arrayUnion([{
+          'message': message,
+          'from': fromName,
+          'time': DateTime.now().millisecondsSinceEpoch,
+        }]),
+        'loveStreak': FieldValue.increment(1),
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    } catch (e) {
+      AppLogger.debug('Firestore', 'sendThinkingOfYou: $e');
+    }
+  }
+
+  /// Adds a shared note to the couple room.
+  Future<void> addSharedNote(String roomCode, String note) async {
+    await init();
+    try {
+      await _db.collection('couples').doc(roomCode).set({
+        'sharedNotes': FieldValue.arrayUnion([note]),
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    } catch (e) {
+      AppLogger.debug('Firestore', 'addSharedNote: $e');
     }
   }
 

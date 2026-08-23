@@ -24,8 +24,8 @@ class EmptyChatState extends StatelessWidget {
                 shape: BoxShape.circle,
                 gradient: LinearGradient(
                   colors: [
-                    Colors.pink.withOpacity(0.3),
-                    Colors.purple.withOpacity(0.3),
+                    Colors.pink.withValues(alpha: 0.3),
+                    Colors.purple.withValues(alpha: 0.3),
                   ],
                 ),
               ),
@@ -79,7 +79,7 @@ class EmptyChatState extends StatelessWidget {
     return ActionChip(
       label: Text(text),
       onPressed: onStartChat,
-      backgroundColor: Colors.white.withOpacity(0.1),
+      backgroundColor: Colors.white.withValues(alpha: 0.1),
       labelStyle: GoogleFonts.outfit(
         color: Colors.white,
         fontSize: 14,

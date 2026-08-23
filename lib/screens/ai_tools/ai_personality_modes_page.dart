@@ -2,7 +2,6 @@ import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
@@ -146,9 +145,9 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
               children: [
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_back_ios_new_rounded,
-                    color: Colors.white70,
+                    color: Colors.white.withValues(alpha: 0.7),
                   ),
                 ),
                 Expanded(
@@ -191,7 +190,7 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
                           Text(
                             'Current mode',
                             style: GoogleFonts.outfit(
-                              color: Colors.white70,
+                              color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -209,7 +208,7 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
                           Text(
                             active['desc']?.toString() ?? '',
                             style: GoogleFonts.outfit(
-                              color: Colors.white60,
+                              color: Colors.white.withValues(alpha: 0.60),
                               fontSize: 12,
                               height: 1.35,
                             ),
@@ -349,7 +348,7 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
                     Text(
                       mode['desc']?.toString() ?? '',
                       style: GoogleFonts.outfit(
-                        color: Colors.white60,
+                        color: Colors.white.withValues(alpha: 0.60),
                         fontSize: 12,
                       ),
                     ),

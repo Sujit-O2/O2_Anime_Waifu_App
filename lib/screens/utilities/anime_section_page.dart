@@ -17,7 +17,6 @@ import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'anime_player_page.dart';
 import 'character_database_page.dart';
@@ -316,10 +315,11 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
   Widget _buildSourceChip(AnimeSource source, Color accent) {
     final isActive = AnimeService.currentSource == source;
     final color = _sourceColors[source] ?? accent;
-    return Padding(
-      padding: const EdgeInsets.only(right: 8),
-      child: GestureDetector(
-        onTap: () => _switchSource(source),
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: () => _switchSource(source),
+      child: Padding(
+        padding: const EdgeInsets.only(right: 8),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOutCubic,
@@ -347,7 +347,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
           child: Text(
             AnimeService.sourceDisplayName(source),
             style: GoogleFonts.outfit(
-              color: isActive ? Colors.white : Colors.white60,
+              color: isActive ? Colors.white : Colors.white.withValues(alpha: 0.60),
               fontSize: 12,
               fontWeight: isActive ? FontWeight.w700 : FontWeight.w500,
             ),
@@ -383,9 +383,9 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
                     width: 82,
                     height: 116,
                     color: Colors.white.withValues(alpha: 0.08),
-                    child: const Icon(
+                    child: Icon(
                       Icons.movie_creation_outlined,
-                      color: Colors.white54,
+                      color: Colors.white.withValues(alpha: 0.54),
                     ),
                   ),
           ),
@@ -432,7 +432,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
                   maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.outfit(
-                    color: Colors.white70,
+                    color: Colors.white.withValues(alpha: 0.7),
                     fontSize: 12,
                     height: 1.35,
                   ),
@@ -529,9 +529,9 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
                       if (Navigator.canPop(context))
                         IconButton(
                           onPressed: () => Navigator.of(context).pop(),
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.arrow_back_ios_new_rounded,
-                            color: Colors.white70,
+                            color: Colors.white.withValues(alpha: 0.7),
                           ),
                         ),
                       Expanded(
@@ -549,7 +549,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
                             Text(
                               'Switch sources, save favorites, and refresh the latest picks.',
                               style: GoogleFonts.outfit(
-                                color: Colors.white54,
+                                color: Colors.white.withValues(alpha: 0.54),
                                 fontSize: 12,
                               ),
                             ),
@@ -593,7 +593,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
                               Text(
                                 'Curated for tonight',
                                 style: GoogleFonts.outfit(
-                                  color: Colors.white70,
+                                  color: Colors.white.withValues(alpha: 0.7),
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -613,7 +613,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
                               Text(
                                 'Double tap a cover to save it and pull down inside the grid whenever you want a fresh batch.',
                                 style: GoogleFonts.outfit(
-                                  color: Colors.white60,
+                                  color: Colors.white.withValues(alpha: 0.60),
                                   fontSize: 12,
                                   height: 1.35,
                                 ),
@@ -645,7 +645,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
                               Text(
                                 'Visible',
                                 style: GoogleFonts.outfit(
-                                  color: Colors.white54,
+                                  color: Colors.white.withValues(alpha: 0.54),
                                   fontSize: 11,
                                 ),
                               ),
@@ -1017,7 +1017,7 @@ class _AnimeTile extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.outfit(
-                                color: Colors.white70,
+                                color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 9,
                                 fontWeight: FontWeight.w600,
                               ),

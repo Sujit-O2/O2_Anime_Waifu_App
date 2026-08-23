@@ -211,7 +211,7 @@ class _MemeGeneratorPageState extends State<MemeGeneratorPage>
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(t['emoji'] as String, style: const TextStyle(fontSize: 20)),
-                    Text(t['name'] as String, style: GoogleFonts.outfit(color: Colors.white70, fontSize: 8)),
+                    Text(t['name'] as String, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 8)),
                   ],
                 ),
               ),

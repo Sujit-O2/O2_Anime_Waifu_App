@@ -86,7 +86,7 @@ class _EnhancedDreamJournalPageState extends State<EnhancedDreamJournalPage>
         bottom: TabBar(
           controller: _tabs,
           labelColor: Colors.white,
-          unselectedLabelColor: Colors.white54,
+          unselectedLabelColor: Colors.white.withValues(alpha: 0.54),
           indicatorColor: Colors.white,
           tabs: const [
             Tab(text: 'Record'),

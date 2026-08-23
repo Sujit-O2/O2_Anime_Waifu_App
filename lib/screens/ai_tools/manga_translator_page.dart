@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
@@ -142,10 +141,11 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
                     height: 32,
                     child: ListView.builder(
                 scrollDirection: Axis.horizontal, itemCount: _languages.length,
-                itemBuilder: (_, i) => Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: GestureDetector(
-                    onTap: () => setState(() => _targetLang = _languages[i]),
+                itemBuilder: (_, i) => GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTap: () => setState(() => _targetLang = _languages[i]),
+                  child: Padding(
+                    padding: const EdgeInsets.only(right: 6),
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10),
                       decoration: BoxDecoration(

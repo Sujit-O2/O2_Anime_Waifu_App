@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -186,7 +185,7 @@ class _AutoLifeManagerPageState extends State<AutoLifeManagerPage> {
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('TODAY\'S PROGRESS', style: GoogleFonts.orbitron(color: _accent, fontSize: 11, fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
-          Text('$_completedToday / ${_schedule.length} tasks', style: const TextStyle(color: Colors.white54, fontSize: 12)),
+          Text('$_completedToday / ${_schedule.length} tasks', style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
           const SizedBox(height: 8),
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
@@ -200,7 +199,7 @@ class _AutoLifeManagerPageState extends State<AutoLifeManagerPage> {
         const SizedBox(width: 16),
         Column(children: [
           Text('${(progress * 100).toInt()}%', style: GoogleFonts.orbitron(color: _accent, fontSize: 28, fontWeight: FontWeight.bold)),
-          const Text('done', style: TextStyle(color: Colors.white38, fontSize: 11)),
+          Text('done', style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
         ]),
       ]),
       const SizedBox(height: 12),
@@ -219,7 +218,7 @@ class _AutoLifeManagerPageState extends State<AutoLifeManagerPage> {
           onPressed: _resetDay,
           icon: const Icon(Icons.refresh, size: 14),
           label: const Text('Reset Day', style: TextStyle(fontSize: 11)),
-          style: TextButton.styleFrom(foregroundColor: Colors.white38),
+          style: TextButton.styleFrom(foregroundColor: Colors.white.withValues(alpha: 0.38)),
         ),
       ]),
     ]),
@@ -241,7 +240,7 @@ class _AutoLifeManagerPageState extends State<AutoLifeManagerPage> {
       ..._adjustments.map((a) => Padding(
         padding: const EdgeInsets.only(bottom: 4),
         child: Row(children: [
-          Text(a['time'] as String, style: const TextStyle(color: Colors.white24, fontSize: 10)),
+          Text(a['time'] as String, style: TextStyle(color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
           const SizedBox(width: 8),
           Expanded(child: Text(a['msg'] as String, style: const TextStyle(color: Colors.white, fontSize: 12))),
         ]),
@@ -256,12 +255,13 @@ class _AutoLifeManagerPageState extends State<AutoLifeManagerPage> {
       ...List.generate(_schedule.length, (i) {
         final t = _schedule[i];
         final done = t['done'] as bool;
-        final typeColor = _typeColors[t['type']] ?? Colors.white38;
-        final priorityColor = _priorityColors[t['priority']] ?? Colors.white38;
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: GestureDetector(
-            onTap: () => _toggleTask(i),
+        final typeColor = _typeColors[t['type']] ?? Colors.white.withValues(alpha: 0.38);
+        final priorityColor = _priorityColors[t['priority']] ?? Colors.white.withValues(alpha: 0.38);
+        return GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () => _toggleTask(i),
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 8),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               padding: const EdgeInsets.all(12),
@@ -277,7 +277,7 @@ class _AutoLifeManagerPageState extends State<AutoLifeManagerPage> {
                 Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(t['task'] as String,
                       style: TextStyle(
-                          color: done ? Colors.white38 : Colors.white,
+                          color: done ? Colors.white.withValues(alpha: 0.38) : Colors.white,
                           fontSize: 13,
                           decoration: done ? TextDecoration.lineThrough : null)),
                   Text(t['time'] as String, style: TextStyle(color: typeColor.withAlpha(180), fontSize: 11)),

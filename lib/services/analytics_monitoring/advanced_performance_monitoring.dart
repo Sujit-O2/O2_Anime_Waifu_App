@@ -20,6 +20,7 @@ class AdvancedPerformanceMonitoring {
   final List<PerformanceAlert> _alerts = [];
   DateTime _sessionStart = DateTime.now();
   final Map<String, int> _methodCallCounts = {};
+  List<PerformanceMetric> get metrics => _metrics.values.toList();
 
   Future<void> initialize() async {
     _prefs = PrefsCache.instance;
@@ -28,6 +29,9 @@ class AdvancedPerformanceMonitoring {
   }
 
   // ===== PERFORMANCE TRACKING =====
+  static const int _saveBatchSize = 10;
+  int _metricsSinceLastSave = 0;
+
   Future<void> recordMetric({
     required String metricName,
     required double value,
@@ -44,6 +48,7 @@ class AdvancedPerformanceMonitoring {
     );
 
     _metrics[metric.metricId] = metric;
+    _metricsSinceLastSave++;
 
     // Check for anomalies
     if (value > _getThreshold(metricName)) {
@@ -53,7 +58,11 @@ class AdvancedPerformanceMonitoring {
       );
     }
 
-    await _saveMetrics();
+    // Batch saves to reduce I/O
+    if (_metricsSinceLastSave >= _saveBatchSize) {
+      await _saveMetrics();
+      _metricsSinceLastSave = 0;
+    }
   }
 
   Future<void> trackMethodExecution<T>(

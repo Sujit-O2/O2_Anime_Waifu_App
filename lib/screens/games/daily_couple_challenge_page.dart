@@ -153,8 +153,8 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: Row(children: [
                 IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white54, size: 20),
+                    icon: Icon(Icons.arrow_back_ios_new_rounded,
+                        color: Colors.white.withValues(alpha: 0.54), size: 20),
                     onPressed: () => Navigator.pop(context)),
                 const Spacer(),
                 Text('Daily Couple Challenge',
@@ -185,7 +185,7 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
                   children: <Widget>[
                     Text("Today's challenge",
                         style: GoogleFonts.outfit(
-                            color: Colors.white54,
+                            color: Colors.white.withValues(alpha: 0.54),
                             fontSize: 12,
                             letterSpacing: 1.3,
                             fontWeight: FontWeight.w700)),
@@ -198,7 +198,7 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
                     const SizedBox(height: 8),
                     Text(_todayChallenge['desc']!,
                         style: GoogleFonts.outfit(
-                            color: Colors.white70, fontSize: 14, height: 1.45)),
+                            color: Colors.white.withValues(alpha: 0.7), fontSize: 14, height: 1.45)),
                   ],
                 ),
               ),
@@ -259,7 +259,7 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
                     Text(_todayChallenge['desc']!,
                         textAlign: TextAlign.center,
                         style: GoogleFonts.outfit(
-                            color: Colors.white70, fontSize: 14, height: 1.5)),
+                            color: Colors.white.withValues(alpha: 0.7), fontSize: 14, height: 1.5)),
                     if (_completed) ...[
                       const SizedBox(height: 16),
                       Container(
@@ -281,10 +281,10 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
             ),
             const Spacer(),
             if (!_completed)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-                child: GestureDetector(
-                  onTap: _markComplete,
+              GestureDetector(
+                onTap: _markComplete,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
                   child: Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 18),
@@ -312,7 +312,7 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
                 padding: const EdgeInsets.only(bottom: 32),
                 child: Text('Come back tomorrow for a new challenge.',
                     style: GoogleFonts.outfit(
-                        color: Colors.white38, fontSize: 13)),
+                        color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
               ),
           ]),
         ),

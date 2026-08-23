@@ -5,7 +5,6 @@ import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
@@ -151,9 +150,9 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
                     children: <Widget>[
                       IconButton(
                         onPressed: () => Navigator.pop(context),
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.arrow_back_ios_new_rounded,
-                          color: Colors.white70,
+                          color: Colors.white.withValues(alpha: 0.7),
                         ),
                       ),
                       Expanded(
@@ -279,7 +278,7 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
           const SizedBox(height: 4),
           Text(
             label,
-            style: GoogleFonts.outfit(color: Colors.white38, fontSize: 10),
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10),
           ),
         ],
       ),
@@ -322,7 +321,7 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
                     Text(
                       match['bio'].toString(),
                       style: GoogleFonts.outfit(
-                        color: Colors.white60,
+                        color: Colors.white.withValues(alpha: 0.60),
                         fontSize: 12,
                         height: 1.4,
                       ),
@@ -379,7 +378,7 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
                 child: Text(
                   '${match['energy']} energy',
                   style: GoogleFonts.outfit(
-                    color: Colors.white38,
+                    color: Colors.white.withValues(alpha: 0.38),
                     fontSize: 11,
                   ),
                 ),

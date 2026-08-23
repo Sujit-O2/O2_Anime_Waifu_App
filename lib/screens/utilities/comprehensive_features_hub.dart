@@ -433,6 +433,36 @@ class _ComprehensiveFeaturesHubState extends State<ComprehensiveFeaturesHub> {
         'Wellness', isNew: true),
     _Feature('Focus Timer', Icons.timer_rounded, AppRouter.focusTimer,
         'Wellness', isNew: true),
+
+    // ── New Premium Features ────────────────────────────────────────────
+    _Feature('Daily Ritual', Icons.auto_awesome_rounded,
+        AppRouter.dailyRitual, 'Rituals', isNew: true),
+    _Feature('Life Dashboard', Icons.dashboard_rounded,
+        AppRouter.lifeDashboard, 'Utilities', isNew: true),
+    _Feature('Memory Capsule', Icons.lock_outline_rounded,
+        AppRouter.memoryCapsule, 'Social', isNew: true),
+    _Feature('Ambient Soundscapes', Icons.surround_sound_rounded,
+        AppRouter.ambientSoundscapes, 'Utilities', isNew: true),
+    _Feature('AI Photo Anime-ifier', Icons.photo_library_rounded,
+        AppRouter.aiPhotoAnimeifier, 'AI Tools', isNew: true),
+    _Feature('Smart Mood Journal', Icons.auto_stories_rounded,
+        AppRouter.smartMoodJournal, 'Wellness', isNew: true),
+    _Feature('Couples Mode', Icons.favorite_rounded,
+        AppRouter.couplesMode, 'Social', isNew: true),
+
+    // ── Admin & Monitoring ───────────────────────────────────────────────
+    _Feature('Crash Reporting', Icons.bug_report_rounded,
+        AppRouter.crashReporting, 'Utilities'),
+    _Feature('Performance Monitoring', Icons.speed_rounded,
+        AppRouter.performanceMonitoring, 'Utilities'),
+    _Feature('Achievement Manager', Icons.emoji_events_rounded,
+        AppRouter.achievementManager, 'Utilities'),
+    _Feature('Discord Integration', Icons.discord_rounded,
+        AppRouter.discordIntegration, 'Utilities'),
+    _Feature('Cloud Sync (Admin)', Icons.cloud_sync_rounded,
+        AppRouter.adminCloudSync, 'Utilities'),
+    _Feature('A/B Testing', Icons.science_rounded,
+        AppRouter.abTesting, 'Utilities'),
   ];
 
   List<_Feature> get _filteredFeatures {

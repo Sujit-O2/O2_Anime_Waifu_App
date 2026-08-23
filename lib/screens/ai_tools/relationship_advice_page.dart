@@ -4,7 +4,6 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
@@ -165,9 +164,9 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
               children: <Widget>[
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_back_ios_new_rounded,
-                    color: Colors.white70,
+                    color: Colors.white.withValues(alpha: 0.7),
                   ),
                 ),
                 Expanded(
@@ -202,7 +201,7 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
                     ),
                     label: const Text('Clear'),
                     style: TextButton.styleFrom(
-                      foregroundColor: Colors.white54,
+                      foregroundColor: Colors.white.withValues(alpha: 0.54),
                     ),
                   ),
               ],
@@ -222,7 +221,7 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
                           Text(
                             'Heart check-in',
                             style: GoogleFonts.outfit(
-                              color: Colors.white70,
+                              color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -242,7 +241,7 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
                           Text(
                             'Pick a topic for a quick prompt or describe your exact situation for more personal advice.',
                             style: GoogleFonts.outfit(
-                              color: Colors.white60,
+                              color: Colors.white.withValues(alpha: 0.60),
                               fontSize: 12,
                               height: 1.35,
                             ),
@@ -274,7 +273,7 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
                           Text(
                             'Logs',
                             style: GoogleFonts.outfit(
-                              color: Colors.white54,
+                              color: Colors.white.withValues(alpha: 0.54),
                               fontSize: 11,
                             ),
                           ),
@@ -334,7 +333,7 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
             Text(
               'QUICK TOPICS',
               style: GoogleFonts.outfit(
-                color: Colors.white60,
+                color: Colors.white.withValues(alpha: 0.60),
                 fontSize: 11,
                 letterSpacing: 1.5,
                 fontWeight: FontWeight.w700,
@@ -370,7 +369,7 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
                           style: GoogleFonts.outfit(
                             color: topic == _topic
                                 ? V2Theme.primaryColor
-                                : Colors.white54,
+                                : Colors.white.withValues(alpha: 0.54),
                             fontSize: 11,
                           ),
                         ),
@@ -391,7 +390,7 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
                   border: InputBorder.none,
                   contentPadding: EdgeInsets.zero,
                   hintText: 'Describe your situation in detail...',
-                  hintStyle: GoogleFonts.outfit(color: Colors.white24),
+                  hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
                 ),
               ),
             ),
@@ -447,7 +446,7 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
                 child: Text(
                   _result,
                   style: GoogleFonts.outfit(
-                    color: Colors.white70,
+                    color: Colors.white.withValues(alpha: 0.7),
                     fontSize: 14,
                     height: 1.7,
                   ),
@@ -469,7 +468,7 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
               Text(
                 'RECENT SESSIONS',
                 style: GoogleFonts.outfit(
-                  color: Colors.white38,
+                  color: Colors.white.withValues(alpha: 0.38),
                   fontSize: 11,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 1,
@@ -503,7 +502,7 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
                         maxLines: 4,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.outfit(
-                          color: Colors.white60,
+                          color: Colors.white.withValues(alpha: 0.60),
                           fontSize: 12,
                           height: 1.45,
                         ),

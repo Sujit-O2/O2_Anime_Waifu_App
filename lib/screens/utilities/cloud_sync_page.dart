@@ -6,7 +6,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
@@ -216,7 +215,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
               ),
               content: Text(
                 'This will overwrite local data for the selected modules with the cloud backup.',
-                style: GoogleFonts.outfit(color: Colors.white70),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7)),
               ),
               actions: [
                 TextButton(
@@ -303,7 +302,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
                           Text(
                             'Sync status',
                             style: GoogleFonts.outfit(
-                              color: Colors.white70,
+                              color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -322,7 +321,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
                           Text(
                             'Last sync: $_lastSyncLabel. $_enabledCount modules selected for backup.',
                             style: GoogleFonts.outfit(
-                              color: Colors.white60,
+                              color: Colors.white.withValues(alpha: 0.60),
                               fontSize: 12,
                               height: 1.35,
                             ),
@@ -354,7 +353,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
                           Text(
                             'Selected',
                             style: GoogleFonts.outfit(
-                              color: Colors.white54,
+                              color: Colors.white.withValues(alpha: 0.54),
                               fontSize: 11,
                             ),
                           ),
@@ -438,7 +437,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
                     Text(
                       'Pick the modules you want included in cloud backups.',
                       style: GoogleFonts.outfit(
-                        color: Colors.white60,
+                        color: Colors.white.withValues(alpha: 0.60),
                         fontSize: 12,
                       ),
                     ),
@@ -502,7 +501,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
                       child: Text(
                         'Your synced data is encrypted in transit and associated with your signed-in account.',
                         style: GoogleFonts.outfit(
-                          color: Colors.white70,
+                          color: Colors.white.withValues(alpha: 0.7),
                           fontSize: 12,
                           height: 1.35,
                         ),
@@ -550,13 +549,13 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
       child: SwitchListTile(
         secondary: Icon(
           icons[label] ?? Icons.cloud_outlined,
-          color: value ? V2Theme.primaryColor : Colors.white54,
+          color: value ? V2Theme.primaryColor : Colors.white.withValues(alpha: 0.54),
           size: 20,
         ),
         title: Text(
           label,
           style: GoogleFonts.outfit(
-            color: Colors.white70,
+            color: Colors.white.withValues(alpha: 0.7),
             fontSize: 13,
           ),
         ),

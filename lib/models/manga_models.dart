@@ -38,7 +38,7 @@ class MangaItem {
   }
 
   factory MangaItem.fromJson(Map<String, dynamic> json) {
-    final attrs = json['attributes'] as Map<String, dynamic>;
+    final attrs = json['attributes'] as Map<String, dynamic>? ?? {};
     final titleMap = attrs['title'] as Map<String, dynamic>? ?? {};
     final title = (titleMap['en'] ?? titleMap.values.firstOrNull ?? '') as String;
 
@@ -103,7 +103,7 @@ class ChapterItem {
   }
 
   factory ChapterItem.fromJson(Map<String, dynamic> json) {
-    final attrs = json['attributes'] as Map<String, dynamic>;
+    final attrs = json['attributes'] as Map<String, dynamic>? ?? {};
     return ChapterItem(
       id: json['id'] as String,
       volume: attrs['volume'] as String?,
@@ -128,7 +128,7 @@ class TagItem {
   const TagItem({required this.id, required this.name, required this.group});
 
   factory TagItem.fromJson(Map<String, dynamic> json) {
-    final attrs = json['attributes'] as Map<String, dynamic>;
+    final attrs = json['attributes'] as Map<String, dynamic>? ?? {};
     final nameMap = attrs['name'] as Map<String, dynamic>? ?? {};
     return TagItem(
       id: json['id'] as String,

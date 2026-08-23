@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -105,12 +104,12 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
             style: GoogleFonts.outfit(
                 color: Colors.white, fontWeight: FontWeight.w800)),
         content: Text('Take a photo of your parking spot for easier finding?',
-            style: GoogleFonts.outfit(color: Colors.white60)),
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60))),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
               child:
-                  Text('Skip', style: GoogleFonts.outfit(color: Colors.white38))),
+                  Text('Skip', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)))),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(
@@ -205,7 +204,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A16),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: Column(children: [
           // Header
@@ -220,8 +219,8 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
                       color: Colors.white.withValues(alpha: 0.06),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: Colors.white12)),
-                  child: const Icon(Icons.arrow_back_ios_new,
-                      color: Colors.white60, size: 16),
+                  child: Icon(Icons.arrow_back_ios_new,
+                      color: Colors.white.withValues(alpha: 0.60), size: 16),
                 ),
               ),
               const SizedBox(width: 12),
@@ -242,7 +241,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
                           style: GoogleFonts.outfit(
                               color: _currentPos != null
                                   ? Colors.lightBlueAccent
-                                  : Colors.white38,
+                                  : Colors.white.withValues(alpha: 0.38),
                               fontSize: 11)),
                     ]),
               ),
@@ -277,7 +276,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
                 decoration: InputDecoration(
                   hintText: 'Note (e.g. Level 3, near elevator)',
                   hintStyle:
-                      GoogleFonts.outfit(color: Colors.white30, fontSize: 12),
+                      GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
                   filled: true,
                   fillColor: Colors.white.withValues(alpha: 0.04),
                   border: OutlineInputBorder(
@@ -286,8 +285,8 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
                   isDense: true,
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  prefixIcon: const Icon(Icons.note_add_rounded,
-                      color: Colors.white24, size: 20),
+                  prefixIcon: Icon(Icons.note_add_rounded,
+                      color: Colors.white.withValues(alpha: 0.24), size: 20),
                 ),
               ),
               const SizedBox(height: 10),
@@ -360,10 +359,10 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
                         const SizedBox(height: 12),
                         Text('No parking spots saved yet',
                             style:
-                                GoogleFonts.outfit(color: Colors.white38)),
+                                GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
                         Text('Tap the button above to save your spot!',
                             style: GoogleFonts.outfit(
-                                color: Colors.white24, fontSize: 12)),
+                                color: Colors.white.withValues(alpha: 0.24), fontSize: 12)),
                       ]))
                 : ListView.builder(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
@@ -404,7 +403,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
                                         : Icons.history_rounded,
                                     color: isLatest
                                         ? Colors.lightBlueAccent
-                                        : Colors.white38,
+                                        : Colors.white.withValues(alpha: 0.38),
                                     size: 22),
                               ),
                               const SizedBox(width: 12),
@@ -420,13 +419,13 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
                                           style: GoogleFonts.outfit(
                                               color: isLatest
                                                   ? Colors.lightBlueAccent
-                                                  : Colors.white60,
+                                                  : Colors.white.withValues(alpha: 0.60),
                                               fontSize: 13,
                                               fontWeight: FontWeight.w700)),
                                       Text(
                                           '${_timeAgo(spot['time'] as int)} • ${_formatDistance(dist)}',
                                           style: GoogleFonts.outfit(
-                                              color: Colors.white30,
+                                              color: Colors.white.withValues(alpha: 0.30),
                                               fontSize: 11)),
                                     ]),
                               ),
@@ -460,15 +459,15 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
                               const SizedBox(width: 6),
                               GestureDetector(
                                 onTap: () => _deleteSpot(i),
-                                child: const Icon(Icons.close_rounded,
-                                    color: Colors.white24, size: 18),
+                                child: Icon(Icons.close_rounded,
+                                    color: Colors.white.withValues(alpha: 0.24), size: 18),
                               ),
                             ]),
                             if ((spot['note'] as String?)?.isNotEmpty ?? false) ...[
                               const SizedBox(height: 8),
                               Text('📝 ${spot['note']}',
                                   style: GoogleFonts.outfit(
-                                      color: Colors.white54, fontSize: 12)),
+                                      color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
                             ],
                             if (spot['photo'] != null) ...[
                               const SizedBox(height: 8),
@@ -489,7 +488,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
                             Text(
                                 '${(spot['lat'] as num).toStringAsFixed(6)}, ${(spot['lng'] as num).toStringAsFixed(6)}',
                                 style: GoogleFonts.firaCode(
-                                    color: Colors.white24, fontSize: 9)),
+                                    color: Colors.white.withValues(alpha: 0.24), fontSize: 9)),
                           ],
                         ),
                       );

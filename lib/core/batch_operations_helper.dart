@@ -1,6 +1,6 @@
 import 'package:anime_waifu/core/error_handler.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
 
 /// Batch Operations Helper
 /// Optimizes Firestore writes using batch operations (up to 500 writes per batch)
@@ -9,8 +9,6 @@ class BatchOperationsHelper {
   final FirebaseFirestore _firestore;
   late WriteBatch _currentBatch;
   int _operationCount = 0;
-  final List<Future<void>> _pendingBatches = [];
-
   BatchOperationsHelper({FirebaseFirestore? firestore})
       : _firestore = firestore ?? FirebaseFirestore.instance {
     _currentBatch = _firestore.batch();
@@ -137,9 +135,9 @@ class BatchOperationsHelper {
     _operationCount = 0;
     try {
       await batchToCommit.commit();
-      if (kDebugMode) debugPrint('📤 Batch operations flushed ($count operations)');
+      AppLogger.debug('BatchOps', 'Flushed $count operations');
     } catch (e) {
-      if (kDebugMode) debugPrint('❌ Error flushing batch ($count operations): $e');
+      AppLogger.error('BatchOps', 'Error flushing batch ($count operations)', e);
       rethrow;
     }
   }
@@ -152,13 +150,9 @@ class BatchOperationsHelper {
         await _flushBatch();
       }
 
-      // Wait for all pending batches
-      await Future.wait(_pendingBatches);
-      _pendingBatches.clear();
-
-      if (kDebugMode) debugPrint('✅ All batch operations committed successfully');
+      AppLogger.debug('BatchOps', 'All batch operations committed successfully');
     } catch (e) {
-      if (kDebugMode) debugPrint('❌ Error committing batches: $e');
+      AppLogger.error('BatchOps', 'Error committing batches', e);
       rethrow;
     }
   }
@@ -168,17 +162,14 @@ class BatchOperationsHelper {
     return _operationCount;
   }
 
-  /// Get total pending batches
-  int getPendingBatchCount() {
-    return _pendingBatches.length;
-  }
-
   /// Clear all pending operations
   void clear() {
+    AppLogger.warn('BatchOps', 'Clearing $_operationCount pending operations — data will be lost');
     _currentBatch = _firestore.batch();
     _operationCount = 0;
-    _pendingBatches.clear();
   }
+
+  static const int _maxBatchSize = 500;
 
   /// Batch update multiple documents
   static Future<Result<void>> batchUpdateDocuments(
@@ -187,17 +178,24 @@ class BatchOperationsHelper {
   ) async {
     try {
       final firestore = FirebaseFirestore.instance;
-      final batch = firestore.batch();
-
-      for (final entry in updates.entries) {
-        batch.update(
-          firestore.collection(collection).doc(entry.key),
-          entry.value,
-        );
+      final entries = updates.entries.toList();
+      
+      // Split into batches of 500
+      for (var i = 0; i < entries.length; i += _maxBatchSize) {
+        final batch = firestore.batch();
+        final end = (i + _maxBatchSize < entries.length) ? i + _maxBatchSize : entries.length;
+        
+        for (var j = i; j < end; j++) {
+          batch.update(
+            firestore.collection(collection).doc(entries[j].key),
+            entries[j].value,
+          );
+        }
+        
+        await batch.commit();
       }
-
-      await batch.commit();
-      if (kDebugMode) debugPrint('✅ Batch updated ${updates.length} documents');
+      
+      AppLogger.debug('BatchOps', 'Batch updated ${updates.length} documents');
       return Result.success(null);
     } catch (e, stackTrace) {
       return Result.failure(
@@ -213,14 +211,20 @@ class BatchOperationsHelper {
   ) async {
     try {
       final firestore = FirebaseFirestore.instance;
-      final batch = firestore.batch();
-
-      for (final docId in documentIds) {
-        batch.delete(firestore.collection(collection).doc(docId));
+      
+      // Split into batches of 500
+      for (var i = 0; i < documentIds.length; i += _maxBatchSize) {
+        final batch = firestore.batch();
+        final end = (i + _maxBatchSize < documentIds.length) ? i + _maxBatchSize : documentIds.length;
+        
+        for (var j = i; j < end; j++) {
+          batch.delete(firestore.collection(collection).doc(documentIds[j]));
+        }
+        
+        await batch.commit();
       }
-
-      await batch.commit();
-      if (kDebugMode) debugPrint('✅ Batch deleted ${documentIds.length} documents');
+      
+      AppLogger.debug('BatchOps', 'Batch deleted ${documentIds.length} documents');
       return Result.success(null);
     } catch (e, stackTrace) {
       return Result.failure(
@@ -236,17 +240,24 @@ class BatchOperationsHelper {
   ) async {
     try {
       final firestore = FirebaseFirestore.instance;
-      final batch = firestore.batch();
-
-      for (final entry in documents.entries) {
-        batch.set(
-          firestore.collection(collection).doc(entry.key),
-          entry.value,
-        );
+      final entries = documents.entries.toList();
+      
+      // Split into batches of 500
+      for (var i = 0; i < entries.length; i += _maxBatchSize) {
+        final batch = firestore.batch();
+        final end = (i + _maxBatchSize < entries.length) ? i + _maxBatchSize : entries.length;
+        
+        for (var j = i; j < end; j++) {
+          batch.set(
+            firestore.collection(collection).doc(entries[j].key),
+            entries[j].value,
+          );
+        }
+        
+        await batch.commit();
       }
-
-      await batch.commit();
-      if (kDebugMode) debugPrint('✅ Batch created ${documents.length} documents');
+      
+      AppLogger.debug('BatchOps', 'Batch created ${documents.length} documents');
       return Result.success(null);
     } catch (e, stackTrace) {
       return Result.failure(
@@ -271,6 +282,8 @@ class BatchOperationsHelper {
                 firestore.collection(op.collection).doc(op.documentId),
                 op.data!,
               );
+            } else {
+              AppLogger.error('BatchOps', 'Skipping set operation for ${op.collection}/${op.documentId}: data is null');
             }
             break;
           case OperationType.update:
@@ -279,6 +292,8 @@ class BatchOperationsHelper {
                 firestore.collection(op.collection).doc(op.documentId),
                 op.data!,
               );
+            } else {
+              AppLogger.error('BatchOps', 'Skipping update operation for ${op.collection}/${op.documentId}: data is null');
             }
             break;
           case OperationType.delete:
@@ -290,7 +305,7 @@ class BatchOperationsHelper {
       }
 
       await batch.commit();
-      if (kDebugMode) debugPrint('✅ Batch executed ${operations.length} mixed operations');
+      AppLogger.debug('BatchOps', 'Batch executed ${operations.length} mixed operations');
       return Result.success(null);
     } catch (e, stackTrace) {
       return Result.failure(

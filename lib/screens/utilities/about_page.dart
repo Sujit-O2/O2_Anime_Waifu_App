@@ -193,9 +193,9 @@ extension _AboutPageExtension on _ChatHomePageState {
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => Container(
                   color: Colors.white10,
-                  child: const Icon(
+                  child: Icon(
                     Icons.face,
-                    color: Colors.white38,
+                    color: Colors.white.withValues(alpha: 0.38),
                     size: 40,
                   ),
                 ),
@@ -395,7 +395,7 @@ extension _AboutPageExtension on _ChatHomePageState {
             Text(
               subtitle,
               style: GoogleFonts.outfit(
-                color: Colors.white60,
+                color: Colors.white.withValues(alpha: 0.60),
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
               ),
@@ -436,12 +436,12 @@ extension _AboutPageExtension on _ChatHomePageState {
         _statusChip(
           'Assistant',
           _assistantModeEnabled ? 'ON' : 'OFF',
-          _assistantModeEnabled ? Colors.pinkAccent : Colors.white54,
+          _assistantModeEnabled ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.54),
         ),
         _statusChip(
           'Idle Timer',
           _idleTimerEnabled ? 'ON' : 'OFF',
-          _idleTimerEnabled ? Colors.yellowAccent : Colors.white54,
+          _idleTimerEnabled ? Colors.yellowAccent : Colors.white.withValues(alpha: 0.54),
         ),
       ],
     );
@@ -468,7 +468,7 @@ extension _AboutPageExtension on _ChatHomePageState {
             TextSpan(
               text: '$label: ',
               style: GoogleFonts.outfit(
-                color: Colors.white54,
+                color: Colors.white.withValues(alpha: 0.54),
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),
@@ -588,16 +588,16 @@ extension _AboutPageExtension on _ChatHomePageState {
                         Text(
                           'Sujit-O2/O2_Anime_Waifu',
                           style: GoogleFonts.outfit(
-                            color: Colors.white54,
+                            color: Colors.white.withValues(alpha: 0.54),
                             fontSize: 11,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const Icon(
+                  Icon(
                     Icons.open_in_new,
-                    color: Colors.white38,
+                    color: Colors.white.withValues(alpha: 0.38),
                     size: 16,
                   ),
                 ],
@@ -716,7 +716,7 @@ extension _AboutPageExtension on _ChatHomePageState {
               const SizedBox(height: 2),
               Text(
                 desc,
-                style: GoogleFonts.outfit(color: Colors.white60, fontSize: 11),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 11),
               ),
             ],
           ),
@@ -750,7 +750,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                   Text(
                     label,
                     style: GoogleFonts.outfit(
-                      color: Colors.white54,
+                      color: Colors.white.withValues(alpha: 0.54),
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
                     ),
@@ -805,7 +805,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                 Text(
                   label,
                   style: GoogleFonts.outfit(
-                    color: Colors.white54,
+                    color: Colors.white.withValues(alpha: 0.54),
                     fontSize: 9,
                     fontWeight: FontWeight.w500,
                   ),
@@ -872,7 +872,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                   'the soul of a true anime waifu.',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.outfit(
-                    color: Colors.white70,
+                    color: Colors.white.withValues(alpha: 0.7),
                     fontSize: 11,
                     height: 1.5,
                   ),
@@ -886,7 +886,7 @@ extension _AboutPageExtension on _ChatHomePageState {
           Text(
             'DEVELOPER',
             style: GoogleFonts.outfit(
-              color: Colors.white38,
+              color: Colors.white.withValues(alpha: 0.38),
               fontSize: 10,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.5,
@@ -937,7 +937,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                     Text(
                       'Solo Developer & Creator',
                       style: GoogleFonts.outfit(
-                        color: Colors.white54,
+                        color: Colors.white.withValues(alpha: 0.54),
                         fontSize: 11,
                       ),
                     ),
@@ -952,7 +952,7 @@ extension _AboutPageExtension on _ChatHomePageState {
           Text(
             'TECH STACK',
             style: GoogleFonts.outfit(
-              color: Colors.white38,
+              color: Colors.white.withValues(alpha: 0.38),
               fontSize: 10,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.5,
@@ -978,7 +978,7 @@ extension _AboutPageExtension on _ChatHomePageState {
           Text(
             'OPEN SOURCE',
             style: GoogleFonts.outfit(
-              color: Colors.white38,
+              color: Colors.white.withValues(alpha: 0.38),
               fontSize: 10,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.5,
@@ -990,7 +990,7 @@ extension _AboutPageExtension on _ChatHomePageState {
             'flutter_tts, speech_to_text, just_audio, cached_network_image, '
             'google_fonts, provider, and many more. ❤️',
             style: GoogleFonts.outfit(
-              color: Colors.white54,
+              color: Colors.white.withValues(alpha: 0.54),
               fontSize: 10,
               height: 1.5,
             ),
@@ -1269,7 +1269,7 @@ class _FeatureGuideDialog extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close, color: Colors.white54),
+                    icon: Icon(Icons.close, color: Colors.white.withValues(alpha: 0.54)),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
@@ -1439,7 +1439,7 @@ class _FeatureGuideDialog extends StatelessWidget {
                   const SizedBox(height: 20),
                   _buildFeatureItem(
                     icon: Icons.search_rounded,
-                    color: Colors.white70,
+                    color: Colors.white.withValues(alpha: 0.7),
                     title: '🔎 Chat Search',
                     description:
                         'Find any old message in the chat history instantly with a live search bar.',
@@ -1494,7 +1494,7 @@ class _FeatureGuideDialog extends StatelessWidget {
         Text(
           description,
           style: GoogleFonts.outfit(
-            color: Colors.white70,
+            color: Colors.white.withValues(alpha: 0.7),
             fontSize: 13,
             height: 1.4,
           ),
@@ -1510,7 +1510,7 @@ class _FeatureGuideDialog extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.mic, color: Colors.white54, size: 16),
+              Icon(Icons.mic, color: Colors.white.withValues(alpha: 0.54), size: 16),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(

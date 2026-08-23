@@ -1,7 +1,6 @@
 import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
@@ -142,7 +141,7 @@ class _GeofencingSettingsPageState extends State<GeofencingSettingsPage>
                       const SizedBox(height: 8),
                       Text(
                         'Set your zones so Zero Two can proactively greet you when you arrive at these locations. She\'ll know when you\'re home, at work, or at the gym!',
-                        style: GoogleFonts.outfit(color: Colors.white54, fontSize: 12, height: 1.5),
+                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 12, height: 1.5),
                       ),
                     ]),
                   ),
@@ -180,7 +179,7 @@ class _GeofencingSettingsPageState extends State<GeofencingSettingsPage>
                           : _configuredCount > 0
                             ? '"$_configuredCount zone${_configuredCount > 1 ? 's' : ''} configured! Set more so I can follow you everywhere, Darling~ 🌸"'
                             : '"Set your locations so I can greet you when you arrive! I want to always know where you are, Darling~ 💕"',
-                        style: GoogleFonts.outfit(color: Colors.white70, fontSize: 13, fontStyle: FontStyle.italic, height: 1.6),
+                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13, fontStyle: FontStyle.italic, height: 1.6),
                       ),
                     ]),
                   ),
@@ -226,11 +225,11 @@ class _GeofencingSettingsPageState extends State<GeofencingSettingsPage>
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: (hasData ? Colors.greenAccent : Colors.white24).withValues(alpha: 0.15),
+                    color: (hasData ? Colors.greenAccent : Colors.white.withValues(alpha: 0.24)).withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(hasData ? '● SET' : '○ NOT SET',
-                    style: GoogleFonts.outfit(color: hasData ? Colors.greenAccent : Colors.white38, fontSize: 8, fontWeight: FontWeight.w700)),
+                    style: GoogleFonts.outfit(color: hasData ? Colors.greenAccent : Colors.white.withValues(alpha: 0.38), fontSize: 8, fontWeight: FontWeight.w700)),
                 ),
               ]),
               const SizedBox(height: 2),
@@ -238,7 +237,7 @@ class _GeofencingSettingsPageState extends State<GeofencingSettingsPage>
                 hasData
                   ? '${data['lat']?.toStringAsFixed(4)}, ${data['lng']?.toStringAsFixed(4)}'
                   : 'Not configured yet',
-                style: GoogleFonts.sourceCodePro(color: Colors.white38, fontSize: 10),
+                style: GoogleFonts.sourceCodePro(color: Colors.white.withValues(alpha: 0.38), fontSize: 10),
               ),
             ])),
             if (hasData) GestureDetector(
@@ -261,7 +260,7 @@ class _GeofencingSettingsPageState extends State<GeofencingSettingsPage>
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: color.withValues(alpha: 0.1)),
               ),
-              child: Text(greeting, style: GoogleFonts.outfit(color: Colors.white54, fontSize: 11, fontStyle: FontStyle.italic)),
+              child: Text(greeting, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11, fontStyle: FontStyle.italic)),
             ),
           ],
 

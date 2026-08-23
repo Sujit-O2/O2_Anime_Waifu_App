@@ -133,7 +133,7 @@ class _MoodTrackingPageState extends State<MoodTrackingPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white54),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white.withValues(alpha: 0.54)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('Mood Tracker',
@@ -175,7 +175,7 @@ class _MoodTrackingPageState extends State<MoodTrackingPage> {
                 : avgMood < 2.5 ? 'You seem to be doing well 😊'
                 : avgMood < 3.5 ? 'Feeling neutral this week 😐'
                 : 'You seem a bit down. I\'m here for you 💕',
-                style: GoogleFonts.outfit(color: Colors.white60, fontSize: 12),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 12),
               ),
             ]),
           ),
@@ -208,7 +208,7 @@ class _MoodTrackingPageState extends State<MoodTrackingPage> {
                     const SizedBox(height: 4),
                     Text(mood['label']?.toString() ?? '',
                         style: GoogleFonts.outfit(
-                            color: isSelected ? mood['color'] as Color : Colors.white38,
+                            color: isSelected ? mood['color'] as Color : Colors.white.withValues(alpha: 0.38),
                             fontSize: 9,
                             fontWeight: FontWeight.w600)),
                   ]),
@@ -224,7 +224,7 @@ class _MoodTrackingPageState extends State<MoodTrackingPage> {
             maxLines: 2,
             decoration: InputDecoration(
               hintText: 'What\'s on your mind? (optional)',
-              hintStyle: const TextStyle(color: Colors.white30),
+              hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.30)),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.05),
               border: OutlineInputBorder(
@@ -253,7 +253,7 @@ class _MoodTrackingPageState extends State<MoodTrackingPage> {
           if (todayEntries.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text('Already logged today: ${todayEntries.map((e) => e.emoji).join(' ')}',
-                style: GoogleFonts.outfit(color: Colors.white54, fontSize: 11),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11),
                 textAlign: TextAlign.center),
           ],
           const SizedBox(height: 24),
@@ -329,12 +329,12 @@ class _MoodTrackingPageState extends State<MoodTrackingPage> {
                         Text(e.label,
                             style: GoogleFonts.outfit(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)),
                         if (e.note.isNotEmpty)
-                          Text(e.note, style: GoogleFonts.outfit(color: Colors.white54, fontSize: 11)),
+                          Text(e.note, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
                       ],
                     )),
                     Text(
                       '${e.date.day}/${e.date.month} ${e.date.hour.toString().padLeft(2,'0')}:${e.date.minute.toString().padLeft(2,'0')}',
-                      style: GoogleFonts.outfit(color: Colors.white30, fontSize: 10),
+                      style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 10),
                     ),
                   ]),
                 ),

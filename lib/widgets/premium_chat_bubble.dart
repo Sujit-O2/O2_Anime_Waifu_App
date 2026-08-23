@@ -114,7 +114,7 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
                       boxShadow: [
                         BoxShadow(
                           color: isUser
-                              ? const Color(0xFFFF4081).withValues(alpha: 0.3)
+                              ? theme.colorScheme.primary.withValues(alpha: 0.3)
                               : theme.colorScheme.primary.withValues(alpha: 0.1),
                           blurRadius: isUser ? 18 : 12,
                           offset: const Offset(0, 4),
@@ -245,8 +245,9 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
           if (widget.message.content.isNotEmpty)
             SelectableText(
               widget.message.content,
+              textAlign: TextAlign.start,
               style: GoogleFonts.outfit(
-                color: Colors.white,
+                color: theme.colorScheme.onPrimary,
                 fontSize: widget.fontSize,
                 fontWeight: FontWeight.w500,
                 height: 1.6,
@@ -254,20 +255,24 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
               ),
             ),
           if (widget.message.reaction != null)
-            Container(
-              margin: const EdgeInsets.only(top: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.3),
-                  width: 1,
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                margin: const EdgeInsets.only(top: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.onPrimary.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: theme.colorScheme.onPrimary.withValues(alpha: 0.3),
+                    width: 1,
+                  ),
                 ),
-              ),
-              child: Text(
-                widget.message.reaction!,
-                style: const TextStyle(fontSize: 18),
+                child: Text(
+                  widget.message.reaction!,
+                  style: const TextStyle(fontSize: 18),
+                ),
               ),
             ),
         ],
@@ -280,7 +285,7 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.03),
+        color: theme.colorScheme.onSurface.withValues(alpha: 0.03),
         border: widget.isSelected
             ? Border.all(color: theme.colorScheme.primary, width: 2.5)
             : Border.all(
@@ -311,20 +316,24 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
               ),
             ),
           if (widget.message.reaction != null)
-            Container(
-              margin: const EdgeInsets.only(top: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.3),
-                  width: 1,
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Container(
+                margin: const EdgeInsets.only(top: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                    width: 1,
+                  ),
                 ),
-              ),
-              child: Text(
-                widget.message.reaction!,
-                style: const TextStyle(fontSize: 18),
+                child: Text(
+                  widget.message.reaction!,
+                  style: const TextStyle(fontSize: 18),
+                ),
               ),
             ),
         ],
@@ -690,43 +699,78 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer> {
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(children: [
-        Row(children: [
-          const Icon(Icons.music_note_rounded, color: Colors.amberAccent, size: 18),
-          const SizedBox(width: 6),
-          const Expanded(child: Text('Generated Music', style: TextStyle(color: Colors.white70, fontSize: 12))),
-          IconButton(
-            padding: EdgeInsets.zero, constraints: const BoxConstraints(),
-            icon: _downloading
-                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.amberAccent))
-                : const Icon(Icons.download_rounded, color: Colors.amberAccent, size: 20),
-            onPressed: _download,
-          ),
-        ]),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            const Icon(Icons.music_note_rounded, color: Colors.amberAccent, size: 18),
+            const SizedBox(width: 6),
+            const Expanded(
+              child: Text('Generated Music',
+                  style: TextStyle(color: Colors.white70, fontSize: 12)),
+            ),
+            IconButton(
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+              icon: _downloading
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2, color: Colors.amberAccent))
+                  : const Icon(Icons.download_rounded,
+                      color: Colors.amberAccent, size: 20),
+              onPressed: _download,
+            ),
+          ],
+        ),
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
-            trackHeight: 2, thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5),
-            activeTrackColor: Colors.amberAccent, inactiveTrackColor: Colors.white24,
-            thumbColor: Colors.amberAccent, overlayShape: SliderComponentShape.noOverlay,
+            trackHeight: 2,
+            thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5),
+            activeTrackColor: Colors.amberAccent,
+            inactiveTrackColor: Colors.white24,
+            thumbColor: Colors.amberAccent,
+            overlayShape: SliderComponentShape.noOverlay,
           ),
           child: Slider(
-            value: _total.inSeconds > 0 ? _pos.inSeconds.toDouble().clamp(0, _total.inSeconds.toDouble()) : 0,
+            value: _total.inSeconds > 0
+                ? _pos.inSeconds.toDouble().clamp(0, _total.inSeconds.toDouble())
+                : 0,
             max: _total.inSeconds > 0 ? _total.inSeconds.toDouble() : 1,
             onChanged: (v) => _player.seek(Duration(seconds: v.round())),
           ),
         ),
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text(_fmt(_pos), style: const TextStyle(color: Colors.white38, fontSize: 10)),
-          IconButton(
-            iconSize: 36, padding: EdgeInsets.zero, constraints: const BoxConstraints(),
-            icon: Icon(isPlaying ? Icons.pause_circle_filled_rounded : Icons.play_circle_filled_rounded,
-                color: Colors.amberAccent),
-            onPressed: () async {
-              if (isPlaying) { await _player.pause(); }
-              else { await _player.play(_src); }
-            },
-          ),
-          Text(_fmt(_total), style: const TextStyle(color: Colors.white38, fontSize: 10)),
-        ]),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(_fmt(_pos),
+                style: const TextStyle(color: Colors.white38, fontSize: 10)),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () async {
+                if (isPlaying) {
+                  await _player.pause();
+                } else {
+                  await _player.play(_src);
+                }
+              },
+              child: Container(
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                alignment: Alignment.center,
+                child: Icon(
+                  isPlaying
+                      ? Icons.pause_circle_filled_rounded
+                      : Icons.play_circle_filled_rounded,
+                  color: Colors.amberAccent,
+                  size: 36,
+                ),
+              ),
+            ),
+            Text(_fmt(_total),
+                style: const TextStyle(color: Colors.white38, fontSize: 10)),
+          ],
+        ),
       ]),
     );
   }
@@ -755,12 +799,16 @@ class _InlineVideoPlayerState extends State<_InlineVideoPlayer> {
   }
 
   Future<void> _init() async {
-    final ctrl = widget.url.startsWith('/')
-        ? VideoPlayerController.file(File(widget.url))
-        : VideoPlayerController.networkUrl(Uri.parse(widget.url));
-    await ctrl.initialize();
-    ctrl.setLooping(true);
-    if (mounted) setState(() { _ctrl = ctrl; _initialized = true; });
+    try {
+      final ctrl = widget.url.startsWith('/')
+          ? VideoPlayerController.file(File(widget.url))
+          : VideoPlayerController.networkUrl(Uri.parse(widget.url));
+      await ctrl.initialize();
+      ctrl.setLooping(true);
+      if (mounted) setState(() { _ctrl = ctrl; _initialized = true; });
+    } catch (e) {
+      if (mounted) setState(() { _initialized = false; });
+    }
   }
 
   @override
@@ -773,7 +821,9 @@ class _InlineVideoPlayerState extends State<_InlineVideoPlayer> {
       final bytes = widget.url.startsWith('/')
           ? await File(widget.url).readAsBytes()
           : (await http.get(Uri.parse(widget.url)).timeout(const Duration(seconds: 15))).bodyBytes;
-      final dir = await getExternalStorageDirectory() ?? await getTemporaryDirectory();
+      final dir = Platform.isAndroid
+          ? (await getExternalStorageDirectory() ?? await getTemporaryDirectory())
+          : await getTemporaryDirectory();
       final file = File('${dir.path}/o2_video_${DateTime.now().millisecondsSinceEpoch}.mp4');
       if (!mounted) return;
       await file.writeAsBytes(bytes);
@@ -807,28 +857,47 @@ class _InlineVideoPlayerState extends State<_InlineVideoPlayer> {
           ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          child: Row(children: [
-            const Icon(Icons.videocam_rounded, color: Colors.deepPurpleAccent, size: 16),
-            const SizedBox(width: 4),
-            const Expanded(child: Text('Generated Video', style: TextStyle(color: Colors.white54, fontSize: 11))),
-            if (_initialized) IconButton(
-              padding: EdgeInsets.zero, constraints: const BoxConstraints(),
-              icon: Icon(
-                _ctrl!.value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                color: Colors.deepPurpleAccent, size: 22,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const Icon(Icons.videocam_rounded,
+                  color: Colors.deepPurpleAccent, size: 16),
+              const SizedBox(width: 4),
+              const Expanded(
+                child: Text('Generated Video',
+                    style: TextStyle(color: Colors.white54, fontSize: 11)),
               ),
-              onPressed: () => setState(() {
-                _ctrl!.value.isPlaying ? _ctrl!.pause() : _ctrl!.play();
-              }),
-            ),
-            IconButton(
-              padding: EdgeInsets.zero, constraints: const BoxConstraints(),
-              icon: _downloading
-                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.deepPurpleAccent))
-                  : const Icon(Icons.download_rounded, color: Colors.deepPurpleAccent, size: 20),
-              onPressed: _download,
-            ),
-          ]),
+              if (_initialized)
+                IconButton(
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                  icon: Icon(
+                    _ctrl!.value.isPlaying
+                        ? Icons.pause_rounded
+                        : Icons.play_arrow_rounded,
+                    color: Colors.deepPurpleAccent,
+                    size: 22,
+                  ),
+                  onPressed: () => setState(() {
+                    _ctrl!.value.isPlaying ? _ctrl!.pause() : _ctrl!.play();
+                  }),
+                ),
+              IconButton(
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                icon: _downloading
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.deepPurpleAccent))
+                    : const Icon(Icons.download_rounded,
+                        color: Colors.deepPurpleAccent, size: 20),
+                onPressed: _download,
+              ),
+            ],
+          ),
         ),
       ]),
     );

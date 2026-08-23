@@ -8,7 +8,6 @@ import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
@@ -173,7 +172,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: Colors.white12),
               ),
-              child: const Icon(Icons.refresh_rounded, color: Colors.white38, size: 20),
+              child: Icon(Icons.refresh_rounded, color: Colors.white.withValues(alpha: 0.38), size: 20),
             )),
       ],
       content: Column(children: [
@@ -193,7 +192,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
                             Text(
                               'Daily gratitude',
                               style: GoogleFonts.outfit(
-                                color: Colors.white70,
+                                color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -215,7 +214,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
                                   ? 'Save one small thankful moment and this journal will start building a calmer history for you.'
                                   : 'You added $_weeklyEntries entries in the last week. Small moments count just as much as the big ones.',
                               style: GoogleFonts.outfit(
-                                color: Colors.white60,
+                                color: Colors.white.withValues(alpha: 0.60),
                                 fontSize: 12,
                                 height: 1.35,
                               ),
@@ -243,7 +242,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
                             Text(
                               'Streak',
                               style: GoogleFonts.outfit(
-                                color: Colors.white54,
+                                color: Colors.white.withValues(alpha: 0.54),
                                 fontSize: 11,
                               ),
                             ),
@@ -347,7 +346,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
                       decoration: InputDecoration(
                           hintText: 'I\'m grateful for…',
                           hintStyle: GoogleFonts.outfit(
-                              color: Colors.white30, fontSize: 12),
+                              color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
                           filled: true,
                           fillColor: Colors.white.withValues(alpha: 0.04),
                           border: OutlineInputBorder(
@@ -392,7 +391,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
                             const SizedBox(height: 12),
                             Text('Start your gratitude streak~',
                                 style:
-                                    GoogleFonts.outfit(color: Colors.white38))
+                                    GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)))
                           ]))
                     : FadeTransition(
                         opacity: _fadeCtrl,
@@ -450,7 +449,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
                                             const SizedBox(height: 4),
                                             Text(_date(e['time'] as int),
                                                 style: GoogleFonts.outfit(
-                                                    color: Colors.white24,
+                                                    color: Colors.white.withValues(alpha: 0.24),
                                                     fontSize: 10)),
                                           ])),
                                     ]),

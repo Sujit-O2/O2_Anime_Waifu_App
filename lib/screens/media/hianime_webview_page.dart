@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
 
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
@@ -39,6 +38,7 @@ enum AnimeWebSource {
   hentaiMama,
   animeIdHentai,
   hentaiWorld,
+  sixtyNineAnime,
 }
 
 class HiAnimeWebviewPage extends StatefulWidget {
@@ -228,8 +228,14 @@ class _HiAnimeWebviewPageState extends State<HiAnimeWebviewPage> {
                     return NavigationActionPolicy.ALLOW;
                   },
                   onReceivedServerTrustAuthRequest: (_, __) async {
+                    // SECURITY: Only bypass SSL in debug mode for development
+                    if (kDebugMode) {
+                      return ServerTrustAuthResponse(
+                        action: ServerTrustAuthResponseAction.PROCEED,
+                      );
+                    }
                     return ServerTrustAuthResponse(
-                      action: ServerTrustAuthResponseAction.PROCEED,
+                      action: ServerTrustAuthResponseAction.CANCEL,
                     );
                   },
                   onCreateWindow: (controller, createWindowAction) async {
@@ -315,7 +321,7 @@ class _HiAnimeWebviewPageState extends State<HiAnimeWebviewPage> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: GoogleFonts.outfit(
-                                          color: Colors.white60,
+                                          color: Colors.white.withValues(alpha: 0.60),
                                           fontSize: 11,
                                         ),
                                       ),
@@ -458,16 +464,16 @@ class _HiAnimeWebviewPageState extends State<HiAnimeWebviewPage> {
   }) {
     return TextButton.icon(
       onPressed: onTap,
-      icon: Icon(icon, color: Colors.white70, size: 18),
+      icon: Icon(icon, color: Colors.white.withValues(alpha: 0.7), size: 18),
       label: Text(
         label,
         style: GoogleFonts.outfit(
-          color: Colors.white70,
+          color: Colors.white.withValues(alpha: 0.7),
           fontWeight: FontWeight.w600,
         ),
       ),
       style: TextButton.styleFrom(
-        foregroundColor: Colors.white70,
+        foregroundColor: Colors.white.withValues(alpha: 0.7),
       ),
     );
   }
@@ -663,6 +669,12 @@ _WebSourceMeta _metaFor(AnimeWebSource source) {
         accent: Colors.indigoAccent,
         isAdult: true,
       ),
+    AnimeWebSource.sixtyNineAnime => const _WebSourceMeta(
+        title: '69Anime',
+        subtitle: 'Anime browsing shell',
+        accent: Colors.redAccent,
+        isAdult: false,
+      ),
   };
 }
 
@@ -703,6 +715,7 @@ String _resolveInitialUrl(AnimeWebSource source, String? animeTitle) {
       AnimeWebSource.animeIdHentai =>
         'https://animeidhentai.com/buscar/?q=$query',
       AnimeWebSource.hentaiWorld => 'https://hentaiworld.tv/search/?q=$query',
+      AnimeWebSource.sixtyNineAnime => 'https://69anime.netlify.app/?s=$query',
     };
   }
 
@@ -736,6 +749,7 @@ String _resolveInitialUrl(AnimeWebSource source, String? animeTitle) {
     AnimeWebSource.hentaiMama => 'https://hentaimama.io',
     AnimeWebSource.animeIdHentai => 'https://animeidhentai.com',
     AnimeWebSource.hentaiWorld => 'https://hentaiworld.tv',
+    AnimeWebSource.sixtyNineAnime => 'https://69anime.netlify.app/',
   };
 }
 

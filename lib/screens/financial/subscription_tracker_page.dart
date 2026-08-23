@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -303,7 +302,7 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
-              Text(sub['icon'] ?? '', style: TextStyle(fontSize: 24, color: active ? null : Colors.white30)),
+              Text(sub['icon'] ?? '', style: TextStyle(fontSize: 24, color: active ? null : Colors.white.withValues(alpha: 0.30))),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

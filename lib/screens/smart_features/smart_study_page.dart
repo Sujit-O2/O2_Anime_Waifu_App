@@ -289,7 +289,7 @@ class _SmartStudyPageState extends State<SmartStudyPage>
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('Card ${_currentCardIndex + 1}/${_flashcards.length}',
-                  style: GoogleFonts.outfit(color: Colors.white70, fontSize: 13)),
+                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13)),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
@@ -351,14 +351,14 @@ class _SmartStudyPageState extends State<SmartStudyPage>
                             const Icon(Icons.check_circle, color: Colors.green, size: 16),
                             const SizedBox(width: 8),
                             Text('Deck: ${card.deck}',
-                                style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12)),
+                                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
                           ],
                         ),
                       ),
                     ],
                     const SizedBox(height: 16),
                     Text('Tap to ${_showAnswer ? "see question" : "reveal answer"}',
-                        style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11)),
+                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
                   ],
                 ),
               ),
@@ -370,7 +370,7 @@ class _SmartStudyPageState extends State<SmartStudyPage>
             children: [
               IconButton(
                 onPressed: _prevCard,
-                icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white60),
+                icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.60)),
               ),
               Row(
                 children: [
@@ -397,7 +397,7 @@ class _SmartStudyPageState extends State<SmartStudyPage>
               ),
               IconButton(
                 onPressed: _nextCard,
-                icon: const Icon(Icons.arrow_forward_ios, color: Colors.white60),
+                icon: Icon(Icons.arrow_forward_ios, color: Colors.white.withValues(alpha: 0.60)),
               ),
             ],
           ),
@@ -457,7 +457,7 @@ class _SmartStudyPageState extends State<SmartStudyPage>
           Row(
             children: [
               Text('Question ${_currentQuestionIndex + 1}/${_activeQuiz!.questions.length}',
-                  style: GoogleFonts.outfit(color: Colors.white70, fontSize: 13)),
+                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13)),
               const Spacer(),
               Text('Score: $_quizScore',
                   style: GoogleFonts.outfit(color: const Color(0xFF00BCD4), fontSize: 13, fontWeight: FontWeight.w600)),
@@ -603,7 +603,7 @@ class _SmartStudyPageState extends State<SmartStudyPage>
             border: Border.all(color: Colors.white12),
           ),
           child: _quizResults.isEmpty
-              ? Center(child: Text('No quiz data yet', style: GoogleFonts.outfit(color: Colors.white38)))
+              ? Center(child: Text('No quiz data yet', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))))
               : LineChart(
                   LineChartData(
                     gridData: const FlGridData(show: false),
@@ -679,12 +679,12 @@ class _SmartStudyPageState extends State<SmartStudyPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0B14),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white60, size: 18),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.60), size: 18),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('SMART STUDY',
@@ -714,7 +714,7 @@ class _SmartStudyPageState extends State<SmartStudyPage>
           controller: _tabs,
           indicatorColor: const Color(0xFF00BCD4),
           labelColor: const Color(0xFF00BCD4),
-          unselectedLabelColor: Colors.white54,
+          unselectedLabelColor: Colors.white.withValues(alpha: 0.54),
           labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 12),
           unselectedLabelStyle: GoogleFonts.outfit(fontSize: 12),
           isScrollable: true,
@@ -792,7 +792,7 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.white24,
+                color: Colors.white.withValues(alpha: 0.24),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -806,7 +806,7 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
             style: GoogleFonts.outfit(color: Colors.white),
             decoration: InputDecoration(
               labelText: 'Title',
-              labelStyle: GoogleFonts.outfit(color: Colors.white54),
+              labelStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54)),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.04),
               border: OutlineInputBorder(
@@ -822,7 +822,7 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
             style: GoogleFonts.outfit(color: Colors.white),
             decoration: InputDecoration(
               labelText: 'Subject (optional)',
-              labelStyle: GoogleFonts.outfit(color: Colors.white54),
+              labelStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54)),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.04),
               border: OutlineInputBorder(
@@ -842,7 +842,7 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
                   label: Text('Import File', style: GoogleFonts.outfit(fontSize: 12)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.white.withValues(alpha: 0.06),
-                    foregroundColor: Colors.white70,
+                    foregroundColor: Colors.white.withValues(alpha: 0.7),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
@@ -856,7 +856,7 @@ class _AddMaterialSheetState extends State<_AddMaterialSheet> {
             maxLines: 6,
             decoration: InputDecoration(
               labelText: 'Content (text or paste from file)',
-              labelStyle: GoogleFonts.outfit(color: Colors.white54),
+              labelStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54)),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.04),
               border: OutlineInputBorder(
@@ -965,17 +965,17 @@ class _MaterialCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(material.content,
-              style: GoogleFonts.outfit(color: Colors.white70, fontSize: 13),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
               maxLines: 3,
               overflow: TextOverflow.ellipsis),
           const SizedBox(height: 10),
           Row(
             children: [
-              const Icon(Icons.calendar_today, size: 14, color: Colors.white38),
+              Icon(Icons.calendar_today, size: 14, color: Colors.white.withValues(alpha: 0.38)),
               const SizedBox(width: 4),
               Text(
                   '${material.createdAt.day}/${material.createdAt.month}/${material.createdAt.year}',
-                  style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11)),
+                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
               const Spacer(),
               if (material.flashcardsGenerated)
                 const Icon(Icons.style, size: 14, color: Colors.purpleAccent),
@@ -1031,7 +1031,7 @@ class _QuizCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text('${quiz.questions.length} questions',
-              style: GoogleFonts.outfit(color: Colors.white54, fontSize: 12)),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
           const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
@@ -1177,7 +1177,7 @@ class _QuizResultView extends StatelessWidget {
                         style: GoogleFonts.outfit(color: Colors.green, fontSize: 12)),
                   const SizedBox(height: 4),
                   Text(q.explanation,
-                      style: GoogleFonts.outfit(color: Colors.white54, fontSize: 11)),
+                      style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
                 ],
               ),
             );
@@ -1240,7 +1240,7 @@ class _StatCard extends StatelessWidget {
             const SizedBox(height: 2),
             Text(label!,
                 style: GoogleFonts.outfit(
-                    color: Colors.white54,
+                    color: Colors.white.withValues(alpha: 0.54),
                     fontSize: 11,
                     fontWeight: FontWeight.w600)),
           ],
@@ -1263,11 +1263,11 @@ class _EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 64, color: Colors.white24),
+            Icon(icon, size: 64, color: Colors.white.withValues(alpha: 0.24)),
             const SizedBox(height: 16),
             Text(message,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.outfit(fontSize: 15, color: Colors.white54)),
+                style: GoogleFonts.outfit(fontSize: 15, color: Colors.white.withValues(alpha: 0.54))),
           ],
         ),
       ),

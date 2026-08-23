@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
@@ -207,9 +206,9 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
                 children: [
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.arrow_back_ios_new_rounded,
-                      color: Colors.white70,
+                      color: Colors.white.withValues(alpha: 0.7),
                     ),
                   ),
                   Expanded(
@@ -287,7 +286,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
                             Text(
                               'Tonight\'s split plan',
                               style: GoogleFonts.outfit(
-                                color: Colors.white70,
+                                color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -309,7 +308,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
                                   ? 'Each person owes ${_currency(_perPerson)} with tip and tax choices already baked in.'
                                   : 'Pick a total, invite the group, and this page handles the math and sharing for you.',
                               style: GoogleFonts.outfit(
-                                color: Colors.white60,
+                                color: Colors.white.withValues(alpha: 0.60),
                                 fontSize: 12,
                                 height: 1.35,
                               ),
@@ -341,7 +340,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
                             Text(
                               'Guests',
                               style: GoogleFonts.outfit(
-                                color: Colors.white54,
+                                color: Colors.white.withValues(alpha: 0.54),
                                 fontSize: 11,
                               ),
                             ),
@@ -406,7 +405,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
                     Text(
                       'Bill amount',
                       style: GoogleFonts.outfit(
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
@@ -431,7 +430,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
                       decoration: InputDecoration(
                         hintText: '₹ 0.00',
                         hintStyle: GoogleFonts.outfit(
-                          color: Colors.white24,
+                          color: Colors.white.withValues(alpha: 0.24),
                           fontSize: 28,
                           fontWeight: FontWeight.w900,
                         ),
@@ -476,7 +475,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
                     Text(
                       'Adjustments',
                       style: GoogleFonts.outfit(
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
@@ -495,7 +494,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
                           backgroundColor: Colors.white.withValues(alpha: 0.05),
                           labelStyle: GoogleFonts.outfit(
                             color:
-                                selected ? Colors.amberAccent : Colors.white70,
+                                selected ? Colors.amberAccent : Colors.white.withValues(alpha: 0.7),
                             fontWeight: FontWeight.w700,
                           ),
                           onSelected: (_) {
@@ -519,7 +518,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
                       subtitle: Text(
                         'Apply $_taxPct% tax before splitting the final total.',
                         style: GoogleFonts.outfit(
-                          color: Colors.white54,
+                          color: Colors.white.withValues(alpha: 0.54),
                           fontSize: 12,
                         ),
                       ),
@@ -543,7 +542,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
                     Text(
                       'People in this split',
                       style: GoogleFonts.outfit(
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
@@ -562,7 +561,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
                             decoration: InputDecoration(
                               hintText: 'Add person',
                               hintStyle: GoogleFonts.outfit(
-                                color: Colors.white30,
+                                color: Colors.white.withValues(alpha: 0.30),
                                 fontSize: 12,
                               ),
                               filled: true,
@@ -675,7 +674,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
                                         ? 'Owes ${_currency(_perPerson)}'
                                         : 'Waiting for the bill total',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white54,
+                                      color: Colors.white.withValues(alpha: 0.54),
                                       fontSize: 11,
                                     ),
                                   ),
@@ -683,9 +682,9 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
                               ),
                             ),
                             if (_people.length > 1)
-                              const Icon(
+                              Icon(
                                 Icons.swipe_left_rounded,
-                                color: Colors.white24,
+                                color: Colors.white.withValues(alpha: 0.24),
                                 size: 18,
                               ),
                           ],
@@ -726,19 +725,19 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
                       _summaryRow(
                         'Subtotal',
                         _currency(_total),
-                        Colors.white70,
+                        Colors.white.withValues(alpha: 0.7),
                       ),
                       if (_tipPct > 0)
                         _summaryRow(
                           'Tip (${_tipPct.round()}%)',
                           _currency(_tip),
-                          Colors.white70,
+                          Colors.white.withValues(alpha: 0.7),
                         ),
                       if (_includeTax)
                         _summaryRow(
                           'Tax (${_taxPct.round()}%)',
                           _currency(_tax),
-                          Colors.white70,
+                          Colors.white.withValues(alpha: 0.7),
                         ),
                       const Divider(color: Colors.white12, height: 20),
                       _summaryRow(

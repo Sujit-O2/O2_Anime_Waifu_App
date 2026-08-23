@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// User profile data stored in Firestore and cached locally.
@@ -223,7 +222,6 @@ class UserProfileService {
       parts.add('Born: ${_dob!.day} ${_monthName(_dob!.month)} ${_dob!.year}');
     }
     if (_location.isNotEmpty) parts.add('Location: $_location');
-    if (_email.isNotEmpty) parts.add('Email: $_email');
     if (parts.isEmpty) return '';
     return 'User Details (${parts.join(', ')}).';
   }

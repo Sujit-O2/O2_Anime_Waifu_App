@@ -47,12 +47,12 @@ class NhentaiProvider implements MangaProvider {
         'page': ((offset ~/ limit) + 1).toString(),
       });
       final resp = await http.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
-      if (resp.statusCode != 200) return _fallbackPopular();
+      if (resp.statusCode != 200) return await _fallbackPopular();
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final results = (json['result'] as List?) ?? [];
-      if (results.isEmpty) return _fallbackPopular();
+      if (results.isEmpty) return await _fallbackPopular();
       return results.map((e) => _fromNH(e as Map<String, dynamic>)).toList();
-    } catch (e) { if (kDebugMode) debugPrint('[NHentai] getTrending failed: $e'); return _fallbackPopular(); }
+    } catch (e) { if (kDebugMode) debugPrint('[NHentai] getTrending failed: $e'); return await _fallbackPopular(); }
   }
 
   /// Fallback: return popular by tag

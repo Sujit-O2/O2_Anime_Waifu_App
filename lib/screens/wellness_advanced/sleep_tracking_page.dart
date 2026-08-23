@@ -59,6 +59,11 @@ class _SleepTrackingPageState extends State<SleepTrackingPage> {
     return 'Insufficient';
   }
 
+  static double _safeAvg(List<double> values) {
+    if (values.isEmpty) return 0.0;
+    return values.reduce((a, b) => a + b) / values.length;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -66,8 +71,8 @@ class _SleepTrackingPageState extends State<SleepTrackingPage> {
     final primary = theme.colorScheme.primary;
     final sessions = _service.getSessions();
     final isTracking = _service.isTracking;
-    final avgQuality = sessions.isEmpty ? 0.0 : sessions.map((s) => s.sleepQuality).reduce((a, b) => a + b) / sessions.length;
-    final avgHours = sessions.isEmpty ? 0.0 : sessions.map((s) => s.durationHours).reduce((a, b) => a + b) / sessions.length;
+    final avgQuality = sessions.isEmpty ? 0.0 : _safeAvg(sessions.map((s) => s.sleepQuality).toList());
+    final avgHours = sessions.isEmpty ? 0.0 : _safeAvg(sessions.map((s) => s.durationHours).toList());
 
     return FeaturePageV2(
       title: 'SLEEP TRACKING',

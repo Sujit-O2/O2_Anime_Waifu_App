@@ -89,8 +89,8 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new,
-              color: Colors.white60, size: 18),
+          icon: Icon(Icons.arrow_back_ios_new,
+              color: Colors.white.withValues(alpha: 0.60), size: 18),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('💻 Code Review',
@@ -101,7 +101,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
         actions: [
           if (_result != null)
             IconButton(
-              icon: const Icon(Icons.refresh_rounded, color: Colors.white38),
+              icon: Icon(Icons.refresh_rounded, color: Colors.white.withValues(alpha: 0.38)),
               onPressed: () => setState(() => _result = null),
               tooltip: 'Clear results',
             ),
@@ -161,7 +161,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
                       ),
                       child: Text(lang.toUpperCase(),
                           style: GoogleFonts.outfit(
-                              color: sel ? _accent : Colors.white54,
+                              color: sel ? _accent : Colors.white.withValues(alpha: 0.54),
                               fontSize: 10,
                               fontWeight: sel
                                   ? FontWeight.w700
@@ -180,9 +180,9 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
                 decoration: InputDecoration(
                   hintText: 'Language (e.g. swift, go...)',
                   hintStyle: GoogleFonts.outfit(
-                      color: Colors.white30, fontSize: 12),
-                  prefixIcon: const Icon(Icons.translate_rounded,
-                      color: Colors.white38, size: 18),
+                      color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
+                  prefixIcon: Icon(Icons.translate_rounded,
+                      color: Colors.white.withValues(alpha: 0.38), size: 18),
                   filled: true,
                   fillColor: Colors.white.withValues(alpha: 0.04),
                   border: OutlineInputBorder(
@@ -216,7 +216,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
                   decoration: InputDecoration(
                     hintText: '// Paste your code here...',
                     hintStyle: GoogleFonts.sourceCodePro(
-                        color: Colors.white24, fontSize: 13),
+                        color: Colors.white.withValues(alpha: 0.24), fontSize: 13),
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.all(16),
                   ),
@@ -313,7 +313,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
                 const SizedBox(height: 14),
                 Text(_result!.summary,
                     style: GoogleFonts.outfit(
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                         fontSize: 13,
                         height: 1.5)),
               ]),
@@ -345,7 +345,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
                 const SizedBox(height: 10),
                 Text(_result!.recommendations,
                     style: GoogleFonts.outfit(
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                         fontSize: 13,
                         height: 1.5)),
               ]),
@@ -356,7 +356,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
               const SizedBox(height: 12),
               Text('Issues Found (${_result!.review.issues.length})',
                   style: GoogleFonts.outfit(
-                      color: Colors.white54,
+                      color: Colors.white.withValues(alpha: 0.54),
                       fontWeight: FontWeight.w700,
                       fontSize: 12,
                       letterSpacing: 0.8)),
@@ -407,7 +407,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
                         const SizedBox(height: 4),
                         Text('💡 ${issue.suggestion}',
                             style: GoogleFonts.outfit(
-                                color: Colors.white54,
+                                color: Colors.white.withValues(alpha: 0.54),
                                 fontSize: 11,
                                 height: 1.4)),
                       ]),
@@ -423,7 +423,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
               Text(
                   'Suggestions (${_result!.review.suggestions.length})',
                   style: GoogleFonts.outfit(
-                      color: Colors.white54,
+                      color: Colors.white.withValues(alpha: 0.54),
                       fontWeight: FontWeight.w700,
                       fontSize: 12,
                       letterSpacing: 0.8)),
@@ -448,7 +448,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
                       const SizedBox(height: 4),
                       Text(s.description,
                           style: GoogleFonts.outfit(
-                              color: Colors.white70,
+                              color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 11,
                               height: 1.4)),
                       if (s.example.isNotEmpty) ...[
@@ -493,7 +493,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
                   fontSize: 14)),
           Text(label,
               style: GoogleFonts.outfit(
-                  color: Colors.white54, fontSize: 10)),
+                  color: Colors.white.withValues(alpha: 0.54), fontSize: 10)),
         ]),
       ),
     );

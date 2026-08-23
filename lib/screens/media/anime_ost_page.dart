@@ -6,7 +6,6 @@ import 'package:anime_waifu/widgets/app_cached_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
@@ -195,9 +194,9 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
                   children: <Widget>[
                     IconButton(
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                       ),
                     ),
                     Expanded(
@@ -236,7 +235,7 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
                   onSubmitted: _search,
                   decoration: InputDecoration(
                     hintText: 'Search anime for OST...',
-                    hintStyle: GoogleFonts.outfit(color: Colors.white30),
+                    hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30)),
                     prefixIcon: const Icon(Icons.music_note_rounded,
                         color: Colors.teal),
                     suffixIcon: IconButton(
@@ -296,7 +295,7 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.outfit(
-                        color: Colors.white54,
+                        color: Colors.white.withValues(alpha: 0.54),
                         fontSize: 11,
                       ),
                     ),
@@ -360,7 +359,7 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
             ),
             subtitle: Text(
               '${anime['episodes'] ?? '?'} episodes',
-              style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
             ),
             trailing:
                 const Icon(Icons.library_music_rounded, color: Colors.teal),
@@ -383,7 +382,7 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
           child: ListTile(
             contentPadding: EdgeInsets.zero,
             leading:
-                const Icon(Icons.arrow_back_rounded, color: Colors.white70),
+                Icon(Icons.arrow_back_rounded, color: Colors.white.withValues(alpha: 0.7)),
             title: Text(
               _selectedTitle ?? '',
               style: GoogleFonts.outfit(
@@ -393,7 +392,7 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
             ),
             subtitle: Text(
               'Return to search results',
-              style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
             ),
             onTap: () => setState(() => _selectedAnimeId = null),
           ),
@@ -449,7 +448,7 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
           ),
           trailing: IconButton(
             icon:
-                const Icon(Icons.open_in_new, color: Colors.white54, size: 20),
+                Icon(Icons.open_in_new, color: Colors.white.withValues(alpha: 0.54), size: 20),
             onPressed: () => _playOnYouTube(song),
           ),
           onTap: () => _playOnYouTube(song),
@@ -484,7 +483,7 @@ class _StatCard extends StatelessWidget {
             const SizedBox(height: 2),
             Text(label!,
                 style: GoogleFonts.outfit(
-                    color: Colors.white54,
+                    color: Colors.white.withValues(alpha: 0.54),
                     fontSize: 10,
                     fontWeight: FontWeight.w600)),
           ],

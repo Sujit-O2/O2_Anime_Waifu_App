@@ -144,9 +144,9 @@ class _MalSyncPageState extends State<MalSyncPage> {
                       children: <Widget>[
                         IconButton(
                           onPressed: () => Navigator.pop(context),
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.arrow_back_ios_new_rounded,
-                            color: Colors.white70,
+                            color: Colors.white.withValues(alpha: 0.7),
                           ),
                         ),
                         Expanded(
@@ -188,7 +188,7 @@ class _MalSyncPageState extends State<MalSyncPage> {
                                   Text(
                                     'Sync status',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white70,
+                                      color: Colors.white.withValues(alpha: 0.7),
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -210,7 +210,7 @@ class _MalSyncPageState extends State<MalSyncPage> {
                                         ? 'Your recent list is pulled in and ready to browse.'
                                         : 'Use your public MAL username to fetch your anime list without a login flow.',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white60,
+                                      color: Colors.white.withValues(alpha: 0.60),
                                       fontSize: 12,
                                       height: 1.35,
                                     ),
@@ -242,7 +242,7 @@ class _MalSyncPageState extends State<MalSyncPage> {
                                   Text(
                                     'Items',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white54,
+                                      color: Colors.white.withValues(alpha: 0.54),
                                       fontSize: 11,
                                     ),
                                   ),
@@ -309,7 +309,7 @@ class _MalSyncPageState extends State<MalSyncPage> {
                           Text(
                             'MyAnimeList Username',
                             style: GoogleFonts.outfit(
-                              color: Colors.white70,
+                              color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                             ),
@@ -322,7 +322,7 @@ class _MalSyncPageState extends State<MalSyncPage> {
                             decoration: InputDecoration(
                               hintText: 'Enter your public MAL username',
                               hintStyle: GoogleFonts.outfit(
-                                color: Colors.white30,
+                                color: Colors.white.withValues(alpha: 0.30),
                               ),
                               filled: true,
                               fillColor: Colors.white.withValues(alpha: 0.05),
@@ -343,7 +343,7 @@ class _MalSyncPageState extends State<MalSyncPage> {
                           Text(
                             'No login required. A public username is enough for basic sync.',
                             style: GoogleFonts.outfit(
-                              color: Colors.white38,
+                              color: Colors.white.withValues(alpha: 0.38),
                               fontSize: 11,
                             ),
                           ),
@@ -388,7 +388,7 @@ class _MalSyncPageState extends State<MalSyncPage> {
                       Text(
                         'MY ANIME LIST',
                         style: GoogleFonts.outfit(
-                          color: Colors.white38,
+                          color: Colors.white.withValues(alpha: 0.38),
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 1,
@@ -435,7 +435,7 @@ class _MalSyncPageState extends State<MalSyncPage> {
                                       Text(
                                         '${entry.status.replaceAll('_', ' ')} • ${entry.episodesWatched} eps',
                                         style: GoogleFonts.outfit(
-                                          color: Colors.white54,
+                                          color: Colors.white.withValues(alpha: 0.54),
                                           fontSize: 11,
                                         ),
                                       ),

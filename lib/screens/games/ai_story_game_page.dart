@@ -4,7 +4,6 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
@@ -180,9 +179,9 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
           children: [
             IconButton(
               onPressed: () => Navigator.pop(context),
-              icon: const Icon(
+              icon: Icon(
                 Icons.arrow_back_ios_new_rounded,
-                color: Colors.white70,
+                color: Colors.white.withValues(alpha: 0.7),
               ),
             ),
             Expanded(
@@ -224,7 +223,7 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
                       Text(
                         'Choose your adventure',
                         style: GoogleFonts.outfit(
-                          color: Colors.white70,
+                          color: Colors.white.withValues(alpha: 0.7),
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -242,7 +241,7 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
                       Text(
                         'Each choice changes the story. Pick a setting and dive in.',
                         style: GoogleFonts.outfit(
-                          color: Colors.white60,
+                          color: Colors.white.withValues(alpha: 0.60),
                           fontSize: 12,
                           height: 1.35,
                         ),
@@ -323,9 +322,9 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
                         ),
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.arrow_forward_ios_rounded,
-                      color: Colors.white24,
+                      color: Colors.white.withValues(alpha: 0.24),
                       size: 16,
                     ),
                   ],
@@ -347,9 +346,9 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
             children: [
               IconButton(
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(
+                icon: Icon(
                   Icons.arrow_back_ios_new_rounded,
-                  color: Colors.white70,
+                  color: Colors.white.withValues(alpha: 0.7),
                 ),
               ),
               Expanded(
@@ -414,7 +413,7 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
                     Text(
                       entry['text']?.toString() ?? '',
                       style: GoogleFonts.outfit(
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                         fontSize: 13,
                         height: 1.6,
                       ),
@@ -470,7 +469,7 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
                     cursorColor: V2Theme.primaryColor,
                     decoration: InputDecoration(
                       hintText: 'Type your choice or action...',
-                      hintStyle: GoogleFonts.outfit(color: Colors.white24),
+                      hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
                       border: InputBorder.none,
                     ),
                   ),

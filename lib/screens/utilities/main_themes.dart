@@ -1,6 +1,5 @@
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/providers/theme_provider.dart';
-import 'package:anime_waifu/main.dart' show themeNotifier;
 import 'package:anime_waifu/services/user_profile/custom_theme_service.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'dart:async';
@@ -176,15 +175,15 @@ class _ThemesPageState extends State<ThemesPage> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.add_circle_outline_rounded,
-                            color: Colors.white54,
+                            color: Colors.white.withValues(alpha: 0.54),
                             size: 24,
                           ),
                           const SizedBox(width: 12),
                           Text('Create New Theme',
                               style: GoogleFonts.outfit(
-                                color: Colors.white54,
+                                color: Colors.white.withValues(alpha: 0.54),
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
                               )),
@@ -349,9 +348,9 @@ class _ThemesPageState extends State<ThemesPage> {
                   style: const TextStyle(color: Colors.white),
                   decoration: InputDecoration(
                     hintText: 'Theme name',
-                    hintStyle: GoogleFonts.outfit(color: Colors.white30),
-                    enabledBorder: const UnderlineInputBorder(
-                      borderSide: BorderSide(color: Colors.white24),
+                    hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30)),
+                    enabledBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.24)),
                     ),
                   ),
                 ),
@@ -411,7 +410,7 @@ class _ThemesPageState extends State<ThemesPage> {
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
             child:
-                const Text('Cancel', style: TextStyle(color: Colors.white54)),
+                Text('Cancel', style: TextStyle(color: Colors.white.withValues(alpha: 0.54))),
           ),
           TextButton(
             onPressed: () async {
@@ -449,7 +448,7 @@ class _ThemesPageState extends State<ThemesPage> {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(label,
-            style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12)),
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
         GestureDetector(
           onTap: () {
             final colors = [
@@ -476,7 +475,7 @@ class _ThemesPageState extends State<ThemesPage> {
             decoration: BoxDecoration(
               color: color,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Colors.white24),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
             ),
           ),
         ),
@@ -491,7 +490,7 @@ class _ThemesPageState extends State<ThemesPage> {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white24),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
         color: Colors.white.withValues(alpha: 0.03),
       ),
       child: Column(
@@ -631,7 +630,6 @@ class _ThemesPageState extends State<ThemesPage> {
       child: GestureDetector(
         onTap: () async {
           await tp.setMode(mode);
-          themeNotifier.value = mode;
         },
         child: AnimatedContainer(
         duration: const Duration(milliseconds: 350),

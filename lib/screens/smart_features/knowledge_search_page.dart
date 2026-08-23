@@ -139,7 +139,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
 
     await showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A1B2E),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -201,7 +201,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
       style: GoogleFonts.outfit(color: Colors.white, fontSize: 14),
       decoration: InputDecoration(
         labelText: label,
-        labelStyle: GoogleFonts.outfit(color: Colors.white54, fontSize: 13),
+        labelStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13),
         prefixIcon: Icon(icon, color: _accent, size: 18),
         filled: true,
         fillColor: Colors.white.withValues(alpha: 0.04),
@@ -241,7 +241,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
                     value: s,
                     child: Text(s.toUpperCase(),
                         style: GoogleFonts.outfit(
-                            color: Colors.white70, fontSize: 13)),
+                            color: Colors.white.withValues(alpha: 0.7), fontSize: 13)),
                   ))
               .toList(),
         ),
@@ -294,7 +294,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
   void _showResultDetails(KnowledgeSearchResult result) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A1B2E),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -313,7 +313,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
                 _sourceBadge(result.source),
                 const Spacer(),
                 IconButton(
-                  icon: const Icon(Icons.close_rounded, color: Colors.white54),
+                  icon: Icon(Icons.close_rounded, color: Colors.white.withValues(alpha: 0.54)),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -334,7 +334,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
               ),
               child: Text(result.content,
                   style: GoogleFonts.outfit(
-                      color: Colors.white70, fontSize: 14, height: 1.6)),
+                      color: Colors.white.withValues(alpha: 0.7), fontSize: 14, height: 1.6)),
             ),
             const SizedBox(height: 20),
           ],
@@ -387,8 +387,8 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new,
-              color: Colors.white60, size: 18),
+          icon: Icon(Icons.arrow_back_ios_new,
+              color: Colors.white.withValues(alpha: 0.60), size: 18),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('🔍 Knowledge Search',
@@ -404,7 +404,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
           ),
           IconButton(
             icon:
-                const Icon(Icons.delete_outline_rounded, color: Colors.white54),
+                Icon(Icons.delete_outline_rounded, color: Colors.white.withValues(alpha: 0.54)),
             onPressed: () async {
               await _service.clearIndex();
               await _loadInitialData();
@@ -462,13 +462,13 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
         style: GoogleFonts.outfit(color: Colors.white, fontSize: 15),
         decoration: InputDecoration(
           hintText: 'Search your knowledge base...',
-          hintStyle: GoogleFonts.outfit(color: Colors.white38, fontSize: 14),
+          hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 14),
           prefixIcon:
               const Icon(Icons.search_rounded, color: _accent, size: 20),
           suffixIcon: _searchCtrl.text.isNotEmpty
               ? IconButton(
-                  icon: const Icon(Icons.clear_rounded,
-                      color: Colors.white38, size: 18),
+                  icon: Icon(Icons.clear_rounded,
+                      color: Colors.white.withValues(alpha: 0.38), size: 18),
                   onPressed: () {
                     _searchCtrl.clear();
                     _performSearch('');
@@ -496,7 +496,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
           return FilterChip(
             label: Text(filter,
                 style: GoogleFonts.outfit(
-                    color: isSelected ? Colors.black : Colors.white70,
+                    color: isSelected ? Colors.black : Colors.white.withValues(alpha: 0.7),
                     fontWeight: FontWeight.w600,
                     fontSize: 12)),
             selected: isSelected,
@@ -525,7 +525,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
     return Row(
       children: [
         Text('$total items indexed',
-            style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11)),
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
         const Spacer(),
         if (_aiLoading)
           Row(
@@ -545,7 +545,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
                 padding: const EdgeInsets.only(left: 8),
                 child: Text('${e.key}: ${e.value}',
                     style: GoogleFonts.outfit(
-                        color: Colors.white38, fontSize: 10)),
+                        color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
               )),
       ],
     );
@@ -563,7 +563,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
           const SizedBox(height: 16),
           Text('Searching your knowledge base...',
               style: GoogleFonts.outfit(
-                  color: Colors.white70,
+                  color: Colors.white.withValues(alpha: 0.7),
                   fontWeight: FontWeight.w600,
                   fontSize: 14)),
         ],
@@ -581,7 +581,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
         const SizedBox(height: 8),
         Text('Recent Searches',
             style: GoogleFonts.outfit(
-                color: Colors.white54,
+                color: Colors.white.withValues(alpha: 0.54),
                 fontWeight: FontWeight.w600,
                 fontSize: 13)),
         const SizedBox(height: 12),
@@ -593,13 +593,13 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
                 border: Border.all(color: Colors.white12),
               ),
               child: ListTile(
-                leading: const Icon(Icons.history_rounded,
-                    color: Colors.white38, size: 18),
+                leading: Icon(Icons.history_rounded,
+                    color: Colors.white.withValues(alpha: 0.38), size: 18),
                 title: Text(search,
                     style: GoogleFonts.outfit(
-                        color: Colors.white70, fontSize: 14)),
-                trailing: const Icon(Icons.north_west_rounded,
-                    color: Colors.white24, size: 16),
+                        color: Colors.white.withValues(alpha: 0.7), fontSize: 14)),
+                trailing: Icon(Icons.north_west_rounded,
+                    color: Colors.white.withValues(alpha: 0.24), size: 16),
                 onTap: () {
                   _searchCtrl.text = search;
                   _performSearch(search);
@@ -625,7 +625,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
           const SizedBox(height: 8),
           Text(
               'Try a different search term or add content\nto your knowledge base~',
-              style: GoogleFonts.outfit(color: Colors.white38, fontSize: 13),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13),
               textAlign: TextAlign.center),
           const SizedBox(height: 24),
           ElevatedButton.icon(
@@ -688,8 +688,8 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
                                   fontSize: 10)),
                         ),
                       const Spacer(),
-                      const Icon(Icons.chevron_right_rounded,
-                          color: Colors.white24, size: 18),
+                      Icon(Icons.chevron_right_rounded,
+                          color: Colors.white.withValues(alpha: 0.24), size: 18),
                     ],
                   ),
                   const SizedBox(height: 10),
@@ -706,7 +706,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
                           ? result.summary
                           : result.content,
                       style: GoogleFonts.outfit(
-                          color: Colors.white54, fontSize: 13, height: 1.4),
+                          color: Colors.white.withValues(alpha: 0.54), fontSize: 13, height: 1.4),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis),
                   if (result.matchedKeywords.isNotEmpty) ...[
@@ -725,7 +725,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
                                 ),
                                 child: Text(k,
                                     style: GoogleFonts.outfit(
-                                        color: Colors.white38, fontSize: 10)),
+                                        color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
                               ))
                           .toList(),
                     ),

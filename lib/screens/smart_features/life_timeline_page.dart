@@ -264,42 +264,63 @@ class _LifeTimelinePageState extends State<LifeTimelinePage>
   Widget _buildActivityCard(TimelineActivity activity) {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: _surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border(
-          left: BorderSide(color: _accent.withValues(alpha: 0.5), width: 3),
-        ),
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(_service.getTypeEmoji(activity.type), style: const TextStyle(fontSize: 24)),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(activity.title,
-                    style: GoogleFonts.outfit(
-                        color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
-                if (activity.description != null) ...[
-                  const SizedBox(height: 4),
-                  Text(activity.description!,
-                      style: GoogleFonts.outfit(color: Colors.grey[400], fontSize: 12),
-                      maxLines: 2, overflow: TextOverflow.ellipsis),
-                ],
-                const SizedBox(height: 6),
-                Text(
-                    '${activity.timestamp.hour.toString().padLeft(2, '0')}:${activity.timestamp.minute.toString().padLeft(2, '0')} • ${_service.getTypeLabel(activity.type)}',
-                    style: GoogleFonts.outfit(color: Colors.grey[600], fontSize: 11)),
-              ],
+          Container(
+            width: 3,
+            margin: const EdgeInsets.only(left: 2),
+            decoration: BoxDecoration(
+              color: _accent.withValues(alpha: 0.5),
+              borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(2), bottom: Radius.circular(2)),
             ),
           ),
-          IconButton(
-            icon: const Icon(Icons.more_vert, color: Colors.grey, size: 16),
-            onPressed: () => _showActivityOptions(activity),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(_service.getTypeEmoji(activity.type),
+                      style: const TextStyle(fontSize: 24)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(activity.title,
+                            style: GoogleFonts.outfit(
+                                color: Colors.white,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600)),
+                        if (activity.description != null) ...[
+                          const SizedBox(height: 4),
+                          Text(activity.description!,
+                              style: GoogleFonts.outfit(
+                                  color: Colors.grey[400], fontSize: 12),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis),
+                        ],
+                        const SizedBox(height: 6),
+                        Text(
+                            '${activity.timestamp.hour.toString().padLeft(2, '0')}:${activity.timestamp.minute.toString().padLeft(2, '0')} • ${_service.getTypeLabel(activity.type)}',
+                            style: GoogleFonts.outfit(
+                                color: Colors.grey[600], fontSize: 11)),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.more_vert,
+                        color: Colors.grey, size: 16),
+                    onPressed: () => _showActivityOptions(activity),
+                  ),
+                ],
+              ),
+            ),
           ),
         ],
       ),

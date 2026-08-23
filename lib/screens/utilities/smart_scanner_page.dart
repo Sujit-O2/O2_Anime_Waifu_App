@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
@@ -155,8 +154,8 @@ class _SmartScannerPageState extends State<SmartScannerPage> {
                       color: Colors.white.withValues(alpha: 0.06),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: Colors.white12)),
-                  child: const Icon(Icons.arrow_back_ios_new,
-                      color: Colors.white60, size: 16),
+                  child: Icon(Icons.arrow_back_ios_new,
+                      color: Colors.white.withValues(alpha: 0.60), size: 16),
                 ),
               ),
               const SizedBox(width: 12),
@@ -233,7 +232,7 @@ class _SmartScannerPageState extends State<SmartScannerPage> {
                               color: Colors.tealAccent, fontSize: 13)),
                       Text('Extracting all visible text',
                           style: GoogleFonts.outfit(
-                              color: Colors.white30, fontSize: 11)),
+                              color: Colors.white.withValues(alpha: 0.30), fontSize: 11)),
                     ]),
                   ),
                 ],
@@ -320,7 +319,7 @@ class _SmartScannerPageState extends State<SmartScannerPage> {
                     alignment: Alignment.centerLeft,
                     child: Text('SCAN HISTORY',
                         style: GoogleFonts.outfit(
-                            color: Colors.white38,
+                            color: Colors.white.withValues(alpha: 0.38),
                             fontSize: 11,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 1)),
@@ -346,7 +345,7 @@ class _SmartScannerPageState extends State<SmartScannerPage> {
                                 h['source'] == 'camera'
                                     ? Icons.camera_alt_rounded
                                     : Icons.photo_library_rounded,
-                                color: Colors.white30,
+                                color: Colors.white.withValues(alpha: 0.30),
                                 size: 16),
                             const SizedBox(width: 10),
                             Expanded(
@@ -358,14 +357,14 @@ class _SmartScannerPageState extends State<SmartScannerPage> {
                                         ((h['text'] as String?)?.length ?? 0)
                                             .clamp(0, 60)),
                                 style: GoogleFonts.outfit(
-                                    color: Colors.white54, fontSize: 11),
+                                    color: Colors.white.withValues(alpha: 0.54), fontSize: 11),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
                             const SizedBox(width: 8),
                             Text(_timeAgo(h['time'] as int),
                                 style: GoogleFonts.outfit(
-                                    color: Colors.white24, fontSize: 10)),
+                                    color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
                           ]),
                         ),
                       )),
@@ -378,10 +377,10 @@ class _SmartScannerPageState extends State<SmartScannerPage> {
                       const Text('📸', style: TextStyle(fontSize: 48)),
                       const SizedBox(height: 12),
                       Text('Scan documents, receipts, or whiteboards',
-                          style: GoogleFonts.outfit(color: Colors.white38)),
+                          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
                       Text('AI will extract all text for you',
                           style: GoogleFonts.outfit(
-                              color: Colors.white24, fontSize: 12)),
+                              color: Colors.white.withValues(alpha: 0.24), fontSize: 12)),
                     ]),
                   ),
               ]),

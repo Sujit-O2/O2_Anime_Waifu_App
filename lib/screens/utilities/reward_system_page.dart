@@ -130,7 +130,7 @@ class _RewardSystemPageState extends State<RewardSystemPage>
         title:
             const Text('Redeem Reward?', style: TextStyle(color: Colors.white)),
         content: Text('Use ${reward.points} points for "${reward.title}"?',
-            style: const TextStyle(color: Colors.white70)),
+            style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(context, false),
@@ -377,7 +377,7 @@ class _RewardSystemPageState extends State<RewardSystemPage>
               child: Text(
                 isRedeemed ? 'Redeemed' : '${reward.points} pts',
                 style: TextStyle(
-                  color: isRedeemed ? Colors.white54 : Colors.white,
+                  color: isRedeemed ? Colors.white.withValues(alpha: 0.54) : Colors.white,
                   fontWeight: FontWeight.bold,
                   fontSize: 13,
                 ),

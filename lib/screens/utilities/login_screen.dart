@@ -366,7 +366,6 @@ class _LoginScreenState extends State<LoginScreen>
         filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
         child: Container(
           decoration: BoxDecoration(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -457,7 +456,7 @@ class _LoginScreenState extends State<LoginScreen>
                     onTap: () => setState(() => _obscure = !_obscure),
                     child: Icon(
                       _obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                      color: Colors.white30, size: 20,
+                      color: Colors.white.withValues(alpha: 0.30), size: 20,
                     ),
                   ),
                 ),
@@ -466,10 +465,11 @@ class _LoginScreenState extends State<LoginScreen>
                 if (!_isSignUp)
                   Align(
                     alignment: Alignment.centerRight,
-                    child: Padding(
-                      padding: const EdgeInsets.only(top: 8),
-                      child: GestureDetector(
-                        onTap: _resetPassword,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.translucent,
+                      onTap: _resetPassword,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 8),
                         child: Text('Forgot password?',
                             style: GoogleFonts.outfit(
                               color: const Color(0xFFFF0057).withValues(alpha: 0.7),

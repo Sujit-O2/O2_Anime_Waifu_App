@@ -22,7 +22,7 @@ class GlassCard extends StatelessWidget {
   const GlassCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(16),
+    this.padding,
     this.margin,
     this.borderRadius = 20,
     this.glow = false,
@@ -37,6 +37,8 @@ class GlassCard extends StatelessWidget {
     final tokens = context.appTokens;
     final theme = Theme.of(context);
     final effectiveGlow = glowColor ?? theme.colorScheme.primary;
+    final effectivePadding =
+        padding ?? EdgeInsets.all(tokens.padCard);
 
     final card = Container(
       width: width,
@@ -69,7 +71,7 @@ class GlassCard extends StatelessWidget {
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
           child: Container(
-            padding: padding,
+            padding: effectivePadding,
             decoration: BoxDecoration(
               color: tokens.panel.withValues(alpha: 0.65),
               borderRadius: BorderRadius.circular(borderRadius),
@@ -133,7 +135,11 @@ class PremiumButton extends StatelessWidget {
             : theme.colorScheme.primary;
 
     final foregroundColor =
-        isSecondary ? theme.colorScheme.onSurface : Colors.white;
+        isSecondary ? theme.colorScheme.onSurface : theme.colorScheme.onPrimary;
+
+    final kRadius = tokens.radiusButton;
+    const kIconSize = 18.0;
+    final kGap = tokens.gapIcon;
 
     return SizedBox(
       width: width,
@@ -141,13 +147,15 @@ class PremiumButton extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           onTap: isDisabled ? null : onPressed,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(kRadius),
           splashColor: theme.colorScheme.primary.withValues(alpha: 0.2),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeOutCubic,
+            constraints: const BoxConstraints(minHeight: 44),
             padding: padding ??
-                const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                EdgeInsets.symmetric(horizontal: 24, vertical: tokens.padButtonV),
+            alignment: Alignment.center,
             decoration: BoxDecoration(
               gradient: isSecondary
                   ? null
@@ -162,7 +170,7 @@ class PremiumButton extends StatelessWidget {
               border: isSecondary
                   ? Border.all(color: tokens.outlineStrong, width: 1.5)
                   : null,
-              borderRadius: BorderRadius.circular(16),
+              borderRadius: BorderRadius.circular(kRadius),
               boxShadow: isSecondary || isDisabled
                   ? null
                   : [
@@ -177,20 +185,21 @@ class PremiumButton extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 if (isLoading)
                   SizedBox(
-                    width: 16,
-                    height: 16,
+                    width: kIconSize,
+                    height: kIconSize,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
                       valueColor: AlwaysStoppedAnimation(foregroundColor),
                     ),
                   )
                 else if (icon != null)
-                  Icon(icon, size: 18, color: foregroundColor),
+                  Icon(icon, size: kIconSize, color: foregroundColor),
                 if ((isLoading || icon != null) && text.isNotEmpty)
-                  const SizedBox(width: 10),
+                  SizedBox(width: kGap),
                 if (text.isNotEmpty)
                   Text(
                     text,
@@ -199,6 +208,7 @@ class PremiumButton extends StatelessWidget {
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.3,
+                      height: 1.2,
                     ),
                   ),
               ],
@@ -342,12 +352,15 @@ class SectionHeader extends StatelessWidget {
     final tokens = context.appTokens;
 
     return Padding(
-      padding: padding ?? const EdgeInsets.fromLTRB(20, 20, 20, 12),
+      padding: padding ??
+          EdgeInsets.fromLTRB(20, 20, 20, tokens.spaceSection),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   title,
@@ -356,6 +369,7 @@ class SectionHeader extends StatelessWidget {
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.5,
+                    height: 1.25,
                   ),
                 ),
                 if (subtitle != null) ...[
@@ -372,7 +386,10 @@ class SectionHeader extends StatelessWidget {
               ],
             ),
           ),
-          if (trailing != null) trailing!,
+          if (trailing != null) ...[
+            const SizedBox(width: 12),
+            trailing!,
+          ],
         ],
       ),
     );
@@ -411,17 +428,21 @@ class PremiumListTile extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(tokens.radiusTile),
         splashColor: theme.colorScheme.primary.withValues(alpha: 0.08),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: EdgeInsets.symmetric(
+              horizontal: tokens.padTile, vertical: 12),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               if (leadingIcon != null || leading != null) ...[
                 leading ??
                     Container(
                       width: 40,
                       height: 40,
+                      alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: (iconColor ?? theme.colorScheme.primary)
                             .withValues(alpha: 0.12),
@@ -438,6 +459,7 @@ class PremiumListTile extends StatelessWidget {
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
                       title,
@@ -445,6 +467,7 @@ class PremiumListTile extends StatelessWidget {
                         color: theme.colorScheme.onSurface,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
+                        height: 1.25,
                       ),
                     ),
                     if (subtitle != null) ...[
@@ -543,27 +566,60 @@ class PremiumBadge extends StatelessWidget {
     );
 
     if (isPulse) {
-      return TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0.0, end: 1.0),
-        duration: const Duration(milliseconds: 1500),
-        curve: Curves.easeInOut,
-        builder: (context, value, child) {
-          return Transform.scale(
-            scale: 1.0 + (value * 0.05),
-            child: Opacity(
-              opacity: 1.0 - (value * 0.2),
-              child: child,
-            ),
-          );
-        },
-        onEnd: () {
-          // Restart animation
-        },
-        child: badge,
-      );
+      return _PulsingBadge(badge: badge);
     }
 
     return badge;
+  }
+}
+
+class _PulsingBadge extends StatefulWidget {
+  final Widget badge;
+  const _PulsingBadge({required this.badge});
+
+  @override
+  State<_PulsingBadge> createState() => _PulsingBadgeState();
+}
+
+class _PulsingBadgeState extends State<_PulsingBadge>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _ctrl;
+  late Animation<double> _anim;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      duration: const Duration(milliseconds: 1500),
+      vsync: this,
+    )..repeat(reverse: true);
+    _anim = Tween(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _anim,
+      builder: (context, child) {
+        final value = _anim.value;
+        return Transform.scale(
+          scale: 1.0 + (value * 0.05),
+          child: Opacity(
+            opacity: 1.0 - (value * 0.2),
+            child: child,
+          ),
+        );
+      },
+      child: widget.badge,
+    );
   }
 }
 
@@ -578,7 +634,7 @@ class PremiumDivider extends StatelessWidget {
     super.key,
     this.height = 1,
     this.thickness = 1,
-    this.margin,
+    this.margin = const EdgeInsets.symmetric(horizontal: 16),
     this.hasGradient = false,
   });
 

@@ -1,7 +1,6 @@
 import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -165,7 +164,7 @@ class _AutoWorkflowBuilderPageState extends State<AutoWorkflowBuilderPage> {
         maxLines: 3,
         decoration: InputDecoration(
           hintText: 'e.g. "Every morning send me news + tasks"',
-          hintStyle: const TextStyle(color: Colors.white24, fontSize: 12),
+          hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.24), fontSize: 12),
           filled: true, fillColor: Colors.white10,
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
           contentPadding: const EdgeInsets.all(12),
@@ -184,8 +183,8 @@ class _AutoWorkflowBuilderPageState extends State<AutoWorkflowBuilderPage> {
           onTap: () => setState(() => _nlCtrl.text = e),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.white24)),
-            child: Text(e, style: const TextStyle(color: Colors.white54, fontSize: 11)),
+            decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.white.withValues(alpha: 0.24))),
+            child: Text(e, style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
           ),
         )).toList(),
       ),
@@ -222,7 +221,7 @@ class _AutoWorkflowBuilderPageState extends State<AutoWorkflowBuilderPage> {
       ...(_preview!['actions'] as List<String>).map((a) => Padding(
         padding: const EdgeInsets.only(bottom: 4),
         child: Row(children: [
-          const Icon(Icons.arrow_right, color: Colors.white38, size: 16),
+          Icon(Icons.arrow_right, color: Colors.white.withValues(alpha: 0.38), size: 16),
           const SizedBox(width: 4),
           Text(a, style: const TextStyle(color: Colors.white, fontSize: 13)),
         ]),
@@ -233,7 +232,7 @@ class _AutoWorkflowBuilderPageState extends State<AutoWorkflowBuilderPage> {
   Widget _wfRow(String label, String value, IconData icon) => Row(children: [
     Icon(icon, color: _accent, size: 18),
     const SizedBox(width: 8),
-    Text('$label: ', style: const TextStyle(color: Colors.white38, fontSize: 12)),
+    Text('$label: ', style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
     Expanded(child: Text(value, style: const TextStyle(color: _accent, fontSize: 12, fontWeight: FontWeight.bold))),
   ]);
 
@@ -254,11 +253,11 @@ class _AutoWorkflowBuilderPageState extends State<AutoWorkflowBuilderPage> {
               border: Border.all(color: active ? _accent.withAlpha(80) : Colors.white12),
             ),
             child: Row(children: [
-              Icon(_triggerIcons[w['trigger']] ?? Icons.bolt, color: active ? _accent : Colors.white38, size: 20),
+              Icon(_triggerIcons[w['trigger']] ?? Icons.bolt, color: active ? _accent : Colors.white.withValues(alpha: 0.38), size: 20),
               const SizedBox(width: 10),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(w['name'] as String, style: TextStyle(color: active ? Colors.white : Colors.white38, fontSize: 12, fontWeight: FontWeight.bold)),
-                Text(w['triggerDetail'] as String, style: const TextStyle(color: Colors.white38, fontSize: 11)),
+                Text(w['name'] as String, style: TextStyle(color: active ? Colors.white : Colors.white.withValues(alpha: 0.38), fontSize: 12, fontWeight: FontWeight.bold)),
+                Text(w['triggerDetail'] as String, style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
               ])),
               Switch(value: active, onChanged: (_) => _toggleWorkflow(i), activeColor: _accent),
               IconButton(icon: const Icon(Icons.delete_outline, color: Colors.red, size: 18), onPressed: () => _deleteWorkflow(i), padding: EdgeInsets.zero, constraints: const BoxConstraints()),

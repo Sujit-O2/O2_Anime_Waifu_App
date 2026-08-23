@@ -1,14 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/models/chat_message.dart';
+import 'package:anime_waifu/core/constants.dart' show PrefsCache;
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   group('ChatProvider', () {
     late ChatProvider provider;
 
-    setUp(() {
+    setUp(() async {
+      PrefsCache.reset();
       SharedPreferences.setMockInitialValues({});
+      await PrefsCache.ensureInitialized();
       provider = ChatProvider();
     });
 
@@ -231,6 +234,7 @@ void main() {
 
     group('loadPersistedState', () {
       test('loads values from SharedPreferences', () async {
+        PrefsCache.reset();
         SharedPreferences.setMockInitialValues({
           'idle_timer_enabled': false,
           'idle_duration_seconds': 300,
@@ -240,6 +244,7 @@ void main() {
           'selected_persona_v1': 'Yandere',
           'sleep_mode_enabled_v1': true,
         });
+        await PrefsCache.ensureInitialized();
 
         final p = ChatProvider();
         await p.loadPersistedState();
@@ -255,7 +260,9 @@ void main() {
       });
 
       test('uses defaults when no prefs stored', () async {
+        PrefsCache.reset();
         SharedPreferences.setMockInitialValues({});
+        await PrefsCache.ensureInitialized();
         final p = ChatProvider();
         await p.loadPersistedState();
 

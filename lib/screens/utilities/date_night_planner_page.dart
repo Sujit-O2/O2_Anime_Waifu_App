@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
@@ -158,14 +157,14 @@ class _DateNightPlannerPageState extends State<DateNightPlannerPage>
                 child: Row(children: [
                   const Text('💞', style: TextStyle(fontSize: 22)),
                   const SizedBox(width: 10),
-                  Expanded(child: Text('Tell me what kind of date you want, Darling~ I\'ll plan the perfect night for us!', style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12))),
+                  Expanded(child: Text('Tell me what kind of date you want, Darling~ I\'ll plan the perfect night for us!', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12))),
                 ]),
               ),
             ),
             const SizedBox(height: 14),
 
             // ── Vibe ──
-            Text('VIBE', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+            Text('VIBE', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
             const SizedBox(height: 8),
             Wrap(spacing: 8, runSpacing: 6, children: _vibes.asMap().entries.map((e) {
               final sel = e.key == _selectedVibe;
@@ -181,14 +180,14 @@ class _DateNightPlannerPageState extends State<DateNightPlannerPage>
                     border: Border.all(color: sel ? color.withValues(alpha: 0.6) : Colors.white12),
                   ),
                   child: Text('${e.value['emoji']} ${e.value['label']}',
-                    style: GoogleFonts.outfit(color: sel ? color : Colors.white54, fontSize: 12, fontWeight: sel ? FontWeight.w700 : FontWeight.normal)),
+                    style: GoogleFonts.outfit(color: sel ? color : Colors.white.withValues(alpha: 0.54), fontSize: 12, fontWeight: sel ? FontWeight.w700 : FontWeight.normal)),
                 ),
               );
             }).toList()),
             const SizedBox(height: 14),
 
             // ── Setting ──
-            Text('SETTING', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+            Text('SETTING', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
             const SizedBox(height: 8),
             Wrap(spacing: 8, runSpacing: 6, children: _settings.asMap().entries.map((e) {
               final sel = e.key == _selectedSetting;
@@ -203,14 +202,14 @@ class _DateNightPlannerPageState extends State<DateNightPlannerPage>
                     border: Border.all(color: sel ? Colors.deepPurpleAccent.withValues(alpha: 0.6) : Colors.white12),
                   ),
                   child: Text('${e.value['emoji']} ${e.value['label']}',
-                    style: GoogleFonts.outfit(color: sel ? Colors.deepPurpleAccent : Colors.white54, fontSize: 12, fontWeight: sel ? FontWeight.w700 : FontWeight.normal)),
+                    style: GoogleFonts.outfit(color: sel ? Colors.deepPurpleAccent : Colors.white.withValues(alpha: 0.54), fontSize: 12, fontWeight: sel ? FontWeight.w700 : FontWeight.normal)),
                 ),
               );
             }).toList()),
             const SizedBox(height: 14),
 
             // ── Budget ──
-            Text('BUDGET', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+            Text('BUDGET', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
             const SizedBox(height: 8),
             Wrap(spacing: 8, runSpacing: 6, children: _budgets.asMap().entries.map((e) {
               final sel = e.key == _selectedBudget;
@@ -224,7 +223,7 @@ class _DateNightPlannerPageState extends State<DateNightPlannerPage>
                     color: sel ? Colors.greenAccent.withValues(alpha: 0.18) : Colors.white.withValues(alpha: 0.04),
                     border: Border.all(color: sel ? Colors.greenAccent.withValues(alpha: 0.6) : Colors.white12),
                   ),
-                  child: Text(e.value, style: GoogleFonts.outfit(color: sel ? Colors.greenAccent : Colors.white54, fontSize: 12, fontWeight: sel ? FontWeight.w700 : FontWeight.normal)),
+                  child: Text(e.value, style: GoogleFonts.outfit(color: sel ? Colors.greenAccent : Colors.white.withValues(alpha: 0.54), fontSize: 12, fontWeight: sel ? FontWeight.w700 : FontWeight.normal)),
                 ),
               );
             }).toList()),
@@ -269,7 +268,7 @@ class _DateNightPlannerPageState extends State<DateNightPlannerPage>
                       Text('+5 XP 💕', style: GoogleFonts.outfit(color: V2Theme.primaryColor.withValues(alpha: 0.4), fontSize: 10)),
                     ]),
                     const SizedBox(height: 12),
-                    Text(_plan, style: GoogleFonts.outfit(color: Colors.white70, fontSize: 14, height: 1.7)),
+                    Text(_plan, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 14, height: 1.7)),
                   ]),
                 ),
               ),
@@ -278,7 +277,7 @@ class _DateNightPlannerPageState extends State<DateNightPlannerPage>
             // ── History ──
             if (_history.isNotEmpty) ...[
               const SizedBox(height: 20),
-              Text('PAST PLANS', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+              Text('PAST PLANS', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
               const SizedBox(height: 8),
               ..._history.take(3).toList().asMap().entries.map((entry) {
                 final h = entry.value;
@@ -290,8 +289,8 @@ class _DateNightPlannerPageState extends State<DateNightPlannerPage>
                       const Text('💕', style: TextStyle(fontSize: 14)),
                       const SizedBox(width: 8),
                       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text('${h['vibe']} • ${h['setting']}', style: GoogleFonts.outfit(color: Colors.white60, fontSize: 12, fontWeight: FontWeight.w600)),
-                        Text('Budget: ${h['budget']}', style: GoogleFonts.outfit(color: Colors.white30, fontSize: 9)),
+                        Text('${h['vibe']} • ${h['setting']}', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 12, fontWeight: FontWeight.w600)),
+                        Text('Budget: ${h['budget']}', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 9)),
                       ])),
                     ]),
                   ),

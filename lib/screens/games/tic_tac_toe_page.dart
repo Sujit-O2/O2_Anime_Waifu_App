@@ -116,7 +116,10 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
       return;
     }
     setState(() { _playerTurn = false; _status = 'Zero Two is thinking~'; });
-    Future.delayed(const Duration(milliseconds: 700), _aiMove);
+    Future.delayed(const Duration(milliseconds: 700), () {
+      if (!mounted) return;
+      _aiMove();
+    });
   }
 
   void _aiMove() {
@@ -185,7 +188,7 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: Row(children: [
-            IconButton(icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white54, size: 20), onPressed: () => Navigator.pop(context)),
+            IconButton(icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white.withValues(alpha: 0.54), size: 20), onPressed: () => Navigator.pop(context)),
             const Spacer(),
             Text('❌⭕ Tic-Tac-Toe', style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
             const Spacer(),
@@ -197,7 +200,7 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
             _scoreChip('You', _wins, Colors.cyanAccent),
-            _scoreChip('Draw', _draws, Colors.white54),
+            _scoreChip('Draw', _draws, Colors.white.withValues(alpha: 0.54)),
             _scoreChip('Zero Two', _losses, Colors.pinkAccent),
           ]),
         ),
@@ -210,7 +213,7 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
                 child: Text(
                   _status,
                   style: GoogleFonts.outfit(
-                    color: Colors.white70,
+                    color: Colors.white.withValues(alpha: 0.7),
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
@@ -238,7 +241,7 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 300),
           child: Text(_status, key: ValueKey(_status),
-              style: GoogleFonts.outfit(color: Colors.white70, fontSize: 14, fontWeight: FontWeight.w500)),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 14, fontWeight: FontWeight.w500)),
         ),
         const SizedBox(height: 20),
         // Board
@@ -310,7 +313,7 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
 
   Widget _scoreChip(String label, int score, Color color) => Column(children: [
     Text('$score', style: GoogleFonts.outfit(color: color, fontSize: 22, fontWeight: FontWeight.w800)),
-    Text(label, style: GoogleFonts.outfit(color: Colors.white54, fontSize: 11)),
+    Text(label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
   ]);
 }
 

@@ -1,7 +1,6 @@
 import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
@@ -158,7 +157,7 @@ class _MultiplePersonasPageState extends State<MultiplePersonasPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('PERSONAS',
@@ -199,18 +198,18 @@ class _MultiplePersonasPageState extends State<MultiplePersonasPage> {
                               ? _preview
                               : active.sampleLine),
                       style: GoogleFonts.outfit(
-                          color: Colors.white60,
+                          color: Colors.white.withValues(alpha: 0.60),
                           fontSize: 12,
                           fontStyle: FontStyle.italic),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis),
                 ])),
             if (_loading)
-              const SizedBox(
+              SizedBox(
                   width: 20,
                   height: 20,
                   child: CircularProgressIndicator(
-                      strokeWidth: 2, color: Colors.white54)),
+                      strokeWidth: 2, color: Colors.white.withValues(alpha: 0.54))),
           ]),
         ),
 
@@ -280,7 +279,7 @@ class _MultiplePersonasPageState extends State<MultiplePersonasPage> {
                         const SizedBox(height: 4),
                         Text(p.description,
                             style: GoogleFonts.outfit(
-                                color: Colors.white38, fontSize: 10),
+                                color: Colors.white.withValues(alpha: 0.38), fontSize: 10),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis),
                       ]),
@@ -293,7 +292,7 @@ class _MultiplePersonasPageState extends State<MultiplePersonasPage> {
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
           child: Text(
               'Tap a persona to switch character! Chat will reflect the new personality.',
-              style: GoogleFonts.outfit(color: Colors.white24, fontSize: 11),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 11),
               textAlign: TextAlign.center),
         ),
       ]),

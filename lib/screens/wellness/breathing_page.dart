@@ -17,6 +17,7 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
   late Animation<double> _expand;
 
   bool _running = false;
+  bool _cancelled = false;
   int _cyclesLeft = 5;
   String _phase = 'Ready';
   String _instruction = 'Tap to start';
@@ -55,69 +56,56 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
   }
 
   Future<void> _startCycle() async {
-    if (_cyclesLeft <= 0) {
+    _cancelled = false;
+    while (_cyclesLeft > 0 && !_cancelled) {
+      HapticFeedback.selectionClick();
+      setState(() => _running = true);
+
       setState(() {
-        _cyclesLeft = 5;
-        _phase = 'Ready';
-        _instruction = 'Tap to start';
-        _running = false;
+        _phase = 'Inhale';
+        _instruction = 'Breathe in slowly through your nose.';
+        _phaseColor = V2Theme.secondaryColor;
+      });
+      _ctrl.duration = const Duration(seconds: _inhale);
+      await _ctrl.forward(from: 0);
+      if (!mounted || _cancelled) return;
+
+      setState(() {
+        _phase = 'Hold';
+        _instruction = 'Hold the breath and keep your shoulders relaxed.';
         _phaseColor = V2Theme.primaryColor;
       });
-      return;
-    }
+      _ctrl.stop();
+      await Future.delayed(const Duration(seconds: _hold));
+      if (!mounted || _cancelled) return;
 
-    HapticFeedback.selectionClick();
-    setState(() => _running = true);
-
-    setState(() {
-      _phase = 'Inhale';
-      _instruction = 'Breathe in slowly through your nose.';
-      _phaseColor = V2Theme.secondaryColor;
-    });
-    _ctrl.duration = const Duration(seconds: _inhale);
-    await _ctrl.forward(from: 0);
-    if (!mounted) {
-      return;
-    }
-
-    if (!mounted) return;
-    setState(() {
-      _phase = 'Hold';
-      _instruction = 'Hold the breath and keep your shoulders relaxed.';
-      _phaseColor = V2Theme.primaryColor;
-    });
-    _ctrl.stop();
-    await Future.delayed(const Duration(seconds: _hold));
-    if (!mounted) {
-      return;
-    }
-
-    if (!mounted) return;
-    setState(() {
-      _phase = 'Exhale';
-      _instruction = 'Exhale slowly and let the circle shrink.';
-      _phaseColor = Colors.deepPurpleAccent;
-    });
-    _ctrl.duration = const Duration(seconds: _exhale);
-    await _ctrl.reverse();
-    if (!mounted) {
-      return;
-    }
-
-    if (!mounted) return;
-    setState(() => _cyclesLeft--);
-
-    if (_cyclesLeft > 0) {
-      await _startCycle();
-    } else {
-      if (!mounted) return;
       setState(() {
-        _phase = 'Complete';
-        _instruction = 'Well done. Your body should feel calmer now.';
-        _phaseColor = Colors.lightGreenAccent;
-        _running = false;
+        _phase = 'Exhale';
+        _instruction = 'Exhale slowly and let the circle shrink.';
+        _phaseColor = Colors.deepPurpleAccent;
       });
+      _ctrl.duration = const Duration(seconds: _exhale);
+      await _ctrl.reverse();
+      if (!mounted || _cancelled) return;
+
+      setState(() => _cyclesLeft--);
     }
+
+    if (!mounted) return;
+    setState(() {
+      _phase = _cyclesLeft <= 0 ? 'Complete' : 'Ready';
+      _instruction = _cyclesLeft <= 0
+          ? 'Well done. Your body should feel calmer now.'
+          : 'Tap to start';
+      _phaseColor = _cyclesLeft <= 0 ? Colors.lightGreenAccent : V2Theme.primaryColor;
+      _running = false;
+      if (_cyclesLeft <= 0) _cyclesLeft = 5;
+    });
+  }
+
+  void _cancelCycle() {
+    _cancelled = true;
+    _ctrl.stop();
   }
 
   @override
@@ -345,7 +333,7 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                     child: Text(
                       _waifuMsg,
                       style: GoogleFonts.outfit(
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                         fontSize: 12,
                       ),
                     ),
@@ -360,14 +348,14 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                   Text(
                     '4 - 7 - 8 Breathing',
                     style: GoogleFonts.outfit(
-                      color: Colors.white38,
+                      color: Colors.white.withValues(alpha: 0.38),
                       fontSize: 13,
                       letterSpacing: 1,
                     ),
                   ),
                   const SizedBox(height: 24),
                   GestureDetector(
-                    onTap: _running ? null : _startCycle,
+                    onTap: _running ? _cancelCycle : _startCycle,
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
@@ -426,7 +414,7 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                                   Text(
                                     'Tap to start',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white54,
+                                      color: Colors.white.withValues(alpha: 0.54),
                                       fontSize: 11,
                                     ),
                                   ),
@@ -441,7 +429,7 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                   Text(
                     _instruction,
                     style: GoogleFonts.outfit(
-                      color: Colors.white60,
+                      color: Colors.white.withValues(alpha: 0.60),
                       fontSize: 14,
                     ),
                     textAlign: TextAlign.center,
@@ -468,7 +456,7 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                   Text(
                     '$_cyclesLeft cycles remaining',
                     style: GoogleFonts.outfit(
-                      color: Colors.white38,
+                      color: Colors.white.withValues(alpha: 0.38),
                       fontSize: 12,
                     ),
                   ),

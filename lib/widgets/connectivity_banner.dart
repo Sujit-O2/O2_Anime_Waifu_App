@@ -27,6 +27,7 @@ class _ConnectivityBannerState extends State<ConnectivityBanner>
   late AnimationController _ctrl;
   late Animation<Offset> _slide;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySub;
+  Timer? _onlineTimer;
   bool _isOffline = false;
   bool _wasOffline = false;
 
@@ -54,7 +55,7 @@ class _ConnectivityBannerState extends State<ConnectivityBanner>
     Connectivity().checkConnectivity().then((results) {
       final online = results.any((r) => r != ConnectivityResult.none);
       _setOffline(!online);
-    });
+    }).catchError((_) {});
   }
 
   void _setOffline(bool offline) {
@@ -69,7 +70,8 @@ class _ConnectivityBannerState extends State<ConnectivityBanner>
     } else {
       // Show "Back Online" for 2 seconds before hiding
       if (_wasOffline) {
-        Future.delayed(const Duration(seconds: 2), () {
+        _onlineTimer?.cancel();
+        _onlineTimer = Timer(const Duration(seconds: 2), () {
           if (mounted && !_isOffline) _ctrl.reverse();
         });
       } else {
@@ -80,6 +82,7 @@ class _ConnectivityBannerState extends State<ConnectivityBanner>
 
   @override
   void dispose() {
+    _onlineTimer?.cancel();
     _connectivitySub?.cancel();
     _ctrl.dispose();
     super.dispose();

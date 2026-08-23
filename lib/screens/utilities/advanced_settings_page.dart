@@ -7,8 +7,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/utils/load_wakeword_code.dart';
+import 'package:anime_waifu/core/providers/settings_provider.dart';
+import 'package:provider/provider.dart';
 
 class AdvancedSettingsPage extends StatefulWidget {
   const AdvancedSettingsPage({super.key});
@@ -67,6 +69,10 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
     if (!mounted) return;
     setState(() => _strictWake = value);
     await prefs.setBool('flutter.advanced_strict_wake', _strictWake);
+    // Apply threshold changes immediately to the running wake word engine
+    try {
+      WakeWordService().setStrictMode(value);
+    } catch (_) {}
   }
 
   Future<void> _refresh() => _loadSettings();
@@ -169,20 +175,26 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
               children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                       ),
                     ),
+                    const SizedBox(width: 4),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'ADVANCED SETTINGS',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.outfit(
                               color: Colors.white,
                               fontSize: 16,
@@ -192,8 +204,10 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                           ),
                           Text(
                             'Fine tune memory, wake sensitivity, and debug behavior',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                             style: GoogleFonts.outfit(
-                              color: Colors.white60,
+                              color: Colors.white.withValues(alpha: 0.60),
                               fontSize: 11,
                             ),
                           ),
@@ -215,7 +229,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                             Text(
                               'Core tuning profile',
                               style: GoogleFonts.outfit(
-                                color: Colors.white70,
+                                color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -235,7 +249,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                             Text(
                               'Current memory retention is $_memoryLimit messages with ${_debugLogs ? 'debug traces on' : 'debug traces off'} and ${_strictWake ? 'strict wake sensitivity' : 'relaxed wake sensitivity'}.',
                               style: GoogleFonts.outfit(
-                                color: Colors.white60,
+                                color: Colors.white.withValues(alpha: 0.60),
                                 fontSize: 12,
                                 height: 1.35,
                               ),
@@ -267,7 +281,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                             Text(
                               'Msgs',
                               style: GoogleFonts.outfit(
-                                color: Colors.white54,
+                                color: Colors.white.withValues(alpha: 0.54),
                                 fontSize: 11,
                               ),
                             ),
@@ -277,8 +291,6 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 12),
-
                 const SizedBox(height: 12),
                 Row(
                   children: [
@@ -290,6 +302,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                         color: V2Theme.secondaryColor,
                       ),
                     ),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: StatCard(
                         title: 'Debug',
@@ -300,6 +313,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                     ),
                   ],
                 ),
+                const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
@@ -310,6 +324,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                         color: V2Theme.primaryColor,
                       ),
                     ),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: StatCard(
                         title: 'Risk',
@@ -338,7 +353,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                       Text(
                         'Higher retention improves continuity but increases token usage and prompt cost.',
                         style: GoogleFonts.outfit(
-                          color: Colors.white60,
+                          color: Colors.white.withValues(alpha: 0.60),
                           fontSize: 12,
                         ),
                       ),
@@ -349,7 +364,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                           Text(
                             'Message retention',
                             style: GoogleFonts.outfit(
-                              color: Colors.white70,
+                              color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 13,
                             ),
                           ),
@@ -401,6 +416,14 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                   onChanged: _saveStrictWake,
                 ),
                 const SizedBox(height: 12),
+                _toggleCard(
+                  title: 'Daily Ritual Auto-Show',
+                  subtitle: 'Show morning briefing on app open (5-11 AM)',
+                  value: context.watch<SettingsProvider>().dailyRitualAutoShow,
+                  accentColor: Colors.amberAccent,
+                  onChanged: (_) => context.read<SettingsProvider>().toggleDailyRitualAutoShow(),
+                ),
+                const SizedBox(height: 12),
                 GlassCard(
                   margin: EdgeInsets.zero,
                   child: Column(
@@ -418,14 +441,14 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                       Text(
                         'Live cache usage and cleanup controls for smoother performance.',
                         style: GoogleFonts.outfit(
-                          color: Colors.white60,
+                          color: Colors.white.withValues(alpha: 0.60),
                           fontSize: 12,
                         ),
                       ),
                       const SizedBox(height: 12),
                       Text(
                         'Memory cache objects: ${_cacheStats?.memoryCacheSize ?? 0}',
-                        style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12),
+                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
                       ),
                       const SizedBox(height: 4),
                       LinearProgressIndicator(
@@ -437,7 +460,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                       const SizedBox(height: 8),
                       Text(
                         'Disk cache objects: ${_cacheStats?.diskCacheSize ?? 0}',
-                        style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12),
+                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
                       ),
                       const SizedBox(height: 4),
                       LinearProgressIndicator(
@@ -448,11 +471,11 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                       ),
                       Text(
                         'Temporary storage: ${_formatBytes(_tempStorageBytes)}',
-                        style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12),
+                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
                       ),
                       Text(
                         'Last maintenance: ${_lastMaintenanceEpochMs == 0 ? 'never' : DateTime.fromMillisecondsSinceEpoch(_lastMaintenanceEpochMs).toLocal().toString().split('.').first}',
-                        style: GoogleFonts.outfit(color: Colors.white54, fontSize: 11),
+                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11),
                       ),
                       const SizedBox(height: 12),
                       Wrap(
@@ -508,6 +531,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
     );
   }
 
+  // TODO(Issue #109): Extract _toggleCard (~50 lines) into a standalone widget to reduce build method complexity.
   Widget _toggleCard({
     required String title,
     required String subtitle,
@@ -535,7 +559,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                 Text(
                   subtitle,
                   style: GoogleFonts.outfit(
-                    color: Colors.white60,
+                    color: Colors.white.withValues(alpha: 0.60),
                     fontSize: 12,
                     height: 1.35,
                   ),
@@ -550,7 +574,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
             activeColor: Colors.white,
             activeTrackColor: accentColor,
             inactiveTrackColor: Colors.white12,
-            inactiveThumbColor: Colors.white54,
+            inactiveThumbColor: Colors.white.withValues(alpha: 0.54),
           ),
         ],
       ),

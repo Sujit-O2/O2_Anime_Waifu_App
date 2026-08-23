@@ -196,7 +196,7 @@ class _MorningGreetingCardState extends State<MorningGreetingCard>
                     Text(
                       _timeOfDayText,
                       style: GoogleFonts.outfit(
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                         fontSize: 12,
                       ),
                     ),
@@ -204,7 +204,7 @@ class _MorningGreetingCardState extends State<MorningGreetingCard>
                     Text(
                       _formattedDate,
                       style: GoogleFonts.outfit(
-                        color: Colors.white38,
+                        color: Colors.white.withValues(alpha: 0.38),
                         fontSize: 12,
                       ),
                     ),
@@ -272,7 +272,7 @@ class _MorningGreetingCardState extends State<MorningGreetingCard>
                     Text(
                       'How are you feeling today?',
                       style: GoogleFonts.outfit(
-                        color: Colors.white54,
+                        color: Colors.white.withValues(alpha: 0.54),
                         fontSize: 12,
                       ),
                     ),
@@ -321,7 +321,7 @@ class _MorningGreetingCardState extends State<MorningGreetingCard>
                       child: Text(
                         'Start the day',
                         style: GoogleFonts.outfit(
-                          color: Colors.white38,
+                          color: Colors.white.withValues(alpha: 0.38),
                           fontSize: 12,
                         ),
                       ),

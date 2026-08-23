@@ -146,7 +146,7 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
                 const SizedBox(height: 4),
                 Text('Roll for a rare Zero Two quote, Darling~ 🎲',
                     style: GoogleFonts.outfit(
-                        color: Colors.white54, fontSize: 12)),
+                        color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
               ],
             ),
           ),
@@ -256,14 +256,14 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
               child: Text(
                   '$_rollCount roll${_rollCount == 1 ? '' : 's'} · ${QuoteService.zeroTwoQuotes.length} quotes',
                   style:
-                      GoogleFonts.outfit(color: Colors.white24, fontSize: 11)),
+                      GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 11)),
             ),
 
           // ── Roll button ──────────────────────────────────────────────────────
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
-            child: GestureDetector(
-              onTap: _roll,
+          GestureDetector(
+            onTap: _roll,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
                 width: double.infinity,
@@ -322,12 +322,12 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
           const SizedBox(height: 20),
           Text('Your quote awaits...',
               style: GoogleFonts.outfit(
-                  color: Colors.white38,
+                  color: Colors.white.withValues(alpha: 0.38),
                   fontSize: 16,
                   fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           Text('Tap ROLL to get a Zero Two quote!',
-              style: GoogleFonts.outfit(color: Colors.white24, fontSize: 12)),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 12)),
         ],
       ),
     );

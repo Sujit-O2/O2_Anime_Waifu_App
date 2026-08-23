@@ -39,7 +39,8 @@ class _FocusModePageState extends State<FocusModePage>
   @override
   void initState() {
     super.initState();
-    _timerController = AnimationController(vsync: this);
+    _timerController = AnimationController(
+        duration: const Duration(seconds: 25), vsync: this);
     _pulseController = AnimationController(
         duration: const Duration(milliseconds: 1500), vsync: this)
       ..repeat(reverse: true);
@@ -215,7 +216,7 @@ class _FocusModePageState extends State<FocusModePage>
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: V2Theme.glassGradient,
-                    border: Border.all(color: Colors.white24),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
                   ),
                   child: ProgressRing(
                     progress: progress,
@@ -299,26 +300,29 @@ class _FocusModePageState extends State<FocusModePage>
               child: Row(
                 children: _modes.map((mode) {
                   final isSelected = _selectedMode == mode;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 12),
-                    child: GestureDetector(
-                      onTap: () {
-                        if (_isRunning) return;
-                        HapticFeedback.lightImpact();
-                        if (!mounted) return;
-                        setState(() {
-                          _selectedMode = mode;
-                          _selectedMinutes = _modeDurations[mode]!;
-                          _remainingSeconds = _selectedMinutes * 60;
-                        });
-                      },
+                  return GestureDetector(
+                    behavior: HitTestBehavior.translucent,
+                    onTap: () {
+                      if (_isRunning) return;
+                      HapticFeedback.lightImpact();
+                      if (!mounted) return;
+                      setState(() {
+                        _selectedMode = mode;
+                        _selectedMinutes = _modeDurations[mode]!;
+                        _remainingSeconds = _selectedMinutes * 60;
+                      });
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 12),
                       child: AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
                         padding: const EdgeInsets.symmetric(
                             horizontal: 20, vertical: 12),
                         decoration: BoxDecoration(
                           gradient: isSelected ? V2Theme.primaryGradient : null,
-                          color: isSelected ? Colors.transparent : V2Theme.darkGlass,
+                          color: isSelected
+                              ? Colors.transparent
+                              : V2Theme.darkGlass,
                           borderRadius: BorderRadius.circular(25),
                           border: Border.all(
                               color: isSelected
@@ -328,7 +332,7 @@ class _FocusModePageState extends State<FocusModePage>
                         child: Text(mode,
                             style: TextStyle(
                                 color:
-                                    isSelected ? Colors.white : Colors.white70,
+                                    isSelected ? Colors.white : Colors.white.withValues(alpha: 0.7),
                                 fontWeight: isSelected
                                     ? FontWeight.bold
                                     : FontWeight.normal)),
@@ -375,7 +379,8 @@ class _FocusModePageState extends State<FocusModePage>
                         gradient: isSelected
                             ? V2Theme.primaryGradient.scale(0.5)
                             : null,
-                        color: isSelected ? Colors.transparent : V2Theme.darkGlass,
+                        color:
+                            isSelected ? Colors.transparent : V2Theme.darkGlass,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                             color: isSelected
@@ -387,7 +392,7 @@ class _FocusModePageState extends State<FocusModePage>
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
                               color:
-                                  isSelected ? Colors.white : Colors.white70)),
+                                  isSelected ? Colors.white : Colors.white.withValues(alpha: 0.7))),
                     ),
                   );
                 }).toList(),
@@ -482,8 +487,8 @@ class _FocusModePageState extends State<FocusModePage>
                       ),
                     ),
                     Text(_formatDate(session.completedAt),
-                        style: const TextStyle(
-                            color: Colors.white54, fontSize: 12)),
+                        style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
                   ],
                 ),
               ),
@@ -509,10 +514,12 @@ class FocusSession {
       required this.duration,
       required this.completedAt});
   factory FocusSession.fromJson(Map<String, dynamic> json) => FocusSession(
-      id: json['id'],
-      mode: json['mode'],
-      duration: json['duration'],
-      completedAt: DateTime.parse(json['completedAt']));
+      id: json['id'] as String? ?? '',
+      mode: json['mode'] as String? ?? '',
+      duration: (json['duration'] as num?)?.toInt() ?? 0,
+      completedAt: json['completedAt'] != null
+          ? DateTime.tryParse(json['completedAt'] as String) ?? DateTime.now()
+          : DateTime.now());
   Map<String, dynamic> toJson() => {
         'id': id,
         'mode': mode,
@@ -520,6 +527,3 @@ class FocusSession {
         'completedAt': completedAt.toIso8601String()
       };
 }
-
-
-

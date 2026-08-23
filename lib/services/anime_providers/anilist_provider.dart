@@ -138,7 +138,7 @@ class AniListProvider implements AnimeProvider {
   ) async {
     try {
       if (!episodeId.contains('-ep-')) {
-        return _hianime.getVideoSourcesForType(episodeId, type: type);
+        return await _hianime.getVideoSourcesForType(episodeId, type: type);
       }
 
       final parts = episodeId.split('-ep-');
@@ -164,7 +164,7 @@ class AniListProvider implements AnimeProvider {
         orElse: () => episodes.first,
       );
 
-      return _hianime.getVideoSourcesForType(targetEpisode.id, type: type);
+      return await _hianime.getVideoSourcesForType(targetEpisode.id, type: type);
     } catch (e) {
       if (kDebugMode) debugPrint('[AniList] getVideoSourcesForType failed: $e');
       return [];

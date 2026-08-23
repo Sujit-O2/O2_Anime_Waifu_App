@@ -30,6 +30,7 @@ class EmotionalAIService {
 
   // ===== EMOTION DETECTION =====
   /// Detect emotional state from user input
+  /// TODO: Make emotion keywords locale-aware for i18n support
   Future<DetectedEmotion> detectEmotion(String userInput) async {
     final cleanInput = userInput.toLowerCase();
     
@@ -417,7 +418,17 @@ ${trend.emotionalStability > 0.7 ? '✓ Your emotional state is stable and healt
     );
   }
 
+  static const int _maxHistoryEntries = 500;
+
   Future<void> _saveEmotionalHistory() async {
+    // Cap history to prevent unbounded growth
+    if (_emotionalHistory.length > _maxHistoryEntries) {
+      final sortedKeys = _emotionalHistory.keys.toList()..sort();
+      final keysToRemove = sortedKeys.sublist(0, _emotionalHistory.length - _maxHistoryEntries);
+      for (final key in keysToRemove) {
+        _emotionalHistory.remove(key);
+      }
+    }
     final data = _emotionalHistory.entries
         .map((e) => jsonEncode({
           'date': e.key.toIso8601String(),

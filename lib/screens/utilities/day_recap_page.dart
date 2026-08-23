@@ -188,8 +188,8 @@ class _DayRecapPageState extends State<DayRecapPage>
                               style: TextStyle(
                                   fontSize: 12,
                                   color: isSelected
-                                      ? Colors.white70
-                                      : Colors.white54)),
+                                      ? Colors.white.withValues(alpha: 0.7)
+                                      : Colors.white.withValues(alpha: 0.54))),
                           const SizedBox(height: 4),
                           Text('${date.day}',
                               style: TextStyle(
@@ -197,7 +197,7 @@ class _DayRecapPageState extends State<DayRecapPage>
                                   fontWeight: FontWeight.bold,
                                   color: isSelected
                                       ? Colors.white
-                                      : Colors.white70)),
+                                      : Colors.white.withValues(alpha: 0.7))),
                         ]),
                   ),
                 );

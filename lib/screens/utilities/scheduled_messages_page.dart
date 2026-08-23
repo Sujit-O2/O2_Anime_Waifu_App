@@ -172,7 +172,7 @@ class _ScheduledMessagesPageState extends State<ScheduledMessagesPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('SCHEDULED MESSAGES',
@@ -213,7 +213,7 @@ class _ScheduledMessagesPageState extends State<ScheduledMessagesPage> {
                             const SizedBox(height: 4),
                             Text(p.$1.split(' ').first,
                                 style: GoogleFonts.outfit(
-                                    color: Colors.white60, fontSize: 10),
+                                    color: Colors.white.withValues(alpha: 0.60), fontSize: 10),
                                 textAlign: TextAlign.center),
                           ],
                         ),
@@ -233,11 +233,11 @@ class _ScheduledMessagesPageState extends State<ScheduledMessagesPage> {
                             const SizedBox(height: 12),
                             Text('No scheduled messages yet',
                                 style: GoogleFonts.outfit(
-                                    color: Colors.white38, fontSize: 15)),
+                                    color: Colors.white.withValues(alpha: 0.38), fontSize: 15)),
                             const SizedBox(height: 6),
                             Text('Tap a preset above to add one!',
                                 style: GoogleFonts.outfit(
-                                    color: Colors.white24, fontSize: 12)),
+                                    color: Colors.white.withValues(alpha: 0.24), fontSize: 12)),
                           ]))
                     : ListView.builder(
                         padding: const EdgeInsets.all(16),
@@ -289,7 +289,7 @@ class _ScheduledMessagesPageState extends State<ScheduledMessagesPage> {
                                                 fontSize: 12)),
                                         Text(m.message,
                                             style: GoogleFonts.outfit(
-                                                color: Colors.white70,
+                                                color: Colors.white.withValues(alpha: 0.7),
                                                 fontSize: 12),
                                             maxLines: 2,
                                             overflow: TextOverflow.ellipsis),

@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 /// Knowledge Graph — Link ideas, chats, projects, bugs, and solutions together.
@@ -127,7 +126,7 @@ class _KnowledgeGraphPageState extends State<KnowledgeGraphPage> {
             children: _allTags.map((tag) => Padding(
               padding: const EdgeInsets.only(right: 6),
               child: ChoiceChip(
-                label: Text(tag, style: GoogleFonts.outfit(color: _selectedTag == tag ? Colors.black : Colors.white54, fontSize: 10, fontWeight: FontWeight.w700)),
+                label: Text(tag, style: GoogleFonts.outfit(color: _selectedTag == tag ? Colors.black : Colors.white.withValues(alpha: 0.54), fontSize: 10, fontWeight: FontWeight.w700)),
                 selected: _selectedTag == tag,
                 selectedColor: Colors.cyanAccent,
                 backgroundColor: Colors.white.withValues(alpha: 0.05),
@@ -144,8 +143,8 @@ class _KnowledgeGraphPageState extends State<KnowledgeGraphPage> {
               ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
                   const Text('🧠', style: TextStyle(fontSize: 40)),
                   const SizedBox(height: 6),
-                  Text('Your knowledge graph is empty', style: GoogleFonts.outfit(color: Colors.white30, fontSize: 13)),
-                  Text('Add ideas, bugs, notes & link them together', style: GoogleFonts.outfit(color: Colors.white24, fontSize: 11)),
+                  Text('Your knowledge graph is empty', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 13)),
+                  Text('Add ideas, bugs, notes & link them together', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 11)),
                 ]))
               : ListView.builder(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -168,7 +167,7 @@ class _KnowledgeGraphPageState extends State<KnowledgeGraphPage> {
                           Row(children: [
                             Text(n['emoji'] ?? '📝', style: const TextStyle(fontSize: 18)),
                             const SizedBox(width: 8),
-                            Expanded(child: Text(n['text'], style: GoogleFonts.outfit(color: Colors.white70, fontSize: 13, fontWeight: FontWeight.w600))),
+                            Expanded(child: Text(n['text'], style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13, fontWeight: FontWeight.w600))),
                             Text(n['type'].toString().toUpperCase(), style: GoogleFonts.outfit(color: c, fontSize: 9, fontWeight: FontWeight.w800)),
                           ]),
                           if ((n['tags'] as List?)?.isNotEmpty ?? false) ...[
@@ -200,11 +199,11 @@ class _KnowledgeGraphPageState extends State<KnowledgeGraphPage> {
               controller: _ctrl,
               style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
               cursorColor: Colors.deepPurpleAccent,
-              decoration: InputDecoration(hintText: 'Add to your knowledge graph...', hintStyle: GoogleFonts.outfit(color: Colors.white24), border: InputBorder.none, isDense: true),
+              decoration: InputDecoration(hintText: 'Add to your knowledge graph...', hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)), border: InputBorder.none, isDense: true),
             ),
             TextField(
               controller: _tagCtrl,
-              style: GoogleFonts.outfit(color: Colors.white54, fontSize: 11),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11),
               cursorColor: Colors.cyanAccent,
               decoration: InputDecoration(hintText: 'Tags: startup, api, flutter (comma separated)', hintStyle: GoogleFonts.outfit(color: Colors.white12, fontSize: 10), border: InputBorder.none, isDense: true),
             ),
@@ -232,7 +231,7 @@ class _KnowledgeGraphPageState extends State<KnowledgeGraphPage> {
   Widget _stat(String emoji, String val, String label) {
     return Column(children: [
       Text('$emoji $val', style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800)),
-      Text(label, style: GoogleFonts.outfit(color: Colors.white30, fontSize: 10)),
+      Text(label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 10)),
     ]);
   }
 }

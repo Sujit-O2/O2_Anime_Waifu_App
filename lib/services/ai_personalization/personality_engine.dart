@@ -51,6 +51,13 @@ class PersonalityEngine extends ChangeNotifier {
     notifyListeners();
   }
 
+  @override
+  void dispose() {
+    // Save state before disposal
+    _save();
+    super.dispose();
+  }
+
   // ── Public setters (for UI sliders) ───────────────────────────────────────
   Future<void> setTrait({
     double? affection, double? jealousy, double? trust, double? playfulness, double? dependency,

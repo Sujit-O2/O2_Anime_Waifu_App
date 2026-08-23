@@ -190,14 +190,14 @@ class _RealityOverlayPageState extends State<RealityOverlayPage>
         Center(
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Icon(_cameraActive ? Icons.camera : Icons.camera_alt,
-                color: _cameraActive ? _accent : Colors.white24, size: 40),
+                color: _cameraActive ? _accent : Colors.white.withValues(alpha: 0.24), size: 40),
             const SizedBox(height: 8),
             Text(
               _cameraActive
                   ? (_detectedObject.isEmpty ? 'Scanning...' : _detectedObject)
                   : 'Camera Off',
               style: GoogleFonts.orbitron(
-                  color: _cameraActive ? _accent : Colors.white24, fontSize: 12),
+                  color: _cameraActive ? _accent : Colors.white.withValues(alpha: 0.24), fontSize: 12),
               textAlign: TextAlign.center,
             ),
           ]),
@@ -238,9 +238,9 @@ class _RealityOverlayPageState extends State<RealityOverlayPage>
               decoration: BoxDecoration(
                 color: sel ? _accent.withAlpha(30) : Colors.white10,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: sel ? _accent : Colors.white24),
+                border: Border.all(color: sel ? _accent : Colors.white.withValues(alpha: 0.24)),
               ),
-              child: Text(m, style: TextStyle(color: sel ? _accent : Colors.white54, fontSize: 11, fontWeight: sel ? FontWeight.bold : FontWeight.normal)),
+              child: Text(m, style: TextStyle(color: sel ? _accent : Colors.white.withValues(alpha: 0.54), fontSize: 11, fontWeight: sel ? FontWeight.bold : FontWeight.normal)),
             ),
           );
         }).toList(),
@@ -276,7 +276,7 @@ class _RealityOverlayPageState extends State<RealityOverlayPage>
       ..._overlayData!.entries.map((e) => Padding(
         padding: const EdgeInsets.only(bottom: 6),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${e.key}: ', style: const TextStyle(color: Colors.white38, fontSize: 12)),
+          Text('${e.key}: ', style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
           Expanded(child: Text(e.value.toString(), style: const TextStyle(color: _accent, fontSize: 12, fontWeight: FontWeight.bold))),
         ]),
       )),
@@ -287,14 +287,14 @@ class _RealityOverlayPageState extends State<RealityOverlayPage>
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       _label('HOW IT WORKS'),
       const SizedBox(height: 8),
-      const Text(
+      Text(
         '• Point camera at any object, text, or place\n'
         '• AI identifies and overlays relevant information\n'
         '• Book: summary + key ideas\n'
         '• Food: calories + nutrition facts\n'
         '• Place: hours, rating, tips\n'
         '• Text: summary + sentiment analysis',
-        style: TextStyle(color: Colors.white54, fontSize: 12, height: 1.6),
+        style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12, height: 1.6),
       ),
     ]),
   );

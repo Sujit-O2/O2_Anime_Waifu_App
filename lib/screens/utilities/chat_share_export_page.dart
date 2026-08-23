@@ -109,7 +109,7 @@ class _ChatShareExportPageState extends State<ChatShareExportPage>
                     child: Container(
                       width: 36, height: 36,
                       decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white12)),
-                      child: const Icon(Icons.arrow_back_ios_new, color: Colors.white60, size: 16)),
+                      child: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.60), size: 16)),
                   ),
                   const SizedBox(width: 12),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -127,7 +127,7 @@ class _ChatShareExportPageState extends State<ChatShareExportPage>
                   const SizedBox(height: 20),
 
                   // ── Quick Share Actions ──
-                  Text('QUICK ACTIONS', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+                  Text('QUICK ACTIONS', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                   const SizedBox(height: 10),
 
                   _buildActionCard(0, '📱 Share Stats Card', 'Share your relationship stats on social media', Icons.share_rounded, Colors.pinkAccent, _shareCard),
@@ -146,7 +146,7 @@ class _ChatShareExportPageState extends State<ChatShareExportPage>
                   const SizedBox(height: 20),
 
                   // ── Export Formats ──
-                  Text('EXPORT FORMATS', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+                  Text('EXPORT FORMATS', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                   const SizedBox(height: 10),
                   Row(children: [
                     _formatChip('JSON', Icons.code, Colors.cyanAccent),
@@ -182,7 +182,7 @@ class _ChatShareExportPageState extends State<ChatShareExportPage>
                       ]),
                       const SizedBox(height: 8),
                       Text('"Show the world how strong our bond is, Darling~ Share our story with everyone! 💕✨"',
-                        style: GoogleFonts.outfit(color: Colors.white70, fontSize: 13, fontStyle: FontStyle.italic, height: 1.6)),
+                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13, fontStyle: FontStyle.italic, height: 1.6)),
                     ]),
                   ),
                   const SizedBox(height: 30),
@@ -238,7 +238,7 @@ class _ChatShareExportPageState extends State<ChatShareExportPage>
   Widget _previewStat(String emoji, String value, String label) => Column(children: [
     Text(emoji, style: const TextStyle(fontSize: 18)),
     Text(value, style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
-    Text(label, style: GoogleFonts.outfit(color: Colors.white38, fontSize: 9)),
+    Text(label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 9)),
   ]);
 
   Widget _buildActionCard(int index, String title, String desc, IconData icon, Color color, VoidCallback onTap) {
@@ -267,7 +267,7 @@ class _ChatShareExportPageState extends State<ChatShareExportPage>
             const SizedBox(width: 14),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title, style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
-              Text(desc, style: GoogleFonts.outfit(color: Colors.white54, fontSize: 11)),
+              Text(desc, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
             ])),
             Icon(Icons.arrow_forward_ios, color: color.withValues(alpha: 0.5), size: 16),
           ]),
@@ -337,7 +337,7 @@ class _ChatShareExportPageState extends State<ChatShareExportPage>
       const SizedBox(width: 8),
       Text(path, style: GoogleFonts.sourceCodePro(color: Colors.greenAccent.withValues(alpha: 0.8), fontSize: 11)),
       const Spacer(),
-      Text(desc, style: GoogleFonts.outfit(color: Colors.white30, fontSize: 9)),
+      Text(desc, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 9)),
     ]),
   );
 }

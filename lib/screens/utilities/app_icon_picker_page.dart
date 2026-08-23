@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -158,9 +157,9 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
                           children: <Widget>[
                             IconButton(
                               onPressed: () => Navigator.of(context).pop(),
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.arrow_back_ios_new_rounded,
-                                color: Colors.white70,
+                                color: Colors.white.withValues(alpha: 0.7),
                               ),
                             ),
                             Expanded(
@@ -178,7 +177,7 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
                                   Text(
                                     'Switch launcher looks and preview alternate skins.',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white54,
+                                      color: Colors.white.withValues(alpha: 0.54),
                                       fontSize: 12,
                                     ),
                                   ),
@@ -270,7 +269,7 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
                               backgroundColor: Colors.white10,
                               label: Text(filter),
                               labelStyle: GoogleFonts.outfit(
-                                color: selected ? Colors.white : Colors.white70,
+                                color: selected ? Colors.white : Colors.white.withValues(alpha: 0.7),
                                 fontWeight: FontWeight.w600,
                               ),
                               shape: RoundedRectangleBorder(
@@ -405,7 +404,7 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                       style: GoogleFonts.outfit(
-                                        color: Colors.white70,
+                                        color: Colors.white.withValues(alpha: 0.7),
                                         fontSize: 12,
                                         height: 1.4,
                                       ),
@@ -418,7 +417,7 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
                                       style: GoogleFonts.outfit(
                                         color: isSelected
                                             ? Colors.white
-                                            : Colors.white54,
+                                            : Colors.white.withValues(alpha: 0.54),
                                         fontWeight: FontWeight.w600,
                                       ),
                                     ),

@@ -6,7 +6,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -113,12 +112,12 @@ class _DreamJournalPageState extends State<DreamJournalPage>
                 child: Column(children: [
                   Row(children: [
                     IconButton(
-                        icon: const Icon(Icons.close, color: Colors.white38),
+                        icon: Icon(Icons.close, color: Colors.white.withValues(alpha: 0.38)),
                         onPressed: () => Navigator.pop(ctx)),
                     Expanded(
                         child: Text('New Dream Entry',
                             style: GoogleFonts.outfit(
-                                color: Colors.white54, fontSize: 13),
+                                color: Colors.white.withValues(alpha: 0.54), fontSize: 13),
                             textAlign: TextAlign.center)),
                     IconButton(
                       icon: const Icon(Icons.check_rounded,
@@ -187,7 +186,7 @@ class _DreamJournalPageState extends State<DreamJournalPage>
                             border: InputBorder.none,
                             hintText: 'Dream title...',
                             hintStyle: GoogleFonts.outfit(
-                                color: Colors.white24, fontSize: 17))),
+                                color: Colors.white.withValues(alpha: 0.24), fontSize: 17))),
                   ),
                   Expanded(
                       child: Padding(
@@ -197,14 +196,14 @@ class _DreamJournalPageState extends State<DreamJournalPage>
                         maxLines: null,
                         expands: true,
                         style: GoogleFonts.outfit(
-                            color: Colors.white70, fontSize: 14, height: 1.6),
+                            color: Colors.white.withValues(alpha: 0.7), fontSize: 14, height: 1.6),
                         cursorColor: Colors.purpleAccent,
                         keyboardType: TextInputType.multiline,
                         decoration: InputDecoration(
                             border: InputBorder.none,
                             hintText: 'Describe your dream...',
                             hintStyle:
-                                GoogleFonts.outfit(color: Colors.white24))),
+                                GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)))),
                   )),
                 ]),
               )),
@@ -239,7 +238,7 @@ class _DreamJournalPageState extends State<DreamJournalPage>
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: Colors.white12),
               ),
-              child: const Icon(Icons.refresh_rounded, color: Colors.white38, size: 20),
+              child: Icon(Icons.refresh_rounded, color: Colors.white.withValues(alpha: 0.38), size: 20),
             )),
         const SizedBox(width: 8),
         GestureDetector(
@@ -267,11 +266,11 @@ class _DreamJournalPageState extends State<DreamJournalPage>
                       const SizedBox(height: 12),
                       Text('No dreams logged yet~',
                           style:
-                              GoogleFonts.outfit(color: Colors.white38)),
+                              GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
                       const SizedBox(height: 8),
                       Text('Tap + to write your first dream',
                           style: GoogleFonts.outfit(
-                              color: Colors.white24, fontSize: 12)),
+                              color: Colors.white.withValues(alpha: 0.24), fontSize: 12)),
                     ]))
               : FadeTransition(
                   opacity: _fadeCtrl,
@@ -323,14 +322,14 @@ class _DreamJournalPageState extends State<DreamJournalPage>
                                                 TextOverflow.ellipsis)),
                                     Text(_date(e['time'] as int),
                                         style: GoogleFonts.outfit(
-                                            color: Colors.white24,
+                                            color: Colors.white.withValues(alpha: 0.24),
                                             fontSize: 10)),
                                   ]),
                                   if ((e['body']?.toString() ?? '').isNotEmpty) ...[
                                     const SizedBox(height: 6),
                                     Text(e['body']?.toString() ?? '',
                                         style: GoogleFonts.outfit(
-                                            color: Colors.white54,
+                                            color: Colors.white.withValues(alpha: 0.54),
                                             fontSize: 12,
                                             height: 1.5),
                                         maxLines: 3,

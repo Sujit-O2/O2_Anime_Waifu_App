@@ -95,9 +95,9 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A1A),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0A0A1A),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('⚡ Quantum Leap',
             style: GoogleFonts.orbitron(
                 color: const Color(0xFF44DDFF), fontWeight: FontWeight.bold)),
@@ -176,7 +176,7 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
             right: 12,
             child: Text('TAP FIRE TO LEAP',
                 style: GoogleFonts.orbitron(
-                    color: Colors.white24, fontSize: 10)),
+                    color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
           ),
         ]),
       ),
@@ -219,7 +219,7 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
                   child: Text(m,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                          color: selected ? Colors.white : Colors.white38,
+                          color: selected ? Colors.white : Colors.white.withValues(alpha: 0.38),
                           fontSize: 10,
                           fontWeight: FontWeight.bold)),
                 ),
@@ -248,7 +248,7 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
         ),
         style: ElevatedButton.styleFrom(
           backgroundColor: canFire ? const Color(0xFF44DDFF) : const Color(0xFF111122),
-          foregroundColor: canFire ? Colors.black : Colors.white38,
+          foregroundColor: canFire ? Colors.black : Colors.white.withValues(alpha: 0.38),
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
@@ -276,7 +276,7 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
             const Icon(Icons.flash_on, color: Color(0xFF44DDFF), size: 14),
             const SizedBox(width: 6),
             Text('${log['time']}  ${log['mode']}  +${log['dist']}',
-                style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
           ]),
         )),
       ]),
@@ -323,13 +323,13 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
             style: GoogleFonts.orbitron(
                 color: const Color(0xFF44DDFF), fontSize: 11)),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           '• Instantly teleports you to a random position\n'
           '• Solo Blink: personal escape/ambush tool\n'
           '• Team Jump: teleports entire squad forward\n'
           '• Enemy Swap: swap positions with a target\n'
           '• 12-second cooldown — fast and tactical',
-          style: TextStyle(color: Colors.white54, fontSize: 12, height: 1.6),
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12, height: 1.6),
         ),
       ]),
     );

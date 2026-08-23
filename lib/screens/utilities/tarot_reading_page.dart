@@ -98,7 +98,7 @@ class _TarotReadingPageState extends State<TarotReadingPage>
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white54),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white.withValues(alpha: 0.54)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('Tarot Reading',
@@ -121,7 +121,7 @@ class _TarotReadingPageState extends State<TarotReadingPage>
           const SizedBox(height: 4),
           Text('Let the cards reveal what the stars have planned for you~',
               style:
-                  GoogleFonts.outfit(color: Colors.white54, fontSize: 12),
+                  GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 12),
               textAlign: TextAlign.center),
           const SizedBox(height: 28),
 
@@ -156,7 +156,7 @@ class _TarotReadingPageState extends State<TarotReadingPage>
                       const SizedBox(height: 8),
                       Text(_positions[i],
                           style: GoogleFonts.outfit(
-                              color: Colors.white38,
+                              color: Colors.white.withValues(alpha: 0.38),
                               fontSize: 10,
                               fontWeight: FontWeight.w600)),
                     ],
@@ -255,7 +255,7 @@ class _TarotReadingPageState extends State<TarotReadingPage>
                             const SizedBox(height: 4),
                             Text(card.meaning,
                                 style: GoogleFonts.outfit(
-                                    color: Colors.white70, fontSize: 12)),
+                                    color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
                           ])),
                     ]),
               );

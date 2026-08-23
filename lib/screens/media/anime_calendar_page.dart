@@ -98,7 +98,7 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
                     child: Container(
                       width: 36, height: 36,
                       decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white12)),
-                      child: const Icon(Icons.arrow_back_ios_new, color: Colors.white60, size: 16)),
+                      child: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.60), size: 16)),
                   ),
                   const SizedBox(width: 12),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -110,7 +110,7 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
                     child: Container(
                       width: 36, height: 36,
                       decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white12)),
-                      child: const Icon(Icons.refresh, color: Colors.white60, size: 18)),
+                      child: Icon(Icons.refresh, color: Colors.white.withValues(alpha: 0.60), size: 18)),
                   ),
                 ]),
               ),
@@ -124,7 +124,7 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
                   indicatorColor: Colors.indigoAccent,
                   indicatorWeight: 3,
                   labelColor: Colors.white,
-                  unselectedLabelColor: Colors.white38,
+                  unselectedLabelColor: Colors.white.withValues(alpha: 0.38),
                   labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 12),
                   tabs: List.generate(7, (i) => Tab(
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -146,7 +146,7 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
                   ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
                       const CircularProgressIndicator(color: Colors.indigoAccent),
                       const SizedBox(height: 12),
-                      Text('Loading schedule...', style: GoogleFonts.outfit(color: Colors.white30, fontSize: 12)),
+                      Text('Loading schedule...', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 12)),
                     ]))
                   : TabBarView(
                       controller: _tabCtrl,
@@ -166,9 +166,9 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
       return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
         const Text('📺', style: TextStyle(fontSize: 48)),
         const SizedBox(height: 12),
-        Text('No anime scheduled', style: GoogleFonts.outfit(color: Colors.white30, fontSize: 14)),
+        Text('No anime scheduled', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 14)),
         const SizedBox(height: 4),
-        Text('Check other days~', style: GoogleFonts.outfit(color: Colors.white24, fontSize: 11)),
+        Text('Check other days~', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 11)),
       ]));
     }
 
@@ -221,11 +221,11 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
                     ),
                     const SizedBox(width: 6),
                   ],
-                  Text('$eps ep', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 10)),
+                  Text('$eps ep', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
                 ]),
                 if (genres.isNotEmpty) ...[
                   const SizedBox(height: 2),
-                  Text(genres, maxLines: 1, overflow: TextOverflow.ellipsis, style: GoogleFonts.outfit(color: Colors.white24, fontSize: 9)),
+                  Text(genres, maxLines: 1, overflow: TextOverflow.ellipsis, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 9)),
                 ],
               ])),
               Container(

@@ -147,9 +147,9 @@ class _ArRulerPageState extends State<ArRulerPage> {
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: Colors.white12),
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.arrow_back_ios_new,
-                          color: Colors.white60,
+                          color: Colors.white.withValues(alpha: 0.60),
                           size: 16,
                         ),
                       ),
@@ -221,7 +221,7 @@ class _ArRulerPageState extends State<ArRulerPage> {
                           style: GoogleFonts.outfit(
                             color: _selectedCat == i
                                 ? Colors.orangeAccent
-                                : Colors.white38,
+                                : Colors.white.withValues(alpha: 0.38),
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
@@ -257,7 +257,7 @@ class _ArRulerPageState extends State<ArRulerPage> {
                             decoration: InputDecoration(
                               hintText: '0',
                               hintStyle: GoogleFonts.outfit(
-                                color: Colors.white24,
+                                color: Colors.white.withValues(alpha: 0.24),
                                 fontSize: 32,
                                 fontWeight: FontWeight.w900,
                               ),
@@ -316,7 +316,7 @@ class _ArRulerPageState extends State<ArRulerPage> {
                                 style: GoogleFonts.outfit(
                                   color: _selectedUnit == e.key
                                       ? Colors.orangeAccent
-                                      : Colors.white54,
+                                      : Colors.white.withValues(alpha: 0.54),
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -372,9 +372,9 @@ class _ArRulerPageState extends State<ArRulerPage> {
                                                 ClipboardData(text: line));
                                             HapticFeedback.lightImpact();
                                           },
-                                          child: const Icon(
+                                          child: Icon(
                                             Icons.copy_rounded,
-                                            color: Colors.white24,
+                                            color: Colors.white.withValues(alpha: 0.24),
                                             size: 16,
                                           ),
                                         ),
@@ -399,7 +399,7 @@ class _ArRulerPageState extends State<ArRulerPage> {
                               Text(
                                 '📐 QUICK REFERENCE',
                                 style: GoogleFonts.outfit(
-                                  color: Colors.white54,
+                                  color: Colors.white.withValues(alpha: 0.54),
                                   fontSize: 10,
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: 1,
@@ -436,7 +436,7 @@ class _ArRulerPageState extends State<ArRulerPage> {
             Text(
               l,
               style: GoogleFonts.outfit(
-                color: Colors.white38,
+                color: Colors.white.withValues(alpha: 0.38),
                 fontSize: 11,
               ),
             ),

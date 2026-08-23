@@ -20,7 +20,7 @@ extension _MainDebugExtension on _ChatHomePageState {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
             child: Text('All features — live status & quick tests',
-                style: GoogleFonts.outfit(color: Colors.white38, fontSize: 12)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
@@ -58,7 +58,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                     status: _speechService.listening ? 'Listening' : 'Idle',
                     color: _speechService.listening
                         ? Colors.greenAccent
-                        : Colors.white54,
+                        : Colors.white.withValues(alpha: 0.54),
                     icon: Icons.mic,
                     extra:
                         'Auto Listen: $_isAutoListening | Manual: $_isManualMicSession',
@@ -67,7 +67,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                   _debugStatusCard(
                     label: 'TTS (Voice)',
                     status: _isSpeaking ? 'Speaking' : 'Idle',
-                    color: _isSpeaking ? Colors.orangeAccent : Colors.white54,
+                    color: _isSpeaking ? Colors.orangeAccent : Colors.white.withValues(alpha: 0.54),
                     icon: Icons.volume_up_outlined,
                     extra:
                         'Voice: ${_devTtsVoiceOverride.isNotEmpty ? _devTtsVoiceOverride : "aisha"} | Dual: $_dualVoiceEnabled',
@@ -100,7 +100,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                     status: _assistantModeEnabled ? 'Running' : 'Stopped',
                     color: _assistantModeEnabled
                         ? Colors.greenAccent
-                        : Colors.white38,
+                        : Colors.white.withValues(alpha: 0.38),
                     icon: Icons.hearing_outlined,
                     extra:
                         'Foreground: $_isInForeground | Wake BG: $_backgroundWakeEnabled',
@@ -110,7 +110,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                     label: 'Wife Mode (Proactive)',
                     status: _proactiveEnabled ? 'Active' : 'Disabled',
                     color:
-                        _proactiveEnabled ? Colors.pinkAccent : Colors.white38,
+                        _proactiveEnabled ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.38),
                     icon: Icons.favorite,
                     extra:
                         'Mode: ${_proactiveRandomEnabled ? "Random" : "Manual interval ${_proactiveIntervalSeconds}s"}',
@@ -122,7 +122,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                         _idleTimer?.isActive == true ? 'Active' : 'Inactive',
                     color: _idleTimer?.isActive == true
                         ? Colors.greenAccent
-                        : Colors.white38,
+                        : Colors.white.withValues(alpha: 0.38),
                     icon: Icons.timer_outlined,
                     extra:
                         'Timeout: ${_idleDurationSeconds}s | Enabled: $_idleTimerEnabled | Blocked: $_idleBlockedUntilUserMessage',
@@ -132,7 +132,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                     label: 'Dual Voice',
                     status: _dualVoiceEnabled ? 'Enabled' : 'Disabled',
                     color:
-                        _dualVoiceEnabled ? Colors.cyanAccent : Colors.white38,
+                        _dualVoiceEnabled ? Colors.cyanAccent : Colors.white.withValues(alpha: 0.38),
                     icon: Icons.record_voice_over_outlined,
                     extra:
                         'Secondary: $_dualVoiceSecondary | Turn: $_dualVoiceTurn',
@@ -142,7 +142,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                     label: 'Lite Mode',
                     status: _liteModeEnabled ? 'On' : 'Off',
                     color:
-                        _liteModeEnabled ? Colors.amberAccent : Colors.white38,
+                        _liteModeEnabled ? Colors.amberAccent : Colors.white.withValues(alpha: 0.38),
                     icon: Icons.speed_outlined,
                     extra: 'Reduces animations and background effects',
                   ),
@@ -193,7 +193,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                         'Timestamps: ${_showMessageTimestamps ? "On" : "Off"}',
                     color: _showMessageTimestamps
                         ? Colors.greenAccent
-                        : Colors.white38,
+                        : Colors.white.withValues(alpha: 0.38),
                     icon: Icons.access_time_outlined,
                     extra:
                         'Haptic: ${_hapticFeedbackEnabled ? "On" : "Off"} | Auto-Scroll: ${_autoScrollChat ? "On" : "Off"}',
@@ -206,7 +206,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                         ? Colors.cyanAccent
                         : _responseLengthMode == 'Short'
                             ? Colors.amberAccent
-                            : Colors.white54,
+                            : Colors.white.withValues(alpha: 0.54),
                     icon: Icons.short_text,
                     extra:
                         'Chat Text Size: $_chatTextSize | Mode wired into system prompt',
@@ -225,7 +225,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                             _devApiUrlOverride.isNotEmpty ||
                             _devSystemQuery.isNotEmpty)
                         ? Colors.orangeAccent
-                        : Colors.white38,
+                        : Colors.white.withValues(alpha: 0.38),
                     icon: Icons.tune_rounded,
                     extra:
                         'TTS: ${_devTtsVoiceOverride.isNotEmpty ? _devTtsVoiceOverride : "default"} | Wake: ${_devWakeKeyOverride.isNotEmpty ? "Custom" : "Default"}',
@@ -253,7 +253,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                     status: _sleepModeEnabled ? 'Enabled' : 'Disabled',
                     color: _sleepModeEnabled
                         ? Colors.indigoAccent
-                        : Colors.white38,
+                        : Colors.white.withValues(alpha: 0.38),
                     icon: Icons.nightlight_round,
                     extra: _isSleepTime
                         ? '🌙 Currently in sleep window (midnight–7AM) — TTS muted'
@@ -264,7 +264,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                     label: 'Memory Service',
                     status: _cachedMemoryBlock.isEmpty ? 'Empty' : 'Has facts',
                     color: _cachedMemoryBlock.isEmpty
-                        ? Colors.white38
+                        ? Colors.white.withValues(alpha: 0.38)
                         : Colors.purpleAccent,
                     icon: Icons.psychology_rounded,
                     extra: 'Facts injected into system prompt each request',
@@ -276,7 +276,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                         _selectedImage != null ? 'Image selected' : 'No image',
                     color: _selectedImage != null
                         ? Colors.orangeAccent
-                        : Colors.white38,
+                        : Colors.white.withValues(alpha: 0.38),
                     icon: Icons.image_outlined,
                     extra: _selectedImage != null
                         ? 'Path: ${_selectedImage!.path.split('/').last}'
@@ -315,7 +315,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                         : 'Idle',
                     color: MusicPlayerService().isPlaying.value
                         ? Colors.purpleAccent
-                        : Colors.white38,
+                        : Colors.white.withValues(alpha: 0.38),
                     icon: Icons.music_note_rounded,
                     extra: MusicPlayerService().currentSong.value != null
                         ? 'Now: ${MusicPlayerService().currentSong.value!.title}'
@@ -356,7 +356,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                         : 'Ready',
                     color: MiniGameService.hasPendingTTT()
                         ? Colors.amberAccent
-                        : Colors.white54,
+                        : Colors.white.withValues(alpha: 0.54),
                     icon: Icons.games_rounded,
                     extra: 'Rock-Paper-Scissors · Tic-Tac-Toe · Anime Trivia',
                   ),
@@ -364,7 +364,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                   _debugStatusCard(
                     label: '🔎 Chat Search',
                     status: _isChatSearchActive ? 'Active' : 'Hidden',
-                    color: _isChatSearchActive ? Colors.blue : Colors.white38,
+                    color: _isChatSearchActive ? Colors.blue : Colors.white.withValues(alpha: 0.38),
                     icon: Icons.search_rounded,
                     extra: 'Tap SEARCH chip in chat header to activate',
                   ),
@@ -869,7 +869,7 @@ extension _MainDebugExtension on _ChatHomePageState {
   Widget _debugSectionLabel(String label) {
     return Text(label,
         style: GoogleFonts.outfit(
-            color: Colors.white38, fontSize: 11, letterSpacing: 2));
+            color: Colors.white.withValues(alpha: 0.38), fontSize: 11, letterSpacing: 2));
   }
 
   Widget _buildDebugHero() {
@@ -916,7 +916,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                   Text(
                     '${_messages.length} msgs · ${_notifHistory.length} notifs · API: $_apiKeyStatus',
                     style: GoogleFonts.outfit(
-                      color: Colors.white70,
+                      color: Colors.white.withValues(alpha: 0.7),
                       fontSize: 11,
                     ),
                   ),
@@ -961,13 +961,13 @@ extension _MainDebugExtension on _ChatHomePageState {
               children: [
                 Text(label,
                     style: GoogleFonts.outfit(
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                         fontSize: 12,
                         fontWeight: FontWeight.w600)),
                 if (extra != null)
                   Text(extra,
                       style: GoogleFonts.outfit(
-                          color: Colors.white38, fontSize: 10)),
+                          color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
               ],
             ),
           ),
@@ -1008,10 +1008,10 @@ extension _MainDebugExtension on _ChatHomePageState {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(icon, color: Colors.white54, size: 16),
+                  Icon(icon, color: Colors.white.withValues(alpha: 0.54), size: 16),
                   const SizedBox(width: 6),
                   Text(label,
-                      style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12)),
+                      style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
                 ],
               ),
             ),

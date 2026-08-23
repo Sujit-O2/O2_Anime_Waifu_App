@@ -163,7 +163,7 @@ class _AnimeStickerSheetState extends State<AnimeStickerSheet>
                       const Spacer(),
                       IconButton(
                         onPressed: () => Navigator.pop(context),
-                        icon: const Icon(Icons.close, color: Colors.white38),
+                        icon: Icon(Icons.close, color: Colors.white.withValues(alpha: 0.38)),
                       ),
                     ],
                   ),
@@ -202,7 +202,7 @@ class _AnimeStickerSheetState extends State<AnimeStickerSheet>
                             style: GoogleFonts.outfit(
                               color: isSelected
                                   ? Colors.purpleAccent
-                                  : Colors.white70,
+                                  : Colors.white.withValues(alpha: 0.7),
                               fontSize: 14,
                               fontWeight: isSelected
                                   ? FontWeight.w600

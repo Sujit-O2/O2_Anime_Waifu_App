@@ -29,11 +29,13 @@ class AppLogger {
   }
 
   static void info(String tag, String message) {
+    if (!kDebugMode) return;
     if (_mutedTags.contains(tag)) return;
     debugPrint('[$tag] $message');
   }
 
   static void warn(String tag, String message) {
+    if (!kDebugMode) return;
     if (_mutedTags.contains(tag)) return;
     debugPrint('[$tag] WARN: $message');
   }
@@ -45,9 +47,11 @@ class AppLogger {
     StackTrace? stackTrace,
   ]) {
     if (_mutedTags.contains(tag)) return;
-    debugPrint('[$tag] ERROR: $message${error != null ? ' | $error' : ''}');
-    if (stackTrace != null) {
-      debugPrint('[$tag] $stackTrace');
+    if (kDebugMode) {
+      debugPrint('[$tag] ERROR: $message${error != null ? ' | $error' : ''}');
+      if (stackTrace != null) {
+        debugPrint('[$tag] $stackTrace');
+      }
     }
   }
 }

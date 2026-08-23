@@ -6,7 +6,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -44,7 +43,7 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
 
   String? get _uid => _auth.currentUser?.uid;
   int get _completedToday => _habits
-      .where((h) => (h['completedOn'] as List).contains(_todayKey))
+      .where((h) => (h['completedOn'] as List<dynamic>?)?.contains(_todayKey) ?? false)
       .length;
 
   int get _bestStreak => _habits.fold<int>(
@@ -206,8 +205,8 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: Colors.white12),
               ),
-              child: const Icon(Icons.refresh_rounded,
-                  color: Colors.white38, size: 20),
+              child: Icon(Icons.refresh_rounded,
+                  color: Colors.white.withValues(alpha: 0.38), size: 20),
             )),
       ],
       content: Column(children: [
@@ -227,7 +226,7 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
                           Text(
                             'Daily momentum',
                             style: GoogleFonts.outfit(
-                              color: Colors.white70,
+                              color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -249,7 +248,7 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
                                 ? 'Add a habit below and start turning repeated actions into streaks.'
                                 : 'Your best stored streak is $_bestStreak days. Small daily wins keep the board moving.',
                             style: GoogleFonts.outfit(
-                              color: Colors.white60,
+                              color: Colors.white.withValues(alpha: 0.60),
                               fontSize: 12,
                               height: 1.35,
                             ),
@@ -283,7 +282,7 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
                           Text(
                             'Done',
                             style: GoogleFonts.outfit(
-                              color: Colors.white54,
+                              color: Colors.white.withValues(alpha: 0.54),
                               fontSize: 11,
                             ),
                           ),
@@ -368,7 +367,7 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
                 decoration: InputDecoration(
                   hintText: 'Add a new habit…',
                   hintStyle:
-                      GoogleFonts.outfit(color: Colors.white30, fontSize: 12),
+                      GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
                   filled: true,
                   fillColor: Colors.white.withValues(alpha: 0.04),
                   border: OutlineInputBorder(
@@ -421,7 +420,7 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
                           const Text('💪', style: TextStyle(fontSize: 48)),
                           const SizedBox(height: 12),
                           Text('Add your first habit above!',
-                              style: GoogleFonts.outfit(color: Colors.white38)),
+                              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
                         ]))
                   : FadeTransition(
                       opacity: _fadeCtrl,
@@ -499,7 +498,7 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
                                               style: GoogleFonts.outfit(
                                                   color: done
                                                       ? Colors.white
-                                                      : Colors.white70,
+                                                      : Colors.white.withValues(alpha: 0.7),
                                                   fontSize: 14,
                                                   fontWeight: FontWeight.w700,
                                                   decoration: done
@@ -527,7 +526,7 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
                                       border: Border.all(
                                         color: done
                                             ? Colors.lightGreenAccent
-                                            : Colors.white24,
+                                            : Colors.white.withValues(alpha: 0.24),
                                       ),
                                     ),
                                     child: Icon(
@@ -537,7 +536,7 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
                                               .radio_button_unchecked_rounded,
                                       color: done
                                           ? Colors.lightGreenAccent
-                                          : Colors.white38,
+                                          : Colors.white.withValues(alpha: 0.38),
                                       size: 18,
                                     ),
                                   ),

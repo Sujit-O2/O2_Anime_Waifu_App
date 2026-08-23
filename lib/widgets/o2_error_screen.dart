@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -120,7 +121,7 @@ class O2ErrorScreen extends StatelessWidget {
                 ],
               ),
               // Debug info (only in debug mode)
-              if (details != null)
+              if (kDebugMode && details != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 32),
                   child: Container(

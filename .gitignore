@@ -51,5 +51,21 @@ app.*.map.json
 # Misc
 .metadata
 
+# Node/NPM
+node_modules/
+npm-debug.log*
+# Removed MJML build tooling — no longer needed
+package.json
+package-lock.json
+
 # Claude
 .claude/
+.aider*
+
+# Platform scaffolding not used in this Android-only project
+ios/
+macos/
+windows/
+
+# Tool state
+.autohand/

@@ -132,7 +132,7 @@ class _LeaderboardPageState extends State<LeaderboardPage>
                                   Text(
                                     'Competitive snapshot',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white70,
+                                      color: Colors.white.withValues(alpha: 0.7),
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -152,7 +152,7 @@ class _LeaderboardPageState extends State<LeaderboardPage>
                                   Text(
                                     'Track top XP, affection, and streak players in one place and watch where your bond currently lands.',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white60,
+                                      color: Colors.white.withValues(alpha: 0.60),
                                       fontSize: 12,
                                       height: 1.35,
                                     ),
@@ -191,7 +191,7 @@ class _LeaderboardPageState extends State<LeaderboardPage>
                                   Text(
                                     'XP Rank',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white54,
+                                      color: Colors.white.withValues(alpha: 0.54),
                                       fontSize: 11,
                                     ),
                                   ),
@@ -246,7 +246,7 @@ class _LeaderboardPageState extends State<LeaderboardPage>
                         controller: _tabCtrl,
                         indicatorColor: V2Theme.primaryColor,
                         labelColor: V2Theme.primaryColor,
-                        unselectedLabelColor: Colors.white38,
+                        unselectedLabelColor: Colors.white.withValues(alpha: 0.38),
                         labelStyle: GoogleFonts.outfit(
                           fontWeight: FontWeight.bold,
                           fontSize: 12,
@@ -322,7 +322,7 @@ class _LeaderboardPageState extends State<LeaderboardPage>
                     rank,
                     style: TextStyle(
                       fontSize: i < 3 ? 22 : 14,
-                      color: i < 3 ? null : Colors.white38,
+                      color: i < 3 ? null : Colors.white.withValues(alpha: 0.38),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -360,7 +360,7 @@ class _LeaderboardPageState extends State<LeaderboardPage>
                         Text(
                           item['level'] as String? ?? '',
                           style: GoogleFonts.outfit(
-                            color: Colors.white38,
+                            color: Colors.white.withValues(alpha: 0.38),
                             fontSize: 11,
                           ),
                         ),

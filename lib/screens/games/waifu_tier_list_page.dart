@@ -4,7 +4,6 @@ import 'dart:math';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
@@ -122,7 +121,7 @@ class _WaifuTierListPageState extends State<WaifuTierListPage> with SingleTicker
         backgroundColor: Colors.transparent, elevation: 0,
         actions: [
           IconButton(icon: const Icon(Icons.share, color: Colors.white), onPressed: _shareTierList),
-          IconButton(icon: const Icon(Icons.refresh, color: Colors.white70), onPressed: () {
+          IconButton(icon: Icon(Icons.refresh, color: Colors.white.withValues(alpha: 0.7)), onPressed: () {
             setState(() {
               for (final tier in _tiers) {
                 _pool.addAll(tier.items);

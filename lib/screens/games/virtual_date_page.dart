@@ -231,7 +231,7 @@ class _VirtualDatePageState extends State<VirtualDatePage>
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('VIRTUAL DATE',
@@ -245,7 +245,7 @@ class _VirtualDatePageState extends State<VirtualDatePage>
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
           child: Text('Choose a date scene with Zero Two 💕',
-              style: GoogleFonts.outfit(color: Colors.white60, fontSize: 14),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 14),
               textAlign: TextAlign.center),
         ),
         Expanded(
@@ -284,11 +284,11 @@ class _VirtualDatePageState extends State<VirtualDatePage>
                         const SizedBox(height: 4),
                         Text(s['desc']?.toString() ?? '',
                             style: GoogleFonts.outfit(
-                                color: Colors.white54, fontSize: 12)),
+                                color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
                       ],
                     )),
-                    const Icon(Icons.chevron_right_rounded,
-                        color: Colors.white30),
+                    Icon(Icons.chevron_right_rounded,
+                        color: Colors.white.withValues(alpha: 0.30)),
                   ]),
                 ),
               );
@@ -330,7 +330,7 @@ class _VirtualDatePageState extends State<VirtualDatePage>
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: Row(children: [
                 IconButton(
-                  icon: const Icon(Icons.close, color: Colors.white70),
+                  icon: Icon(Icons.close, color: Colors.white.withValues(alpha: 0.7)),
                   onPressed: () => setState(() => _selectedScene = -1),
                 ),
                 const Spacer(),
@@ -397,7 +397,7 @@ class _VirtualDatePageState extends State<VirtualDatePage>
                                 ? 'Tap to continue ▶'
                                 : 'Tap to end date 💕',
                             style: GoogleFonts.outfit(
-                                color: Colors.white38, fontSize: 11),
+                                color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
                           ),
                         ),
                       ],

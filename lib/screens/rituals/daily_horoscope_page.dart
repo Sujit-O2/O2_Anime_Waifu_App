@@ -2,7 +2,6 @@ import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
@@ -155,7 +154,7 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
                       border: Border.all(color: sel ? c.withValues(alpha: 0.5) : Colors.white12, width: sel ? 1.5 : 1),
                     ),
                     child: Center(child: Text('${s['emoji']} ${(s['sign'] as String).split(' ').last}',
-                      style: GoogleFonts.outfit(color: sel ? c : Colors.white38, fontSize: 11, fontWeight: sel ? FontWeight.bold : FontWeight.normal))),
+                      style: GoogleFonts.outfit(color: sel ? c : Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: sel ? FontWeight.bold : FontWeight.normal))),
                   ),
                 );
               },
@@ -176,7 +175,7 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text((sign['sign'] as String).replaceAll(RegExp(r'^[^ ]+ '), ''),
                       style: GoogleFonts.outfit(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)),
-                    Text('Daily Reading · $dateStr · +2 XP', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 12)),
+                    Text('Daily Reading · $dateStr · +2 XP', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
                   ])),
                   if (_horoscope.isNotEmpty)
                     GestureDetector(
@@ -202,7 +201,7 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
               ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
                   SizedBox(width: 32, height: 32, child: CircularProgressIndicator(strokeWidth: 2, color: signColor)),
                   const SizedBox(height: 12),
-                  Text('Reading the stars for you, Darling~', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 13)),
+                  Text('Reading the stars for you, Darling~', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
                 ]))
               : SingleChildScrollView(
                   padding: const EdgeInsets.all(16),

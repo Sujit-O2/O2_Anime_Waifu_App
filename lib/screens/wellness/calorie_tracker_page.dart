@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -26,7 +25,7 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
   static const _mealTypes = ['🌅 Breakfast', '☀️ Lunch', '🌙 Dinner', '🍎 Snack'];
   int _selectedMeal = 0;
 
-  int get _totalCalories => _foods.fold(0, (sum, f) => sum + (f['calories'] as int));
+  int get _totalCalories => _foods.fold(0, (sum, f) => sum + (f['calories'] as int? ?? 0));
 
   @override
   void initState() {

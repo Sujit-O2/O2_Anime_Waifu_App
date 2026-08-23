@@ -21,6 +21,7 @@ class CrashReportingService {
   final Map<String, ErrorFrequency> _errorFrequency = {};
   final List<String> _sessionEvents = [];
   bool _isEnabled = true;
+  bool get isEnabled => _isEnabled;
 
   Future<void> initialize() async {
     _prefs = PrefsCache.instance;

@@ -266,7 +266,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.white24,
+                  color: Colors.white.withValues(alpha: 0.24),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -324,7 +324,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                     Text(
                       '${_getDocTypeLabel(doc.docType)} • ${_formatDate(doc.createdAt)}',
                       style: GoogleFonts.outfit(
-                        color: Colors.white38,
+                        color: Colors.white.withValues(alpha: 0.38),
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                       ),
@@ -353,7 +353,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                           Text(
                             doc.text,
                             style: GoogleFonts.outfit(
-                              color: Colors.white70,
+                              color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 13,
                               height: 1.6,
                             ),
@@ -394,7 +394,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                             Text(
                               doc.summary,
                               style: GoogleFonts.outfit(
-                                color: Colors.white70,
+                                color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 13,
                                 height: 1.6,
                               ),
@@ -436,7 +436,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                             Text(
                               doc.keyInfo,
                               style: GoogleFonts.outfit(
-                                color: Colors.white70,
+                                color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 13,
                                 height: 1.6,
                               ),
@@ -460,7 +460,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF0A0B14),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           'Delete Document?',
@@ -468,13 +468,13 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
         ),
         content: Text(
           'This will permanently remove "${doc.title}".',
-          style: GoogleFonts.outfit(color: Colors.white70),
+          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: Text('Cancel',
-                style: GoogleFonts.outfit(color: Colors.white54)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
@@ -550,7 +550,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                       child: Text(
                         'Capture or paste document text for AI analysis~',
                         style: GoogleFonts.outfit(
-                            color: Colors.white70, fontSize: 12),
+                            color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
                       ),
                     ),
                   ],
@@ -560,7 +560,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
               Text(
                 'CAPTURE SOURCE',
                 style: GoogleFonts.outfit(
-                  color: Colors.white38,
+                  color: Colors.white.withValues(alpha: 0.38),
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.5,
@@ -588,7 +588,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                             Text(
                               'Camera',
                               style: GoogleFonts.outfit(
-                                  color: Colors.white70,
+                                  color: Colors.white.withValues(alpha: 0.7),
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600),
                             ),
@@ -617,7 +617,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                             Text(
                               'Gallery',
                               style: GoogleFonts.outfit(
-                                  color: Colors.white70,
+                                  color: Colors.white.withValues(alpha: 0.7),
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600),
                             ),
@@ -632,7 +632,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
               Text(
                 'DOCUMENT TITLE',
                 style: GoogleFonts.outfit(
-                  color: Colors.white38,
+                  color: Colors.white.withValues(alpha: 0.38),
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.5,
@@ -654,7 +654,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.all(14),
                     hintText: 'e.g. Electricity Bill March 2026',
-                    hintStyle: GoogleFonts.outfit(color: Colors.white24),
+                    hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
                   ),
                 ),
               ),
@@ -662,7 +662,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
               Text(
                 'DOCUMENT TYPE',
                 style: GoogleFonts.outfit(
-                  color: Colors.white38,
+                  color: Colors.white.withValues(alpha: 0.38),
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.5,
@@ -682,18 +682,18 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                     isExpanded: true,
                     dropdownColor: const Color(0xFF0A0B14),
                     icon:
-                        const Icon(Icons.arrow_drop_down, color: Colors.white54),
+                        Icon(Icons.arrow_drop_down, color: Colors.white.withValues(alpha: 0.54)),
                     items: _docTypes.map((t) {
                       return DropdownMenuItem<String>(
                         value: t['value'] as String? ?? '',
                         child: Row(
                           children: [
                             Icon(t['icon'] as IconData? ?? Icons.help,
-                                color: Colors.white54, size: 16),
+                                color: Colors.white.withValues(alpha: 0.54), size: 16),
                             const SizedBox(width: 10),
                             Text(t['label'] as String? ?? '',
                                 style: GoogleFonts.outfit(
-                                    color: Colors.white70, fontSize: 13)),
+                                    color: Colors.white.withValues(alpha: 0.7), fontSize: 13)),
                           ],
                         ),
                       );
@@ -711,7 +711,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
               Text(
                 'DOCUMENT TEXT',
                 style: GoogleFonts.outfit(
-                  color: Colors.white38,
+                  color: Colors.white.withValues(alpha: 0.38),
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 1.5,
@@ -735,7 +735,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                     contentPadding: const EdgeInsets.all(14),
                     hintText:
                         'Paste or type the document content here...',
-                    hintStyle: GoogleFonts.outfit(color: Colors.white24),
+                    hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
                   ),
                 ),
               ),
@@ -799,7 +799,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                         child: Text(
                           _scanResult,
                           style: GoogleFonts.outfit(
-                              color: Colors.white70, fontSize: 12),
+                              color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
                         ),
                       ),
                     ],
@@ -812,7 +812,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                   Text(
                     'SCANNED DOCUMENTS',
                     style: GoogleFonts.outfit(
-                      color: Colors.white38,
+                      color: Colors.white.withValues(alpha: 0.38),
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.5,
@@ -822,7 +822,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                   Text(
                     '${_filteredDocuments.length} / ${_documents.length}',
                     style: GoogleFonts.outfit(
-                        color: Colors.white30, fontSize: 10),
+                        color: Colors.white.withValues(alpha: 0.30), fontSize: 10),
                   ),
                 ],
               ),
@@ -842,17 +842,17 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                     contentPadding:
                         const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     hintText: 'Search documents...',
-                    hintStyle: GoogleFonts.outfit(color: Colors.white24),
-                    prefixIcon: const Icon(Icons.search,
-                        color: Colors.white38, size: 20),
+                    hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
+                    prefixIcon: Icon(Icons.search,
+                        color: Colors.white.withValues(alpha: 0.38), size: 20),
                     suffixIcon: _searchQuery.isNotEmpty
                         ? GestureDetector(
                             onTap: () {
                               _searchCtrl.clear();
                               setState(() => _filteredDocuments = _documents);
                             },
-                            child: const Icon(Icons.clear,
-                                color: Colors.white38, size: 20),
+                            child: Icon(Icons.clear,
+                                color: Colors.white.withValues(alpha: 0.38), size: 20),
                           )
                         : null,
                   ),
@@ -873,7 +873,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                         _searchQuery.isNotEmpty
                             ? Icons.search_off_outlined
                             : Icons.folder_open_outlined,
-                        color: Colors.white24,
+                        color: Colors.white.withValues(alpha: 0.24),
                         size: 40,
                       ),
                       const SizedBox(height: 12),
@@ -882,7 +882,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                             ? 'No documents match your search'
                             : 'No documents yet~',
                         style: GoogleFonts.outfit(
-                            color: Colors.white38, fontSize: 13),
+                            color: Colors.white.withValues(alpha: 0.38), fontSize: 13),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -890,7 +890,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                             ? 'Try a different query'
                             : 'Scan your first document above',
                         style: GoogleFonts.outfit(
-                            color: Colors.white24, fontSize: 11),
+                            color: Colors.white.withValues(alpha: 0.24), fontSize: 11),
                       ),
                     ],
                   ),
@@ -957,7 +957,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     style: GoogleFonts.outfit(
-                                        color: Colors.white54, fontSize: 11),
+                                        color: Colors.white.withValues(alpha: 0.54), fontSize: 11),
                                   ),
                                   const SizedBox(height: 6),
                                   Row(
@@ -974,20 +974,20 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                                       Text(
                                         ' • ',
                                         style: GoogleFonts.outfit(
-                                            color: Colors.white24,
+                                            color: Colors.white.withValues(alpha: 0.24),
                                             fontSize: 10),
                                       ),
                                       Text(
                                         _formatDate(doc.createdAt),
                                         style: GoogleFonts.outfit(
-                                            color: Colors.white30,
+                                            color: Colors.white.withValues(alpha: 0.30),
                                             fontSize: 10),
                                       ),
                                       if (doc.summary.isNotEmpty) ...[
                                         Text(
                                           ' • ',
                                           style: GoogleFonts.outfit(
-                                              color: Colors.white24,
+                                              color: Colors.white.withValues(alpha: 0.24),
                                               fontSize: 10),
                                         ),
                                         const Icon(Icons.auto_awesome,
@@ -1006,8 +1006,8 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                                 ],
                               ),
                             ),
-                            const Icon(Icons.chevron_right,
-                                color: Colors.white24, size: 18),
+                            Icon(Icons.chevron_right,
+                                color: Colors.white.withValues(alpha: 0.24), size: 18),
                           ],
                         ),
                       ),
@@ -1025,20 +1025,20 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.storage_outlined,
-                          color: Colors.white38, size: 16),
+                      Icon(Icons.storage_outlined,
+                          color: Colors.white.withValues(alpha: 0.38), size: 16),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           '${_documents.length} documents stored locally',
                           style: GoogleFonts.outfit(
-                              color: Colors.white54, fontSize: 11),
+                              color: Colors.white.withValues(alpha: 0.54), fontSize: 11),
                         ),
                       ),
                       Text(
                         '~${(_documents.length * 2).clamp(1, 999)}KB',
                         style: GoogleFonts.outfit(
-                            color: Colors.white30, fontSize: 10),
+                            color: Colors.white.withValues(alpha: 0.30), fontSize: 10),
                       ),
                     ],
                   ),

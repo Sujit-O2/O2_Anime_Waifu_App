@@ -140,9 +140,9 @@ class _TruthOrDarePageState extends State<TruthOrDarePage>
                         children: [
                           IconButton(
                             onPressed: () => Navigator.pop(context),
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.arrow_back_ios_new_rounded,
-                              color: Colors.white70,
+                              color: Colors.white.withValues(alpha: 0.7),
                             ),
                           ),
                           Expanded(
@@ -184,7 +184,7 @@ class _TruthOrDarePageState extends State<TruthOrDarePage>
                                   Text(
                                     'Deck overview',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white70,
+                                      color: Colors.white.withValues(alpha: 0.7),
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -206,7 +206,7 @@ class _TruthOrDarePageState extends State<TruthOrDarePage>
                                   Text(
                                     'Jump between honest questions and bold dares, then keep cycling for a fresh card mix.',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white60,
+                                      color: Colors.white.withValues(alpha: 0.60),
                                       fontSize: 12,
                                       height: 1.35,
                                     ),
@@ -239,7 +239,7 @@ class _TruthOrDarePageState extends State<TruthOrDarePage>
                                   Text(
                                     'Draws',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white54,
+                                      color: Colors.white.withValues(alpha: 0.54),
                                       fontSize: 11,
                                     ),
                                   ),

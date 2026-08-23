@@ -114,6 +114,7 @@ extension DateTimeExtensions on DateTime {
   }
 
   /// Get friendly date string
+  // TODO(#34): Migrate to DateFormat for locale-aware month names.
   String get friendlyDate {
     if (isToday) return 'Today';
     if (isYesterday) return 'Yesterday';
@@ -194,7 +195,9 @@ extension ListExtensions<T> on List<T> {
     return List<T>.from(this);
   }
 
-  /// Remove duplicates
+  /// Remove duplicates.
+  ///
+  /// **Note:** Converting to a Set does not preserve the original order.
   List<T> removeDuplicates() {
     return toSet().toList();
   }
@@ -352,10 +355,11 @@ extension BuildContextExtensions on BuildContext {
   }
 
   /// Show snackbar
-  void showSnackBar(String message) {
-    ScaffoldMessenger.of(this).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+  void showSnackBar(String message, {Duration? duration}) {
+    final snackBar = duration != null
+        ? SnackBar(content: Text(message), duration: duration)
+        : SnackBar(content: Text(message));
+    ScaffoldMessenger.of(this).showSnackBar(snackBar);
   }
 
   /// Show error snackbar
@@ -363,7 +367,7 @@ extension BuildContextExtensions on BuildContext {
     ScaffoldMessenger.of(this).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: Colors.red,
+        backgroundColor: Theme.of(this).colorScheme.error,
       ),
     );
   }
@@ -439,31 +443,36 @@ extension DoubleExtensions on double {
 
 extension IntExtensions on int {
   /// Format as currency
-  String toCurrency() {
-    return '₹$this';
+  String toCurrency({String symbol = '₹'}) {
+    return '$symbol$this';
   }
 
   /// Convert to duration
+  @Deprecated('Shadows Dart 3 built-in Duration extension on int. Use Duration(milliseconds: value) directly.')
   Duration get milliseconds {
     return Duration(milliseconds: this);
   }
 
   /// Convert to duration (seconds)
+  @Deprecated('Shadows Dart 3 built-in Duration extension on int. Use Duration(seconds: value) directly.')
   Duration get seconds {
     return Duration(seconds: this);
   }
 
   /// Convert to duration (minutes)
+  @Deprecated('Shadows Dart 3 built-in Duration extension on int. Use Duration(minutes: value) directly.')
   Duration get minutes {
     return Duration(minutes: this);
   }
 
   /// Convert to duration (hours)
+  @Deprecated('Shadows Dart 3 built-in Duration extension on int. Use Duration(hours: value) directly.')
   Duration get hours {
     return Duration(hours: this);
   }
 
   /// Convert to duration (days)
+  @Deprecated('Shadows Dart 3 built-in Duration extension on int. Use Duration(days: value) directly.')
   Duration get days {
     return Duration(days: this);
   }

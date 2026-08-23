@@ -139,7 +139,7 @@ class AssistantForegroundService : Service() {
         }
     }
 
-    /** Periodically checks and revives the wake loop if it should be running but isn't. */
+    /** Periodically checks and revives the wake loop if an overlay session is active but the loop died. */
     private val wakeWatchdogRunnable = object : Runnable {
         override fun run() {
             if (!isRunning) return
@@ -180,6 +180,9 @@ class AssistantForegroundService : Service() {
         flutterPrefs = getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
         loadConfig()
         createChannel()
+        if (CallMonitorService.isEnabled(this)) {
+            CallMonitorService.start(this)
+        }
         // Register swipe-gesture overlay receiver
         val filter = android.content.IntentFilter("com.example.anime_waifu.SHOW_OVERLAY")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -338,6 +341,8 @@ class AssistantForegroundService : Service() {
                     showWakeAlert("Unable to activate microphone right now.", pulse = true)
                     return START_STICKY
                 }
+                waitingForCommand = true
+                wakeWindowOpenUntilMs = System.currentTimeMillis() + wakeWindowMs
                 startWakeCaptureLoop()
             } else {
                 applyWakeRecognizerState()
@@ -718,6 +723,12 @@ class AssistantForegroundService : Service() {
         safeNotify(manager, uniqueId, notification)
     }
 
+    // Cooldown so a mis-firing wake detector can't spam a brand-new popup every
+    // few seconds. Updating an already-visible overlay is always allowed; only
+    // showing a FRESH popup is rate-limited.
+    private var lastAutoPopupMs = 0L
+    private val autoPopupCooldownMs = 15_000L
+
     private fun showWakeAlert(content: String, pulse: Boolean) {
         val wakePrompt = isWakePrompt(content)
         val shouldPulse = if (wakePrompt) {
@@ -728,12 +739,21 @@ class AssistantForegroundService : Service() {
         val popupEnabled = isWakePopupEnabled()
         // Always show overlay if popup is enabled — even when app is in foreground
         if (popupEnabled) {
-            AssistantOverlayController.show(
-                applicationContext,
-                status = "Zero Two",
-                transcript = content,
-                autoHideMs = 300_000L
-            )
+            val now = System.currentTimeMillis()
+            val alreadyVisible = AssistantOverlayController.isShowing()
+            // If a fresh popup was raised very recently and none is on screen now,
+            // suppress this one — it's almost certainly a false-trigger repeat.
+            if (!alreadyVisible && now - lastAutoPopupMs < autoPopupCooldownMs) {
+                Log.d(TAG, "showWakeAlert: suppressed rapid repeat popup (cooldown)")
+            } else {
+                lastAutoPopupMs = now
+                AssistantOverlayController.show(
+                    applicationContext,
+                    status = "Zero Two",
+                    transcript = content,
+                    autoHideMs = 300_000L
+                )
+            }
         }
 
         // Skip notification when app is in foreground (overlay handles it)
@@ -1268,7 +1288,11 @@ class AssistantForegroundService : Service() {
         val normalized = normalizeSpeechText(rawText)
         if (normalized.isBlank() && spokenCommand.isBlank()) return
 
-        if (waitingForCommand && System.currentTimeMillis() > wakeWindowOpenUntilMs) {
+        // Native wake phrase detection is disabled — Flutter ONNX engine handles it.
+        // Only process commands when an explicit overlay listen session is active.
+        if (!waitingForCommand) return
+
+        if (System.currentTimeMillis() > wakeWindowOpenUntilMs) {
             waitingForCommand = false
             if (overlayListenSessionActive && !wakeModeEnabled) {
                 stopWakeCaptureLoop()
@@ -1280,31 +1304,13 @@ class AssistantForegroundService : Service() {
             }
         }
 
-        if (waitingForCommand) {
-            if (spokenCommand.isBlank()) return
-            waitingForCommand = false
-            if (overlayListenSessionActive && !wakeModeEnabled) {
-                stopWakeCaptureLoop()
-            }
-            syncOverlayStatus("You", spokenCommand)
-            handleVoiceCommand(spokenCommand, speakReply = true)
-            return
+        if (spokenCommand.isBlank()) return
+        waitingForCommand = false
+        if (overlayListenSessionActive && !wakeModeEnabled) {
+            stopWakeCaptureLoop()
         }
-
-        if (!containsWakePhrase(normalized)) {
-            return
-        }
-
-        val inlineCommand = stripWakePhrases(normalized)
-        if (inlineCommand.isNotBlank()) {
-            syncOverlayStatus("You", inlineCommand)
-            handleVoiceCommand(inlineCommand, speakReply = true)
-            return
-        }
-
-        waitingForCommand = true
-        wakeWindowOpenUntilMs = System.currentTimeMillis() + wakeWindowMs
-        showWakeAlert("Wake word detected. Speak your command now.", pulse = true)
+        syncOverlayStatus("You", spokenCommand)
+        handleVoiceCommand(spokenCommand, speakReply = true)
     }
 
     private fun handleVoiceCommand(command: String, speakReply: Boolean = true) {

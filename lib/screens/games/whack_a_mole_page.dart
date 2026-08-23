@@ -127,7 +127,7 @@ class _WhackAMolePageState extends State<WhackAMolePage>
       context: context,
       barrierDismissible: false,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1A0025),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('🎮 Game Over', style: GoogleFonts.outfit(color: const Color(0xFFFF0057), fontSize: 22)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -150,7 +150,7 @@ class _WhackAMolePageState extends State<WhackAMolePage>
   Widget _resultRow(String l, String v, Color c) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
     child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-      Text(l, style: GoogleFonts.outfit(color: Colors.white70)),
+      Text(l, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7))),
       Text(v, style: GoogleFonts.outfit(color: c, fontWeight: FontWeight.w700)),
     ]),
   );

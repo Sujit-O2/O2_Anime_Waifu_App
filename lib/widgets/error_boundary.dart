@@ -25,21 +25,26 @@ class _ErrorBoundaryState extends State<ErrorBoundary> {
   @override
   void initState() {
     super.initState();
-    // Chain to the existing FlutterError.onError handler set in main().
     _previousHandler = FlutterError.onError;
     FlutterError.onError = (FlutterErrorDetails details) {
-      // Forward to the previous handler (e.g. debugPrint logging).
       _previousHandler?.call(details);
-      if (kDebugMode) {
-        debugPrint('[ErrorBoundary] Caught: ${details.exceptionAsString()}');
-      }
-      if (mounted) {
-        setState(() {
-          _error = details.exception;
-          _stackTrace = details.stack;
-        });
+      if (!kDebugMode) {
+        debugPrint(
+            '[ErrorBoundary] Widget build error (isolated): ${details.exceptionAsString()}');
       }
     };
+  }
+
+  /// Escalate to the full-screen recovery UI on purpose (e.g. from a caught
+  /// exception in app-init code). Widget build errors intentionally do NOT
+  /// call this — they stay isolated to their own subtree.
+  void reportError(Object error, [StackTrace? stack]) {
+    if (mounted) {
+      setState(() {
+        _error = error;
+        _stackTrace = stack;
+      });
+    }
   }
 
   @override
@@ -49,8 +54,16 @@ class _ErrorBoundaryState extends State<ErrorBoundary> {
     super.dispose();
   }
 
-  void _reset() {
-    if (_retryCount >= _maxRetries) return; // Prevent infinite error loops
+  void _reset() async {
+    if (_retryCount >= _maxRetries) {
+      // Auto-recovery: add delay to prevent rapid error loops
+      await Future.delayed(const Duration(milliseconds: 500));
+      _retryCount = 0;
+      _error = null;
+      _stackTrace = null;
+      if (mounted) setState(() {});
+      return;
+    }
     _retryCount++;
     setState(() {
       _error = null;
@@ -87,47 +100,45 @@ class _ErrorRecoveryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: const Color(0xFF08000F),
-      ),
-      home: Scaffold(
-        body: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xFF08000F), Color(0xFF1A0030)],
-            ),
+    return Scaffold(
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF08000F), Color(0xFF1A0030)],
           ),
-          child: SafeArea(
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text('💔', style: TextStyle(fontSize: 64)),
-                    const SizedBox(height: 20),
-                    Text(
-                      'Oops, something went wrong',
-                      style: GoogleFonts.outfit(
-                        color: Colors.white,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                      ),
-                      textAlign: TextAlign.center,
+        ),
+        child: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Semantics(
+                    label: 'Error',
+                    child: const Text('💔', style: TextStyle(fontSize: 64)),
+                  ),
+                  const SizedBox(height: 20),
+                  Text(
+                    'Oops, something went wrong',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w800,
                     ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Don\'t worry darling, even I stumble sometimes~',
-                      style: GoogleFonts.outfit(
-                        color: Colors.white54,
-                        fontSize: 14,
-                      ),
-                      textAlign: TextAlign.center,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Don\'t worry darling, even I stumble sometimes~',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white54,
+                      fontSize: 14,
                     ),
+                    textAlign: TextAlign.center,
+                  ),
                     if (kDebugMode) ...[
                       const SizedBox(height: 20),
                       Container(
@@ -158,6 +169,14 @@ class _ErrorRecoveryScreen extends StatelessWidget {
                           color: Colors.white38,
                           fontSize: 11,
                         ),
+                      )
+                    else
+                      Text(
+                        'Auto-recovering...',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white38,
+                          fontSize: 11,
+                        ),
                       ),
                     const SizedBox(height: 16),
                     if (retriesRemaining > 0)
@@ -183,11 +202,25 @@ class _ErrorRecoveryScreen extends StatelessWidget {
                         ),
                       )
                     else
-                      Text(
-                        'Please restart the app to continue.',
-                        style: GoogleFonts.outfit(
-                          color: Colors.white54,
-                          fontSize: 13,
+                      GestureDetector(
+                        onTap: onReset,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 32, vertical: 14),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFFFF0057), Color(0xFFAA00FF)],
+                            ),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Text(
+                            'Auto-Recover',
+                            style: GoogleFonts.outfit(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
                       ),
                   ],
@@ -196,7 +229,6 @@ class _ErrorRecoveryScreen extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
+      );
   }
 }

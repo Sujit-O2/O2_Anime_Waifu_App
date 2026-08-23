@@ -158,7 +158,7 @@ class _StudyTimerPageState extends State<StudyTimerPage> with TickerProviderStat
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: Colors.white12),
                   ),
-                  child: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white60, size: 16),
+                  child: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white.withValues(alpha: 0.60), size: 16),
                 ),
               ),
               const SizedBox(width: 12),
@@ -168,7 +168,7 @@ class _StudyTimerPageState extends State<StudyTimerPage> with TickerProviderStat
                   children: [
                     Text('📚 Study With Me', style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: 1)),
                     const SizedBox(height: 2),
-                    Text('Focus & Build Momentum', style: GoogleFonts.outfit(color: Colors.white54, fontSize: 10)),
+                    Text('Focus & Build Momentum', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 10)),
                   ],
                 ),
               ),
@@ -233,7 +233,7 @@ class _StudyTimerPageState extends State<StudyTimerPage> with TickerProviderStat
               ),
               Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                 Text(_timeStr, style: GoogleFonts.outfit(color: Colors.white, fontSize: 52, fontWeight: FontWeight.w800, letterSpacing: -2)),
-                Text(_isBreak ? 'rest' : 'focus', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 13, letterSpacing: 2)),
+                Text(_isBreak ? 'rest' : 'focus', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13, letterSpacing: 2)),
               ]),
             ]),
           ),
@@ -245,7 +245,7 @@ class _StudyTimerPageState extends State<StudyTimerPage> with TickerProviderStat
           child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 500),
             child: Text(_quotes[_quoteIdx], key: ValueKey(_quoteIdx), textAlign: TextAlign.center,
-                style: GoogleFonts.outfit(color: Colors.white54, fontSize: 13, fontStyle: FontStyle.italic)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13, fontStyle: FontStyle.italic)),
           ),
         ),
         const Spacer(),
@@ -261,7 +261,7 @@ class _StudyTimerPageState extends State<StudyTimerPage> with TickerProviderStat
                   color: Colors.white.withValues(alpha: 0.08),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.refresh_rounded, color: Colors.white54, size: 24),
+                child: Icon(Icons.refresh_rounded, color: Colors.white.withValues(alpha: 0.54), size: 24),
               ),
             ),
             const SizedBox(width: 24),
@@ -286,7 +286,7 @@ class _StudyTimerPageState extends State<StudyTimerPage> with TickerProviderStat
               child: Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.08), shape: BoxShape.circle),
-                child: const Icon(Icons.skip_next_rounded, color: Colors.white54, size: 24),
+                child: Icon(Icons.skip_next_rounded, color: Colors.white.withValues(alpha: 0.54), size: 24),
               ),
             ),
           ],
@@ -301,7 +301,7 @@ class _StudyTimerPageState extends State<StudyTimerPage> with TickerProviderStat
     decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(20), border: Border.all(color: color.withValues(alpha: 0.3))),
     child: Column(children: [
       Text(value, style: GoogleFonts.outfit(color: color, fontSize: 18, fontWeight: FontWeight.w800)),
-      Text(label, style: GoogleFonts.outfit(color: Colors.white54, fontSize: 10)),
+      Text(label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 10)),
     ]),
   );
 }

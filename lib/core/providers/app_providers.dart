@@ -35,12 +35,17 @@ class _AppBootstrap extends StatefulWidget {
 }
 
 class _AppBootstrapState extends State<_AppBootstrap> {
-  late final Future<void> _initializationFuture;
+  Future<void>? _initializationFuture;
 
   @override
   void initState() {
     super.initState();
-    _initializationFuture = _initializeProviders();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() {
+        _initializationFuture = _initializeProviders();
+      });
+    });
   }
 
   Future<void> _initializeProviders() async {
@@ -65,8 +70,17 @@ class _AppBootstrapState extends State<_AppBootstrap> {
 
   @override
   Widget build(BuildContext context) {
+    final future = _initializationFuture;
+    if (future == null) {
+      return const Material(
+        color: Color(0xFF08000F),
+        child: Center(
+          child: CircularProgressIndicator(color: Colors.pinkAccent),
+        ),
+      );
+    }
     return FutureBuilder<void>(
-      future: _initializationFuture,
+      future: future,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return const Material(

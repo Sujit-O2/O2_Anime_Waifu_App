@@ -7,113 +7,116 @@ extension _MainDrawerExtension on _ChatHomePageState {
   Widget navItem(String label, IconData icon, int navIdx, {int? badgeCount}) {
     final selected = _navIndex == navIdx;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 3, horizontal: 8),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        curve: Curves.easeOut,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          gradient: selected
-              ? LinearGradient(
-                  colors: [
-                    primary.withValues(alpha: 0.2),
-                    primary.withValues(alpha: 0.08),
-                  ],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                )
-              : null,
-          border: selected
-              ? Border.all(color: primary.withValues(alpha: 0.3), width: 1)
-              : null,
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: primary.withValues(alpha: 0.15),
-                    blurRadius: 20,
-                    offset: const Offset(0, 4),
-                  ),
-                ]
-              : null,
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: () {
+        HapticFeedback.lightImpact();
+        updateState(() => _navIndex = navIdx);
+        Navigator.pop(context);
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 150),
+          curve: Curves.easeOut,
+          decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            splashColor: primary.withValues(alpha: 0.1),
-            onTap: () {
-              HapticFeedback.lightImpact();
-              updateState(() => _navIndex = navIdx);
-              Navigator.pop(context);
-            },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-              child: Row(children: [
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    gradient: selected
-                        ? LinearGradient(
-                            colors: [
-                              primary.withValues(alpha: 0.25),
-                              primary.withValues(alpha: 0.1),
-                            ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          )
-                        : LinearGradient(
-                            colors: [
-                              tokens.panelElevated,
-                              tokens.panel,
-                            ],
-                          ),
-                    boxShadow: selected
-                        ? [
-                            BoxShadow(
-                              color: primary.withValues(alpha: 0.2),
-                              blurRadius: 12,
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: Icon(icon,
-                      color: selected ? primary : tokens.textMuted, size: 20),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Text(label,
-                      style: GoogleFonts.outfit(
-                        color: selected ? colors.onSurface : tokens.textSoft,
-                        fontSize: 14.5,
-                        fontWeight:
-                            selected ? FontWeight.w700 : FontWeight.w500,
-                        letterSpacing: 0.3,
-                      )),
-                ),
-                if (badgeCount != null && badgeCount > 0)
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
-                      gradient: LinearGradient(
-                        colors: [
-                          primary.withValues(alpha: 0.3),
-                          primary.withValues(alpha: 0.15),
-                        ],
-                      ),
+            gradient: selected
+                ? LinearGradient(
+                    colors: [
+                      primary.withValues(alpha: 0.2),
+                      primary.withValues(alpha: 0.08),
+                    ],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                  )
+                : null,
+            border: selected
+                ? Border.all(color: primary.withValues(alpha: 0.3), width: 1)
+                : null,
+            boxShadow: selected
+                ? [
+                    BoxShadow(
+                      color: primary.withValues(alpha: 0.15),
+                      blurRadius: 20,
+                      offset: const Offset(0, 4),
                     ),
-                    child: Text('$badgeCount',
-                        style: GoogleFonts.outfit(
-                            fontSize: 11,
-                            color: colors.onSurface,
-                            fontWeight: FontWeight.w800)),
+                  ]
+                : null,
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              splashColor: primary.withValues(alpha: 0.1),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                child: Row(children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      gradient: selected
+                          ? LinearGradient(
+                              colors: [
+                                primary.withValues(alpha: 0.25),
+                                primary.withValues(alpha: 0.1),
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            )
+                          : LinearGradient(
+                              colors: [
+                                tokens.panelElevated,
+                                tokens.panel,
+                              ],
+                            ),
+                      boxShadow: selected
+                          ? [
+                              BoxShadow(
+                                color: primary.withValues(alpha: 0.2),
+                                blurRadius: 12,
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: Icon(icon,
+                        color: selected ? primary : tokens.textMuted, size: 20),
                   ),
-              ]),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Text(label,
+                        style: GoogleFonts.outfit(
+                          color: selected ? colors.onSurface : tokens.textSoft,
+                          fontSize: 14.5,
+                          fontWeight:
+                              selected ? FontWeight.w700 : FontWeight.w500,
+                          letterSpacing: 0.3,
+                        )),
+                  ),
+                  if (badgeCount != null && badgeCount > 0)
+                    Container(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(20),
+                        gradient: LinearGradient(
+                          colors: [
+                            primary.withValues(alpha: 0.3),
+                            primary.withValues(alpha: 0.15),
+                          ],
+                        ),
+                      ),
+                      child: Text('$badgeCount',
+                          style: GoogleFonts.outfit(
+                              fontSize: 11,
+                              color: colors.onSurface,
+                              fontWeight: FontWeight.w800)),
+                    ),
+                ]),
+              ),
             ),
           ),
         ),
@@ -124,98 +127,101 @@ extension _MainDrawerExtension on _ChatHomePageState {
   Widget drawerTile(
       String label, IconData icon, Color color, VoidCallback onTap,
       {String? badge}) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: () {
+        Navigator.pop(context);
+        onTap();
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        child: Material(
+          color: Colors.transparent,
           borderRadius: BorderRadius.circular(12),
-          splashColor: color.withValues(alpha: 0.2),
-          highlightColor: color.withValues(alpha: 0.1),
-          onTap: () {
-            Navigator.pop(context);
-            onTap();
-          },
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              gradient: LinearGradient(
-                colors: [
-                  tokens.panelElevated.withValues(alpha: 0.8),
-                  tokens.panel.withValues(alpha: 0.6)
-                ],
-                begin: Alignment.centerLeft,
-                end: Alignment.centerRight,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: color.withValues(alpha: 0.08),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            child: Row(children: [
-              // Premium glowing icon with pulse
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  gradient: LinearGradient(
-                    colors: [
-                      color.withValues(alpha: 0.4),
-                      color.withValues(alpha: 0.15)
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                        color: color.withValues(alpha: 0.25),
-                        blurRadius: 12,
-                        spreadRadius: -1),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            splashColor: color.withValues(alpha: 0.2),
+            highlightColor: color.withValues(alpha: 0.1),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                gradient: LinearGradient(
+                  colors: [
+                    tokens.panelElevated.withValues(alpha: 0.8),
+                    tokens.panel.withValues(alpha: 0.6)
                   ],
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
                 ),
-                child: Icon(icon, color: color, size: 16),
+                boxShadow: [
+                  BoxShadow(
+                    color: color.withValues(alpha: 0.08),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
               ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Text(label,
-                    style: GoogleFonts.outfit(
-                      color: colors.onSurface.withValues(alpha: 0.95),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.3,
-                    )),
-              ),
-              if (badge != null)
+              child: Row(children: [
+                // Premium glowing icon with pulse
                 Container(
-                  margin: const EdgeInsets.only(right: 8),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  width: 32,
+                  height: 32,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
                     gradient: LinearGradient(
                       colors: [
-                        color.withValues(alpha: 0.2),
-                        color.withValues(alpha: 0.1)
+                        color.withValues(alpha: 0.4),
+                        color.withValues(alpha: 0.15)
                       ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
                     ),
+                    boxShadow: [
+                      BoxShadow(
+                          color: color.withValues(alpha: 0.25),
+                          blurRadius: 12,
+                          spreadRadius: -1),
+                    ],
                   ),
-                  child: Text(badge,
-                      style: GoogleFonts.jetBrainsMono(
-                          color: color,
-                          fontSize: 9,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: 0.5)),
+                  child: Icon(icon, color: color, size: 16),
                 ),
-              Icon(Icons.arrow_forward_ios_rounded,
-                  color: color.withValues(alpha: 0.5), size: 14),
-            ]),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Text(label,
+                      style: GoogleFonts.outfit(
+                        color: colors.onSurface.withValues(alpha: 0.95),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.3,
+                      )),
+                ),
+                if (badge != null)
+                  Container(
+                    margin: const EdgeInsets.only(right: 8),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      gradient: LinearGradient(
+                        colors: [
+                          color.withValues(alpha: 0.2),
+                          color.withValues(alpha: 0.1)
+                        ],
+                      ),
+                    ),
+                    child: Text(badge,
+                        style: GoogleFonts.jetBrainsMono(
+                            color: color,
+                            fontSize: 9,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 0.5)),
+                  ),
+                Icon(Icons.arrow_forward_ios_rounded,
+                    color: color.withValues(alpha: 0.5), size: 14),
+              ]),
+            ),
           ),
         ),
       ),
@@ -226,7 +232,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
       String title, IconData icon, Color color, List<Widget> children,
       {String? badge}) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
         gradient: LinearGradient(
@@ -256,7 +262,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
           collapsedIconColor: tokens.textMuted,
           iconColor: color,
           childrenPadding: const EdgeInsets.only(bottom: 8),
-          tilePadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+          tilePadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
           collapsedShape:
@@ -333,20 +339,21 @@ extension _MainDrawerExtension on _ChatHomePageState {
   // ═══ STAT ITEM ═══
   Widget _statItem(IconData icon, String value, String label, Color color) {
     return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Container(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(12),
             color: color.withValues(alpha: 0.15),
           ),
-          child: Icon(icon, color: color, size: 18),
+          child: Icon(icon, color: color, size: 20),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         Text(value,
             style: GoogleFonts.outfit(
               color: colors.onSurface,
-              fontSize: 14,
+              fontSize: 15,
               fontWeight: FontWeight.w800,
             )),
         Text(label,
@@ -510,7 +517,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
         onTap: onTap,
         child: Container(
           margin: const EdgeInsets.only(bottom: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
             color: color.withValues(alpha: 0.08),
@@ -792,8 +799,8 @@ extension _MainDrawerExtension on _ChatHomePageState {
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 3,
                     childAspectRatio: 1.1,
-                    crossAxisSpacing: 10,
-                    mainAxisSpacing: 10,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
                   ),
                   itemCount: availableFeatures.length,
                   itemBuilder: (ctx, i) {
@@ -829,33 +836,36 @@ extension _MainDrawerExtension on _ChatHomePageState {
   }
 
   Widget _customizeFavoritesBtn() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: () => _showFavoritesCustomizationDialog(context),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: primary.withValues(alpha: 0.3)),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.add_circle_outline, color: primary, size: 18),
-                const SizedBox(width: 10),
-                Text('Customize Favorites',
-                    style: GoogleFonts.outfit(
-                      color: primary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    )),
-                const Spacer(),
-                Icon(Icons.edit_rounded,
-                    color: primary.withValues(alpha: 0.6), size: 16),
-              ],
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: () => _showFavoritesCustomizationDialog(context),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: primary.withValues(alpha: 0.3)),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.add_circle_outline, color: primary, size: 18),
+                  const SizedBox(width: 10),
+                  Text('Customize Favorites',
+                      style: GoogleFonts.outfit(
+                        color: primary,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      )),
+                  const Spacer(),
+                  Icon(Icons.edit_rounded,
+                      color: primary.withValues(alpha: 0.6), size: 16),
+                ],
+              ),
             ),
           ),
         ),
@@ -864,13 +874,13 @@ extension _MainDrawerExtension on _ChatHomePageState {
   }
 
   Widget seeAllFeaturesButton() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: GestureDetector(
-        onTap: () {
-          Navigator.pop(context);
-          updateState(() => _navIndex = 2);
-        },
+    return GestureDetector(
+      onTap: () {
+        Navigator.pop(context);
+        updateState(() => _navIndex = 2);
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 14),
@@ -1054,7 +1064,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                               Text('SYSTEM ONLINE',
                                                   style:
                                                       GoogleFonts.jetBrainsMono(
-                                                          color: Colors.white70,
+                                                          color: Colors.white.withValues(alpha: 0.7),
                                                           fontSize: 9,
                                                           letterSpacing: 1.5,
                                                           fontWeight:
@@ -1215,7 +1225,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                           Text('${srv.points} / $maxPts XP TO NEXT LEVEL',
                               textAlign: TextAlign.center,
                               style: GoogleFonts.jetBrainsMono(
-                                  color: Colors.white24,
+                                  color: Colors.white.withValues(alpha: 0.24),
                                   fontSize: 8,
                                   fontWeight: FontWeight.bold,
                                   letterSpacing: 1)),
@@ -1816,13 +1826,13 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                       Icons.self_improvement_rounded,
                                       Colors.purpleAccent,
                                       () => Navigator.pushNamed(
-                                          context, '/guided-meditation')),
+                                          context, '/meditation-guide')),
                                   drawerTile(
                                       'Pomodoro',
                                       Icons.timer_rounded,
                                       Colors.redAccent,
                                       () => Navigator.pushNamed(
-                                          context, '/pomodoro'),
+                                          context, '/study-timer'),
                                       badge: 'FOCUS'),
                                   drawerTile(
                                       'Sleep Tracker',
@@ -1919,7 +1929,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                       Icons.favorite_rounded,
                                       Colors.redAccent,
                                       () => Navigator.pushNamed(
-                                          context, '/relationship-heatmap')),
+                                          context, '/relationship-level-map')),
                                   drawerTile(
                                       'Semantic Memory',
                                       Icons.hub_rounded,
@@ -1973,7 +1983,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                       Icons.hourglass_bottom_rounded,
                                       Colors.cyanAccent,
                                       () => Navigator.pushNamed(
-                                          context, '/countdown-timer')),
+                                          context, '/life-countdown')),
                                   drawerTile(
                                       'Thought Capture',
                                       Icons.lightbulb_rounded,
@@ -1998,7 +2008,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                        Icons.ios_share_rounded,
                                        Colors.blueAccent,
                                        () => Navigator.pushNamed(
-                                           context, '/chat-export')),
+                                           context, '/export-chat')),
                                    drawerTile(
                                        'Chat Search',
                                        Icons.search_rounded,
@@ -2122,7 +2132,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                   drawerTile(
                                       'App Settings',
                                       Icons.settings_rounded,
-                                      Colors.white70,
+                                      Colors.white.withValues(alpha: 0.7),
                                       () => updateState(() => _navIndex = 3)),
                                   drawerTile(
                                       'Themes',
@@ -2348,7 +2358,7 @@ class _DrawerStatusFooterState extends State<_DrawerStatusFooter>
                               letterSpacing: 2)),
                       Text('ZERO TWO  002',
                           style: GoogleFonts.jetBrainsMono(
-                              color: Colors.white30,
+                              color: Colors.white.withValues(alpha: 0.30),
                               fontSize: 8,
                               letterSpacing: 1.5)),
                     ],

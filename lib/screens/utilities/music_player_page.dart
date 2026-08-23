@@ -102,8 +102,8 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                     child: Row(
                       children: [
                         IconButton(
-                          icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                              color: Colors.white70, size: 20),
+                          icon: Icon(Icons.arrow_back_ios_new_rounded,
+                              color: Colors.white.withValues(alpha: 0.7), size: 20),
                           onPressed: () {
                             if (Navigator.canPop(context)) {
                               Navigator.pop(context);
@@ -130,7 +130,7 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                               _showList
                                   ? Icons.music_note_rounded
                                   : Icons.queue_music_rounded,
-                              color: Colors.white70,
+                              color: Colors.white.withValues(alpha: 0.7),
                               size: 22),
                           onPressed: () =>
                               setState(() => _showList = !_showList),
@@ -241,7 +241,7 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                     Text(
                       song?.artist ?? 'Unknown Artist',
                       style: GoogleFonts.outfit(
-                          color: Colors.white54, fontSize: 14),
+                          color: Colors.white.withValues(alpha: 0.54), fontSize: 14),
                     ),
                   ],
                 );
@@ -286,11 +286,11 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(_fmt(pos),
-                                  style: const TextStyle(
-                                      color: Colors.white38, fontSize: 11)),
+                                  style: TextStyle(
+                                      color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
                               Text(_fmt(dur),
-                                  style: const TextStyle(
-                                      color: Colors.white38, fontSize: 11)),
+                                  style: TextStyle(
+                                      color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
                             ],
                           ),
                         ),
@@ -318,7 +318,7 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                                 ? Icons.shuffle_on_rounded
                                 : Icons.shuffle_rounded,
                             color:
-                                shuffle ? Colors.purpleAccent : Colors.white38,
+                                shuffle ? Colors.purpleAccent : Colors.white.withValues(alpha: 0.38),
                             size: 24,
                           ),
                           onPressed: _service.toggleShuffle,
@@ -370,7 +370,7 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                                 ? Icons.repeat_one_on_rounded
                                 : Icons.repeat_rounded,
                             color:
-                                repeat ? Colors.purpleAccent : Colors.white38,
+                                repeat ? Colors.purpleAccent : Colors.white.withValues(alpha: 0.38),
                             size: 24,
                           ),
                           onPressed: _service.toggleRepeat,
@@ -399,16 +399,16 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.music_off_rounded,
-                      color: Colors.white24, size: 48),
+                  Icon(Icons.music_off_rounded,
+                      color: Colors.white.withValues(alpha: 0.24), size: 48),
                   const SizedBox(height: 16),
                   Text('No music found on device',
                       style: GoogleFonts.outfit(
-                          color: Colors.white38, fontSize: 14)),
+                          color: Colors.white.withValues(alpha: 0.38), fontSize: 14)),
                   const SizedBox(height: 8),
                   Text('Add some music files to your device',
                       style: GoogleFonts.outfit(
-                          color: Colors.white24, fontSize: 12)),
+                          color: Colors.white.withValues(alpha: 0.24), fontSize: 12)),
                 ],
               ),
             );
@@ -437,8 +437,8 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                           type: ArtworkType.AUDIO,
                           nullArtworkWidget: Container(
                             color: Colors.white10,
-                            child: const Icon(Icons.music_note_rounded,
-                                color: Colors.white30, size: 24),
+                            child: Icon(Icons.music_note_rounded,
+                                color: Colors.white.withValues(alpha: 0.30), size: 24),
                           ),
                           artworkFit: BoxFit.cover,
                         ),
@@ -460,7 +460,7 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.outfit(
-                          color: Colors.white38, fontSize: 11),
+                          color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
                     ),
                     trailing: isActive
                         ? ValueListenableBuilder<bool>(
@@ -500,13 +500,13 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
         ),
       ),
       child:
-          const Icon(Icons.music_note_rounded, color: Colors.white30, size: 80),
+          Icon(Icons.music_note_rounded, color: Colors.white.withValues(alpha: 0.30), size: 80),
     );
   }
 
   Widget _ctrlBtn(IconData icon, double size, VoidCallback onTap) {
     return IconButton(
-      icon: Icon(icon, color: Colors.white70, size: size),
+      icon: Icon(icon, color: Colors.white.withValues(alpha: 0.7), size: size),
       onPressed: onTap,
     );
   }
@@ -534,7 +534,7 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
         child: Text(
           label,
           style: GoogleFonts.outfit(
-            color: active ? Colors.black : Colors.white70,
+            color: active ? Colors.black : Colors.white.withValues(alpha: 0.7),
             fontSize: 12,
             fontWeight: FontWeight.w700,
           ),
@@ -551,7 +551,7 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
           if (folders.isEmpty) {
             return Center(
               child: Text('No folders found',
-                  style: GoogleFonts.outfit(color: Colors.white24)),
+                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24))),
             );
           }
           final paths = folders.keys.toList()..sort();
@@ -576,9 +576,9 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                         GoogleFonts.outfit(color: Colors.white, fontSize: 14)),
                 subtitle: Text('${songs.length} songs',
                     style: GoogleFonts.outfit(
-                        color: Colors.white38, fontSize: 11)),
-                trailing: const Icon(Icons.chevron_right_rounded,
-                    color: Colors.white24, size: 20),
+                        color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
+                trailing: Icon(Icons.chevron_right_rounded,
+                    color: Colors.white.withValues(alpha: 0.24), size: 20),
               );
             },
           );
@@ -631,8 +631,8 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                         _service.playSongAt(i, playlist: _openFolderSongs);
                         setState(() => _showList = false);
                       },
-                      leading: const Icon(Icons.music_note_rounded,
-                          color: Colors.white24, size: 20),
+                      leading: Icon(Icons.music_note_rounded,
+                          color: Colors.white.withValues(alpha: 0.24), size: 20),
                       title: Text(song.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -642,7 +642,7 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                               fontSize: 13)),
                       subtitle: Text(song.artist ?? 'Unknown',
                           style: GoogleFonts.outfit(
-                              color: Colors.white38, fontSize: 11)),
+                              color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
                     );
                   },
                 );
@@ -742,8 +742,8 @@ class MiniMusicPlayer extends StatelessWidget {
                                 type: ArtworkType.AUDIO,
                                 nullArtworkWidget: Container(
                                   color: const Color(0xFF9B59B6),
-                                  child: const Icon(Icons.music_note_rounded,
-                                      color: Colors.white54, size: 20),
+                                  child: Icon(Icons.music_note_rounded,
+                                      color: Colors.white.withValues(alpha: 0.54), size: 20),
                                 ),
                                 artworkFit: BoxFit.cover,
                               ),
@@ -771,7 +771,7 @@ class MiniMusicPlayer extends StatelessWidget {
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.outfit(
-                                    color: Colors.white70,
+                                    color: Colors.white.withValues(alpha: 0.7),
                                     fontSize: 11,
                                   ),
                                 ),
@@ -786,9 +786,9 @@ class MiniMusicPlayer extends StatelessWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   IconButton(
-                                    icon: const Icon(
+                                    icon: Icon(
                                         Icons.skip_previous_rounded,
-                                        color: Colors.white70,
+                                        color: Colors.white.withValues(alpha: 0.7),
                                         size: 20),
                                     onPressed: service.skipPrevious,
                                     padding: EdgeInsets.zero,
@@ -809,16 +809,16 @@ class MiniMusicPlayer extends StatelessWidget {
                                   ),
                                   const SizedBox(width: 4),
                                   IconButton(
-                                    icon: const Icon(Icons.skip_next_rounded,
-                                        color: Colors.white70, size: 20),
+                                    icon: Icon(Icons.skip_next_rounded,
+                                        color: Colors.white.withValues(alpha: 0.7), size: 20),
                                     onPressed: service.skipNext,
                                     padding: EdgeInsets.zero,
                                     constraints: const BoxConstraints(),
                                   ),
                                   IconButton(
-                                    icon: const Icon(
+                                    icon: Icon(
                                         Icons.keyboard_arrow_down_rounded,
-                                        color: Colors.white54,
+                                        color: Colors.white.withValues(alpha: 0.54),
                                         size: 24),
                                     onPressed: service.toggleMinimize,
                                     padding: EdgeInsets.zero,

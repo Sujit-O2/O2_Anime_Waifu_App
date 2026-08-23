@@ -128,7 +128,7 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                        color: Colors.white24,
+                        color: Colors.white.withValues(alpha: 0.24),
                         borderRadius: BorderRadius.circular(2))),
               ),
               const SizedBox(height: 20),
@@ -143,7 +143,7 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
                     hintText: 'Title',
-                    hintStyle: const TextStyle(color: Colors.white38),
+                    hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
                     filled: true,
                     fillColor: V2Theme.darkGlass,
                     border: OutlineInputBorder(
@@ -157,7 +157,7 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
                 maxLines: 3,
                 decoration: InputDecoration(
                     hintText: 'Description',
-                    hintStyle: const TextStyle(color: Colors.white38),
+                    hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
                     filled: true,
                     fillColor: V2Theme.darkGlass,
                     border: OutlineInputBorder(
@@ -165,7 +165,7 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
                         borderSide: BorderSide.none)),
               ),
               const SizedBox(height: 16),
-              const Text('Category', style: TextStyle(color: Colors.white70)),
+              Text('Category', style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -181,12 +181,12 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
                           labelStyle: TextStyle(
                               color: selectedCat == cat
                                   ? Colors.white
-                                  : Colors.white70),
+                                  : Colors.white.withValues(alpha: 0.7)),
                         ))
                     .toList(),
               ),
               const SizedBox(height: 16),
-              const Text('Emoji', style: TextStyle(color: Colors.white70)),
+              Text('Emoji', style: TextStyle(color: Colors.white.withValues(alpha: 0.7))),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -352,7 +352,7 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
                   selectedColor: V2Theme.primaryColor,
                   backgroundColor: V2Theme.darkGlass,
                   labelStyle: TextStyle(
-                      color: isSelected ? Colors.white : Colors.white70),
+                      color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.7)),
                   checkmarkColor: Colors.white,
                 ),
               );
@@ -462,16 +462,16 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
                         color: Colors.white)),
                 const SizedBox(height: 8),
                 Text(memory.description,
-                    style: const TextStyle(color: Colors.white70),
+                    style: TextStyle(color: Colors.white.withValues(alpha: 0.7)),
                     textAlign: TextAlign.center),
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.calendar_today, size: 16, color: Colors.white54),
+                    Icon(Icons.calendar_today, size: 16, color: Colors.white.withValues(alpha: 0.54)),
                     const SizedBox(width: 8),
                     Text(_formatDate(memory.date),
-                        style: const TextStyle(color: Colors.white54)),
+                        style: TextStyle(color: Colors.white.withValues(alpha: 0.54))),
                   ],
                 ),
                 const SizedBox(height: 24),
@@ -523,14 +523,14 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
                     ),
                     const SizedBox(width: 8),
                     Text(_formatDate(memory.date),
-                        style: const TextStyle(
-                            fontSize: 11, color: Colors.white54)),
+                        style: TextStyle(
+                            fontSize: 11, color: Colors.white.withValues(alpha: 0.54))),
                   ],
                 ),
               ],
             ),
           ),
-          const Icon(Icons.chevron_right, color: Colors.white24),
+          Icon(Icons.chevron_right, color: Colors.white.withValues(alpha: 0.24)),
         ],
       ),
     );
