@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -143,7 +144,8 @@ class CertificatePinningClient extends http.BaseClient {
         // as Dart's HttpClient doesn't natively support multipart encoding.
         // The certificate pinning is already validated by badCertificateCallback.
         final resp = await _inner.send(request);
-        httpClient.close();
+        // httpClient is no longer needed after handing off to _inner
+        httpClient.close(force: false);
         return resp;
       }
 
@@ -153,15 +155,35 @@ class CertificatePinningClient extends http.BaseClient {
         responseHeaders[name] = values.join(',');
       });
 
+      // FIX: Do NOT close httpClient in a finally block here.
+      // Closing the HttpClient before the response body stream is consumed
+      // tears down the socket and causes "Connection closed / no network"
+      // errors on every message after the first.
+      // Instead, close it lazily once the response stream is fully drained.
+      final stream = response.handleError(
+        (error) {
+          AppLogger.error(
+              'CertPin', 'Stream error for ${request.url}', error);
+          throw error;
+        },
+        test: (error) => error is Exception,
+      );
+
+      // Wrap the response stream so that httpClient is closed after the
+      // last byte is delivered, not before.
+      final controller = StreamController<List<int>>();
+      stream.listen(
+        controller.add,
+        onError: controller.addError,
+        onDone: () {
+          controller.close();
+          httpClient.close(force: false);
+        },
+        cancelOnError: true,
+      );
+
       return http.StreamedResponse(
-        response.handleError(
-          (error) {
-            AppLogger.error(
-                'CertPin', 'Stream error for ${request.url}', error);
-            throw error;
-          },
-          test: (error) => error is Exception,
-        ),
+        controller.stream,
         response.statusCode,
         // Dart's HttpClientResponse.contentLength returns -1 when unknown;
         // http.StreamedResponse rejects negative values.
@@ -171,11 +193,12 @@ class CertificatePinningClient extends http.BaseClient {
         reasonPhrase: response.reasonPhrase,
       );
     } catch (e, stackTrace) {
+      // On error, close the client immediately since we won't be reading
+      // any response stream.
+      httpClient.close(force: true);
       AppLogger.error(
           'CertPin', 'Request failed for ${request.url}', e, stackTrace);
       rethrow;
-    } finally {
-      httpClient.close();
     }
   }
 
