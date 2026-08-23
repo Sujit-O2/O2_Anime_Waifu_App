@@ -44,6 +44,18 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
   late final TextEditingController _ttsVoiceController;
   late final TextEditingController _brevoApiController;
 
+  // Popular Groq-compatible models shown as quick-pick chips
+  static const _quickModels = [
+    'openai/gpt-oss-120b',
+    'qwen/qwen3-27b',
+    'llama-3.3-70b-versatile',
+    'meta-llama/llama-4-scout-17b-16e-instruct',
+    'meta-llama/llama-4-maverick-17b-128e-instruct',
+    'gemma2-9b-it',
+    'mixtral-8x7b-32768',
+    'compound-beta',
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -143,6 +155,60 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
     );
   }
 
+  /// Quick-pick model chip row — tap to instantly fill the model field.
+  Widget _modelPicker() {
+    return AnimatedBuilder(
+      animation: _modelController,
+      builder: (context, _) {
+        final current = _modelController.text.trim();
+        return Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: _quickModels.map((model) {
+            final selected = current == model;
+            return GestureDetector(
+              onTap: () {
+                setState(() => _modelController.text = model);
+                _modelController.selection = TextSelection.fromPosition(
+                  TextPosition(offset: model.length),
+                );
+              },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: selected
+                      ? const Color(0xFFE91E8C).withValues(alpha: 0.85)
+                      : Colors.white.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: selected
+                        ? const Color(0xFFE91E8C)
+                        : Colors.white.withValues(alpha: 0.18),
+                    width: selected ? 1.5 : 1,
+                  ),
+                ),
+                child: Text(
+                  // Show shortened name — only last segment after '/'
+                  model.contains('/') ? model.split('/').last : model,
+                  style: TextStyle(
+                    color: selected
+                        ? Colors.white
+                        : Colors.white.withValues(alpha: 0.75),
+                    fontSize: 11,
+                    fontWeight:
+                        selected ? FontWeight.w700 : FontWeight.w400,
+                  ),
+                ),
+              ),
+            );
+          }).toList(),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
@@ -173,7 +239,7 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
             ),
             _exampleBox(
               'API Key: gsk_xxx...\n'
-              'Model: meta-llama/llama-4-scout-17b-16e-instruct\n'
+              'Model: openai/gpt-oss-120b\n'
               'URL: https://api.groq.com/openai/v1/chat/completions',
             ),
             const SizedBox(height: 8),
@@ -183,15 +249,30 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
               decoration: _dec(
                   'Chat API Key', 'gsk_xxx... (Groq/OpenAI-compatible)'),
             ),
+            const SizedBox(height: 14),
+
+            // ── Model picker ──────────────────────────────────────────────
+            Text(
+              'Chat Model',
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.7),
+                fontSize: 12,
+              ),
+            ),
+            const SizedBox(height: 8),
+            _modelPicker(),
             const SizedBox(height: 10),
             TextField(
               controller: _modelController,
-              style: const TextStyle(color: Colors.white),
+              style: const TextStyle(color: Colors.white, fontSize: 13),
               decoration: _dec(
-                'Chat Model',
-                'e.g. meta-llama/llama-4-scout-17b-16e-instruct',
+                'Custom model name',
+                'Type any model ID, e.g. openai/gpt-oss-120b',
               ),
+              onChanged: (_) => setState(() {}), // refresh chip highlight
             ),
+            // ─────────────────────────────────────────────────────────────
+
             const SizedBox(height: 10),
             TextField(
               controller: _urlController,
