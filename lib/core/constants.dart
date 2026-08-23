@@ -107,8 +107,7 @@ class ApiConfig {
 
   static const String defaultApiUrl =
       'https://api.groq.com/openai/v1/chat/completions';
-  static const String defaultModel =
-      'meta-llama/llama-4-scout-17b-16e-instruct';
+  static const String defaultModel = 'qwen/qwen3-27b';
   static const String brevoApiUrl = 'https://api.brevo.com/v3/smtp/email';
   static const String openWeatherApiUrl =
       'https://api.openweathermap.org/data/2.5/weather';
@@ -116,9 +115,9 @@ class ApiConfig {
 
   // Fallback models for retry logic
   static const List<String> fallbackModels = [
-    'meta-llama/llama-4-scout-17b-16e-instruct',
+    'qwen/qwen3-27b',
     'llama-3.3-70b-versatile',
-    'llama-3.1-8b-instant',
+    'meta-llama/llama-4-scout-17b-16e-instruct',
   ];
 }
 

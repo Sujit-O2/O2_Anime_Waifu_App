@@ -55,7 +55,7 @@ class SmartReplyService {
               'Content-Type': 'application/json',
             },
             body: jsonEncode({
-              'model': 'llama-3.1-8b-instant',
+              'model': 'qwen/qwen3-27b',
               'messages': [
                 {'role': 'user', 'content': prompt}
               ],
