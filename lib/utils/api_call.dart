@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/ai_personalization/offline_ai_service.dart';
@@ -11,9 +12,41 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
-/// SEC-004: Persistent HTTP client with certificate pinning.
-/// Reuses TCP connections across API calls while protecting against MITM.
-final http.Client _persistentClient = CertificatePinningClient();
+
+/// Self-refreshing HTTP client manager.
+///
+/// Keeps a single [CertificatePinningClient] alive for connection reuse.
+/// If a request fails with a connection-closed / socket error, it
+/// automatically disposes the stale client and creates a fresh one so the
+/// next request (or the current retry) gets a healthy connection.
+class _HttpClientManager {
+  http.Client _client = CertificatePinningClient();
+  DateTime _createdAt = DateTime.now();
+  static const Duration _maxAge = Duration(minutes: 10);
+
+  http.Client get client {
+    // Proactively refresh the client every 10 minutes to avoid stale sockets.
+    if (DateTime.now().difference(_createdAt) > _maxAge) {
+      _refresh('max-age exceeded');
+    }
+    return _client;
+  }
+
+  /// Call this when a request fails with a socket/connection error so the
+  /// next request gets a brand-new TCP connection.
+  void refresh() => _refresh('connection error detected');
+
+  void _refresh(String reason) {
+    AppLogger.debug('HttpClient', 'Refreshing HTTP client — $reason');
+    try {
+      _client.close();
+    } catch (_) {}
+    _client = CertificatePinningClient();
+    _createdAt = DateTime.now();
+  }
+}
+
+final _HttpClientManager _clientManager = _HttpClientManager();
 
 class _CachedResponse {
   final String content;
@@ -189,7 +222,7 @@ class ApiService {
         await Future.delayed(Duration(milliseconds: backoffMs));
       }
       try {
-        final res = await _persistentClient
+        final res = await _clientManager.client
             .post(
               Uri.parse(_effectiveUrl),
               headers: {
@@ -248,11 +281,20 @@ class ApiService {
       } on TimeoutException catch (e) {
         if (kDebugMode)
           AppLogger.warn('API', 'Key ${idx + 1}/${keys.length} timeout: $e');
+        // Timeout can leave socket in bad state — refresh to reconnect
+        _clientManager.refresh();
         errors.add(Exception('Timeout with key ${idx + 1}'));
       } catch (e) {
         if (kDebugMode)
           AppLogger.warn('API',
               'Key ${idx + 1}/${keys.length} failed: ${e.runtimeType}: $e');
+        // If it's a socket/connection error, refresh the client so the next
+        // attempt or the next user message gets a clean TCP connection.
+        if (_isConnectionError(e)) {
+          AppLogger.debug('API',
+              'Connection error detected — refreshing HTTP client for reconnect');
+          _clientManager.refresh();
+        }
         errors.add(e is Exception ? e : Exception(e.toString()));
       }
     }
@@ -286,7 +328,7 @@ class ApiService {
 
         final apiKey =
             keys[(DateTime.now().millisecondsSinceEpoch) % keys.length];
-        final res = await _persistentClient
+        final res = await _clientManager.client
             .post(
               Uri.parse(_effectiveUrl),
               headers: {
@@ -310,6 +352,7 @@ class ApiService {
           }
         }
       } catch (e) {
+        if (_isConnectionError(e)) _clientManager.refresh();
         AppLogger.error('API', 'Fallback model $fallback failed', e);
       }
     }
@@ -398,4 +441,19 @@ class ApiService {
       AppLogger.error('BrainArch', 'Sync Error', e);
     }
   }
+}
+
+/// Returns true if [error] is a network connectivity / socket error that
+/// indicates the TCP connection was closed or reset. When this is true the
+/// HTTP client should be refreshed so the next attempt gets a new connection.
+bool _isConnectionError(Object error) {
+  final msg = error.toString().toLowerCase();
+  return error is SocketException ||
+      msg.contains('connection closed') ||
+      msg.contains('connection reset') ||
+      msg.contains('broken pipe') ||
+      msg.contains('socket') ||
+      msg.contains('connection refused') ||
+      msg.contains('failed host lookup') ||
+      msg.contains('network is unreachable');
 }
