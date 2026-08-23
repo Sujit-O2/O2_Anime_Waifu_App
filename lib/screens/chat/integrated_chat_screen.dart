@@ -59,6 +59,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
   late AnimationController _glassShimmerController;
   late AnimationController _scrollFadeController;
   late Animation<double> _inputGlowAnim;
+  // ignore: unused_field
   late Animation<double> _micPulseAnim;
   late Animation<double> _sendBounceAnim;
   late Animation<double> _glassShimmerAnim;
@@ -455,72 +456,81 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
     );
   }
 
-  // ── Glass AppBar ─────────────────────────────────────────────────────────
+  // ── AppBar ─────────────────────────────────────────────────────────────────
   Widget _buildGlassAppBar(ThemeData theme, AppDesignTokens tokens) {
-    return ClipRRect(
+    final isDark = theme.brightness == Brightness.dark;
+    return ClipRect(
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
         child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          padding: EdgeInsets.fromLTRB(
+            16, MediaQuery.of(context).padding.top + 10, 16, 14),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                tokens.panelElevated.withValues(alpha: 0.7),
-                tokens.panelElevated.withValues(alpha: 0.3),
-              ],
-            ),
+            color: isDark
+                ? Colors.black.withValues(alpha: 0.35)
+                : Colors.white.withValues(alpha: 0.75),
             border: Border(
               bottom: BorderSide(
-                color: tokens.outline.withValues(alpha: 0.3),
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.08)
+                    : Colors.black.withValues(alpha: 0.06),
                 width: 0.5,
               ),
             ),
           ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              // Glass avatar
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      tokens.glowColor.withValues(alpha: 0.4),
-                      tokens.tertiary.withValues(alpha: 0.3),
-                    ],
-                  ),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.2),
-                    width: 1.5,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: tokens.glowColor.withValues(alpha: 0.3),
-                      blurRadius: 12,
-                      spreadRadius: -2,
+              // Back button
+              _AppBarBtn(
+                icon: Icons.arrow_back_ios_new_rounded,
+                onTap: () => Navigator.of(context).maybePop(),
+                isDark: isDark,
+                size: 36,
+              ),
+              const SizedBox(width: 12),
+              // Avatar with online ring
+              Stack(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: tokens.glowColor.withValues(alpha: isDark ? 0.25 : 0.15),
+                      border: Border.all(
+                        color: tokens.glowColor.withValues(alpha: 0.6),
+                        width: 2,
+                      ),
                     ),
-                  ],
-                ),
-                child: ClipOval(
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                    child: Container(
-                      color: Colors.white.withValues(alpha: 0.1),
-                      child: const Icon(
-                        Icons.favorite_rounded,
-                        color: Colors.white,
-                        size: 22,
+                    child: Center(
+                      child: Icon(
+                        Icons.auto_awesome_rounded,
+                        color: tokens.glowColor,
+                        size: 20,
                       ),
                     ),
                   ),
-                ),
+                  Positioned(
+                    bottom: 1,
+                    right: 1,
+                    child: Container(
+                      width: 11,
+                      height: 11,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: const Color(0xFF22C55E),
+                        border: Border.all(
+                          color: isDark ? Colors.black : Colors.white,
+                          width: 2,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
+              // Name + status
               Expanded(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -528,49 +538,44 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
                   children: [
                     Text(
                       'Zero Two',
-                      style: GoogleFonts.outfit(
+                      style: GoogleFonts.inter(
                         color: theme.colorScheme.onSurface,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
                         height: 1.1,
-                        letterSpacing: 0.3,
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 2),
                     AnimatedSwitcher(
                       duration: const Duration(milliseconds: 300),
                       child: Text(
                         key: ValueKey(_isTyping),
-                        _isTyping ? 'typing...' : 'online',
-                        style: GoogleFonts.outfit(
+                        _isTyping ? 'typing...' : 'Active now',
+                        style: GoogleFonts.inter(
                           color: _isTyping
                               ? tokens.glowColor
-                              : const Color(0xFF4CAF50),
+                              : (isDark ? Colors.white54 : Colors.black45),
                           fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          height: 1.2,
-                          letterSpacing: 0.5,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-              // Glass action buttons
-              _GlassIconButton(
-                icon: Icons.videocam_rounded,
-                onTap: () {
-                  _openCallDialog(tokens);
-                },
-                tokens: tokens,
+              // Action buttons
+              _AppBarBtn(
+                icon: Icons.videocam_outlined,
+                onTap: () => _openCallDialog(tokens),
+                isDark: isDark,
+                size: 38,
               ),
-              const SizedBox(width: 10),
-              _GlassIconButton(
-                icon: Icons.more_vert_rounded,
-                onTap: () {
-                  GameSoundsService.instance.playTap();
-                },
-                tokens: tokens,
+              const SizedBox(width: 8),
+              _AppBarBtn(
+                icon: Icons.more_horiz_rounded,
+                onTap: () => GameSoundsService.instance.playTap(),
+                isDark: isDark,
+                size: 38,
               ),
             ],
           ),
@@ -704,120 +709,92 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
 
   // ── Empty state ────────────────────────────────────────────────────────────
   Widget _buildEmptyState(ThemeData theme, AppDesignTokens tokens) {
+    final isDark = theme.brightness == Brightness.dark;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(40),
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 40),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // Glassmorphic avatar
+            // Avatar with pulsing glow ring
             AnimatedBuilder(
               animation: _glassShimmerAnim,
-              builder: (_, child) {
-                final shimmerValue = _glassShimmerAnim.value;
-                return Container(
-                  width: 110,
-                  height: 110,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        tokens.glowColor.withValues(alpha: 0.3 + 0.1 * shimmerValue),
-                        tokens.tertiary.withValues(alpha: 0.2),
-                        tokens.glowColor.withValues(alpha: 0.15),
-                      ],
-                    ),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.25),
-                      width: 1.5,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: tokens.glowColor.withValues(alpha: 0.35),
-                        blurRadius: 30,
-                        spreadRadius: 5,
+              builder: (_, __) {
+                final v = _glassShimmerAnim.value;
+                return Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    // Outer pulse ring
+                    Container(
+                      width: 130,
+                      height: 130,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: tokens.glowColor.withValues(alpha: 0.06 + 0.06 * v),
                       ),
-                    ],
-                  ),
-                  child: ClipOval(
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                      child: Container(
-                        color: Colors.white.withValues(alpha: 0.08),
+                    ),
+                    Container(
+                      width: 110,
+                      height: 110,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: tokens.glowColor.withValues(alpha: isDark ? 0.18 : 0.12),
+                        border: Border.all(
+                          color: tokens.glowColor.withValues(alpha: 0.6),
+                          width: 2,
+                        ),
+                      ),
+                      child: Center(
                         child: Icon(
-                          Icons.favorite_rounded,
+                          Icons.auto_awesome_rounded,
                           size: 48,
-                          color: tokens.glowColor.withValues(alpha: 0.9),
+                          color: tokens.glowColor,
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 );
               },
             ),
-            const SizedBox(height: 32),
-            // Glass title
-            ClipRRect(
-              borderRadius: BorderRadius.circular(16),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Colors.white.withValues(alpha: 0.1),
-                        Colors.white.withValues(alpha: 0.05),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.15),
-                      width: 1,
-                    ),
-                  ),
-                  child: Text(
-                    'Say hi to Zero Two 💕',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.outfit(
-                      color: theme.colorScheme.onSurface,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.3,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 28),
             Text(
-              'Start a conversation and I\'ll always be here, darling.',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.outfit(
-                color: tokens.textMuted.withValues(alpha: 0.8),
-                fontSize: 15,
-                height: 1.6,
-                letterSpacing: 0.2,
+              'Zero Two',
+              style: GoogleFonts.inter(
+                color: theme.colorScheme.onSurface,
+                fontSize: 26,
+                fontWeight: FontWeight.w800,
               ),
             ),
-            const SizedBox(height: 24),
-            // Glass suggestion chips
-            _GlassSuggestionChip(
-              text: 'Hello darling!',
-              onTap: () {
-                GameSoundsService.instance.playTap();
-                _controller.text = 'Hello darling!';
-                _sendMessage();
-              },
-              tokens: tokens,
+            const SizedBox(height: 8),
+            Text(
+              'Your AI companion is ready to chat.\nSay something to get started!',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.inter(
+                color: isDark ? Colors.white54 : Colors.black45,
+                fontSize: 14,
+                height: 1.6,
+              ),
             ),
-            const SizedBox(height: 10),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            const SizedBox(height: 32),
+            // Suggestion chips
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 10,
+              runSpacing: 10,
               children: [
-                _GlassSuggestionChip(
+                _SuggestionChip(
+                  icon: Icons.waving_hand_rounded,
+                  text: 'Say hello!',
+                  onTap: () {
+                    GameSoundsService.instance.playTap();
+                    _controller.text = 'Hello darling!';
+                    _sendMessage();
+                  },
+                  tokens: tokens,
+                  isDark: isDark,
+                ),
+                _SuggestionChip(
+                  icon: Icons.sentiment_satisfied_alt_rounded,
                   text: 'How are you?',
                   onTap: () {
                     GameSoundsService.instance.playTap();
@@ -825,9 +802,10 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
                     _sendMessage();
                   },
                   tokens: tokens,
+                  isDark: isDark,
                 ),
-                const SizedBox(width: 10),
-                _GlassSuggestionChip(
+                _SuggestionChip(
+                  icon: Icons.lightbulb_outline_rounded,
                   text: 'Tell me a joke',
                   onTap: () {
                     GameSoundsService.instance.playTap();
@@ -835,6 +813,18 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
                     _sendMessage();
                   },
                   tokens: tokens,
+                  isDark: isDark,
+                ),
+                _SuggestionChip(
+                  icon: Icons.auto_stories_rounded,
+                  text: 'Tell me a story',
+                  onTap: () {
+                    GameSoundsService.instance.playTap();
+                    _controller.text = 'Tell me a story';
+                    _sendMessage();
+                  },
+                  tokens: tokens,
+                  isDark: isDark,
                 ),
               ],
             ),
@@ -846,103 +836,63 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
 
   // ── Glass Input bar ──────────────────────────────────────────────────────
   Widget _buildGlassInputBar(ThemeData theme, AppDesignTokens tokens) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 10, 14, 16),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                tokens.panelElevated.withValues(alpha: 0.5),
-                tokens.panelElevated.withValues(alpha: 0.8),
+    final isDark = theme.brightness == Brightness.dark;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(36),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  isDark ? Colors.white.withValues(alpha: 0.1) : Colors.white.withValues(alpha: 0.8),
+                  isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white.withValues(alpha: 0.6),
+                ],
+              ),
+              borderRadius: BorderRadius.circular(36),
+              border: Border.all(
+                color: isDark ? Colors.white.withValues(alpha: 0.15) : Colors.black.withValues(alpha: 0.05),
+                width: 1.2,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.08),
+                  blurRadius: 30,
+                  offset: const Offset(0, 10),
+                  spreadRadius: 2,
+                ),
               ],
             ),
-            border: Border(
-              top: BorderSide(
-                color: tokens.outline.withValues(alpha: 0.25),
-                width: 0.5,
-              ),
-            ),
-          ),
-          child: SafeArea(
-            top: false,
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                // ── Mic button with glass effect ──────────────────────────
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: _isBusy || _isSubmitting ? null : _toggleMic,
-                  child: AnimatedBuilder(
-                    animation: _micPulseAnim,
-                    builder: (_, __) {
-                      return Transform.scale(
-                        scale: _isMicActive ? _micPulseAnim.value : 1.0,
-                        child: Container(
-                          width: 48,
-                          height: 48,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: _isMicActive
-                                ? LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: [
-                                      tokens.glowColor.withValues(alpha: 0.6),
-                                      tokens.tertiary.withValues(alpha: 0.5),
-                                    ],
-                                  )
-                                : null,
-                            color: _isMicActive ? null : tokens.panel,
-                            border: Border.all(
-                              color: _isMicActive
-                                  ? Colors.white.withValues(alpha: 0.3)
-                                  : tokens.outline,
-                              width: 1.5,
-                            ),
-                            boxShadow: _isMicActive
-                                ? [
-                                    BoxShadow(
-                                      color: tokens.glowColor.withValues(alpha: 0.4),
-                                      blurRadius: 16,
-                                      spreadRadius: -2,
-                                    ),
-                                  ]
-                                : null,
-                          ),
-                          child: ClipOval(
-                            child: BackdropFilter(
-                              filter: _isMicActive
-                                  ? ImageFilter.blur(sigmaX: 6, sigmaY: 6)
-                                  : ImageFilter.blur(sigmaX: 0, sigmaY: 0),
-                              child: Container(
-                                color: Colors.white.withValues(alpha: _isMicActive ? 0.05 : 0),
-                                child: AnimatedSwitcher(
-                                  duration: const Duration(milliseconds: 200),
-                                  child: Icon(
-                                    key: ValueKey(_isMicActive),
-                                    _isMicActive ? Icons.mic_rounded : Icons.mic_none_rounded,
-                                    color: _isMicActive ? Colors.white : tokens.textMuted,
-                                    size: 22,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
+              children: [
+                // ── Add/Attachment Button ─────────────────────────────────
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 2),
+                  child: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: isDark ? Colors.black.withValues(alpha: 0.2) : Colors.black.withValues(alpha: 0.03),
+                    ),
+                    child: IconButton(
+                      icon: Icon(Icons.add_rounded, color: isDark ? Colors.white70 : Colors.black87),
+                      onPressed: () {
+                        // TODO: Implement attachment
+                      },
+                    ),
                   ),
                 ),
+                
+                const SizedBox(width: 8),
 
-                const SizedBox(width: 10),
-
-                // ── Glass text field ────────────────────────────────────────
+                // ── Professional Text Field ────────────────────────────────────────
                 Expanded(
                   child: AnimatedBuilder(
                     animation: _inputGlowAnim,
@@ -951,67 +901,43 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
                       return Container(
                         constraints: const BoxConstraints(minHeight: 48),
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              tokens.panel.withValues(alpha: 0.6),
-                              tokens.panelElevated.withValues(alpha: 0.4),
-                            ],
-                          ),
-                          borderRadius: BorderRadius.circular(26),
+                          color: isDark 
+                              ? Colors.black.withValues(alpha: isFocused ? 0.3 : 0.2)
+                              : Colors.white.withValues(alpha: isFocused ? 0.9 : 0.7),
+                          borderRadius: BorderRadius.circular(24),
                           border: Border.all(
                             color: isFocused
-                                ? tokens.glowColor.withValues(
-                                    alpha: 0.3 + 0.2 * _inputGlowAnim.value)
-                                : tokens.outline.withValues(alpha: 0.8),
-                            width: isFocused ? 1.5 : 1.0,
+                                ? tokens.glowColor.withValues(alpha: 0.5)
+                                : Colors.transparent,
+                            width: 1.5,
                           ),
-                          boxShadow: isFocused
-                              ? [
-                                  BoxShadow(
-                                    color: tokens.glowColor.withValues(
-                                        alpha: 0.15 * _inputGlowAnim.value),
-                                    blurRadius: 20,
-                                    spreadRadius: 2,
-                                  ),
-                                ]
-                              : null,
                         ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(26),
-                          child: BackdropFilter(
-                            filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                            child: TextField(
-                              controller: _controller,
-                              focusNode: _focusNode,
-                              minLines: 1,
-                              maxLines: 5,
-                              textInputAction: TextInputAction.send,
-                              onSubmitted: (_) => _sendMessage(),
-                              style: GoogleFonts.outfit(
-                                color: theme.colorScheme.onSurface,
-                                fontSize: 15,
-                                height: 1.4,
-                                letterSpacing: 0.2,
-                              ),
-                              decoration: InputDecoration(
-                                hintText: _isBusy || _isSubmitting
-                                    ? 'Zero Two is thinking...'
-                                    : (_isMicActive
-                                        ? 'Listening...'
-                                        : 'Type something, darling...'),
-                                hintStyle: GoogleFonts.outfit(
-                                  color: tokens.textSoft.withValues(alpha: 0.6),
-                                  fontSize: 14,
-                                  letterSpacing: 0.2,
-                                ),
-                                border: InputBorder.none,
-                                isDense: true,
-                                contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 20, vertical: 14),
-                              ),
+                        child: TextField(
+                          controller: _controller,
+                          focusNode: _focusNode,
+                          minLines: 1,
+                          maxLines: 5,
+                          textInputAction: TextInputAction.send,
+                          onSubmitted: (_) => _sendMessage(),
+                          style: GoogleFonts.inter(
+                            color: theme.colorScheme.onSurface,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w400,
+                            height: 1.4,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: _isBusy || _isSubmitting
+                                ? 'Processing...'
+                                : 'Message...',
+                            hintStyle: GoogleFonts.inter(
+                              color: isDark ? Colors.white54 : Colors.black54,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w400,
                             ),
+                            border: InputBorder.none,
+                            isDense: true,
+                            contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 20, vertical: 14),
                           ),
                         ),
                       );
@@ -1019,87 +945,55 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
                   ),
                 ),
 
-                const SizedBox(width: 10),
+                const SizedBox(width: 8),
 
-                // ── Glass send/voice button ─────────────────────────────────
-                GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: _isBusy || _isSubmitting
-                      ? null
-                      : () {
-                          if (_hasText) {
-                            _sendMessage();
-                          } else {
-                            _toggleMic();
-                          }
-                        },
-                  child: AnimatedBuilder(
-                    animation: _sendBounceAnim,
-                    builder: (_, __) => Transform.scale(
-                      alignment: Alignment.center,
-                      scale: _sendBounceAnim.value,
-                      child: Container(
-                        width: 48,
-                        height: 48,
+                // ── Send/Mic Button ─────────────────────────────────
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 2),
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _isBusy || _isSubmitting
+                        ? null
+                        : () {
+                            if (_hasText) {
+                              _sendMessage();
+                            } else {
+                              _toggleMic();
+                            }
+                          },
+                    child: AnimatedBuilder(
+                      animation: _sendBounceAnim,
+                      builder: (_, __) => Transform.scale(
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: _isBusy || _isSubmitting
-                              ? LinearGradient(
-                                  colors: [
-                                    tokens.textMuted.withValues(alpha: 0.2),
-                                    tokens.textMuted.withValues(alpha: 0.1),
-                                  ],
-                                )
-                              : LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    tokens.glowColor.withValues(alpha: 0.8),
-                                    tokens.tertiary.withValues(alpha: 0.7),
-                                  ],
-                                ),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.2),
-                            width: 1.5,
+                        scale: _sendBounceAnim.value,
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: _hasText ? tokens.glowColor : (isDark ? Colors.white12 : Colors.black12),
+                            boxShadow: _hasText
+                                ? [
+                                    BoxShadow(
+                                      color: tokens.glowColor.withValues(alpha: 0.4),
+                                      blurRadius: 12,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ]
+                                : null,
                           ),
-                          boxShadow: _isBusy || _isSubmitting
-                              ? []
-                              : [
-                                  BoxShadow(
-                                    color: tokens.glowColor.withValues(
-                                        alpha: _hasText ? 0.45 : 0.25),
-                                    blurRadius: _hasText ? 20 : 14,
-                                    offset: const Offset(0, 4),
-                                    spreadRadius: -2,
-                                  ),
-                                ],
-                        ),
-                        child: ClipOval(
-                          child: BackdropFilter(
-                            filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-                            child: Container(
-                              color: Colors.white.withValues(alpha: 0.05),
-                              child: AnimatedSwitcher(
-                                duration: const Duration(milliseconds: 220),
-                                transitionBuilder: (child, anim) => ScaleTransition(
-                                  scale: anim,
-                                  child: RotationTransition(
-                                    turns: Tween(begin: 0.1, end: 0.0).animate(anim),
-                                    child: child,
-                                  ),
-                                ),
-                                child: Icon(
-                                  key: ValueKey(_hasText || _isBusy || _isSubmitting),
-                                  _isBusy || _isSubmitting
-                                      ? Icons.hourglass_top_rounded
-                                      : (_hasText
-                                          ? Icons.send_rounded
-                                          : Icons.keyboard_voice_rounded),
-                                  color: Colors.white,
-                                  size: 22,
-                                ),
-                              ),
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 220),
+                            child: Icon(
+                              key: ValueKey(_hasText || _isBusy || _isSubmitting),
+                              _isBusy || _isSubmitting
+                                  ? Icons.stop_rounded
+                                  : (_hasText
+                                      ? Icons.arrow_upward_rounded
+                                      : Icons.mic_rounded),
+                              color: _hasText || isDark ? Colors.white : Colors.black87,
+                              size: 20,
                             ),
                           ),
                         ),
@@ -1116,47 +1010,38 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
   }
 }
 
-// ─── Glass Icon Button ─────────────────────────────────────────────────────────
-class _GlassIconButton extends StatelessWidget {
+// ─── AppBar Icon Button ────────────────────────────────────────────────────────
+class _AppBarBtn extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
-  final AppDesignTokens tokens;
+  final bool isDark;
+  final double size;
 
-  const _GlassIconButton({
+  const _AppBarBtn({
     required this.icon,
     required this.onTap,
-    required this.tokens,
+    required this.isDark,
+    this.size = 38,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 38,
-        height: 38,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Colors.white.withValues(alpha: 0.1),
-              Colors.white.withValues(alpha: 0.05),
-            ],
-          ),
-          border: Border.all(
-            color: Colors.white.withValues(alpha: 0.15),
-            width: 1,
-          ),
-        ),
-        child: ClipOval(
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-            child: Container(
-              color: Colors.white.withValues(alpha: 0.02),
-              child: Icon(icon, color: tokens.textMuted, size: 18),
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(size / 2),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(size / 2),
+        splashColor: Colors.grey.withValues(alpha: 0.2),
+        highlightColor: Colors.grey.withValues(alpha: 0.1),
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: Center(
+            child: Icon(
+              icon,
+              size: 20,
+              color: isDark ? Colors.white70 : Colors.black87,
             ),
           ),
         ),
@@ -1165,55 +1050,63 @@ class _GlassIconButton extends StatelessWidget {
   }
 }
 
-// ─── Glass Suggestion Chip ─────────────────────────────────────────────────────
-class _GlassSuggestionChip extends StatelessWidget {
+// ─── Suggestion Chip ───────────────────────────────────────────────────────────
+class _SuggestionChip extends StatelessWidget {
+  final IconData icon;
   final String text;
   final VoidCallback onTap;
   final AppDesignTokens tokens;
+  final bool isDark;
 
-  const _GlassSuggestionChip({
+  const _SuggestionChip({
+    required this.icon,
     required this.text,
     required this.onTap,
     required this.tokens,
+    required this.isDark,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              tokens.glowColor.withValues(alpha: 0.15),
-              tokens.tertiary.withValues(alpha: 0.1),
-            ],
+    return Material(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(24),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(24),
+        splashColor: tokens.glowColor.withValues(alpha: 0.12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+          decoration: BoxDecoration(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.07)
+                : Colors.black.withValues(alpha: 0.04),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.12)
+                  : Colors.black.withValues(alpha: 0.08),
+              width: 1,
+            ),
           ),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: tokens.glowColor.withValues(alpha: 0.3),
-            width: 1,
-          ),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(20),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-            child: Container(
-              color: Colors.white.withValues(alpha: 0.03),
-              child: Text(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                icon,
+                size: 15,
+                color: tokens.glowColor,
+              ),
+              const SizedBox(width: 7),
+              Text(
                 text,
-                style: GoogleFonts.outfit(
-                  color: tokens.glowColor.withValues(alpha: 0.9),
+                style: GoogleFonts.inter(
+                  color: isDark ? Colors.white.withValues(alpha: 0.87) : Colors.black87,
                   fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 0.2,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
-            ),
+            ],
           ),
         ),
       ),
@@ -1287,6 +1180,7 @@ class _VoiceCallDialogState extends State<_VoiceCallDialog>
   Widget build(BuildContext context) {
     final tokens = widget.tokens;
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
     return Dialog(
       backgroundColor: Colors.transparent,
@@ -1296,105 +1190,87 @@ class _VoiceCallDialogState extends State<_VoiceCallDialog>
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 30, sigmaY: 30),
           child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 40, horizontal: 28),
+            padding: const EdgeInsets.symmetric(vertical: 44, horizontal: 32),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  tokens.panelElevated.withValues(alpha: 0.8),
-                  tokens.panel.withValues(alpha: 0.6),
-                ],
-              ),
+              color: isDark
+                  ? Colors.black.withValues(alpha: 0.7)
+                  : Colors.white.withValues(alpha: 0.9),
               borderRadius: BorderRadius.circular(32),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.15),
-                width: 1.5,
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.1)
+                    : Colors.black.withValues(alpha: 0.06),
+                width: 1,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: tokens.glowColor.withValues(alpha: 0.2),
-                  blurRadius: 40,
-                  spreadRadius: 5,
-                ),
-              ],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Pulsing glass avatar
+                // Pulsing avatar
                 AnimatedBuilder(
                   animation: _pulseAnim,
                   builder: (_, child) => Transform.scale(
                     scale: _pulseAnim.value,
                     child: child,
                   ),
-                  child: Container(
-                    width: 100,
-                    height: 100,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          tokens.glowColor.withValues(alpha: 0.5),
-                          tokens.tertiary.withValues(alpha: 0.4),
-                        ],
-                      ),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.3),
-                        width: 2,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: tokens.glowColor.withValues(alpha: 0.5),
-                          blurRadius: 35,
-                          spreadRadius: 6,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Container(
+                        width: 120,
+                        height: 120,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: tokens.glowColor.withValues(alpha: 0.1),
                         ),
-                      ],
-                    ),
-                    child: ClipOval(
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                        child: Container(
-                          color: Colors.white.withValues(alpha: 0.08),
-                          child: const Icon(
-                            Icons.favorite_rounded,
-                            color: Colors.white,
+                      ),
+                      Container(
+                        width: 96,
+                        height: 96,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: tokens.glowColor.withValues(alpha: isDark ? 0.25 : 0.15),
+                          border: Border.all(
+                            color: tokens.glowColor.withValues(alpha: 0.7),
+                            width: 2.5,
+                          ),
+                        ),
+                        child: Center(
+                          child: Icon(
+                            Icons.auto_awesome_rounded,
+                            color: tokens.glowColor,
                             size: 42,
                           ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 24),
                 Text(
                   'Zero Two',
-                  style: GoogleFonts.outfit(
+                  style: GoogleFonts.inter(
                     color: theme.colorScheme.onSurface,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.3,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 StreamBuilder<String>(
                   stream: _timerStream,
                   initialData: '00:00',
                   builder: (_, snap) => Text(
                     snap.data ?? '00:00',
-                    style: GoogleFonts.outfit(
-                      color: tokens.textMuted.withValues(alpha: 0.8),
+                    style: GoogleFonts.inter(
+                      color: isDark ? Colors.white54 : Colors.black45,
                       fontSize: 15,
                       fontWeight: FontWeight.w500,
-                      letterSpacing: 1.5,
+                      letterSpacing: 2,
                     ),
                   ),
                 ),
-                const SizedBox(height: 36),
-                // Glass controls row
+                const SizedBox(height: 40),
+                // Controls row
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
@@ -1408,7 +1284,7 @@ class _VoiceCallDialogState extends State<_VoiceCallDialog>
                         setState(() => _muted = !_muted);
                       },
                     ),
-                    // End call (red)
+                    // End call button
                     GestureDetector(
                       onTap: () {
                         GameSoundsService.instance.playWrong();
@@ -1420,38 +1296,19 @@ class _VoiceCallDialogState extends State<_VoiceCallDialog>
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              const Color(0xFFFF5252).withValues(alpha: 0.9),
-                              const Color(0xFFD32F2F).withValues(alpha: 0.8),
-                            ],
-                          ),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.2),
-                            width: 1.5,
-                          ),
+                          color: const Color(0xFFEF4444),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFD32F2F).withValues(alpha: 0.5),
+                              color: const Color(0xFFEF4444).withValues(alpha: 0.4),
                               blurRadius: 20,
-                              spreadRadius: 3,
+                              offset: const Offset(0, 6),
                             ),
                           ],
                         ),
-                        child: ClipOval(
-                          child: BackdropFilter(
-                            filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-                            child: Container(
-                              color: Colors.white.withValues(alpha: 0.05),
-                              child: const Icon(
-                                Icons.call_end_rounded,
-                                color: Colors.white,
-                                size: 30,
-                              ),
-                            ),
-                          ),
+                        child: const Icon(
+                          Icons.call_end_rounded,
+                          color: Colors.white,
+                          size: 28,
                         ),
                       ),
                     ),
@@ -1495,61 +1352,48 @@ class _GlassCallBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTap: onTap,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
             width: 56,
             height: 56,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: active
-                  ? LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        tokens.glowColor.withValues(alpha: 0.3),
-                        tokens.tertiary.withValues(alpha: 0.2),
-                      ],
-                    )
-                  : LinearGradient(
-                      colors: [
-                        Colors.white.withValues(alpha: 0.08),
-                        Colors.white.withValues(alpha: 0.04),
-                      ],
-                    ),
+              color: active
+                  ? tokens.glowColor.withValues(alpha: 0.2)
+                  : (isDark
+                      ? Colors.white.withValues(alpha: 0.1)
+                      : Colors.black.withValues(alpha: 0.06)),
               border: Border.all(
                 color: active
-                    ? tokens.glowColor.withValues(alpha: 0.5)
-                    : Colors.white.withValues(alpha: 0.12),
+                    ? tokens.glowColor.withValues(alpha: 0.7)
+                    : (isDark
+                        ? Colors.white.withValues(alpha: 0.15)
+                        : Colors.black.withValues(alpha: 0.1)),
                 width: 1.5,
               ),
             ),
-            child: ClipOval(
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-                child: Container(
-                  color: Colors.white.withValues(alpha: 0.02),
-                  child: Icon(
-                    icon,
-                    color: active ? tokens.glowColor : tokens.textMuted,
-                    size: 24,
-                  ),
-                ),
-              ),
+            child: Icon(
+              icon,
+              color: active
+                  ? tokens.glowColor
+                  : (isDark ? Colors.white70 : Colors.black54),
+              size: 22,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             label,
-            style: GoogleFonts.outfit(
-              color: tokens.textMuted.withValues(alpha: 0.8),
+            style: GoogleFonts.inter(
+              color: isDark ? Colors.white54 : Colors.black45,
               fontSize: 11,
               fontWeight: FontWeight.w500,
-              letterSpacing: 0.3,
             ),
           ),
         ],
