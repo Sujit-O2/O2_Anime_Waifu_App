@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/games_gamification/game_progress_db.dart';
@@ -166,7 +165,7 @@ class _WordPuzzlePageState extends State<WordPuzzlePage> with SingleTickerProvid
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('WORD PUZZLE',
@@ -201,7 +200,7 @@ class _WordPuzzlePageState extends State<WordPuzzlePage> with SingleTickerProvid
               border: Border.all(color: Colors.white12),
             ),
             child: Text('💡 Hint: ${_current.hint}',
-                style: GoogleFonts.outfit(color: Colors.white54, fontSize: 13)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
           ),
           const SizedBox(height: 16),
           Row(children: [
@@ -238,7 +237,7 @@ class _WordPuzzlePageState extends State<WordPuzzlePage> with SingleTickerProvid
                 const SizedBox(height: 4),
                 Text('$attemptsLeft / $_maxWrong tries',
                     style: GoogleFonts.outfit(
-                        color: attemptsLeft <= 2 ? Colors.redAccent : Colors.white38,
+                        color: attemptsLeft <= 2 ? Colors.redAccent : Colors.white.withValues(alpha: 0.38),
                         fontSize: 12)),
                 if (_wrongGuesses > 0)
                   Text(
@@ -321,7 +320,7 @@ class _WordPuzzlePageState extends State<WordPuzzlePage> with SingleTickerProvid
                       child: Center(
                           child: Text(l,
                               style: GoogleFonts.outfit(
-                                  color: guessed ? Colors.white24 : Colors.white,
+                                  color: guessed ? Colors.white.withValues(alpha: 0.24) : Colors.white,
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold))),
                     ),
@@ -349,7 +348,7 @@ class _WordPuzzlePageState extends State<WordPuzzlePage> with SingleTickerProvid
                   color: color, fontSize: 15, fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
           Text(label,
-              style: GoogleFonts.outfit(color: Colors.white38, fontSize: 10)),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
         ]),
       );
 }

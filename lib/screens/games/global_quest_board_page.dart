@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
@@ -194,7 +193,7 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('GLOBAL QUEST BOARD',
@@ -271,7 +270,7 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
                                 Text(q['title'] as String? ?? '',
                                     style: GoogleFonts.outfit(
                                         color: done
-                                            ? Colors.white54
+                                            ? Colors.white.withValues(alpha: 0.54)
                                             : Colors.white,
                                         fontWeight: FontWeight.bold,
                                         fontSize: 13,
@@ -288,7 +287,7 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
                                   const SizedBox(width: 8),
                                   Text('$completions completed globally',
                                       style: GoogleFonts.outfit(
-                                          color: Colors.white24, fontSize: 10)),
+                                          color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
                                 ]),
                               ]),
                         ),

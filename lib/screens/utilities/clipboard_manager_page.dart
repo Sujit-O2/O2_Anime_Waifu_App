@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -81,14 +80,14 @@ class _ClipboardManagerPageState extends State<ClipboardManagerPage> {
       case 'phone':
         return Colors.greenAccent;
       default:
-        return Colors.white54;
+        return Colors.white.withValues(alpha: 0.54);
     }
   }
 
   void _addFromClipboard() async {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     if (data?.text == null || data!.text!.isEmpty) {
-      _snack('📋 Clipboard is empty', Colors.white38);
+      _snack('📋 Clipboard is empty', Colors.white.withValues(alpha: 0.38));
       return;
     }
     _addClip(data.text!);
@@ -102,7 +101,7 @@ class _ClipboardManagerPageState extends State<ClipboardManagerPage> {
 
   void _addClip(String text) {
     if (_clips.any((c) => c['text'] == text)) {
-      _snack('Already saved', Colors.white38);
+      _snack('Already saved', Colors.white.withValues(alpha: 0.38));
       return;
     }
     HapticFeedback.mediumImpact();
@@ -213,7 +212,7 @@ class _ClipboardManagerPageState extends State<ClipboardManagerPage> {
                       decoration: InputDecoration(
                           hintText: '🔍 Search clips...',
                           hintStyle: GoogleFonts.outfit(
-                              color: Colors.white30, fontSize: 12),
+                              color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
                           filled: true,
                           fillColor: Colors.white.withValues(alpha: 0.04),
                           border: OutlineInputBorder(
@@ -236,7 +235,7 @@ class _ClipboardManagerPageState extends State<ClipboardManagerPage> {
                       decoration: InputDecoration(
                           hintText: 'Type to add clip...',
                           hintStyle: GoogleFonts.outfit(
-                              color: Colors.white30, fontSize: 12),
+                              color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
                           filled: true,
                           fillColor: Colors.white.withValues(alpha: 0.04),
                           border: OutlineInputBorder(
@@ -315,7 +314,7 @@ class _ClipboardManagerPageState extends State<ClipboardManagerPage> {
                                     Text(
                                         '${type.toUpperCase()} • ${_timeAgo(clip['time'] as int)}',
                                         style: GoogleFonts.outfit(
-                                            color: Colors.white24, fontSize: 9)),
+                                            color: Colors.white.withValues(alpha: 0.24), fontSize: 9)),
                                   ])),
                               GestureDetector(
                                   onTap: () => _togglePin(realIdx),
@@ -325,7 +324,7 @@ class _ClipboardManagerPageState extends State<ClipboardManagerPage> {
                                           : Icons.push_pin_outlined,
                                       color: pinned
                                           ? Colors.amberAccent
-                                          : Colors.white24,
+                                          : Colors.white.withValues(alpha: 0.24),
                                       size: 16)),
                             ]),
                           ),

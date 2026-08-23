@@ -169,7 +169,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: Colors.black54,
-                            border: Border.all(color: Colors.white24),
+                            border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
                           ),
                           child: const Icon(
                             Icons.download_rounded,
@@ -192,7 +192,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: Colors.redAccent.withValues(alpha: 0.7),
-                            border: Border.all(color: Colors.white24),
+                            border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
                           ),
                           child: const Icon(
                             Icons.delete_rounded,
@@ -210,7 +210,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: Colors.black54,
-                            border: Border.all(color: Colors.white24),
+                            border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
                           ),
                           child: const Icon(
                             Icons.close,
@@ -227,7 +227,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
             const SizedBox(height: 8),
             Text(
               art.revisedPrompt,
-              style: GoogleFonts.outfit(color: Colors.white70, fontSize: 11),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 11),
               textAlign: TextAlign.center,
             ),
           ],
@@ -252,9 +252,9 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                   children: <Widget>[
                     IconButton(
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                       ),
                     ),
                     Expanded(
@@ -272,7 +272,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                           Text(
                             'Generate custom anime art.',
                             style: GoogleFonts.outfit(
-                              color: Colors.white54,
+                              color: Colors.white.withValues(alpha: 0.54),
                               fontSize: 12,
                             ),
                           ),
@@ -294,41 +294,48 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                   itemBuilder: (_, i) {
                     final p = _presets[i];
                     final isActive = _selectedStyle == p.suffix;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: Semantics(
-                        button: true,
-                        label: 'Art style ${p.label}',
-                        child: Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(16),
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              setState(() => _selectedStyle = p.suffix);
-                            },
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 200),
-                              curve: Curves.easeOutCubic,
-                              padding: const EdgeInsets.symmetric(horizontal: 14),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(16),
-                                color: isActive
-                                    ? V2Theme.primaryColor.withValues(alpha: 0.22)
-                                    : Colors.white.withValues(alpha: 0.05),
-                                border: Border.all(
+                    return GestureDetector(
+                      behavior: HitTestBehavior.translucent,
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        setState(() => _selectedStyle = p.suffix);
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: Semantics(
+                          button: true,
+                          label: 'Art style ${p.label}',
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(16),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                curve: Curves.easeOutCubic,
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 14),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(16),
                                   color: isActive
                                       ? V2Theme.primaryColor
-                                      : Colors.white10,
+                                          .withValues(alpha: 0.22)
+                                      : Colors.white.withValues(alpha: 0.05),
+                                  border: Border.all(
+                                    color: isActive
+                                        ? V2Theme.primaryColor
+                                        : Colors.white10,
+                                  ),
                                 ),
-                              ),
-                              child: Center(
-                                child: Text(
-                                  p.label,
-                                  style: GoogleFonts.outfit(
-                                    color: isActive ? Colors.white : Colors.white60,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
+                                child: Center(
+                                  child: Text(
+                                    p.label,
+                                    style: GoogleFonts.outfit(
+                                      color: isActive
+                                          ? Colors.white
+                                          : Colors.white.withValues(alpha: 0.60),
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -357,7 +364,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                         decoration: InputDecoration(
                           hintText: 'Describe your anime art...',
                           hintStyle: GoogleFonts.outfit(
-                            color: Colors.white38,
+                            color: Colors.white.withValues(alpha: 0.38),
                           ),
                           filled: true,
                           fillColor: Colors.white.withValues(alpha: 0.06),
@@ -453,7 +460,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                             Text(
                               'Type a prompt to generate art',
                               style: GoogleFonts.outfit(
-                                color: Colors.white70,
+                                color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -462,7 +469,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                             Text(
                               'Powered by advanced AI rendering models.',
                               style: GoogleFonts.outfit(
-                                color: Colors.white38,
+                                color: Colors.white.withValues(alpha: 0.38),
                                 fontSize: 12,
                               ),
                             ),
@@ -495,10 +502,10 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                                       fit: BoxFit.cover,
                                       errorBuilder: (_, __, ___) => Container(
                                         color: Colors.black45,
-                                        child: const Center(
+                                        child: Center(
                                           child: Icon(
                                             Icons.broken_image_rounded,
-                                            color: Colors.white38,
+                                            color: Colors.white.withValues(alpha: 0.38),
                                             size: 32,
                                           ),
                                         ),
@@ -519,7 +526,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                                             shape: BoxShape.circle,
                                             color: Colors.black54,
                                             border: Border.all(
-                                              color: Colors.white24,
+                                              color: Colors.white.withValues(alpha: 0.24),
                                             ),
                                           ),
                                           child: const Icon(
@@ -598,6 +605,3 @@ class _GeneratedArt {
   final String revisedPrompt;
   final DateTime timestamp;
 }
-
-
-

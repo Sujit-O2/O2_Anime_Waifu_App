@@ -141,9 +141,9 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
     final guardianColor = Color(guardian['color'] as int);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A1A),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0A0A1A),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('🛡️ Guardian Summon',
             style: GoogleFonts.orbitron(
                 color: const Color(0xFF8844FF), fontWeight: FontWeight.bold)),
@@ -188,20 +188,20 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
             Icon(
               guardian['icon'] as IconData,
               size: _summonActive ? 70 * _glowAnim.value : 50,
-              color: _summonActive ? color : Colors.white24,
+              color: _summonActive ? color : Colors.white.withValues(alpha: 0.24),
             ),
             const SizedBox(height: 8),
             Text(
               _summonActive ? _selectedGuardian : 'NO GUARDIAN',
               style: GoogleFonts.orbitron(
-                  color: _summonActive ? color : Colors.white24,
+                  color: _summonActive ? color : Colors.white.withValues(alpha: 0.24),
                   fontSize: 14,
                   fontWeight: FontWeight.bold),
             ),
             if (_summonActive) ...[
               const SizedBox(height: 6),
               Text('HP: $_summonHp  |  ${_lifespanSec}s left',
-                  style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
               const SizedBox(height: 4),
               Text('⚔️ Attacking enemies... +$_totalDamageDealt dmg total',
                   style: TextStyle(color: color, fontSize: 11)),
@@ -242,11 +242,11 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
                   border: Border.all(color: selected ? c : Colors.white12),
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Icon(g['icon'] as IconData, color: selected ? c : Colors.white38, size: 16),
+                  Icon(g['icon'] as IconData, color: selected ? c : Colors.white.withValues(alpha: 0.38), size: 16),
                   const SizedBox(width: 6),
                   Text(g['name'] as String,
                       style: TextStyle(
-                          color: selected ? Colors.white : Colors.white38,
+                          color: selected ? Colors.white : Colors.white.withValues(alpha: 0.38),
                           fontSize: 12)),
                 ]),
               ),
@@ -279,7 +279,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
           child: LinearProgressIndicator(
             value: _ultimateMeter / _maxMeter,
             minHeight: 12,
-            backgroundColor: const Color(0xFF222233),
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF8844FF)),
           ),
         ),
@@ -300,7 +300,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
           icon: const Icon(Icons.add_circle),
           label: const Text('CHARGE'),
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF222244),
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 14),
           ),
@@ -364,13 +364,13 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
             style: GoogleFonts.orbitron(
                 color: const Color(0xFF8844FF), fontSize: 11)),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           '• Choose your guardian type before summoning\n'
           '• Charge meter to 100% then summon\n'
           '• Guardian attacks enemies autonomously every 2s\n'
           '• Despawns after 20 seconds or when HP reaches 0\n'
           '• 2-minute cooldown — use wisely!',
-          style: TextStyle(color: Colors.white54, fontSize: 12, height: 1.6),
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12, height: 1.6),
         ),
       ]),
     );

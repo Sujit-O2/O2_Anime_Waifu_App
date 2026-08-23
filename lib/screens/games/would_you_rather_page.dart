@@ -137,9 +137,9 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
                         children: [
                           IconButton(
                             onPressed: () => Navigator.pop(context),
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.arrow_back_ios_new_rounded,
-                              color: Colors.white70,
+                              color: Colors.white.withValues(alpha: 0.7),
                             ),
                           ),
                           Expanded(
@@ -183,7 +183,7 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
                                   Text(
                                     'Decision board',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white70,
+                                      color: Colors.white.withValues(alpha: 0.7),
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -203,7 +203,7 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
                                   Text(
                                     'Keep voting through the deck and watch your session split drift between option A and option B.',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white60,
+                                      color: Colors.white.withValues(alpha: 0.60),
                                       fontSize: 12,
                                       height: 1.35,
                                     ),
@@ -235,7 +235,7 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
                                   Text(
                                     'Votes',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white54,
+                                      color: Colors.white.withValues(alpha: 0.54),
                                       fontSize: 11,
                                     ),
                                   ),
@@ -303,7 +303,7 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
                               Text(
                                 'Would you rather',
                                 style: GoogleFonts.outfit(
-                                  color: Colors.white38,
+                                  color: Colors.white.withValues(alpha: 0.38),
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -327,7 +327,7 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
                                   child: Text(
                                     'VS',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white38,
+                                      color: Colors.white.withValues(alpha: 0.38),
                                       fontSize: 12,
                                       fontWeight: FontWeight.w900,
                                     ),
@@ -358,7 +358,7 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
                                         Text(
                                           'Session split',
                                           style: GoogleFonts.outfit(
-                                            color: Colors.white24,
+                                            color: Colors.white.withValues(alpha: 0.24),
                                             fontSize: 11,
                                           ),
                                         ),
@@ -392,7 +392,7 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
                                   onPressed: _next,
                                   style: FilledButton.styleFrom(
                                     backgroundColor: V2Theme.surfaceLight,
-                                    foregroundColor: Colors.white70,
+                                    foregroundColor: Colors.white.withValues(alpha: 0.7),
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 32,
                                       vertical: 14,
@@ -479,8 +479,8 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
                   color: selected
                       ? Colors.white
                       : notSelected
-                          ? Colors.white38
-                          : Colors.white70,
+                          ? Colors.white.withValues(alpha: 0.38)
+                          : Colors.white.withValues(alpha: 0.7),
                   fontSize: 14,
                   height: 1.5,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,

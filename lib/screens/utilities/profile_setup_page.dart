@@ -71,7 +71,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
       lastDate: now,
       builder: (context, child) {
         return Theme(data: Theme.of(context).copyWith(
-          colorScheme: const ColorScheme.dark(primary: Color(0xFFFF4FA8)),
+          colorScheme: ColorScheme.dark(primary: Theme.of(context).colorScheme.primary),
         ), child: child!);
       },
     );
@@ -106,6 +106,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final accent = theme.colorScheme.primary;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -127,7 +128,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(4),
                       color: i <= _step
-                          ? const Color(0xFFFF4FA8)
+                          ? accent
                           : Colors.white.withValues(alpha: 0.15),
                     ),
                   )),
@@ -151,7 +152,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
                   'For weather and location-based features',
                   'For email tasks and account recovery'
                 ][_step],
-                style: GoogleFonts.outfit(color: Colors.white54, fontSize: 13),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 30),
@@ -172,13 +173,13 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
                     if (_step > 0)
                       TextButton(
                         onPressed: _prevStep,
-                        child: Text('Back', style: GoogleFonts.outfit(color: Colors.white54)),
+                        child: Text('Back', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
                       ),
                     const Spacer(),
                     ElevatedButton(
                       onPressed: _saving ? null : _nextStep,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFFFF4FA8),
+                        backgroundColor: accent,
                         foregroundColor: Colors.white,
                         padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -198,6 +199,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
   }
 
   Widget _buildStepContent() {
+    final accent = Theme.of(context).colorScheme.primary;
     switch (_step) {
       case 0: // Name
         return TextField(
@@ -207,7 +209,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
           textCapitalization: TextCapitalization.words,
           decoration: InputDecoration(
             hintText: 'Your name',
-            hintStyle: GoogleFonts.outfit(color: Colors.white30),
+            hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30)),
             filled: true,
             fillColor: Colors.white.withValues(alpha: 0.06),
             border: OutlineInputBorder(
@@ -220,7 +222,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: Color(0xFFFF4FA8), width: 2),
+              borderSide: BorderSide(color: accent, width: 2),
             ),
           ),
           onSubmitted: (_) => _nextStep(),
@@ -253,14 +255,14 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.cake_rounded, color: _dob != null ? const Color(0xFFFF4FA8) : Colors.white38, size: 28),
+                Icon(Icons.cake_rounded, color: _dob != null ? accent : Colors.white.withValues(alpha: 0.38), size: 28),
                 const SizedBox(width: 12),
                 Text(
                   _dob != null
                       ? '${_dob!.day}/${_dob!.month}/${_dob!.year}'
                       : 'Tap to select your birthday',
                   style: GoogleFonts.outfit(
-                    color: _dob != null ? Colors.white : Colors.white38,
+                    color: _dob != null ? Colors.white : Colors.white.withValues(alpha: 0.38),
                     fontSize: 16,
                   ),
                 ),
@@ -277,7 +279,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
           textCapitalization: TextCapitalization.words,
           decoration: InputDecoration(
             hintText: 'City, Country',
-            hintStyle: GoogleFonts.outfit(color: Colors.white30),
+            hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30)),
             filled: true,
             fillColor: Colors.white.withValues(alpha: 0.06),
             border: OutlineInputBorder(
@@ -290,7 +292,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: Color(0xFFFF4FA8), width: 2),
+              borderSide: BorderSide(color: accent, width: 2),
             ),
           ),
           onSubmitted: (_) => _nextStep(),
@@ -304,7 +306,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
           style: GoogleFonts.outfit(color: Colors.white, fontSize: 18),
           decoration: InputDecoration(
             hintText: 'your@email.com',
-            hintStyle: GoogleFonts.outfit(color: Colors.white30),
+            hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30)),
             filled: true,
             fillColor: Colors.white.withValues(alpha: 0.06),
             border: OutlineInputBorder(
@@ -317,7 +319,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: Color(0xFFFF4FA8), width: 2),
+              borderSide: BorderSide(color: accent, width: 2),
             ),
           ),
           onSubmitted: (_) => _nextStep(),
@@ -329,6 +331,7 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
   }
 
   Widget _genderOption(String label, IconData icon) {
+    final accent = Theme.of(context).colorScheme.primary;
     final selected = _gender == label;
     return GestureDetector(
       onTap: () { HapticFeedback.lightImpact(); setState(() => _gender = label); },
@@ -336,19 +339,19 @@ class _ProfileSetupPageState extends State<ProfileSetupPage>
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         decoration: BoxDecoration(
-          color: selected ? const Color(0xFFFF4FA8).withValues(alpha: 0.15) : Colors.white.withValues(alpha: 0.06),
+          color: selected ? accent.withValues(alpha: 0.15) : Colors.white.withValues(alpha: 0.06),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: selected ? const Color(0xFFFF4FA8) : Colors.white.withValues(alpha: 0.15),
+            color: selected ? accent : Colors.white.withValues(alpha: 0.15),
             width: selected ? 2 : 1,
           ),
         ),
         child: Row(
           children: [
-            Icon(icon, color: selected ? const Color(0xFFFF4FA8) : Colors.white54, size: 24),
+            Icon(icon, color: selected ? accent : Colors.white.withValues(alpha: 0.54), size: 24),
             const SizedBox(width: 14),
             Text(label, style: GoogleFonts.outfit(
-              color: selected ? Colors.white : Colors.white70,
+              color: selected ? Colors.white : Colors.white.withValues(alpha: 0.7),
               fontSize: 16,
               fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
             )),

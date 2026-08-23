@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:math';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -505,14 +504,14 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
 
           // ── Loading ──────────────────────────────────────────────────────
           if (_loading)
-            const Center(
+            Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CircularProgressIndicator(color: Color(0xFFFF4D8D)),
-                  SizedBox(height: 16),
+                  const CircularProgressIndicator(color: Color(0xFFFF4D8D)),
+                  const SizedBox(height: 16),
                   Text('Charting the stars, Darling~',
-                      style: TextStyle(color: Colors.white54, fontSize: 13)),
+                      style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
                 ],
               ),
             ),
@@ -535,8 +534,8 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
                           ),
-                          child: const Icon(Icons.arrow_back_ios_new,
-                              color: Colors.white60, size: 16),
+                          child: Icon(Icons.arrow_back_ios_new,
+                              color: Colors.white.withValues(alpha: 0.60), size: 16),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -561,7 +560,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
                             Text(
                               'Each star is a moment we shared, Darling~',
                               style: GoogleFonts.outfit(
-                                color: Colors.white38,
+                                color: Colors.white.withValues(alpha: 0.38),
                                 fontSize: 11,
                               ),
                             ),
@@ -623,7 +622,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
                         children: [
                           _legendItem(const Color(0xFFFF4D8D), 'Unlocked', true),
                           Container(width: 1, height: 28, color: Colors.white12),
-                          _legendItem(Colors.white38, 'Locked', false),
+                          _legendItem(Colors.white.withValues(alpha: 0.38), 'Locked', false),
                           Container(width: 1, height: 28, color: Colors.white12),
                           Column(
                             mainAxisSize: MainAxisSize.min,
@@ -636,7 +635,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
                                   )),
                               Text('Messages',
                                   style: GoogleFonts.outfit(
-                                    color: Colors.white38,
+                                    color: Colors.white.withValues(alpha: 0.38),
                                     fontSize: 10,
                                   )),
                             ],
@@ -654,10 +653,10 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
   }
 
   Widget _buildStarCard(_Star star) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
-      child: GestureDetector(
-        onTap: () => setState(() => _tappedIdx = null),
+    return GestureDetector(
+      onTap: () => setState(() => _tappedIdx = null),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 28),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeOut,
@@ -721,7 +720,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
                         Text(
                           star.title,
                           style: GoogleFonts.outfit(
-                            color: star.unlocked ? Colors.white : Colors.white38,
+                            color: star.unlocked ? Colors.white : Colors.white.withValues(alpha: 0.38),
                             fontSize: 15,
                             fontWeight: FontWeight.w800,
                           ),
@@ -751,7 +750,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
                           ? star.memory
                           : 'Keep talking to me to unlock this star, Darling~',
                       style: GoogleFonts.outfit(
-                        color: star.unlocked ? Colors.white70 : Colors.white24,
+                        color: star.unlocked ? Colors.white.withValues(alpha: 0.7) : Colors.white.withValues(alpha: 0.24),
                         fontSize: 12,
                         height: 1.4,
                       ),
@@ -785,7 +784,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
         ),
         const SizedBox(height: 4),
         Text(label,
-            style: GoogleFonts.outfit(color: Colors.white38, fontSize: 10)),
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
       ],
     );
   }

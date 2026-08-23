@@ -133,7 +133,7 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage> with SingleTi
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: Row(children: [
-            IconButton(icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white54, size: 20),
+            IconButton(icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white.withValues(alpha: 0.54), size: 20),
                 onPressed: () => Navigator.pop(context)),
             const Spacer(),
             Text('❓ 20 Questions', style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
@@ -176,16 +176,16 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage> with SingleTi
           Expanded(child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Text('Think of anything~', style: GoogleFonts.outfit(color: Colors.white70, fontSize: 20, fontWeight: FontWeight.w700)),
+              Text('Think of anything~', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 20, fontWeight: FontWeight.w700)),
               const SizedBox(height: 8),
-              Text('I\'ll try to guess it in 20 questions!', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 14)),
+              Text('I\'ll try to guess it in 20 questions!', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 14)),
               const SizedBox(height: 32),
               TextField(
                 controller: _topicCtrl,
                 style: GoogleFonts.outfit(color: Colors.white),
                 decoration: InputDecoration(
                   hintText: 'Type your secret word...',
-                  hintStyle: GoogleFonts.outfit(color: Colors.white30),
+                  hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30)),
                   filled: true,
                   fillColor: Colors.white.withValues(alpha: 0.07),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
@@ -218,8 +218,8 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage> with SingleTi
               border: Border.all(color: Colors.deepPurpleAccent.withValues(alpha: 0.4)),
             ),
             child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              Text('Questions left: $_questionsLeft', style: GoogleFonts.outfit(color: Colors.white70, fontSize: 13)),
-              Text('Your word: "$_topic"', style: GoogleFonts.outfit(color: Colors.white30, fontSize: 12, fontStyle: FontStyle.italic)),
+              Text('Questions left: $_questionsLeft', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13)),
+              Text('Your word: "$_topic"', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 12, fontStyle: FontStyle.italic)),
             ]),
           ),
           const SizedBox(height: 8),

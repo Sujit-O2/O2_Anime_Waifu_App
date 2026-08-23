@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -273,7 +272,7 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
               children: [
                 Row(
                   children: [
-                    Text(goal['icon'] ?? '', style: TextStyle(fontSize: 28, color: completed ? Colors.white30 : null)),
+                    Text(goal['icon'] ?? '', style: TextStyle(fontSize: 28, color: completed ? Colors.white.withValues(alpha: 0.30) : null)),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(

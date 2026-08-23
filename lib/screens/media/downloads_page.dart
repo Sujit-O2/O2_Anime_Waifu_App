@@ -5,7 +5,6 @@ import 'package:anime_waifu/widgets/app_cached_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -126,7 +125,7 @@ class _DownloadsPageState extends State<DownloadsPage>
                   _gridView
                       ? Icons.grid_view_rounded
                       : Icons.view_list_rounded,
-                  color: Colors.white60,
+                  color: Colors.white.withValues(alpha: 0.60),
                   size: 18)),
         ),
       ],
@@ -156,7 +155,7 @@ class _DownloadsPageState extends State<DownloadsPage>
                       backgroundColor:
                           Colors.white.withValues(alpha: 0.05),
                       labelStyle: TextStyle(
-                        color: isSelected ? Colors.white : Colors.white70,
+                        color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.7),
                       ),
                     ),
                   );
@@ -182,10 +181,10 @@ class _DownloadsPageState extends State<DownloadsPage>
                 cursorColor: Colors.greenAccent,
                 decoration: InputDecoration(
                     hintText: 'Search downloads...',
-                    hintStyle: GoogleFonts.outfit(color: Colors.white24),
+                    hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
                     border: InputBorder.none,
-                    icon: const Icon(Icons.search,
-                        color: Colors.white30, size: 18)),
+                    icon: Icon(Icons.search,
+                        color: Colors.white.withValues(alpha: 0.30), size: 18)),
               ),
             ),
           ),
@@ -222,7 +221,7 @@ class _DownloadsPageState extends State<DownloadsPage>
                       const SizedBox(width: 6),
                       Text('Storage Used',
                           style: GoogleFonts.outfit(
-                              color: Colors.white54, fontSize: 11)),
+                              color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
                       const Spacer(),
                       Text(_totalSize,
                           style: GoogleFonts.outfit(
@@ -317,7 +316,7 @@ class _DownloadsPageState extends State<DownloadsPage>
                 style: GoogleFonts.outfit(
                     color: color, fontSize: 11, fontWeight: FontWeight.w700)),
             Text(label,
-                style: GoogleFonts.outfit(color: Colors.white30, fontSize: 8)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 8)),
           ]),
         ),
       );
@@ -459,12 +458,12 @@ class _DownloadsPageState extends State<DownloadsPage>
                     Text(
                         '${item.type == 'manga' ? '📖' : '📺'} ${item.type.toUpperCase()}',
                         style: GoogleFonts.outfit(
-                            color: Colors.white38, fontSize: 10)),
+                            color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
                     if (item.pageCount > 0) ...[
                       const SizedBox(width: 6),
                       Text('· ${item.pageCount} pages',
                           style: GoogleFonts.outfit(
-                              color: Colors.white30, fontSize: 10)),
+                              color: Colors.white.withValues(alpha: 0.30), fontSize: 10)),
                     ],
                   ]),
                 ])),
@@ -479,19 +478,19 @@ class _DownloadsPageState extends State<DownloadsPage>
     showDialog(
         context: context,
         builder: (_) => AlertDialog(
-              backgroundColor: const Color(0xFF1A1A2E),
+              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20)),
               title: Text('Delete Download?',
                   style: GoogleFonts.outfit(
                       color: Colors.white, fontWeight: FontWeight.w800)),
               content: Text('Remove "${item.title}" from offline storage?',
-                  style: GoogleFonts.outfit(color: Colors.white54)),
+                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
               actions: [
                 TextButton(
                     onPressed: () => Navigator.pop(context),
                     child: Text('Cancel',
-                        style: GoogleFonts.outfit(color: Colors.white54))),
+                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54)))),
                 TextButton(
                   onPressed: () {
                     Navigator.pop(context);

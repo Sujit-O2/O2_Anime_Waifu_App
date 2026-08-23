@@ -119,8 +119,8 @@ class _SpinnerWheelPageState extends State<SpinnerWheelPage>
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: Colors.white12),
                   ),
-                  child: const Icon(Icons.arrow_back_ios_new,
-                      color: Colors.white60, size: 16),
+                  child: Icon(Icons.arrow_back_ios_new,
+                      color: Colors.white.withValues(alpha: 0.60), size: 16),
                 ),
               ),
               const SizedBox(width: 12),
@@ -224,25 +224,29 @@ class _SpinnerWheelPageState extends State<SpinnerWheelPage>
             ),
 
           // Spin button
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 14, 24, 8),
-            child: SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _spinning ? null : _spin,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.pinkAccent,
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor:
-                      Colors.pinkAccent.withValues(alpha: 0.3),
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14)),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+          GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTap: _spinning ? null : _spin,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 14, 24, 8),
+              child: SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: _spinning ? null : _spin,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.pinkAccent,
+                    foregroundColor: Colors.white,
+                    disabledBackgroundColor:
+                        Colors.pinkAccent.withValues(alpha: 0.3),
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14)),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                  child: Text(_spinning ? 'Spinning...' : 'SPIN!',
+                      style: GoogleFonts.outfit(
+                          fontSize: 16, fontWeight: FontWeight.w900)),
                 ),
-                child: Text(_spinning ? 'Spinning...' : 'SPIN!',
-                    style: GoogleFonts.outfit(
-                        fontSize: 16, fontWeight: FontWeight.w900)),
               ),
             ),
           ),
@@ -263,7 +267,7 @@ class _SpinnerWheelPageState extends State<SpinnerWheelPage>
                       decoration: InputDecoration(
                         hintText: 'Add option...',
                         hintStyle: GoogleFonts.outfit(
-                            color: Colors.white30, fontSize: 12),
+                            color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
                         filled: true,
                         fillColor: Colors.white.withValues(alpha: 0.05),
                         border: OutlineInputBorder(

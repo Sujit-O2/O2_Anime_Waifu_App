@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/games_gamification/game_progress_db.dart';
@@ -211,9 +210,9 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
                   children: <Widget>[
                     IconButton(
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                       ),
                     ),
                     Expanded(
@@ -231,7 +230,7 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
                           Text(
                             'Guess the mysterious anime using clues',
                             style: GoogleFonts.outfit(
-                              color: Colors.white54,
+                              color: Colors.white.withValues(alpha: 0.54),
                               fontSize: 12,
                             ),
                           ),
@@ -449,7 +448,7 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
             Text(
               label,
               style: GoogleFonts.outfit(
-                color: Colors.white60,
+                color: Colors.white.withValues(alpha: 0.60),
                 fontSize: 11,
               ),
             ),
@@ -534,7 +533,7 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
             Text(
               label,
               style: GoogleFonts.outfit(
-                color: Colors.white54,
+                color: Colors.white.withValues(alpha: 0.54),
                 fontSize: 10,
               ),
             ),

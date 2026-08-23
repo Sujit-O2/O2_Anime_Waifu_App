@@ -54,6 +54,8 @@ class PrefsKeys {
   // Advanced Settings
   static const String liteModeEnabled = 'lite_mode_enabled_v1';
   static const String appLockEnabled = 'app_lock_enabled';
+  static const String appLockPin = 'app_lock_pin';
+  static const String appLockPinFallback = 'app_lock_pin_fallback';
   static const String advancedMemoryLimit = 'flutter.advanced_memory_limit';
   static const String advancedDebugLogs = 'flutter.advanced_debug_logs';
   static const String advancedStrictWake = 'flutter.advanced_strict_wake';
@@ -159,7 +161,10 @@ class AppLimits {
 class SecurityConfig {
   // Vault key derived from app identity — stable across years.
   // Uses a fixed salt + app identity so the key never changes.
-  static const String vaultEncryptionKey = 'o2-waifu-stable-vault-sec-v2';
+  // IMPORTANT: In production, this should be loaded from secure storage
+  // (Android Keystore / iOS Keychain) or environment variables.
+  static String get vaultEncryptionKey =>
+      const String.fromEnvironment('VAULT_KEY', defaultValue: 'o2-waifu-stable-vault-sec-v2');
 
   // Audit events
   static const String auditPinSet = 'pin_set';
@@ -234,12 +239,18 @@ class PrefsCache {
   PrefsCache._();
   static SharedPreferences? _prefs;
   static SharedPreferences get instance {
-    assert(_prefs != null, 'PrefsCache not initialized — call PrefsCache.ensureInitialized() first');
+    if (_prefs == null) {
+      throw StateError('PrefsCache not initialized — call PrefsCache.ensureInitialized() first');
+    }
     return _prefs!;
   }
   static Future<SharedPreferences> ensureInitialized() async {
     _prefs ??= await SharedPreferences.getInstance();
     return _prefs!;
+  }
+  /// Reset the cached instance (used in tests).
+  static void reset() {
+    _prefs = null;
   }
 }
 

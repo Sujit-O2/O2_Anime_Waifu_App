@@ -1,0 +1,741 @@
+import 'dart:convert';
+import 'dart:math' as math;
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/services/launcher/android_bridge.dart';
+import 'package:anime_waifu/widgets/launcher/app_icon.dart';
+import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+
+class ScreenTimeTrackerWidget extends StatefulWidget {
+  const ScreenTimeTrackerWidget({super.key});
+
+  @override
+  State<ScreenTimeTrackerWidget> createState() =>
+      _ScreenTimeTrackerWidgetState();
+}
+
+class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  late final AnimationController _controller;
+
+  static const List<Color> _appColors = [
+    Color(0xFFEF4444), Color(0xFFE11D48), Color(0xFFF59E0B),
+    Color(0xFF10B981), Color(0xFF3B82F6), Color(0xFF8B5CF6),
+    Color(0xFFEC4899), Color(0xFF06B6D4), Color(0xFF14B8A6),
+    Color(0xFFF97316), Color(0xFFA855F7), Color(0xFF22C55E),
+  ];
+
+  UsageStatsData _data = UsageStatsData.empty();
+  bool _loading = true;
+  bool _expanded = false;
+  bool _bridgeFailed = false;
+  Map<String, int> _goals = {};
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 1200),
+      vsync: this,
+    );
+    _loadGoals();
+    _loadData();
+  }
+
+  Future<void> _loadGoals() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString('screen_time_goals') ?? '{}';
+    final decoded = Map<String, dynamic>.from(
+      const JsonDecoder().convert(raw) as Map,
+    );
+    setState(() {
+      _goals = decoded.map((k, v) => MapEntry(k, (v as num).toInt()));
+    });
+  }
+
+  Future<void> _saveGoals() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('screen_time_goals', const JsonEncoder().convert(_goals));
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _loadData();
+  }
+
+  Future<void> _loadData() async {
+    try {
+      final data = await AndroidBridge.instance.getUsageStats();
+      if (!mounted) return;
+      if (data.hasPermission || data.todayMs > 0 || data.apps.isNotEmpty) {
+        setState(() {
+          _data = data;
+          _loading = false;
+          _bridgeFailed = false;
+        });
+        _controller.forward(from: 0);
+      } else {
+        setState(() {
+          _bridgeFailed = false;
+          _loading = false;
+          _data = data;
+        });
+      }
+    } catch (_) {
+      if (mounted) setState(() {
+        _loading = false;
+        _bridgeFailed = true;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  List<String> get _dayLabels {
+    const names = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    final today = DateTime.now();
+    return List.generate(7, (i) {
+      final d = today.subtract(Duration(days: 6 - i));
+      return names[d.weekday - 1];
+    });
+  }
+
+  String _fmtDuration(int ms) {
+    final totalMin = ms ~/ 60000;
+    if (totalMin < 1) return '<1m';
+    final h = totalMin ~/ 60;
+    final m = totalMin % 60;
+    if (h == 0) return '${m}m';
+    if (m == 0) return '${h}h';
+    return '${h}h ${m}m';
+  }
+
+  void _showGoalPicker(String packageName, String appName, int currentMs) {
+    final currentGoal = _goals[packageName] ?? 60;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => _GoalPickerSheet(
+        appName: appName,
+        currentMs: currentMs,
+        currentGoalMin: currentGoal,
+        onSave: (minutes) {
+          setState(() {
+            _goals[packageName] = minutes;
+          });
+          _saveGoals();
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PremiumGlassCard(
+      accentColor: GlassAccents.pink,
+      child: _loading
+          ? _buildLoading()
+          : _bridgeFailed
+              ? _buildBridgeError()
+              : !_data.hasPermission
+                  ? _buildPermissionPrompt()
+                  : _buildContent(),
+    );
+  }
+
+  Widget _buildBridgeError() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildHeader(),
+        const SizedBox(height: 16),
+        Center(
+          child: Icon(Icons.cloud_off_rounded, color: Colors.white.withValues(alpha: 0.35), size: 28),
+        ),
+        const SizedBox(height: 8),
+        Center(
+          child: Text('Usage stats unavailable',
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.5), fontSize: 11)),
+        ),
+        const SizedBox(height: 4),
+        Center(
+          child: GestureDetector(
+            onTap: () { setState(() => _loading = true); _loadData(); },
+            child: Text('Tap to retry',
+              style: GoogleFonts.outfit(color: const Color(0xFFEC4899).withValues(alpha: 0.7), fontSize: 10, fontWeight: FontWeight.w600)),
+          ),
+        ),
+        const SizedBox(height: 4),
+      ],
+    );
+  }
+
+  Widget _buildHeader() {
+    return Row(
+      children: [
+        Container(
+          width: 22,
+          height: 22,
+          decoration: BoxDecoration(
+            color: const Color(0xFFEC4899).withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Icon(
+            Icons.screen_lock_portrait_rounded,
+            color: const Color(0xFFEC4899).withValues(alpha: 0.8),
+            size: 13,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(
+          'SCREEN TIME',
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.4),
+            fontSize: 9,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 2,
+          ),
+        ),
+        const Spacer(),
+        Text(
+          '${_data.weeklyHours.toStringAsFixed(1)}h / wk',
+          style: GoogleFonts.orbitron(
+            color: const Color(0xFFEC4899).withValues(alpha: 0.7),
+            fontSize: 10,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLoading() {
+    return SizedBox(
+      height: 120,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildHeader(),
+          const Spacer(),
+          Center(
+            child: SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                valueColor: AlwaysStoppedAnimation(
+                  const Color(0xFFEC4899).withValues(alpha: 0.6),
+                ),
+              ),
+            ),
+          ),
+          const Spacer(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPermissionPrompt() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildHeader(),
+        const SizedBox(height: 16),
+        Center(
+          child: Icon(
+            Icons.bar_chart_rounded,
+            color: const Color(0xFFEC4899).withValues(alpha: 0.5),
+            size: 34,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          'See your real screen time',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.8),
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Grant Usage Access to track daily usage and your most-used apps.',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.4),
+            fontSize: 11,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Center(
+          child: GestureDetector(
+            onTap: () {
+              HapticFeedback.lightImpact();
+              AndroidBridge.instance.openUsageAccessSettings();
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFEC4899), Color(0xFF8B5CF6)],
+                ),
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFFEC4899).withValues(alpha: 0.3),
+                    blurRadius: 12,
+                    spreadRadius: -2,
+                  ),
+                ],
+              ),
+              child: Text(
+                'Grant Access',
+                style: GoogleFonts.outfit(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
+      ],
+    );
+  }
+
+  Widget _buildContent() {
+    final apps = _data.apps;
+    final visibleApps = _expanded ? apps : apps.take(4).toList();
+    final maxDaily = _data.dailyMs.fold<int>(0, math.max);
+    final labels = _dayLabels;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildHeader(),
+        const SizedBox(height: 12),
+
+        Center(
+          child: Text(
+            '${_fmtDuration(_data.todayMs)} today',
+            style: GoogleFonts.orbitron(
+              color: Colors.white.withValues(alpha: 0.85),
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+
+        AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) {
+            final t = Curves.easeOutCubic.transform(_controller.value);
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: List.generate(7, (i) {
+                final isToday = i == 6;
+                final ratio = maxDaily > 0 ? _data.dailyMs[i] / maxDaily : 0.0;
+                final height = ratio * 50 * t;
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 14,
+                      height: height.clamp(0.0, 50),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
+                          colors: isToday
+                              ? [
+                                  const Color(0xFFEC4899),
+                                  const Color(0xFF8B5CF6),
+                                ]
+                              : [
+                                  Colors.white.withValues(alpha: 0.15),
+                                  Colors.white.withValues(alpha: 0.06),
+                                ],
+                        ),
+                        borderRadius: BorderRadius.circular(4),
+                        boxShadow: isToday
+                            ? [
+                                BoxShadow(
+                                  color: const Color(0xFFEC4899)
+                                      .withValues(alpha: 0.3),
+                                  blurRadius: 6,
+                                  spreadRadius: -2,
+                                ),
+                              ]
+                            : null,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      labels[i],
+                      style: GoogleFonts.outfit(
+                        color: isToday
+                            ? const Color(0xFFEC4899).withValues(alpha: 0.8)
+                            : Colors.white.withValues(alpha: 0.3),
+                        fontSize: 9,
+                        fontWeight:
+                            isToday ? FontWeight.w700 : FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                );
+              }),
+            );
+          },
+        ),
+        const SizedBox(height: 12),
+
+        if (apps.isEmpty)
+          Center(
+            child: Text(
+              'No app usage recorded today yet',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.35),
+                fontSize: 11,
+              ),
+            ),
+          )
+        else ...[
+          ...visibleApps.asMap().entries.map((entry) {
+            final idx = entry.key;
+            final app = entry.value;
+            final color = _appColors[idx % _appColors.length];
+            final fraction = _data.todayMs > 0 ? app.ms / _data.todayMs : 0.0;
+            final goalMin = _goals[app.packageName];
+            final exceeded = goalMin != null && app.ms > goalMin * 60000;
+            final nearLimit = goalMin != null && app.ms > goalMin * 60000 * 0.8;
+
+            return GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () => _showGoalPicker(app.packageName, app.name, app.ms),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 7),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 14,
+                      child: Text(
+                        '${idx + 1}',
+                        style: GoogleFonts.orbitron(
+                          color: color.withValues(alpha: 0.7),
+                          fontSize: 9,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    AppIcon(
+                      name: app.name,
+                      packageName: app.packageName,
+                      size: 18,
+                      borderRadius: 5,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        app.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.7),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                    if (goalMin != null) ...[
+                      const SizedBox(width: 4),
+                      Icon(
+                        exceeded
+                            ? Icons.warning_amber_rounded
+                            : nearLimit
+                                ? Icons.timer_rounded
+                                : Icons.flag_rounded,
+                        size: 11,
+                        color: exceeded
+                            ? LauncherColors.red
+                            : nearLimit
+                                ? LauncherColors.gold
+                                : Colors.white38,
+                      ),
+                    ],
+                    const SizedBox(width: 6),
+                    Container(
+                      width: 44,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.06),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                      child: FractionallySizedBox(
+                        alignment: Alignment.centerLeft,
+                        widthFactor: fraction.clamp(0.02, 1.0),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                exceeded ? LauncherColors.red : color,
+                                exceeded ? LauncherColors.red.withValues(alpha: 0.5) : color.withValues(alpha: 0.5),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    SizedBox(
+                      width: 48,
+                      child: Text(
+                        _fmtDuration(app.ms),
+                        textAlign: TextAlign.right,
+                        style: GoogleFonts.orbitron(
+                          color: exceeded
+                              ? LauncherColors.red.withValues(alpha: 0.9)
+                              : color.withValues(alpha: 0.8),
+                          fontSize: 9,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }),
+
+          if (apps.length > 4)
+            Center(
+              child: GestureDetector(
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  setState(() => _expanded = !_expanded);
+                },
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        _expanded
+                            ? 'Show less'
+                            : 'Show all ${apps.length} apps',
+                        style: GoogleFonts.outfit(
+                          color: const Color(0xFFEC4899).withValues(alpha: 0.7),
+                          fontSize: 10,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Icon(
+                        _expanded
+                            ? Icons.keyboard_arrow_up_rounded
+                            : Icons.keyboard_arrow_down_rounded,
+                        color: const Color(0xFFEC4899).withValues(alpha: 0.7),
+                        size: 16,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              'Tap any app to set a daily time limit',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.25),
+                  fontSize: 9,
+                ),
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+class _GoalPickerSheet extends StatefulWidget {
+  final String appName;
+  final int currentMs;
+  final int currentGoalMin;
+  final ValueChanged<int> onSave;
+
+  const _GoalPickerSheet({
+    required this.appName,
+    required this.currentMs,
+    required this.currentGoalMin,
+    required this.onSave,
+  });
+
+  @override
+  State<_GoalPickerSheet> createState() => _GoalPickerSheetState();
+}
+
+class _GoalPickerSheetState extends State<_GoalPickerSheet> {
+  late double _value;
+  late TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _value = widget.currentGoalMin.toDouble();
+    _controller = TextEditingController(text: widget.currentGoalMin.toString());
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final h = _value ~/ 60;
+    final m = (_value % 60).toInt();
+    final label = h > 0 ? '${h}h ${m}m' : '${m}m';
+
+    return Container(
+      margin: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            const Color(0xFF1A1025).withValues(alpha: 0.98),
+            const Color(0xFF0D0A14).withValues(alpha: 0.98),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: const Color(0xFFEC4899).withValues(alpha: 0.15),
+          width: 0.5,
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            'Daily limit for ${widget.appName}',
+            style: GoogleFonts.outfit(
+              color: Colors.white,
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Currently: ${widget.currentMs > 0 ? '${widget.currentMs ~/ 60000}m used today' : 'No usage yet'}',
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.4),
+              fontSize: 11,
+            ),
+          ),
+          const SizedBox(height: 20),
+          Text(
+            label,
+            style: GoogleFonts.orbitron(
+              color: const Color(0xFFEC4899),
+              fontSize: 36,
+              fontWeight: FontWeight.w300,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Slider(
+            value: _value,
+            min: 5,
+            max: 480,
+            divisions: 95,
+            activeColor: const Color(0xFFEC4899),
+            inactiveColor: Colors.white.withValues(alpha: 0.1),
+            onChanged: (v) {
+              setState(() {
+                _value = v.roundToDouble();
+                _controller.text = _value.toInt().toString();
+              });
+            },
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('5m', style: GoogleFonts.outfit(fontSize: 10, color: Colors.white38)),
+              Text('8h', style: GoogleFonts.outfit(fontSize: 10, color: Colors.white38)),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                    ),
+                    child: Center(
+                      child: Text(
+                        'Cancel',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.5),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: GestureDetector(
+                  onTap: () {
+                    widget.onSave(_value.toInt());
+                    Navigator.pop(context);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFFEC4899), Color(0xFF8B5CF6)],
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Center(
+                      child: Text(
+                        'Set limit',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}

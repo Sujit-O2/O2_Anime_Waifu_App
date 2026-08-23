@@ -5,7 +5,6 @@ import 'package:anime_waifu/widgets/app_cached_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -134,8 +133,8 @@ class _WatchlistPageState extends State<WatchlistPage>
                             color: Colors.white.withValues(alpha: 0.06),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: Colors.white12)),
-                        child: const Icon(Icons.arrow_back_ios_new,
-                            color: Colors.white60, size: 16)),
+                        child: Icon(Icons.arrow_back_ios_new,
+                            color: Colors.white.withValues(alpha: 0.60), size: 16)),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -167,7 +166,7 @@ class _WatchlistPageState extends State<WatchlistPage>
                             _gridView
                                 ? Icons.grid_view_rounded
                                 : Icons.view_list_rounded,
-                            color: Colors.white60,
+                            color: Colors.white.withValues(alpha: 0.60),
                             size: 18)),
                   ),
                 ]),
@@ -190,10 +189,10 @@ class _WatchlistPageState extends State<WatchlistPage>
                     cursorColor: Colors.pinkAccent,
                     decoration: InputDecoration(
                         hintText: 'Search watchlist...',
-                        hintStyle: GoogleFonts.outfit(color: Colors.white24),
+                        hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
                         border: InputBorder.none,
-                        icon: const Icon(Icons.search,
-                            color: Colors.white30, size: 18)),
+                        icon: Icon(Icons.search,
+                            color: Colors.white.withValues(alpha: 0.30), size: 18)),
                   ),
                 ),
               ),
@@ -210,7 +209,7 @@ class _WatchlistPageState extends State<WatchlistPage>
                   indicatorColor: Colors.pinkAccent,
                   indicatorSize: TabBarIndicatorSize.label,
                   labelColor: Colors.pinkAccent,
-                  unselectedLabelColor: Colors.white38,
+                  unselectedLabelColor: Colors.white.withValues(alpha: 0.38),
                   labelStyle: GoogleFonts.outfit(
                       fontSize: 12, fontWeight: FontWeight.w700),
                   dividerColor: Colors.transparent,
@@ -256,10 +255,10 @@ class _WatchlistPageState extends State<WatchlistPage>
         const Icon(Icons.favorite_border, color: Colors.white12, size: 64),
         const SizedBox(height: 12),
         Text(_searchQuery.isNotEmpty ? 'No matching $type' : 'No favorites yet',
-            style: GoogleFonts.outfit(color: Colors.white30, fontSize: 14)),
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 14)),
         const SizedBox(height: 4),
         Text('Tap ❤️ on any $type to save it here',
-            style: GoogleFonts.outfit(color: Colors.white24, fontSize: 11)),
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 11)),
       ]));
     }
 
@@ -427,7 +426,7 @@ class _WatchlistPageState extends State<WatchlistPage>
                   Text(
                       '${item.type == 'manga' ? '📖' : '📺'} ${item.type.toUpperCase()}',
                       style: GoogleFonts.outfit(
-                          color: Colors.white38, fontSize: 10)),
+                          color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
                 ])),
             const Icon(Icons.favorite, color: Colors.pinkAccent, size: 20),
           ]),
@@ -440,19 +439,19 @@ class _WatchlistPageState extends State<WatchlistPage>
     showDialog(
         context: context,
         builder: (_) => AlertDialog(
-              backgroundColor: const Color(0xFF1A1A2E),
+              backgroundColor: Theme.of(context).scaffoldBackgroundColor,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20)),
               title: Text('Remove from Watchlist?',
                   style: GoogleFonts.outfit(
                       color: Colors.white, fontWeight: FontWeight.w800)),
               content: Text('Remove "${item.title}" from your favorites?',
-                  style: GoogleFonts.outfit(color: Colors.white54)),
+                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
               actions: [
                 TextButton(
                     onPressed: () => Navigator.pop(context),
                     child: Text('Cancel',
-                        style: GoogleFonts.outfit(color: Colors.white54))),
+                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54)))),
                 TextButton(
                   onPressed: () {
                     Navigator.pop(context);

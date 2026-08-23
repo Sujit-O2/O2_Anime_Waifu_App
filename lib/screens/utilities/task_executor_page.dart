@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// System Command Brain / Task Executor — Let AI execute system-level tasks.
@@ -106,7 +105,7 @@ class _TaskExecutorPageState extends State<TaskExecutorPage> {
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent, elevation: 0,
-        leading: IconButton(icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70), onPressed: () => Navigator.pop(context)),
+        leading: IconButton(icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)), onPressed: () => Navigator.pop(context)),
         title: Text('TASK EXECUTOR', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w800, letterSpacing: 1.5)),
         centerTitle: true,
       ),
@@ -125,7 +124,7 @@ class _TaskExecutorPageState extends State<TaskExecutorPage> {
                 padding: const EdgeInsets.only(right: 6),
                 child: ActionChip(
                   avatar: Text(p['icon']?.toString() ?? '', style: const TextStyle(fontSize: 14)),
-                  label: Text(p['cmd']?.toString() ?? '', style: GoogleFonts.outfit(color: Colors.white70, fontSize: 10)),
+                  label: Text(p['cmd']?.toString() ?? '', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 10)),
                   backgroundColor: Colors.greenAccent.withValues(alpha: 0.08),
                   side: BorderSide(color: Colors.greenAccent.withValues(alpha: 0.2)),
                   onPressed: () => _execute(p['cmd']?.toString() ?? ''),
@@ -144,7 +143,7 @@ class _TaskExecutorPageState extends State<TaskExecutorPage> {
                   const SizedBox(height: 8),
                   Text('System Command Brain', style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 4),
-                  Text('Tell me what to do — I\'ll execute it', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 12)),
+                  Text('Tell me what to do — I\'ll execute it', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
                 ]))
               : ListView.builder(
                   key: const ValueKey('task_history'),
@@ -168,7 +167,7 @@ class _TaskExecutorPageState extends State<TaskExecutorPage> {
                           Expanded(child: Text('> ${h['command']}', style: GoogleFonts.firaCode(color: Colors.greenAccent, fontSize: 12, fontWeight: FontWeight.w600))),
                         ]),
                         const SizedBox(height: 6),
-                        Text(h['response'], style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12)),
+                        Text(h['response'], style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
                         const SizedBox(height: 8),
                         ...steps.asMap().entries.map((e) => Padding(
                           padding: const EdgeInsets.only(bottom: 3),
@@ -179,7 +178,7 @@ class _TaskExecutorPageState extends State<TaskExecutorPage> {
                               child: Center(child: Text('${e.key + 1}', style: GoogleFonts.outfit(color: Colors.greenAccent, fontSize: 9, fontWeight: FontWeight.w800))),
                             ),
                             const SizedBox(width: 8),
-                            Text(e.value, style: GoogleFonts.firaCode(color: Colors.white54, fontSize: 11)),
+                            Text(e.value, style: GoogleFonts.firaCode(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
                           ]),
                         )),
                         const SizedBox(height: 6),
@@ -211,7 +210,7 @@ class _TaskExecutorPageState extends State<TaskExecutorPage> {
               onSubmitted: _execute,
               style: GoogleFonts.firaCode(color: Colors.white, fontSize: 13),
               cursorColor: Colors.greenAccent,
-              decoration: InputDecoration(hintText: 'create react project with auth...', hintStyle: GoogleFonts.firaCode(color: Colors.white24, fontSize: 12), border: InputBorder.none),
+              decoration: InputDecoration(hintText: 'create react project with auth...', hintStyle: GoogleFonts.firaCode(color: Colors.white.withValues(alpha: 0.24), fontSize: 12), border: InputBorder.none),
             )),
             if (_executing)
               const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.greenAccent))

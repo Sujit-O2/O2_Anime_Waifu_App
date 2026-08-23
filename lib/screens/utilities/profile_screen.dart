@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/games_gamification/achievements_service.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -49,6 +49,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final accent = theme.colorScheme.primary;
     final user = FirebaseAuth.instance.currentUser;
     final affection = AffectionService.instance;
     final achievements = AchievementsService.instance;
@@ -67,7 +69,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -81,8 +83,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         centerTitle: true,
       ),
       body: _loading
-          ? const Center(
-              child: CircularProgressIndicator(color: Colors.pinkAccent))
+          ? Center(
+              child: CircularProgressIndicator(color: accent))
           : SingleChildScrollView(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -109,7 +111,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: Colors.pinkAccent.withValues(alpha: 0.2),
+                                color: accent.withValues(alpha: 0.2),
                                 width: 2,
                               ),
                             ),
@@ -120,17 +122,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           height: 110,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            gradient: const LinearGradient(
-                              colors: [Colors.pinkAccent, Colors.deepPurple],
-                            ),
+                            gradient: context.appTokens.heroGradient,
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.pinkAccent.withValues(alpha: 0.5),
+                                color: accent.withValues(alpha: 0.5),
                                 blurRadius: 24,
                                 spreadRadius: 4,
                               ),
                               BoxShadow(
-                                color: Colors.pinkAccent.withValues(alpha: 0.2),
+                                color: accent.withValues(alpha: 0.2),
                                 blurRadius: 12,
                                 offset: const Offset(0, 4),
                                 spreadRadius: -2,
@@ -183,7 +183,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Text(
                     user?.email ?? '',
                     style:
-                        GoogleFonts.outfit(color: Colors.white54, fontSize: 13),
+                        GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13),
                   ),
                   const SizedBox(height: 24),
 
@@ -252,13 +252,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           Text(
                             '✏️ Display Name',
                             style: GoogleFonts.outfit(
-                                color: Colors.white70, fontSize: 14),
+                                color: Colors.white.withValues(alpha: 0.7), fontSize: 14),
                           ),
                           TextButton(
                             onPressed: () => _editDisplayName(context),
                             child: Text('Edit',
                                 style: GoogleFonts.outfit(
-                                    color: Colors.pinkAccent,
+                                    color: accent,
                                     fontWeight: FontWeight.bold)),
                           ),
                         ],
@@ -287,14 +287,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     fontWeight: FontWeight.bold)),
                             content: Text(
                               'Are you sure you want to sign out, Darling?',
-                              style: GoogleFonts.outfit(color: Colors.white70),
+                              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7)),
                             ),
                             actions: [
                               TextButton(
                                 onPressed: () => Navigator.pop(context, false),
                                 child: Text('Cancel',
                                     style: GoogleFonts.outfit(
-                                        color: Colors.white54)),
+                                        color: Colors.white.withValues(alpha: 0.54))),
                               ),
                               TextButton(
                                 onPressed: () => Navigator.pop(context, true),
@@ -377,7 +377,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label,
-              style: GoogleFonts.outfit(color: Colors.white60, fontSize: 13)),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 13)),
           Text(value,
               style: GoogleFonts.outfit(
                   color: Colors.white,
@@ -389,6 +389,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _editDisplayName(BuildContext context) async {
+    final accent = Theme.of(context).colorScheme.primary;
     final ctrl =
         TextEditingController(text: _profile['displayName'] as String? ?? '');
     final result = await showDialog<String>(
@@ -405,14 +406,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
           style: const TextStyle(color: Colors.white),
           decoration: InputDecoration(
             hintText: 'Your name',
-            hintStyle: const TextStyle(color: Colors.white38),
+            hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Colors.white24),
+              borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.24)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Colors.pinkAccent),
+              borderSide: BorderSide(color: accent),
             ),
           ),
         ),
@@ -420,13 +421,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text('Cancel',
-                style: GoogleFonts.outfit(color: Colors.white54)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, ctrl.text.trim()),
             child: Text('Save',
                 style: GoogleFonts.outfit(
-                    color: Colors.pinkAccent, fontWeight: FontWeight.bold)),
+                    color: accent, fontWeight: FontWeight.bold)),
           ),
         ],
       ),

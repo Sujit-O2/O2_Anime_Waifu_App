@@ -244,7 +244,7 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () {
             if (_active != null) {
               setState(() {
@@ -321,7 +321,7 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Text(s.description,
                     style:
-                        GoogleFonts.outfit(color: Colors.white38, fontSize: 10),
+                        GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10),
                     textAlign: TextAlign.center,
                     maxLines: 2),
               ),
@@ -408,7 +408,7 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
                 hintText: 'Say something…',
-                hintStyle: const TextStyle(color: Colors.white38),
+                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
                 filled: true,
                 fillColor: Colors.white.withValues(alpha: 0.06),
                 border: OutlineInputBorder(

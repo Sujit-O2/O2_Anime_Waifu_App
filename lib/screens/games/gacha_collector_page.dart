@@ -174,10 +174,10 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
           ),
 
           // Pull Button
-          Padding(
-            padding: const EdgeInsets.fromLTRB(40, 0, 40, 16),
-            child: GestureDetector(
-              onTap: _pull,
+          GestureDetector(
+            onTap: _pull,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(40, 0, 40, 16),
               child: AnimatedBuilder(
                 animation: _glowCtrl,
                 builder: (_, __) => Container(

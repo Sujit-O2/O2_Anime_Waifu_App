@@ -146,7 +146,7 @@ class _VirtualGiftShopPageState extends State<VirtualGiftShopPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('GIFT SHOP',
@@ -172,7 +172,7 @@ class _VirtualGiftShopPageState extends State<VirtualGiftShopPage> {
             Expanded(
                 child: Text(
               'All gifts are free, Darling~ Every gift earns affection points!',
-              style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
             )),
           ]),
         ),
@@ -270,7 +270,7 @@ class _GiftDialog extends StatelessWidget {
                   fontWeight: FontWeight.w900)),
           const SizedBox(height: 4),
           Text(gift.description,
-              style: GoogleFonts.outfit(color: Colors.white38, fontSize: 12)),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
           const Divider(color: Colors.white12, height: 24),
           Text(message,
               style: GoogleFonts.outfit(
@@ -287,7 +287,7 @@ class _GiftDialog extends StatelessWidget {
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text('You\'re welcome~ 🌸',
-                style: GoogleFonts.outfit(color: Colors.white38)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
           ),
         ]),
       ),

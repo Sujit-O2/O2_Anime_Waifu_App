@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -17,7 +18,7 @@ class TtsService {
   double _speedMultiplier = 1.0;
 
   /// Set playback speed multiplier (0.5 - 2.0)
-  set speed(double v) => _speedMultiplier = v.clamp(0.5, 2.0);
+  set speed(double v) => _speedMultiplier = v.clamp(0.5, 2.0).toDouble();
 
   VoidCallback? onStart;
   VoidCallback? onComplete;
@@ -136,13 +137,12 @@ class TtsService {
 
     if (keys.isEmpty) {
       if (kDebugMode) {
-        debugPrint('⚠️ TTS: No API key configured. Set API_KEY in .env or dev settings.');
-        debugPrint('❌ TTS: API key is missing or empty. _apiKeyOverride="$_apiKeyOverride", dotenv.env["API_KEY"]="${dotenv.env['API_KEY']}"');
+        AppLogger.warn('TTS', 'No API key configured. Set API_KEY in .env or dev settings.');
       }
       return null;
     }
 
-    if (kDebugMode) debugPrint('🔑 TTS: Found ${keys.length} API key(s)');
+    AppLogger.debug('TTS', 'Found ${keys.length} API key(s)');
 
     // Shuffle for random rotation
     final shuffledKeys = List<String>.of(keys)..shuffle();
@@ -155,7 +155,7 @@ class TtsService {
       'response_format': 'wav'
     };
 
-    if (kDebugMode) debugPrint('🌐 TTS: Calling Groq API with model: $_effectiveModel, voice: $_effectiveVoice');
+    AppLogger.debug('TTS', 'Calling Groq API with model: $_effectiveModel, voice: $_effectiveVoice');
 
     for (int i = 0; i < shuffledKeys.length; i++) {
       final key = shuffledKeys[i];
@@ -172,25 +172,22 @@ class TtsService {
             .timeout(_ttsRequestTimeout);
 
         if (response.statusCode == 200) {
-          if (kDebugMode) debugPrint('✅ TTS: API success with key ${i + 1}/${shuffledKeys.length}');
+          AppLogger.debug('TTS', 'API success with key ${i + 1}/${shuffledKeys.length}');
           return response.bodyBytes;
         } else {
-          if (kDebugMode) {
             final bodyPreview = response.body.length > 300
                 ? response.body.substring(0, 300)
                 : response.body;
-            debugPrint(
-              '❌ TTS: API Error (Key ${i + 1}/${shuffledKeys.length}): ${response.statusCode} - $bodyPreview');
-          }
+            AppLogger.warn('TTS', 'API Error (Key ${i + 1}/${shuffledKeys.length}): ${response.statusCode} - $bodyPreview');
         }
       } on TimeoutException catch (_) {
-        if (kDebugMode) debugPrint('⏱️ TTS: API request timeout (Key ${i + 1}/${shuffledKeys.length})');
+        AppLogger.warn('TTS', 'API request timeout (Key ${i + 1}/${shuffledKeys.length})');
       } catch (e) {
-        if (kDebugMode) debugPrint('❌ TTS: API Exception (Key ${i + 1}/${shuffledKeys.length}): $e');
+        AppLogger.error('TTS', 'API Exception (Key ${i + 1}/${shuffledKeys.length})', e);
       }
     }
 
-    if (kDebugMode) debugPrint('❌ TTS: All ${shuffledKeys.length} API key(s) failed.');
+    AppLogger.error('TTS', 'All ${shuffledKeys.length} API key(s) failed.');
     return null;
   }
 
@@ -198,18 +195,12 @@ class TtsService {
   Future<void> speak(String text) async {
     final cleanText = text.trim();
     if (cleanText.isEmpty) {
-      if (kDebugMode) debugPrint('TTS: Empty text provided');
-      return;
-    }
-    if (cleanText.length < 10) {
-      if (kDebugMode) debugPrint('TTS: Skipping short message (<10 chars): "$cleanText"');
+      AppLogger.warn('TTS', 'Empty text provided');
       return;
     }
 
     if (kDebugMode) {
-      debugPrint('🎤 TTS: Starting speech for: "${cleanText.substring(0, cleanText.length > 50 ? 50 : cleanText.length)}..."');
-      debugPrint('🎤 TTS: API Key available: ${_effectiveApiKey.isNotEmpty}');
-      debugPrint('🎤 TTS: Voice: $_effectiveVoice, Model: $_effectiveModel');
+      AppLogger.debug('TTS', 'Starting speech: "${cleanText.substring(0, cleanText.length > 50 ? 50 : cleanText.length)}..."');
     }
 
     final sessionId = ++_sessionCounter;
@@ -221,12 +212,12 @@ class TtsService {
       final audioBytes = await _fetchAudioFromApi(cleanText);
 
       if (audioBytes == null || audioBytes.isEmpty) {
-        if (kDebugMode) debugPrint('❌ TTS: No audio from Groq TTS, falling back to device TTS');
+        AppLogger.warn('TTS', 'No audio from Groq TTS, falling back to device TTS');
         await _speakWithFallbackTts(cleanText, sessionId);
         return;
       }
 
-      if (kDebugMode) debugPrint('✅ TTS: Got ${audioBytes.length} bytes from Groq API');
+      AppLogger.debug('TTS', 'Got ${audioBytes.length} bytes from Groq API');
 
       _playerSessionId = sessionId;
       _fallbackSessionId = 0;
@@ -237,7 +228,7 @@ class TtsService {
       }
       await _player.play(BytesSource(audioBytes));
     } catch (e) {
-      if (kDebugMode) debugPrint('TTS speak error: $e');
+      AppLogger.error('TTS', 'speak error', e);
       await _speakWithFallbackTts(cleanText, sessionId);
     }
   }
@@ -254,11 +245,11 @@ class TtsService {
 
       final result = await _flutterTts.speak(text);
       if (result != 1) {
-        if (kDebugMode) debugPrint('Fallback TTS speak returned: $result');
+        AppLogger.debug('TTS', 'Fallback speak returned: $result');
         _notifyComplete(sessionId);
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('Fallback TTS Exception: $e');
+      AppLogger.error('TTS', 'Fallback Exception', e);
       _notifyComplete(sessionId);
     }
   }
@@ -275,13 +266,13 @@ class TtsService {
     try {
       await _player.stop();
     } catch (e) {
-      if (kDebugMode) debugPrint('TTS player stop error: $e');
+      AppLogger.error('TTS', 'Player stop error', e);
     }
 
     try {
       await _flutterTts.stop();
     } catch (e) {
-      if (kDebugMode) debugPrint('FlutterTTS stop error: $e');
+      AppLogger.error('TTS', 'FlutterTTS stop error', e);
     }
 
     if (previous != 0) {
@@ -315,7 +306,7 @@ class TtsService {
         return;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('Fallback voice discovery failed: $e');
+      AppLogger.error('TTS', 'Fallback voice discovery failed', e);
     }
 
     await _flutterTts.setLanguage('en-US');
@@ -401,12 +392,12 @@ class TtsService {
     try {
       await _player.dispose();
     } catch (e) {
-      if (kDebugMode) debugPrint('TTS player dispose error: $e');
+      AppLogger.error('TTS', 'Player dispose error', e);
     }
     try {
       await _flutterTts.stop();
     } catch (e) {
-      if (kDebugMode) debugPrint('TTS flutterTts stop error: $e');
+      AppLogger.error('TTS', 'flutterTts stop error', e);
     }
   }
 }

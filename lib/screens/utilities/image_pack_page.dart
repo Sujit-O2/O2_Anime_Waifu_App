@@ -6,12 +6,12 @@ import 'package:anime_waifu/widgets/app_cached_image.dart';
 
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
-import 'package:anime_waifu/main.dart';
+import 'package:anime_waifu/core/providers/theme_provider.dart';
+import 'package:provider/provider.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 class ImagePack {
   final String name;
@@ -61,7 +61,7 @@ class _ImagePackPageState extends State<ImagePackPage>
   void initState() {
     super.initState();
     unawaited(AppDB.instance.recordUsage('image_pack'));
-    _currentBgUrl = customBackgroundUrlNotifier.value;
+    _currentBgUrl = context.read<ThemeProvider>().customBackgroundUrl;
     _animationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 800),
@@ -123,18 +123,13 @@ class _ImagePackPageState extends State<ImagePackPage>
   }
 
   Future<void> _setBg(String? pathOrUrl) async {
-    final prefs = PrefsCache.instance;
-    if (pathOrUrl == null || pathOrUrl.isEmpty) {
-      await prefs.remove('flutter.custom_bg_url');
-      customBackgroundUrlNotifier.value = null;
-    } else {
-      await prefs.setString('flutter.custom_bg_url', pathOrUrl);
-      customBackgroundUrlNotifier.value = pathOrUrl;
-    }
     if (!mounted) return;
     setState(() {
       _currentBgUrl = pathOrUrl;
     });
+    if (mounted) {
+      context.read<ThemeProvider>().setCustomBackgroundUrl(pathOrUrl);
+    }
   }
 
   Future<void> _pickFromGallery() async {
@@ -178,7 +173,7 @@ class _ImagePackPageState extends State<ImagePackPage>
             style: GoogleFonts.outfit(color: Colors.white)),
         content: Text(
             'This ${pack.name} pack brings a ${pack.description}. It\'s been used ${pack.usage} times!',
-            style: GoogleFonts.outfit(color: Colors.white70)),
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7))),
         backgroundColor: Colors.black54,
         actions: [
           TextButton(
@@ -208,8 +203,8 @@ class _ImagePackPageState extends State<ImagePackPage>
                 style: GoogleFonts.outfit(color: Colors.white),
                 decoration: InputDecoration(
                   hintText: 'Search image packs...',
-                  hintStyle: GoogleFonts.outfit(color: Colors.white30),
-                  prefixIcon: const Icon(Icons.search, color: Colors.white54),
+                  hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30)),
+                  prefixIcon: Icon(Icons.search, color: Colors.white.withValues(alpha: 0.54)),
                   filled: true,
                   fillColor: Colors.white10,
                   border: OutlineInputBorder(
@@ -281,13 +276,13 @@ class _ImagePackPageState extends State<ImagePackPage>
                 decoration: BoxDecoration(
                   color: Colors.white10,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.white24),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: _currentBgUrl == null
                     ? Center(
                         child: Text('Default Animated Gradient',
-                            style: GoogleFonts.outfit(color: Colors.white54)))
+                            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))))
                     : _currentBgUrl!.startsWith('http')
                         ? AppCachedImage(
                             url: _currentBgUrl!,
@@ -367,7 +362,7 @@ class _ImagePackPageState extends State<ImagePackPage>
                   style: GoogleFonts.outfit(
                       fontSize: 18,
                       fontWeight: FontWeight.w600,
-                      color: Colors.white70)),
+                      color: Colors.white.withValues(alpha: 0.7))),
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -377,7 +372,7 @@ class _ImagePackPageState extends State<ImagePackPage>
                       style: GoogleFonts.outfit(color: Colors.white),
                       decoration: InputDecoration(
                         hintText: 'https://example.com/waifu.gif',
-                        hintStyle: GoogleFonts.outfit(color: Colors.white30),
+                        hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30)),
                         filled: true,
                         fillColor: Colors.white10,
                         border: OutlineInputBorder(
@@ -443,13 +438,13 @@ class _ImagePackPageState extends State<ImagePackPage>
                           color: Colors.white)),
                   Text(pack.description,
                       style: GoogleFonts.outfit(
-                          fontSize: 12, color: Colors.white70),
+                          fontSize: 12, color: Colors.white.withValues(alpha: 0.7)),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis),
                   const SizedBox(height: 4),
                   Text('Used: ${pack.usage} times',
                       style: GoogleFonts.outfit(
-                          fontSize: 10, color: Colors.white54)),
+                          fontSize: 10, color: Colors.white.withValues(alpha: 0.54))),
                 ],
               ),
             ),

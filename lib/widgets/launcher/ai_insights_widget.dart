@@ -1,0 +1,93 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'premium_glass_card.dart';
+
+class AIInsightsWidget extends StatefulWidget {
+  const AIInsightsWidget({super.key});
+
+  @override
+  State<AIInsightsWidget> createState() => _AIInsightsWidgetState();
+}
+
+class _AIInsightsWidgetState extends State<AIInsightsWidget>
+    with TickerProviderStateMixin {
+  late AnimationController _pulseController;
+  late AnimationController _progressController;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 4),
+    )..repeat(reverse: true);
+    _progressController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..forward();
+  }
+
+  @override
+  void dispose() {
+    _pulseController.dispose();
+    _progressController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PremiumGlassCard(
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF10B981), Color(0xFF059669)],
+      ),
+      accentColor: GlassAccents.green,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const GlassCardHeader(title: 'AI INSIGHTS', icon: Icons.psychology_rounded),
+          const SizedBox(height: 12),
+          _buildInsightsGrid(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInsightsGrid() {
+    return GridView.count(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      crossAxisCount: 2,
+      mainAxisSpacing: 8,
+      crossAxisSpacing: 8,
+      childAspectRatio: 1.3,
+      children: [
+        _buildInsightTile(icon: Icons.schedule_rounded, value: '4.2h', label: 'Focus Time', color: const Color(0xFF00E676)),
+        _buildInsightTile(icon: Icons.trending_up_rounded, value: '+23%', label: 'Productivity', color: const Color(0xFFFF2D6F)),
+        _buildInsightTile(icon: Icons.notifications_rounded, value: '12', label: 'Smart Filtered', color: const Color(0xFF8B5CF6)),
+        _buildInsightTile(icon: Icons.chat_rounded, value: '89', label: 'Messages', color: const Color(0xFF06B6D4)),
+      ],
+    );
+  }
+
+  Widget _buildInsightTile({required IconData icon, required String value, required String label, required Color color}) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 0.5),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, color: color, size: 18),
+          const SizedBox(height: 6),
+          Text(value, style: GoogleFonts.orbitron(fontSize: 14, fontWeight: FontWeight.w700)),
+          Text(label, style: GoogleFonts.outfit(fontSize: 9, color: Colors.white.withValues(alpha: 0.5))),
+        ],
+      ),
+    );
+  }
+}

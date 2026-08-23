@@ -109,9 +109,9 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A1A),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0A0A1A),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('☄️ Orbital Strike',
             style: GoogleFonts.orbitron(
                 color: const Color(0xFFFF4500), fontWeight: FontWeight.bold)),
@@ -215,7 +215,7 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
           child: LinearProgressIndicator(
             value: _ultimateMeter,
             minHeight: 12,
-            backgroundColor: const Color(0xFF222233),
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             valueColor: AlwaysStoppedAnimation<Color>(
                 _ultimateMeter >= 1.0 ? Colors.orange : const Color(0xFFFF4500)),
           ),
@@ -243,7 +243,7 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
         border: Border.all(color: Colors.white12),
       ),
       child: Text(_statusMsg,
-          style: const TextStyle(color: Colors.white70, fontSize: 13),
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
           textAlign: TextAlign.center),
     );
   }
@@ -256,7 +256,7 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
           icon: const Icon(Icons.bolt),
           label: const Text('CHARGE'),
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF222244),
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 14),
           ),
@@ -321,13 +321,13 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
             style: GoogleFonts.orbitron(
                 color: const Color(0xFFFF4500), fontSize: 11)),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           '• Charge meter by tapping CHARGE (5 taps = full)\n'
           '• Fire when meter is 100% for maximum devastation\n'
           '• Deals 800–1200 damage in 120m radius\n'
           '• 30-second cooldown after each strike\n'
           '• Telegraphed by warning circle — enemies can evade!',
-          style: TextStyle(color: Colors.white54, fontSize: 12, height: 1.6),
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12, height: 1.6),
         ),
       ]),
     );

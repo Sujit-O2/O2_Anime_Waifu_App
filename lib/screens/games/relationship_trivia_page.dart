@@ -231,7 +231,7 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('DARLING TRIVIA',
@@ -246,7 +246,7 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
               child: Center(
                   child: Text(_done ? '✅' : '${_qIdx + 1}/${_questions.length}',
                       style: GoogleFonts.outfit(
-                          color: Colors.white54, fontSize: 12)))),
+                          color: Colors.white.withValues(alpha: 0.54), fontSize: 12)))),
         ],
       ),
       body: _done ? _buildResult() : _buildQuestion(),
@@ -284,11 +284,11 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
                   fontWeight: FontWeight.w900)),
           const SizedBox(height: 4),
           Text('Best: $_highScore/${_questions.length}',
-              style: GoogleFonts.outfit(color: Colors.white38, fontSize: 12)),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
           const SizedBox(height: 8),
           Text(msg,
               style: GoogleFonts.outfit(
-                  color: Colors.white70,
+                  color: Colors.white.withValues(alpha: 0.7),
                   fontSize: 15,
                   fontStyle: FontStyle.italic),
               textAlign: TextAlign.center),
@@ -359,7 +359,7 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
           final text = e.value;
           Color borderColor = Colors.white.withValues(alpha: 0.12);
           Color bgColor = Colors.white.withValues(alpha: 0.04);
-          Color textColor = Colors.white70;
+          Color textColor = Colors.white.withValues(alpha: 0.7);
           if (_answered) {
             if (idx == q.correct) {
               borderColor = Colors.greenAccent;

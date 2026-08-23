@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/games_gamification/game_progress_db.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
@@ -199,7 +198,8 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
       }
     });
     _saveStats();
-    unawaited(GameProgressDB.instance.save('anime_quiz_v2', level: _level, bestScore: _bestScore, totalPlayed: _totalQuestions));
+    unawaited(GameProgressDB.instance.save('anime_quiz_v2',
+        level: _level, bestScore: _bestScore, totalPlayed: _totalQuestions));
 
     Future<void>.delayed(const Duration(milliseconds: 1500), () {
       if (mounted) {
@@ -523,56 +523,61 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
                                   }
                                 }
 
-                                return Padding(
-                                  padding: const EdgeInsets.only(bottom: 8),
-                                  child: Material(
-                                    color: Colors.transparent,
-                                    child: InkWell(
-                                      borderRadius: BorderRadius.circular(16),
-                                      onTap: _answered
-                                          ? null
-                                          : () {
-                                              HapticFeedback.lightImpact();
-                                              _onAnswer(i);
-                                            },
-                                      child: AnimatedContainer(
-                                        duration:
-                                            const Duration(milliseconds: 400),
-                                        padding: const EdgeInsets.all(16),
-                                        decoration: BoxDecoration(
-                                          color: backgroundColor,
-                                          borderRadius:
-                                              BorderRadius.circular(16),
-                                          border: Border.all(
-                                              color: borderColor, width: 2),
-                                        ),
-                                        child: Row(
-                                          children: [
-                                            Expanded(
-                                              child: Text(_options[i],
-                                                  style: GoogleFonts.outfit(
-                                                    color: textColor,
-                                                    fontSize: 15,
-                                                    fontWeight: FontWeight.w600,
-                                                  )),
-                                            ),
-                                            if (statusIcon != null) ...[
-                                              const SizedBox(width: 12),
-                                              Icon(statusIcon,
-                                                  color: statusColor, size: 20),
-                                            ] else if (!_answered) ...[
-                                              Container(
-                                                width: 20,
-                                                height: 20,
-                                                decoration: BoxDecoration(
-                                                  shape: BoxShape.circle,
-                                                  border: Border.all(
-                                                      color: tokens.textSoft,
-                                                      width: 1.5),
-                                                ),
+                                return GestureDetector(
+                                  behavior: HitTestBehavior.translucent,
+                                  onTap: _answered
+                                      ? null
+                                      : () {
+                                          HapticFeedback.lightImpact();
+                                          _onAnswer(i);
+                                        },
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(bottom: 8),
+                                    child: Material(
+                                      color: Colors.transparent,
+                                      child: InkWell(
+                                        borderRadius: BorderRadius.circular(16),
+                                        child: AnimatedContainer(
+                                          duration:
+                                              const Duration(milliseconds: 400),
+                                          padding: const EdgeInsets.all(16),
+                                          decoration: BoxDecoration(
+                                            color: backgroundColor,
+                                            borderRadius:
+                                                BorderRadius.circular(16),
+                                            border: Border.all(
+                                                color: borderColor, width: 2),
+                                          ),
+                                          child: Row(
+                                            children: [
+                                              Expanded(
+                                                child: Text(_options[i],
+                                                    style: GoogleFonts.outfit(
+                                                      color: textColor,
+                                                      fontSize: 15,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    )),
                                               ),
+                                              if (statusIcon != null) ...[
+                                                const SizedBox(width: 12),
+                                                Icon(statusIcon,
+                                                    color: statusColor,
+                                                    size: 20),
+                                              ] else if (!_answered) ...[
+                                                Container(
+                                                  width: 20,
+                                                  height: 20,
+                                                  decoration: BoxDecoration(
+                                                    shape: BoxShape.circle,
+                                                    border: Border.all(
+                                                        color: tokens.textSoft,
+                                                        width: 1.5),
+                                                  ),
+                                                ),
+                                              ],
                                             ],
-                                          ],
+                                          ),
                                         ),
                                       ),
                                     ),

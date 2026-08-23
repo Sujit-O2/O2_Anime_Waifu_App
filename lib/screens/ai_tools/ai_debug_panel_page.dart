@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -318,8 +317,8 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
                             color: Colors.white.withValues(alpha: 0.06),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: Colors.white12)),
-                        child: const Icon(Icons.arrow_back_ios_new,
-                            color: Colors.white60, size: 16)),
+                        child: Icon(Icons.arrow_back_ios_new,
+                            color: Colors.white.withValues(alpha: 0.60), size: 16)),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -340,7 +339,7 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
                                 fontSize: 10)),
                       ])),
                   IconButton(
-                    icon: const Icon(Icons.refresh, color: Colors.white60),
+                    icon: Icon(Icons.refresh, color: Colors.white.withValues(alpha: 0.60)),
                     onPressed: _captureSnapshot,
                   ),
                 ]),
@@ -361,7 +360,7 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
                           colors: [Colors.purple, Colors.pink]),
                       borderRadius: BorderRadius.circular(14)),
                   labelColor: Colors.white,
-                  unselectedLabelColor: Colors.white54,
+                  unselectedLabelColor: Colors.white.withValues(alpha: 0.54),
                   tabs: const [
                     Tab(text: 'Logs', icon: Icon(Icons.article, size: 18)),
                     Tab(text: 'API', icon: Icon(Icons.api, size: 18)),
@@ -430,7 +429,7 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
               selectedColor: _getLogColor(filter).withValues(alpha: 0.3),
               backgroundColor: Colors.white.withValues(alpha: 0.05),
               labelStyle: TextStyle(
-                  color: isSelected ? Colors.white : Colors.white70,
+                  color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.7),
                   fontSize: 12),
             ),
           );
@@ -442,7 +441,7 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text('${_filteredLogs.length} entries',
-                style: GoogleFonts.outfit(color: Colors.white54)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
             TextButton.icon(
                 onPressed: _clearLogs,
                 icon: const Icon(Icons.delete_outline, size: 18),
@@ -513,11 +512,11 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
                   const SizedBox(width: 8),
                   Text(log['module'] as String,
                       style: GoogleFonts.outfit(
-                          fontSize: 12, color: Colors.white54)),
+                          fontSize: 12, color: Colors.white.withValues(alpha: 0.54))),
                   const Spacer(),
                   Text(_formatTime(log['timestamp'] as DateTime),
                       style: GoogleFonts.outfit(
-                          fontSize: 10, color: Colors.white38)),
+                          fontSize: 10, color: Colors.white.withValues(alpha: 0.38))),
                 ]),
                 const SizedBox(height: 8),
                 Text(log['message'] as String,
@@ -599,11 +598,11 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
                           fontSize: 12,
                           color: status < 300 ? Colors.green : Colors.red)),
                   const SizedBox(width: 8),
-                  Text('•', style: GoogleFonts.outfit(color: Colors.white38)),
+                  Text('•', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
                   const SizedBox(width: 8),
                   Text('${call['duration']}ms',
                       style: GoogleFonts.outfit(
-                          fontSize: 12, color: Colors.white54)),
+                          fontSize: 12, color: Colors.white.withValues(alpha: 0.54))),
                 ]),
               ])),
         ]),
@@ -675,7 +674,7 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
         Icon(icon, color: Colors.purpleAccent, size: 20),
         const SizedBox(width: 12),
         Text(title,
-            style: GoogleFonts.outfit(color: Colors.white54, fontSize: 14)),
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 14)),
         const Spacer(),
         Text(value,
             style: GoogleFonts.outfit(
@@ -723,7 +722,7 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Text(label, style: GoogleFonts.outfit(color: Colors.white54)),
+        Text(label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
         Text(value,
             style: GoogleFonts.outfit(
                 color: Colors.purpleAccent, fontWeight: FontWeight.w600)),

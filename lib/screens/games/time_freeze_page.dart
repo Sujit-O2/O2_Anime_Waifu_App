@@ -154,7 +154,7 @@ class _TimeFreezePageState extends State<TimeFreezePage>
                 size: 80,
                 color: _frozen
                     ? const Color(0xFF00CCFF)
-                    : Colors.white24),
+                    : Colors.white.withValues(alpha: 0.24)),
           ),
         ),
         // Frozen overlay
@@ -178,7 +178,7 @@ class _TimeFreezePageState extends State<TimeFreezePage>
           child: Text(
             _frozen ? '❄️ TIME FROZEN — $_freezeSec s' : 'TIME FLOWS NORMALLY',
             style: GoogleFonts.orbitron(
-                color: _frozen ? const Color(0xFF00CCFF) : Colors.white38,
+                color: _frozen ? const Color(0xFF00CCFF) : Colors.white.withValues(alpha: 0.38),
                 fontSize: 12),
           ),
         ),
@@ -214,7 +214,7 @@ class _TimeFreezePageState extends State<TimeFreezePage>
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(e['name'] as String,
                       style: TextStyle(
-                          color: frozen ? const Color(0xFF00CCFF) : Colors.white70,
+                          color: frozen ? const Color(0xFF00CCFF) : Colors.white.withValues(alpha: 0.7),
                           fontSize: 13,
                           fontWeight: FontWeight.bold)),
                   ClipRRect(
@@ -232,7 +232,7 @@ class _TimeFreezePageState extends State<TimeFreezePage>
               const SizedBox(width: 8),
               Text(frozen ? 'FROZEN' : '${e['hp']}%',
                   style: TextStyle(
-                      color: frozen ? const Color(0xFF00CCFF) : Colors.white38,
+                      color: frozen ? const Color(0xFF00CCFF) : Colors.white.withValues(alpha: 0.38),
                       fontSize: 11,
                       fontWeight: FontWeight.bold)),
             ]),
@@ -258,7 +258,7 @@ class _TimeFreezePageState extends State<TimeFreezePage>
                 ? '⏳ Temporal rift recharging... $_cooldownSec s'
                 : '⏱️ Ready to freeze time! All enemies will be immobilized.',
         style: TextStyle(
-            color: _frozen ? const Color(0xFF00CCFF) : Colors.white70,
+            color: _frozen ? const Color(0xFF00CCFF) : Colors.white.withValues(alpha: 0.7),
             fontSize: 13),
         textAlign: TextAlign.center,
       ),
@@ -282,7 +282,7 @@ class _TimeFreezePageState extends State<TimeFreezePage>
         ),
         style: ElevatedButton.styleFrom(
           backgroundColor: canFire ? const Color(0xFF00CCFF) : const Color(0xFF111122),
-          foregroundColor: canFire ? Colors.black : Colors.white38,
+          foregroundColor: canFire ? Colors.black : Colors.white.withValues(alpha: 0.38),
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
@@ -330,13 +330,13 @@ class _TimeFreezePageState extends State<TimeFreezePage>
             style: GoogleFonts.orbitron(
                 color: const Color(0xFF00CCFF), fontSize: 11)),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           '• Halts all enemies in a temporal rift for 3 seconds\n'
           '• You and allies remain unaffected — attack freely!\n'
           '• Enemies are fully immobilized (cannot move or attack)\n'
           '• 2-minute cooldown — the most powerful control ability\n'
           '• High skill ceiling: timing is everything!',
-          style: TextStyle(color: Colors.white54, fontSize: 12, height: 1.6),
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12, height: 1.6),
         ),
       ]),
     );

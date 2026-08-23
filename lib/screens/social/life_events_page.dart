@@ -66,7 +66,7 @@ class _LifeEventsPageState extends State<LifeEventsPage>
             padding: const EdgeInsets.only(bottom: 12),
             child: Text('MOMENTS',
                 style: GoogleFonts.outfit(
-                    color: Colors.white54, fontSize: 11,
+                    color: Colors.white.withValues(alpha: 0.54), fontSize: 11,
                     fontWeight: FontWeight.w800, letterSpacing: 1.5)),
           ),
           ..._events.map((e) => _EventCard(event: e)),
@@ -149,7 +149,7 @@ class _LifeEventsPageState extends State<LifeEventsPage>
                 style: GoogleFonts.outfit(
                     color: const Color(0xFFFFD700), fontSize: 13, fontWeight: FontWeight.bold)),
             Text('$daysLeft day${daysLeft == 1 ? '' : 's'} to go',
-                style: GoogleFonts.outfit(color: Colors.white54, fontSize: 11)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
           ]),
         ),
         // Progress
@@ -163,7 +163,7 @@ class _LifeEventsPageState extends State<LifeEventsPage>
               strokeWidth: 4,
             ),
             Text('${((days / next) * 100).round()}%',
-                style: GoogleFonts.outfit(color: Colors.white70, fontSize: 10)),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 10)),
           ]),
         ),
       ]),
@@ -176,11 +176,11 @@ class _LifeEventsPageState extends State<LifeEventsPage>
       const Text('🌱', style: TextStyle(fontSize: 48)),
       const SizedBox(height: 12),
       Text('Your story is just beginning...',
-          style: GoogleFonts.outfit(color: Colors.white38)),
+          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
       const SizedBox(height: 8),
       Text('Milestones and meaningful moments\nwill appear here as your bond grows.',
           textAlign: TextAlign.center,
-          style: GoogleFonts.outfit(color: Colors.white24, fontSize: 12, height: 1.5)),
+          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 12, height: 1.5)),
     ]),
   );
 
@@ -204,7 +204,7 @@ class _StatItem extends StatelessWidget {
               color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)),
       Text(label,
           textAlign: TextAlign.center,
-          style: GoogleFonts.outfit(color: Colors.white38, fontSize: 10)),
+          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
     ],
   );
 }
@@ -235,7 +235,7 @@ class _EventCard extends StatelessWidget {
             if (event.date != null)
               Text(
                 _formatDate(event.date!),
-                style: GoogleFonts.outfit(color: Colors.white38, fontSize: 10),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10),
               ),
           ]),
         ),

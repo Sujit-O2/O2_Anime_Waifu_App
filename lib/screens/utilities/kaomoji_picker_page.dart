@@ -2,7 +2,6 @@ import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
@@ -307,7 +306,7 @@ class _KaomojiPickerPageState extends State<KaomojiPickerPage>
                               backgroundColor: Colors.white10,
                               labelStyle: GoogleFonts.outfit(
                                 color:
-                                    isSelected ? Colors.white : Colors.white70,
+                                    isSelected ? Colors.white : Colors.white.withValues(alpha: 0.7),
                                 fontWeight: FontWeight.w600,
                               ),
                               shape: RoundedRectangleBorder(
@@ -362,7 +361,7 @@ class _KaomojiPickerPageState extends State<KaomojiPickerPage>
                                     child: Text(
                                       _selectedCategory,
                                       style: GoogleFonts.outfit(
-                                        color: Colors.white54,
+                                        color: Colors.white.withValues(alpha: 0.54),
                                         fontSize: 11,
                                       ),
                                     ),
@@ -377,7 +376,7 @@ class _KaomojiPickerPageState extends State<KaomojiPickerPage>
                                           : Icons.favorite_border_rounded,
                                       color: isFavorite
                                           ? Colors.pinkAccent
-                                          : Colors.white54,
+                                          : Colors.white.withValues(alpha: 0.54),
                                       size: 18,
                                     ),
                                   ),
@@ -400,7 +399,7 @@ class _KaomojiPickerPageState extends State<KaomojiPickerPage>
                                 style: GoogleFonts.outfit(
                                   color: isCopied
                                       ? V2Theme.secondaryColor
-                                      : Colors.white38,
+                                      : Colors.white.withValues(alpha: 0.38),
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
                                 ),

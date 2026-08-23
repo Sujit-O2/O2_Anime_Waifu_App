@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
@@ -146,17 +145,17 @@ class _DigitalTwinPageState extends State<DigitalTwinPage> {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: _twinActive ? _accent.withAlpha(30) : Colors.white10,
-          border: Border.all(color: _twinActive ? _accent : Colors.white24, width: 2),
+          border: Border.all(color: _twinActive ? _accent : Colors.white.withValues(alpha: 0.24), width: 2),
         ),
-        child: Icon(Icons.person_pin, color: _twinActive ? _accent : Colors.white38, size: 28),
+        child: Icon(Icons.person_pin, color: _twinActive ? _accent : Colors.white.withValues(alpha: 0.38), size: 28),
       ),
       const SizedBox(width: 14),
       Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('Your Digital Twin', style: GoogleFonts.orbitron(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
         const SizedBox(height: 4),
         Text(_twinActive ? '🟢 Active — replying as you' : '⚫ Inactive — toggle to enable',
-            style: TextStyle(color: _twinActive ? _accent : Colors.white38, fontSize: 12)),
-        Text('Training: $_trainingProgress%', style: const TextStyle(color: Colors.white38, fontSize: 11)),
+            style: TextStyle(color: _twinActive ? _accent : Colors.white.withValues(alpha: 0.38), fontSize: 12)),
+        Text('Training: $_trainingProgress%', style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
       ])),
     ]),
   );
@@ -176,7 +175,7 @@ class _DigitalTwinPageState extends State<DigitalTwinPage> {
       ),
       const SizedBox(height: 8),
       Text('$_trainingProgress / 100 style samples learned',
-          style: const TextStyle(color: Colors.white54, fontSize: 12)),
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
       const SizedBox(height: 12),
       SizedBox(
         width: double.infinity,
@@ -205,7 +204,7 @@ class _DigitalTwinPageState extends State<DigitalTwinPage> {
   Widget _traitRow(String k, String v) => Padding(
     padding: const EdgeInsets.only(bottom: 6),
     child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-      Text(k, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+      Text(k, style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
       Text(v, style: const TextStyle(color: _accent, fontSize: 12, fontWeight: FontWeight.bold)),
     ]),
   );
@@ -221,7 +220,7 @@ class _DigitalTwinPageState extends State<DigitalTwinPage> {
             style: const TextStyle(color: Colors.white),
             decoration: InputDecoration(
               hintText: 'Type a message someone sent you...',
-              hintStyle: const TextStyle(color: Colors.white38),
+              hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
               filled: true, fillColor: Colors.white10,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
               contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -237,7 +236,7 @@ class _DigitalTwinPageState extends State<DigitalTwinPage> {
         ..._replyLog.map((r) => Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Them: ${r['you']}', style: const TextStyle(color: Colors.white54, fontSize: 12)),
+            Text('Them: ${r['you']}', style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
             Text('Twin: ${r['twin']}', style: const TextStyle(color: _accent, fontSize: 12, fontWeight: FontWeight.bold)),
           ]),
         )),
@@ -257,7 +256,7 @@ class _DigitalTwinPageState extends State<DigitalTwinPage> {
             const Icon(Icons.check_circle, color: Colors.greenAccent, size: 14),
             const SizedBox(width: 6),
             Expanded(child: Text('"${s['sample']}" → ${s['learned']}',
-                style: const TextStyle(color: Colors.white54, fontSize: 11))),
+                style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 11))),
           ]),
         )),
       ]),

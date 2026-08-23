@@ -1,0 +1,754 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import 'package:anime_waifu/core/providers/settings_provider.dart';
+import 'package:anime_waifu/services/launcher/android_bridge.dart';
+import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+
+/// QuickContactsWidget — User-managed favorite contacts with add/remove.
+///
+/// Contacts are persisted via SettingsProvider. Starts empty by default.
+/// Tap an avatar for call/message actions. Long-press to remove.
+class QuickContactsWidget extends StatefulWidget {
+  const QuickContactsWidget({super.key});
+
+  @override
+  State<QuickContactsWidget> createState() => _QuickContactsWidgetState();
+}
+
+class _QuickContactsWidgetState extends State<QuickContactsWidget> {
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<SettingsProvider>(
+      builder: (context, sp, _) {
+        final contacts = sp.customQuickContacts;
+        return PremiumGlassCard(
+          accentColor: GlassAccents.pink,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE11D48).withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Icon(
+                      Icons.people_rounded,
+                      color: const Color(0xFFE11D48).withValues(alpha: 0.8),
+                      size: 13,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'CONTACTS',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.4),
+                      fontSize: 9,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 2,
+                    ),
+                  ),
+                  const Spacer(),
+                  GestureDetector(
+                    onTap: () => _showAddContactDialog(context, sp),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE11D48).withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: const Color(0xFFE11D48).withValues(alpha: 0.2),
+                          width: 0.5,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.add_rounded,
+                              color: const Color(0xFFE11D48).withValues(alpha: 0.8),
+                              size: 12),
+                          const SizedBox(width: 3),
+                          Text(
+                            'ADD',
+                            style: GoogleFonts.outfit(
+                              color: const Color(0xFFE11D48).withValues(alpha: 0.8),
+                              fontSize: 8,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              if (contacts.isEmpty)
+                _buildEmptyState(context)
+              else
+                _buildContactsGrid(context, sp, contacts),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildEmptyState(BuildContext context) {
+    return GestureDetector(
+      onTap: () => _showAddContactDialog(
+        context,
+        context.read<SettingsProvider>(),
+      ),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          child: Column(
+            children: [
+              Icon(
+                Icons.person_add_outlined,
+                color: Colors.white.withValues(alpha: 0.15),
+                size: 28,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'No contacts yet',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.25),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Tap + to add your first contact',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.15),
+                  fontSize: 10,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContactsGrid(
+    BuildContext context,
+    SettingsProvider sp,
+    List<Map<String, dynamic>> contacts,
+  ) {
+    return Wrap(
+      spacing: 16,
+      runSpacing: 12,
+      alignment: WrapAlignment.center,
+      children: List.generate(contacts.length.clamp(0, 8), (i) {
+        final contact = contacts[i];
+        final name = contact['name'] as String? ?? '?';
+        final phone = contact['phone'] as String? ?? '';
+        final color = _avatarColor(name);
+        return GestureDetector(
+          onTap: () => _showContactActions(name, phone, color),
+          onLongPress: () => _showRemoveDialog(context, sp, i, name),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      color.withValues(alpha: 0.2),
+                      color.withValues(alpha: 0.08),
+                    ],
+                  ),
+                  border: Border.all(
+                    color: color.withValues(alpha: 0.2),
+                    width: 1,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: color.withValues(alpha: 0.12),
+                      blurRadius: 12,
+                      spreadRadius: -2,
+                    ),
+                  ],
+                ),
+                child: Center(
+                  child: Text(
+                    name.isNotEmpty ? name[0].toUpperCase() : '?',
+                    style: GoogleFonts.outfit(
+                      color: color,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 6),
+              SizedBox(
+                width: 60,
+                child: Text(
+                  name.length > 8 ? '${name.substring(0, 8)}…' : name,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.5),
+                    fontSize: 10,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
+          ),
+        );
+      }),
+    );
+  }
+
+  Color _avatarColor(String name) {
+    final colors = [
+      const Color(0xFFFF2D6F),
+      const Color(0xFF8B5CF6),
+      const Color(0xFF06B6D4),
+      const Color(0xFFF59E0B),
+      const Color(0xFF00E676),
+      const Color(0xFFE11D48),
+    ];
+    return colors[name.hashCode.abs() % colors.length];
+  }
+
+  // ── Add Contact Dialog ────────────────────────────────────────────────
+
+  void _showAddContactDialog(BuildContext context, SettingsProvider sp) {
+    HapticFeedback.lightImpact();
+    final nameCtrl = TextEditingController();
+    final phoneCtrl = TextEditingController();
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(ctx).viewInsets.bottom,
+        ),
+        child: Container(
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                const Color(0xFF1A1025).withValues(alpha: 0.98),
+                const Color(0xFF0A0012).withValues(alpha: 1.0),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: const Color(0xFFE11D48).withValues(alpha: 0.15),
+              width: 0.5,
+            ),
+          ),
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 36,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Add Contact',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.9),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  _styledField(
+                    controller: nameCtrl,
+                    hint: 'Name',
+                    icon: Icons.person_outline_rounded,
+                  ),
+                  const SizedBox(height: 10),
+                  _styledField(
+                    controller: phoneCtrl,
+                    hint: 'Phone (optional)',
+                    icon: Icons.phone_outlined,
+                    keyboardType: TextInputType.phone,
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () => Navigator.pop(ctx),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.06),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.08),
+                              ),
+                            ),
+                            child: Center(
+                              child: Text(
+                                'Cancel',
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.5),
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            final name = nameCtrl.text.trim();
+                            if (name.isEmpty) return;
+                            final phone = phoneCtrl.text.trim();
+                            sp.addQuickContact(name, phone);
+                            HapticFeedback.mediumImpact();
+                            Navigator.pop(ctx);
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [
+                                  Color(0xFFE11D48),
+                                  Color(0xFFD81B60),
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFFE11D48).withValues(alpha: 0.3),
+                                  blurRadius: 8,
+                                  spreadRadius: -2,
+                                ),
+                              ],
+                            ),
+                            child: Center(
+                              child: Text(
+                                'Add Contact',
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _styledField({
+    required TextEditingController controller,
+    required String hint,
+    required IconData icon,
+    TextInputType? keyboardType,
+  }) {
+    return TextField(
+      controller: controller,
+      keyboardType: keyboardType,
+      style: GoogleFonts.outfit(
+        color: Colors.white.withValues(alpha: 0.9),
+        fontSize: 14,
+      ),
+      decoration: InputDecoration(
+        hintText: hint,
+        hintStyle: GoogleFonts.outfit(
+          color: Colors.white.withValues(alpha: 0.25),
+          fontSize: 13,
+        ),
+        prefixIcon: Icon(icon, color: const Color(0xFFE11D48).withValues(alpha: 0.6), size: 18),
+        filled: true,
+        fillColor: Colors.white.withValues(alpha: 0.04),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(
+            color: Colors.white.withValues(alpha: 0.08),
+          ),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide(
+            color: Colors.white.withValues(alpha: 0.08),
+          ),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: const BorderSide(
+            color: Color(0xFFE11D48),
+            width: 1.2,
+          ),
+        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      ),
+    );
+  }
+
+  // ── Remove Contact Dialog ─────────────────────────────────────────────
+
+  void _showRemoveDialog(
+    BuildContext context,
+    SettingsProvider sp,
+    int index,
+    String name,
+  ) {
+    HapticFeedback.mediumImpact();
+    final color = _avatarColor(name);
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              const Color(0xFF1A1025).withValues(alpha: 0.95),
+              const Color(0xFF0A0012).withValues(alpha: 0.98),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: color.withValues(alpha: 0.15),
+            width: 0.5,
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 8),
+              Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.redAccent.withValues(alpha: 0.12),
+                  border: Border.all(
+                    color: Colors.redAccent.withValues(alpha: 0.25),
+                    width: 1,
+                  ),
+                ),
+                child: Icon(
+                  Icons.person_remove_outlined,
+                  color: Colors.redAccent.withValues(alpha: 0.8),
+                  size: 24,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'Remove $name?',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.9),
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'This contact will be removed from your launcher.',
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.35),
+                  fontSize: 11,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () => Navigator.pop(ctx),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 11),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.06),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.08),
+                            ),
+                          ),
+                          child: Center(
+                            child: Text(
+                              'Cancel',
+                              style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.5),
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () {
+                          sp.removeQuickContact(index);
+                          HapticFeedback.mediumImpact();
+                          Navigator.pop(ctx);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 11),
+                          decoration: BoxDecoration(
+                            color: Colors.redAccent.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: Colors.redAccent.withValues(alpha: 0.25),
+                              width: 0.5,
+                            ),
+                          ),
+                          child: Center(
+                            child: Text(
+                              'Remove',
+                              style: GoogleFonts.outfit(
+                                color: Colors.redAccent,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ── Contact Action Sheet (Call / Message) ─────────────────────────────
+
+  void _showContactActions(String name, String phone, Color color) {
+    HapticFeedback.mediumImpact();
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              const Color(0xFF1A1025).withValues(alpha: 0.95),
+              const Color(0xFF0A0012).withValues(alpha: 0.98),
+            ],
+          ),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(
+            color: color.withValues(alpha: 0.15),
+            width: 0.5,
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 8),
+              Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    colors: [
+                      color.withValues(alpha: 0.2),
+                      color.withValues(alpha: 0.08),
+                    ],
+                  ),
+                  border: Border.all(
+                    color: color.withValues(alpha: 0.2),
+                    width: 1,
+                  ),
+                ),
+                child: Center(
+                  child: Text(
+                    name.isNotEmpty ? name[0].toUpperCase() : '?',
+                    style: GoogleFonts.outfit(
+                      color: color,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                name,
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.9),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              if (phone.isNotEmpty)
+                Text(
+                  phone,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.4),
+                    fontSize: 12,
+                  ),
+                ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  _actionButton(
+                    icon: Icons.phone_rounded,
+                    label: 'Call',
+                    color: const Color(0xFF00E676),
+                    onTap: () {
+                      Navigator.pop(context);
+                      if (phone.isNotEmpty) {
+                        AndroidBridge.instance.makeCall(phone);
+                      }
+                    },
+                  ),
+                  _actionButton(
+                    icon: Icons.chat_rounded,
+                    label: 'Message',
+                    color: const Color(0xFF06B6D4),
+                    onTap: () {
+                      Navigator.pop(context);
+                      if (phone.isNotEmpty) {
+                        AndroidBridge.instance.sendSms(
+                          number: phone,
+                          body: '',
+                        );
+                      }
+                    },
+                  ),
+                  _actionButton(
+                    icon: Icons.delete_outline_rounded,
+                    label: 'Remove',
+                    color: const Color(0xFFFF2D6F),
+                    onTap: () {
+                      Navigator.pop(context);
+                      final sp = context.read<SettingsProvider>();
+                      final idx = sp.customQuickContacts.indexWhere(
+                        (c) => c['name'] == name,
+                      );
+                      if (idx >= 0) {
+                        _showRemoveDialog(context, sp, idx, name);
+                      }
+                    },
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _actionButton({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: color.withValues(alpha: 0.2),
+                width: 0.8,
+              ),
+            ),
+            child: Icon(icon, color: color, size: 22),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            label,
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.6),
+              fontSize: 11,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

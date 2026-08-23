@@ -182,7 +182,7 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70),
+            icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
             onPressed: () => Navigator.pop(context)),
         title: Text('EMOTION DETECTOR',
             style: GoogleFonts.outfit(
@@ -236,7 +236,7 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
         // Status text
         Text(_status,
             textAlign: TextAlign.center,
-            style: GoogleFonts.outfit(color: Colors.white54, fontSize: 12)),
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
         const SizedBox(height: 6),
 
         // Emotion result
@@ -245,7 +245,7 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
               style: GoogleFonts.outfit(
                   color: c, fontSize: 22, fontWeight: FontWeight.w900)),
           Text('${(_confidence * 100).toStringAsFixed(0)}% confidence',
-              style: GoogleFonts.outfit(color: Colors.white38, fontSize: 12)),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
           const SizedBox(height: 8),
 
           // Waifu response
@@ -263,7 +263,7 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
               Expanded(
                   child: Text(emotionData['response']?.toString() ?? '',
                       style: GoogleFonts.outfit(
-                          color: Colors.white70,
+                          color: Colors.white.withValues(alpha: 0.7),
                           fontSize: 12,
                           fontStyle: FontStyle.italic))),
             ]),
@@ -283,14 +283,14 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
                   children: [
                     Text('TRANSCRIPTION',
                         style: GoogleFonts.outfit(
-                            color: Colors.white38,
+                            color: Colors.white.withValues(alpha: 0.38),
                             fontSize: 9,
                             fontWeight: FontWeight.w800,
                             letterSpacing: 1)),
                     const SizedBox(height: 2),
                     Text('"$_transcription"',
                         style: GoogleFonts.outfit(
-                            color: Colors.white54,
+                            color: Colors.white.withValues(alpha: 0.54),
                             fontSize: 12,
                             fontStyle: FontStyle.italic)),
                   ]),
@@ -303,11 +303,11 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(children: [
-            const Icon(Icons.history_rounded, color: Colors.white24, size: 14),
+            Icon(Icons.history_rounded, color: Colors.white.withValues(alpha: 0.24), size: 14),
             const SizedBox(width: 4),
             Text('HISTORY',
                 style: GoogleFonts.outfit(
-                    color: Colors.white24,
+                    color: Colors.white.withValues(alpha: 0.24),
                     fontSize: 10,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1)),
@@ -319,7 +319,7 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
               ? Center(
                   child: Text('Tap the mic to start',
                       style: GoogleFonts.outfit(
-                          color: Colors.white24, fontSize: 12)))
+                          color: Colors.white.withValues(alpha: 0.24), fontSize: 12)))
               : ListView.builder(
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   itemCount: _history.length,
@@ -342,7 +342,7 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
                         Expanded(
                             child: Text(h['text'],
                                 style: GoogleFonts.outfit(
-                                    color: Colors.white60, fontSize: 11),
+                                    color: Colors.white.withValues(alpha: 0.60), fontSize: 11),
                                 overflow: TextOverflow.ellipsis)),
                         Text('${(h['confidence'] * 100).toStringAsFixed(0)}%',
                             style: GoogleFonts.outfit(

@@ -1,7 +1,6 @@
 import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
@@ -194,7 +193,7 @@ class _LateNightModePageState extends State<LateNightModePage> {
                                   ? 'Zero Two switches to a calmer, softer presence right now.'
                                   : 'The schedule is ${_formatTime(_startTime)} to ${_formatTime(_endTime)}.',
                               style: GoogleFonts.outfit(
-                                color: Colors.white70,
+                                color: Colors.white.withValues(alpha: 0.7),
                                 height: 1.4,
                               ),
                             ),
@@ -355,7 +354,7 @@ class _LateNightModePageState extends State<LateNightModePage> {
                         child: Text(
                           'Get some rest, darling. I will still be here when you wake up, and we do not need to rush the night.',
                           style: GoogleFonts.outfit(
-                            color: Colors.white70,
+                            color: Colors.white.withValues(alpha: 0.7),
                             height: 1.5,
                             fontStyle: FontStyle.italic,
                           ),
@@ -397,11 +396,11 @@ class _LateNightModePageState extends State<LateNightModePage> {
         subtitle: Text(
           subtitle,
           style: GoogleFonts.outfit(
-            color: Colors.white54,
+            color: Colors.white.withValues(alpha: 0.54),
             fontSize: 12,
           ),
         ),
-        secondary: Icon(icon, color: Colors.white70),
+        secondary: Icon(icon, color: Colors.white.withValues(alpha: 0.7)),
       ),
     );
   }
@@ -427,7 +426,7 @@ class _LateNightModePageState extends State<LateNightModePage> {
             Text(
               label,
               style: GoogleFonts.outfit(
-                color: Colors.white54,
+                color: Colors.white.withValues(alpha: 0.54),
                 fontSize: 12,
               ),
             ),
@@ -444,7 +443,7 @@ class _LateNightModePageState extends State<LateNightModePage> {
             Text(
               'Tap to change',
               style: GoogleFonts.outfit(
-                color: Colors.white38,
+                color: Colors.white.withValues(alpha: 0.38),
                 fontSize: 11,
               ),
             ),

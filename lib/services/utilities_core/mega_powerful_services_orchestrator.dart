@@ -5,17 +5,16 @@ import 'package:anime_waifu/services/analytics_monitoring/advanced_performance_m
 import 'package:anime_waifu/services/database_storage/cloud_settings_sync_service.dart';
 import 'package:anime_waifu/services/database_storage/offline_first_database_service.dart';
 import 'package:anime_waifu/services/games_gamification/achievement_system_manager.dart';
-// DISABLED (no visible UI / unused at boot):
-// import 'package:anime_waifu/services/games_gamification/battle_and_raid_system.dart';
-// import 'package:anime_waifu/services/games_gamification/guild_management_system.dart';
-// import 'package:anime_waifu/services/games_gamification/seasonal_events_manager.dart';
-// import 'package:anime_waifu/services/games_gamification/tournament_management_system.dart';
-// import 'package:anime_waifu/services/integrations/discord_integration_manager.dart';
-// import 'package:anime_waifu/services/integrations/friend_social_system_service.dart';
+import 'package:anime_waifu/services/games_gamification/battle_and_raid_system.dart';
+import 'package:anime_waifu/services/games_gamification/guild_management_system.dart';
+import 'package:anime_waifu/services/games_gamification/seasonal_events_manager.dart';
+import 'package:anime_waifu/services/games_gamification/tournament_management_system.dart';
+import 'package:anime_waifu/services/integrations/discord_integration_manager.dart';
+import 'package:anime_waifu/services/integrations/friend_social_system_service.dart';
 import 'package:anime_waifu/services/user_profile/enhanced_user_profile_service.dart';
-// import 'package:anime_waifu/services/utilities_core/ab_testing_framework.dart';
+import 'package:anime_waifu/services/utilities_core/ab_testing_framework.dart';
 import 'package:anime_waifu/services/utilities_core/crash_reporting_service.dart';
-// import 'package:anime_waifu/services/utilities_core/monetization_service.dart';
+import 'package:anime_waifu/services/utilities_core/monetization_service.dart';
 import 'package:flutter/foundation.dart';
 
 /// 🚀 MEGA POWERFUL SERVICES ORCHESTRATOR
@@ -38,30 +37,30 @@ class MegaPowerfulServicesOrchestrator {
   // ===== TIER 2: DATA & PERSISTENCE (3 Services) =====
   late OfflineFirstDatabaseService _offlineDb;
   late EnhancedUserProfileService _userProfile;
-  // DISABLED: late MonetizationService _monetization;
+  late MonetizationService _monetization;
 
   // ===== TIER 3: SOCIAL & COMMUNITY (1 Service) =====
-  // DISABLED: late FriendSocialSystemService _friendSystem;
+  late FriendSocialSystemService _friendSystem;
 
   // ===== TIER 4: DEVOPS & MONITORING (2 Services) =====
   late CrashReportingService _crashReporting;
   late AdvancedPerformanceMonitoring _performanceMonitoring;
 
   // ===== TIER 5: GAMING & ENGAGEMENT (3 Services) =====
-  // DISABLED: late BattleAndRaidSystem _battleSystem;
-  // DISABLED: late SeasonalEventsManager _eventsManager;
-  // DISABLED: late TournamentManagementSystem _tournamentManager;
+  late BattleAndRaidSystem _battleSystem;
+  late SeasonalEventsManager _eventsManager;
+  late TournamentManagementSystem _tournamentManager;
 
   // ===== TIER 6: GUILDS & TEAM (1 Service) =====
-  // DISABLED: late GuildManagementSystem _guildSystem;
+  late GuildManagementSystem _guildSystem;
 
   // ===== TIER 6B: ENTERPRISE OPERATIONS (1 Service) =====
   late AchievementSystemManager _achievementSystem;
 
   // ===== TIER 7: INTEGRATIONS & EXTENSIONS (3 Services) =====
-  // DISABLED: late DiscordIntegrationManager _discordIntegration;
+  late DiscordIntegrationManager _discordIntegration;
   late CloudSettingsSyncService _cloudSettingsSync;
-  // DISABLED: late ABTestingFramework _abTesting;
+  late ABTestingFramework _abTesting;
 
   final Map<String, ServiceStatus> _serviceStatus = {};
   DateTime _initializationTime = DateTime.now();
@@ -87,39 +86,63 @@ class MegaPowerfulServicesOrchestrator {
       _aiCopilot = AICopilotService();
       _emotionalAI = EmotionalAIService();
       _personalization = AdvancedPersonalizationEngine();
+      _monetization = MonetizationService();
+      _friendSystem = FriendSocialSystemService();
       _offlineDb = OfflineFirstDatabaseService();
       _userProfile = EnhancedUserProfileService();
+      _battleSystem = BattleAndRaidSystem();
+      _eventsManager = SeasonalEventsManager();
+      _tournamentManager = TournamentManagementSystem();
+      _guildSystem = GuildManagementSystem();
       _crashReporting = CrashReportingService();
       _performanceMonitoring = AdvancedPerformanceMonitoring();
       _achievementSystem = AchievementSystemManager();
+      _discordIntegration = DiscordIntegrationManager();
       _cloudSettingsSync = CloudSettingsSyncService();
+      _abTesting = ABTestingFramework();
 
       await Future.wait([
         _aiCopilot.initialize(),
         _emotionalAI.initialize(),
         _personalization.initialize(),
+        _monetization.initialize(),
+        _friendSystem.initialize(),
         _offlineDb.initialize(),
         _userProfile.initialize(),
+        _battleSystem.initialize(),
+        _eventsManager.initialize(),
+        _tournamentManager.initialize(),
+        _guildSystem.initialize(),
         _crashReporting.initialize(),
         _performanceMonitoring.initialize(),
         _achievementSystem.initialize(),
+        _discordIntegration.initialize(),
         _cloudSettingsSync.initialize(),
+        _abTesting.initialize(),
       ]);
 
       _markServiceReady('AI Copilot', 'AI', 'Sentiment Analysis & Conversation Memory');
       _markServiceReady('Emotional AI', 'AI', 'Emotion Detection & Wellness Support');
       _markServiceReady('Personalization', 'AI', 'Adaptive UI & Behavior Prediction');
+      _markServiceReady('Monetization', 'Monetization', 'Coins, Premium & Subscriptions');
+      _markServiceReady('Friend System', 'Social', 'Friends, Challenges & Leaderboards');
       _markServiceReady('Offline-First DB', 'Data', 'Progressive Sync Architecture');
       _markServiceReady('User Profile', 'Data', 'AI Persona Training');
+      _markServiceReady('Battle & Raid', 'Gaming', 'PvE, Raids & Coop Challenges');
+      _markServiceReady('Seasonal Events', 'Gaming', 'Events, Battle Pass & Gacha');
+      _markServiceReady('Tournament System', 'Gaming', 'Brackets, Prizes & Rankings');
+      _markServiceReady('Guild System', 'Gaming', 'Clans, Wars & Treasury');
       _markServiceReady('Crash Reporting', 'DevOps', 'Error Tracking & Analysis');
       _markServiceReady('Performance Monitor', 'DevOps', 'Bottleneck Detection');
       _markServiceReady('Achievement System', 'Gaming', 'Tiers, Quest Lines & Social');
+      _markServiceReady('Discord Integration', 'Integration', 'Webhooks & Rich Presence');
       _markServiceReady('Cloud Settings Sync', 'Integration', 'Multi-Device Backup & Restore');
+      _markServiceReady('A/B Testing', 'Integration', 'Feature Flags & Experiments');
 
       _isFullyInitialized = true;
       _printInitializationSummary();
 
-      if (kDebugMode) debugPrint('\n✅ ALL 9 SERVICES INITIALIZED SUCCESSFULLY!');
+      if (kDebugMode) debugPrint('\n✅ ALL 17 SERVICES INITIALIZED SUCCESSFULLY!');
     } catch (e) {
       if (kDebugMode) debugPrint('❌ Initialization error: $e');
       rethrow;
@@ -128,21 +151,21 @@ class MegaPowerfulServicesOrchestrator {
 
   // ===== SERVICE ACCESSORS =====
   AICopilotService getAICopilot() => _aiCopilot;
-  // MonetizationService getMonetization() => _monetization; // DISABLED
+  MonetizationService getMonetization() => _monetization;
   OfflineFirstDatabaseService getOfflineDB() => _offlineDb;
   EnhancedUserProfileService getUserProfile() => _userProfile;
-  // FriendSocialSystemService getFriendSystem() => _friendSystem; // DISABLED
+  FriendSocialSystemService getFriendSystem() => _friendSystem;
   CrashReportingService getCrashReporting() => _crashReporting;
   EmotionalAIService getEmotionalAI() => _emotionalAI;
   AdvancedPersonalizationEngine getPersonalization() => _personalization;
-  // BattleAndRaidSystem getBattleSystem() => _battleSystem; // DISABLED
-  // SeasonalEventsManager getEventsManager() => _eventsManager; // DISABLED
-  // TournamentManagementSystem getTournamentManager() => _tournamentManager; // DISABLED
-  // GuildManagementSystem getGuildSystem() => _guildSystem; // DISABLED
+  BattleAndRaidSystem getBattleSystem() => _battleSystem;
+  SeasonalEventsManager getEventsManager() => _eventsManager;
+  TournamentManagementSystem getTournamentManager() => _tournamentManager;
+  GuildManagementSystem getGuildSystem() => _guildSystem;
   AchievementSystemManager getAchievementSystem() => _achievementSystem;
-  // DiscordIntegrationManager getDiscordIntegration() => _discordIntegration; // DISABLED
+  DiscordIntegrationManager getDiscordIntegration() => _discordIntegration;
   CloudSettingsSyncService getCloudSettingsSync() => _cloudSettingsSync;
-  // ABTestingFramework getABTesting() => _abTesting; // DISABLED
+  ABTestingFramework getABTesting() => _abTesting;
   AdvancedPerformanceMonitoring getPerformanceMonitoring() => _performanceMonitoring;
 
   // ===== UNIFIED MEGA OPERATIONS =====
@@ -228,15 +251,18 @@ class MegaPowerfulServicesOrchestrator {
         'copilot_level': 5,
       },
       'gaming': {
-        // 'battle_stats': disabled,
+        'battle_stats': {'wins': 0, 'losses': 0},
         'guild_rank': 'N/A',
+        'seasonal_event': 'N/A',
+        'tournament_rank': 'N/A',
       },
       'social': {
         'friends_online': 0,
         'leaderboard_position': 0,
+        'challenges_active': 0,
       },
       'monetization': {
-        // 'wallet': disabled,
+        'wallet': {'coins': 0, 'premium': 0},
         'subscription': 'Free',
       },
       'personalization': {
@@ -257,12 +283,12 @@ class MegaPowerfulServicesOrchestrator {
     
     return '''
 ╔══════════════════════════════════════════════════════════════════╗
-║            🚀 MEGA POWERFUL ORCHESTRATOR REPORT                  ║║            9 Active Services | Full System Analysis              ║
+║            🚀 MEGA POWERFUL ORCHESTRATOR REPORT                  ║║            17 Active Services | Full System Analysis             ║
 ╚══════════════════════════════════════════════════════════════════╝
 
 ⏱️  INITIALIZATION STATUS: ${_isFullyInitialized ? '✅ COMPLETE' : '⏳ IN PROGRESS'}
 └─ Time: ${DateTime.now().difference(_initializationTime).inMilliseconds}ms
-└─ Services Active: ${_serviceStatus.length}/9
+└─ Services Active: ${_serviceStatus.length}/17
 
 ═══════════════════════════════════════════════════════════════════
 
@@ -274,17 +300,19 @@ ${_serviceStatus.entries.map((e) => '✅ ${e.value.name} (${e.value.category}) -
 🎮 GAMING STATS:
 - Battle Victories: ${dashboard['gaming']?['battle_stats']?['wins'] ?? 0}
 - Guild Rank: ${dashboard['gaming']?['guild_rank']}
-- Tournament Position: TBD
+- Tournament Position: ${dashboard['gaming']?['tournament_rank'] ?? 'N/A'}
+- Active Events: ${dashboard['gaming']?['seasonal_event'] ?? 'N/A'}
 
 💰 MONETIZATION:
-- Coins: Loading...
-- Premium Currency: 50
+- Coins: ${dashboard['monetization']?['wallet']?['coins'] ?? 0}
+- Premium Currency: ${dashboard['monetization']?['wallet']?['premium'] ?? 0}
 - Subscription: ${dashboard['monetization']?['subscription']}
-- Battle Pass: Level ${dashboard['monetization']?['battle_pass_level']}
+- Battle Pass: Level ${dashboard['monetization']?['battle_pass_level'] ?? 0}
 
 👥 SOCIAL:
 - Friends Online: ${dashboard['social']?['friends_online']}
 - Leaderboard: #${dashboard['social']?['leaderboard_position']}
+- Active Challenges: ${dashboard['social']?['challenges_active'] ?? 0}
 
 🧠 AI & PERSONALIZATION:
 - Emotional State: Engaged

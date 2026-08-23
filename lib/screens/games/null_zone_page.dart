@@ -109,9 +109,9 @@ class _NullZonePageState extends State<NullZonePage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A1A),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0A0A1A),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('🌀 Null Zone',
             style: GoogleFonts.orbitron(
                 color: _ccColor, fontWeight: FontWeight.bold)),
@@ -172,17 +172,17 @@ class _NullZonePageState extends State<NullZonePage>
                   shape: BoxShape.circle,
                   color: _zoneActive ? _ccColor.withAlpha(40) : Colors.transparent,
                   border: Border.all(
-                      color: _zoneActive ? _ccColor : Colors.white24, width: 2),
+                      color: _zoneActive ? _ccColor : Colors.white.withValues(alpha: 0.24), width: 2),
                 ),
               ),
               Icon(Icons.block,
-                  color: _zoneActive ? _ccColor : Colors.white24, size: 28),
+                  color: _zoneActive ? _ccColor : Colors.white.withValues(alpha: 0.24), size: 28),
             ]),
             const SizedBox(height: 8),
             Text(
               _zoneActive ? '$_ccType ZONE ACTIVE — $_zoneSec s' : 'NULL ZONE READY',
               style: GoogleFonts.orbitron(
-                  color: _zoneActive ? _ccColor : Colors.white38, fontSize: 12),
+                  color: _zoneActive ? _ccColor : Colors.white.withValues(alpha: 0.38), fontSize: 12),
             ),
           ]),
         ),
@@ -227,7 +227,7 @@ class _NullZonePageState extends State<NullZonePage>
                   child: Text(t,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                          color: selected ? Colors.white : Colors.white38,
+                          color: selected ? Colors.white : Colors.white.withValues(alpha: 0.38),
                           fontSize: 10,
                           fontWeight: FontWeight.bold)),
                 ),
@@ -257,12 +257,12 @@ class _NullZonePageState extends State<NullZonePage>
             padding: const EdgeInsets.only(bottom: 8),
             child: Row(children: [
               Icon(e['icon'] as IconData,
-                  color: cc ? _ccColor : Colors.white38, size: 18),
+                  color: cc ? _ccColor : Colors.white.withValues(alpha: 0.38), size: 18),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(e['name'] as String,
                     style: TextStyle(
-                        color: cc ? Colors.white : Colors.white54,
+                        color: cc ? Colors.white : Colors.white.withValues(alpha: 0.54),
                         fontSize: 13)),
               ),
               Container(
@@ -270,11 +270,11 @@ class _NullZonePageState extends State<NullZonePage>
                 decoration: BoxDecoration(
                   color: cc ? _ccColor.withAlpha(40) : Colors.transparent,
                   borderRadius: BorderRadius.circular(4),
-                  border: Border.all(color: cc ? _ccColor : Colors.white24),
+                  border: Border.all(color: cc ? _ccColor : Colors.white.withValues(alpha: 0.24)),
                 ),
                 child: Text(e['status'] as String,
                     style: TextStyle(
-                        color: cc ? _ccColor : Colors.white38,
+                        color: cc ? _ccColor : Colors.white.withValues(alpha: 0.38),
                         fontSize: 11,
                         fontWeight: FontWeight.bold)),
               ),
@@ -302,7 +302,7 @@ class _NullZonePageState extends State<NullZonePage>
         ),
         style: ElevatedButton.styleFrom(
           backgroundColor: canFire ? _ccColor : const Color(0xFF111122),
-          foregroundColor: canFire ? Colors.black : Colors.white38,
+          foregroundColor: canFire ? Colors.black : Colors.white.withValues(alpha: 0.38),
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
@@ -349,13 +349,13 @@ class _NullZonePageState extends State<NullZonePage>
         Text('ABILITY INFO',
             style: GoogleFonts.orbitron(color: _ccColor, fontSize: 11)),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           '• Creates an AoE zone that disables all enemies inside\n'
           '• Choose CC type: Stun, Slow, Silence, or Root\n'
           '• Affects all enemies in 10m radius for 3 seconds\n'
           '• 60-second cooldown — powerful battlefield control\n'
           '• Allies are unaffected — coordinate your team!',
-          style: TextStyle(color: Colors.white54, fontSize: 12, height: 1.6),
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12, height: 1.6),
         ),
       ]),
     );

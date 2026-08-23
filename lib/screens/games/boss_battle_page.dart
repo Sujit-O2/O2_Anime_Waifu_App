@@ -209,7 +209,7 @@ class _BossBattlePageState extends State<BossBattlePage> with TickerProviderStat
               child: Column(children: [
                 Text(boss.emoji, style: const TextStyle(fontSize: 64)),
                 Text(boss.name, style: GoogleFonts.outfit(color: boss.color, fontWeight: FontWeight.w900, fontSize: 20)),
-                Text(boss.difficulty, style: GoogleFonts.outfit(color: Colors.white30, fontSize: 12)),
+                Text(boss.difficulty, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 12)),
                 const SizedBox(height: 12),
                 // Boss HP bar
                 _hpBar('BOSS', _bossHp, boss.maxHp, boss.color),
@@ -249,10 +249,10 @@ class _BossBattlePageState extends State<BossBattlePage> with TickerProviderStat
             const SizedBox(height: 16),
             ...List.generate(_options.length, (i) => AnimatedEntry(
               index: 3 + i,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-                child: GestureDetector(
-                  onTap: () => _answer(_options[i]),
+              child: GestureDetector(
+                onTap: () => _answer(_options[i]),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 300),
                     padding: const EdgeInsets.all(14),
@@ -300,7 +300,7 @@ class _BossBattlePageState extends State<BossBattlePage> with TickerProviderStat
         color: color.withValues(alpha: 0.15), border: Border.all(color: color.withValues(alpha: 0.3))),
       child: Column(children: [
         Text(title, style: GoogleFonts.outfit(color: color, fontSize: 22, fontWeight: FontWeight.w900)),
-        Text(sub, style: GoogleFonts.outfit(color: Colors.white54)),
+        Text(sub, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
         const SizedBox(height: 12),
         ElevatedButton(onPressed: onTap, style: ElevatedButton.styleFrom(backgroundColor: color.withValues(alpha: 0.2)),
           child: Text(btnLabel, style: GoogleFonts.outfit(color: color, fontWeight: FontWeight.w800))),

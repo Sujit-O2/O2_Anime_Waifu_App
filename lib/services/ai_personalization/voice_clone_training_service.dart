@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
@@ -155,13 +154,19 @@ class VoiceCloneTrainingService {
 
   /// Train the model (mock implementation - replace with actual API)
   Future<void> _trainModel(VoiceProfile profile, String apiKey) async {
-    // Simulate training progress
+    // Simulate training progress, batching SharedPreferences writes to at
+    // most once every 5 seconds to avoid excessive I/O during training.
+    DateTime lastSave = DateTime.now();
     for (int i = 0; i <= 100; i += 10) {
       await Future.delayed(const Duration(milliseconds: 500));
       final profileIndex = _profiles.indexWhere((p) => p.id == profile.id);
       if (profileIndex != -1) {
         _profiles[profileIndex].trainingProgress = i / 100.0;
-        await _saveProfiles();
+        final now = DateTime.now();
+        if (i == 100 || now.difference(lastSave).inSeconds >= 5) {
+          await _saveProfiles();
+          lastSave = now;
+        }
       }
     }
 

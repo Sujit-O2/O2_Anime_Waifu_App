@@ -1,7 +1,6 @@
 import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
@@ -88,7 +87,7 @@ class _DailyChallengePageState extends State<DailyChallengePage> with SingleTick
                 textAlign: TextAlign.center),
             const SizedBox(height: 8),
             Text('Zero Two is cheering for you~\n+${_todayChallenge!.xpReward} affection earned! 💕',
-                style: GoogleFonts.outfit(color: Colors.white60, fontSize: 13),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 13),
                 textAlign: TextAlign.center),
           ]),
           actions: [
@@ -112,7 +111,7 @@ class _DailyChallengePageState extends State<DailyChallengePage> with SingleTick
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white54),
+          icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white.withValues(alpha: 0.54)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('Daily Challenge',
@@ -181,7 +180,7 @@ class _DailyChallengePageState extends State<DailyChallengePage> with SingleTick
                             style: GoogleFonts.outfit(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
                         const SizedBox(height: 10),
                         Text(challenge.description,
-                            style: GoogleFonts.outfit(color: Colors.white70, fontSize: 14)),
+                            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 14)),
                         const SizedBox(height: 24),
                         if (_completed)
                           Row(children: [
@@ -209,7 +208,7 @@ class _DailyChallengePageState extends State<DailyChallengePage> with SingleTick
                   ),
                   const Spacer(),
                   Text('New challenge every day at midnight~ ✨',
-                      style: GoogleFonts.outfit(color: Colors.white30, fontSize: 11),
+                      style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 11),
                       textAlign: TextAlign.center),
                 ],
               ),

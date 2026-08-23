@@ -93,7 +93,7 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
                 hintText: 'Title',
-                hintStyle: const TextStyle(color: Colors.white38),
+                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
                 filled: true,
                 fillColor: Colors.white10,
                 border: OutlineInputBorder(
@@ -108,7 +108,7 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
               maxLines: 4,
               decoration: InputDecoration(
                 hintText: 'Write your secret here...',
-                hintStyle: const TextStyle(color: Colors.white38),
+                hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
                 filled: true,
                 fillColor: Colors.white10,
                 border: OutlineInputBorder(
@@ -122,7 +122,7 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
           TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
               child: Text('Cancel',
-                  style: GoogleFonts.outfit(color: Colors.white38))),
+                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)))),
           ElevatedButton(
               style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.pinkAccent,
@@ -150,7 +150,7 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
           style: const TextStyle(color: Colors.white),
           decoration: InputDecoration(
             hintText: '4–6 digit PIN',
-            hintStyle: const TextStyle(color: Colors.white38),
+            hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
             filled: true,
             fillColor: Colors.white10,
             border: OutlineInputBorder(
@@ -162,7 +162,7 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
           TextButton(
               onPressed: () => Navigator.of(ctx).pop(),
               child: Text('Cancel',
-                  style: GoogleFonts.outfit(color: Colors.white38))),
+                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)))),
           ElevatedButton(
               style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.pinkAccent,
@@ -215,7 +215,7 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
               const SizedBox(height: 8),
               Text('Enter your PIN to continue, Darling~',
                   style:
-                      GoogleFonts.outfit(color: Colors.white54, fontSize: 13)),
+                      GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
               const SizedBox(height: 24),
               TextField(
                 controller: _pinCtrl,
@@ -229,7 +229,7 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
                   counterText: '',
                   hintText: '● ● ● ●',
                   hintStyle:
-                      GoogleFonts.outfit(color: Colors.white24, fontSize: 18),
+                      GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 18),
                   filled: true,
                   fillColor: Colors.white10,
                   border: OutlineInputBorder(
@@ -272,8 +272,8 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
                           letterSpacing: 2)),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.lock_outline,
-                      color: Colors.white38, size: 20),
+                  icon: Icon(Icons.lock_outline,
+                      color: Colors.white.withValues(alpha: 0.38), size: 20),
                   tooltip: 'Set PIN',
                   onPressed: _setPin,
                 ),
@@ -291,16 +291,16 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.note_add_outlined,
-                            color: Colors.white24, size: 56),
+                        Icon(Icons.note_add_outlined,
+                            color: Colors.white.withValues(alpha: 0.24), size: 56),
                         const SizedBox(height: 12),
                         Text('No secret notes yet, Darling!',
                             style: GoogleFonts.outfit(
-                                color: Colors.white38, fontSize: 13)),
+                                color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
                         const SizedBox(height: 8),
                         Text('Tap + to add one',
                             style: GoogleFonts.outfit(
-                                color: Colors.white24, fontSize: 11)),
+                                color: Colors.white.withValues(alpha: 0.24), fontSize: 11)),
                       ],
                     ),
                   )
@@ -352,14 +352,14 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
                                   Text(
                                     '${ts.day}/${ts.month}',
                                     style: GoogleFonts.outfit(
-                                        color: Colors.white38, fontSize: 11),
+                                        color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
                                   ),
                                 ],
                               ),
                               const SizedBox(height: 6),
                               Text(note['content'] ?? '',
                                   style: GoogleFonts.outfit(
-                                      color: Colors.white70, fontSize: 13),
+                                      color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
                                   maxLines: 3,
                                   overflow: TextOverflow.ellipsis),
                             ],

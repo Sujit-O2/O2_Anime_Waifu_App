@@ -131,14 +131,14 @@ class _DailyTriviaPageState extends State<DailyTriviaPage>
         ),
 
         Expanded(child: _loading
-            ? const Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
-                CircularProgressIndicator(color: Colors.amberAccent),
-                SizedBox(height: 16),
-                Text('Generating trivia with AI...', style: TextStyle(color: Colors.white54)),
+            ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                const CircularProgressIndicator(color: Colors.amberAccent),
+                const SizedBox(height: 16),
+                Text('Generating trivia with AI...', style: TextStyle(color: Colors.white.withValues(alpha: 0.54))),
               ]))
             : _questions.isEmpty
                 ? Center(child: Text('Could not load trivia. Try again.',
-                    style: GoogleFonts.outfit(color: Colors.white54)))
+                    style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))))
                 : _finished
                     ? _buildResult()
                     : FadeTransition(opacity: _fadeCtrl, child: _buildQuestion())),
@@ -177,7 +177,7 @@ class _DailyTriviaPageState extends State<DailyTriviaPage>
         ...List.generate(options.length, (i) {
           Color borderColor = Colors.white12;
           Color bgColor = Colors.white.withValues(alpha: 0.03);
-          Color textColor = Colors.white70;
+          Color textColor = Colors.white.withValues(alpha: 0.7);
           if (_answered) {
             if (i == correct) {
               borderColor = Colors.greenAccent;
@@ -231,7 +231,7 @@ class _DailyTriviaPageState extends State<DailyTriviaPage>
                 const Icon(Icons.lightbulb_outline, color: Colors.amberAccent, size: 18),
                 const SizedBox(width: 8),
                 Expanded(child: Text(explanation,
-                    style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12, height: 1.5))),
+                    style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12, height: 1.5))),
               ]),
             ),
           const SizedBox(height: 12),
@@ -281,7 +281,7 @@ class _DailyTriviaPageState extends State<DailyTriviaPage>
             style: GoogleFonts.outfit(color: Colors.amberAccent, fontSize: 16)),
         const SizedBox(height: 6),
         Text('${(pct * 100).round()}% accuracy',
-            style: GoogleFonts.outfit(color: Colors.white38, fontSize: 13)),
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
         const SizedBox(height: 28),
         ElevatedButton(
           onPressed: _reset,

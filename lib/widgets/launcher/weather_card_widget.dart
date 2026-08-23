@@ -1,0 +1,135 @@
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/services/utilities_core/weather_service.dart';
+import 'premium_glass_card.dart';
+
+class WeatherCardWidget extends StatefulWidget {
+  final String? city;
+
+  const WeatherCardWidget({super.key, this.city});
+
+  @override
+  State<WeatherCardWidget> createState() => _WeatherCardWidgetState();
+}
+
+class _WeatherCardWidgetState extends State<WeatherCardWidget>
+    with SingleTickerProviderStateMixin {
+  String _weatherText = 'Loading...';
+  String _temp = '--';
+  bool _isLoaded = false;
+  Timer? _retryTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadWeather();
+  }
+
+  @override
+  void dispose() {
+    _retryTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadWeather() async {
+    try {
+      final weather = await WeatherService.getWeather(widget.city);
+      if (mounted) {
+        if (weather.isNotEmpty && !weather.startsWith('Weather unavailable')) {
+          setState(() {
+            _weatherText = weather;
+            _temp = _extractTemperature(weather);
+            _isLoaded = true;
+          });
+        } else {
+          setState(() {
+            _weatherText = '--';
+            _temp = '--';
+            _isLoaded = true;
+          });
+          _retryTimer = Timer(const Duration(seconds: 30), _loadWeather);
+        }
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _weatherText = '--';
+          _temp = '--';
+          _isLoaded = true;
+        });
+        _retryTimer = Timer(const Duration(seconds: 30), _loadWeather);
+      }
+    }
+  }
+
+  String _extractTemperature(String text) {
+    final regex = RegExp(r'(-?[\d.]+)\s*°?\s*([CF])');
+    final match = regex.firstMatch(text);
+    if (match == null) return '--';
+    return '${match.group(1)}°${match.group(2)}';
+  }
+
+  IconData get _weatherIcon {
+    final lower = _weatherText.toLowerCase();
+    if (lower.contains('sun') || lower.contains('clear')) return Icons.wb_sunny_rounded;
+    if (lower.contains('cloud')) return Icons.cloud_rounded;
+    if (lower.contains('rain')) return Icons.grain_rounded;
+    if (lower.contains('snow')) return Icons.ac_unit_rounded;
+    if (lower.contains('storm') || lower.contains('thunder')) return Icons.thunderstorm_rounded;
+    return Icons.wb_cloudy_rounded;
+  }
+
+  String get _weatherDescription {
+    final regex = RegExp(r'([^:]+):\s*([^,]+)');
+    final match = regex.firstMatch(_weatherText);
+    return match != null ? match.group(2)?.trim() ?? _weatherText : _weatherText;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PremiumGlassCard(
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF06B6D4), Color(0xFF0891B4)],
+      ),
+      accentColor: GlassAccents.cyan,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 22, height: 22,
+                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(6)),
+                child: Icon(Icons.cloud_rounded, color: Colors.white.withValues(alpha: 0.9), size: 13),
+              ),
+              const SizedBox(width: 8),
+              Text('WEATHER', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.4), fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 2)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (!_isLoaded)
+            const Center(child: SizedBox(height: 40, child: CircularProgressIndicator(strokeWidth: 2)))
+          else
+            Row(
+              children: [
+                Icon(_weatherIcon, color: const Color(0xFFF59E0B), size: 28),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(_temp, style: GoogleFonts.orbitron(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
+                      Text(_weatherDescription, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.45), fontSize: 11), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}

@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
@@ -147,13 +146,13 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
                     child: Row(children: [
                       const Text('🧠', style: TextStyle(fontSize: 22)),
                       const SizedBox(width: 10),
-                      Expanded(child: Text('Share what\'s on your mind, Darling~ I\'m here to listen.', style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12))),
+                      Expanded(child: Text('Share what\'s on your mind, Darling~ I\'m here to listen.', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12))),
                     ]),
                   ),
                   const SizedBox(height: 14),
 
                   // ── Mode Selection ──
-                  Text('ADVICE STYLE', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+                  Text('ADVICE STYLE', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                   const SizedBox(height: 8),
                   Wrap(spacing: 8, runSpacing: 6, children: _modes.asMap().entries.map((e) {
                     final sel = e.key == _selectedMode;
@@ -169,14 +168,14 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
                           border: Border.all(color: sel ? color.withValues(alpha: 0.5) : Colors.white12, width: sel ? 1.5 : 1),
                         ),
                         child: Text('${e.value['emoji']} ${e.value['label']}',
-                          style: GoogleFonts.outfit(color: sel ? color : Colors.white54, fontSize: 11, fontWeight: sel ? FontWeight.bold : FontWeight.normal)),
+                          style: GoogleFonts.outfit(color: sel ? color : Colors.white.withValues(alpha: 0.54), fontSize: 11, fontWeight: sel ? FontWeight.bold : FontWeight.normal)),
                       ),
                     );
                   }).toList()),
                   const SizedBox(height: 14),
 
                   // ── Input ──
-                  Text('YOUR QUESTION', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+                  Text('YOUR QUESTION', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                   const SizedBox(height: 8),
                   Container(
                     decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.04), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.cyanAccent.withValues(alpha: 0.15))),
@@ -185,7 +184,7 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
                       style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
                       cursorColor: Colors.cyanAccent,
                       decoration: InputDecoration(border: InputBorder.none, contentPadding: const EdgeInsets.all(14),
-                        hintText: 'What\'s bothering you? What decision are you facing?…', hintStyle: GoogleFonts.outfit(color: Colors.white24)),
+                        hintText: 'What\'s bothering you? What decision are you facing?…', hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24))),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -230,7 +229,7 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
                           Text('+2 XP 💕', style: GoogleFonts.outfit(color: Colors.cyanAccent.withValues(alpha: 0.4), fontSize: 10)),
                         ]),
                         const SizedBox(height: 10),
-                        Text(_advice, style: GoogleFonts.outfit(color: Colors.white70, fontSize: 14, height: 1.7)),
+                        Text(_advice, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 14, height: 1.7)),
                       ]),
                     ),
                   ],
@@ -238,7 +237,7 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
                   // ── History ──
                   if (_history.isNotEmpty) ...[
                     const SizedBox(height: 20),
-                    Text('PAST QUESTIONS', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+                    Text('PAST QUESTIONS', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                     const SizedBox(height: 8),
                     ..._history.take(5).toList().asMap().entries.map((entry) {
                       final h = entry.value;
@@ -256,8 +255,8 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
                             const SizedBox(width: 8),
                             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Text(h['question']?.toString() ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.outfit(color: Colors.white60, fontSize: 12, fontWeight: FontWeight.w600)),
-                              Text('${h['mode']} style', style: GoogleFonts.outfit(color: Colors.white30, fontSize: 9)),
+                                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 12, fontWeight: FontWeight.w600)),
+                              Text('${h['mode']} style', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 9)),
                             ])),
                           ]),
                         ),

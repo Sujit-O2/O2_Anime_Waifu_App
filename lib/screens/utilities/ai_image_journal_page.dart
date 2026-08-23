@@ -139,7 +139,7 @@ class _AiImageJournalPageState extends State<AiImageJournalPage> {
                       child: Text(
                         mood,
                         style: GoogleFonts.outfit(
-                          color: _selectedMood == mood ? Colors.purpleAccent : Colors.white70,
+                          color: _selectedMood == mood ? Colors.purpleAccent : Colors.white.withValues(alpha: 0.7),
                           fontSize: 12,
                         ),
                       ),
@@ -176,7 +176,7 @@ class _AiImageJournalPageState extends State<AiImageJournalPage> {
             child: _entries.isEmpty
                 ? Center(
                     child: Text('No entries yet',
-                        style: GoogleFonts.outfit(color: Colors.white54)))
+                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))))
                 : GridView.builder(
                     padding: const EdgeInsets.all(16),
                     gridDelegate:

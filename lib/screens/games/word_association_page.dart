@@ -129,7 +129,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: Row(children: [
-            IconButton(icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white54, size: 20), onPressed: () => Navigator.pop(context)),
+            IconButton(icon: Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white.withValues(alpha: 0.54), size: 20), onPressed: () => Navigator.pop(context)),
             const Spacer(),
             Text('🔤 Word Association', style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
             const Spacer(),
@@ -171,7 +171,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
           padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
           child: Text('Each word must start with the last letter of the previous word',
               textAlign: TextAlign.center,
-              style: GoogleFonts.outfit(color: Colors.white38, fontSize: 12)),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
         ),
         // Chain
         Expanded(
@@ -224,7 +224,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
                     ),
                     child: Column(crossAxisAlignment: isAI ? CrossAxisAlignment.start : CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
                       Text(entry['word']!, style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
-                      Text(entry['by']!, style: GoogleFonts.outfit(color: Colors.white38, fontSize: 10)),
+                      Text(entry['by']!, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
                     ]),
                   ),
                 ),
@@ -247,7 +247,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
                   hintText: _chain.isEmpty || (_chain.last['word'] ?? '').isEmpty
                       ? 'Type a word...'
                       : 'Must start with "${_chain.last['word']![_chain.last['word']!.length - 1].toUpperCase()}"...',
-                  hintStyle: GoogleFonts.outfit(color: Colors.white30, fontSize: 13),
+                  hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 13),
                   filled: true,
                   fillColor: Colors.white.withValues(alpha: 0.07),
                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),

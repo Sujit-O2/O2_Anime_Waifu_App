@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 import 'package:anime_waifu/services/ai_personalization/context_awareness_service.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -22,11 +21,23 @@ class ProactiveAIService {
 
   static const _lastProactiveKey = 'proactive_last_msg_ms_v1';
   static const _dreamKey         = 'proactive_last_dream_date_v1';
-  static const _cooldownMinutes  = 45; // min gap between proactive messages
+  static const _cooldownKey      = 'proactive_cooldown_minutes';
+  static const int _defaultCooldownMinutes = 45;
+
+  int _cooldownMinutes = _defaultCooldownMinutes;
+
+  /// Configure the cooldown between proactive messages
+  void setCooldownMinutes(int minutes) {
+    _cooldownMinutes = minutes.clamp(5, 180);
+  }
 
   // ── Check if should send proactive message ─────────────────────────────────
   Future<bool> shouldSendProactiveMessage() async {
     final prefs = PrefsCache.instance;
+    final savedCooldown = prefs.getInt(_cooldownKey);
+    if (savedCooldown != null) {
+      _cooldownMinutes = savedCooldown;
+    }
     final lastMs = prefs.getInt(_lastProactiveKey) ?? 0;
     final diff = DateTime.now().difference(
       DateTime.fromMillisecondsSinceEpoch(lastMs)).inMinutes;

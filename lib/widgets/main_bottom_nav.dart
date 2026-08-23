@@ -54,29 +54,29 @@ class MainBottomNav extends StatelessWidget {
         margin: EdgeInsets.fromLTRB(
             12, 0, 12, bottomPadding > 0 ? bottomPadding + 6 : 12),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(16),
           child: BackdropFilter(
             filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
             child: Container(
-              height: 72,
+              height: 68,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(28),
+                borderRadius: BorderRadius.circular(16),
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    tokens.panel.withValues(alpha: 0.85),
-                    tokens.panelElevated.withValues(alpha: 0.75),
+                    tokens.panel.withValues(alpha: 0.92),
+                    tokens.panelElevated.withValues(alpha: 0.82),
                   ],
                 ),
                 border: Border.all(
-                  color: accentColor.withValues(alpha: 0.15),
+                  color: accentColor.withValues(alpha: 0.22),
                   width: 1,
                 ),
                 boxShadow: [
                   BoxShadow(
                     color: accentColor.withValues(alpha: 0.25),
-                    blurRadius: 32,
+                    blurRadius: 22,
                     offset: const Offset(0, -4),
                     spreadRadius: -8,
                   ),
@@ -84,7 +84,7 @@ class MainBottomNav extends StatelessWidget {
                     color: theme.brightness == Brightness.dark
                         ? Colors.black.withValues(alpha: 0.3)
                         : tokens.shadowColor.withValues(alpha: 0.5),
-                    blurRadius: 24,
+                    blurRadius: 20,
                     offset: const Offset(0, 10),
                     spreadRadius: -14,
                   ),
@@ -223,17 +223,17 @@ class _NavButtonState extends State<_NavButton>
                     AnimatedContainer(
                       duration: duration,
                       curve: Curves.easeOutCubic,
-                      width: widget.isSelected ? 52 : 0,
-                      height: widget.isSelected ? 38 : 0,
+                      width: widget.isSelected ? 48 : 0,
+                      height: widget.isSelected ? 34 : 0,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(20),
+                        borderRadius: BorderRadius.circular(14),
                         gradient: widget.isSelected
                             ? LinearGradient(
                                 begin: Alignment.topCenter,
                                 end: Alignment.bottomCenter,
                                 colors: [
-                                  widget.accentColor.withValues(alpha: 0.35),
-                                  widget.accentColor.withValues(alpha: 0.15),
+                                  widget.accentColor.withValues(alpha: 0.30),
+                                  widget.accentColor.withValues(alpha: 0.12),
                                 ],
                               )
                             : null,
@@ -242,7 +242,7 @@ class _NavButtonState extends State<_NavButton>
                                 BoxShadow(
                                   color: widget.accentColor
                                       .withValues(alpha: 0.5 * _glow.value),
-                                  blurRadius: 20,
+                                  blurRadius: 14,
                                   spreadRadius: -4,
                                 ),
                               ]
@@ -288,32 +288,28 @@ class _NavButtonState extends State<_NavButton>
                   child: Text(
                     widget.item.label,
                     maxLines: 1,
-                    overflow: TextOverflow.fade,
+                    overflow: TextOverflow.ellipsis,
                     softWrap: false,
                   ),
                 ),
                 const SizedBox(height: 4),
-                TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0.0, end: widget.isSelected ? 1.0 : 0.0),
+                AnimatedContainer(
                   duration: duration,
                   curve: Curves.easeOutCubic,
-                  builder: (context, value, _) => Transform.scale(
-                    scale: value,
-                    child: Container(
-                      width: 4,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: widget.accentColor,
-                        boxShadow: [
-                          BoxShadow(
-                            color: widget.accentColor.withValues(alpha: 0.5 * value),
-                            blurRadius: 6,
-                            spreadRadius: 1,
-                          ),
-                        ],
-                      ),
-                    ),
+                  width: widget.isSelected ? 4 : 0,
+                  height: widget.isSelected ? 4 : 0,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: widget.accentColor,
+                    boxShadow: widget.isSelected
+                        ? [
+                            BoxShadow(
+                              color: widget.accentColor.withValues(alpha: 0.5),
+                              blurRadius: 6,
+                              spreadRadius: 1,
+                            ),
+                          ]
+                        : null,
                   ),
                 ),
               ],

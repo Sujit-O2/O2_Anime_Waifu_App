@@ -102,6 +102,9 @@ class VoiceProvider extends ChangeNotifier {
   bool pendingReplyDispatch = false;
   bool pendingReplyNeedsVoice = false;
 
+  // ── Manual trigger callback (used by launcher) ─────────────────────────────
+  VoidCallback? startManualMicCallback;
+
 }
 
 

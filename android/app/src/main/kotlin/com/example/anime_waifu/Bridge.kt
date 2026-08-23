@@ -1,0 +1,750 @@
+package com.example.anime_waifu
+
+import android.app.AppOpsManager
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.usage.UsageStatsManager
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.ContentValues
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.NetworkCapabilities
+import android.net.Uri
+import android.net.wifi.WifiManager
+import android.bluetooth.BluetoothManager
+import android.media.AudioManager
+import android.os.BatteryManager
+import android.os.Build
+import android.os.Environment
+import android.os.StatFs
+import android.provider.AlarmClock
+import android.provider.CalendarContract
+import android.provider.ContactsContract
+import android.telephony.SmsManager
+import android.provider.Settings
+import androidx.core.app.NotificationCompat
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
+import android.view.KeyEvent
+import java.util.*
+
+class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
+
+    companion object {
+        private const val METHOD_CHANNEL = "com.o2launcher/bridge"
+        private const val EVENT_CHANNEL = "com.o2launcher/bridge_events"
+        var instance: Bridge? = null
+            private set
+
+        fun register(flutterEngine: FlutterEngine, context: Context) {
+            val bridge = Bridge(context)
+            instance = bridge
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, METHOD_CHANNEL)
+                .setMethodCallHandler(bridge)
+            EventChannel(flutterEngine.dartExecutor.binaryMessenger, EVENT_CHANNEL)
+                .setStreamHandler(bridge)
+            drainPendingEvents()
+        }
+
+        private val pendingEvents = mutableListOf<Pair<String, Long>>()
+
+        fun sendMissedCallEvent(number: String, durationMs: Long): Boolean {
+            val bridge = instance
+            if (bridge != null && bridge.eventSink != null) {
+                bridge.sendEvent("missed_call", mapOf("number" to number, "durationMs" to durationMs))
+                return true
+            }
+            synchronized(pendingEvents) {
+                pendingEvents.add(Pair(number, durationMs))
+            }
+            return false
+        }
+
+        fun drainPendingEvents() {
+            val bridge = instance ?: return
+            synchronized(pendingEvents) {
+                for ((number, durationMs) in pendingEvents) {
+                    bridge.sendEvent("missed_call", mapOf("number" to number, "durationMs" to durationMs))
+                }
+                pendingEvents.clear()
+            }
+        }
+    }
+
+    @Volatile
+    var eventSink: EventChannel.EventSink? = null
+        private set
+    private var flashlightOn = false
+
+    override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        when (call.method) {
+            "openApp" -> openApp(call, result)
+            "getInstalledApps" -> getInstalledApps(call, result)
+            "toggleFlashlight" -> toggleFlashlight(result)
+            "setFlashlight" -> setFlashlight(call, result)
+            "isWifiEnabled" -> isWifiEnabled(result)
+            "toggleWifi" -> toggleWifi(result)
+            "isBluetoothEnabled" -> isBluetoothEnabled(result)
+            "toggleBluetooth" -> toggleBluetooth(result)
+            "getVolume" -> getVolume(result)
+            "setVolume" -> setVolume(call, result)
+            "getBrightness" -> getBrightness(result)
+            "setBrightness" -> setBrightness(call, result)
+            "getBatteryLevel" -> getBatteryLevel(result)
+            "getBatteryInfo" -> getBatteryInfo(result)
+            "getClipboard" -> getClipboard(result)
+            "setClipboard" -> setClipboard(call, result)
+            "getTodayEvents" -> getTodayEvents(result)
+            "addCalendarEvent" -> addCalendarEvent(call, result)
+            "lookupContact" -> lookupContact(call, result)
+            "getRecentNotifications" -> getRecentNotifications(call, result)
+            "setAlarm" -> setAlarm(call, result)
+            "mediaPlay" -> mediaPlay(result)
+            "mediaPause" -> mediaPause(result)
+            "mediaNext" -> mediaNext(result)
+            "mediaPrevious" -> mediaPrevious(result)
+            "sendSms" -> sendSms(call, result)
+            "makeCall" -> makeCall(call, result)
+            "getRamInfo" -> getRamInfo(result)
+            "getStorageInfo" -> getStorageInfo(result)
+            "getConnectivityInfo" -> getConnectivityInfo(result)
+            "isDndActive" -> isDndActive(result)
+            "setCallMonitorEnabled" -> setCallMonitorEnabled(call, result)
+            "setFocusModeBlockedApps" -> setFocusModeBlockedApps(call, result)
+            "isAppBlockedByFocus" -> isAppBlockedByFocus(call, result)
+            "getFocusModeBlockedApps" -> getFocusModeBlockedApps(result)
+            "openHomeSettings" -> openHomeSettings(result)
+            "hasUsageAccess" -> result.success(hasUsageAccess())
+            "openUsageAccessSettings" -> openUsageAccessSettings(result)
+            "getUsageStats" -> getUsageStats(result)
+            "getRecentApps" -> getRecentApps(call, result)
+            "getAppIcon" -> getAppIcon(call, result)
+            "getStepCount" -> getStepCount(result)
+            else -> result.notImplemented()
+        }
+    }
+
+    override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
+        eventSink = events
+    }
+
+    override fun onCancel(arguments: Any?) {
+        eventSink = null
+    }
+
+    fun sendEvent(type: String, data: Map<String, Any>) {
+        eventSink?.success(mapOf("type" to type, "data" to data))
+    }
+
+    private fun openApp(call: MethodCall, result: MethodChannel.Result) {
+        val packageName = call.argument<String>("packageName") ?: ""
+        try {
+            val intent = context.packageManager.getLaunchIntentForPackage(packageName)
+            if (intent != null) {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                context.startActivity(intent)
+                result.success(true)
+            } else {
+                result.success(false)
+            }
+        } catch (e: Exception) {
+            result.success(false)
+        }
+    }
+
+    private fun getInstalledApps(call: MethodCall, result: MethodChannel.Result) {
+        // Default to true: a launcher should list every app the user can open,
+        // including system apps like Play Store / Settings / Camera.
+        val includeSystem = call.argument<Boolean>("includeSystem") ?: true
+        try {
+            val pm = context.packageManager
+            val packages = pm.getInstalledApplications(PackageManager.GET_META_DATA)
+            val apps = mutableListOf<Map<String, Any>>()
+            for (app in packages) {
+                val isSystem = (app.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
+                // Primary filter: only apps that can actually be launched. This
+                // keeps Play Store etc. (launchable system apps) and drops
+                // background services/providers that clutter the list.
+                val hasLaunchIntent = pm.getLaunchIntentForPackage(app.packageName) != null
+                if (!hasLaunchIntent) continue
+                if (!includeSystem && isSystem) continue
+                apps.add(mapOf(
+                    "name" to pm.getApplicationLabel(app).toString(),
+                    "packageName" to app.packageName,
+                    "version" to try { pm.getPackageInfo(app.packageName, 0).versionName ?: "" } catch (_: Exception) { "" },
+                    "isSystemApp" to isSystem
+                ))
+            }
+            apps.sortBy { (it["name"] as String).lowercase() }
+            result.success(apps)
+        } catch (e: Exception) {
+            result.success(emptyList<Map<String, Any>>())
+        }
+    }
+
+    private fun toggleFlashlight(result: MethodChannel.Result) {
+        flashlightOn = !flashlightOn
+        setFlashlightInternal(flashlightOn)
+        result.success(flashlightOn)
+    }
+
+    private fun setFlashlight(call: MethodCall, result: MethodChannel.Result) {
+        val on = call.argument<Boolean>("on") ?: false
+        flashlightOn = on
+        setFlashlightInternal(on)
+        result.success(null)
+    }
+
+    private fun setFlashlightInternal(on: Boolean) {
+        try {
+            val cameraManager = context.getSystemService(Context.CAMERA_SERVICE) as? android.hardware.camera2.CameraManager
+            cameraManager?.cameraIdList?.firstOrNull()?.let { cameraId ->
+                cameraManager.setTorchMode(cameraId, on)
+            }
+        } catch (_: Exception) {}
+    }
+
+    private fun isWifiEnabled(result: MethodChannel.Result) {
+        try {
+            val wifiManager = context.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+            result.success(wifiManager.isWifiEnabled)
+        } catch (_: Exception) {
+            result.success(false)
+        }
+    }
+
+    private fun toggleWifi(result: MethodChannel.Result) {
+        try {
+            val intent = Intent(Settings.ACTION_WIFI_SETTINGS)
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
+            result.success(true)
+        } catch (_: Exception) {
+            result.success(false)
+        }
+    }
+
+    private fun isBluetoothEnabled(result: MethodChannel.Result) {
+        try {
+            val adapter = (context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter
+            result.success(adapter?.isEnabled == true)
+        } catch (_: Exception) {
+            result.success(false)
+        }
+    }
+
+    private fun toggleBluetooth(result: MethodChannel.Result) {
+        try {
+            val bluetoothManager = context.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager
+            val adapter = bluetoothManager.adapter
+            if (adapter?.isEnabled == true) {
+                @Suppress("DEPRECATION")
+                adapter.disable()
+            } else {
+                @Suppress("DEPRECATION")
+                adapter?.enable()
+            }
+            result.success(adapter?.isEnabled == true)
+        } catch (_: Exception) {
+            result.success(false)
+        }
+    }
+
+    private fun getVolume(result: MethodChannel.Result) {
+        try {
+            val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+            val current = audioManager.getStreamVolume(android.media.AudioManager.STREAM_MUSIC)
+            val max = audioManager.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)
+            result.success(if (max > 0) (current * 100 / max) else 50)
+        } catch (_: Exception) {
+            result.success(50)
+        }
+    }
+
+    private fun setVolume(call: MethodCall, result: MethodChannel.Result) {
+        val level = call.argument<Int>("level") ?: 50
+        try {
+            val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager
+            val max = audioManager.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC)
+            audioManager.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, (level * max / 100).coerceIn(0, max), 0)
+            result.success(null)
+        } catch (_: Exception) {
+            result.success(null)
+        }
+    }
+
+    private fun getBrightness(result: MethodChannel.Result) {
+        try {
+            val brightness = Settings.System.getInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS)
+            result.success(brightness / 255.0)
+        } catch (_: Exception) {
+            result.success(0.5)
+        }
+    }
+
+    private fun setBrightness(call: MethodCall, result: MethodChannel.Result) {
+        val level = call.argument<Double>("level") ?: 0.5
+        try {
+            Settings.System.putInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS, (level * 255).toInt().coerceIn(0, 255))
+            result.success(null)
+        } catch (_: Exception) {
+            result.success(null)
+        }
+    }
+
+    private fun getBatteryLevel(result: MethodChannel.Result) {
+        try {
+            val batteryManager = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+            val level = batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+            result.success(level)
+        } catch (_: Exception) {
+            result.success(-1)
+        }
+    }
+
+    private fun getBatteryInfo(result: MethodChannel.Result) {
+        try {
+            val batteryManager = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+            result.success(mapOf(
+                "level" to batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY),
+                "isCharging" to batteryManager.isCharging
+            ))
+        } catch (_: Exception) {
+            result.success(mapOf("level" to -1, "isCharging" to false))
+        }
+    }
+
+    private fun getClipboard(result: MethodChannel.Result) {
+        try {
+            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            val clip = clipboard.primaryClip
+            result.success(clip?.getItemAt(0)?.text?.toString() ?: "")
+        } catch (_: Exception) {
+            result.success("")
+        }
+    }
+
+    private fun setClipboard(call: MethodCall, result: MethodChannel.Result) {
+        val text = call.argument<String>("text") ?: ""
+        try {
+            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            clipboard.setPrimaryClip(ClipData.newPlainText("O2 Launcher", text))
+            result.success(null)
+        } catch (_: Exception) {
+            result.success(null)
+        }
+    }
+
+    private fun getTodayEvents(result: MethodChannel.Result) {
+        try {
+            val events = mutableListOf<Map<String, Any>>()
+            val startOfDay = Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+            val endOfDay = Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, 23)
+                set(Calendar.MINUTE, 59)
+                set(Calendar.SECOND, 59)
+            }
+            val cursor = context.contentResolver.query(
+                CalendarContract.Events.CONTENT_URI,
+                arrayOf(CalendarContract.Events.TITLE, CalendarContract.Events.DTSTART, CalendarContract.Events.DTEND, CalendarContract.Events.DESCRIPTION),
+                "${CalendarContract.Events.DTSTART} >= ? AND ${CalendarContract.Events.DTSTART} <= ?",
+                arrayOf(startOfDay.timeInMillis.toString(), endOfDay.timeInMillis.toString()),
+                "${CalendarContract.Events.DTSTART} ASC"
+            )
+            cursor?.use {
+                while (it.moveToNext()) {
+                    events.add(mapOf(
+                        "title" to (it.getString(0) ?: "Untitled"),
+                        "start" to it.getLong(1),
+                        "end" to it.getLong(2),
+                        "description" to (it.getString(3) ?: "")
+                    ))
+                }
+            }
+            result.success(events)
+        } catch (_: Exception) {
+            result.success(emptyList<Map<String, Any>>())
+        }
+    }
+
+    private fun addCalendarEvent(call: MethodCall, result: MethodChannel.Result) {
+        try {
+            val values = ContentValues().apply {
+                put(CalendarContract.Events.DTSTART, call.argument<Long>("startMillis") ?: 0L)
+                put(CalendarContract.Events.DTEND, call.argument<Long>("endMillis") ?: 0L)
+                put(CalendarContract.Events.TITLE, call.argument<String>("title") ?: "")
+                put(CalendarContract.Events.DESCRIPTION, call.argument<String>("description") ?: "")
+                put(CalendarContract.Events.EVENT_TIMEZONE, TimeZone.getDefault().id)
+            }
+            context.contentResolver.insert(CalendarContract.Events.CONTENT_URI, values)
+            result.success(true)
+        } catch (_: Exception) {
+            result.success(false)
+        }
+    }
+
+    private fun lookupContact(call: MethodCall, result: MethodChannel.Result) {
+        val query = call.argument<String>("query") ?: ""
+        try {
+            val cursor = context.contentResolver.query(
+                ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER, ContactsContract.CommonDataKinds.Phone.PHOTO_URI),
+                "${ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME} LIKE ? OR ${ContactsContract.CommonDataKinds.Phone.NUMBER} LIKE ?",
+                arrayOf("%$query%", "%$query%"),
+                null
+            )
+            val contacts = mutableListOf<Map<String, Any>>()
+            cursor?.use {
+                while (it.moveToNext()) {
+                    contacts.add(mapOf(
+                        "name" to (it.getString(0) ?: ""),
+                        "phone" to (it.getString(1) ?: ""),
+                        "photoUri" to (it.getString(2) ?: "")
+                    ))
+                }
+            }
+            result.success(contacts)
+        } catch (_: Exception) {
+            result.success(emptyList<Map<String, Any>>())
+        }
+    }
+
+    private fun getRecentNotifications(call: MethodCall, result: MethodChannel.Result) {
+        try {
+            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val notifications = nm.activeNotifications.map { n ->
+                mapOf("packageName" to n.packageName, "id" to n.id, "tag" to (n.tag ?: ""))
+            }
+            result.success(notifications)
+        } catch (_: Exception) {
+            result.success(emptyList<Map<String, Any>>())
+        }
+    }
+
+    private fun setAlarm(call: MethodCall, result: MethodChannel.Result) {
+        try {
+            val intent = Intent(AlarmClock.ACTION_SET_ALARM).apply {
+                putExtra(AlarmClock.EXTRA_HOUR, call.argument<Int>("hour") ?: 0)
+                putExtra(AlarmClock.EXTRA_MINUTES, call.argument<Int>("minute") ?: 0)
+                putExtra("android.intent.extra.ALARM_SEARCHABLE", call.argument<String>("label") ?: "")
+            }
+            context.startActivity(intent)
+            result.success(true)
+        } catch (_: Exception) {
+            result.success(false)
+        }
+    }
+
+    private fun dispatchMediaKey(keyCode: Int) {
+        try {
+            val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
+            am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, keyCode))
+        } catch (_: Exception) {}
+    }
+
+    private fun mediaPlay(result: MethodChannel.Result) {
+        dispatchMediaKey(KeyEvent.KEYCODE_MEDIA_PLAY)
+        result.success(true)
+    }
+
+    private fun mediaPause(result: MethodChannel.Result) {
+        dispatchMediaKey(KeyEvent.KEYCODE_MEDIA_PAUSE)
+        result.success(true)
+    }
+
+    private fun mediaNext(result: MethodChannel.Result) {
+        dispatchMediaKey(KeyEvent.KEYCODE_MEDIA_NEXT)
+        result.success(true)
+    }
+
+    private fun mediaPrevious(result: MethodChannel.Result) {
+        dispatchMediaKey(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+        result.success(true)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun sendSms(call: MethodCall, result: MethodChannel.Result) {
+        try {
+            val smsManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                context.getSystemService(SmsManager::class.java)
+            } else {
+                SmsManager.getDefault()
+            }
+            smsManager?.sendTextMessage(
+                call.argument<String>("number") ?: "",
+                null,
+                call.argument<String>("body") ?: "",
+                null, null
+            )
+            result.success(true)
+        } catch (e: SecurityException) {
+            result.success(false)
+        }
+    }
+
+    private fun makeCall(call: MethodCall, result: MethodChannel.Result) {
+        try {
+            context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${call.argument<String>("number") ?: ""}")).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            })
+            result.success(true)
+        } catch (_: Exception) {
+            result.success(false)
+        }
+    }
+
+    private fun getRamInfo(result: MethodChannel.Result) {
+        try {
+            val stat = android.app.ActivityManager.MemoryInfo()
+            (context.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager).getMemoryInfo(stat)
+            result.success(mapOf(
+                "availableMb" to (stat.availMem / (1024 * 1024)),
+                "totalMb" to (stat.totalMem / (1024 * 1024)),
+                "usedPercent" to (100 - (stat.availMem * 100 / stat.totalMem))
+            ))
+        } catch (_: Exception) {
+            result.success(mapOf("availableMb" to 0, "totalMb" to 0, "usedPercent" to 0))
+        }
+    }
+
+    private fun getStorageInfo(result: MethodChannel.Result) {
+        try {
+            val stat = StatFs(Environment.getDataDirectory().path)
+            val total = stat.totalBytes
+            result.success(mapOf(
+                "totalGb" to (total / (1024 * 1024 * 1024)),
+                "freeGb" to (stat.availableBytes / (1024 * 1024 * 1024)),
+                "usedGb" to ((total - stat.availableBytes) / (1024 * 1024 * 1024))
+            ))
+        } catch (_: Exception) {
+            result.success(mapOf("totalGb" to 0, "freeGb" to 0, "usedGb" to 0))
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun getConnectivityInfo(result: MethodChannel.Result) {
+        try {
+            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                val activeNetwork = cm.activeNetwork
+                val caps = cm.getNetworkCapabilities(activeNetwork)
+                result.success(mapOf(
+                    "isWifi" to (caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true),
+                    "isMobile" to (caps?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true)
+                ))
+            } else {
+                val active = cm.activeNetworkInfo
+                result.success(mapOf(
+                    "isWifi" to (active?.type == android.net.ConnectivityManager.TYPE_WIFI),
+                    "isMobile" to (active?.type == android.net.ConnectivityManager.TYPE_MOBILE)
+                ))
+            }
+        } catch (_: Exception) {
+            result.success(mapOf("isWifi" to false, "isMobile" to false))
+        }
+    }
+
+    private fun isDndActive(result: MethodChannel.Result) {
+        try {
+            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                result.success(nm.currentInterruptionFilter != NotificationManager.INTERRUPTION_FILTER_ALL)
+            } else {
+                @Suppress("DEPRECATION")
+                result.success(nm.isNotificationPolicyAccessGranted)
+            }
+        } catch (_: Exception) {
+            result.success(false)
+        }
+    }
+
+    private fun setCallMonitorEnabled(call: MethodCall, result: MethodChannel.Result) {
+        try {
+            context.getSharedPreferences("assistant_prefs", Context.MODE_PRIVATE)
+                .edit().putBoolean("call_monitor_enabled", call.argument<Boolean>("enabled") ?: true).apply()
+            result.success(true)
+        } catch (_: Exception) {
+            result.success(false)
+        }
+    }
+
+    private fun setFocusModeBlockedApps(call: MethodCall, result: MethodChannel.Result) {
+        try {
+            context.getSharedPreferences("focus_mode_prefs", Context.MODE_PRIVATE)
+                .edit().putStringSet("blocked_apps", call.argument<List<String>>("apps")?.toSet() ?: emptySet()).apply()
+            result.success(true)
+        } catch (_: Exception) {
+            result.success(false)
+        }
+    }
+
+    private fun isAppBlockedByFocus(call: MethodCall, result: MethodChannel.Result) {
+        try {
+            val blocked = context.getSharedPreferences("focus_mode_prefs", Context.MODE_PRIVATE).getStringSet("blocked_apps", emptySet())
+            result.success(blocked?.contains(call.argument<String>("packageName") ?: "") == true)
+        } catch (_: Exception) {
+            result.success(false)
+        }
+    }
+
+    private fun getFocusModeBlockedApps(result: MethodChannel.Result) {
+        try {
+            result.success(context.getSharedPreferences("focus_mode_prefs", Context.MODE_PRIVATE).getStringSet("blocked_apps", emptySet())?.toList() ?: emptyList<String>())
+        } catch (_: Exception) {
+            result.success(emptyList<String>())
+        }
+    }
+
+    private fun openHomeSettings(result: MethodChannel.Result) {
+        try {
+            context.startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            })
+            result.success(true)
+        } catch (_: Exception) {
+            result.success(false)
+        }
+    }
+
+    private fun hasUsageAccess(): Boolean {
+        return try {
+            val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
+            appOps.checkOpNoThrow("android:get_usage_stats", android.os.Process.myUid(), context.packageName) == AppOpsManager.MODE_ALLOWED
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun openUsageAccessSettings(result: MethodChannel.Result) {
+        try {
+            context.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            })
+            result.success(true)
+        } catch (_: Exception) {
+            result.success(false)
+        }
+    }
+
+    private fun getUsageStats(result: MethodChannel.Result) {
+        val emptyResult = mapOf<String, Any>(
+            "hasPermission" to false,
+            "todayMs" to 0L,
+            "daily" to List(7) { 0L },
+            "apps" to emptyList<Map<String, Any>>()
+        )
+        try {
+            if (!hasUsageAccess()) {
+                result.success(emptyResult)
+                return
+            }
+            val usageStatsManager = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+            val pm = context.packageManager
+
+            // Build 7-day daily totals
+            val daily = mutableListOf<Long>()
+            val now = System.currentTimeMillis()
+            for (i in 6 downTo 0) {
+                val cal = Calendar.getInstance().apply {
+                    timeInMillis = now
+                    add(Calendar.DAY_OF_YEAR, -i)
+                    set(Calendar.HOUR_OF_DAY, 0)
+                    set(Calendar.MINUTE, 0)
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+                }
+                val dayStart = cal.timeInMillis
+                cal.add(Calendar.DAY_OF_YEAR, 1)
+                val dayEnd = cal.timeInMillis
+                val stats = usageStatsManager.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, dayStart, dayEnd)
+                val totalMs = stats.sumOf { it.totalTimeInForeground }
+                daily.add(totalMs)
+            }
+
+            // Today's per-app breakdown
+            val todayCal = Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 0)
+                set(Calendar.MILLISECOND, 0)
+            }
+            val todayStats = usageStatsManager.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, todayCal.timeInMillis, now)
+            // Aggregate by package name
+            val appMap = mutableMapOf<String, Long>()
+            for (s in todayStats) {
+                if (s.totalTimeInForeground > 0) {
+                    appMap[s.packageName] = (appMap[s.packageName] ?: 0L) + s.totalTimeInForeground
+                }
+            }
+            val todayMs = daily.lastOrNull() ?: 0L
+            val apps = appMap.filter { it.value > 60_000L }
+                .entries.sortedByDescending { it.value }
+                .map { entry ->
+                    val appName = try {
+                        val ai = pm.getApplicationInfo(entry.key, 0)
+                        pm.getApplicationLabel(ai).toString()
+                    } catch (_: Exception) {
+                        entry.key
+                    }
+                    mapOf<String, Any>("name" to appName, "packageName" to entry.key, "ms" to entry.value)
+                }
+
+            result.success(mapOf<String, Any>(
+                "hasPermission" to true,
+                "todayMs" to todayMs,
+                "daily" to daily,
+                "apps" to apps
+            ))
+        } catch (_: Exception) {
+            result.success(emptyResult)
+        }
+    }
+
+    private fun getRecentApps(call: MethodCall, result: MethodChannel.Result) {
+        try {
+            val limit = call.argument<Int>("limit") ?: 8
+            val usageStatsManager = context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+            val pm = context.packageManager
+            val end = System.currentTimeMillis()
+            val start = end - 24 * 60 * 60 * 1000
+            val stats = usageStatsManager.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, start, end)
+            val launcherIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            val launchable = pm.queryIntentActivities(launcherIntent, 0).map { it.activityInfo.packageName }.toSet()
+            val recentApps = stats
+                .filter { it.lastTimeUsed > 0 && launchable.contains(it.packageName) }
+                .sortedByDescending { it.lastTimeUsed }
+                .distinctBy { it.packageName }
+                .take(limit)
+                .map { stat ->
+                    val appName = try {
+                        val ai = pm.getApplicationInfo(stat.packageName, 0)
+                        pm.getApplicationLabel(ai).toString()
+                    } catch (_: Exception) {
+                        stat.packageName
+                    }
+                    mapOf<String, Any>("name" to appName, "packageName" to stat.packageName, "lastUsed" to stat.lastTimeUsed)
+                }
+            result.success(recentApps)
+        } catch (_: Exception) {
+            result.success(emptyList<Map<String, Any>>())
+        }
+    }
+
+    private fun getAppIcon(call: MethodCall, result: MethodChannel.Result) {
+        result.success("")
+    }
+
+    private fun getStepCount(result: MethodChannel.Result) {
+        result.success(0)
+    }
+}

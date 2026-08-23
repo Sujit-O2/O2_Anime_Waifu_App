@@ -5,7 +5,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
@@ -341,7 +340,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
                     fontWeight: FontWeight.bold, letterSpacing: 0.5)),
             const SizedBox(height: 3),
             Text(_proactiveMsg!,
-                style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4)),
+                style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 13, height: 1.4)),
           ]),
         ),
         GestureDetector(
@@ -351,7 +350,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
             await p.remove('pe_card_trigger');
             if (mounted) setState(() { _proactiveMsg = null; _proactiveTrigger = null; });
           },
-          child: const Icon(Icons.close_rounded, color: Colors.white24, size: 18),
+          child: Icon(Icons.close_rounded, color: Colors.white.withValues(alpha: 0.24), size: 18),
         ),
       ]),
     );
@@ -384,7 +383,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
   }
 
   Widget _navBtn(BuildContext context, IconData icon, String label, String? route, {bool active = false}) {
-    final color = active ? _pink : Colors.white38;
+    final color = active ? _pink : Colors.white.withValues(alpha: 0.38);
     return GestureDetector(
       onTap: route == null ? null : () => Navigator.pushNamed(context, route),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -466,7 +465,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
           const SizedBox(height: 4),
           Text(
             DateTime.now().toString().substring(0, 10),
-            style: const TextStyle(color: Colors.white38, fontSize: 12),
+            style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 12),
           ),
           const SizedBox(height: 16),
           // AI insight bubble
@@ -540,7 +539,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
                     fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
             Text('$_affectionPts pts',
-                style: const TextStyle(color: Colors.white38, fontSize: 11)),
+                style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
           ]),
         )),
       ]);
@@ -592,8 +591,8 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
                   ),
                   const SizedBox(height: 6),
                   Text(a['label'] as String,
-                      style: const TextStyle(
-                          color: Colors.white60, fontSize: 11,
+                      style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.60), fontSize: 11,
                           fontWeight: FontWeight.w500),
                       textAlign: TextAlign.center),
                 ]),
@@ -610,7 +609,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
             _sectionLabel('TODAY\'S TASKS', const Color(0xFF4CAF50)),
             Text(
               '${_tasks.where((t) => t['done'] == true).length}/${_tasks.length}',
-              style: const TextStyle(color: Colors.white38, fontSize: 12),
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 12),
             ),
           ]),
           const SizedBox(height: 10),
@@ -622,7 +621,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
                 style: const TextStyle(color: Colors.white, fontSize: 13),
                 decoration: InputDecoration(
                   hintText: 'Add a task...',
-                  hintStyle: const TextStyle(color: Colors.white24, fontSize: 13),
+                  hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.24), fontSize: 13),
                   filled: true,
                   fillColor: Colors.white.withAlpha(8),
                   border: OutlineInputBorder(
@@ -655,10 +654,11 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
               final i    = e.key;
               final task = e.value;
               final done = task['done'] as bool;
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: GestureDetector(
-                  onTap: () => _toggleTask(i),
+              return GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: () => _toggleTask(i),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
                   child: Row(children: [
                     AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
@@ -671,7 +671,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
                         border: Border.all(
                             color: done
                                 ? const Color(0xFF4CAF50)
-                                : Colors.white24),
+                                : Colors.white.withValues(alpha: 0.24)),
                       ),
                       child: done
                           ? const Icon(Icons.check,
@@ -683,7 +683,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
                       child: Text(
                         task['text'] as String,
                         style: TextStyle(
-                          color: done ? Colors.white38 : Colors.white70,
+                          color: done ? Colors.white.withValues(alpha: 0.38) : Colors.white.withValues(alpha: 0.7),
                           fontSize: 13,
                           decoration:
                               done ? TextDecoration.lineThrough : null,
@@ -698,8 +698,8 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Text('+${_tasks.length - 5} more',
-                    style: const TextStyle(
-                        color: Colors.white24, fontSize: 11)),
+                    style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.24), fontSize: 11)),
               ),
           ],
         ]),
@@ -725,8 +725,8 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(m['text']!,
-                        style: const TextStyle(
-                            color: Colors.white70, fontSize: 12)),
+                        style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
                   ),
                 ]),
               )),
@@ -769,8 +769,8 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
                         fontSize: 12,
                         fontWeight: FontWeight.bold)),
                 const SizedBox(height: 2),
-                const Text('4 AIs collaborate on your questions',
-                    style: TextStyle(color: Colors.white38, fontSize: 11)),
+                Text('4 AIs collaborate on your questions',
+                    style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
               ]),
             ),
             const Icon(Icons.chevron_right, color: _cyan, size: 18),

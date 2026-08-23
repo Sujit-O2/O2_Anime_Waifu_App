@@ -85,9 +85,9 @@ class _AchievementsGalleryPageState extends State<AchievementsGalleryPage> {
                   children: [
                     IconButton(
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_back_ios_new_rounded,
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                       ),
                     ),
                     Expanded(
@@ -106,7 +106,7 @@ class _AchievementsGalleryPageState extends State<AchievementsGalleryPage> {
                           Text(
                             'Badges, milestones, and bond progress',
                             style: GoogleFonts.outfit(
-                              color: Colors.white60,
+                              color: Colors.white.withValues(alpha: 0.60),
                               fontSize: 11,
                             ),
                           ),
@@ -136,7 +136,7 @@ class _AchievementsGalleryPageState extends State<AchievementsGalleryPage> {
                                   Text(
                                     'Badge progress',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white70,
+                                      color: Colors.white.withValues(alpha: 0.7),
                                       fontSize: 12,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -154,7 +154,7 @@ class _AchievementsGalleryPageState extends State<AchievementsGalleryPage> {
                                   Text(
                                     '$pct% complete with ${aff.points} bond points collected across the app.',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white60,
+                                      color: Colors.white.withValues(alpha: 0.60),
                                       fontSize: 12,
                                       height: 1.35,
                                     ),
@@ -188,7 +188,7 @@ class _AchievementsGalleryPageState extends State<AchievementsGalleryPage> {
                                   Text(
                                     'Complete',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white54,
+                                      color: Colors.white.withValues(alpha: 0.54),
                                       fontSize: 11,
                                     ),
                                   ),
@@ -256,7 +256,7 @@ class _AchievementsGalleryPageState extends State<AchievementsGalleryPage> {
                                 },
                                 labelStyle: GoogleFonts.outfit(
                                   color:
-                                      selected ? Colors.white : Colors.white70,
+                                      selected ? Colors.white : Colors.white.withValues(alpha: 0.7),
                                   fontWeight: FontWeight.w600,
                                 ),
                                 selectedColor: V2Theme.primaryColor
@@ -332,7 +332,7 @@ class _AchievementCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = unlocked ? V2Theme.primaryColor : Colors.white24;
+    final accent = unlocked ? V2Theme.primaryColor : Colors.white.withValues(alpha: 0.24);
 
     return GlassCard(
       margin: EdgeInsets.zero,
@@ -370,7 +370,7 @@ class _AchievementCard extends StatelessWidget {
           Text(
             achievement.title,
             style: GoogleFonts.outfit(
-              color: unlocked ? Colors.white : Colors.white54,
+              color: unlocked ? Colors.white : Colors.white.withValues(alpha: 0.54),
               fontSize: 13,
               fontWeight: FontWeight.w700,
             ),
@@ -382,7 +382,7 @@ class _AchievementCard extends StatelessWidget {
           Text(
             achievement.description,
             style: GoogleFonts.outfit(
-              color: Colors.white60,
+              color: Colors.white.withValues(alpha: 0.60),
               fontSize: 11,
               height: 1.3,
             ),
@@ -401,7 +401,7 @@ class _AchievementCard extends StatelessWidget {
             child: Text(
               unlocked ? 'Unlocked' : 'In Progress',
               style: GoogleFonts.outfit(
-                color: unlocked ? accent : Colors.white54,
+                color: unlocked ? accent : Colors.white.withValues(alpha: 0.54),
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
               ),

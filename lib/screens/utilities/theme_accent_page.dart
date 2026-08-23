@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
-import 'package:anime_waifu/main.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/core/providers/theme_provider.dart';
+import 'package:provider/provider.dart';
 
 class ThemeAccentPage extends StatefulWidget {
   const ThemeAccentPage({super.key});
@@ -43,23 +42,15 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
   }
 
   Future<void> _setAccentColor(Color? color) async {
-    final prefs = PrefsCache.instance;
-    if (color == null) {
-      await prefs.remove('flutter.theme_accent_color');
-    } else {
-      await prefs.setInt('flutter.theme_accent_color', color.value);
-    }
-
     if (!mounted) return;
     setState(() {
       _selectedAccent = color;
-      AppThemes.customAccentColor = color;
     });
 
-    accentColorNotifier.value = color;
-    if (!mounted) {
-      return;
+    if (mounted) {
+      context.read<ThemeProvider>().setAccentColor(color);
     }
+    if (!mounted) return;
     showSuccessSnackbar(
       context,
       color == null
@@ -83,9 +74,9 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
               children: [
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_back_ios_new_rounded,
-                    color: Colors.white70,
+                    color: Colors.white.withValues(alpha: 0.7),
                   ),
                 ),
                 Expanded(
@@ -128,7 +119,7 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
                           Text(
                             'Accent preview',
                             style: GoogleFonts.outfit(
-                              color: Colors.white70,
+                              color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
@@ -148,7 +139,7 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
                                 ? 'Automatic mode follows the personality theme so the whole app can shift with the mood.'
                                 : 'Manual mode locks a custom glow across cards, highlights, and primary actions.',
                             style: GoogleFonts.outfit(
-                              color: Colors.white60,
+                              color: Colors.white.withValues(alpha: 0.60),
                               fontSize: 12,
                               height: 1.35,
                             ),
@@ -258,7 +249,7 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
                         Text(
                           'Let the app choose the accent based on the active personality and theme mood.',
                           style: GoogleFonts.outfit(
-                            color: Colors.white60,
+                            color: Colors.white.withValues(alpha: 0.60),
                             fontSize: 12,
                           ),
                         ),
@@ -277,7 +268,7 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
             Text(
               'MANUAL OVERRIDES',
               style: GoogleFonts.outfit(
-                color: Colors.white38,
+                color: Colors.white.withValues(alpha: 0.38),
                 fontSize: 11,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 1,
@@ -330,7 +321,7 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
                   Text(
                     'Live preview',
                     style: GoogleFonts.outfit(
-                      color: Colors.white70,
+                      color: Colors.white.withValues(alpha: 0.7),
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
@@ -386,7 +377,7 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
                               Text(
                                 'Buttons, highlights, rings, and focused states will follow this glow.',
                                 style: GoogleFonts.outfit(
-                                  color: Colors.white60,
+                                  color: Colors.white.withValues(alpha: 0.60),
                                   fontSize: 12,
                                 ),
                               ),

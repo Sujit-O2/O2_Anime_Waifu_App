@@ -8,7 +8,6 @@ import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
@@ -143,12 +142,12 @@ class _MemoryBookPageState extends State<MemoryBookPage> {
                     : Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.add_photo_alternate_outlined,
-                              color: Colors.white38, size: 28),
+                          Icon(Icons.add_photo_alternate_outlined,
+                              color: Colors.white.withValues(alpha: 0.38), size: 28),
                           const SizedBox(height: 4),
                           Text('Add photo',
                               style: GoogleFonts.outfit(
-                                  color: Colors.white38, fontSize: 12)),
+                                  color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
                         ],
                       ),
               ),
@@ -208,7 +207,7 @@ class _MemoryBookPageState extends State<MemoryBookPage> {
               border: InputBorder.none,
               contentPadding: const EdgeInsets.all(12),
               hintText: hint,
-              hintStyle: GoogleFonts.outfit(color: Colors.white24)),
+              hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24))),
         ),
       );
 
@@ -220,7 +219,7 @@ class _MemoryBookPageState extends State<MemoryBookPage> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('MEMORY BOOK',
@@ -255,7 +254,7 @@ class _MemoryBookPageState extends State<MemoryBookPage> {
                     const SizedBox(height: 12),
                     Text('No memories yet, Darling~',
                         style: GoogleFonts.outfit(
-                            color: Colors.white38, fontSize: 16)),
+                            color: Colors.white.withValues(alpha: 0.38), fontSize: 16)),
                     const SizedBox(height: 6),
                     TextButton(
                       onPressed: _showAddDialog,
@@ -298,13 +297,13 @@ class _MemoryBookPageState extends State<MemoryBookPage> {
                           title: Text('Delete?',
                               style: GoogleFonts.outfit(color: Colors.white)),
                           content: Text('Remove "${m.title}"?',
-                              style: GoogleFonts.outfit(color: Colors.white54)),
+                              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
                           actions: [
                             TextButton(
                                 onPressed: () => Navigator.pop(context),
                                 child: Text('Cancel',
                                     style: GoogleFonts.outfit(
-                                        color: Colors.white38))),
+                                        color: Colors.white.withValues(alpha: 0.38)))),
                             TextButton(
                               onPressed: () {
                                 _memories.removeAt(i);
@@ -373,14 +372,14 @@ class _MemoryBookPageState extends State<MemoryBookPage> {
                                   if (m.note.isNotEmpty)
                                     Text(m.note,
                                         style: GoogleFonts.outfit(
-                                            color: Colors.white38,
+                                            color: Colors.white.withValues(alpha: 0.38),
                                             fontSize: 10),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis),
                                   const SizedBox(height: 2),
                                   Text(date,
                                       style: GoogleFonts.outfit(
-                                          color: Colors.white24, fontSize: 9)),
+                                          color: Colors.white.withValues(alpha: 0.24), fontSize: 9)),
                                 ],
                               ),
                             ),

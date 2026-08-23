@@ -68,7 +68,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
             Text(
               def.description,
               style: GoogleFonts.outfit(
-                color: Colors.white70,
+                color: Colors.white.withValues(alpha: 0.7),
                 fontSize: 14,
                 height: 1.4,
               ),
@@ -161,9 +161,9 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                                 children: <Widget>[
                                   IconButton(
                                     onPressed: () => Navigator.pop(context),
-                                    icon: const Icon(
+                                    icon: Icon(
                                       Icons.arrow_back_ios_new_rounded,
-                                      color: Colors.white70,
+                                      color: Colors.white.withValues(alpha: 0.7),
                                     ),
                                   ),
                                   Expanded(
@@ -182,7 +182,7 @@ class _AchievementsScreenState extends State<AchievementsScreen> {
                                         Text(
                                           'Your relationship milestones.',
                                           style: GoogleFonts.outfit(
-                                            color: Colors.white54,
+                                            color: Colors.white.withValues(alpha: 0.54),
                                             fontSize: 12,
                                           ),
                                         ),

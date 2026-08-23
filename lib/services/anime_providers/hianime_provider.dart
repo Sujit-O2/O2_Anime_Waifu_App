@@ -87,12 +87,12 @@ class HiAnimeProvider implements AnimeProvider {
     try {
       final titles = await _fetchJikanTitles(animeId);
       if (titles.isEmpty) {
-        return _jikanEpisodes(animeId);
+        return await _jikanEpisodes(animeId);
       }
 
       final hianimeId = await _findHiAnimeId(titles);
       if (hianimeId == null) {
-        return _jikanEpisodes(animeId);
+        return await _jikanEpisodes(animeId);
       }
 
       final episodes = await getEpisodesByProviderId(hianimeId);

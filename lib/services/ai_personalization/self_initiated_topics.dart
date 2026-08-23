@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/memory_context/conversation_thread_memory.dart';
 import 'package:anime_waifu/services/ai_personalization/self_reflection_service.dart';
 import 'package:anime_waifu/services/ai_personalization/emotional_moment_engine.dart';

@@ -163,8 +163,8 @@ class _CountdownTimerPageState extends State<CountdownTimerPage>
                         color: Colors.white.withValues(alpha: 0.06),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: Colors.white12)),
-                    child: const Icon(Icons.arrow_back_ios_new,
-                        color: Colors.white60, size: 16)),
+                    child: Icon(Icons.arrow_back_ios_new,
+                        color: Colors.white.withValues(alpha: 0.60), size: 16)),
               ),
               const SizedBox(width: 12),
               Text('COUNTDOWN TIMER',
@@ -273,12 +273,12 @@ class _CountdownTimerPageState extends State<CountdownTimerPage>
                             'H', _hours, 23, (v) => setState(() => _hours = v)),
                         Text(':',
                             style: GoogleFonts.outfit(
-                                color: Colors.white38, fontSize: 28)),
+                                color: Colors.white.withValues(alpha: 0.38), fontSize: 28)),
                         _picker('M', _minutes, 59,
                             (v) => setState(() => _minutes = v)),
                         Text(':',
                             style: GoogleFonts.outfit(
-                                color: Colors.white38, fontSize: 28)),
+                                color: Colors.white.withValues(alpha: 0.38), fontSize: 28)),
                         _picker('S', _seconds, 59,
                             (v) => setState(() => _seconds = v)),
                       ]),
@@ -342,8 +342,8 @@ class _CountdownTimerPageState extends State<CountdownTimerPage>
         children: [
           GestureDetector(
               onTap: () => onChange((val + 1) % (max + 1)),
-              child: const Icon(Icons.keyboard_arrow_up_rounded,
-                  color: Colors.white38)),
+              child: Icon(Icons.keyboard_arrow_up_rounded,
+                  color: Colors.white.withValues(alpha: 0.38))),
           Text(val.toString().padLeft(2, '0'),
               style: GoogleFonts.outfit(
                   color: Colors.white,
@@ -351,10 +351,10 @@ class _CountdownTimerPageState extends State<CountdownTimerPage>
                   fontWeight: FontWeight.w900)),
           GestureDetector(
               onTap: () => onChange(val == 0 ? max : val - 1),
-              child: const Icon(Icons.keyboard_arrow_down_rounded,
-                  color: Colors.white38)),
+              child: Icon(Icons.keyboard_arrow_down_rounded,
+                  color: Colors.white.withValues(alpha: 0.38))),
           Text(label,
-              style: GoogleFonts.outfit(color: Colors.white24, fontSize: 9)),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24), fontSize: 9)),
         ],
       );
 

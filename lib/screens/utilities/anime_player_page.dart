@@ -333,7 +333,7 @@ class _AnimePlayerPageState extends State<AnimePlayerPage> {
                     ),
                   ]),
                   const SizedBox(height: 24),
-                  const Text('STILL FAILING? WATCH NATIVELY ON:', style: TextStyle(color: Colors.white54, fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
+                  Text('STILL FAILING? WATCH NATIVELY ON:', style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 11, fontWeight: FontWeight.bold, letterSpacing: 1.2)),
                   const SizedBox(height: 12),
                   ElevatedButton.icon(
                     onPressed: _showWebviewSelector,
@@ -366,7 +366,7 @@ class _AnimePlayerPageState extends State<AnimePlayerPage> {
                   ),
                   IconButton(
                     icon: Icon(Icons.bug_report,
-                        color: _debugMode ? Colors.redAccent : Colors.white38),
+                        color: _debugMode ? Colors.redAccent : Colors.white.withValues(alpha: 0.38)),
                     onPressed: () => setState(() => _debugMode = !_debugMode),
                   ),
                   // Sub/Dub toggle — real API switch
@@ -406,7 +406,7 @@ class _AnimePlayerPageState extends State<AnimePlayerPage> {
                   const SizedBox(width: 4),
                   // PiP button
                   IconButton(
-                    icon: const Icon(Icons.picture_in_picture_alt, color: Colors.white70, size: 20),
+                    icon: Icon(Icons.picture_in_picture_alt, color: Colors.white.withValues(alpha: 0.7), size: 20),
                     onPressed: _enterPip,
                     tooltip: 'Picture-in-Picture',
                     padding: EdgeInsets.zero,
@@ -494,7 +494,7 @@ class _AnimePlayerPageState extends State<AnimePlayerPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(4))),
+              Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.24), borderRadius: BorderRadius.circular(4))),
               const SizedBox(height: 20),
               const Text('SELECT AD-FREE STREAMER', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, letterSpacing: 1.5, fontSize: 13)),
               const SizedBox(height: 24),

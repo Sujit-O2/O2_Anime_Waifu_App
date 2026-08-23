@@ -214,7 +214,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
                 _goal,
                 style: GoogleFonts.outfit(
                   fontSize: 16,
-                  color: Colors.white70,
+                  color: Colors.white.withValues(alpha: 0.7),
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -246,7 +246,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
                     'Focus Goal',
                     style: GoogleFonts.outfit(
                       fontSize: 14,
-                      color: Colors.white70,
+                      color: Colors.white.withValues(alpha: 0.7),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -255,7 +255,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
                     style: GoogleFonts.outfit(color: Colors.white),
                     decoration: InputDecoration(
                       hintText: 'What are you focusing on?',
-                      hintStyle: GoogleFonts.outfit(color: Colors.white38),
+                      hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide.none,
@@ -270,7 +270,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
                     'Duration',
                     style: GoogleFonts.outfit(
                       fontSize: 14,
-                      color: Colors.white70,
+                      color: Colors.white.withValues(alpha: 0.7),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -318,7 +318,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
                     'Ambient Sounds',
                     style: GoogleFonts.outfit(
                       fontSize: 14,
-                      color: Colors.white70,
+                      color: Colors.white.withValues(alpha: 0.7),
                     ),
                   ),
                   const SizedBox(height: 12),
@@ -344,7 +344,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
                             children: [
                               Icon(
                                 _getSoundIcon(entry.key),
-                                color: isSelected ? const Color(0xFF00BCD4) : Colors.white54,
+                                color: isSelected ? const Color(0xFF00BCD4) : Colors.white.withValues(alpha: 0.54),
                                 size: 28,
                               ),
                               const SizedBox(height: 4),
@@ -352,7 +352,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
                                 entry.value,
                                 style: GoogleFonts.outfit(
                                   fontSize: 12,
-                                  color: isSelected ? const Color(0xFF00BCD4) : Colors.white54,
+                                  color: isSelected ? const Color(0xFF00BCD4) : Colors.white.withValues(alpha: 0.54),
                                 ),
                               ),
                             ],
@@ -405,7 +405,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
                         _motivationalQuote,
                         style: GoogleFonts.outfit(
                           fontSize: 14,
-                          color: Colors.white70,
+                          color: Colors.white.withValues(alpha: 0.7),
                           fontStyle: FontStyle.italic,
                         ),
                       ),
@@ -555,7 +555,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
           label,
           style: GoogleFonts.outfit(
             fontSize: 12,
-            color: Colors.white54,
+            color: Colors.white.withValues(alpha: 0.54),
           ),
         ),
       ],
@@ -567,7 +567,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
       return Center(
         child: Text(
           'No focus sessions yet',
-          style: GoogleFonts.outfit(color: Colors.white54, fontSize: 16),
+          style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 16),
         ),
       );
     }
@@ -625,7 +625,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
                       '${_formatDuration(session.actualTime)} • ${session.endTime != null ? _formatDate(session.endTime!) : 'Active'}',
                       style: GoogleFonts.outfit(
                         fontSize: 12,
-                        color: Colors.white54,
+                        color: Colors.white.withValues(alpha: 0.54),
                       ),
                     ),
                   ],
@@ -646,7 +646,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
                     '${session.distractions} distractions',
                     style: GoogleFonts.outfit(
                       fontSize: 11,
-                      color: Colors.white38,
+                      color: Colors.white.withValues(alpha: 0.38),
                     ),
                   ),
                 ],
@@ -739,7 +739,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
                 ? Center(
                     child: Text(
                       'No data yet',
-                      style: GoogleFonts.outfit(color: Colors.white54),
+                      style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54)),
                     ),
                   )
                 : BarChart(
@@ -759,7 +759,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
                               if (value.toInt() >= 0 && value.toInt() < keys.length) {
                                 return Text(
                                   keys[value.toInt()],
-                                  style: GoogleFonts.outfit(fontSize: 10, color: Colors.white54),
+                                  style: GoogleFonts.outfit(fontSize: 10, color: Colors.white.withValues(alpha: 0.54)),
                                 );
                               }
                               return const Text('');
@@ -848,7 +848,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
             title,
             style: GoogleFonts.outfit(
               fontSize: 12,
-              color: Colors.white54,
+              color: Colors.white.withValues(alpha: 0.54),
             ),
           ),
         ],
@@ -864,7 +864,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
           label,
           style: GoogleFonts.outfit(
             fontSize: 14,
-            color: Colors.white70,
+            color: Colors.white.withValues(alpha: 0.7),
           ),
         ),
         Text(
@@ -906,7 +906,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0B14),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -926,7 +926,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
           controller: _tabController,
           indicatorColor: const Color(0xFF00BCD4),
           labelColor: const Color(0xFF00BCD4),
-          unselectedLabelColor: Colors.white54,
+          unselectedLabelColor: Colors.white.withValues(alpha: 0.54),
           labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w600),
           unselectedLabelStyle: GoogleFonts.outfit(),
           tabs: const [

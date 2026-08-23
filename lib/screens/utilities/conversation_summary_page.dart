@@ -1,4 +1,3 @@
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:anime_waifu/utils/api_call.dart';
@@ -175,7 +174,7 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70),
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text('CHAT SUMMARY',
@@ -203,7 +202,7 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
               Expanded(
                   child: Text(
                 'Paste a long chat or conversation below, and I\'ll summarise it for you, Darling~',
-                style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12),
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
               )),
             ]),
           ),
@@ -222,7 +221,7 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.all(14),
                 hintText: 'Paste conversation here…',
-                hintStyle: GoogleFonts.outfit(color: Colors.white24),
+                hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
               ),
             ),
           ),
@@ -309,7 +308,7 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
                       child: SingleChildScrollView(
                         child: Text(_summary,
                             style: GoogleFonts.outfit(
-                                color: Colors.white70, fontSize: 14, height: 1.7)),
+                                color: Colors.white.withValues(alpha: 0.7), fontSize: 14, height: 1.7)),
                       ),
                     ),
                   ),
@@ -344,8 +343,8 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
               ),
               contentPadding: const EdgeInsets.all(14),
               hintText: 'Search past summaries…',
-              hintStyle: GoogleFonts.outfit(color: Colors.white24),
-              prefixIcon: const Icon(Icons.search, color: Colors.white54),
+              hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
+              prefixIcon: Icon(Icons.search, color: Colors.white.withValues(alpha: 0.54)),
             ),
           ),
           const SizedBox(height: 16),
@@ -373,7 +372,7 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
                           const SizedBox(height: 16),
                           Text('No summaries yet, Darling~',
                               style: GoogleFonts.outfit(
-                                  color: Colors.white38, fontSize: 16)),
+                                  color: Colors.white.withValues(alpha: 0.38), fontSize: 16)),
                         ]))
                   : ListView.builder(
                       itemCount: _filteredHistory.length,
@@ -435,13 +434,13 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
                                       maxLines: 3,
                                       overflow: TextOverflow.fade,
                                       style: GoogleFonts.outfit(
-                                          color: Colors.white70, fontSize: 12),
+                                          color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
                                     ),
                                   ),
                                   if (ts != null)
                                     Text('${ts.day}/${ts.month}/${ts.year}',
                                         style: GoogleFonts.outfit(
-                                            color: Colors.white38,
+                                            color: Colors.white.withValues(alpha: 0.38),
                                             fontSize: 10)),
                                 ],
                               ),
@@ -462,7 +461,7 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
             child: _topicStats.isEmpty
                 ? Center(
                     child: Text('No data yet',
-                        style: GoogleFonts.outfit(color: Colors.white38)))
+                        style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))))
                 : PieChart(
                     PieChartData(
                       sections: _topicStats.entries.map((e) {

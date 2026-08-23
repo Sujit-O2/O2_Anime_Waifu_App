@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/cupertino.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -36,7 +35,9 @@ class GeofencingService {
 
   @pragma('vm:entry-point')
   static Future<void> _checkLocationTask() async {
-    WidgetsFlutterBinding.ensureInitialized();
+    // No WidgetsFlutterBinding.ensureInitialized() here: android_alarm_manager_plus
+    // already initializes the binding inside its own background callback
+    // dispatcher, so calling it again is redundant.
     if (kDebugMode) debugPrint('[Geofencing] Background check started...');
 
     final prefs = PrefsCache.instance;

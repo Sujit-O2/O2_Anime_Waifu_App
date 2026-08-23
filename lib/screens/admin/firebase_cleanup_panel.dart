@@ -181,7 +181,7 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
                       '• Delete all records permanently (GDPR Article 17)\n'
                       '• View audit logs of all changes',
                       style: GoogleFonts.outfit(
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                         fontSize: 13,
                         height: 1.6,
                       ),
@@ -228,7 +228,7 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
                 const SizedBox(height: 12),
                 Text(
                   'Type "DELETE" to confirm (available in ${_countdown}s):',
-                  style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12),
+                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12),
                 ),
                 const SizedBox(height: 8),
                 TextField(
@@ -236,7 +236,7 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
                   style: GoogleFonts.outfit(color: Colors.white, fontSize: 14),
                   decoration: InputDecoration(
                     hintText: 'DELETE',
-                    hintStyle: GoogleFonts.outfit(color: Colors.white38),
+                    hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)),
                     filled: true,
                     fillColor: Colors.white.withValues(alpha: 0.06),
                     border: OutlineInputBorder(
@@ -278,7 +278,7 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
                       Text(
                         'Processing... $_deletedCollections/23 collections',
                         style: GoogleFonts.outfit(
-                          color: Colors.white70,
+                          color: Colors.white.withValues(alpha: 0.7),
                         ),
                       ),
                     ],
@@ -339,7 +339,7 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
                     Text(
                       '🔒 All changes are logged in audit_logs collection',
                       style: GoogleFonts.outfit(
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                         fontSize: 12,
                       ),
                     ),
@@ -375,7 +375,7 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
                       child: Text(
                         'All data is encrypted end-to-end. Deletions are permanent and cannot be recovered.',
                         style: GoogleFonts.outfit(
-                          color: Colors.white70,
+                          color: Colors.white.withValues(alpha: 0.7),
                           fontSize: 12,
                           height: 1.5,
                         ),
@@ -423,7 +423,7 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
           Text(
             '... and 15 more collections',
             style: GoogleFonts.outfit(
-              color: Colors.white54,
+              color: Colors.white.withValues(alpha: 0.54),
               fontSize: 11,
               fontStyle: FontStyle.italic,
             ),
@@ -457,7 +457,7 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
               Text(
                 subtitle,
                 style: GoogleFonts.outfit(
-                  color: Colors.white54,
+                  color: Colors.white.withValues(alpha: 0.54),
                   fontSize: 10,
                 ),
               ),
@@ -482,7 +482,7 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
         Text(
           label,
           style: GoogleFonts.outfit(
-            color: Colors.white54,
+            color: Colors.white.withValues(alpha: 0.54),
             fontSize: 10,
           ),
         ),

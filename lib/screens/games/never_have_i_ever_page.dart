@@ -123,9 +123,9 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
                       children: [
                         IconButton(
                           onPressed: () => Navigator.pop(context),
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.arrow_back_ios_new_rounded,
-                            color: Colors.white70,
+                            color: Colors.white.withValues(alpha: 0.7),
                           ),
                         ),
                         Expanded(
@@ -169,7 +169,7 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
                                 Text(
                                   'Session pulse',
                                   style: GoogleFonts.outfit(
-                                    color: Colors.white70,
+                                    color: Colors.white.withValues(alpha: 0.7),
                                     fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -189,7 +189,7 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
                                 Text(
                                   'Track how many prompts land on "I have" versus "I haven\'t" as the deck rolls forward.',
                                   style: GoogleFonts.outfit(
-                                    color: Colors.white60,
+                                    color: Colors.white.withValues(alpha: 0.60),
                                     fontSize: 12,
                                     height: 1.35,
                                   ),
@@ -222,7 +222,7 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
                                 Text(
                                   'Answered',
                                   style: GoogleFonts.outfit(
-                                    color: Colors.white54,
+                                    color: Colors.white.withValues(alpha: 0.54),
                                     fontSize: 11,
                                   ),
                                 ),
@@ -332,7 +332,7 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
                               Text(
                                 'Tap next when you are ready for another card.',
                                 style: GoogleFonts.outfit(
-                                  color: Colors.white38,
+                                  color: Colors.white.withValues(alpha: 0.38),
                                   fontSize: 13,
                                 ),
                               ),

@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
@@ -49,14 +48,16 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
     super.dispose();
   }
 
-  String get _today =>
-      '${DateTime.now().year}-${DateTime.now().month}-${DateTime.now().day}';
+  String get _today {
+    final now = DateTime.now();
+    return '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+  }
 
   Future<void> _load() async {
     final p = PrefsCache.instance;
     try {
-      _meds = (jsonDecode(p.getString('medication_data') ?? '[]') as List)
-          .cast<Map<String, dynamic>>();
+      final decoded = jsonDecode(p.getString('medication_data') ?? '[]') as List;
+      _meds = decoded.map((e) => Map<String, dynamic>.from(e as Map)).toList();
     } catch (e) {
       if (kDebugMode) debugPrint('[MedReminder] _load decode failed: $e');
     }
@@ -135,7 +136,7 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
     final waterPct =
         _waterGoal > 0 ? (_waterGlasses / _waterGoal).clamp(0.0, 1.0) : 0.0;
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A16),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
           child: Column(children: [
         _buildHeader(),
@@ -170,8 +171,8 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
                     color: Colors.white.withValues(alpha: 0.06),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: Colors.white12)),
-                child: const Icon(Icons.arrow_back_ios_new,
-                    color: Colors.white60, size: 16),
+                child: Icon(Icons.arrow_back_ios_new,
+                    color: Colors.white.withValues(alpha: 0.60), size: 16),
               )),
           const SizedBox(width: 12),
           Expanded(
@@ -228,8 +229,8 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
                         shape: BoxShape.circle,
                         color: Colors.white.withValues(alpha: 0.06),
                         border: Border.all(color: Colors.white12)),
-                    child: const Icon(Icons.remove,
-                        color: Colors.white38, size: 18))),
+                    child: Icon(Icons.remove,
+                        color: Colors.white.withValues(alpha: 0.38), size: 18))),
             const SizedBox(width: 8),
             GestureDetector(
                 onTap: _addWater,
@@ -302,7 +303,7 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('ADD MEDICATION',
               style: GoogleFonts.outfit(
-                  color: Colors.white54,
+                  color: Colors.white.withValues(alpha: 0.54),
                   fontSize: 10,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 1)),
@@ -317,7 +318,7 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
                     decoration: InputDecoration(
                         hintText: 'Medicine name',
                         hintStyle: GoogleFonts.outfit(
-                            color: Colors.white30, fontSize: 12),
+                            color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
                         filled: true,
                         fillColor: Colors.white.withValues(alpha: 0.04),
                         border: OutlineInputBorder(
@@ -337,7 +338,7 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
                     decoration: InputDecoration(
                         hintText: 'Dosage',
                         hintStyle: GoogleFonts.outfit(
-                            color: Colors.white30, fontSize: 12),
+                            color: Colors.white.withValues(alpha: 0.30), fontSize: 12),
                         filled: true,
                         fillColor: Colors.white.withValues(alpha: 0.04),
                         border: OutlineInputBorder(
@@ -376,7 +377,7 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
                                     style: GoogleFonts.outfit(
                                         color: _selectedTime == i
                                             ? Colors.pinkAccent
-                                            : Colors.white38,
+                                            : Colors.white.withValues(alpha: 0.38),
                                         fontSize: 11))))))),
             const SizedBox(width: 8),
             GestureDetector(
@@ -423,9 +424,9 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
                         ? Colors.greenAccent.withValues(alpha: 0.2)
                         : Colors.white.withValues(alpha: 0.05),
                     border: Border.all(
-                        color: taken ? Colors.greenAccent : Colors.white24)),
+                        color: taken ? Colors.greenAccent : Colors.white.withValues(alpha: 0.24))),
                 child: Icon(taken ? Icons.check_rounded : Icons.circle_outlined,
-                    color: taken ? Colors.greenAccent : Colors.white24,
+                    color: taken ? Colors.greenAccent : Colors.white.withValues(alpha: 0.24),
                     size: 20))),
         const SizedBox(width: 12),
         Expanded(
@@ -438,12 +439,12 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
                   fontWeight: FontWeight.w700,
                   decoration: taken ? TextDecoration.lineThrough : null)),
           Text('${med['dose']} • ${med['time']}',
-              style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11)),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
         ])),
         GestureDetector(
             onTap: () => _deleteMed(i),
-            child: const Icon(Icons.close_rounded,
-                color: Colors.white24, size: 18)),
+            child: Icon(Icons.close_rounded,
+                color: Colors.white.withValues(alpha: 0.24), size: 18)),
       ]),
     );
   }
@@ -454,6 +455,6 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
         const Text('💊', style: TextStyle(fontSize: 40)),
         const SizedBox(height: 8),
         Text('No medications added',
-            style: GoogleFonts.outfit(color: Colors.white38)),
+            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
       ]));
 }

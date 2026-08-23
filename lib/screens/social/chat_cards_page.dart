@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -64,7 +63,7 @@ class _ChatCardsPageState extends State<ChatCardsPage>
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1A0025),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('${template['icon']} ${template['title']}', style: GoogleFonts.outfit(color: Colors.white)),
         content: TextField(
           controller: textCtrl,
@@ -72,12 +71,12 @@ class _ChatCardsPageState extends State<ChatCardsPage>
           style: GoogleFonts.outfit(color: Colors.white),
           decoration: InputDecoration(
             hintText: 'Write your message...',
-            hintStyle: GoogleFonts.outfit(color: Colors.white38),
-            border: const OutlineInputBorder(borderSide: BorderSide(color: Colors.white24)),
+            hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)),
+            border: OutlineInputBorder(borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.24))),
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel', style: TextStyle(color: Colors.white54))),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text('Cancel', style: TextStyle(color: Colors.white.withValues(alpha: 0.54)))),
           TextButton(
             onPressed: () {
               if (textCtrl.text.trim().isNotEmpty) {

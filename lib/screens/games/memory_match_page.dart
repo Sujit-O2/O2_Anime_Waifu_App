@@ -116,7 +116,7 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        backgroundColor: const Color(0xFF1A0025),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('🎉 Level $_level Complete!', style: GoogleFonts.outfit(color: const Color(0xFFFFD700), fontSize: 22)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -146,7 +146,7 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: GoogleFonts.outfit(color: Colors.white70)),
+          Text(label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7))),
           Text(value, style: GoogleFonts.outfit(color: color, fontWeight: FontWeight.w700)),
         ],
       ),

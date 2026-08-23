@@ -17,6 +17,15 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
     required this.glassGradient,
     required this.shadowColor,
     required this.glowColor,
+    this.radiusCard = 20,
+    this.radiusButton = 16,
+    this.radiusTile = 14,
+    this.radiusSmall = 12,
+    this.padCard = 20,
+    this.padTile = 16,
+    this.padButtonV = 13,
+    this.gapIcon = 10,
+    this.spaceSection = 12,
   });
 
   // Default fallback for when theme isn't loaded
@@ -52,6 +61,17 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
   final Color shadowColor;
   final Color glowColor;
 
+  // ── Shape & spacing tokens (shared across all kit components) ──
+  final double radiusCard;
+  final double radiusButton;
+  final double radiusTile;
+  final double radiusSmall;
+  final double padCard;
+  final double padTile;
+  final double padButtonV;
+  final double gapIcon;
+  final double spaceSection;
+
   @override
   AppDesignTokens copyWith({
     Color? panel,
@@ -67,6 +87,15 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
     LinearGradient? glassGradient,
     Color? shadowColor,
     Color? glowColor,
+    double? radiusCard,
+    double? radiusButton,
+    double? radiusTile,
+    double? radiusSmall,
+    double? padCard,
+    double? padTile,
+    double? padButtonV,
+    double? gapIcon,
+    double? spaceSection,
   }) {
     return AppDesignTokens(
       panel: panel ?? this.panel,
@@ -82,6 +111,15 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
       glassGradient: glassGradient ?? this.glassGradient,
       shadowColor: shadowColor ?? this.shadowColor,
       glowColor: glowColor ?? this.glowColor,
+      radiusCard: radiusCard ?? this.radiusCard,
+      radiusButton: radiusButton ?? this.radiusButton,
+      radiusTile: radiusTile ?? this.radiusTile,
+      radiusSmall: radiusSmall ?? this.radiusSmall,
+      padCard: padCard ?? this.padCard,
+      padTile: padTile ?? this.padTile,
+      padButtonV: padButtonV ?? this.padButtonV,
+      gapIcon: gapIcon ?? this.gapIcon,
+      spaceSection: spaceSection ?? this.spaceSection,
     );
   }
 
@@ -131,9 +169,20 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
       ),
       shadowColor: Color.lerp(shadowColor, other.shadowColor, t)!,
       glowColor: Color.lerp(glowColor, other.glowColor, t)!,
+      radiusCard: _lerp(radiusCard, other.radiusCard, t),
+      radiusButton: _lerp(radiusButton, other.radiusButton, t),
+      radiusTile: _lerp(radiusTile, other.radiusTile, t),
+      radiusSmall: _lerp(radiusSmall, other.radiusSmall, t),
+      padCard: _lerp(padCard, other.padCard, t),
+      padTile: _lerp(padTile, other.padTile, t),
+      padButtonV: _lerp(padButtonV, other.padButtonV, t),
+      gapIcon: _lerp(gapIcon, other.gapIcon, t),
+      spaceSection: _lerp(spaceSection, other.spaceSection, t),
     );
   }
 }
+
+double _lerp(double a, double b, double t) => a + (b - a) * t;
 
 extension AppThemeContext on BuildContext {
   AppDesignTokens get appTokens {
@@ -714,6 +763,7 @@ class AppThemes {
         scrolledUnderElevation: 0,
         centerTitle: false,
         foregroundColor: onSurface,
+        toolbarHeight: 60,
         titleTextStyle: textTheme.titleLarge?.copyWith(
           fontWeight: FontWeight.w800,
           color: onSurface,
@@ -724,10 +774,10 @@ class AppThemes {
         color: panel,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: outline),
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(color: outlineStrong),
         ),
-        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
       dividerColor: outline,
       dividerTheme: DividerThemeData(
@@ -739,7 +789,7 @@ class AppThemes {
         backgroundColor: const Color(0xE6200010),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(14),
           side: BorderSide(
             color: Colors.pinkAccent.withValues(alpha: 0.35),
           ),
@@ -762,7 +812,7 @@ class AppThemes {
         insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
         actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: outlineStrong),
         ),
         titleTextStyle: textTheme.titleMedium?.copyWith(
@@ -805,28 +855,28 @@ class AppThemes {
           vertical: 16,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: outline),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(color: outline),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(
             color: effectivePrimary.withValues(alpha: 0.7),
             width: 1.6,
           ),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(
             color: colorScheme.error.withValues(alpha: 0.7),
           ),
         ),
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(14),
           borderSide: BorderSide(
             color: colorScheme.error,
             width: 1.6,
@@ -840,7 +890,7 @@ class AppThemes {
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(12),
           ),
           textStyle: textTheme.labelLarge?.copyWith(
             fontWeight: FontWeight.w700,
@@ -854,7 +904,7 @@ class AppThemes {
         side: BorderSide(color: outline.withValues(alpha: 0.25)),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(10),
         ),
         labelStyle: textTheme.bodySmall?.copyWith(
           color: onSurfaceMuted,
@@ -872,7 +922,7 @@ class AppThemes {
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(12),
           ),
           textStyle: textTheme.labelLarge
               ?.copyWith(fontWeight: FontWeight.w700, letterSpacing: 0.5),
@@ -884,7 +934,7 @@ class AppThemes {
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
           side: BorderSide(color: outlineStrong),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(12),
           ),
           textStyle:
               textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w700),
@@ -938,7 +988,7 @@ class AppThemes {
         ),
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
         ),
         dragHandleColor: onSurface.withValues(alpha: 0.2),
         showDragHandle: true,
@@ -954,7 +1004,7 @@ class AppThemes {
           fontWeight: FontWeight.w600,
         ),
         indicator: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           gradient: LinearGradient(
             colors: [
               effectivePrimary.withValues(alpha: 0.22),
@@ -973,7 +1023,7 @@ class AppThemes {
       tooltipTheme: TooltipThemeData(
         decoration: BoxDecoration(
           color: panelElevated,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(10),
           border: Border.all(color: outline),
         ),
         textStyle: textTheme.bodySmall?.copyWith(color: onSurfaceMuted),
@@ -986,7 +1036,7 @@ class AppThemes {
         surfaceTintColor: Colors.transparent,
         elevation: 12,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(12),
           side: BorderSide(color: outline),
         ),
       ),
@@ -1006,7 +1056,7 @@ class AppThemes {
       listTileTheme: ListTileThemeData(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
         ),
         iconColor: onSurfaceSoft,
         titleTextStyle: textTheme.bodyMedium?.copyWith(

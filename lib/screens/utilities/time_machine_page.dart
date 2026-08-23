@@ -235,9 +235,9 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
                 children: [
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.arrow_back_ios_new_rounded,
-                      color: Colors.white70,
+                      color: Colors.white.withValues(alpha: 0.7),
                     ),
                   ),
                   Expanded(
@@ -281,7 +281,7 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
                                   ? 'Today\'s memory stream'
                                   : '${_dayNames[_selectedDate.weekday - 1]} archive',
                               style: GoogleFonts.outfit(
-                                color: Colors.white70,
+                                color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -301,7 +301,7 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
                                   ? 'No activity is stored for this date yet, but the timeline is ready whenever you log something new.'
                                   : 'Found ${_events.length} memory ${_events.length == 1 ? 'marker' : 'markers'} from your logs, thoughts, and goals.',
                               style: GoogleFonts.outfit(
-                                color: Colors.white60,
+                                color: Colors.white.withValues(alpha: 0.60),
                                 fontSize: 12,
                                 height: 1.35,
                               ),
@@ -333,7 +333,7 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
                             Text(
                               'Events',
                               style: GoogleFonts.outfit(
-                                color: Colors.white54,
+                                color: Colors.white.withValues(alpha: 0.54),
                                 fontSize: 11,
                               ),
                             ),
@@ -396,9 +396,9 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
                   children: [
                     IconButton(
                       onPressed: () => _navigate(-1),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.chevron_left_rounded,
-                        color: Colors.white70,
+                        color: Colors.white.withValues(alpha: 0.7),
                       ),
                     ),
                     Expanded(
@@ -430,7 +430,7 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
                             Text(
                               'Tap to pick another date',
                               style: GoogleFonts.outfit(
-                                color: Colors.white38,
+                                color: Colors.white.withValues(alpha: 0.38),
                                 fontSize: 11,
                               ),
                             ),
@@ -442,7 +442,7 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
                       onPressed: _isToday ? null : () => _navigate(1),
                       icon: Icon(
                         Icons.chevron_right_rounded,
-                        color: _isToday ? Colors.white24 : Colors.white70,
+                        color: _isToday ? Colors.white.withValues(alpha: 0.24) : Colors.white.withValues(alpha: 0.7),
                       ),
                     ),
                   ],
@@ -543,7 +543,7 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
                                         Text(
                                           event['detail']?.toString() ?? '',
                                           style: GoogleFonts.outfit(
-                                            color: Colors.white54,
+                                            color: Colors.white.withValues(alpha: 0.54),
                                             fontSize: 12,
                                           ),
                                         ),

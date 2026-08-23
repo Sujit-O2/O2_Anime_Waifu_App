@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:async';
 import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -180,8 +179,8 @@ class _PomodoroPageState extends State<PomodoroPage>
                         color: Colors.white.withValues(alpha: 0.06),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(color: Colors.white12)),
-                    child: const Icon(Icons.arrow_back_ios_new,
-                        color: Colors.white60, size: 16)),
+                    child: Icon(Icons.arrow_back_ios_new,
+                        color: Colors.white.withValues(alpha: 0.60), size: 16)),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -250,7 +249,7 @@ class _PomodoroPageState extends State<PomodoroPage>
                   Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(_isBreak ? '?' : '??',
+                        Text(_isBreak ? '\u2615' : '\uD83D\uDC95',
                             style: const TextStyle(fontSize: 28)),
                         const SizedBox(height: 4),
                         Text(_fmt(_remaining),
@@ -298,7 +297,7 @@ class _PomodoroPageState extends State<PomodoroPage>
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _ctrlBtn(Icons.skip_previous_rounded, Colors.white38, _reset),
+              _ctrlBtn(Icons.skip_previous_rounded, Colors.white.withValues(alpha: 0.38), _reset),
               const SizedBox(width: 20),
               _ctrlBtn(
                 _running ? Icons.pause_rounded : Icons.play_arrow_rounded,
@@ -307,7 +306,7 @@ class _PomodoroPageState extends State<PomodoroPage>
                 large: true,
               ),
               const SizedBox(width: 20),
-              _ctrlBtn(Icons.skip_next_rounded, Colors.white38, _skip),
+              _ctrlBtn(Icons.skip_next_rounded, Colors.white.withValues(alpha: 0.38), _skip),
             ],
           ),
 
@@ -344,9 +343,9 @@ class _PomodoroPageState extends State<PomodoroPage>
               child: Row(children: [
                 Text('Recent sessions',
                     style: GoogleFonts.outfit(
-                        color: Colors.white38, fontSize: 11)),
+                        color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
                 const Spacer(),
-                Text('${_log.length} total ??',
+                Text('${_log.length} total \uD83D\uDC95',
                     style:
                         GoogleFonts.outfit(color: _themeColor, fontSize: 11)),
               ]),
@@ -362,15 +361,15 @@ class _PomodoroPageState extends State<PomodoroPage>
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Row(children: [
-                      const Text('??', style: TextStyle(fontSize: 14)),
+                      const Text('\uD83D\uDC95', style: TextStyle(fontSize: 14)),
                       const SizedBox(width: 8),
                       Text('Session #${l['session']}',
                           style: GoogleFonts.outfit(
-                              color: Colors.white70, fontSize: 12)),
+                              color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
                       const Spacer(),
                       Text('${d.hour}:${d.minute.toString().padLeft(2, '0')}',
                           style: GoogleFonts.outfit(
-                              color: Colors.white24, fontSize: 11)),
+                              color: Colors.white.withValues(alpha: 0.24), fontSize: 11)),
                     ]),
                   );
                 },
@@ -394,7 +393,7 @@ class _PomodoroPageState extends State<PomodoroPage>
         ),
         child: Text(label,
             style: GoogleFonts.outfit(
-                color: active ? _themeColor : Colors.white24,
+                color: active ? _themeColor : Colors.white.withValues(alpha: 0.24),
                 fontSize: 10,
                 fontWeight: active ? FontWeight.w700 : FontWeight.w500)),
       );
@@ -441,7 +440,7 @@ class _PomodoroPageState extends State<PomodoroPage>
             border: Border.all(color: Colors.white12),
           ),
           child: Text('$label: ${val}m',
-              style: GoogleFonts.outfit(color: Colors.white54, fontSize: 11)),
+              style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
         ),
       );
 }

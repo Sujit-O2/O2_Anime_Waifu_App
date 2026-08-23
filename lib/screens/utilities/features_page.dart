@@ -145,10 +145,10 @@ class FeaturesPage extends StatelessWidget {
             width: 22,
             child: Column(
               children: [
-                Container(width: 1, height: 18, color: Colors.white24),
-                Container(width: 14, height: 1, color: Colors.white24),
+                Container(width: 1, height: 18, color: Colors.white.withValues(alpha: 0.24)),
+                Container(width: 14, height: 1, color: Colors.white.withValues(alpha: 0.24)),
                 if (!isLast)
-                  Expanded(child: Container(width: 1, color: Colors.white24))
+                  Expanded(child: Container(width: 1, color: Colors.white.withValues(alpha: 0.24)))
                 else
                   const SizedBox.shrink(),
               ],
@@ -223,15 +223,15 @@ class FeaturesPage extends StatelessWidget {
             width: 20,
             child: Column(
               children: [
-                Container(width: 1, height: 14, color: Colors.white24),
+                Container(width: 1, height: 14, color: Colors.white.withValues(alpha: 0.24)),
                 Container(
                   width: 10,
                   height: 1,
-                  color: Colors.white24,
+                  color: Colors.white.withValues(alpha: 0.24),
                 ),
                 if (!isLast)
                   Expanded(
-                    child: Container(width: 1, color: Colors.white24),
+                    child: Container(width: 1, color: Colors.white.withValues(alpha: 0.24)),
                   )
                 else
                   const SizedBox(height: 8),
@@ -245,7 +245,7 @@ class FeaturesPage extends StatelessWidget {
               child: Text(
                 text,
                 style: GoogleFonts.outfit(
-                  color: Colors.white60,
+                  color: Colors.white.withValues(alpha: 0.60),
                   fontSize: 12,
                   height: 1.45,
                 ),
@@ -306,7 +306,7 @@ class FeaturesPage extends StatelessWidget {
             flex: 2,
             child: Text(title,
                 style: GoogleFonts.outfit(
-                    color: Colors.white70,
+                    color: Colors.white.withValues(alpha: 0.7),
                     fontSize: 12,
                     fontWeight: FontWeight.w600)),
           ),
@@ -363,7 +363,7 @@ class FeaturesPage extends StatelessWidget {
           Text(
             'The App is designed to act as your personal AI companion. Here are the core rules and guidelines to get the most out of your experience:',
             style: GoogleFonts.outfit(
-                color: Colors.white70, fontSize: 12, height: 1.5),
+                color: Colors.white.withValues(alpha: 0.7), fontSize: 12, height: 1.5),
           ),
           const SizedBox(height: 12),
           _buildRuleItem('1', 'Wake Word',
@@ -422,7 +422,7 @@ class FeaturesPage extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(body,
                     style: GoogleFonts.outfit(
-                        color: Colors.white54, fontSize: 11, height: 1.4)),
+                        color: Colors.white.withValues(alpha: 0.54), fontSize: 11, height: 1.4)),
               ],
             ),
           ),

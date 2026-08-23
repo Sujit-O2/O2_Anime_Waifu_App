@@ -131,7 +131,7 @@ class _PremiumDrawerState extends State<PremiumDrawer>
 
                   Padding(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 20, vertical: 18),
+                        horizontal: 16, vertical: 16),
                     child: Divider(
                       color: tokens.outline.withValues(alpha: 0.5),
                       height: 1,
@@ -143,7 +143,7 @@ class _PremiumDrawerState extends State<PremiumDrawer>
                   Expanded(
                     child: RepaintBoundary(
                       child: ListView(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
                       physics: const BouncingScrollPhysics(),
                       children: [
                         TweenAnimationBuilder<double>(
@@ -315,7 +315,7 @@ class _ProfileHeader extends StatelessWidget {
         child: Opacity(opacity: value, child: child),
       ),
       child: Container(
-        margin: const EdgeInsets.fromLTRB(14, 18, 14, 0),
+        margin: const EdgeInsets.fromLTRB(16, 20, 16, 0),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(22),
@@ -617,7 +617,60 @@ class _StatCard extends StatelessWidget {
   final Color? color;
   final LinearGradient? gradient;
   @override
-  Widget build(BuildContext context) => const SizedBox.shrink();
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      decoration: BoxDecoration(
+        gradient: gradient,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: (color ?? theme.colorScheme.primary).withValues(alpha: 0.15),
+          width: 0.8,
+        ),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null)
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(10),
+                color: (color ?? theme.colorScheme.primary).withValues(alpha: 0.12),
+              ),
+              child: Icon(icon, color: color ?? theme.colorScheme.primary, size: 16),
+            ),
+          if (icon != null)
+            const SizedBox(height: 8),
+          Text(
+            value ?? '',
+            style: GoogleFonts.outfit(
+              color: theme.colorScheme.onSurface,
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.3,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          if (label != null && label!.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(
+              label!,
+              style: GoogleFonts.outfit(
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                fontSize: 10,
+                fontWeight: FontWeight.w500,
+                letterSpacing: 0.5,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 class _NavSection extends StatelessWidget {
@@ -641,7 +694,7 @@ class _NavSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 6),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: Text(
             title,
             style: GoogleFonts.outfit(
@@ -731,27 +784,28 @@ class _NavItemWidgetState extends State<_NavItemWidget>
     final isActive = widget.isActive;
     final accent = isActive ? theme.colorScheme.primary : item.accentColor;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: GestureDetector(
-        onTapDown: _onTapDown,
-        onTapUp: _onTapUp,
-        onTapCancel: _onTapCancel,
-        onTap: () {
-          HapticFeedback.selectionClick();
-          Navigator.pop(context);
-          if (item.route != null) {
-            Navigator.pushNamed(context, item.route!);
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTapDown: _onTapDown,
+      onTapUp: _onTapUp,
+      onTapCancel: _onTapCancel,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        Navigator.pop(context);
+        if (item.route != null) {
+          Navigator.pushNamed(context, item.route!);
           } else if (item.index != null) {
             widget.onNavigate(item.index!);
           }
         },
-        child: ScaleTransition(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 2),
+          child: ScaleTransition(
           scale: _scaleAnim,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeOutCubic,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               gradient: isActive
                   ? LinearGradient(
@@ -797,7 +851,7 @@ class _NavItemWidgetState extends State<_NavItemWidget>
                     color: isActive ? accent : tokens.textMuted,
                   ),
                 ),
-                const SizedBox(width: 13),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     item.label,
@@ -814,8 +868,8 @@ class _NavItemWidgetState extends State<_NavItemWidget>
                 // Badge
                 if (item.badge != null)
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 7, vertical: 3),
+                     padding: const EdgeInsets.symmetric(
+                        horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [

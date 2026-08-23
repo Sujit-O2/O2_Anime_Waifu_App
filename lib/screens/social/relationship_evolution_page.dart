@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
@@ -103,7 +102,7 @@ class _RelationshipEvolutionPageState extends State<RelationshipEvolutionPage>
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
         child: Row(children: [
           IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white70, size: 18),
+            icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7), size: 18),
             onPressed: () => Navigator.pop(context),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
@@ -147,7 +146,7 @@ class _RelationshipEvolutionPageState extends State<RelationshipEvolutionPage>
                           color: srv.levelColor, fontSize: 16, fontWeight: FontWeight.w900)),
                   const SizedBox(height: 4),
                   Text('${srv.points} Affection Points',
-                      style: GoogleFonts.outfit(color: Colors.white70, fontSize: 13)),
+                      style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13)),
                   const SizedBox(height: 8),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(6),
@@ -199,10 +198,10 @@ class _RelationshipEvolutionPageState extends State<RelationshipEvolutionPage>
       );
     }
     if (!_bonusAvailable) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: GestureDetector(
-        onTap: _claimBonus,
+    return GestureDetector(
+      onTap: _claimBonus,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
@@ -223,7 +222,7 @@ class _RelationshipEvolutionPageState extends State<RelationshipEvolutionPage>
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
-                  color: Colors.white24, borderRadius: BorderRadius.circular(10)),
+                  color: Colors.white.withValues(alpha: 0.24), borderRadius: BorderRadius.circular(10)),
               child: Text('+${(15 + AffectionService.instance.streakDays * 5).clamp(15, 50)} XP',
                   style: GoogleFonts.outfit(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
             ),
@@ -298,7 +297,7 @@ class _TierCard extends StatelessWidget {
               Row(children: [
                 Text(tier.name,
                     style: GoogleFonts.outfit(
-                        color: isCurrent ? tier.color : Colors.white70,
+                        color: isCurrent ? tier.color : Colors.white.withValues(alpha: 0.7),
                         fontSize: 14,
                         fontWeight: isCurrent ? FontWeight.bold : FontWeight.w500)),
                 if (isCurrent) ...[
@@ -315,7 +314,7 @@ class _TierCard extends StatelessWidget {
               ]),
               const SizedBox(height: 3),
               Text('${tier.minPts} – ${tier.maxPts == 99999 ? '∞' : tier.maxPts} pts',
-                  style: GoogleFonts.outfit(color: Colors.white30, fontSize: 11)),
+                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 11)),
               if (isCurrent) ...[
                 const SizedBox(height: 6),
                 ClipRRect(
@@ -334,7 +333,7 @@ class _TierCard extends StatelessWidget {
         if (isUnlocked)
           Icon(Icons.check_circle_rounded, color: tier.color, size: 20)
         else
-          const Icon(Icons.lock_outline_rounded, color: Colors.white24, size: 18),
+          Icon(Icons.lock_outline_rounded, color: Colors.white.withValues(alpha: 0.24), size: 18),
       ]),
     );
   }

@@ -1,5 +1,5 @@
 import 'dart:async' as dart_async;
-import 'package:flutter/foundation.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 /// Error message constants
 class ErrorMessages {
@@ -92,7 +92,12 @@ class ErrorHandler {
     } else if (error is NetworkException) {
       return error;
     }
-    return NetworkException(message: error.toString());
+    final appException = AppException(
+      message: error.toString(),
+      originalError: error,
+      stackTrace: stackTrace,
+    );
+    return NetworkException(message: getUserMessage(appException));
   }
 
   /// Handle Firebase exceptions
@@ -139,36 +144,26 @@ class ErrorHandler {
 
   /// Determine user-friendly message from exception
   static String getUserMessage(AppException exception) {
-    if (exception is NetworkException) {
-      return ErrorMessages.networkError;
-    } else if (exception is TimeoutException) {
-      return ErrorMessages.networkTimeout;
-    } else if (exception is UnauthorizedException) {
-      return ErrorMessages.unauthorized;
-    } else if (exception is ForbiddenException) {
-      return ErrorMessages.forbidden;
-    } else if (exception is NotFoundException) {
-      return ErrorMessages.notFound;
-    } else if (exception is ValidationException) {
-      return exception.message;
-    } else if (exception is DatabaseException) {
-      return ErrorMessages.databaseError;
-    }
-    return exception.message.isEmpty
-        ? ErrorMessages.unexpectedError
-        : exception.message;
+    return switch (exception) {
+      NetworkException() => ErrorMessages.networkError,
+      TimeoutException() => ErrorMessages.networkTimeout,
+      UnauthorizedException() => ErrorMessages.unauthorized,
+      ForbiddenException() => ErrorMessages.forbidden,
+      NotFoundException() => ErrorMessages.notFound,
+      ValidationException() => exception.message,
+      DatabaseException() => ErrorMessages.databaseError,
+      CacheException() => 'Cache operation failed',
+      _ => exception.message.isEmpty
+          ? ErrorMessages.unexpectedError
+          : exception.message,
+    };
   }
 
   /// Log error to console (development only)
   static void logError(AppException exception) {
-    if (kDebugMode) {
-      debugPrint('❌ ERROR: ${exception.message}');
-      if (exception.code != null) {
-        debugPrint('Code: ${exception.code}');
-      }
-      if (exception.stackTrace != null) {
-        debugPrint('${exception.stackTrace}');
-      }
+    AppLogger.error('ErrorHandler', exception.message, exception.originalError, exception.stackTrace);
+    if (exception.code != null) {
+      AppLogger.error('ErrorHandler', 'Code: ${exception.code}');
     }
   }
 
@@ -177,12 +172,7 @@ class ErrorHandler {
     AppException exception,
     String context,
   ) {
-    if (kDebugMode) {
-      debugPrint('❌ ERROR in $context: ${exception.message}');
-      if (exception.stackTrace != null) {
-        debugPrint('${exception.stackTrace}');
-      }
-    }
+    AppLogger.error(context, exception.message, exception.originalError, exception.stackTrace);
   }
 }
 

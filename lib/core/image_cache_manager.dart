@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:anime_waifu/core/error_handler.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 
 /// Image Cache Manager
@@ -44,10 +45,10 @@ class ImageCacheManager {
       _isInitialized = true;
       startAutoCleanup(interval: const Duration(hours: 2));
 
-      if (kDebugMode) debugPrint('✅ Image Cache Manager initialized');
+      AppLogger.info('ImageCache', 'Image Cache Manager initialized');
     } catch (e) {
       if (kDebugMode)
-        debugPrint('❌ Error initializing Image Cache Manager: $e');
+        AppLogger.error('ImageCache', 'Error initializing Image Cache Manager', e);
     }
   }
 
@@ -60,14 +61,14 @@ class ImageCacheManager {
       // 1. Check memory cache first (fastest)
       final memoryCached = _getFromMemoryCache(imageUrl);
       if (memoryCached != null) {
-        if (kDebugMode) debugPrint('✅ Image loaded from memory cache');
+        AppLogger.debug('ImageCache', 'Image loaded from memory cache');
         return Result.success(memoryCached);
       }
 
       // 2. Check disk cache (fast), fallback to network fetch
       final diskCached = await _getFromDiskOrNetworkCache(imageUrl);
       if (diskCached != null) {
-        if (kDebugMode) debugPrint('✅ Image loaded from disk cache');
+        AppLogger.debug('ImageCache', 'Image loaded from disk cache');
         _addToMemoryCache(imageUrl, diskCached);
         return Result.success(diskCached);
       }
@@ -105,7 +106,12 @@ class ImageCacheManager {
 
     // Check cache size limit
     if (_memoryCache.length >= maxMemoryCacheSize) {
-      // Remove oldest entry
+      // Clean expired entries first
+      cleanupExpiredCache();
+    }
+
+    // If still at capacity after cleanup, evict oldest
+    if (_memoryCache.length >= maxMemoryCacheSize) {
       final oldestKey = _memoryCache.keys.first;
       _memoryCache.remove(oldestKey);
     }
@@ -123,7 +129,7 @@ class ImageCacheManager {
       final data = await file.readAsBytes();
       return data;
     } catch (e) {
-      if (kDebugMode) debugPrint('❌ Error downloading image: $e');
+      AppLogger.error('ImageCache', 'Error downloading image', e);
       return null;
     }
   }
@@ -131,7 +137,7 @@ class ImageCacheManager {
   /// Clear memory cache
   void clearMemoryCache() {
     _memoryCache.clear();
-    if (kDebugMode) debugPrint('✅ Memory cache cleared');
+    AppLogger.debug('ImageCache', 'Memory cache cleared');
   }
 
   /// Clear disk cache
@@ -139,9 +145,9 @@ class ImageCacheManager {
     if (!_isInitialized) return;
     try {
       await _cacheManager?.emptyCache();
-      if (kDebugMode) debugPrint('✅ Disk cache cleared');
+      AppLogger.debug('ImageCache', 'Disk cache cleared');
     } catch (e) {
-      if (kDebugMode) debugPrint('❌ Error clearing disk cache: $e');
+      AppLogger.error('ImageCache', 'Error clearing disk cache', e);
     }
   }
 
@@ -149,7 +155,7 @@ class ImageCacheManager {
   Future<void> clearAllCaches() async {
     clearMemoryCache();
     await clearDiskCache();
-    if (kDebugMode) debugPrint('✅ All caches cleared');
+    AppLogger.debug('ImageCache', 'All caches cleared');
   }
 
   /// Get cache size statistics
@@ -170,7 +176,7 @@ class ImageCacheManager {
         totalSize: memoryCacheSize + diskCacheSize,
       );
     } catch (e) {
-      if (kDebugMode) debugPrint('❌ Error getting cache statistics: $e');
+      AppLogger.error('ImageCache', 'Error getting cache statistics', e);
       return CacheStatistics(
         memoryCacheSize: 0,
         diskCacheSize: 0,
@@ -196,7 +202,7 @@ class ImageCacheManager {
     try {
       final futures = imageUrls.map((url) => getImage(url));
       await Future.wait(futures);
-      if (kDebugMode) debugPrint('✅ Preloaded ${imageUrls.length} images');
+      AppLogger.debug('ImageCache', 'Preloaded ${imageUrls.length} images');
       return Result.success(null);
     } catch (e, stackTrace) {
       return Result.failure(
@@ -213,9 +219,9 @@ class ImageCacheManager {
       }
       _memoryCache.remove(imageUrl);
       await _cacheManager?.removeFile(imageUrl);
-      if (kDebugMode) debugPrint('✅ Image removed from cache: $imageUrl');
+      AppLogger.debug('ImageCache', 'Image removed from cache: $imageUrl');
     } catch (e) {
-      if (kDebugMode) debugPrint('❌ Error removing image: $e');
+      AppLogger.error('ImageCache', 'Error removing image', e);
     }
   }
 
@@ -247,8 +253,7 @@ class ImageCacheManager {
     }
 
     if (expiredKeys.isNotEmpty) {
-      if (kDebugMode)
-        debugPrint('✅ Cleaned up ${expiredKeys.length} expired cache entries');
+      AppLogger.debug('ImageCache', 'Cleaned up ${expiredKeys.length} expired cache entries');
     }
   }
 
@@ -260,21 +265,21 @@ class ImageCacheManager {
     _cleanupTimer = Timer.periodic(interval, (_) {
       if (_isInitialized) cleanupExpiredCache();
     });
-    if (kDebugMode)
-      debugPrint(
-          '✅ Auto cleanup started (interval: ${interval.inMinutes} minutes)');
+    AppLogger.debug('ImageCache', 'Auto cleanup started (interval: ${interval.inMinutes} min)');
   }
 
   void stopAutoCleanup() {
     _cleanupTimer?.cancel();
-    if (kDebugMode) debugPrint('✅ Auto cleanup stopped');
+    AppLogger.debug('ImageCache', 'Auto cleanup stopped');
   }
 
   /// Dispose resources
   Future<void> dispose() async {
     stopAutoCleanup();
     clearMemoryCache();
-    if (kDebugMode) debugPrint('✅ Image Cache Manager disposed');
+    _cacheManager = null;
+    _isInitialized = false;
+    AppLogger.debug('ImageCache', 'Image Cache Manager disposed');
   }
 }
 

@@ -55,6 +55,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
 
   late Animation<double> _sendMorph;
   late Animation<double> _chipSlide;
+  late Animation<double> _chipFade;
 
   bool _hasText = false;
   bool _showChips = false;
@@ -72,16 +73,20 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
       ..addListener(_updateWave);
     _chipCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 400));
-    _glowCtrl = AnimationController(
-        vsync: this, duration: const Duration(seconds: 2));
+    _glowCtrl =
+        AnimationController(vsync: this, duration: const Duration(seconds: 2));
     // Only start glow when listening — started in didUpdateWidget
 
     _sendMorph =
         CurvedAnimation(parent: _sendMorphCtrl, curve: Curves.easeInOut);
-    _chipSlide =
-        CurvedAnimation(parent: _chipCtrl, curve: Curves.easeOutBack);
+    _chipSlide = CurvedAnimation(parent: _chipCtrl, curve: Curves.easeOutBack);
+    _chipFade = CurvedAnimation(parent: _chipCtrl, curve: Curves.easeOut);
 
+    _hasText = widget.controller.text.trim().isNotEmpty;
     widget.controller.addListener(_onTextChanged);
+    if (_hasText) {
+      _sendMorphCtrl.value = 1;
+    }
 
     if (widget.smartReplies.isNotEmpty || widget.onSurpriseMe != null) {
       _showChips = true;
@@ -114,6 +119,12 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
   void didUpdateWidget(PremiumChatInputBar old) {
     super.didUpdateWidget(old);
 
+    if (widget.controller != old.controller) {
+      old.controller.removeListener(_onTextChanged);
+      widget.controller.addListener(_onTextChanged);
+      _onTextChanged();
+    }
+
     if (widget.isListening && !old.isListening) {
       _waveCtrl.repeat();
       _glowCtrl.repeat(reverse: true);
@@ -125,14 +136,15 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
 
     final hasReplies =
         widget.smartReplies.isNotEmpty || widget.onSurpriseMe != null;
-    final hadReplies =
-        old.smartReplies.isNotEmpty || old.onSurpriseMe != null;
+    final hadReplies = old.smartReplies.isNotEmpty || old.onSurpriseMe != null;
 
     if (hasReplies && !hadReplies) {
       _showChips = true;
       _chipCtrl.forward(from: 0);
     } else if (!hasReplies && hadReplies) {
-      _chipCtrl.reverse().then((_) => setState(() => _showChips = false));
+      _chipCtrl.reverse().then((_) {
+        if (mounted) setState(() => _showChips = false);
+      });
     } else if (widget.smartReplies != old.smartReplies && hasReplies) {
       _chipCtrl.forward(from: 0);
     }
@@ -218,7 +230,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
                       : _buildTextField(),
                 ),
                 _buildActionButton(accent),
-                const SizedBox(width: 6),
+                const SizedBox(width: 4),
               ],
             ),
           ),
@@ -228,36 +240,41 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
   }
 
   Widget _buildImageButton(Color accent) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      child: GestureDetector(
-        onTap: () {
-          HapticFeedback.selectionClick();
-          widget.onImagePick!();
-        },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.all(7),
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: widget.hasImage
-                ? accent.withValues(alpha: 0.2)
-                : Colors.white.withValues(alpha: 0.06),
-            border: Border.all(
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        widget.onImagePick!();
+      },
+      child: SizedBox(
+        width: 48,
+        height: 48,
+        child: Align(
+          alignment: Alignment.center,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.all(7),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
               color: widget.hasImage
-                  ? accent.withValues(alpha: 0.6)
-                  : Colors.white.withValues(alpha: 0.12),
-              width: 1,
+                  ? accent.withValues(alpha: 0.2)
+                  : Colors.white.withValues(alpha: 0.06),
+              border: Border.all(
+                color: widget.hasImage
+                    ? accent.withValues(alpha: 0.6)
+                    : Colors.white.withValues(alpha: 0.12),
+                width: 1,
+              ),
             ),
-          ),
-          child: Icon(
-            widget.hasImage
-                ? Icons.image_rounded
-                : Icons.add_photo_alternate_outlined,
-            color: widget.hasImage
-                ? accent
-                : Colors.white.withValues(alpha: 0.5),
-            size: 20,
+            child: Icon(
+              widget.hasImage
+                  ? Icons.image_rounded
+                  : Icons.add_photo_alternate_outlined,
+              color: widget.hasImage
+                  ? accent
+                  : Colors.white.withValues(alpha: 0.5),
+              size: 20,
+            ),
           ),
         ),
       ),
@@ -265,40 +282,45 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
   }
 
   Widget _buildEmojiButton(Color accent) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: GestureDetector(
-        onTap: () {
-          HapticFeedback.selectionClick();
-          final text = widget.controller.text;
-          final cursorPos = widget.controller.selection.baseOffset;
-          final newText = cursorPos >= 0 
-              ? '${text.substring(0, cursorPos)}💖${text.substring(cursorPos)}'
-              : '$text💖';
-          widget.controller.text = newText;
-          widget.controller.selection = TextSelection.fromPosition(
-            TextPosition(offset: cursorPos >= 0 ? cursorPos + 1 : newText.length),
-          );
-        },
-        child: Container(
-          width: 28,
-          height: 28,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(6),
-            color: Colors.white.withValues(alpha: 0.05),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.08),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        final text = widget.controller.text;
+        final cursorPos = widget.controller.selection.baseOffset;
+        final newText = cursorPos >= 0
+            ? '${text.substring(0, cursorPos)}💖${text.substring(cursorPos)}'
+            : '$text💖';
+        widget.controller.text = newText;
+        widget.controller.selection = TextSelection.fromPosition(
+          TextPosition(offset: cursorPos >= 0 ? cursorPos + 1 : newText.length),
+        );
+      },
+      child: SizedBox(
+        width: 48,
+        height: 48,
+        child: Align(
+          alignment: Alignment.center,
+          child: Container(
+            width: 32,
+            height: 32,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              color: Colors.white.withValues(alpha: 0.05),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.08),
+              ),
             ),
-          ),
-          child: const Center(
-            child: Text('💖', style: TextStyle(fontSize: 14)),
+            child: const Center(
+              child: Text('💖', style: TextStyle(fontSize: 16)),
+            ),
           ),
         ),
       ),
     );
   }
 
-Widget _buildTextField() {
+  Widget _buildTextField() {
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 4),
       decoration: BoxDecoration(
@@ -333,7 +355,8 @@ Widget _buildTextField() {
           border: InputBorder.none,
           focusedBorder: InputBorder.none,
           enabledBorder: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         ),
       ),
     );
@@ -372,21 +395,27 @@ Widget _buildTextField() {
   }
 
   Widget _buildActionButton(Color accent) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6),
-      child: AnimatedBuilder(
-        animation: _sendMorph,
-        builder: (_, __) {
-          final isSend = _sendMorph.value > 0.5;
-          return GestureDetector(
-            onTap: isSend ? _handleSend : () {
+    return AnimatedBuilder(
+      animation: _sendMorph,
+      builder: (_, __) {
+        final isSend = _hasText || _sendMorph.value > 0.5;
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: GestureDetector(
+            key: const ValueKey('chat_input_action_button'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () {
               HapticFeedback.heavyImpact();
-              widget.onMicTap();
+              if (_hasText) {
+                _handleSend();
+              } else {
+                widget.onMicTap();
+              }
             },
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 250),
-              width: 42,
-              height: 42,
+              width: 48,
+              height: 48,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: LinearGradient(
@@ -423,9 +452,7 @@ Widget _buildTextField() {
                     ScaleTransition(scale: anim, child: child),
                 child: widget.isListening
                     ? const Icon(Icons.stop_rounded,
-                        key: ValueKey('stop'),
-                        color: Colors.white,
-                        size: 20)
+                        key: ValueKey('stop'), color: Colors.white, size: 20)
                     : isSend
                         ? const Icon(Icons.send_rounded,
                             key: ValueKey('send'),
@@ -437,9 +464,9 @@ Widget _buildTextField() {
                             size: 20),
               ),
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 
@@ -450,7 +477,7 @@ Widget _buildTextField() {
         end: Offset.zero,
       ).animate(_chipSlide),
       child: FadeTransition(
-        opacity: _chipSlide,
+        opacity: _chipFade,
         child: SizedBox(
           height: 44,
           child: ListView(
@@ -476,8 +503,7 @@ Widget _buildTextField() {
                           borderRadius: BorderRadius.circular(20),
                           color: accent.withValues(alpha: 0.15),
                           border: Border.all(
-                              color: accent.withValues(alpha: 0.35),
-                              width: 1),
+                              color: accent.withValues(alpha: 0.35), width: 1),
                         ),
                         child: Text(
                           reply,
@@ -578,8 +604,8 @@ class _ThinkingIndicatorState extends State<ThinkingIndicator>
         if (mounted) ctrl.forward();
       });
       _ctrls.add(ctrl);
-      _anims.add(Tween<double>(begin: 0, end: -6).animate(
-          CurvedAnimation(parent: ctrl, curve: Curves.easeInOut)));
+      _anims.add(Tween<double>(begin: 0, end: -6)
+          .animate(CurvedAnimation(parent: ctrl, curve: Curves.easeInOut)));
     }
   }
 

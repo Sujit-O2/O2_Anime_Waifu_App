@@ -134,9 +134,9 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A1A),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0A0A1A),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('👻 Phantom Echo',
             style: GoogleFonts.orbitron(
                 color: const Color(0xFFCC44FF), fontWeight: FontWeight.bold)),
@@ -217,8 +217,8 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
             style: GoogleFonts.orbitron(
                 color: color, fontSize: 10, fontWeight: FontWeight.bold)),
         if (active && label != 'YOU')
-          const Text('⚔️ attacking',
-              style: TextStyle(color: Colors.white38, fontSize: 9)),
+          Text('⚔️ attacking',
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 9)),
       ]),
     );
   }
@@ -232,9 +232,9 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: Colors.white12),
         ),
-        child: const Center(
+        child: Center(
           child: Text('No clones active',
-              style: TextStyle(color: Colors.white38, fontSize: 13)),
+              style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 13)),
         ),
       );
     }
@@ -255,14 +255,14 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
             ),
             child: Row(children: [
               Icon(Icons.person,
-                  color: active ? const Color(0xFFCC44FF) : Colors.white24,
+                  color: active ? const Color(0xFFCC44FF) : Colors.white.withValues(alpha: 0.24),
                   size: 28),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('Clone ${clone['id']}',
                       style: TextStyle(
-                          color: active ? Colors.white : Colors.white38,
+                          color: active ? Colors.white : Colors.white.withValues(alpha: 0.38),
                           fontWeight: FontWeight.bold)),
                   Text(active ? 'Attacking enemies...' : 'Destroyed',
                       style: TextStyle(
@@ -297,7 +297,7 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
             : _onCooldown
                 ? '⏳ Phantom energy recharging... $_cooldownSec s'
                 : '👻 Ready to split into phantom echoes!',
-        style: const TextStyle(color: Colors.white70, fontSize: 13),
+        style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
         textAlign: TextAlign.center,
       ),
     );
@@ -320,7 +320,7 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
         ),
         style: ElevatedButton.styleFrom(
           backgroundColor: canFire ? const Color(0xFFCC44FF) : const Color(0xFF111122),
-          foregroundColor: canFire ? Colors.white : Colors.white38,
+          foregroundColor: canFire ? Colors.white : Colors.white.withValues(alpha: 0.38),
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
@@ -368,13 +368,13 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
             style: GoogleFonts.orbitron(
                 color: const Color(0xFFCC44FF), fontSize: 11)),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           '• Spawns 2 phantom clones that mimic your attacks\n'
           '• Clones deal 30-70 damage every 1.5 seconds each\n'
           '• Enemies may target clones instead of you!\n'
           '• Clones last 6 seconds or until destroyed\n'
           '• 40-second cooldown — high skill ceiling ability',
-          style: TextStyle(color: Colors.white54, fontSize: 12, height: 1.6),
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12, height: 1.6),
         ),
       ]),
     );

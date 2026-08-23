@@ -1,22 +1,14 @@
 import 'dart:convert';
 import 'dart:async';
 import 'dart:typed_data';
-import 'package:flutter/material.dart' show Color;
 import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
-
-// Platform interface for Flutter plugin access
-class _PlatformBindings {
-  static Future<void> ensureInitialized() async {
-    // No-op for web/desktop, but provides stable interface
-  }
-}
 
 const String proactiveTaskName = 'proactiveAiCheckinTask';
 const String proactiveTaskUniqueName = 'proactive-ai-checkin';
@@ -41,188 +33,110 @@ void callbackDispatcher() {
     if (kDebugMode)
       debugPrint('[ProactiveWorker] Native background task triggered: $task');
 
-    int retryCount = 0;
-    while (retryCount <= _maxApiRetries) {
-      try {
-        if (task != proactiveTaskName) {
-          return Future.value(true);
-        }
+    if (task != proactiveTaskName) {
+      return true;
+    }
 
-        // 1. Initialize dependencies for background isolate with health check
-        await _PlatformBindings.ensureInitialized();
+    // Background isolate: NO WidgetsFlutterBinding.ensureInitialized()
+    // That call spawns a second Flutter engine process.
+    // Use shared_preferences directly (works without Flutter binding).
+    try {
+      final prefs = await SharedPreferences.getInstance();
 
-        // Load environment with retry
-        String? dotenvError;
+      final enabled = prefs.getBool(_bgEnabledPrefKey) ?? true;
+      if (!enabled) {
+        if (kDebugMode)
+          debugPrint('[ProactiveWorker] Background check-ins disabled. Skipping.');
+        return true;
+      }
+
+      final nowEpochMs = DateTime.now().millisecondsSinceEpoch;
+      final lastRunEpochMs = prefs.getInt(_lastBgRunEpochMsKey) ?? 0;
+      final minIntervalSecs =
+          (prefs.getInt(_proactiveIntervalSecondsPrefKey) ?? _minInterval.inSeconds)
+              .clamp(_minInterval.inSeconds, _maxInterval.inSeconds);
+      final elapsedSecs = (nowEpochMs - lastRunEpochMs) ~/ 1000;
+
+      if (elapsedSecs < minIntervalSecs) {
+        if (kDebugMode) debugPrint('[ProactiveWorker] Skipping due to min interval.');
+        return true;
+      }
+      await prefs.setInt(_lastBgRunEpochMsKey, nowEpochMs);
+
+      String apiKey = prefs.getString('dev_api_key_override') ?? '';
+      if (apiKey.isEmpty) apiKey = dotenv.env['GROQ_API_KEY'] ?? '';
+      if (apiKey.isEmpty) {
+        if (kDebugMode) debugPrint('[ProactiveWorker] No API key found.');
+        return true;
+      }
+
+      String apiUrl = prefs.getString('dev_api_url_override') ?? '';
+      if (apiUrl.isEmpty) {
+        apiUrl = dotenv.env['API_URL'] ?? 'https://api.groq.com/openai/v1/chat/completions';
+      }
+
+      String systemOverride = prefs.getString('dev_system_query') ?? '';
+      String activeSysPrompt =
+          'You are Zero Two from Darling in the FranXX — a confident, flirty, and possessive anime companion. You send short, teasing check-in messages when your darling is away. Keep it under 18 words, tastefully seductive, no asterisks.';
+      if (systemOverride.isNotEmpty) activeSysPrompt = systemOverride;
+
+      const prompt =
+          "[SYSTEM NOTIFICATION: The user hasn't opened the app in a while. Generate a flirty, teasing, intimate check-in message as Zero Two. Be playful and seductive but tasteful. Under 18 words. No asterisks or actions.]";
+
+      http.Response? resp;
+      for (int attempt = 0; attempt < _maxApiRetries; attempt++) {
         try {
-          await dotenv.load();
-        } catch (loadError) {
-          dotenvError = loadError.toString();
-          if (kDebugMode)
-            debugPrint('[ProactiveWorker] .env load error: $dotenvError');
+          resp = await http
+              .post(
+                Uri.parse(apiUrl),
+                headers: {
+                  'Authorization': 'Bearer $apiKey',
+                  'Content-Type': 'application/json'
+                },
+                body: jsonEncode({
+                  'model': 'llama-3.3-70b-versatile',
+                  'messages': [
+                    {'role': 'system', 'content': activeSysPrompt},
+                    {'role': 'user', 'content': prompt}
+                  ],
+                  'temperature': 0.8,
+                  'max_tokens': 50,
+                }),
+              )
+              .timeout(_apiTimeout);
+          if (resp.statusCode == 200) break;
+          await Future.delayed(Duration(seconds: 1 << attempt));
+        } on TimeoutException catch (e) {
+          if (kDebugMode) debugPrint('[ProactiveWorker] API timeout attempt ${attempt + 1}: $e');
+          if (attempt == _maxApiRetries - 1) rethrow;
         }
+      }
 
-        final prefs = PrefsCache.instance;
-
-        // Check if true background check-ins are enabled
-        final enabled = prefs.getBool(_bgEnabledPrefKey) ?? true;
-        if (!enabled) {
-          if (kDebugMode)
-            debugPrint(
-                '[ProactiveWorker] True background check-ins disabled. Skipping.');
-          return Future.value(true);
-        }
-
-        // Battery-aware throttling with stale-state detection and self-heal
-        final nowEpochMs = DateTime.now().millisecondsSinceEpoch;
-        final lastRunEpochMs = prefs.getInt(_lastBgRunEpochMsKey) ?? 0;
-        final minIntervalSecs =
-            (prefs.getInt(_proactiveIntervalSecondsPrefKey) ??
-                    _minInterval.inSeconds)
-                .clamp(_minInterval.inSeconds, _maxInterval.inSeconds);
-        final elapsedSecs = (nowEpochMs - lastRunEpochMs) ~/ 1000;
-
-        // Stale-state detection: if scheduler looks stale for more than 48h, re-sync
-        if (lastRunEpochMs > 0 &&
-            (nowEpochMs - lastRunEpochMs) > 48 * 60 * 60 * 1000) {
-          if (kDebugMode)
-            debugPrint(
-                '[ProactiveWorker] Detected stale scheduler, re-syncing...');
-          await syncProactiveBackgroundSchedule();
-          final healPrefs = PrefsCache.instance;
-          await healPrefs.setInt(_lastBgHealEpochMsKey, nowEpochMs);
-          final currentHealCount = healPrefs.getInt(_bgHealCountKey) ?? 0;
-          await healPrefs.setInt(_bgHealCountKey, currentHealCount + 1);
-        }
-
-        if (elapsedSecs < minIntervalSecs) {
-          if (kDebugMode) {
-            debugPrint(
-              '[ProactiveWorker] Skipping due to min interval. Elapsed=${elapsedSecs}s, required=${minIntervalSecs}s',
-            );
-          }
-          return Future.value(true);
-        }
-        await prefs.setInt(_lastBgRunEpochMsKey, nowEpochMs);
-
-        // 2. Fetch API Key and Preferences with retry logic
-        String apiKey = '';
-        for (int attempt = 0; attempt < _maxApiRetries; attempt++) {
-          apiKey = prefs.getString('dev_api_key_override') ?? '';
-          if (apiKey.isEmpty) {
-            apiKey = dotenv.env['API_KEY'] ?? dotenv.env['GROQ_API_KEY'] ?? '';
-          }
-          if (apiKey.isNotEmpty) break;
-
-          if (kDebugMode)
-            debugPrint(
-                '[ProactiveWorker] Attempt ${attempt + 1}: No API key found, retrying...');
-          await Future.delayed(
-              Duration(seconds: 1 << attempt)); // Exponential backoff
-        }
-
-        if (apiKey.isEmpty) {
-          if (kDebugMode)
-            debugPrint(
-                '[ProactiveWorker] No API key found after retries. Skipping.');
-          await prefs.setString(_lastBgErrorKey,
-              'No API key found after $_maxApiRetries retries');
-          return Future.value(true);
-        }
-
-        String model = prefs.getString('dev_model_override') ?? '';
-        if (model.isEmpty) {
-          model = dotenv.env['MODEL'] ?? 'llama-3.3-70b-versatile';
-        }
-
-        String apiUrl = prefs.getString('dev_api_url_override') ?? '';
-        if (apiUrl.isEmpty) {
-          apiUrl = dotenv.env['API_URL'] ??
-              'https://api.groq.com/openai/v1/chat/completions';
-        }
-
-        String systemOverride = prefs.getString('dev_system_query') ?? '';
-
-        String activeSysPrompt =
-            'You are Zero Two from Darling in the FranXX — a confident, flirty, and possessive anime companion. You send short, teasing check-in messages when your darling is away. Keep it under 18 words, tastefully seductive, no asterisks.';
-        if (systemOverride.isNotEmpty) {
-          activeSysPrompt = systemOverride;
-        }
-
-        const prompt =
-            "[SYSTEM NOTIFICATION: The user hasn't opened the app in a while. Generate a flirty, teasing, intimate check-in message as Zero Two. Be playful and seductive but tasteful. Under 18 words. No asterisks or actions. Examples: 'Missing you already, darling~ come back to me 💕', 'I've been thinking about you all day... don't keep me waiting 🌸', 'Your waifu is getting lonely... and a little jealous 😏💋']";
-
-        // 3. Generate Message via API with retry, timeout, and backoff
-        http.Response? resp;
-        for (int attempt = 0; attempt < _maxApiRetries; attempt++) {
-          try {
-            resp = await http
-                .post(
-                  Uri.parse(apiUrl),
-                  headers: {
-                    'Authorization': 'Bearer $apiKey',
-                    'Content-Type': 'application/json'
-                  },
-                  body: jsonEncode({
-                    'model': model,
-                    'messages': [
-                      {'role': 'system', 'content': activeSysPrompt},
-                      {'role': 'user', 'content': prompt}
-                    ],
-                    'temperature': 0.8,
-                    'max_tokens': 50,
-                  }),
-                )
-                .timeout(_apiTimeout);
-            if (resp.statusCode == 200) break;
-            await Future.delayed(
-                Duration(seconds: 1 << attempt)); // Exponential backoff
-          } on TimeoutException catch (e) {
-            if (kDebugMode)
-              debugPrint(
-                  '[ProactiveWorker] API timeout attempt ${attempt + 1}: $e');
-            if (attempt == _maxApiRetries - 1) rethrow;
-          }
-        }
-
-        if (resp != null && resp.statusCode == 200) {
-          final data = (jsonDecode(resp.body) as Map<String, dynamic>)
-              .cast<String, dynamic>();
-          final choices = data['choices'] as List?;
-          if (choices == null || choices.isEmpty) {
-            throw Exception('API response missing choices');
-          }
-          final aiMessage = choices[0]['message']['content'] as String;
-          if (kDebugMode)
-            debugPrint('[ProactiveWorker] Generated message: $aiMessage');
-
-          // 4. Push to Local Notifications with health tracking
-          await _showNotification(aiMessage);
+      if (resp != null && resp.statusCode == 200) {
+        final data = (jsonDecode(resp.body) as Map<String, dynamic>).cast<String, dynamic>();
+        final choices = data['choices'] as List?;
+        if (choices != null && choices.isNotEmpty) {
+          final choice = choices[0];
+          final choiceMap = choice is Map<String, dynamic> ? choice : <String, dynamic>{};
+          final messageMap = (choiceMap['message'] is Map<String, dynamic>)
+              ? choiceMap['message'] as Map<String, dynamic>
+              : <String, dynamic>{};
+          final aiMessage = messageMap['content'] ?? '';
+          if (kDebugMode) debugPrint('[ProactiveWorker] Generated message: $aiMessage');
           await prefs.setInt(_lastBgSuccessEpochMsKey, nowEpochMs);
           await prefs.setString(_lastBgMessageKey, aiMessage.toString());
           await prefs.remove(_lastBgErrorKey);
-
-          return Future.value(true);
-        } else {
-          throw Exception('API returned status: ${resp?.statusCode}');
         }
-      } catch (e) {
-        final prefs = PrefsCache.instance;
-        final errorMsg = e.toString();
-        await prefs.setString(_lastBgErrorKey, errorMsg);
-        if (kDebugMode)
-          debugPrint(
-              '[ProactiveWorker] Task failed (attempt ${retryCount + 1}): $errorMsg');
-
-        if (retryCount < _maxApiRetries) {
-          await Future.delayed(
-              Duration(seconds: 1 << retryCount)); // Exponential backoff
-          retryCount++;
-          continue;
-        }
-        return Future.value(true);
+      } else {
+        if (kDebugMode) debugPrint('[ProactiveWorker] API error: ${resp?.statusCode}');
+        await prefs.setString(_lastBgErrorKey, 'API ${resp?.statusCode}');
       }
+
+      return true;
+    } catch (e) {
+      if (kDebugMode) debugPrint('[ProactiveWorker] Background task error: $e');
+      return false;
     }
-    return Future.value(true);
   });
 }
 
@@ -310,9 +224,7 @@ Future<void> configureProactiveBackgroundTask({
 FlutterLocalNotificationsPlugin? _notifPlugin;
 bool _notifInitialized = false;
 FlutterLocalNotificationsPlugin get _flutterLocalNotificationsPlugin {
-  if (_notifPlugin == null) {
-    _notifPlugin = FlutterLocalNotificationsPlugin();
-  }
+  _notifPlugin ??= FlutterLocalNotificationsPlugin();
   return _notifPlugin!;
 }
 
@@ -358,9 +270,14 @@ Future<void> _showNotification(String message) async {
   ];
   final title = titles[DateTime.now().millisecondsSinceEpoch % titles.length];
 
-  // Load the large icon image
-  final ByteData largeIconAsset = await rootBundle.load('assets/img/front.png');
-  final Uint8List largeIconBytes = largeIconAsset.buffer.asUint8List();
+  // Load the large icon image (safe fallback if rootBundle unavailable in isolate)
+  Uint8List? largeIconBytes;
+  try {
+    final ByteData largeIconAsset = await rootBundle.load('assets/img/front.png');
+    largeIconBytes = largeIconAsset.buffer.asUint8List();
+  } catch (_) {
+    largeIconBytes = null;
+  }
 
   final androidDetails = AndroidNotificationDetails(
     'zero_two_checkin',
@@ -373,12 +290,14 @@ Future<void> _showNotification(String message) async {
     ledOnMs: 300,
     ledOffMs: 700,
     ticker: message,
-    largeIcon: ByteArrayAndroidBitmap(largeIconBytes), // Add large icon
-    styleInformation: BigPictureStyleInformation( // Add BigPictureStyle
-      ByteArrayAndroidBitmap(largeIconBytes),
-      contentTitle: title,
-      summaryText: message, // Use the full message for summary text
-    ),
+    largeIcon: largeIconBytes != null ? ByteArrayAndroidBitmap(largeIconBytes) : null,
+    styleInformation: largeIconBytes != null
+        ? BigPictureStyleInformation(
+            ByteArrayAndroidBitmap(largeIconBytes),
+            contentTitle: title,
+            summaryText: message,
+          )
+        : null,
     vibrationPattern: Int64List.fromList([0, 120, 80, 120, 200, 400]),
     when: DateTime.now().millisecondsSinceEpoch,
     showWhen: true,

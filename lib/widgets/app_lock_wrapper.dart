@@ -1,12 +1,14 @@
 import 'dart:async';
 import 'dart:ui';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:crypto/crypto.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 class AppLockWrapper extends StatefulWidget {
   final Widget child;
@@ -16,15 +18,24 @@ class AppLockWrapper extends StatefulWidget {
   State<AppLockWrapper> createState() => AppLockWrapperState();
 }
 
+String _hashPin(String pin) {
+  final bytes = utf8.encode(pin);
+  final digest = sha256.convert(bytes);
+  return digest.toString();
+}
+
 class AppLockWrapperState extends State<AppLockWrapper>
     with WidgetsBindingObserver {
   bool _isAuthenticated = false;
   bool _isLockEnabled = false;
+  bool _usePinFallback = false;
   bool _isAuthenticating = false;
   bool _didPrecacheBackground = false;
   int _authGeneration = 0;
   String? _authError;
   final LocalAuthentication _auth = LocalAuthentication();
+  final _pinController = TextEditingController();
+  bool _showPinPad = false;
 
   @override
   void initState() {
@@ -44,6 +55,7 @@ class AppLockWrapperState extends State<AppLockWrapper>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _pinController.dispose();
     super.dispose();
   }
 
@@ -53,7 +65,11 @@ class AppLockWrapperState extends State<AppLockWrapper>
         state == AppLifecycleState.detached ||
         state == AppLifecycleState.hidden) {
       if (_isLockEnabled && _isAuthenticated && mounted) {
-        setState(() => _isAuthenticated = false);
+        setState(() {
+          _isAuthenticated = false;
+          _showPinPad = false;
+          _pinController.clear();
+        });
       }
     } else if (state == AppLifecycleState.resumed) {
       if (_isLockEnabled && !_isAuthenticated) {
@@ -67,6 +83,7 @@ class AppLockWrapperState extends State<AppLockWrapper>
     if (!mounted) return;
     setState(() {
       _isLockEnabled = prefs.getBool('app_lock_enabled') ?? false;
+      _usePinFallback = prefs.getBool('app_lock_pin_fallback') ?? false;
       if (!_isLockEnabled) {
         _isAuthenticated = true;
       }
@@ -77,20 +94,29 @@ class AppLockWrapperState extends State<AppLockWrapper>
     }
   }
 
-  void updateLockStatus(bool enabled) {
-    if (_isLockEnabled == enabled) return;
+  void updateLockStatus(bool enabled, {bool usePin = false}) {
+    if (_isLockEnabled == enabled && _usePinFallback == usePin) return;
     _authGeneration++;
     setState(() {
       _isLockEnabled = enabled;
+      _usePinFallback = usePin;
       if (!enabled) {
         _isAuthenticated = true;
         _isAuthenticating = false;
         _authError = null;
+        _showPinPad = false;
+        _pinController.clear();
       } else {
         _isAuthenticated = false;
       }
     });
     if (enabled) unawaited(_authenticate());
+  }
+
+  Future<void> setPin(String pin) async {
+    final prefs = PrefsCache.instance;
+    await prefs.setString(PrefsKeys.appLockPin, _hashPin(pin));
+    await prefs.setBool(PrefsKeys.appLockPinFallback, true);
   }
 
   Future<void> _authenticate() async {
@@ -100,7 +126,17 @@ class AppLockWrapperState extends State<AppLockWrapper>
     setState(() {
       _isAuthenticating = true;
       _authError = null;
+      _showPinPad = false;
     });
+
+    if (_usePinFallback) {
+      if (!mounted || generation != _authGeneration || !_isLockEnabled) return;
+      setState(() {
+        _isAuthenticating = false;
+        _showPinPad = true;
+      });
+      return;
+    }
 
     var authenticated = false;
     try {
@@ -126,6 +162,29 @@ class AppLockWrapperState extends State<AppLockWrapper>
       _isAuthenticated = authenticated;
       _isAuthenticating = false;
       if (authenticated) _authError = null;
+    });
+  }
+
+  Future<void> _verifyPin() async {
+    final prefs = PrefsCache.instance;
+    final savedPin = prefs.getString(PrefsKeys.appLockPin) ?? '';
+    final enteredPin = _pinController.text.trim();
+    final enteredPinHash = _hashPin(enteredPin);
+
+    if (enteredPin.isEmpty || savedPin != enteredPinHash) {
+      if (!mounted) return;
+      setState(() {
+        _authError = 'Incorrect credentials. Try again.';
+        _pinController.clear();
+      });
+      return;
+    }
+
+    setState(() {
+      _isAuthenticated = true;
+      _showPinPad = false;
+      _authError = null;
+      _pinController.clear();
     });
   }
 
@@ -175,130 +234,220 @@ class AppLockWrapperState extends State<AppLockWrapper>
                 constraints: const BoxConstraints(maxWidth: 420),
                 child: Padding(
                   padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      TweenAnimationBuilder<double>(
-                        tween: Tween(begin: 0.0, end: 1.0),
-                        duration: entranceDuration,
-                        curve: Curves.easeOutBack,
-                        builder: (_, val, child) => Transform.scale(
-                          scale: 0.72 + val * 0.28,
-                          child: Opacity(opacity: val, child: child),
-                        ),
-                        child: Semantics(
-                          label: 'App locked',
-                          image: true,
-                          child: Container(
-                            width: 104,
-                            height: 104,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: const LinearGradient(
-                                colors: [Colors.pinkAccent, Color(0xFF9B59B6)],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color:
-                                      Colors.pinkAccent.withValues(alpha: 0.38),
-                                  blurRadius: 34,
-                                  spreadRadius: 3,
-                                ),
-                              ],
-                            ),
-                            child: const Icon(
-                              Icons.lock_rounded,
-                              size: 48,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 22),
-                      Text(
-                        'App Locked',
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontSize: 26,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Authenticate to continue, Darling~',
-                        textAlign: TextAlign.center,
-                        style: GoogleFonts.outfit(
-                          color: Colors.white70,
-                          fontSize: 14,
-                        ),
-                      ),
-                      AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 220),
-                        child: _authError == null
-                            ? const SizedBox(height: 34)
-                            : Padding(
-                                key: ValueKey(_authError),
-                                padding: const EdgeInsets.only(top: 14),
-                                child: Text(
-                                  _authError!,
-                                  textAlign: TextAlign.center,
-                                  style: GoogleFonts.outfit(
-                                    color: Colors.white.withValues(alpha: 0.78),
-                                    fontSize: 12,
-                                  ),
-                                ),
-                              ),
-                      ),
-                      const SizedBox(height: 20),
-                      FilledButton.icon(
-                        onPressed: _isAuthenticating ? null : _authenticate,
-                        icon: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 180),
-                          child: _isAuthenticating
-                              ? const SizedBox.square(
-                                  key: ValueKey('loading'),
-                                  dimension: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: Colors.white,
-                                  ),
-                                )
-                              : const Icon(
-                                  Icons.fingerprint,
-                                  key: ValueKey('fingerprint'),
-                                ),
-                        ),
-                        label: Text(
-                          _isAuthenticating ? 'Checking...' : 'Unlock',
-                          style: GoogleFonts.outfit(
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: Colors.pinkAccent,
-                          foregroundColor: Colors.white,
-                          disabledBackgroundColor:
-                              Colors.pinkAccent.withValues(alpha: 0.55),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 28,
-                            vertical: 14,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                  child: _showPinPad
+                      ? _buildPinPad(theme)
+                      : _buildBiometricLock(theme, entranceDuration),
                 ),
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildBiometricLock(ThemeData theme, Duration entranceDuration) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0.0, end: 1.0),
+          duration: entranceDuration,
+          curve: Curves.easeOutBack,
+          builder: (_, val, child) => Transform.scale(
+            scale: 0.72 + val * 0.28,
+            child: Opacity(opacity: val.clamp(0.0, 1.0), child: child),
+          ),
+          child: Semantics(
+            label: 'App locked',
+            image: true,
+            child: Container(
+              width: 104,
+              height: 104,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(
+                  colors: [Colors.pinkAccent, Color(0xFF9B59B6)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.pinkAccent.withValues(alpha: 0.38),
+                    blurRadius: 34,
+                    spreadRadius: 3,
+                  ),
+                ],
+              ),
+              child: const Icon(
+                Icons.lock_rounded,
+                size: 48,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 22),
+        Text(
+          'App Locked',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontSize: 26,
+            fontWeight: FontWeight.w900,
+            height: 1.1,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'Authenticate to continue, Darling~',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.outfit(
+            color: Colors.white70,
+            fontSize: 14,
+          ),
+        ),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 220),
+          child: _authError == null
+              ? const SizedBox(height: 34)
+              : Padding(
+                  key: ValueKey(_authError),
+                  padding: const EdgeInsets.only(top: 14),
+                  child: Text(
+                    _authError!,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.78),
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+        ),
+        const SizedBox(height: 20),
+        FilledButton.icon(
+          onPressed: _isAuthenticating ? null : _authenticate,
+          icon: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 180),
+            child: _isAuthenticating
+                ? const SizedBox.square(
+                    key: ValueKey('loading'),
+                    dimension: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Icon(
+                    Icons.fingerprint,
+                    key: ValueKey('fingerprint'),
+                  ),
+          ),
+          label: Text(
+            _isAuthenticating ? 'Checking...' : 'Unlock',
+            style: GoogleFonts.outfit(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          style: FilledButton.styleFrom(
+            backgroundColor: Colors.pinkAccent,
+            foregroundColor: Colors.white,
+            disabledBackgroundColor: Colors.pinkAccent.withValues(alpha: 0.55),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 28,
+              vertical: 14,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextButton(
+          onPressed: () {
+            setState(() {
+              _showPinPad = true;
+            });
+          },
+          child: Text(
+            'Use PIN instead',
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.5),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPinPad(ThemeData theme) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          'Enter PIN',
+          style: GoogleFonts.outfit(
+            color: Colors.white,
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const SizedBox(height: 20),
+        TextField(
+          controller: _pinController,
+          obscureText: true,
+          keyboardType: TextInputType.number,
+          maxLength: 8,
+          style: GoogleFonts.outfit(color: Colors.white, fontSize: 24),
+          textAlign: TextAlign.center,
+          decoration: InputDecoration(
+            counterText: '',
+            filled: true,
+            fillColor: Colors.white.withValues(alpha: 0.06),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide:
+                  BorderSide(color: Colors.white.withValues(alpha: 0.15)),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+        if (_authError != null)
+          Text(
+            _authError!,
+            style: GoogleFonts.outfit(color: Colors.redAccent, fontSize: 12),
+          ),
+        const SizedBox(height: 24),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            TextButton(
+              onPressed: () {
+                setState(() {
+                  _showPinPad = false;
+                  _pinController.clear();
+                });
+              },
+              child: Text('Back',
+                  style: GoogleFonts.outfit(color: Colors.white54)),
+            ),
+            const Spacer(),
+            ElevatedButton(
+              onPressed: _verifyPin,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.pinkAccent,
+                foregroundColor: Colors.white,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
+              ),
+              child: Text('Unlock',
+                  style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+            ),
+          ],
+        ),
+      ],
     );
   }
 

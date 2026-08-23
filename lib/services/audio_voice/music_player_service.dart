@@ -4,6 +4,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:on_audio_query/on_audio_query.dart';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:anime_waifu/services/utilities_core/home_widget_service.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 
@@ -16,8 +17,11 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
   // This holds the wrapped AudioHandler returned by AudioService.init()
   static AudioHandler? _audioHandlerProxy;
 
-  // Called in main.dart to setup the service
+  // Called in main.dart to setup the service. Guarded so a second caller
+  // (e.g. the launcher music widget) can't re-init audio_service, which
+  // asserts with '_cacheManager == null' on double init.
   static Future<AudioHandler> initHandler() async {
+    if (_audioHandlerProxy != null) return _audioHandlerProxy!;
     _audioHandlerProxy = await AudioService.init(
       builder: () => _instance,
       config: const AudioServiceConfig(
@@ -65,64 +69,74 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
   AudioPlayer get player => _player;
 
   Future<bool> requestPermission() async {
-    return await _query.permissionsRequest();
+    final status = await Permission.audio.request();
+    if (status.isGranted) return true;
+    // Fallback for older Android versions
+    final storageStatus = await Permission.storage.request();
+    return storageStatus.isGranted;
   }
 
   Future<void> init() async {
     if (_initialized) return;
-    _initialized = true;
 
-    // Small delay to ensure native plugin is fully bound
-    await Future.delayed(const Duration(seconds: 1));
+    // Use permission_handler to avoid on_audio_query PluginProvider crash
+    final hasPermission = await Permission.audio.isGranted ||
+        await Permission.storage.isGranted;
 
-    final hasPermission = await _query.permissionsStatus();
+    if (!hasPermission) {
+      await requestPermission();
+    }
 
-    if (!hasPermission) await _query.permissionsRequest();
+    try {
+      final allSongs = await _query.querySongs(
+        sortType: SongSortType.TITLE,
+        orderType: OrderType.ASC_OR_SMALLER,
+        uriType: UriType.EXTERNAL,
+        ignoreCase: true,
+      );
 
-    final allSongs = await _query.querySongs(
-      sortType: SongSortType.TITLE,
-      orderType: OrderType.ASC_OR_SMALLER,
-      uriType: UriType.EXTERNAL,
-      ignoreCase: true,
-    );
-
-    // Filter out voice recordings, notifications, etc.
-    _songs = allSongs.where((s) {
-      if (s.isMusic != true) return false;
-      final path = s.data.toLowerCase();
-      if (path.contains('whatsapp') ||
-          path.contains('recordings') ||
-          path.contains('voice') ||
-          path.contains('ringtone') ||
-          path.contains('notification') ||
-          path.contains('alarm') ||
-          path.contains('audio_records') ||
-          path.contains('call') ||
-          path.contains('telegram') ||
-          path.contains('sound_recorder') ||
-          path.contains('voice_recorder')) {
-        return false;
-      }
-      return true;
-    }).toList();
-
-    songList.value = _songs;
-    _groupSongsByFolder();
-
-    _subscriptions.add(_player.positionStream.listen((pos) => position.value = pos));
-    _subscriptions.add(_player.durationStream.listen((dur) => duration.value = dur ?? Duration.zero));
-    _subscriptions.add(_player.playbackEventStream.listen(_broadcastState));
-    _subscriptions.add(_player.playerStateStream.listen((state) {
-      isPlaying.value = state.playing;
-      if (state.processingState == ProcessingState.completed) {
-        if (isRepeat.value) {
-          _player.seek(Duration.zero);
-          _player.play();
-        } else {
-          skipToNext();
+      // Filter out voice recordings, notifications, etc.
+      _songs = allSongs.where((s) {
+        if (s.isMusic != true) return false;
+        final path = s.data.toLowerCase();
+        if (path.contains('whatsapp') ||
+            path.contains('recordings') ||
+            path.contains('voice') ||
+            path.contains('ringtone') ||
+            path.contains('notification') ||
+            path.contains('alarm') ||
+            path.contains('audio_records') ||
+            path.contains('call') ||
+            path.contains('telegram') ||
+            path.contains('sound_recorder') ||
+            path.contains('voice_recorder')) {
+          return false;
         }
-      }
-    }));
+        return true;
+      }).toList();
+
+      songList.value = _songs;
+      _groupSongsByFolder();
+
+      _subscriptions.add(_player.positionStream.listen((pos) => position.value = pos));
+      _subscriptions.add(_player.durationStream.listen((dur) => duration.value = dur ?? Duration.zero));
+      _subscriptions.add(_player.playbackEventStream.listen(_broadcastState));
+      _subscriptions.add(_player.playerStateStream.listen((state) {
+        isPlaying.value = state.playing;
+        if (state.processingState == ProcessingState.completed) {
+          if (isRepeat.value) {
+            _player.seek(Duration.zero);
+            _player.play();
+          } else {
+            skipToNext();
+          }
+        }
+      }));
+    } catch (_) {
+      // If init fails mid-way, caller can retry
+      return;
+    }
+    _initialized = true;
   }
 
   void _broadcastState(PlaybackEvent event) {
@@ -340,6 +354,16 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
     for (final sub in _subscriptions) { sub.cancel(); }
     _subscriptions.clear();
     _player.dispose();
+    currentSong.dispose();
+    isPlaying.dispose();
+    position.dispose();
+    duration.dispose();
+    songList.dispose();
+    isMiniPlayerVisible.dispose();
+    isMiniPlayerMinimized.dispose();
+    isShuffle.dispose();
+    isRepeat.dispose();
+    folders.dispose();
   }
 }
 

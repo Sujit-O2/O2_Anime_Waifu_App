@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/main.dart';
@@ -147,9 +146,9 @@ class _CommandsPageState extends State<CommandsPage> {
                             children: <Widget>[
                               IconButton(
                                 onPressed: _handleBack,
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.arrow_back_ios_new_rounded,
-                                  color: Colors.white70,
+                                  color: Colors.white.withValues(alpha: 0.7),
                                 ),
                               ),
                               Expanded(
@@ -167,7 +166,7 @@ class _CommandsPageState extends State<CommandsPage> {
                                     Text(
                                       'Search everything your assistant can trigger.',
                                       style: GoogleFonts.outfit(
-                                        color: Colors.white54,
+                                        color: Colors.white.withValues(alpha: 0.54),
                                         fontSize: 12,
                                       ),
                                     ),
@@ -299,7 +298,7 @@ class _CommandsPageState extends State<CommandsPage> {
                                                 Text(
                                                   '${category.commands.length} examples',
                                                   style: GoogleFonts.outfit(
-                                                    color: Colors.white54,
+                                                    color: Colors.white.withValues(alpha: 0.54),
                                                     fontSize: 12,
                                                   ),
                                                 ),
@@ -331,84 +330,93 @@ class _CommandsPageState extends State<CommandsPage> {
                                             child: Column(
                                               children: category.commands
                                                   .map(
-                                                    (command) => Padding(
-                                                      padding:
-                                                          const EdgeInsets.only(
-                                                        bottom: 10,
+                                                    (command) =>
+                                                        GestureDetector(
+                                                      behavior: HitTestBehavior
+                                                          .translucent,
+                                                      onTap: () => _copyCommand(
+                                                        command.example,
                                                       ),
-                                                      child: InkWell(
-                                                        borderRadius:
-                                                            BorderRadius
-                                                                .circular(16),
-                                                        onTap: () =>
-                                                            _copyCommand(
-                                                          command.example,
+                                                      child: Padding(
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .only(
+                                                          bottom: 10,
                                                         ),
-                                                        child: Ink(
-                                                          padding:
-                                                              const EdgeInsets
-                                                                  .all(14),
-                                                          decoration:
-                                                              BoxDecoration(
-                                                            color: Colors.white
-                                                                .withValues(
-                                                              alpha: 0.04,
-                                                            ),
-                                                            borderRadius:
-                                                                BorderRadius
-                                                                    .circular(
-                                                              16,
-                                                            ),
-                                                            border: Border.all(
+                                                        child: InkWell(
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(16),
+                                                          child: Ink(
+                                                            padding:
+                                                                const EdgeInsets
+                                                                    .all(14),
+                                                            decoration:
+                                                                BoxDecoration(
                                                               color: Colors
-                                                                  .white10,
+                                                                  .white
+                                                                  .withValues(
+                                                                alpha: 0.04,
+                                                              ),
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(
+                                                                16,
+                                                              ),
+                                                              border:
+                                                                  Border.all(
+                                                                color: Colors
+                                                                    .white10,
+                                                              ),
                                                             ),
-                                                          ),
-                                                          child: Column(
-                                                            crossAxisAlignment:
-                                                                CrossAxisAlignment
-                                                                    .start,
-                                                            children: <Widget>[
-                                                              Text(
-                                                                command.label,
-                                                                style:
-                                                                    GoogleFonts
-                                                                        .outfit(
-                                                                  color: Colors
-                                                                      .white,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w700,
+                                                            child: Column(
+                                                              crossAxisAlignment:
+                                                                  CrossAxisAlignment
+                                                                      .start,
+                                                              children: <Widget>[
+                                                                Text(
+                                                                  command.label,
+                                                                  style:
+                                                                      GoogleFonts
+                                                                          .outfit(
+                                                                    color: Colors
+                                                                        .white,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w700,
+                                                                  ),
                                                                 ),
-                                                              ),
-                                                              const SizedBox(
-                                                                  height: 6),
-                                                              Text(
-                                                                command.example,
-                                                                style:
-                                                                    GoogleFonts
-                                                                        .outfit(
-                                                                  color: Colors
-                                                                      .white70,
-                                                                  height: 1.4,
+                                                                const SizedBox(
+                                                                    height: 6),
+                                                                Text(
+                                                                  command
+                                                                      .example,
+                                                                  style:
+                                                                      GoogleFonts
+                                                                          .outfit(
+                                                                    color: Colors
+                                                                        .white70,
+                                                                    height: 1.4,
+                                                                  ),
                                                                 ),
-                                                              ),
-                                                              const SizedBox(
-                                                                  height: 10),
-                                                              Text(
-                                                                'Tap to copy',
-                                                                style:
-                                                                    GoogleFonts
-                                                                        .outfit(
-                                                                  color: category
-                                                                      .color,
-                                                                  fontSize: 11,
-                                                                  fontWeight:
-                                                                      FontWeight
-                                                                          .w600,
+                                                                const SizedBox(
+                                                                    height: 10),
+                                                                Text(
+                                                                  'Tap to copy',
+                                                                  style:
+                                                                      GoogleFonts
+                                                                          .outfit(
+                                                                    color: category
+                                                                        .color,
+                                                                    fontSize:
+                                                                        11,
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w600,
+                                                                  ),
                                                                 ),
-                                                              ),
-                                                            ],
+                                                              ],
+                                                            ),
                                                           ),
                                                         ),
                                                       ),
@@ -573,6 +581,3 @@ const List<_CmdCategory> _categories = <_CmdCategory>[
     ],
   ),
 ];
-
-
-

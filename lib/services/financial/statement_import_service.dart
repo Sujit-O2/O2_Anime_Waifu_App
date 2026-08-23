@@ -27,9 +27,9 @@ class StatementImportService {
       final extension = result.files.single.extension?.toLowerCase();
 
       if (extension == 'pdf') {
-        return _parsePdf(file);
+        return await _parsePdf(file);
       } else if (extension == 'xls' || extension == 'xlsx') {
-        return _parseExcel(file);
+        return await _parseExcel(file);
       } else {
         final lines = await file.readAsLines();
         return _parseCsv(lines);

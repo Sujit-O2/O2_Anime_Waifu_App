@@ -100,9 +100,9 @@ class _MassResurgencePageState extends State<MassResurgencePage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0A1A),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0A0A1A),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('✨ Mass Resurgence',
             style: GoogleFonts.orbitron(
                 color: const Color(0xFFFFDD44), fontWeight: FontWeight.bold)),
@@ -152,13 +152,13 @@ class _MassResurgencePageState extends State<MassResurgencePage>
             Icon(
               _reviving ? Icons.auto_awesome : Icons.healing,
               size: _reviving ? 70 * _lightAnim.value : 55,
-              color: _reviving ? const Color(0xFFFFDD44) : Colors.white38,
+              color: _reviving ? const Color(0xFFFFDD44) : Colors.white.withValues(alpha: 0.38),
             ),
             const SizedBox(height: 8),
             Text(
               _reviving ? '✨ RISE!' : '$_deadCount fallen — ready to revive',
               style: GoogleFonts.orbitron(
-                  color: _reviving ? const Color(0xFFFFDD44) : Colors.white38,
+                  color: _reviving ? const Color(0xFFFFDD44) : Colors.white.withValues(alpha: 0.38),
                   fontSize: 13,
                   fontWeight: FontWeight.bold),
             ),
@@ -202,7 +202,7 @@ class _MassResurgencePageState extends State<MassResurgencePage>
                             fontWeight: FontWeight.bold)),
                     Text(dead ? 'DEAD' : '$hp/$maxHp HP',
                         style: TextStyle(
-                            color: dead ? Colors.red : Colors.white54,
+                            color: dead ? Colors.red : Colors.white.withValues(alpha: 0.54),
                             fontSize: 11)),
                   ]),
                   const SizedBox(height: 3),
@@ -228,8 +228,8 @@ class _MassResurgencePageState extends State<MassResurgencePage>
           );
         }),
         const SizedBox(height: 4),
-        const Text('Tap ✕ to simulate a team member dying',
-            style: TextStyle(color: Colors.white24, fontSize: 10)),
+        Text('Tap ✕ to simulate a team member dying',
+            style: TextStyle(color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
       ]),
     );
   }
@@ -250,7 +250,7 @@ class _MassResurgencePageState extends State<MassResurgencePage>
                 : _deadCount > 0
                     ? '✨ $_deadCount fallen ally(s) — activate to revive all!'
                     : '💚 All allies alive — activate to fully heal everyone!',
-        style: const TextStyle(color: Colors.white70, fontSize: 13),
+        style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
         textAlign: TextAlign.center,
       ),
     );
@@ -273,7 +273,7 @@ class _MassResurgencePageState extends State<MassResurgencePage>
         ),
         style: ElevatedButton.styleFrom(
           backgroundColor: canFire ? const Color(0xFFFFDD44) : const Color(0xFF111122),
-          foregroundColor: canFire ? Colors.black : Colors.white38,
+          foregroundColor: canFire ? Colors.black : Colors.white.withValues(alpha: 0.38),
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
@@ -321,13 +321,13 @@ class _MassResurgencePageState extends State<MassResurgencePage>
             style: GoogleFonts.orbitron(
                 color: const Color(0xFFFFDD44), fontSize: 11)),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           '• Revives ALL fallen allies at 50% HP\n'
           '• Fully heals all living allies to max HP\n'
           '• The ultimate turnaround ability!\n'
           '• 2-minute cooldown — use only when critical\n'
           '• Tap ✕ on a team member to simulate death',
-          style: TextStyle(color: Colors.white54, fontSize: 12, height: 1.6),
+          style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 12, height: 1.6),
         ),
       ]),
     );

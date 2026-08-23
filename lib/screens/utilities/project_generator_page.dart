@@ -63,7 +63,7 @@ class _ProjectGeneratorPageState extends State<ProjectGeneratorPage> with Ticker
                     child: Container(
                       width: 36, height: 36,
                       decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.white12)),
-                      child: const Icon(Icons.arrow_back_ios_new, color: Colors.white60, size: 16)),
+                      child: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.60), size: 16)),
                   ),
                   const SizedBox(width: 12),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -74,44 +74,93 @@ class _ProjectGeneratorPageState extends State<ProjectGeneratorPage> with Ticker
               ),
 
               Expanded(child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
                 child: Column(children: [
                   // ── Hero Card ──
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
-                      gradient: LinearGradient(colors: [Colors.cyanAccent.withValues(alpha: 0.1), Colors.teal.withValues(alpha: 0.05)]),
-                      border: Border.all(color: Colors.cyanAccent.withValues(alpha: 0.2)),
+                      borderRadius: BorderRadius.circular(24),
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Colors.cyanAccent.withValues(alpha: 0.16),
+                          Colors.tealAccent.withValues(alpha: 0.08),
+                          Colors.deepPurpleAccent.withValues(alpha: 0.08),
+                        ],
+                      ),
+                      border: Border.all(color: Colors.cyanAccent.withValues(alpha: 0.24)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.16),
+                          blurRadius: 18,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
                     ),
-                    child: Column(children: [
-                      const Text('🏗️', style: TextStyle(fontSize: 42)),
-                      const SizedBox(height: 8),
-                      Text('Auto Project Generator', style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
-                      Text('Pick a template → instantly generate structure', style: GoogleFonts.outfit(color: Colors.white54, fontSize: 12)),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Row(children: [
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          child: const Text('🏗️', style: TextStyle(fontSize: 24)),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text('Auto Project Generator', style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+                          const SizedBox(height: 4),
+                          Text('Choose your stack', style: GoogleFonts.outfit(color: Colors.cyanAccent.withValues(alpha: 0.9), fontSize: 12, fontWeight: FontWeight.w700)),
+                        ])),
+                      ]),
+                      const SizedBox(height: 14),
+                      Text('Pick a template and instantly generate a clean starter structure with matching commands.', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13, height: 1.5)),
                     ]),
                   ),
                   const SizedBox(height: 16),
 
                   // ── Template Grid ──
-                  Text('TEMPLATES', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+                  Row(children: [
+                    Text('TEMPLATES', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.05),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text('${_templates.length} options', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 10)),
+                    ),
+                  ]),
                   const SizedBox(height: 10),
                   GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, childAspectRatio: 1.4, crossAxisSpacing: 10, mainAxisSpacing: 10),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, childAspectRatio: 1.12, crossAxisSpacing: 10, mainAxisSpacing: 10),
                     itemCount: _templates.length,
                     itemBuilder: (_, i) => _buildTemplateCard(i, _templates[i]),
                   ),
                   const SizedBox(height: 16),
 
                   if (_generating)
-                    Column(children: [
-                      const CircularProgressIndicator(color: Colors.cyanAccent),
-                      const SizedBox(height: 8),
-                      Text('Generating $_selectedTemplate...', style: GoogleFonts.outfit(color: Colors.cyanAccent, fontSize: 13, fontWeight: FontWeight.w600)),
-                    ]),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.cyanAccent.withValues(alpha: 0.06),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: Colors.cyanAccent.withValues(alpha: 0.18)),
+                      ),
+                      child: Column(children: [
+                        const CircularProgressIndicator(color: Colors.cyanAccent),
+                        const SizedBox(height: 10),
+                        Text('Generating $_selectedTemplate...', style: GoogleFonts.outfit(color: Colors.cyanAccent, fontSize: 13, fontWeight: FontWeight.w600)),
+                      ]),
+                    ),
 
                   if (_generated != null && !_generating) _buildGeneratedCard(),
                 ]),
@@ -131,7 +180,7 @@ class _ProjectGeneratorPageState extends State<ProjectGeneratorPage> with Ticker
                   const SizedBox(width: 10),
                   Expanded(child: Text(
                     '"I\'ll help you build amazing projects, Darling! Just pick a template~"',
-                    style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12, fontStyle: FontStyle.italic, height: 1.5),
+                    style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12, fontStyle: FontStyle.italic, height: 1.5),
                   )),
                 ]),
               ),
@@ -155,15 +204,32 @@ class _ProjectGeneratorPageState extends State<ProjectGeneratorPage> with Ticker
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: isSelected ? Colors.cyanAccent.withValues(alpha: 0.08) : Colors.white.withValues(alpha: 0.03),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: isSelected ? Colors.cyanAccent.withValues(alpha: 0.4) : Colors.white.withValues(alpha: 0.08)),
+            color: isSelected ? Colors.cyanAccent.withValues(alpha: 0.09) : Colors.white.withValues(alpha: 0.03),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: isSelected ? Colors.cyanAccent.withValues(alpha: 0.38) : Colors.white.withValues(alpha: 0.08)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: isSelected ? 0.2 : 0.1),
+                blurRadius: isSelected ? 14 : 8,
+                offset: const Offset(0, 6),
+              ),
+            ],
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-            Text(t['icon']?.toString() ?? '', style: const TextStyle(fontSize: 24)),
-            const SizedBox(height: 6),
+            Container(
+              width: 42,
+              height: 42,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(t['icon']?.toString() ?? '', style: const TextStyle(fontSize: 22)),
+            ),
+            const SizedBox(height: 8),
             Text(t['name']?.toString() ?? '', style: GoogleFonts.outfit(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
-            Text(t['desc']?.toString() ?? '', style: GoogleFonts.outfit(color: Colors.white38, fontSize: 10)),
+            const SizedBox(height: 2),
+            Text(t['desc']?.toString() ?? '', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10, height: 1.3)),
           ]),
         ),
       ),
@@ -175,12 +241,27 @@ class _ProjectGeneratorPageState extends State<ProjectGeneratorPage> with Ticker
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
       color: Colors.cyanAccent.withValues(alpha: 0.05),
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(18),
       border: Border.all(color: Colors.cyanAccent.withValues(alpha: 0.2)),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.14),
+          blurRadius: 16,
+          offset: const Offset(0, 8),
+        ),
+      ],
     ),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Row(children: [
-        Text('${_generated!['icon']} ', style: const TextStyle(fontSize: 22)),
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Text('${_generated!['icon']} ', style: const TextStyle(fontSize: 20)),
+        ),
+        const SizedBox(width: 8),
         Text('${_generated!['name']} Structure', style: GoogleFonts.outfit(color: Colors.cyanAccent, fontSize: 14, fontWeight: FontWeight.w800)),
       ]),
       const SizedBox(height: 12),
@@ -191,7 +272,7 @@ class _ProjectGeneratorPageState extends State<ProjectGeneratorPage> with Ticker
           child: Row(children: [
             Icon(f.contains('.') ? Icons.insert_drive_file_rounded : Icons.folder_rounded, size: 14, color: Colors.cyanAccent.withValues(alpha: 0.6)),
             const SizedBox(width: 8),
-            Text(f.split('/').last, style: GoogleFonts.firaCode(color: Colors.white60, fontSize: 11)),
+            Text(f.split('/').last, style: GoogleFonts.firaCode(color: Colors.white.withValues(alpha: 0.60), fontSize: 11)),
           ]),
         );
       }),
@@ -199,11 +280,11 @@ class _ProjectGeneratorPageState extends State<ProjectGeneratorPage> with Ticker
       Container(
         width: double.infinity,
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: const Color(0xFF0D1117), borderRadius: BorderRadius.circular(10)),
+        decoration: BoxDecoration(color: const Color(0xFF0D1117), borderRadius: BorderRadius.circular(12)),
         child: Row(children: [
           const Text('>', style: TextStyle(color: Colors.greenAccent, fontWeight: FontWeight.w900)),
           const SizedBox(width: 8),
-          Expanded(child: Text(_generated!['cmd']?.toString() ?? '', style: GoogleFonts.firaCode(color: Colors.greenAccent.withValues(alpha: 0.8), fontSize: 11))),
+          Expanded(child: Text(_generated!['cmd']?.toString() ?? '', style: GoogleFonts.firaCode(color: Colors.greenAccent.withValues(alpha: 0.85), fontSize: 11))),
           GestureDetector(
             onTap: () {
               Clipboard.setData(ClipboardData(text: _generated!['cmd']?.toString() ?? ''));
@@ -217,7 +298,7 @@ class _ProjectGeneratorPageState extends State<ProjectGeneratorPage> with Ticker
             },
             child: Container(
               padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(color: Colors.greenAccent.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(6)),
+              decoration: BoxDecoration(color: Colors.greenAccent.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
               child: const Icon(Icons.copy_rounded, size: 16, color: Colors.greenAccent),
             ),
           ),

@@ -76,8 +76,8 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: Colors.white12),
                   ),
-                  child: const Icon(Icons.arrow_back_ios_new,
-                      color: Colors.white60, size: 16),
+                  child: Icon(Icons.arrow_back_ios_new,
+                      color: Colors.white.withValues(alpha: 0.60), size: 16),
                 ),
               ),
               const SizedBox(width: 12),
@@ -135,7 +135,7 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
                             strokeWidth: 2, color: Colors.orangeAccent),
                         const SizedBox(height: 14),
                         Text('Finding a recipe for you, Darling~',
-                            style: GoogleFonts.outfit(color: Colors.white38)),
+                            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
                       ]))
                 : _meal == null
                     ? Center(
@@ -143,7 +143,7 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
                             onTap: _loadMeal,
                             child: Text('Tap to load recipe ??',
                                 style:
-                                    GoogleFonts.outfit(color: Colors.white38))))
+                                    GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)))))
                     : FadeTransition(
                         opacity: _fadeCtrl,
                         child: SingleChildScrollView(
@@ -227,7 +227,7 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
                                         Expanded(
                                           child: Text(ing.toString(),
                                               style: GoogleFonts.outfit(
-                                                  color: Colors.white70,
+                                                  color: Colors.white.withValues(alpha: 0.7),
                                                   fontSize: 13,
                                                   height: 1.4)),
                                         ),
@@ -237,7 +237,7 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
                                 ] else ...[
                                   Text(_meal!['instructions'] ?? '',
                                       style: GoogleFonts.outfit(
-                                          color: Colors.white70,
+                                          color: Colors.white.withValues(alpha: 0.7),
                                           fontSize: 13,
                                           height: 1.7)),
                                 ],
@@ -280,7 +280,7 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
           child: Center(
             child: Text(label,
                 style: GoogleFonts.outfit(
-                    color: active ? Colors.orangeAccent : Colors.white38,
+                    color: active ? Colors.orangeAccent : Colors.white.withValues(alpha: 0.38),
                     fontSize: 12,
                     fontWeight: active ? FontWeight.w700 : FontWeight.w500)),
           ),
