@@ -55,7 +55,7 @@ class SmartReplyService {
               'Content-Type': 'application/json',
             },
             body: jsonEncode({
-              'model': 'qwen/qwen3-27b',
+              'model': 'openai/gpt-oss-120b',
               'messages': [
                 {'role': 'user', 'content': prompt}
               ],
