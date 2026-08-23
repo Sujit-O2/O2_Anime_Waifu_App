@@ -21,7 +21,7 @@ class AppConfig {
   String get openWeatherApiKey => _read('OPENWEATHER_API_KEY');
   String get defaultCity => _read('DEFAULT_CITY', fallback: 'Bhubaneswar');
 
-  String get aiModel => _read('MODEL', fallback: 'qwen/qwen3-27b');
+  String get aiModel => _read('MODEL', fallback: 'openai/gpt-oss-120b');
   String get aiApiUrl => _read(
         'API_URL',
         fallback: 'https://api.groq.com/openai/v1/chat/completions',

@@ -80,7 +80,7 @@ class ApiService {
 
   String get _effectiveModel {
     if (_modelOverride.trim().isNotEmpty) return _modelOverride.trim();
-    return 'qwen/qwen3-27b';
+    return 'openai/gpt-oss-120b';
   }
 
   String get _effectiveUrl {
@@ -302,7 +302,7 @@ class ApiService {
     // --- Model Fallback: try backup model before going offline ---
     final usedModel = modelOverride ?? _effectiveModel;
     const fallbackModels = [
-      'qwen/qwen3-27b',
+      'openai/gpt-oss-120b',
       'llama-3.3-70b-versatile',
       'meta-llama/llama-4-scout-17b-16e-instruct',
     ];

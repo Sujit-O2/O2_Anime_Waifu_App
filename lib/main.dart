@@ -813,7 +813,7 @@ class ChatHomePage extends StatefulWidget {
 
 class _ChatHomePageState extends State<ChatHomePage>
     with TickerProviderStateMixin, WidgetsBindingObserver {
-  static const _defaultModel = 'qwen/qwen3-27b';
+  static const _defaultModel = 'openai/gpt-oss-120b';
   static const _defaultApiUrl =
       'https://api.groq.com/openai/v1/chat/completions';
 
