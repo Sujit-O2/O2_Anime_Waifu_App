@@ -18,13 +18,14 @@ class EnhancedChatBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tokens = context.appTokens;
+    final isDark = theme.brightness == Brightness.dark;
 
     return Padding(
       padding: EdgeInsets.only(
-        left: isOutgoing ? 56 : 0,
-        right: isOutgoing ? 0 : 56,
-        top: 4,
-        bottom: 4,
+        left: isOutgoing ? 64 : 0,
+        right: isOutgoing ? 0 : 64,
+        top: 6,
+        bottom: 6,
       ),
       child: Row(
         mainAxisAlignment:
@@ -33,8 +34,8 @@ class EnhancedChatBubble extends StatelessWidget {
         children: [
           // AI avatar (only for incoming)
           if (!isOutgoing) ...[
-            _GlassAvatarDot(tokens: tokens),
-            const SizedBox(width: 10),
+            _ModernAvatarDot(tokens: tokens, isDark: isDark),
+            const SizedBox(width: 12),
           ],
 
           // Bubble
@@ -54,54 +55,40 @@ class EnhancedChatBubble extends StatelessWidget {
                     ? CrossAxisAlignment.end
                     : CrossAxisAlignment.start,
                 children: [
-                  // Glassmorphic bubble
+                  // Sleek bubble
                   ClipRRect(
                     borderRadius: BorderRadius.only(
-                      topLeft: const Radius.circular(22),
-                      topRight: const Radius.circular(22),
-                      bottomLeft: Radius.circular(isOutgoing ? 22 : 6),
-                      bottomRight: Radius.circular(isOutgoing ? 6 : 22),
+                      topLeft: const Radius.circular(20),
+                      topRight: const Radius.circular(20),
+                      bottomLeft: Radius.circular(isOutgoing ? 20 : 4),
+                      bottomRight: Radius.circular(isOutgoing ? 4 : 20),
                     ),
                     child: BackdropFilter(
-                      filter: ImageFilter.blur(
-                          sigmaX: isOutgoing ? 12 : 16,
-                          sigmaY: isOutgoing ? 12 : 16),
+                      filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 18, vertical: 13),
+                            horizontal: 20, vertical: 14),
                         decoration: BoxDecoration(
-                          gradient: isOutgoing
-                              ? LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    tokens.glowColor.withValues(alpha: 0.7),
-                                    tokens.tertiary.withValues(alpha: 0.6),
-                                  ],
-                                )
-                              : LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    Colors.white.withValues(alpha: 0.1),
-                                    Colors.white.withValues(alpha: 0.05),
-                                  ],
-                                ),
-                          border: isOutgoing
-                              ? null
-                              : Border.all(
-                                  color:
-                                      Colors.white.withValues(alpha: 0.12),
-                                  width: 1,
-                                ),
+                          color: isOutgoing
+                              ? tokens.glowColor.withValues(alpha: isDark ? 0.9 : 1.0)
+                              : (isDark
+                                  ? Colors.white.withValues(alpha: 0.1)
+                                  : Colors.white.withValues(alpha: 0.9)),
+                          border: Border.all(
+                            color: isOutgoing
+                                ? Colors.transparent
+                                : (isDark
+                                    ? Colors.white.withValues(alpha: 0.15)
+                                    : Colors.black.withValues(alpha: 0.05)),
+                            width: 1,
+                          ),
                           boxShadow: [
                             BoxShadow(
                               color: isOutgoing
                                   ? tokens.glowColor.withValues(alpha: 0.25)
-                                  : Colors.black.withValues(alpha: 0.15),
-                              blurRadius: isOutgoing ? 16 : 10,
+                                  : Colors.black.withValues(alpha: 0.04),
+                              blurRadius: 20,
                               offset: const Offset(0, 4),
-                              spreadRadius: -2,
                             ),
                           ],
                         ),
@@ -110,22 +97,21 @@ class EnhancedChatBubble extends StatelessWidget {
                           children: [
                             Text(
                               message.content,
-                              style: GoogleFonts.outfit(
+                              style: GoogleFonts.inter(
                                 color: isOutgoing
                                     ? Colors.white
                                     : theme.colorScheme.onSurface,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w500,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w400,
                                 height: 1.5,
-                                letterSpacing: 0.2,
                               ),
                             ),
                             if (message.imageUrl != null) ...[
-                              const SizedBox(height: 10),
+                              const SizedBox(height: 12),
                               ClipRRect(
-                                borderRadius: BorderRadius.circular(14),
+                                borderRadius: BorderRadius.circular(12),
                                 child: Image.network(message.imageUrl!,
-                                    height: 150, fit: BoxFit.cover),
+                                    height: 180, fit: BoxFit.cover),
                               ),
                             ],
                           ],
@@ -133,17 +119,17 @@ class EnhancedChatBubble extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 6),
                   // Timestamp
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
                     child: Text(
                       _formatTime(message.timestamp),
-                      style: GoogleFonts.outfit(
-                        color: tokens.textMuted.withValues(alpha: 0.5),
-                        fontSize: 10,
+                      style: GoogleFonts.inter(
+                        color: tokens.textSoft,
+                        fontSize: 11,
                         fontWeight: FontWeight.w500,
-                        letterSpacing: 0.3,
+                        letterSpacing: 0.2,
                       ),
                     ),
                   ),
@@ -151,9 +137,6 @@ class EnhancedChatBubble extends StatelessWidget {
               ),
             ),
           ),
-
-          // Trailing space for outgoing
-          if (isOutgoing) const SizedBox(width: 6),
         ],
       ),
     );
@@ -180,51 +163,34 @@ class EnhancedChatBubble extends StatelessWidget {
   }
 }
 
-// ── Glassmorphic avatar dot shown next to AI messages ───────────────────────
-class _GlassAvatarDot extends StatelessWidget {
+// ── Modern avatar dot shown next to AI messages ───────────────────────
+class _ModernAvatarDot extends StatelessWidget {
   final AppDesignTokens tokens;
-  const _GlassAvatarDot({required this.tokens});
+  final bool isDark;
+  
+  const _ModernAvatarDot({required this.tokens, required this.isDark});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 34,
-      height: 34,
+      width: 36,
+      height: 36,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            tokens.glowColor.withValues(alpha: 0.5),
-            tokens.tertiary.withValues(alpha: 0.4),
-          ],
-        ),
+        color: tokens.glowColor.withValues(alpha: isDark ? 0.2 : 0.1),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.2),
+          color: tokens.glowColor.withValues(alpha: 0.5),
           width: 1.5,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: tokens.glowColor.withValues(alpha: 0.35),
-            blurRadius: 10,
-            spreadRadius: -2,
-          ),
-        ],
       ),
-      child: ClipOval(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-          child: Container(
-            color: Colors.white.withValues(alpha: 0.06),
-            child: const Icon(
-              Icons.favorite_rounded,
-              color: Colors.white,
-              size: 16,
-            ),
-          ),
+      child: Center(
+        child: Icon(
+          Icons.auto_awesome_rounded,
+          color: tokens.glowColor,
+          size: 18,
         ),
       ),
     );
   }
 }
+
