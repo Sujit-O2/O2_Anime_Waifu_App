@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:anime_waifu/utils/load_wakeword_code.dart';
@@ -6,88 +5,140 @@ import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
-/// On-device end-to-end verification of the wake-word stack:
-/// Dart feature pipeline (`buildMelTensorForTest`) + the real ONNX Runtime +
-/// `assets/wakeword/zerotwo_livekit.onnx`.
+/// On-device end-to-end smoke-test of the 3-stage LiveKit wake-word pipeline:
+/// melspectrogram.onnx -> embedding_model.onnx -> zerotwo.onnx
 ///
-/// Signals are deterministic formulas (reproducible in Python/librosa), and the
-/// expected logits below are librosa-0.11 ground truth (power_to_db without
-/// squaring, 27/ln(6.4) Slaney scale, scipy savgol mode='interp') run through
-/// the SAME model. On-device logits must match within 1e-2.
+/// We don't assert exact logit values (the new pipeline produces a probability
+/// score, not logits) — instead we verify:
+///  1. All 3 sessions load from assets without error.
+///  2. The mel stage produces output of the correct rank and bin count (32).
+///  3. The embed stage produces a 96-dim embedding.
+///  4. The classifier stage produces a score in [0, 1].
+///  5. Silence scores LOW (< 0.5) — no false wake on empty audio.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   final ort = OnnxRuntime();
-  late OrtSession session;
+  late OrtSession melSession;
+  late OrtSession embedSession;
+  late OrtSession clsSession;
 
   setUpAll(() async {
-    session = await ort
-        .createSessionFromAsset('assets/wakeword/zerotwo_livekit.onnx');
+    melSession   = await ort.createSessionFromAsset('assets/wakeword/melspectrogram.onnx');
+    embedSession = await ort.createSessionFromAsset('assets/wakeword/embedding_model.onnx');
+    clsSession   = await ort.createSessionFromAsset('assets/wakeword/zerotwo.onnx');
   });
 
   tearDownAll(() async {
-    await session.close();
+    await melSession.close();
+    await embedSession.close();
+    await clsSession.close();
   });
 
-  Float32List sine(double freq, double amp) {
-    const sr = 16000;
-    return Float32List(sr)
-      ..setAll(0, List.generate(sr, (i) => amp * math.sin(2 * math.pi * freq * i / sr)));
-  }
+  // ── Helper: flatten nested ONNX list ──────────────────────────────────────
+  Float32List flatten(List<dynamic> raw) => WakeWordService.flattenForTest(raw);
 
-  Float32List chirp() {
-    const sr = 16000;
-    return Float32List(sr)
-      ..setAll(0, List.generate(
-          sr,
-          (i) => 0.25 *
-              math.sin(2 * math.pi *
-                  (300 * i + 0.5 * (200.0 / sr) * i * i) / sr)));
-  }
-
-  Float32List multiTone() {
-    const sr = 16000;
-    return Float32List(sr)
-      ..setAll(0, List.generate(
-          sr,
-          (i) => 0.2 * math.sin(2 * math.pi * 880 * i / sr) +
-              0.1 * math.sin(2 * math.pi * 1320 * i / sr) +
-              0.05 * math.sin(2 * math.pi * 1760 * i / sr)));
-  }
-
-  Future<List<double>> runLogits(Float32List audio) async {
-    final tensor = WakeWordService.buildMelTensorForTest(audio);
-    expect(tensor.length, 3 * 80 * 100);
-    final input = await OrtValue.fromList(tensor, [1, 3, 80, 100]);
-    final outputs = await session.run({'melspectrogram': input});
-    final logitsOut = outputs['logits'] ?? outputs.values.first;
-    final raw = await logitsOut.asList();
-    final inner = (raw.isNotEmpty && raw[0] is List) ? raw[0] as List : raw;
-    final l0 = (inner[0] as num).toDouble();
-    final l1 = (inner[1] as num).toDouble();
-    for (final v in outputs.values) {
-      await v.dispose();
-    }
+  // ── Stage 1: mel ──────────────────────────────────────────────────────────
+  Future<Float32List> runMel(Float32List audio) async {
+    final input   = await OrtValue.fromList(audio, [1, audio.length]);
+    final outputs = await melSession.run({'input': input});
+    final out     = outputs['output'] ?? outputs.values.first;
+    final raw     = await out.asList();
+    final flat    = flatten(raw);
+    for (final v in outputs.values) { try { await v.dispose(); } catch (_) {} }
     await input.dispose();
-    return [l0, l1];
+    return flat;
   }
 
-  test('Dart features + real onnxruntime match librosa ground-truth logits.',
-      () async {
-    final cases = <String, (Float32List, List<double>)>{
-      'silence': (Float32List(16000), [0.6730, -1.5492]),
-      'tone440': (sine(440, 0.3), [0.3928, -1.0908]),
-      'tones': (multiTone(), [0.3591, -1.0285]),
-      'chirp': (chirp(), [0.3751, -1.0507]),
-    };
-
-    for (final entry in cases.entries) {
-      final (audio, ref) = entry.value;
-      final logits = await runLogits(audio);
-      expect(logits[0], closeTo(ref[0], 1e-2),
-          reason: '${entry.key} logit0 (got ${logits[0]}, want ${ref[0]})');
-      expect(logits[1], closeTo(ref[1], 1e-2),
-          reason: '${entry.key} logit1 (got ${logits[1]}, want ${ref[1]})');
+  // ── Stage 2: embed ────────────────────────────────────────────────────────
+  Future<Float32List> runEmbed(Float32List melFlat) async {
+    const int framesNeeded = 76;
+    const int bins = 32;
+    final int nFrames = melFlat.length ~/ bins;
+    final int frameOffset = nFrames - framesNeeded;
+    final embedInput = Float32List(framesNeeded * bins);
+    for (int f = 0; f < framesNeeded; f++) {
+      for (int b = 0; b < bins; b++) {
+        embedInput[f * bins + b] = melFlat[(frameOffset + f) * bins + b];
+      }
     }
+    final input   = await OrtValue.fromList(embedInput, [1, framesNeeded, bins, 1]);
+    final outputs = await embedSession.run({'input_1': input});
+    final out     = outputs['conv2d_19'] ?? outputs.values.first;
+    final raw     = await out.asList();
+    final flat    = flatten(raw);
+    for (final v in outputs.values) { try { await v.dispose(); } catch (_) {} }
+    await input.dispose();
+    return flat;
+  }
+
+  // ── Stage 3: classifier ───────────────────────────────────────────────────
+  Future<double> runClassifier(Float32List window16x96) async {
+    final input   = await OrtValue.fromList(window16x96, [1, 16, 96]);
+    final outputs = await clsSession.run({'embeddings': input});
+    final out     = outputs['score'] ?? outputs.values.first;
+    final raw     = await out.asList();
+    final flat    = flatten(raw);
+    for (final v in outputs.values) { try { await v.dispose(); } catch (_) {} }
+    await input.dispose();
+    return flat[0].toDouble();
+  }
+
+  test('Mel stage output has correct shape (rank, bins=32)', () async {
+    const sr = 16000;
+    final silence = Float32List(sr * 1); // 1 s of silence
+    final melFlat = await runMel(silence);
+    // melFlat is [1, 1, n_frames, 32] flattened; must be divisible by 32.
+    expect(melFlat.length % 32, 0, reason: 'mel bins must be 32');
+    final nFrames = melFlat.length ~/ 32;
+    expect(nFrames, greaterThanOrEqualTo(76),
+        reason: 'need >= 76 frames for embed stage');
+  });
+
+  test('Embed stage produces 96-dim embedding', () async {
+    const sr = 16000;
+    final silence = Float32List(sr * 1);
+    final melFlat = await runMel(silence);
+    final embedFlat = await runEmbed(melFlat);
+    // output is [1, 1, 1, 96] flattened
+    expect(embedFlat.length, greaterThanOrEqualTo(96),
+        reason: 'embedding must have >= 96 values');
+  });
+
+  test('Classifier scores silence LOW (no false wake)', () async {
+    const sr = 16000;
+    final silence = Float32List(sr * 1);
+
+    // Build 16 embeddings from silence.
+    final melFlat = await runMel(silence);
+    final oneEmbed = await runEmbed(melFlat);
+    final embedding = Float32List.sublistView(
+        oneEmbed, oneEmbed.length - 96);
+
+    final window16x96 = Float32List(16 * 96);
+    for (int i = 0; i < 16; i++) {
+      window16x96.setRange(i * 96, (i + 1) * 96, embedding);
+    }
+
+    final score = await runClassifier(window16x96);
+    expect(score, lessThan(0.5),
+        reason: 'silence should score below 0.5 (got $score)');
+  });
+
+  test('Classifier output is in [0, 1]', () async {
+    const sr = 16000;
+    final noise = Float32List.fromList(
+        List.generate(sr, (i) => (i % 17 - 8) / 8.0));
+    final melFlat = await runMel(noise);
+    final oneEmbed = await runEmbed(melFlat);
+    final embedding = Float32List.sublistView(
+        oneEmbed, oneEmbed.length - 96);
+    final window16x96 = Float32List(16 * 96);
+    for (int i = 0; i < 16; i++) {
+      window16x96.setRange(i * 96, (i + 1) * 96, embedding);
+    }
+    final score = await runClassifier(window16x96);
+    expect(score, inInclusiveRange(0.0, 1.0),
+        reason: 'score must be in [0,1]');
   });
 }

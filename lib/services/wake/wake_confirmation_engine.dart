@@ -1,7 +1,7 @@
-// Pure-Dart detection state machine for the `zerotwo_livekit.onnx` wake-word model.
+// Pure-Dart detection state machine for the `zerotwo.onnx` wake-word model (LiveKit 3-stage pipeline).
 //
 // Training spec (recommended settings):
-//   - Detection threshold: 0.55  (wake-word softmax confidence)
+//   - Detection threshold: 0.47  (direct wake probability from zerotwo.onnx)
 //   - Confirmation: 3 consecutive detections above threshold
 //   - Audio window: 1.0 s sliding, 0.5 s step
 //
