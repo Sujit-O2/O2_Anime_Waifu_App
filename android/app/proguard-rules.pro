@@ -38,3 +38,27 @@
 
 # ── Kotlin coroutines ─────────────────────────────────────────────────────────
 -dontwarn kotlinx.coroutines.**
+
+# ── WorkManager ───────────────────────────────────────────────────────────────
+-keep class androidx.work.** { *; }
+-dontwarn androidx.work.**
+
+# ── just_audio / audio_service ────────────────────────────────────────────────
+-keep class com.ryanheise.** { *; }
+-dontwarn com.ryanheise.**
+
+# ── local_auth (biometric) ────────────────────────────────────────────────────
+-keep class io.flutter.plugins.localauth.** { *; }
+
+# ── flutter_secure_storage ────────────────────────────────────────────────────
+-keep class com.it_nomads.fluttersecurestorage.** { *; }
+
+# ── SQLite (sqflite) ──────────────────────────────────────────────────────────
+-keep class com.tekartik.sqflite.** { *; }
+
+# ── Tika (Apache) — keep large XML resource ───────────────────────────────────
+-dontwarn org.apache.tika.**
+
+# ── Encrypt / BouncyCastle ────────────────────────────────────────────────────
+-keep class org.bouncycastle.** { *; }
+-dontwarn org.bouncycastle.**
