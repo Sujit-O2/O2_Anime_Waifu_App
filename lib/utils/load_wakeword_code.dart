@@ -106,11 +106,11 @@ class WakeWordService {
   int _recentAudioCount      = 0;
 
   // ── Detection thresholds + confirmation engine ────────────────────────────
-  // Real "Zero Two" utterances score ~0.99 (verified live).
-  // Threshold 0.80 means: only fire when model is 80%+ confident.
-  // Fast-pass 0.92 fires immediately on a single extremely confident frame.
-  double _detectionThreshold = 0.80;
-  double _fastPassThreshold  = 0.92;
+  // Real "Zero Two" utterances score ~0.99 (verified live, screenshot proof).
+  // 0.70 = high-confidence default — sits well above noise, well below real voice.
+  // Raise to 0.80 via setStrictMode(true) for near-zero false wakes.
+  double _detectionThreshold = 0.70;
+  double _fastPassThreshold  = 0.90;
   int    _consecutiveNeeded  = 2;
   Duration _cooldown = const Duration(seconds: 4);
   late WakeConfirmationEngine _engine = _buildEngine();
@@ -148,14 +148,14 @@ class WakeWordService {
   void setStrictMode(bool strict) {
     _isStrictMode = strict;
     if (strict) {
-      _detectionThreshold = 0.88;   // near-zero false positives
+      _detectionThreshold = 0.80;   // near-zero false wakes
       _fastPassThreshold  = 0.95;
       _consecutiveNeeded  = 2;
       _cooldown = const Duration(seconds: 5);
       _energyFloor = 0.006;
     } else {
-      _detectionThreshold = 0.80;   // default — real "Zero Two" scores ~0.99
-      _fastPassThreshold  = 0.92;
+      _detectionThreshold = 0.70;   // default — real "Zero Two" scores ~0.99
+      _fastPassThreshold  = 0.90;
       _consecutiveNeeded  = 2;
       _cooldown = const Duration(seconds: 4);
       _energyFloor = 0.004;
