@@ -33,11 +33,11 @@ import 'package:anime_waifu/services/wake/wake_confirmation_engine.dart';
 //   • Each incoming chunk triggers one new embedding -> classifier runs when ring full
 //
 // Detection thresholds:
-//   • Default  : 0.47  (optimal - 77.1% recall @ 0.48 FP/hr from training)
-//   • Conservative : 0.50  (76.5% recall @ 0.43 FP/hr)
-//   • Strict mode  : 0.55  (fewer false positives)
-//   • Fast-pass    : 0.85  (single very-confident frame fires immediately)
+//   • Default  : 0.80  (high-confidence — real "Zero Two" scores ~0.99)
+//   • Strict mode  : 0.88  (near-zero false positives)
+//   • Fast-pass    : 0.92  (single very-confident frame fires immediately)
 //   • Confirmation : 2 consecutive frames >= threshold  (2 x 80 ms = 160 ms)
+//   • Score range  : 0.0 (definitely not) → 1.0 (certain wake word)
 // ══════════════════════════════════════════════════════════════════════════════
 
 typedef WakeWordCallback = void Function(int keywordIndex);
@@ -106,8 +106,11 @@ class WakeWordService {
   int _recentAudioCount      = 0;
 
   // ── Detection thresholds + confirmation engine ────────────────────────────
-  double _detectionThreshold = 0.47;
-  double _fastPassThreshold  = 0.85;
+  // Real "Zero Two" utterances score ~0.99 (verified live).
+  // Threshold 0.80 means: only fire when model is 80%+ confident.
+  // Fast-pass 0.92 fires immediately on a single extremely confident frame.
+  double _detectionThreshold = 0.80;
+  double _fastPassThreshold  = 0.92;
   int    _consecutiveNeeded  = 2;
   Duration _cooldown = const Duration(seconds: 4);
   late WakeConfirmationEngine _engine = _buildEngine();
@@ -145,14 +148,14 @@ class WakeWordService {
   void setStrictMode(bool strict) {
     _isStrictMode = strict;
     if (strict) {
-      _detectionThreshold = 0.55;
-      _fastPassThreshold  = 0.90;
-      _consecutiveNeeded  = 3;
+      _detectionThreshold = 0.88;   // near-zero false positives
+      _fastPassThreshold  = 0.95;
+      _consecutiveNeeded  = 2;
       _cooldown = const Duration(seconds: 5);
       _energyFloor = 0.006;
     } else {
-      _detectionThreshold = 0.47;
-      _fastPassThreshold  = 0.85;
+      _detectionThreshold = 0.80;   // default — real "Zero Two" scores ~0.99
+      _fastPassThreshold  = 0.92;
       _consecutiveNeeded  = 2;
       _cooldown = const Duration(seconds: 4);
       _energyFloor = 0.004;
