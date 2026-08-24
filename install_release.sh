@@ -18,13 +18,20 @@ if [ ! -f "$APK_PATH" ]; then
     exit 1
 fi
 
-# 2. Check if a device is connected
+# 2. Find ADB (fallback to Android SDK default path if not in global PATH)
+ADB_CMD="adb"
 if ! command -v adb &> /dev/null; then
-    echo -e "${RED}❌ Error: 'adb' command not found. Make sure Android platform-tools are in your PATH.${RESET}"
-    exit 1
+    if [ -f "$HOME/Android/Sdk/platform-tools/adb" ]; then
+        ADB_CMD="$HOME/Android/Sdk/platform-tools/adb"
+    elif [ -n "$ANDROID_HOME" ] && [ -f "$ANDROID_HOME/platform-tools/adb" ]; then
+        ADB_CMD="$ANDROID_HOME/platform-tools/adb"
+    else
+        echo -e "${RED}❌ Error: 'adb' command not found in PATH or default SDK locations.${RESET}"
+        exit 1
+    fi
 fi
 
-DEVICE_COUNT=$(adb devices | grep -w "device" | wc -l)
+DEVICE_COUNT=$("$ADB_CMD" devices | grep -w "device" | wc -l)
 if [ "$DEVICE_COUNT" -eq 0 ]; then
     echo -e "${RED}❌ Error: No Android device detected.${RESET}"
     echo "Please plug in your phone and ensure USB Debugging is enabled."
@@ -33,14 +40,14 @@ fi
 
 # 3. Install the APK
 echo "📱 Installing optimized arm64 APK to your device..."
-adb install -r "$APK_PATH"
+"$ADB_CMD" install -r "$APK_PATH"
 
 if [ $? -eq 0 ]; then
     echo -e "\n${GREEN}✅ App installed successfully!${RESET}"
     
     # Optional: Automatically launch the app on the phone
     echo "🚀 Launching the app on your device..."
-    adb shell monkey -p com.example.anime_waifu -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
+    "$ADB_CMD" shell monkey -p com.example.anime_waifu -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1
 else
-    echo -e "\n${RED}❌ Installation failed. See adb output above.${RESET}"
+    echo -e "\n${RED}❌ Installation failed. See output above.${RESET}"
 fi
