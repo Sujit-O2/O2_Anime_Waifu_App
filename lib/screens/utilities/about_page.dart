@@ -121,7 +121,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                                     _AboutAnimatedItem(
                                       index: 8,
                                       child: _buildSectionTitle(
-                                        'WHAT\'S NEW IN V16.0.2',
+                                        'WHAT\'S NEW IN V17.0.2',
                                       ),
                                     ),
                                     const SizedBox(height: 12),
@@ -532,7 +532,7 @@ extension _AboutPageExtension on _ChatHomePageState {
               _buildModernDevChip(
                 Icons.new_releases,
                 'Version',
-                'v16.0.2',
+                'v17.0.2',
                 Colors.cyanAccent,
               ),
             ],
