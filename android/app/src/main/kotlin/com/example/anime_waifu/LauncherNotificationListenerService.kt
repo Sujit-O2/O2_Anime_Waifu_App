@@ -8,6 +8,7 @@ import android.os.Build
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
+import com.example.anime_waifu.CallMonitorService
 
 /**
  * LauncherNotificationListenerService — Reads device notifications for the O2 Launcher.
@@ -59,8 +60,9 @@ class LauncherNotificationListenerService : NotificationListenerService() {
 
             val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: ""
             val text = extras.getCharSequence(Notification.EXTRA_TEXT)?.toString() ?: ""
+            val bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString() ?: ""
 
-            if (title.isEmpty() && text.isEmpty()) return
+            if (title.isEmpty() && text.isEmpty() && bigText.isEmpty()) return
 
             val appName = getAppName(sbn.packageName)
 
@@ -80,9 +82,40 @@ class LauncherNotificationListenerService : NotificationListenerService() {
             }
 
             Log.d(TAG, "Notification: $appName - $title")
+
+            // ── Missed-call detection (Call Monitor safety net) ──────────────
+            // The system/dialer posts a "Missed call" notification. We extract
+            // the number from its text (works WITHOUT READ_CALL_LOG for unknown
+            // callers) and fall back to the Call Log if that permission is held.
+            maybeHandleMissedCall(sbn.packageName, "$title $text $bigText")
         } catch (e: Exception) {
             Log.e(TAG, "Error processing notification: ${e.message}")
         }
+    }
+
+    /**
+     * If [combined] looks like a missed-call notification, try to resolve the
+     * caller's number (from the text first, then the Call Log) and hand it to
+     * CallMonitorService for the auto-reply.
+     */
+    private fun maybeHandleMissedCall(pkg: String, combined: String) {
+        val isMissed = isDialerPackage(pkg) ||
+            combined.contains("missed call", ignoreCase = true) ||
+            combined.contains("missed", ignoreCase = true) && combined.contains("call", ignoreCase = true)
+        if (!isMissed) return
+
+        val fromText = CallMonitorService.extractNumberFromText(combined)
+        val number = fromText ?: CallMonitorService.queryLatestMissedCallNumber(this)
+        if (number != null) {
+            Log.i(TAG, "Missed-call notification → processing $number")
+            CallMonitorService.processMissedCall(this, number, 0)
+        }
+    }
+
+    private fun isDialerPackage(pkg: String): Boolean {
+        val lower = pkg.lowercase()
+        return lower.contains("dialer") || lower.contains("com.android.phone") ||
+            lower.contains("call") || lower.contains("contacts")
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {

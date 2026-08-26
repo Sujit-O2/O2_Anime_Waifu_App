@@ -73,7 +73,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
           'Authorization': 'Bearer $apiKey',
         },
         body: jsonEncode({
-          'model': 'llama-3.3-70b-versatile',
+          'model': 'openai/gpt-oss-120b',
           'messages': [
             {
               'role': 'system',

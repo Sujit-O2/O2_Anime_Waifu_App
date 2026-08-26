@@ -113,11 +113,15 @@ class ApiConfig {
       'https://api.openweathermap.org/data/2.5/weather';
   static const String safebooruApiUrl = 'https://safebooru.org/index.php';
 
-  // Fallback models for retry logic
+  // Fallback models for retry logic — 120b first as default beast
   static const List<String> fallbackModels = [
     'openai/gpt-oss-120b',
-    'llama-3.3-70b-versatile',
+    'openai/gpt-oss-20b',
+    'meta-llama/llama-4-maverick-17b-128e-instruct',
     'meta-llama/llama-4-scout-17b-16e-instruct',
+    'llama-3.3-70b-versatile',
+    'qwen/qwen3-32b',
+    'moonshotai/kimi-k2-instruct',
   ];
 }
 

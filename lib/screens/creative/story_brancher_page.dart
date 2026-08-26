@@ -61,7 +61,7 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
         Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ${dotenv.env['GROQ_API_KEY'] ?? ''}' },
         body: jsonEncode({
-          'model': 'llama-3.3-70b-versatile',
+          'model': 'openai/gpt-oss-120b',
           'messages': [
             {'role': 'system', 'content': 'You are an interactive fiction writer. Given a theme, write a short story paragraph (3-4 sentences) that ends with exactly 2 choices. Format:\nSTORY: [paragraph]\nA) [choice 1]\nB) [choice 2]'},
             {'role': 'user', 'content': 'Genre: $_genre. Theme: ${_themeCtrl.text.trim()}'}
@@ -119,7 +119,7 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
         Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ${dotenv.env['GROQ_API_KEY'] ?? ''}' },
         body: jsonEncode({
-          'model': 'llama-3.3-70b-versatile',
+          'model': 'openai/gpt-oss-120b',
           'messages': [
             {'role': 'system', 'content': 'Continue the interactive fiction. Write a short paragraph (3-4 sentences) ending with 2 choices. Format:\nSTORY: [paragraph]\nA) [choice 1]\nB) [choice 2]'},
             {'role': 'user', 'content': 'Story so far: $storySoFar\nLast choice: $choice'}

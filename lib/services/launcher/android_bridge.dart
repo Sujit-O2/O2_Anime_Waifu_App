@@ -425,6 +425,25 @@ class AndroidBridge {
     }
   }
 
+  /// Whether the user has granted Notification Listener access (needed for the
+  /// missed-call notification fallback).
+  Future<bool> isNotificationListenerEnabled() async {
+    try {
+      return await _channel.invokeMethod<bool>('isNotificationListenerEnabled') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Opens the system Notification Access settings screen.
+  Future<bool> openNotificationListenerSettings() async {
+    try {
+      return await _channel.invokeMethod<bool>('openNotificationListenerSettings') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   // ── DND ─────────────────────────────────────────────────────────────────
 
   /// Returns true if Do Not Disturb is currently active.

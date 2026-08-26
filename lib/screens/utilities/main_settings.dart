@@ -2041,35 +2041,49 @@ extension _MainSettingsExtension on _ChatHomePageState {
         onChanged: (v) async {
           await cm.setEnabled(v);
           if (v) {
-            // Make sure the native service is running and ask for permissions.
+            // Make sure the new state is reflected and ask for permissions.
             await AndroidBridge.instance.restartCallMonitor();
             final granted = await cm.requestPermissions();
-            final needSettings = granted['android.permission.READ_CALL_LOG'] != true ||
+            final needApp = granted['android.permission.READ_CALL_LOG'] != true ||
                 granted['android.permission.SEND_SMS'] != true;
-            if (needSettings && mounted) {
-              // READ_CALL_LOG / SEND_SMS can be hard-restricted (Android 11+) —
-              // the system dialog can't grant them, so send the user to Settings.
-              final go = await showDialog<bool>(
+            final nlEnabled = await AndroidBridge.instance.isNotificationListenerEnabled();
+            final needNotif = granted['android.permission.READ_CALL_LOG'] != true && !nlEnabled;
+            if ((needApp || needNotif) && mounted) {
+              // READ_CALL_LOG / SEND_SMS can be hard-restricted (Android 11+),
+              // and the notification-access fallback only matters when the call
+              // log isn't available. Offer both escape hatches.
+              final action = await showDialog<String>(
                 context: context,
                 builder: (ctx) => AlertDialog(
                   title: const Text('Permissions required'),
                   content: const Text(
-                    'Call Monitor needs "Phone & call logs" and "SMS" access. '
-                    'On Android 11+ these are restricted — please enable them in App Settings, then come back.',
+                    'Call Monitor needs "Phone & call logs" and "SMS" for full '
+                    'missed-call detection. On Android 11+ these are restricted. '
+                    'Enabling Notification Access adds a backup that reads the '
+                    'missed-call notification directly.',
                   ),
                   actions: [
                     TextButton(
-                      onPressed: () => Navigator.pop(ctx, false),
+                      onPressed: () => Navigator.pop(ctx, 'later'),
                       child: const Text('Later'),
                     ),
-                    TextButton(
-                      onPressed: () => Navigator.pop(ctx, true),
-                      child: const Text('Open Settings'),
-                    ),
+                    if (needNotif)
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx, 'notif'),
+                        child: const Text('Notification Access'),
+                      ),
+                    if (needApp)
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx, 'app'),
+                        child: const Text('App Settings'),
+                      ),
                   ],
                 ),
               );
-              if (go == true) await AndroidBridge.instance.openAppSettings();
+              if (action == 'app') await AndroidBridge.instance.openAppSettings();
+              if (action == 'notif') {
+                await AndroidBridge.instance.openNotificationListenerSettings();
+              }
             }
           }
           if (mounted) updateState(() {});
@@ -2214,38 +2228,49 @@ class _CallMonitorTestPanelState extends State<_CallMonitorTestPanel> {
       final granted = await widget.cm.requestPermissions();
       final callLogOk = granted['android.permission.READ_CALL_LOG'] == true;
       final smsOk = granted['android.permission.SEND_SMS'] == true;
-      if (!callLogOk || !smsOk) {
-        // READ_CALL_LOG / SEND_SMS can be hard-restricted (Android 11+) — drive
-        // the user to the app Settings screen where they can toggle them on.
+      final nlEnabled = await AndroidBridge.instance.isNotificationListenerEnabled();
+      final needNotif = !callLogOk && !nlEnabled;
+      if ((!callLogOk || !smsOk || needNotif)) {
         if (!mounted) return;
-        final go = await showDialog<bool>(
+        final action = await showDialog<String>(
           context: context,
           builder: (ctx) => AlertDialog(
             title: const Text('Permissions required'),
             content: const Text(
               'Call Monitor needs "Phone & call logs" and "SMS" access. '
-              'On Android 11+ these are restricted — please enable them in App Settings, then come back.',
+              'On Android 11+ these are restricted. Enabling Notification Access '
+              'adds a backup that reads the missed-call notification directly.',
             ),
             actions: [
               TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
+                onPressed: () => Navigator.pop(ctx, 'later'),
                 child: const Text('Later'),
               ),
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Open Settings'),
-              ),
+              if (needNotif)
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, 'notif'),
+                  child: const Text('Notification Access'),
+                ),
+              if (!callLogOk || !smsOk)
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx, 'app'),
+                  child: const Text('App Settings'),
+                ),
             ],
           ),
         );
-        if (go == true) await AndroidBridge.instance.openAppSettings();
+        if (action == 'app') await AndroidBridge.instance.openAppSettings();
+        if (action == 'notif') {
+          await AndroidBridge.instance.openNotificationListenerSettings();
+        }
       }
       if (!mounted) return;
+      final allOk = callLogOk && smsOk;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text((callLogOk && smsOk)
+        content: Text(allOk
             ? '✅ All call-monitor permissions granted'
-            : 'Restricted permission — open Settings, enable it, then retry'),
-        backgroundColor: (callLogOk && smsOk) ? Colors.green : Colors.orange,
+            : 'Restricted permission — open Settings / Notification Access, enable it, then retry'),
+        backgroundColor: allOk ? Colors.green : Colors.orange,
       ));
     } finally {
       if (mounted) setState(() => _busy = false);

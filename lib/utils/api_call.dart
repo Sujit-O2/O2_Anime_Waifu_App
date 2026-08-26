@@ -303,8 +303,12 @@ class ApiService {
     final usedModel = modelOverride ?? _effectiveModel;
     const fallbackModels = [
       'openai/gpt-oss-120b',
-      'llama-3.3-70b-versatile',
+      'openai/gpt-oss-20b',
+      'meta-llama/llama-4-maverick-17b-128e-instruct',
       'meta-llama/llama-4-scout-17b-16e-instruct',
+      'llama-3.3-70b-versatile',
+      'qwen/qwen3-32b',
+      'moonshotai/kimi-k2-instruct',
     ];
     for (final fallback in fallbackModels) {
       if (fallback == usedModel) continue; // skip the one that already failed

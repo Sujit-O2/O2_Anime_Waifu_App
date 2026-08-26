@@ -134,7 +134,7 @@ $_zeroTwoSystemExtra''';
         Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
         headers: {'Authorization': 'Bearer $apiKey', 'Content-Type': 'application/json'},
         body: jsonEncode({
-          'model': 'llama-3.3-70b-versatile',
+          'model': 'openai/gpt-oss-120b',
           'messages': [
             {'role': 'system', 'content': sysPrompt},
             {'role': 'user', 'content': prompt}
