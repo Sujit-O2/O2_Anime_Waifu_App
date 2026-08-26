@@ -111,6 +111,17 @@ class CallMonitorService : Service() {
         super.onCreate()
         Log.d(TAG, "Starting call monitoring")
         createNotificationChannel()
+        registerCallStateListener()
+    }
+
+    /**
+     * Registers the telephony call-state listener. Safe to call multiple times —
+     * only (re)registers if not already listening. Used both on first start and
+     * when the service is (re)started after the user grants the required
+     * permissions at runtime.
+     */
+    private fun registerCallStateListener() {
+        if (callListener != null) return
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 val callback = object : TelephonyCallback(), TelephonyCallback.CallStateListener {
@@ -133,8 +144,11 @@ class CallMonitorService : Service() {
                 telephonyManager?.listen(listener, android.telephony.PhoneStateListener.LISTEN_CALL_STATE)
                 callListener = listener
             }
+            Log.d(TAG, "Telephony listener registered")
         } catch (e: SecurityException) {
             Log.w(TAG, "READ_PHONE_STATE not granted — can't listen for calls")
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to register telephony listener: ${e.message}")
         }
     }
 
@@ -157,6 +171,9 @@ class CallMonitorService : Service() {
         } catch (e: Exception) {
             Log.w(TAG, "startForeground failed: ${e.message}")
         }
+        // If the listener wasn't registered earlier (e.g. permissions missing at
+        // boot), try again now that the service is (re)started.
+        registerCallStateListener()
         return START_STICKY
     }
 

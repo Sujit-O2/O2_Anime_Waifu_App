@@ -118,6 +118,35 @@ class CallMonitorService {
     (await SharedPreferences.getInstance()).setBool(_prefLogChat, v);
   }
 
+  /// Requests the runtime permissions needed for call monitoring.
+  /// Returns a map of permission name -> granted.
+  Future<Map<String, bool>> requestPermissions() =>
+      AndroidBridge.instance.requestCallMonitorPermissions();
+
+  /// Sends a plain test SMS to verify the SMS pipeline works end-to-end.
+  Future<bool> sendTestSms(String number, String body) async {
+    final clean = number.trim();
+    if (clean.isEmpty || body.trim().isEmpty) return false;
+    return AndroidBridge.instance.sendSms(number: clean, body: body);
+  }
+
+  /// Simulates a missed call from [number] and runs the full auto-reply
+  /// pipeline (AI message generation + SMS send + chat log).
+  /// Useful for verifying the feature works without waiting for a real call.
+  /// Returns true if the SMS was sent successfully.
+  Future<bool> sendTestReply(String number) async {
+    final clean = number.trim();
+    if (clean.isEmpty) return false;
+    final message = await _generateMissedCallMessage(clean, clean);
+    if (message.isEmpty) return false;
+    final smsSent = await AndroidBridge.instance.sendSms(
+      number: clean,
+      body: message,
+    );
+    if (_logChat) unawaited(_logToChat(clean, clean, message));
+    return smsSent;
+  }
+
   Future<void> _handleMissedCall(Map<String, dynamic> data) async {
     if (!_enabled) {
       debugPrint('CallMonitor: disabled, skipping');

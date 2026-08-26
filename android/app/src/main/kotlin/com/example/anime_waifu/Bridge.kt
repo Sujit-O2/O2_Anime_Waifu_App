@@ -9,7 +9,11 @@ import android.content.ClipboardManager
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.app.Activity
 import android.content.pm.PackageManager
+import android.Manifest
+import androidx.core.content.ContextCompat
+import androidx.core.app.ActivityCompat
 import android.net.NetworkCapabilities
 import android.net.Uri
 import android.net.wifi.WifiManager
@@ -40,9 +44,39 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         var instance: Bridge? = null
             private set
 
-        fun register(flutterEngine: FlutterEngine, context: Context) {
+        /// Activity reference used to request runtime permissions.
+        var activityRef: Activity? = null
+            private set
+
+        /** Request code for call-monitor permission grant. */
+        const val REQ_CALL_PERMS = 9001
+
+        private var pendingPermResult: MethodChannel.Result? = null
+        private var pendingPermPerms: List<String>? = null
+
+        /** Forward permission results from the host Activity to pending calls. */
+        fun onRequestPermissionsResult(requestCode: Int, grantResults: IntArray) {
+            if (requestCode != REQ_CALL_PERMS) return
+            val result = pendingPermResult ?: return
+            val perms = pendingPermPerms ?: emptyList()
+            val act = activityRef
+            pendingPermResult = null
+            pendingPermPerms = null
+            result.success(
+                if (act != null) {
+                    perms.associateWith { p ->
+                        ContextCompat.checkSelfPermission(act, p) == PackageManager.PERMISSION_GRANTED
+                    }
+                } else {
+                    emptyMap()
+                }
+            )
+        }
+
+        fun register(flutterEngine: FlutterEngine, context: Context, activity: Activity) {
             val bridge = Bridge(context)
             instance = bridge
+            activityRef = activity
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, METHOD_CHANNEL)
                 .setMethodCallHandler(bridge)
             EventChannel(flutterEngine.dartExecutor.binaryMessenger, EVENT_CHANNEL)
@@ -114,6 +148,7 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             "getConnectivityInfo" -> getConnectivityInfo(result)
             "isDndActive" -> isDndActive(result)
             "setCallMonitorEnabled" -> setCallMonitorEnabled(call, result)
+            "requestCallMonitorPermissions" -> requestCallMonitorPermissions(result)
             "setFocusModeBlockedApps" -> setFocusModeBlockedApps(call, result)
             "isAppBlockedByFocus" -> isAppBlockedByFocus(call, result)
             "getFocusModeBlockedApps" -> getFocusModeBlockedApps(result)
@@ -576,6 +611,40 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         } catch (_: Exception) {
             result.success(false)
         }
+    }
+
+    /**
+     * Requests the runtime permissions required for call monitoring:
+     * READ_PHONE_STATE, READ_CALL_LOG, SEND_SMS (and POST_NOTIFICATIONS on API 33+).
+     * Returns a map of permission -> granted. If already granted, returns
+     * immediately without prompting.
+     */
+    private fun requestCallMonitorPermissions(result: MethodChannel.Result) {
+        val act = Bridge.activityRef
+        if (act == null) {
+            result.success(emptyMap<String, Boolean>())
+            return
+        }
+        val perms = mutableListOf(
+            Manifest.permission.READ_PHONE_STATE,
+            Manifest.permission.READ_CALL_LOG,
+            Manifest.permission.SEND_SMS
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            perms.add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        val needed = perms.filter {
+            ContextCompat.checkSelfPermission(act, it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (needed.isEmpty()) {
+            result.success(perms.associateWith { p ->
+                ContextCompat.checkSelfPermission(act, p) == PackageManager.PERMISSION_GRANTED
+            })
+            return
+        }
+        Bridge.pendingPermResult = result
+        Bridge.pendingPermPerms = perms
+        ActivityCompat.requestPermissions(act, needed.toTypedArray(), Bridge.REQ_CALL_PERMS)
     }
 
     private fun setFocusModeBlockedApps(call: MethodCall, result: MethodChannel.Result) {
