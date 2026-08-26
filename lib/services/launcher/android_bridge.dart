@@ -391,6 +391,20 @@ class AndroidBridge {
     } catch (_) {}
   }
 
+  /// Requests the runtime permissions required for call monitoring
+  /// (READ_PHONE_STATE, READ_CALL_LOG, SEND_SMS, POST_NOTIFICATIONS).
+  /// Returns a map of permission name -> granted.
+  Future<Map<String, bool>> requestCallMonitorPermissions() async {
+    try {
+      final result = await _channel.invokeMethod<Map<Object?, Object?>>(
+        'requestCallMonitorPermissions',
+      );
+      return result?.map((k, v) => MapEntry(k.toString(), v == true)) ?? {};
+    } catch (_) {
+      return {};
+    }
+  }
+
   // ── DND ─────────────────────────────────────────────────────────────────
 
   /// Returns true if Do Not Disturb is currently active.

@@ -47,7 +47,7 @@ class MainActivity : AudioServiceFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
 
         // Register O2 Launcher Bridge for device control
-        Bridge.register(flutterEngine, applicationContext)
+        Bridge.register(flutterEngine, applicationContext, this)
 
         // Forward missed call events from native CallMonitorService to Flutter
         CallMonitorBridge.onMissedCall = { number, durationMs ->
@@ -65,6 +65,23 @@ class MainActivity : AudioServiceFragmentActivity() {
         // Clear the callback so the native service falls back to default SMS
         // when Flutter is not available.
         CallMonitorBridge.onMissedCall = null
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        Bridge.onRequestPermissionsResult(requestCode, grantResults)
+        // If call-monitor permissions were just granted, (re)start the native
+        // CallMonitorService so it re-registers the telephony listener now that
+        // the required permissions are present.
+        if (requestCode == Bridge.REQ_CALL_PERMS) {
+            try {
+                CallMonitorService.start(this)
+            } catch (_: Exception) {}
+        }
     }
 
     /**
