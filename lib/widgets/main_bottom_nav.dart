@@ -47,44 +47,41 @@ class MainBottomNav extends StatelessWidget {
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final selectedIndex = currentIndex.clamp(0, _items.length - 1);
     final tokens = context.appTokens;
-    final theme = Theme.of(context);
 
     return RepaintBoundary(
       child: Container(
         margin: EdgeInsets.fromLTRB(
-            12, 0, 12, bottomPadding > 0 ? bottomPadding + 6 : 12),
+            12, 0, 12, bottomPadding > 0 ? bottomPadding + 8 : 14),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
             child: Container(
-              height: 68,
+              height: 72,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(20),
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    tokens.panel.withValues(alpha: 0.92),
-                    tokens.panelElevated.withValues(alpha: 0.82),
+                    tokens.panel.withValues(alpha: 0.94),
+                    tokens.panelElevated.withValues(alpha: 0.86),
                   ],
                 ),
                 border: Border.all(
-                  color: accentColor.withValues(alpha: 0.22),
-                  width: 1,
+                  color: accentColor.withValues(alpha: 0.16),
+                  width: 0.9,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: accentColor.withValues(alpha: 0.25),
-                    blurRadius: 22,
-                    offset: const Offset(0, -4),
+                    color: accentColor.withValues(alpha: 0.12),
+                    blurRadius: 24,
+                    offset: const Offset(0, -2),
                     spreadRadius: -8,
                   ),
                   BoxShadow(
-                    color: theme.brightness == Brightness.dark
-                        ? Colors.black.withValues(alpha: 0.3)
-                        : tokens.shadowColor.withValues(alpha: 0.5),
-                    blurRadius: 20,
+                    color: Colors.black.withValues(alpha: 0.28),
+                    blurRadius: 22,
                     offset: const Offset(0, 10),
                     spreadRadius: -14,
                   ),

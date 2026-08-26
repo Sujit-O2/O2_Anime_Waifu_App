@@ -44,20 +44,83 @@ extension _MainSettingsExtension on _ChatHomePageState {
     final tokens = context.appTokens;
     final primary = colors.primary;
     return SafeArea(
+      top: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-            child: Text('SETTINGS',
-                style: GoogleFonts.outfit(
-                    color: colors.onSurface,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 2)),
-          ),
+          // BEAST premium top header — glass pill, never compressed
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+            child: RepaintBoundary(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [tokens.panel.withValues(alpha: 0.94), tokens.panelElevated.withValues(alpha: 0.82)],
+                  ),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: primary.withValues(alpha: 0.14), width: 0.9),
+                  boxShadow: [
+                    BoxShadow(color: primary.withValues(alpha: 0.07), blurRadius: 18, spreadRadius: -8, offset: const Offset(0, 8)),
+                    BoxShadow(color: Colors.black.withValues(alpha: 0.16), blurRadius: 16, spreadRadius: -10, offset: const Offset(0, 6)),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(colors: [primary.withValues(alpha: 0.18), primary.withValues(alpha: 0.06)]),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: primary.withValues(alpha: 0.22), width: 0.8),
+                      ),
+                      child: Icon(Icons.settings_rounded, color: primary, size: 20),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('SETTINGS',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.outfit(color: colors.onSurface, fontSize: 15, fontWeight: FontWeight.w800, letterSpacing: 1.6)),
+                          const SizedBox(height: 1),
+                          Text('Control your waifu experience',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11, fontWeight: FontWeight.w500)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: primary.withValues(alpha: 0.10),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: primary.withValues(alpha: 0.18)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.auto_awesome_rounded, color: primary, size: 12),
+                          const SizedBox(width: 4),
+                          Text('BEAST',
+                              style: GoogleFonts.outfit(color: primary, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.8)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
             child: RepaintBoundary(child: _buildSettingsHero()),
           ),
           Expanded(
@@ -1975,7 +2038,42 @@ extension _MainSettingsExtension on _ChatHomePageState {
         subtitle: 'Auto-reply via SMS/WhatsApp on missed calls',
         value: cm.enabled,
         activeColor: accent,
-        onChanged: (v) => cm.setEnabled(v).then((_) => updateState(() {})),
+        onChanged: (v) async {
+          await cm.setEnabled(v);
+          if (v) {
+            // Make sure the native service is running and ask for permissions.
+            await AndroidBridge.instance.restartCallMonitor();
+            final granted = await cm.requestPermissions();
+            final needSettings = granted['android.permission.READ_CALL_LOG'] != true ||
+                granted['android.permission.SEND_SMS'] != true;
+            if (needSettings && mounted) {
+              // READ_CALL_LOG / SEND_SMS can be hard-restricted (Android 11+) —
+              // the system dialog can't grant them, so send the user to Settings.
+              final go = await showDialog<bool>(
+                context: context,
+                builder: (ctx) => AlertDialog(
+                  title: const Text('Permissions required'),
+                  content: const Text(
+                    'Call Monitor needs "Phone & call logs" and "SMS" access. '
+                    'On Android 11+ these are restricted — please enable them in App Settings, then come back.',
+                  ),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      child: const Text('Later'),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(ctx, true),
+                      child: const Text('Open Settings'),
+                    ),
+                  ],
+                ),
+              );
+              if (go == true) await AndroidBridge.instance.openAppSettings();
+            }
+          }
+          if (mounted) updateState(() {});
+        },
       ),
       if (cm.enabled) ...[
         Padding(
@@ -2114,13 +2212,40 @@ class _CallMonitorTestPanelState extends State<_CallMonitorTestPanel> {
     setState(() => _busy = true);
     try {
       final granted = await widget.cm.requestPermissions();
-      final allGranted = granted.values.every((v) => v);
+      final callLogOk = granted['android.permission.READ_CALL_LOG'] == true;
+      final smsOk = granted['android.permission.SEND_SMS'] == true;
+      if (!callLogOk || !smsOk) {
+        // READ_CALL_LOG / SEND_SMS can be hard-restricted (Android 11+) — drive
+        // the user to the app Settings screen where they can toggle them on.
+        if (!mounted) return;
+        final go = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('Permissions required'),
+            content: const Text(
+              'Call Monitor needs "Phone & call logs" and "SMS" access. '
+              'On Android 11+ these are restricted — please enable them in App Settings, then come back.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Later'),
+              ),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Open Settings'),
+              ),
+            ],
+          ),
+        );
+        if (go == true) await AndroidBridge.instance.openAppSettings();
+      }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(allGranted
+        content: Text((callLogOk && smsOk)
             ? '✅ All call-monitor permissions granted'
-            : 'Permissions: ${granted.entries.where((e) => e.value).map((e) => e.key.split('.').last).join(', ')}'),
-        backgroundColor: allGranted ? Colors.green : Colors.orange,
+            : 'Restricted permission — open Settings, enable it, then retry'),
+        backgroundColor: (callLogOk && smsOk) ? Colors.green : Colors.orange,
       ));
     } finally {
       if (mounted) setState(() => _busy = false);

@@ -405,6 +405,26 @@ class AndroidBridge {
     }
   }
 
+  /// (Re)starts the native CallMonitorService so it re-registers its
+  /// listeners/observers after permissions are granted.
+  Future<bool> restartCallMonitor() async {
+    try {
+      return await _channel.invokeMethod<bool>('restartCallMonitor') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Opens the app's system settings so the user can manually grant restricted
+  /// permissions (e.g. READ_CALL_LOG on Android 11+).
+  Future<bool> openAppSettings() async {
+    try {
+      return await _channel.invokeMethod<bool>('openCallMonitorSettings') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   // ── DND ─────────────────────────────────────────────────────────────────
 
   /// Returns true if Do Not Disturb is currently active.

@@ -5550,200 +5550,207 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
                     onTap: (i) => setState(() => _navIndex = i),
                     accentColor: theme.colorScheme.primary,
                   ),
-            appBar: AppBar(
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              scrolledUnderElevation: 0,
-              toolbarHeight: 60,
-              systemOverlayStyle: SystemUiOverlayStyle(
-                statusBarColor: Colors.transparent,
-                statusBarIconBrightness: theme.brightness == Brightness.dark
-                    ? Brightness.light
-                    : Brightness.dark,
-              ),
-              leadingWidth: 50,
-              leading: Builder(
-                builder: (ctx) => GestureDetector(
-                  behavior: HitTestBehavior.translucent,
-                  onTap: () {
-                    if (_hapticFeedbackEnabled) {
-                      HapticFeedback.selectionClick();
-                    }
-                    Scaffold.of(ctx).openDrawer();
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 8),
-                    child: Container(
-                      height: 40,
-                      width: 40,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            theme.colorScheme.primary.withValues(alpha: 0.15),
-                            theme.colorScheme.primary.withValues(alpha: 0.05),
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Material(
-                        color: Colors.transparent,
-                        borderRadius: BorderRadius.circular(12),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Icon(Icons.menu_rounded,
-                              color: primary, size: 22),
-                        ),
-                      ),
-                    ),
+            appBar: PreferredSize(
+              preferredSize: const Size.fromHeight(64),
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    MediaQuery.sizeOf(context).width < 380 ? 12 : 16,
+                    6,
+                    MediaQuery.sizeOf(context).width < 380 ? 12 : 16,
+                    0,
                   ),
-                ),
-              ),
-              title: GestureDetector(
-                behavior: HitTestBehavior.translucent,
-                onTap: () {
-                  if (_hapticFeedbackEnabled) {
-                    HapticFeedback.selectionClick();
-                  }
-                  _onTitleTap();
-                },
-                onLongPress: _openDevConfigSheet,
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        primary.withValues(alpha: 0.12),
-                        Colors.transparent,
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                        color: primary.withValues(alpha: 0.2), width: 1),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(4),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                      child: Container(
+                        height: 52,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
                         decoration: BoxDecoration(
-                          color: primary.withValues(alpha: 0.15),
-                          shape: BoxShape.circle,
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              tokens.panel.withValues(alpha: 0.92),
+                              tokens.panelElevated.withValues(alpha: 0.78),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(
+                            color: primary.withValues(alpha: 0.16),
+                            width: 0.9,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: primary.withValues(alpha: 0.08),
+                              blurRadius: 20,
+                              spreadRadius: -8,
+                              offset: const Offset(0, 8),
+                            ),
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.18),
+                              blurRadius: 16,
+                              spreadRadius: -10,
+                              offset: const Offset(0, 6),
+                            ),
+                          ],
                         ),
-                        child: Icon(Icons.favorite_rounded,
-                            size: 12, color: primary),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'ZERO TWO',
-                        style: GoogleFonts.outfit(
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.5,
-                          color: colors.onSurface,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              titleSpacing: 0,
-              centerTitle: true,
-              actions: [
-                // 🔥 Streak Badge — only show when streak >= 2
-                if (AffectionService.instance.streakDays >= 2)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8, bottom: 8),
-                    child: StreakBadge(
-                      streak: AffectionService.instance.streakDays,
-                    ),
-                  ),
-                const SizedBox(width: 4),
-                // Notification bell
-                GestureDetector(
-                  behavior: HitTestBehavior.translucent,
-                  onTap: () {
-                    if (_hapticFeedbackEnabled) {
-                      HapticFeedback.selectionClick();
-                    }
-                    setState(() {
-                      _navIndex = 1;
-                      _hasUnreadNotifs = false;
-                    });
-                  },
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: Container(
-                      height: 40,
-                      width: 40,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: _hasUnreadNotifs
-                              ? [
-                                  primary.withValues(alpha: 0.2),
-                                  primary.withValues(alpha: 0.1)
-                                ]
-                              : [tokens.panelElevated, tokens.panel],
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: _hasUnreadNotifs
-                              ? primary.withValues(alpha: 0.4)
-                              : tokens.outline.withValues(alpha: 0.3),
-                        ),
-                      ),
-                      child: Material(
-                        color: Colors.transparent,
-                        borderRadius: BorderRadius.circular(12),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Padding(
-                            padding: const EdgeInsets.all(8),
-                            child: Stack(
-                              clipBehavior: Clip.none,
-                              children: [
-                                Icon(
-                                    _hasUnreadNotifs
-                                        ? Icons.notifications_active_rounded
-                                        : Icons.notifications_outlined,
-                                    color: _hasUnreadNotifs
-                                        ? theme.colorScheme.primary
-                                        : theme.colorScheme.onSurface,
-                                    size: 22),
-                                if (_navIndex != 1 && _hasUnreadNotifs)
-                                  Positioned(
-                                    top: -3,
-                                    right: -3,
-                                    child: AnimatedOpacity(
-                                      opacity: _hasUnreadNotifs ? 1.0 : 0.0,
-                                      duration:
-                                          const Duration(milliseconds: 200),
-                                      child: Container(
-                                        width: 10,
-                                        height: 10,
-                                        decoration: BoxDecoration(
-                                          color: Colors.redAccent,
-                                          shape: BoxShape.circle,
-                                          border: Border.all(
-                                            color:
-                                                theme.scaffoldBackgroundColor,
-                                            width: 1.5,
+                        child: Row(
+                          children: [
+                            // Menu — frosted 42px
+                            Builder(
+                              builder: (ctx) => GestureDetector(
+                                onTap: () {
+                                  if (_hapticFeedbackEnabled) HapticFeedback.selectionClick();
+                                  Scaffold.of(ctx).openDrawer();
+                                },
+                                child: Container(
+                                  width: 42,
+                                  height: 42,
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        primary.withValues(alpha: 0.14),
+                                        primary.withValues(alpha: 0.06),
+                                      ],
+                                    ),
+                                    borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: primary.withValues(alpha: 0.18), width: 0.8),
+                                  ),
+                                  child: Icon(Icons.menu_rounded, color: primary, size: 20),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            // ZERO TWO — centered, flexible, never compressed
+                            Expanded(
+                              child: Center(
+                                child: GestureDetector(
+                                  onTap: () {
+                                    if (_hapticFeedbackEnabled) HapticFeedback.selectionClick();
+                                    _onTitleTap();
+                                  },
+                                  onLongPress: _openDevConfigSheet,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(
+                                        colors: [
+                                          primary.withValues(alpha: 0.13),
+                                          primary.withValues(alpha: 0.04),
+                                        ],
+                                      ),
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(color: primary.withValues(alpha: 0.18), width: 0.8),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.all(4),
+                                          decoration: BoxDecoration(
+                                            color: primary.withValues(alpha: 0.16),
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: Icon(Icons.favorite_rounded, size: 11, color: primary),
+                                        ),
+                                        const SizedBox(width: 7),
+                                        Flexible(
+                                          child: Text(
+                                            'ZERO TWO',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: GoogleFonts.outfit(
+                                              fontWeight: FontWeight.w800,
+                                              letterSpacing: 1.4,
+                                              color: colors.onSurface,
+                                              fontSize: 13.5,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            // Streak — hide text label on very narrow, keep pill
+                            if (AffectionService.instance.streakDays >= 2) ...[
+                              StreakBadge(streak: AffectionService.instance.streakDays),
+                              const SizedBox(width: 6),
+                            ],
+                            // Notif bell — 42px glass, never clipped
+                            GestureDetector(
+                              onTap: () {
+                                if (_hapticFeedbackEnabled) HapticFeedback.selectionClick();
+                                setState(() {
+                                  _navIndex = 1;
+                                  _hasUnreadNotifs = false;
+                                });
+                              },
+                              child: Container(
+                                width: 42,
+                                height: 42,
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    colors: _hasUnreadNotifs
+                                        ? [primary.withValues(alpha: 0.18), primary.withValues(alpha: 0.08)]
+                                        : [tokens.panelElevated.withValues(alpha: 0.9), tokens.panel.withValues(alpha: 0.85)],
+                                  ),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: _hasUnreadNotifs ? primary.withValues(alpha: 0.32) : tokens.outline.withValues(alpha: 0.22),
+                                    width: 0.8,
+                                  ),
+                                  boxShadow: _hasUnreadNotifs
+                                      ? [
+                                          BoxShadow(
+                                            color: primary.withValues(alpha: 0.22),
+                                            blurRadius: 14,
+                                            spreadRadius: -4,
+                                          )
+                                        ]
+                                      : null,
+                                ),
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    Icon(
+                                      _hasUnreadNotifs ? Icons.notifications_active_rounded : Icons.notifications_outlined,
+                                      color: _hasUnreadNotifs ? primary : colors.onSurface.withValues(alpha: 0.85),
+                                      size: 20,
+                                    ),
+                                    if (_navIndex != 1 && _hasUnreadNotifs)
+                                      Positioned(
+                                        top: 8,
+                                        right: 8,
+                                        child: Container(
+                                          width: 9,
+                                          height: 9,
+                                          decoration: BoxDecoration(
+                                            color: Colors.redAccent,
+                                            shape: BoxShape.circle,
+                                            border: Border.all(color: tokens.panelElevated, width: 1.4),
+                                            boxShadow: [
+                                              BoxShadow(color: Colors.redAccent.withValues(alpha: 0.5), blurRadius: 6),
+                                            ],
                                           ),
                                         ),
                                       ),
-                                    ),
-                                  ),
-                              ],
+                                  ],
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
                         ),
                       ),
                     ),
                   ),
                 ),
-              ],
+              ),
             ),
             body: Container(
               color: const Color(0xFF08000F), // Fallback dark background
