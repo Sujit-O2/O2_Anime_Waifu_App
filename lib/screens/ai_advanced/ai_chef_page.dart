@@ -67,7 +67,7 @@ class _AiChefPageState extends State<AiChefPage> with TickerProviderStateMixin {
           'Authorization': 'Bearer ${dotenv.env['GROQ_API_KEY'] ?? ''}'
         },
         body: jsonEncode({
-          'model': 'llama-3.3-70b-versatile',
+          'model': 'openai/gpt-oss-120b',
           'messages': [
             {'role': 'system', 'content': 'You are a professional chef. Generate detailed recipes with clear steps, ingredients list, cooking times, and tips. Format with emojis and clear sections.'},
             {'role': 'user', 'content': 'Create a $_selectedCuisine recipe ${_selectedDiet != 'None' ? '($_selectedDiet)' : ''} using these ingredients: ${_ingredientsCtrl.text.trim()}'}

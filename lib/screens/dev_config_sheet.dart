@@ -44,15 +44,16 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
   late final TextEditingController _ttsVoiceController;
   late final TextEditingController _brevoApiController;
 
-  // Popular Groq-compatible models shown as quick-pick chips
+  // Popular Groq-compatible models — default 120b first in all areas
   static const _quickModels = [
     'openai/gpt-oss-120b',
-    'qwen/qwen3-27b',
-    'llama-3.3-70b-versatile',
-    'meta-llama/llama-4-scout-17b-16e-instruct',
+    'openai/gpt-oss-20b',
     'meta-llama/llama-4-maverick-17b-128e-instruct',
-    'gemma2-9b-it',
-    'mixtral-8x7b-32768',
+    'meta-llama/llama-4-scout-17b-16e-instruct',
+    'llama-3.3-70b-versatile',
+    'qwen/qwen3-32b',
+    'moonshotai/kimi-k2-instruct',
+    'deepseek-r1-distill-llama-70b',
     'compound-beta',
   ];
 
@@ -239,7 +240,7 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
             ),
             _exampleBox(
               'API Key: gsk_xxx...\n'
-              'Model: openai/gpt-oss-120b\n'
+              'Model: meta-llama/llama-4-maverick-17b-128e-instruct\n'
               'URL: https://api.groq.com/openai/v1/chat/completions',
             ),
             const SizedBox(height: 8),
@@ -267,7 +268,7 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
               style: const TextStyle(color: Colors.white, fontSize: 13),
               decoration: _dec(
                 'Custom model name',
-                'Type any model ID, e.g. openai/gpt-oss-120b',
+                'Type any model ID, e.g. meta-llama/llama-4-maverick-17b-128e-instruct',
               ),
               onChanged: (_) => setState(() {}), // refresh chip highlight
             ),

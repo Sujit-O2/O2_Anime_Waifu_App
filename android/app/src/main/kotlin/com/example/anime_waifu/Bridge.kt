@@ -151,6 +151,8 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             "requestCallMonitorPermissions" -> requestCallMonitorPermissions(result)
             "restartCallMonitor" -> restartCallMonitor(result)
             "openCallMonitorSettings" -> openCallMonitorSettings(result)
+            "isNotificationListenerEnabled" -> result.success(isNotificationListenerEnabled())
+            "openNotificationListenerSettings" -> openNotificationListenerSettings(result)
             "setFocusModeBlockedApps" -> setFocusModeBlockedApps(call, result)
             "isAppBlockedByFocus" -> isAppBlockedByFocus(call, result)
             "getFocusModeBlockedApps" -> getFocusModeBlockedApps(result)
@@ -667,6 +669,33 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         try {
             val intent = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
                 data = android.net.Uri.parse("package:com.example.anime_waifu")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+            result.success(true)
+        } catch (_: Exception) {
+            result.success(false)
+        }
+    }
+
+    /** True if the user has granted Notification Listener access (needed for the
+     *  missed-call notification fallback). */
+    private fun isNotificationListenerEnabled(): Boolean {
+        return try {
+            val enabled = android.provider.Settings.Secure.getString(
+                context.contentResolver,
+                "enabled_notification_listeners"
+            )
+            enabled != null && enabled.contains(context.packageName)
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    /** Opens the system Notification Access settings screen. */
+    private fun openNotificationListenerSettings(result: MethodChannel.Result) {
+        try {
+            val intent = Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent)

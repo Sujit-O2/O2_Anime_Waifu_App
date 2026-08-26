@@ -71,7 +71,7 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with Ti
           'Authorization': 'Bearer ${dotenv.env['GROQ_API_KEY'] ?? ''}',
         },
         body: jsonEncode({
-          'model': 'llama-3.3-70b-versatile',
+          'model': 'openai/gpt-oss-120b',
           'messages': apiMessages,
           'temperature': 0.4,
           'max_tokens': 2000,

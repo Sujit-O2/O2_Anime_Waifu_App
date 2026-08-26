@@ -60,7 +60,7 @@ class _AiFashionStylistPageState extends State<AiFashionStylistPage>
           'Authorization': 'Bearer ${dotenv.env['GROQ_API_KEY'] ?? ''}'
         },
         body: jsonEncode({
-          'model': 'llama-3.3-70b-versatile',
+          'model': 'openai/gpt-oss-120b',
           'messages': [
             {'role': 'system', 'content': 'You are a trendy fashion stylist. Give outfit suggestions with specific pieces, colors, accessories, and style tips. Be creative and specific. Use emojis.'},
             {'role': 'user', 'content': 'Suggest a $_selectedOccasion outfit for $_selectedSeason. Description: ${_descCtrl.text.trim()}'}

@@ -71,7 +71,7 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
           'Content-Type': 'application/json',
         },
         body: jsonEncode({
-          'model': 'meta-llama/llama-4-scout-17b-16e-instruct',
+          'model': 'openai/gpt-oss-120b',
           'messages': [{
             'role': 'user',
             'content': [

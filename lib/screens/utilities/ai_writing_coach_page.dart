@@ -180,7 +180,7 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
         'Authorization': 'Bearer $apiKey',
       },
       body: jsonEncode({
-        'model': 'meta-llama/llama-4-scout-17b-16e-instruct',
+        'model': 'openai/gpt-oss-120b',
         'messages': [
           {'role': 'system', 'content': systemPrompt},
           {'role': 'user', 'content': text},

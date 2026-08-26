@@ -81,7 +81,7 @@ AI: $aiResponse
         Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
         headers: {'Authorization': 'Bearer $apiKey', 'Content-Type': 'application/json'},
         body: jsonEncode({
-          'model': 'openai/gpt-oss-120b', // Use for background memory extraction
+          'model': 'openai/gpt-oss-120b',
           'messages': [
             {'role': 'user', 'content': prompt}
           ],

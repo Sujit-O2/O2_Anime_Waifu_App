@@ -833,6 +833,7 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _textController = TextEditingController();
+  final FocusNode _chatFocusNode = FocusNode();
   late final AnimationController _animationController;
 
   bool get _isAutoListening => _vp.isAutoListening;
@@ -2855,6 +2856,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
     _animationController.dispose();
     _scrollController.dispose();
     _textController.dispose();
+    _chatFocusNode.dispose();
     _chatSearchController.dispose();
     _intentSub?.cancel();
     super.dispose();
@@ -6235,96 +6237,136 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   Widget _buildInputArea() {
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
+    final tokens = context.appTokens;
     final isListening = _speechService.listening;
     final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
-    final navBarPadding = MediaQuery.paddingOf(context).bottom;
+    final navPadding = MediaQuery.paddingOf(context).bottom;
+    final bottomInset = keyboardHeight > 0 ? 8.0 : (navPadding > 0 ? navPadding + 2 : 10.0);
 
     return GestureDetector(
       onHorizontalDragEnd: (d) {
-        if ((d.primaryVelocity ?? 0) < -400) _launchAssistantOverlay();
+        if ((d.primaryVelocity ?? 0) < -400) unawaited(_launchAssistantOverlay());
       },
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(8, 0, 8,
-            keyboardHeight > 0 ? 8 : (navBarPadding > 0 ? navBarPadding : 12)),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Image preview strip (kept from original)
-            if (_selectedImage != null)
-              TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0.0, end: 1.0),
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOutCubic,
-                builder: (context, value, child) => Transform.scale(
-                  scale: value,
-                  child: child,
-                ),
-                child: Padding(
-                  padding:
-                      const EdgeInsets.only(left: 14, right: 14, bottom: 8),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(16),
-                          child: Image.file(_selectedImage!,
-                              width: 72, height: 72, fit: BoxFit.cover),
-                        ),
-                        Positioned(
-                          top: -8,
-                          right: -8,
-                          child: GestureDetector(
-                            onTap: () {
-                              HapticFeedback.selectionClick();
-                              _removeSelectedImage();
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.all(4),
-                              decoration: BoxDecoration(
-                                color: theme.colorScheme.surface,
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.2),
-                                    blurRadius: 4,
-                                  ),
-                                ],
+      child: AnimatedPadding(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        padding: EdgeInsets.fromLTRB(0, 0, 0, bottomInset),
+        child: Container(
+          decoration: BoxDecoration(
+            // subtle top fade divider — sexy separation from chat
+            border: Border(
+              top: BorderSide(color: Colors.white.withValues(alpha: 0.06), width: 0.7),
+            ),
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Colors.black.withValues(alpha: 0.06), Colors.transparent],
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(0, 8, 0, 6),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // BEAST image preview — glass pill with 82x82 + accent remove
+                if (_selectedImage != null)
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0.0, end: 1.0),
+                    duration: const Duration(milliseconds: 320),
+                    curve: Curves.easeOutBack,
+                    builder: (context, v, child) => Transform.scale(scale: v, child: Opacity(opacity: v.clamp(0.0, 1.0), child: child)),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          padding: const EdgeInsets.all(5),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(colors: [primary.withValues(alpha: 0.14), Colors.white.withValues(alpha: 0.04)]),
+                            borderRadius: BorderRadius.circular(18),
+                            border: Border.all(color: primary.withValues(alpha: 0.18), width: 0.9),
+                            boxShadow: [BoxShadow(color: primary.withValues(alpha: 0.12), blurRadius: 14, spreadRadius: -6)],
+                          ),
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(13),
+                                child: Image.file(_selectedImage!, width: 82, height: 82, fit: BoxFit.cover),
                               ),
-                              child: Icon(Icons.close,
-                                  size: 14, color: theme.colorScheme.onSurface),
-                            ),
+                              Positioned(
+                                top: -8,
+                                right: -8,
+                                child: GestureDetector(
+                                  onTap: () { HapticFeedback.selectionClick(); _removeSelectedImage(); },
+                                  child: Container(
+                                    width: 26,
+                                    height: 26,
+                                    decoration: BoxDecoration(
+                                      gradient: LinearGradient(colors: [primary, const Color(0xFFFF6B9D)]),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(color: tokens.panelElevated, width: 1.6),
+                                      boxShadow: [BoxShadow(color: primary.withValues(alpha: 0.35), blurRadius: 10, spreadRadius: -2)],
+                                    ),
+                                    child: const Icon(Icons.close_rounded, size: 14, color: Colors.white),
+                                  ),
+                                ),
+                              ),
+                              Positioned(
+                                bottom: 4,
+                                left: 4,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withValues(alpha: 0.62),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(Icons.image_rounded, color: Colors.white.withValues(alpha: 0.85), size: 10),
+                                      const SizedBox(width: 4),
+                                      Text('Attached', style: GoogleFonts.outfit(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
+                      ),
                     ),
                   ),
+                // BEAST input bar — perfect alignment, buttery morph
+                RepaintBoundary(
+                  child: PremiumChatInputBar(
+                    controller: _textController,
+                    focusNode: _chatFocusNode,
+                    onSend: () => unawaited(_handleTextInput()),
+                    onMicTap: () => unawaited(_toggleManualMic()),
+                    onImagePick: () => unawaited(_pickImage()),
+                    onSurpriseMe: _fireSurpriseMe,
+                    onAssistantOverlay: () => unawaited(_launchAssistantOverlay()),
+                    hasImage: _selectedImage != null,
+                    isListening: isListening,
+                    isThinking: _isBusy || _isSubmittingText,
+                    accentColor: primary,
+                    smartReplies: _cp.quickReplies,
+                    onSmartReply: (reply) async {
+                      HapticFeedback.lightImpact();
+                      _cp.quickReplies = [];
+                      _textController.text = reply;
+                      final ctx = _messages.reversed.take(3).map((m) => m.content).join(' ');
+                      await SmartReplyService.instance.recordUsage(reply, ctx);
+                      unawaited(_handleTextInput());
+                    },
+                  ),
                 ),
-              ),
-            PremiumChatInputBar(
-              controller: _textController,
-              onSend: () => unawaited(_handleTextInput()),
-              onMicTap: () => unawaited(_toggleManualMic()),
-              onImagePick: () => unawaited(_pickImage()),
-              onSurpriseMe: _fireSurpriseMe,
-              onAssistantOverlay: () => unawaited(_launchAssistantOverlay()),
-              hasImage: _selectedImage != null,
-              isListening: isListening,
-              isThinking: _isBusy || _isSubmittingText,
-              accentColor: primary,
-              smartReplies: _cp.quickReplies,
-              onSmartReply: (reply) async {
-                HapticFeedback.lightImpact();
-                _cp.quickReplies = [];
-                _textController.text = reply;
-                final ctx =
-                    _messages.reversed.take(3).map((m) => m.content).join(' ');
-                await SmartReplyService.instance.recordUsage(reply, ctx);
-                unawaited(_handleTextInput());
-              },
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
