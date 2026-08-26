@@ -67,6 +67,18 @@ class MainActivity : AudioServiceFragmentActivity() {
         CallMonitorBridge.onMissedCall = null
     }
 
+    override fun onResume() {
+        super.onResume()
+        // (Re)start the call monitor whenever the app returns to the foreground
+        // (e.g. after the user granted READ_CALL_LOG in Settings) so it
+        // re-registers its listeners/observers with the new permissions.
+        try {
+            if (CallMonitorService.isEnabled(this)) {
+                CallMonitorService.start(this)
+            }
+        } catch (_: Exception) {}
+    }
+
     override fun onRequestPermissionsResult(
         requestCode: Int,
         permissions: Array<out String>,

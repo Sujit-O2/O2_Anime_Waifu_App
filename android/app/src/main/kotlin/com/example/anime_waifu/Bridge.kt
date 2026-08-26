@@ -149,6 +149,8 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             "isDndActive" -> isDndActive(result)
             "setCallMonitorEnabled" -> setCallMonitorEnabled(call, result)
             "requestCallMonitorPermissions" -> requestCallMonitorPermissions(result)
+            "restartCallMonitor" -> restartCallMonitor(result)
+            "openCallMonitorSettings" -> openCallMonitorSettings(result)
             "setFocusModeBlockedApps" -> setFocusModeBlockedApps(call, result)
             "isAppBlockedByFocus" -> isAppBlockedByFocus(call, result)
             "getFocusModeBlockedApps" -> getFocusModeBlockedApps(result)
@@ -628,6 +630,7 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         val perms = mutableListOf(
             Manifest.permission.READ_PHONE_STATE,
             Manifest.permission.READ_CALL_LOG,
+            Manifest.permission.READ_PHONE_NUMBERS,
             Manifest.permission.SEND_SMS
         )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -645,6 +648,32 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         Bridge.pendingPermResult = result
         Bridge.pendingPermPerms = perms
         ActivityCompat.requestPermissions(act, needed.toTypedArray(), Bridge.REQ_CALL_PERMS)
+    }
+
+    /** (Re)starts the native CallMonitorService so it re-registers its
+     *  listeners/observers after permissions are granted. */
+    private fun restartCallMonitor(result: MethodChannel.Result) {
+        try {
+            CallMonitorService.start(context)
+            result.success(true)
+        } catch (_: Exception) {
+            result.success(false)
+        }
+    }
+
+    /** Opens the app's system settings screen so the user can manually grant
+     *  restricted permissions (e.g. READ_CALL_LOG on Android 11+). */
+    private fun openCallMonitorSettings(result: MethodChannel.Result) {
+        try {
+            val intent = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = android.net.Uri.parse("package:com.example.anime_waifu")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+            result.success(true)
+        } catch (_: Exception) {
+            result.success(false)
+        }
     }
 
     private fun setFocusModeBlockedApps(call: MethodCall, result: MethodChannel.Result) {

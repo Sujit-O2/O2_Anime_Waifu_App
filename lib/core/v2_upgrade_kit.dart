@@ -5,6 +5,7 @@ import 'dart:ui';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/widgets/waifu_background.dart';
@@ -1181,62 +1182,81 @@ class FeaturePageV2 extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              // Header
+              // BEAST Header — glass pill, never compressed
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-                child: Row(
-                  children: <Widget>[
-                    GestureDetector(
-                      onTap: onBack,
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: tokens.panelMuted,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: tokens.outlineStrong,
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [tokens.panel.withValues(alpha: 0.92), tokens.panelElevated.withValues(alpha: 0.78)],
+                    ),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.14), width: 0.9),
+                    boxShadow: [
+                      BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.08), blurRadius: 18, spreadRadius: -8, offset: const Offset(0, 8)),
+                      BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 14, spreadRadius: -10),
+                    ],
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      GestureDetector(
+                        onTap: onBack,
+                        child: Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [theme.colorScheme.primary.withValues(alpha: 0.14), theme.colorScheme.primary.withValues(alpha: 0.06)],
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.18), width: 0.8),
                           ),
-                        ),
-                        child: Icon(
-                          Icons.arrow_back_ios_new,
-                          color: tokens.textMuted,
-                          size: 16,
+                          child: Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            color: Colors.white.withValues(alpha: 0.85),
+                            size: 18,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: theme.colorScheme.onSurface,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 1.5,
-                            ),
-                          ),
-                          if (subtitle != null)
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
                             Text(
-                              subtitle!,
+                              title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: tokens.textSoft,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
+                              style: GoogleFonts.outfit(
+                                color: theme.colorScheme.onSurface,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.4,
                               ),
                             ),
-                        ],
+                            if (subtitle != null)
+                              Text(
+                                subtitle!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.outfit(
+                                  color: tokens.textMuted,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
-                    ),
-                    if (actions != null) ...actions!,
-                  ],
+                      if (actions != null) ...[
+                        const SizedBox(width: 8),
+                        ...actions!,
+                      ],
+                    ],
+                  ),
                 ),
               ),
               // Content
