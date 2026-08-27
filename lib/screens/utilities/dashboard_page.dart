@@ -1,0 +1,349 @@
+import 'package:flutter/material.dart';
+import 'package:anime_waifu/services/integrations/auto_answer_service.dart';
+import 'package:anime_waifu/services/integrations/call_monitor_service.dart';
+import 'package:anime_waifu/services/launcher/android_bridge.dart';
+
+class DashboardPage extends StatefulWidget {
+  const DashboardPage({super.key});
+
+  @override
+  State<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends State<DashboardPage> {
+  final _cm = CallMonitorService.instance;
+  final _aa = AutoAnswerService.instance;
+
+  bool _cmEnabled = false;
+  Map<String, bool> _cmPerms = {};
+  bool _aaEnabled = false;
+  bool _aaAccessibility = false;
+  int _aaDelay = 1500;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _init();
+  }
+
+  Future<void> _init() async {
+    await _aa.initialize();
+    await _cm.initialize();
+    await _refresh();
+  }
+
+  Future<void> _refresh() async {
+    final cmEnabled = _cm.enabled;
+    final cmPerms = await _cm.permissionStatus();
+    final aaEnabled = _aa.enabled;
+    final aaAcc = await _aa.isAccessibilityEnabled();
+    if (mounted) {
+      setState(() {
+        _cmEnabled = cmEnabled;
+        _cmPerms = cmPerms;
+        _aaEnabled = aaEnabled;
+        _aaAccessibility = aaAcc;
+        _aaDelay = _aa.delayMs;
+      });
+    }
+  }
+
+  Future<void> _toggleCallMonitor(bool v) async {
+    setState(() => _busy = true);
+    try {
+      await _cm.setEnabled(v);
+      if (v) {
+        await AndroidBridge.instance.restartCallMonitor();
+        await _cm.requestPermissions();
+        final p = await _cm.permissionStatus();
+        final needLog = p['android.permission.READ_CALL_LOG'] != true;
+        final nl = await AndroidBridge.instance.isNotificationListenerEnabled();
+        if (needLog && !nl && mounted) {
+          final action = await showDialog<String>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              title: const Text('Call Monitor access'),
+              content: const Text(
+                'For full detection please enable "Phone & call logs" and "SMS" '
+                'in App Settings, or enable Notification Access as a backup.',
+              ),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(ctx, 'later'), child: const Text('Later')),
+                TextButton(onPressed: () => Navigator.pop(ctx, 'notif'), child: const Text('Notification Access')),
+                TextButton(onPressed: () => Navigator.pop(ctx, 'app'), child: const Text('App Settings')),
+              ],
+            ),
+          );
+          if (action == 'app') await AndroidBridge.instance.openAppSettings();
+          if (action == 'notif') await AndroidBridge.instance.openNotificationListenerSettings();
+        }
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+      await _refresh();
+    }
+  }
+
+  Future<void> _toggleAutoAnswer(bool v) async {
+    setState(() => _busy = true);
+    try {
+      await _aa.setEnabled(v);
+      if (v) {
+        final acc = await _aa.isAccessibilityEnabled();
+        if (!acc && mounted) {
+          final go = await showDialog<bool>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              title: const Text('Enable Auto-Answer'),
+              content: const Text(
+                'Auto-Answer uses an Accessibility Service to tap the dialer\'s '
+                'Answer button (Android blocks the direct API for 3rd-party apps). '
+                'Please enable the service in the next screen.',
+              ),
+              actions: [
+                TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Later')),
+                TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Open Accessibility')),
+              ],
+            ),
+          );
+          if (go == true) await _aa.requestPermissions();
+        }
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+      await _refresh();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Dashboard'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            onPressed: _busy ? null : _refresh,
+          ),
+        ],
+      ),
+      body: _busy && !_cmEnabled && !_aaEnabled
+          ? const Center(child: CircularProgressIndicator())
+          : ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                _StatusBanner(
+                  cmEnabled: _cmEnabled,
+                  aaEnabled: _aaEnabled,
+                  aaAccessibility: _aaAccessibility,
+                ),
+                const SizedBox(height: 16),
+                _CallMonitorCard(
+                  enabled: _cmEnabled,
+                  perms: _cmPerms,
+                  busy: _busy,
+                  onToggle: _toggleCallMonitor,
+                  onGrant: () async {
+                    await _cm.requestPermissions();
+                    if (mounted) await _refresh();
+                  },
+                ),
+                const SizedBox(height: 16),
+                _AutoAnswerCard(
+                  enabled: _aaEnabled,
+                  accessibility: _aaAccessibility,
+                  delayMs: _aaDelay,
+                  busy: _busy,
+                  onToggle: _toggleAutoAnswer,
+                  onOpenSettings: () => _aa.requestPermissions(),
+                  onDelay: (ms) async {
+                    await _aa.setDelayMs(ms);
+                    if (mounted) setState(() => _aaDelay = ms);
+                  },
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+class _StatusBanner extends StatelessWidget {
+  final bool cmEnabled;
+  final bool aaEnabled;
+  final bool aaAccessibility;
+  const _StatusBanner({
+    required this.cmEnabled,
+    required this.aaEnabled,
+    required this.aaAccessibility,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final active = <String>[];
+    if (cmEnabled) active.add('Call Monitor');
+    if (aaEnabled && aaAccessibility) active.add('Auto-Answer');
+    final text = active.isEmpty ? 'No call features active' : active.join('  •  ');
+    final color = active.isEmpty ? Colors.grey : Colors.green;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withOpacity(0.5)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.circle, color: color, size: 12),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(text, style: const TextStyle(fontWeight: FontWeight.w600)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CallMonitorCard extends StatelessWidget {
+  final bool enabled;
+  final Map<String, bool> perms;
+  final bool busy;
+  final ValueChanged<bool> onToggle;
+  final VoidCallback onGrant;
+  const _CallMonitorCard({
+    required this.enabled,
+    required this.perms,
+    required this.busy,
+    required this.onToggle,
+    required this.onGrant,
+  });
+
+  static const _labels = {
+    'android.permission.READ_PHONE_STATE': 'Phone',
+    'android.permission.READ_CALL_LOG': 'Call Log',
+    'android.permission.READ_PHONE_NUMBERS': 'Number',
+    'android.permission.SEND_SMS': 'SMS',
+    'android.permission.POST_NOTIFICATIONS': 'Notify',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final chips = _labels.entries.map((e) {
+      final ok = perms[e.key] == true;
+      return Chip(
+        label: Text(e.value),
+        backgroundColor: ok ? Colors.green.withOpacity(0.2) : Colors.red.withOpacity(0.2),
+        visualDensity: VisualDensity.compact,
+      );
+    }).toList();
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.call_missed_outgoing),
+                const SizedBox(width: 10),
+                const Expanded(child: Text('Call Monitor', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold))),
+                Switch(value: enabled, onChanged: busy ? null : onToggle),
+              ],
+            ),
+            const SizedBox(height: 8),
+            const Text('Auto-replies to missed calls via SMS.', style: TextStyle(color: Colors.grey)),
+            const SizedBox(height: 10),
+            Wrap(spacing: 6, runSpacing: 6, children: chips),
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: busy ? null : onGrant,
+                icon: const Icon(Icons.security),
+                label: const Text('Grant / Check Permissions'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AutoAnswerCard extends StatelessWidget {
+  final bool enabled;
+  final bool accessibility;
+  final int delayMs;
+  final bool busy;
+  final ValueChanged<bool> onToggle;
+  final VoidCallback onOpenSettings;
+  final ValueChanged<int> onDelay;
+  const _AutoAnswerCard({
+    required this.enabled,
+    required this.accessibility,
+    required this.delayMs,
+    required this.busy,
+    required this.onToggle,
+    required this.onOpenSettings,
+    required this.onDelay,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final accColor = accessibility ? Colors.green : Colors.orange;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.call_received),
+                const SizedBox(width: 10),
+                const Expanded(child: Text('Auto-Answer', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold))),
+                Switch(value: enabled, onChanged: busy ? null : onToggle),
+              ],
+            ),
+            const SizedBox(height: 8),
+            const Text('Automatically picks up incoming calls after a delay.', style: TextStyle(color: Colors.grey)),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Icon(Icons.verified_user, color: accColor, size: 16),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    accessibility ? 'Accessibility service: ON' : 'Accessibility service: OFF (tap to enable)',
+                    style: TextStyle(color: accColor, fontSize: 13),
+                  ),
+                ),
+                if (!accessibility)
+                  TextButton(onPressed: busy ? null : onOpenSettings, child: const Text('Enable')),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                const Text('Delay'),
+                Expanded(
+                  child: Slider(
+                    value: delayMs.toDouble(),
+                    min: 0,
+                    max: 10000,
+                    divisions: 20,
+                    label: '$delayMs ms',
+                    onChanged: (v) => onDelay(v.round()),
+                  ),
+                ),
+                Text('$delayMs ms', style: const TextStyle(fontSize: 12)),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

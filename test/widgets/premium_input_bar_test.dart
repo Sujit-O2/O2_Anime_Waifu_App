@@ -22,7 +22,7 @@ void main() {
       ),
     );
 
-    expect(find.byIcon(Icons.send_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_upward_rounded), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('chat_input_action_button')));
     await tester.pump();
@@ -56,7 +56,7 @@ void main() {
     controller.text = 'transcribed text';
     await tester.pump();
 
-    expect(find.byIcon(Icons.send_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_upward_rounded), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('chat_input_action_button')));
     await tester.pump();

@@ -149,10 +149,25 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             "isDndActive" -> isDndActive(result)
             "setCallMonitorEnabled" -> setCallMonitorEnabled(call, result)
             "requestCallMonitorPermissions" -> requestCallMonitorPermissions(result)
+            "checkCallMonitorPermissions" -> result.success(checkCallMonitorPermissions())
             "restartCallMonitor" -> restartCallMonitor(result)
             "openCallMonitorSettings" -> openCallMonitorSettings(result)
             "isNotificationListenerEnabled" -> result.success(isNotificationListenerEnabled())
             "openNotificationListenerSettings" -> openNotificationListenerSettings(result)
+            "isAccessibilityServiceEnabled" -> result.success(AutoAnswerAccessibilityService.isAccessibilityEnabled(context))
+            "openAccessibilitySettings" -> openAccessibilitySettings(result)
+            "setAutoAnswerEnabled" -> {
+                val on = call.argument<Boolean>("enabled") ?: false
+                context.getSharedPreferences("assistant_prefs", Context.MODE_PRIVATE)
+                    .edit().putBoolean("auto_answer_enabled", on).apply()
+                result.success(true)
+            }
+            "setAutoAnswerDelayMs" -> {
+                val ms = call.argument<Int>("ms") ?: 1500
+                context.getSharedPreferences("assistant_prefs", Context.MODE_PRIVATE)
+                    .edit().putLong("auto_answer_delay_ms", ms.toLong()).apply()
+                result.success(true)
+            }
             "setFocusModeBlockedApps" -> setFocusModeBlockedApps(call, result)
             "isAppBlockedByFocus" -> isAppBlockedByFocus(call, result)
             "getFocusModeBlockedApps" -> getFocusModeBlockedApps(result)
@@ -652,6 +667,23 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         ActivityCompat.requestPermissions(act, needed.toTypedArray(), Bridge.REQ_CALL_PERMS)
     }
 
+    /** Returns the current grant state for call-monitor permissions WITHOUT
+     *  prompting the user (used by the Dashboard to show status). */
+    private fun checkCallMonitorPermissions(): Map<String, Boolean> {
+        val act = Bridge.activityRef ?: return emptyMap()
+        val perms = listOf(
+            Manifest.permission.READ_PHONE_STATE,
+            Manifest.permission.READ_CALL_LOG,
+            Manifest.permission.READ_PHONE_NUMBERS,
+            Manifest.permission.SEND_SMS
+        ) + if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            listOf(Manifest.permission.POST_NOTIFICATIONS)
+        } else emptyList()
+        return perms.associateWith { p ->
+            ContextCompat.checkSelfPermission(act, p) == PackageManager.PERMISSION_GRANTED
+        }
+    }
+
     /** (Re)starts the native CallMonitorService so it re-registers its
      *  listeners/observers after permissions are granted. */
     private fun restartCallMonitor(result: MethodChannel.Result) {
@@ -696,6 +728,20 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
     private fun openNotificationListenerSettings(result: MethodChannel.Result) {
         try {
             val intent = Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+            result.success(true)
+        } catch (_: Exception) {
+            result.success(false)
+        }
+    }
+
+    /** Opens the system Accessibility settings screen (needed to enable the
+     *  auto-answer service). */
+    private fun openAccessibilitySettings(result: MethodChannel.Result) {
+        try {
+            val intent = Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent)

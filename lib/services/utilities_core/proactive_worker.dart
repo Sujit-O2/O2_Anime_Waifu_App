@@ -228,6 +228,7 @@ FlutterLocalNotificationsPlugin get _flutterLocalNotificationsPlugin {
   return _notifPlugin!;
 }
 
+// ignore: unused_element
 Future<void> _showNotification(String message) async {
   final flutterLocalNotificationsPlugin = _flutterLocalNotificationsPlugin;
 

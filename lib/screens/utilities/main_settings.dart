@@ -713,6 +713,8 @@ extension _MainSettingsExtension on _ChatHomePageState {
                     const SizedBox(height: 16),
                   ]),
                   const SizedBox(height: 16),
+                  _buildDashboardShortcut(context),
+                  const SizedBox(height: 16),
                   _buildCallMonitorSection(),
                   const SizedBox(height: 16),
                   _settingsSectionCard('ROUTINES & BEHAVIOR', [
@@ -1077,18 +1079,24 @@ extension _MainSettingsExtension on _ChatHomePageState {
                             const Icon(Icons.delete_outline,
                                 color: Colors.redAccent),
                             const SizedBox(width: 12),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('Delete All Chat',
-                                    style: GoogleFonts.outfit(
-                                        color: Colors.redAccent,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600)),
-                                Text('Clears conversation history',
-                                    style: GoogleFonts.outfit(
-                                        color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
-                              ],
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Delete All Chat',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.outfit(
+                                          color: Colors.redAccent,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600)),
+                                  Text('Clears conversation history',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.outfit(
+                                          color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -1111,19 +1119,25 @@ extension _MainSettingsExtension on _ChatHomePageState {
                             const Icon(Icons.notifications_off_outlined,
                                 color: Colors.orangeAccent),
                             const SizedBox(width: 12),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('Clear Notification History',
-                                    style: GoogleFonts.outfit(
-                                        color: Colors.orangeAccent,
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w600)),
-                                Text(
-                                    '${_notifHistory.length} notifications stored',
-                                    style: GoogleFonts.outfit(
-                                        color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
-                              ],
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Clear Notification History',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.outfit(
+                                          color: Colors.orangeAccent,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600)),
+                                  Text(
+                                      '${_notifHistory.length} notifications stored',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.outfit(
+                                          color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -2021,6 +2035,24 @@ extension _MainSettingsExtension on _ChatHomePageState {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildDashboardShortcut(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 8),
+      child: ListTile(
+        leading: const Icon(Icons.dashboard_rounded, color: Colors.cyanAccent),
+        title: const Text('Dashboard',
+            style: TextStyle(fontWeight: FontWeight.w600)),
+        subtitle: const Text('Call Monitor, Auto-Answer & live status in one place'),
+        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const DashboardPage()),
+          );
+        },
       ),
     );
   }

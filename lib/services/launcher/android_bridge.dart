@@ -405,6 +405,18 @@ class AndroidBridge {
     }
   }
 
+  /// Returns the current call-monitor permission grant state WITHOUT prompting.
+  Future<Map<String, bool>> checkCallMonitorPermissions() async {
+    try {
+      final result = await _channel.invokeMethod<Map<Object?, Object?>>(
+        'checkCallMonitorPermissions',
+      );
+      return result?.map((k, v) => MapEntry(k.toString(), v == true)) ?? {};
+    } catch (_) {
+      return {};
+    }
+  }
+
   /// (Re)starts the native CallMonitorService so it re-registers its
   /// listeners/observers after permissions are granted.
   Future<bool> restartCallMonitor() async {
@@ -439,6 +451,51 @@ class AndroidBridge {
   Future<bool> openNotificationListenerSettings() async {
     try {
       return await _channel.invokeMethod<bool>('openNotificationListenerSettings') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Whether the Auto-Answer Accessibility Service is enabled in system settings.
+  Future<bool> isAccessibilityServiceEnabled() async {
+    try {
+      return await _channel.invokeMethod<bool>('isAccessibilityServiceEnabled') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Opens the system Accessibility settings screen.
+  Future<bool> openAccessibilitySettings() async {
+    try {
+      return await _channel.invokeMethod<bool>('openAccessibilitySettings') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Enables/disables the app-level auto-answer toggle (the Accessibility
+  /// Service itself must also be enabled by the user in system settings).
+  Future<bool> setAutoAnswerEnabled(bool enabled) async {
+    try {
+      return await _channel.invokeMethod<bool>(
+            'setAutoAnswerEnabled',
+            {'enabled': enabled},
+          ) ??
+          false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Sets the auto-answer delay in milliseconds.
+  Future<bool> setAutoAnswerDelayMs(int ms) async {
+    try {
+      return await _channel.invokeMethod<bool>(
+            'setAutoAnswerDelayMs',
+            {'ms': ms},
+          ) ??
+          false;
     } catch (_) {
       return false;
     }
