@@ -71,27 +71,26 @@ class ChatHeaderArea extends StatelessWidget {
                     ? 'SYSTEM READY'
                     : apiKeyStatus.toUpperCase();
     final avatarCore = Container(
-      width: 78,
-      height: 78,
-      padding: const EdgeInsets.all(3),
+      width: 68,
+      height: 68,
+      padding: const EdgeInsets.all(2.5),
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: LinearGradient(
-          colors: [primary, const Color(0xFF00D1FF)],
+          colors: [primary, const Color(0xFFFF2D6F), const Color(0xFF00D1FF)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         boxShadow: [
           BoxShadow(
-            color: primary.withValues(
-                alpha: isListening || isSpeaking ? 0.6 : 0.35),
-            blurRadius: isListening || isSpeaking ? 36 : 28,
-            spreadRadius: isListening || isSpeaking ? 4 : 2,
+            color: primary.withValues(alpha: isListening || isSpeaking ? 0.55 : 0.28),
+            blurRadius: isListening || isSpeaking ? 28 : 18,
+            spreadRadius: isListening || isSpeaking ? 3 : 1,
           ),
           BoxShadow(
-            color: const Color(0xFF00D1FF).withValues(alpha: 0.18),
-            blurRadius: 44,
-            spreadRadius: 0,
+            color: const Color(0xFFFF2D6F).withValues(alpha: 0.14),
+            blurRadius: 32,
+            spreadRadius: -4,
           ),
         ],
       ),
@@ -101,14 +100,14 @@ class ChatHeaderArea extends StatelessWidget {
             assetPath: chatImageAsset,
             customPath: effectiveChatCustomPath,
           ),
-          width: 72,
-          height: 72,
+          width: 63,
+          height: 63,
           fit: BoxFit.cover,
           errorBuilder: (c, e, s) => Container(
-            width: 72,
-            height: 72,
+            width: 63,
+            height: 63,
             color: tokens.panelMuted,
-            child: Icon(Icons.person, color: tokens.textSoft, size: 34),
+            child: Icon(Icons.person, color: tokens.textSoft, size: 28),
           ),
         ),
       ),
@@ -136,10 +135,10 @@ class ChatHeaderArea extends StatelessWidget {
         );
       },
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, topInset, 14, 4),
+        padding: const EdgeInsets.fromLTRB(12, topInset, 12, 6),
         child: GlassCard(
           margin: EdgeInsets.zero,
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           glow: isListening || isSpeaking,
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -152,7 +151,7 @@ class ChatHeaderArea extends StatelessWidget {
                 },
                 child: avatarWidget,
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -226,47 +225,28 @@ class ChatHeaderArea extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 5),
                     Wrap(
-                      spacing: 4,
-                      runSpacing: 3,
+                      spacing: 5,
+                      runSpacing: 4,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 7, vertical: 2),
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
-                              colors: [
-                                Colors.pinkAccent.withValues(alpha: 0.20),
-                                Colors.pinkAccent.withValues(alpha: 0.08),
-                              ],
+                              colors: [Colors.pinkAccent.withValues(alpha: 0.16), Colors.pinkAccent.withValues(alpha: 0.06)],
                             ),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                                color: Colors.pinkAccent
-                                    .withValues(alpha: 0.45)),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.pinkAccent
-                                    .withValues(alpha: 0.15),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                                spreadRadius: 0,
-                              ),
-                            ],
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.32)),
+                            boxShadow: [BoxShadow(color: Colors.pinkAccent.withValues(alpha: 0.12), blurRadius: 8, offset: const Offset(0, 2))],
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.favorite,
-                                  color: Colors.pinkAccent, size: 9),
+                              const Icon(Icons.favorite_rounded, color: Colors.pinkAccent, size: 9),
                               const SizedBox(width: 3),
-                              Text(
-                                  '${AffectionService.instance.points} pts',
-                                  style: GoogleFonts.outfit(
-                                      color: Colors.pinkAccent,
-                                      fontSize: 9,
-                                      fontWeight: FontWeight.w700)),
+                              Text('${AffectionService.instance.points} pts',
+                                  style: GoogleFonts.outfit(color: Colors.pinkAccent, fontSize: 9, fontWeight: FontWeight.w700)),
                             ],
                           ),
                         ),
@@ -384,54 +364,28 @@ Widget _buildHeroStatusChip({
     builder: (context, value, _) {
       final isActive = value > 0.5;
       return AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOut,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(20),
           gradient: isActive
-              ? LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    accent.withValues(alpha: 0.28),
-                    accent.withValues(alpha: 0.12),
-                  ],
-                )
+              ? LinearGradient(colors: [accent.withValues(alpha: 0.22), accent.withValues(alpha: 0.08)])
               : null,
-          color: isActive
-              ? Colors.transparent
-              : tokens.panelMuted.withValues(alpha: 0.72),
+          color: isActive ? Colors.transparent : tokens.panelMuted.withValues(alpha: 0.68),
           border: Border.all(
-            color: Color.lerp(
-              tokens.outline,
-              accent.withValues(alpha: 0.8),
-              value,
-            )!,
-            width: 1,
+            color: Color.lerp(tokens.outline, accent.withValues(alpha: 0.70), value)!,
+            width: 0.9,
           ),
-          boxShadow: isActive
-              ? [
-                  BoxShadow(
-                    color: accent.withValues(alpha: 0.25 * value),
-                    blurRadius: 10,
-                    offset: const Offset(0, 2),
-                    spreadRadius: 0,
-                  ),
-                ]
-              : null,
+          boxShadow: isActive ? [BoxShadow(color: accent.withValues(alpha: 0.20 * value), blurRadius: 8, offset: const Offset(0, 2))] : null,
         ),
         child: Text(
           label,
           style: GoogleFonts.outfit(
-            color: Color.lerp(
-              tokens.textMuted,
-              accent,
-              value,
-            ),
-            fontSize: 9,
+            color: Color.lerp(tokens.textMuted, accent, value),
+            fontSize: 8.5,
             fontWeight: FontWeight.w700,
-            letterSpacing: 0.8,
+            letterSpacing: 0.7,
           ),
         ),
       );

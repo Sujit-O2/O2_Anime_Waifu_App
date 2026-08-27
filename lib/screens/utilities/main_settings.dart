@@ -2640,19 +2640,19 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
     final tokens = context.appTokens;
     return RepaintBoundary(
       child: Padding(
-        padding: const EdgeInsets.only(bottom: 18),
+        padding: const EdgeInsets.only(bottom: 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
           Padding(
-            padding: const EdgeInsets.only(left: 8, right: 8, bottom: 8, top: 4),
+            padding: const EdgeInsets.only(left: 6, right: 8, bottom: 7, top: 2),
             child: Row(
               children: [
                 Container(
-                  width: 4,
-                  height: 16,
+                  width: 3,
+                  height: 14,
                   decoration: BoxDecoration(
-                    color: theme.colorScheme.primary,
+                    gradient: LinearGradient(colors: [theme.colorScheme.primary, const Color(0xFFFF6B9D)]),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -2662,9 +2662,9 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.outfit(
-                          color: tokens.textSoft,
-                          fontSize: 11,
-                          letterSpacing: 1.2,
+                          color: tokens.textSoft.withValues(alpha: 0.95),
+                          fontSize: 10.5,
+                          letterSpacing: 1.3,
                           fontWeight: FontWeight.w800)),
                 ),
               ],
@@ -2673,27 +2673,27 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
           Container(
             decoration: BoxDecoration(
               gradient: tokens.glassGradient,
-              color: tokens.panel.withValues(alpha: 0.97),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: tokens.outlineStrong),
+              color: tokens.panel.withValues(alpha: 0.96),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: tokens.outlineStrong.withValues(alpha: 0.9)),
               boxShadow: [
                 BoxShadow(
-                  color: tokens.shadowColor,
-                  blurRadius: 18,
-                  offset: const Offset(0, 10),
+                  color: tokens.shadowColor.withValues(alpha: 0.9),
+                  blurRadius: 16,
+                  offset: const Offset(0, 8),
                   spreadRadius: -14,
                 ),
                 BoxShadow(
-                  color: theme.colorScheme.primary.withValues(alpha: 0.06),
-                  blurRadius: 14,
+                  color: theme.colorScheme.primary.withValues(alpha: 0.05),
+                  blurRadius: 16,
                   offset: const Offset(0, 4),
                   spreadRadius: -10,
                 ),
               ],
             ),
-            padding: const EdgeInsets.symmetric(vertical: 6),
+            padding: const EdgeInsets.symmetric(vertical: 5),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

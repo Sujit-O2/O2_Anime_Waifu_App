@@ -4,11 +4,18 @@ import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
+import android.Manifest
+import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.provider.ContactsContract
+import android.telephony.PhoneStateListener
+import android.telephony.TelephonyManager
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import androidx.core.content.ContextCompat
 
 /**
  * Auto-answers incoming calls by simulating a tap on the system dialer's
@@ -19,6 +26,10 @@ import android.view.accessibility.AccessibilityNodeInfo
  *   1. The app-level toggle (stored in shared prefs as AUTO_ANSWER_ENABLED).
  *   2. The user actually enabling this Accessibility Service in system settings.
  * The service only acts when BOTH are true.
+ *
+ * Optional: when CONTACTS_ONLY is on, only calls from saved contacts are
+ * answered. The ringing number is captured via a PhoneStateListener (needs
+ * READ_PHONE_NUMBERS) and matched against the device contacts (READ_CONTACTS).
  */
 class AutoAnswerAccessibilityService : AccessibilityService() {
 
@@ -26,12 +37,29 @@ class AutoAnswerAccessibilityService : AccessibilityService() {
     private val handler = Handler(Looper.getMainLooper())
     private var scheduledAnswer: Runnable? = null
     private var answeredThisCall = false
+    private var ringingNumber: String? = null
+    private var telephonyManager: TelephonyManager? = null
+
+    private val phoneStateListener = object : PhoneStateListener() {
+        override fun onCallStateChanged(state: Int, phoneNumber: String?) {
+            when (state) {
+                TelephonyManager.CALL_STATE_RINGING -> ringingNumber = phoneNumber
+                TelephonyManager.CALL_STATE_IDLE,
+                TelephonyManager.CALL_STATE_OFFHOOK -> {
+                    ringingNumber = null
+                    answeredThisCall = false
+                    cancelScheduled()
+                }
+            }
+        }
+    }
 
     companion object {
         private const val TAG = "AutoAnswerService"
         const val PREFS_NAME = "assistant_prefs"
         const val KEY_ENABLED = "auto_answer_enabled"
         const val KEY_DELAY_MS = "auto_answer_delay_ms"
+        const val KEY_CONTACTS_ONLY = "auto_answer_contacts_only"
 
         // Localized-ish keywords; covers en + a few common OEM labels.
         val ANSWER_KEYWORDS = listOf("answer", "accept", "pick up", "anu", "받", "응답", "atender")
@@ -44,6 +72,10 @@ class AutoAnswerAccessibilityService : AccessibilityService() {
         fun getDelayMs(context: Context): Long =
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
                 .getLong(KEY_DELAY_MS, 1500L)
+
+        fun isContactsOnly(context: Context): Boolean =
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getBoolean(KEY_CONTACTS_ONLY, false)
 
         /** True if the user has switched this service ON in system settings. */
         fun isAccessibilityEnabled(context: Context): Boolean {
@@ -74,6 +106,18 @@ class AutoAnswerAccessibilityService : AccessibilityService() {
         } catch (e: Exception) {
             Log.e(TAG, "onServiceConnected: ${e.message}")
         }
+        // Capture the ringing number for the contacts-only filter.
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_PHONE_STATE)
+            == PackageManager.PERMISSION_GRANTED
+        ) {
+            try {
+                telephonyManager =
+                    getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
+                telephonyManager?.listen(phoneStateListener, PhoneStateListener.LISTEN_CALL_STATE)
+            } catch (_: Exception) {
+                telephonyManager = null
+            }
+        }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -83,11 +127,9 @@ class AutoAnswerAccessibilityService : AccessibilityService() {
         }
         val root = rootInActiveWindow ?: return
         try {
-            // Detect the start of a new call screen → reset answered flag.
             if (isIncomingCallScreen(root)) {
-                if (!answeredThisCall) maybeScheduleAnswer(root)
+                if (!answeredThisCall) maybeScheduleAnswer()
             } else {
-                // Call screen gone → allow the next call to be answered.
                 answeredThisCall = false
                 cancelScheduled()
             }
@@ -99,26 +141,34 @@ class AutoAnswerAccessibilityService : AccessibilityService() {
     }
 
     private fun isIncomingCallScreen(root: AccessibilityNodeInfo): Boolean {
-        // Heuristic: the screen contains both an answer and a decline control.
         var hasAnswer = false
         var hasDecline = false
         fun walk(node: AccessibilityNodeInfo) {
             if (node.isClickable) {
                 val label = (node.text ?: node.contentDescription)?.toString().orEmpty()
                 val l = label.lowercase()
-                if (ANSWER_KEYWORDS.any { l.contains(it) }) hasAnswer = true
-                if (DECLINE_KEYWORDS.any { l.contains(it) }) hasDecline = true
+                if (ANSWER_KEYWORDS.any { l.contains(it) } || matchesAnswerId(node)) hasAnswer = true
+                if (DECLINE_KEYWORDS.any { l.contains(it) } || matchesDeclineId(node)) hasDecline = true
             }
             for (i in 0 until node.childCount) {
                 node.getChild(i)?.let { walk(it) }
             }
         }
         walk(root)
+        // Require an Answer control; the Decline control is a strong extra signal
+        // that this is genuinely an incoming-call screen (reduces false hits).
         return hasAnswer && hasDecline
     }
 
-    private fun maybeScheduleAnswer(root: AccessibilityNodeInfo) {
+    private fun maybeScheduleAnswer() {
         if (scheduledAnswer != null) return // already scheduled for this call
+
+        // Contacts-only filter: skip if the caller isn't a saved contact.
+        if (prefs.getBoolean(KEY_CONTACTS_ONLY, false) && !isContact(ringingNumber)) {
+            Log.i(TAG, "Contacts-only: skipping non-contact call ($ringingNumber)")
+            return
+        }
+
         val delay = getDelayMs(this)
         scheduledAnswer = Runnable {
             scheduledAnswer = null
@@ -143,7 +193,7 @@ class AutoAnswerAccessibilityService : AccessibilityService() {
             if (node.isClickable) {
                 val label = (node.text ?: node.contentDescription)?.toString().orEmpty()
                 val l = label.lowercase()
-                if (ANSWER_KEYWORDS.any { l.contains(it) }) {
+                if (ANSWER_KEYWORDS.any { l.contains(it) } || matchesAnswerId(node)) {
                     return node.performAction(AccessibilityNodeInfo.ACTION_CLICK)
                 }
             }
@@ -153,6 +203,34 @@ class AutoAnswerAccessibilityService : AccessibilityService() {
             return false
         }
         return walk(root)
+    }
+
+    private fun matchesAnswerId(node: AccessibilityNodeInfo): Boolean {
+        val id = node.viewIdResourceName?.lowercase() ?: return false
+        return id.contains("answer") || id.contains("accept") || id.contains("incoming")
+    }
+
+    private fun matchesDeclineId(node: AccessibilityNodeInfo): Boolean {
+        val id = node.viewIdResourceName?.lowercase() ?: return false
+        return id.contains("decline") || id.contains("reject") ||
+            id.contains("disconnect") || id.contains("hangup") || id.contains("hang_up")
+    }
+
+    private fun isContact(number: String?): Boolean {
+        if (number.isNullOrBlank()) return false
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_CONTACTS)
+            != PackageManager.PERMISSION_GRANTED
+        ) return false
+        return try {
+            val uri = Uri.withAppendedPath(
+                ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
+                Uri.encode(number)
+            )
+            contentResolver.query(uri, arrayOf(ContactsContract.PhoneLookup._ID), null, null, null)
+                ?.use { it.moveToFirst() } ?: false
+        } catch (_: Exception) {
+            false
+        }
     }
 
     private fun cancelScheduled() {
@@ -166,6 +244,11 @@ class AutoAnswerAccessibilityService : AccessibilityService() {
 
     override fun onDestroy() {
         cancelScheduled()
+        try {
+            telephonyManager?.listen(phoneStateListener, PhoneStateListener.LISTEN_NONE)
+        } catch (_: Exception) {
+        }
+        telephonyManager = null
         super.onDestroy()
     }
 }

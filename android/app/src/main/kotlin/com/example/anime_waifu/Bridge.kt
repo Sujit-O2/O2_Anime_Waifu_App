@@ -50,27 +50,38 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
 
         /** Request code for call-monitor permission grant. */
         const val REQ_CALL_PERMS = 9001
+        /** Request code for auto-answer permission grant. */
+        const val REQ_AA_PERMS = 9002
 
         private var pendingPermResult: MethodChannel.Result? = null
         private var pendingPermPerms: List<String>? = null
+        private var pendingAaResult: MethodChannel.Result? = null
+        private var pendingAaPerms: List<String>? = null
 
         /** Forward permission results from the host Activity to pending calls. */
         fun onRequestPermissionsResult(requestCode: Int, grantResults: IntArray) {
-            if (requestCode != REQ_CALL_PERMS) return
-            val result = pendingPermResult ?: return
-            val perms = pendingPermPerms ?: emptyList()
-            val act = activityRef
-            pendingPermResult = null
-            pendingPermPerms = null
-            result.success(
-                if (act != null) {
+            val act = activityRef ?: return
+            if (requestCode == REQ_CALL_PERMS) {
+                val result = pendingPermResult ?: return
+                val perms = pendingPermPerms ?: emptyList()
+                pendingPermResult = null
+                pendingPermPerms = null
+                result.success(
                     perms.associateWith { p ->
                         ContextCompat.checkSelfPermission(act, p) == PackageManager.PERMISSION_GRANTED
                     }
-                } else {
-                    emptyMap()
-                }
-            )
+                )
+            } else if (requestCode == REQ_AA_PERMS) {
+                val result = pendingAaResult ?: return
+                val perms = pendingAaPerms ?: emptyList()
+                pendingAaResult = null
+                pendingAaPerms = null
+                result.success(
+                    perms.associateWith { p ->
+                        ContextCompat.checkSelfPermission(act, p) == PackageManager.PERMISSION_GRANTED
+                    }
+                )
+            }
         }
 
         fun register(flutterEngine: FlutterEngine, context: Context, activity: Activity) {
@@ -167,6 +178,25 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
                 context.getSharedPreferences("assistant_prefs", Context.MODE_PRIVATE)
                     .edit().putLong("auto_answer_delay_ms", ms.toLong()).apply()
                 result.success(true)
+            }
+            "setAutoAnswerContactsOnly" -> {
+                val on = call.argument<Boolean>("enabled") ?: false
+                context.getSharedPreferences("assistant_prefs", Context.MODE_PRIVATE)
+                    .edit().putBoolean("auto_answer_contacts_only", on).apply()
+                result.success(true)
+            }
+            "requestAutoAnswerPermissions" -> requestAutoAnswerPermissions(result)
+            "simulateAutoAnswerMatch" -> {
+                val raw = call.argument<List<*>>("nodes")
+                val nodes = (raw ?: emptyList()).mapNotNull { it as? Map<*, *> }.map { m ->
+                    mapOf(
+                        "text" to (m["text"] as? String),
+                        "contentDescription" to (m["contentDescription"] as? String),
+                        "viewIdResourceName" to (m["viewIdResourceName"] as? String),
+                        "clickable" to (m["clickable"] as? Boolean ?: false)
+                    )
+                }
+                result.success(simulateAutoAnswerMatch(nodes))
             }
             "setFocusModeBlockedApps" -> setFocusModeBlockedApps(call, result)
             "isAppBlockedByFocus" -> isAppBlockedByFocus(call, result)
@@ -665,6 +695,69 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         Bridge.pendingPermResult = result
         Bridge.pendingPermPerms = perms
         ActivityCompat.requestPermissions(act, needed.toTypedArray(), Bridge.REQ_CALL_PERMS)
+    }
+
+    /** Requests READ_PHONE_NUMBERS + READ_CONTACTS (+ POST_NOTIFICATIONS) for the
+     *  auto-answer contacts-only filter. Returns a map of permission -> granted. */
+    private fun requestAutoAnswerPermissions(result: MethodChannel.Result) {
+        val act = Bridge.activityRef
+        if (act == null) {
+            result.success(emptyMap<String, Boolean>())
+            return
+        }
+        val perms = mutableListOf(
+            Manifest.permission.READ_PHONE_NUMBERS,
+            Manifest.permission.READ_CONTACTS
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            perms.add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        val needed = perms.filter {
+            ContextCompat.checkSelfPermission(act, it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (needed.isEmpty()) {
+            result.success(perms.associateWith { p ->
+                ContextCompat.checkSelfPermission(act, p) == PackageManager.PERMISSION_GRANTED
+            })
+            return
+        }
+        Bridge.pendingAaResult = result
+        Bridge.pendingAaPerms = perms
+        ActivityCompat.requestPermissions(act, needed.toTypedArray(), Bridge.REQ_AA_PERMS)
+    }
+
+    /**
+     * Runs the SAME answer-button matching logic used by AutoAnswerAccessibilityService
+     * against a caller-supplied list of nodes. Used by the in-app self-test so the
+     * matching can be validated without a real incoming call.
+     */
+    private fun simulateAutoAnswerMatch(nodes: List<Map<String, Any?>>): Map<String, Any?> {
+        val answerKw = AutoAnswerAccessibilityService.Companion.ANSWER_KEYWORDS
+        val declineKw = AutoAnswerAccessibilityService.Companion.DECLINE_KEYWORDS
+        var hasAnswer = false
+        var hasDecline = false
+        var answerIndex = -1
+        nodes.forEachIndexed { i, n ->
+            val clickable = n["clickable"] as? Boolean ?: false
+            if (!clickable) return@forEachIndexed
+            val text = (n["text"] as? String).orEmpty()
+            val cd = (n["contentDescription"] as? String).orEmpty()
+            val resId = (n["viewIdResourceName"] as? String).orEmpty().lowercase()
+            val label = (text + " " + cd).lowercase()
+            val isAns = answerKw.any { label.contains(it) } ||
+                resId.contains("answer") || resId.contains("accept") || resId.contains("incoming")
+            val isDec = declineKw.any { label.contains(it) } ||
+                resId.contains("decline") || resId.contains("reject") ||
+                resId.contains("disconnect") || resId.contains("hangup") || resId.contains("hang_up")
+            if (isAns) { hasAnswer = true; if (answerIndex == -1) answerIndex = i }
+            if (isDec) hasDecline = true
+        }
+        val incoming = hasAnswer && hasDecline
+        return mapOf(
+            "isIncomingCallScreen" to incoming,
+            "wouldAnswer" to (incoming && answerIndex >= 0),
+            "answerIndex" to answerIndex
+        )
     }
 
     /** Returns the current grant state for call-monitor permissions WITHOUT

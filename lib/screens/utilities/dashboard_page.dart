@@ -19,6 +19,7 @@ class _DashboardPageState extends State<DashboardPage> {
   bool _aaEnabled = false;
   bool _aaAccessibility = false;
   int _aaDelay = 1500;
+  bool _aaContactsOnly = false;
   bool _busy = false;
 
   @override
@@ -45,6 +46,7 @@ class _DashboardPageState extends State<DashboardPage> {
         _aaEnabled = aaEnabled;
         _aaAccessibility = aaAcc;
         _aaDelay = _aa.delayMs;
+        _aaContactsOnly = _aa.contactsOnly;
       });
     }
   }
@@ -154,9 +156,24 @@ class _DashboardPageState extends State<DashboardPage> {
                   enabled: _aaEnabled,
                   accessibility: _aaAccessibility,
                   delayMs: _aaDelay,
+                  contactsOnly: _aaContactsOnly,
                   busy: _busy,
                   onToggle: _toggleAutoAnswer,
+                  onContactsOnly: (v) async {
+                    setState(() => _busy = true);
+                    try {
+                      await _aa.setContactsOnly(v);
+                      if (mounted) setState(() => _aaContactsOnly = v);
+                    } finally {
+                      if (mounted) setState(() => _busy = false);
+                    }
+                  },
                   onOpenSettings: () => _aa.requestPermissions(),
+                  onSelfTest: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const AutoAnswerSelfTestPage(),
+                    ),
+                  ),
                   onDelay: (ms) async {
                     await _aa.setDelayMs(ms);
                     if (mounted) setState(() => _aaDelay = ms);
@@ -276,17 +293,23 @@ class _AutoAnswerCard extends StatelessWidget {
   final bool enabled;
   final bool accessibility;
   final int delayMs;
+  final bool contactsOnly;
   final bool busy;
   final ValueChanged<bool> onToggle;
+  final ValueChanged<bool> onContactsOnly;
   final VoidCallback onOpenSettings;
+  final VoidCallback onSelfTest;
   final ValueChanged<int> onDelay;
   const _AutoAnswerCard({
     required this.enabled,
     required this.accessibility,
     required this.delayMs,
+    required this.contactsOnly,
     required this.busy,
     required this.onToggle,
+    required this.onContactsOnly,
     required this.onOpenSettings,
+    required this.onSelfTest,
     required this.onDelay,
   });
 
@@ -323,6 +346,14 @@ class _AutoAnswerCard extends StatelessWidget {
                 if (!accessibility)
                   TextButton(onPressed: busy ? null : onOpenSettings, child: const Text('Enable')),
               ],
+            ),
+            const SizedBox(height: 6),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              title: const Text('Contacts only (skip unknown numbers)'),
+              value: contactsOnly,
+              onChanged: busy ? null : onContactsOnly,
             ),
             const SizedBox(height: 6),
             Row(
