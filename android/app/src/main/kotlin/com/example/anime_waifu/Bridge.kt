@@ -187,7 +187,7 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             }
             "requestAutoAnswerPermissions" -> requestAutoAnswerPermissions(result)
             "simulateAutoAnswerMatch" -> {
-                val raw = call.argument<List<*>>("nodes")
+                val raw = call.argument<List<Any>>("nodes")
                 val nodes = (raw ?: emptyList()).mapNotNull { it as? Map<*, *> }.map { m ->
                     mapOf(
                         "text" to (m["text"] as? String),

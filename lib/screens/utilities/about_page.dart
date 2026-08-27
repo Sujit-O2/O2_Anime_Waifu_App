@@ -1,5 +1,9 @@
 part of 'package:anime_waifu/main.dart';
 
+/// Tracks taps on the About "Version" chip. After 5 taps the in-app log viewer
+/// unlocks. Module-level so it survives the extension's build() rebuilds.
+final _logUnlockTaps = ValueNotifier<int>(0);
+
 extension _AboutPageExtension on _ChatHomePageState {
   Widget _buildAboutPage() {
     return Stack(
@@ -529,11 +533,33 @@ extension _AboutPageExtension on _ChatHomePageState {
                 Colors.pinkAccent,
               ),
               const SizedBox(width: 10),
-              _buildModernDevChip(
-                Icons.new_releases,
-                'Version',
-                'v17.0.2',
-                Colors.cyanAccent,
+              GestureDetector(
+                onTap: () {
+                  _logUnlockTaps.value++;
+                  if (_logUnlockTaps.value >= 5) {
+                    _logUnlockTaps.value = 0;
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const AppLogsPage(),
+                      ),
+                    );
+                  } else if (_logUnlockTaps.value >= 3) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Log viewer unlocks in ${5 - _logUnlockTaps.value} more taps…',
+                        ),
+                        duration: const Duration(seconds: 1),
+                      ),
+                    );
+                  }
+                },
+                child: _buildModernDevChip(
+                  Icons.new_releases,
+                  'Version',
+                  'v17.0.2',
+                  Colors.cyanAccent,
+                ),
               ),
             ],
           ),
