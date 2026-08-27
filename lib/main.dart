@@ -29,6 +29,7 @@ import 'package:anime_waifu/screens/media/manga_section_page.dart';
 import 'package:anime_waifu/screens/media/web_streamers_hub_page.dart';
  import 'package:anime_waifu/screens/utilities/daily_ritual_page.dart';
  import 'package:anime_waifu/screens/utilities/dashboard_page.dart';
+ import 'package:anime_waifu/screens/utilities/auto_answer_self_test_page.dart';
 import 'package:anime_waifu/screens/utilities/advanced_settings_page.dart';
 import 'package:anime_waifu/screens/utilities/animated_splash_screen.dart';
 import 'package:anime_waifu/screens/utilities/anime_section_page.dart';

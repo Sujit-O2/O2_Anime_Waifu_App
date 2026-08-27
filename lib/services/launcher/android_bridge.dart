@@ -501,6 +501,50 @@ class AndroidBridge {
     }
   }
 
+  /// Enables/disables the "contacts only" auto-answer filter.
+  Future<bool> setAutoAnswerContactsOnly(bool enabled) async {
+    try {
+      return await _channel.invokeMethod<bool>(
+            'setAutoAnswerContactsOnly',
+            {'enabled': enabled},
+          ) ??
+          false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Requests READ_PHONE_NUMBERS + READ_CONTACTS (+ notifications) for the
+  /// auto-answer contacts-only filter. Returns a map of permission -> granted.
+  Future<Map<String, bool>> requestAutoAnswerPermissions() async {
+    try {
+      final result = await _channel.invokeMethod<Map<Object?, Object?>>(
+        'requestAutoAnswerPermissions',
+      );
+      return result?.map((k, v) => MapEntry(k.toString(), v == true)) ?? {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  /// Runs the real auto-answer matching logic against a list of simulated nodes
+  /// (used by the in-app self-test). Each node: {text, contentDescription,
+  /// viewIdResourceName, clickable}. Returns {isIncomingCallScreen, wouldAnswer,
+  /// answerIndex}.
+  Future<Map<String, dynamic>> simulateAutoAnswerMatch(
+    List<Map<String, dynamic>> nodes,
+  ) async {
+    try {
+      final result = await _channel.invokeMethod<Map<Object?, Object?>>(
+        'simulateAutoAnswerMatch',
+        {'nodes': nodes},
+      );
+      return result?.map((k, v) => MapEntry(k.toString(), v)) ?? {};
+    } catch (_) {
+      return {};
+    }
+  }
+
   // ── DND ─────────────────────────────────────────────────────────────────
 
   /// Returns true if Do Not Disturb is currently active.
