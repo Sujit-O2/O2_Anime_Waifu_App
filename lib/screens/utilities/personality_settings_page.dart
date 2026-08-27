@@ -160,7 +160,7 @@ class _PersonalitySettingsPageState extends State<PersonalitySettingsPage> {
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(color: V2Theme.secondaryColor.withValues(alpha: 0.18)),
                             ),
-                            child: Icon(Icons.psychology_rounded, color: V2Theme.secondaryColor, size: 14),
+                            child: const Icon(Icons.psychology_rounded, color: V2Theme.secondaryColor, size: 14),
                           ),
                         ],
                       ),

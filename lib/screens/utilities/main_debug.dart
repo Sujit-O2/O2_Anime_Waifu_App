@@ -81,7 +81,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                         : Colors.redAccent,
                     icon: Icons.cloud_outlined,
                     extra:
-                        'Model: ${_devModelOverride.isNotEmpty ? _devModelOverride : "llama-4-scout"} | Busy: $_isBusy',
+                        'Model: ${_devModelOverride.isNotEmpty ? _devModelOverride : "openai/gpt-oss-120b"} | Busy: $_isBusy',
                   ),
 
                   _debugStatusCard(

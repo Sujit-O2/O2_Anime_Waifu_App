@@ -242,7 +242,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: V2Theme.primaryColor.withValues(alpha: 0.18)),
                         ),
-                        child: Icon(Icons.tune_rounded, color: V2Theme.primaryColor, size: 14),
+                        child: const Icon(Icons.tune_rounded, color: V2Theme.primaryColor, size: 14),
                       ),
                     ],
                   ),

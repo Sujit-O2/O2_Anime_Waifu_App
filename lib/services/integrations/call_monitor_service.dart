@@ -123,6 +123,10 @@ class CallMonitorService {
   Future<Map<String, bool>> requestPermissions() =>
       AndroidBridge.instance.requestCallMonitorPermissions();
 
+  /// Returns the current permission grant state without prompting the user.
+  Future<Map<String, bool>> permissionStatus() =>
+      AndroidBridge.instance.checkCallMonitorPermissions();
+
   /// Sends a plain test SMS to verify the SMS pipeline works end-to-end.
   Future<bool> sendTestSms(String number, String body) async {
     final clean = number.trim();
