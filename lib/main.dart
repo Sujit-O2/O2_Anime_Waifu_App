@@ -29,7 +29,8 @@ import 'package:anime_waifu/screens/media/manga_section_page.dart';
 import 'package:anime_waifu/screens/media/web_streamers_hub_page.dart';
  import 'package:anime_waifu/screens/utilities/daily_ritual_page.dart';
  import 'package:anime_waifu/screens/utilities/dashboard_page.dart';
- import 'package:anime_waifu/screens/utilities/auto_answer_self_test_page.dart';
+ import 'package:anime_waifu/screens/utilities/app_logs_page.dart';
+ import 'package:anime_waifu/services/app_log.dart';
 import 'package:anime_waifu/screens/utilities/advanced_settings_page.dart';
 import 'package:anime_waifu/screens/utilities/animated_splash_screen.dart';
 import 'package:anime_waifu/screens/utilities/anime_section_page.dart';
@@ -181,6 +182,7 @@ const Set<AppThemeMode> _activeThemeModes = {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  AppLog.instance.init();
   if (kDebugMode) {
     _installLayoutErrorDump();
     debugPrint('O2TRACE: main start');
@@ -212,16 +214,25 @@ Future<void> main() async {
   } catch (_) {}
 
   // ⚡ PERFORMANCE: Run app immediately — don't block on heavy services
-  runApp(const AppProviders(child: GestureControlOverlay(child: VoiceAiApp())));
-  if (kDebugMode) debugPrint('O2TRACE: runApp called');
+  runZonedGuarded(
+    () {
+      runApp(const AppProviders(child: GestureControlOverlay(child: VoiceAiApp())));
+      if (kDebugMode) debugPrint('O2TRACE: runApp called');
 
-  // 🔄 DEFERRED: Bootstrap everything else after first frame renders
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    _bootstrapAllServices().catchError((e, st) {
-      if (kDebugMode)
-        AppLogger.debug('Bootstrap', 'Service bootstrap failed: $e\n$st');
-    });
-  });
+      // 🔄 DEFERRED: Bootstrap everything else after first frame renders
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _bootstrapAllServices().catchError((e, st) {
+          if (kDebugMode)
+            AppLogger.debug('Bootstrap', 'Service bootstrap failed: $e\n$st');
+        });
+      });
+    },
+    (error, stack) {
+      // Catch async errors thrown inside the zone so they appear in the log
+      // viewer (works in release mode too).
+      AppLog.instance.record(LogLevel.error, 'Zone', '$error\n$stack');
+    },
+  );
 }
 
 Future<void> _bootstrapAllServices() async {
