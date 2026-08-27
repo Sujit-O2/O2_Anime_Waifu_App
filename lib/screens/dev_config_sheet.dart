@@ -268,7 +268,7 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
               style: const TextStyle(color: Colors.white, fontSize: 13),
               decoration: _dec(
                 'Custom model name',
-                'Type any model ID, e.g. meta-llama/llama-4-maverick-17b-128e-instruct',
+                'Type any model ID, e.g. openai/gpt-oss-120b',
               ),
               onChanged: (_) => setState(() {}), // refresh chip highlight
             ),
