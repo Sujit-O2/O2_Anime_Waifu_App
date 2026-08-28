@@ -5,11 +5,13 @@ extension _MainDebugExtension on _ChatHomePageState {
 
   Widget _buildDebugPage() {
     return SafeArea(
+      top: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          SizedBox(height: MediaQuery.paddingOf(context).top + 60),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 6),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 6),
             child: Text('DEBUG PANEL',
                 style: GoogleFonts.outfit(
                     color: Colors.white,

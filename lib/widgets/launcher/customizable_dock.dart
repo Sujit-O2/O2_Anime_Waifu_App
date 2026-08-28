@@ -203,21 +203,20 @@ class _CustomizableDockState extends State<CustomizableDock>
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 12, vertical: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
                       colors: [
-                        Colors.white.withValues(alpha: 0.10),
-                        Colors.white.withValues(alpha: 0.03),
+                        Colors.white.withValues(alpha: 0.11),
+                        Colors.white.withValues(alpha: 0.04),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(28),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.12),
-                      width: 0.8,
+                      color: const Color(0xFF8B5CF6).withValues(alpha: 0.14),
+                      width: 0.9,
                     ),
                   ),
                   child: _buildDockBar(),

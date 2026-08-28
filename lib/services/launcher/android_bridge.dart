@@ -714,6 +714,75 @@ class AndroidBridge {
       return -1;
     }
   }
+
+  // ── Phone Black Box ────────────────────────────────────────────────────────
+
+  /// Start the foreground telemetry-recording service.
+  Future<bool> startBlackBox() async {
+    try {
+      return await _channel.invokeMethod<bool>('startBlackBox') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Stop the foreground telemetry-recording service.
+  Future<bool> stopBlackBox() async {
+    try {
+      await _channel.invokeMethod('stopBlackBox');
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Whether the telemetry-recording service is currently running.
+  Future<bool> isBlackBoxRunning() async {
+    try {
+      return await _channel.invokeMethod<bool>('isBlackBoxRunning') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// The most recent snapshot, or an empty map if nothing is recorded yet.
+  Future<Map<String, dynamic>> getBlackBoxLast() async {
+    try {
+      final r = await _channel.invokeMethod('getBlackBoxLast');
+      return Map<String, dynamic>.from(r ?? {});
+    } catch (_) {
+      return {};
+    }
+  }
+
+  /// Query snapshots in [fromMs, toMs], downsampled to at most [maxPoints].
+  Future<List<Map<String, dynamic>>> queryBlackBox({
+    required int fromMs,
+    required int toMs,
+    int maxPoints = 600,
+  }) async {
+    try {
+      final r = await _channel.invokeMethod<List>('queryBlackBox', {
+        'from': fromMs,
+        'to': toMs,
+        'maxPoints': maxPoints,
+      });
+      if (r == null) return [];
+      return r.map((e) => Map<String, dynamic>.from(e)).toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  /// Delete the local telemetry log.
+  Future<bool> clearBlackBox() async {
+    try {
+      await _channel.invokeMethod('clearBlackBox');
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

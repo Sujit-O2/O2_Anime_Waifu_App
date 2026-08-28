@@ -42,8 +42,10 @@ extension _AboutPageExtension on _ChatHomePageState {
         ),
         const Positioned.fill(child: _AboutFireflyLayer()),
         SafeArea(
+          top: false,
           child: Column(
             children: [
+              SizedBox(height: MediaQuery.paddingOf(context).top + 60),
               _AboutAnimatedItem(index: 0, child: _buildAboutHeader()),
               _AboutAnimatedItem(index: 1, child: _buildHorizontalDivider()),
               Expanded(
@@ -533,7 +535,11 @@ extension _AboutPageExtension on _ChatHomePageState {
                 Colors.pinkAccent,
               ),
               const SizedBox(width: 10),
-              GestureDetector(
+              _buildModernDevChip(
+                Icons.new_releases,
+                'Version',
+                'v17.0.2',
+                Colors.cyanAccent,
                 onTap: () {
                   _logUnlockTaps.value++;
                   if (_logUnlockTaps.value >= 5) {
@@ -554,12 +560,6 @@ extension _AboutPageExtension on _ChatHomePageState {
                     );
                   }
                 },
-                child: _buildModernDevChip(
-                  Icons.new_releases,
-                  'Version',
-                  'v17.0.2',
-                  Colors.cyanAccent,
-                ),
               ),
             ],
           ),
@@ -572,6 +572,16 @@ extension _AboutPageExtension on _ChatHomePageState {
               const SizedBox(width: 8),
               _buildStatChip(Icons.emoji_events, '${AffectionService.instance.level}', 'Level'),
             ],
+          ),
+          const SizedBox(height: 16),
+          Center(
+            child: Text(
+              '🔧 Tip: tap the "Version" chip above 5 times to open live App Logs',
+              style: GoogleFonts.outfit(
+                color: Colors.cyanAccent.withValues(alpha: 0.7),
+                fontSize: 11,
+              ),
+            ),
           ),
           const SizedBox(height: 16),
           InkWell(
@@ -755,44 +765,48 @@ extension _AboutPageExtension on _ChatHomePageState {
     IconData icon,
     String label,
     String value,
-    Color color,
-  ) {
+    Color color, {
+    VoidCallback? onTap,
+  }) {
     return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withValues(alpha: 0.2)),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: color, size: 16),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.54),
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: color.withValues(alpha: 0.2)),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, color: color, size: 16),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.54),
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                  Text(
-                    value,
-                    style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                    Text(
+                      value,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
