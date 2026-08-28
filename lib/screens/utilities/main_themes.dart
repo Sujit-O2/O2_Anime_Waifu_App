@@ -67,14 +67,16 @@ class _ThemesPageState extends State<ThemesPage> {
     final tokens = context.appTokens;
 
     return SafeArea(
+      top: false,
       child: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         cacheExtent: 250,
         slivers: [
+          SliverToBoxAdapter(child: SizedBox(height: MediaQuery.paddingOf(context).top + 60)),
           // ── Header ────────────────────────────────────────────────────
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
               child: Column(
                 children: [
                   Text('ATMOSPHERE',
