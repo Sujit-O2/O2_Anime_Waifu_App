@@ -215,6 +215,11 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
                 result.success(queryBlackBox(from, to, max))
             }
             "clearBlackBox" -> { clearBlackBox(); result.success(true) }
+            "getAutoAnswerAnsweredCount" -> {
+                val n = context.getSharedPreferences("assistant_prefs", Context.MODE_PRIVATE)
+                    .getInt("auto_answer_answered_count", 0)
+                result.success(n)
+            }
             "simulateAutoAnswerMatch" -> {
                 val raw = call.argument<List<Any>>("nodes")
                 val nodes = (raw ?: emptyList()).mapNotNull { it as? Map<*, *> }.map { m ->

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
@@ -17,6 +18,7 @@ class CallMonitorService {
   static const _prefDelay = 'call_monitor_delay_v1';
   static const _prefRespectDnd = 'call_monitor_respect_dnd_v1';
   static const _prefLogChat = 'call_monitor_log_chat_v1';
+  static const _prefReplies = 'call_monitor_replies_v1';
 
   bool _initialized = false;
   StreamSubscription<BridgeEvent>? _eventSub;
@@ -28,6 +30,9 @@ class CallMonitorService {
   int _delaySec = 0;
   bool _respectDnd = true;
   bool _logChat = true;
+  final List<Map<String, dynamic>> _replies = [];
+  int get repliesCount => _replies.length;
+  List<Map<String, dynamic>> get replies => List.unmodifiable(_replies);
 
   bool _contactsPermissionCached = false;
   bool _contactsPermGranted = false;
@@ -50,6 +55,14 @@ class CallMonitorService {
 
     _prefs = await SharedPreferences.getInstance();
     _loadPrefs();
+
+    final raw = _prefs?.getString(_prefReplies);
+    if (raw != null) {
+      try {
+        final list = jsonDecode(raw) as List;
+        _replies.addAll(list.map((e) => Map<String, dynamic>.from(e)));
+      } catch (_) {}
+    }
 
     _eventSub = AndroidBridge.instance.events.listen(
       (event) {
@@ -148,7 +161,32 @@ class CallMonitorService {
       body: message,
     );
     if (_logChat) unawaited(_logToChat(clean, clean, message));
+    _recordReply(clean, clean, message);
     return smsSent;
+  }
+
+  void _recordReply(String name, String number, String message) {
+    _replies.add({
+      't': DateTime.now().millisecondsSinceEpoch,
+      'name': name,
+      'number': number,
+      'message': message,
+    });
+    if (_replies.length > 50) _replies.removeAt(0);
+    _saveReplies();
+  }
+
+  Future<void> _saveReplies() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.setString(_prefReplies, jsonEncode(_replies));
+    } catch (_) {}
+  }
+
+  Future<void> clearReplies() async {
+    _replies.clear();
+    final p = await SharedPreferences.getInstance();
+    await p.setString(_prefReplies, jsonEncode(_replies));
   }
 
   Future<void> _handleMissedCall(Map<String, dynamic> data) async {
@@ -226,6 +264,7 @@ class CallMonitorService {
       body: message,
     );
     debugPrint('CallMonitor: SMS sent=$smsSent to $number');
+    _recordReply(callerName, number, message);
 
     // Only open WhatsApp if user explicitly chose 'whatsapp' style
     if (_style == 'whatsapp') {
