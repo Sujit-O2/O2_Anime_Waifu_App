@@ -783,6 +783,15 @@ class AndroidBridge {
       return false;
     }
   }
+
+  /// Number of calls the Auto-Answer accessibility service has auto-answered.
+  Future<int> getAutoAnswerAnsweredCount() async {
+    try {
+      return await _channel.invokeMethod<int>('getAutoAnswerAnsweredCount') ?? 0;
+    } catch (_) {
+      return 0;
+    }
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════

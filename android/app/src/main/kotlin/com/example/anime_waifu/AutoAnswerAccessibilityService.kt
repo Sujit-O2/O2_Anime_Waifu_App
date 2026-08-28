@@ -77,6 +77,7 @@ class AutoAnswerAccessibilityService : AccessibilityService() {
         const val KEY_ENABLED = "auto_answer_enabled"
         const val KEY_DELAY_MS = "auto_answer_delay_ms"
         const val KEY_CONTACTS_ONLY = "auto_answer_contacts_only"
+        const val KEY_ANSWERED = "auto_answer_answered_count"
 
         // Localized-ish keywords; covers en + a few common OEM labels.
         val ANSWER_KEYWORDS = listOf("answer", "accept", "pick up", "anu", "받", "응답", "atender")
@@ -199,9 +200,10 @@ class AutoAnswerAccessibilityService : AccessibilityService() {
             r?.let {
                 try {
                     if (clickAnswer(it)) {
-                        answeredThisCall = true
-                        Log.i(TAG, "Auto-answered incoming call")
-                    }
+                         answeredThisCall = true
+                         incrementAnswered()
+                         Log.i(TAG, "Auto-answered incoming call")
+                     }
                 } finally {
                     it.recycle()
                 }
@@ -258,6 +260,15 @@ class AutoAnswerAccessibilityService : AccessibilityService() {
     private fun cancelScheduled() {
         scheduledAnswer?.let { handler.removeCallbacks(it) }
         scheduledAnswer = null
+    }
+
+    private fun incrementAnswered() {
+        try {
+            val p = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val n = p.getInt(KEY_ANSWERED, 0) + 1
+            p.edit().putInt(KEY_ANSWERED, n).apply()
+        } catch (_: Exception) {
+        }
     }
 
     private fun enableSpeakerphone(on: Boolean) {
