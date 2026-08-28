@@ -5,7 +5,8 @@
 <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
     tools:ignore="ProtectedPermissions" />
 <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
-<uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
 <uses-permission android:name="android.permission.INTERNET" />
 <uses-permission android:name="android.permission.SPEECH_RECOGNITION" />
 <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
@@ -309,6 +310,14 @@
              app cannot hold, so startForeground() would throw. -->
         <service
             android:name=".CallMonitorService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- Phone Black Box: foreground service that continuously records local
+             telemetry (battery/CPU/RAM/network/storage/temperature/screen/...) -->
+        <service
+            android:name=".BlackBoxService"
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
