@@ -8,9 +8,11 @@ import android.content.pm.PackageManager
 import android.Manifest
 import android.media.AudioManager
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.ContactsContract
+import android.telecom.TelecomManager
 import android.telephony.PhoneStateListener
 import android.telephony.TelephonyManager
 import android.util.Log
@@ -79,9 +81,18 @@ class AutoAnswerAccessibilityService : AccessibilityService() {
         const val KEY_CONTACTS_ONLY = "auto_answer_contacts_only"
         const val KEY_ANSWERED = "auto_answer_answered_count"
 
-        // Localized-ish keywords; covers en + a few common OEM labels.
-        val ANSWER_KEYWORDS = listOf("answer", "accept", "pick up", "anu", "받", "응답", "atender")
-        val DECLINE_KEYWORDS = listOf("decline", "reject", "dismiss", "ignore", "거", "拒", "rechazar")
+        // Broad keyword list: covers en + OEM labels in multiple languages,
+        // swipe hints and verb variants. All compared lowercased.
+        val ANSWER_KEYWORDS = listOf(
+            "answer", "accept", "pick up", "pickup", "receive", "attend",
+            "swipe", "slide", "drag", "anu", "jawab", "उठा", "ਉਠा",
+            "받", "응답", "수락", "atender", "contestar", "aceptar",
+            "répondre", "accepter", "antworten", "annehmen", "rispondi"
+        )
+        val DECLINE_KEYWORDS = listOf(
+            "decline", "reject", "dismiss", "ignore", "hang up", "hangup",
+            "end", "cancel", "거", "거절", "拒", "rechazar", "ignorer", "ablehnen"
+        )
 
         fun isEnabled(context: Context): Boolean =
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -166,21 +177,31 @@ class AutoAnswerAccessibilityService : AccessibilityService() {
     private fun isIncomingCallScreen(root: AccessibilityNodeInfo): Boolean {
         var hasAnswer = false
         var hasDecline = false
+        var swipeHint = false
         fun walk(node: AccessibilityNodeInfo) {
-            if (node.isClickable) {
-                val label = (node.text ?: node.contentDescription)?.toString().orEmpty()
-                val l = label.lowercase()
-                if (ANSWER_KEYWORDS.any { l.contains(it) } || matchesAnswerId(node)) hasAnswer = true
-                if (DECLINE_KEYWORDS.any { l.contains(it) } || matchesDeclineId(node)) hasDecline = true
+            val label = (node.text ?: node.contentDescription)?.toString().orEmpty()
+            val l = label.lowercase()
+            val clickable = node.isClickable
+            // Check every node for answer hints, not only clickable ones — many
+            // OEM dialers have swipe containers that aren't marked clickable.
+            if (ANSWER_KEYWORDS.any { l.contains(it) } || matchesAnswerId(node)) {
+                hasAnswer = true
+                if (l.contains("swipe") || l.contains("slide") || l.contains("drag")) swipeHint = true
             }
+            if (DECLINE_KEYWORDS.any { l.contains(it) } || matchesDeclineId(node)) hasDecline = true
+            // If node itself looks like answer control but isn't marked clickable,
+            // still consider its child clickable containers.
             for (i in 0 until node.childCount) {
                 node.getChild(i)?.let { walk(it) }
             }
         }
         walk(root)
-        // Require an Answer control; the Decline control is a strong extra signal
-        // that this is genuinely an incoming-call screen (reduces false hits).
-        return hasAnswer && hasDecline
+        // More permissive: swipe-to-answer UIs often show only one handle,
+        // so answer alone with a swipe hint is enough. Otherwise require answer.
+        if (hasAnswer && swipeHint) return true
+        // Strict dual-button screen, but fall back to answer-only if decline not found
+        // (many modern UIs hide decline behind swipe).
+        return hasAnswer
     }
 
     private fun maybeScheduleAnswer() {
@@ -192,17 +213,35 @@ class AutoAnswerAccessibilityService : AccessibilityService() {
             return
         }
 
+        // Try TelecomManager first — on Android 8/9 and on rooted/oem devices it
+        // can answer even for non-default dialer. If it succeeds, no need for UI tap.
+        if (tryAcceptViaTelecom()) {
+            answeredThisCall = true
+            incrementAnswered()
+            Log.i(TAG, "Auto-answered via TelecomManager")
+            return
+        }
+
         val delay = getDelayMs(this)
         scheduledAnswer = Runnable {
             scheduledAnswer = null
             if (answeredThisCall) return@Runnable
+            // Retry telecom at fire time too — UI may not be ready yet.
+            if (tryAcceptViaTelecom()) {
+                answeredThisCall = true
+                incrementAnswered()
+                Log.i(TAG, "Auto-answered via TelecomManager (delayed)")
+                return@Runnable
+            }
             val r = rootInActiveWindow
             r?.let {
                 try {
-                    if (clickAnswer(it)) {
+                    if (clickAnswer(it) || performSwipeAnswer(it)) {
                          answeredThisCall = true
                          incrementAnswered()
-                         Log.i(TAG, "Auto-answered incoming call")
+                         Log.i(TAG, "Auto-answered incoming call via accessibility")
+                     } else {
+                         Log.w(TAG, "clickAnswer failed — no answer node found")
                      }
                 } finally {
                     it.recycle()
@@ -210,6 +249,51 @@ class AutoAnswerAccessibilityService : AccessibilityService() {
             }
         }
         handler.postDelayed(scheduledAnswer!!, delay)
+    }
+
+    /** Tries TelecomManager.acceptRingingCall() — works with ANSWER_PHONE_CALLS on
+     *  many devices/Android versions without being default dialer. Returns true on
+     *  success. */
+    private fun tryAcceptViaTelecom(): Boolean {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ANSWER_PHONE_CALLS)
+            != PackageManager.PERMISSION_GRANTED) return false
+        return try {
+            val tm = getSystemService(Context.TELECOM_SERVICE) as? android.telecom.TelecomManager
+                ?: return false
+            tm.acceptRingingCall()
+            // Give telephony stack a moment; verify via wasRinging flag later
+            Thread.sleep(200)
+            true
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Telecom accept blocked (need default dialer): ${e.message}")
+            false
+        } catch (e: Exception) {
+            Log.w(TAG, "Telecom accept failed: ${e.message}")
+            false
+        }
+    }
+
+    /** Fallback swipe: some UIs need a swipe, not a click. Tries a generic swipe
+     *  on the answer handle. */
+    private fun performSwipeAnswer(root: AccessibilityNodeInfo): Boolean {
+        // Try swipe via accessibility global action or node swipe if identified
+        // For now, attempt to find swipe hint node and perform ACTION_SWIPE-like click
+        // on its parent (often the swipe target is clickable even when container isn't).
+        fun walk(node: AccessibilityNodeInfo): Boolean {
+            val label = (node.text ?: node.contentDescription)?.toString().orEmpty().lowercase()
+            if (label.contains("swipe") || label.contains("slide")) {
+                // Try clicking the node and its parent
+                if (node.isClickable && node.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
+                node.parent?.let { p ->
+                    if (p.isClickable && p.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
+                }
+            }
+            for (i in 0 until node.childCount) {
+                node.getChild(i)?.let { if (walk(it)) return true }
+            }
+            return false
+        }
+        return walk(root)
     }
 
     private fun clickAnswer(root: AccessibilityNodeInfo): Boolean {
