@@ -84,59 +84,66 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
       backgroundColor: const Color(0xF008000F),
       body: Column(
         children: [
-          // Header
+          // BEAST Header — glass pill
           Padding(
-            padding: EdgeInsets.fromLTRB(20, topPadding + 16, 20, 12),
-            child: Row(
-              children: [
-                GestureDetector(
-                  onTap: () => widget.onClose != null ? widget.onClose!() : Navigator.of(context).pop(),
-                  child: Container(
-                    width: 48,
-                    height: 48,
+            padding: EdgeInsets.fromLTRB(16, topPadding + 12, 16, 10),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0.08), Colors.white.withValues(alpha: 0.04)]),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.14), width: 0.9),
+                boxShadow: [BoxShadow(color: const Color(0xFF8B5CF6).withValues(alpha: 0.08), blurRadius: 18, spreadRadius: -8)],
+              ),
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: () => widget.onClose != null ? widget.onClose!() : Navigator.of(context).pop(),
+                    child: Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF8B5CF6).withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.18), width: 0.8),
+                      ),
+                      child: Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white.withValues(alpha: 0.85), size: 20),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'All Apps',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.outfit(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700, letterSpacing: 0.2),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(12),
+                      color: const Color(0xFF8B5CF6).withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.18)),
                     ),
-                    child: Icon(
-                      Icons.keyboard_arrow_down_rounded,
-                      color: Colors.white.withValues(alpha: 0.7),
-                      size: 22,
-                    ),
+                    child: Text('${_allApps.length}', style: GoogleFonts.orbitron(color: const Color(0xFF8B5CF6).withValues(alpha: 0.9), fontSize: 11, fontWeight: FontWeight.w700)),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'All Apps',
-                    style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-                Text(
-                  '${_allApps.length}',
-                  style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.4),
-                    fontSize: 13,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
 
-          // Search Bar
+          // BEAST Search — liquid glass pill
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Container(
-              height: 44,
+              height: 46,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.06),
-                borderRadius: BorderRadius.circular(14),
+                gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0.07), Colors.white.withValues(alpha: 0.04)]),
+                borderRadius: BorderRadius.circular(18),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.08),
+                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.14),
+                  width: 0.9,
                 ),
               ),
               child: Row(

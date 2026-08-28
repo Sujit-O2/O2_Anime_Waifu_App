@@ -1574,60 +1574,78 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
         children: [
           SectionHeader(
             label: 'Widgets',
-            trailing: GestureDetector(
-              onTap: _openCustomizeSheet,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.06),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF8B5CF6).withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.14)),
+                  ),
+                  child: Text('${order.length}', style: GoogleFonts.orbitron(color: const Color(0xFF8B5CF6).withValues(alpha: 0.9), fontSize: 10, fontWeight: FontWeight.w700)),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.tune_rounded, color: Colors.white.withValues(alpha: 0.45), size: 12),
-                    const SizedBox(width: 4),
-                    Text('Edit', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.6), fontSize: 11, fontWeight: FontWeight.w600)),
-                  ],
+                const SizedBox(width: 8),
+                GestureDetector(
+                  onTap: _openCustomizeSheet,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(colors: [const Color(0xFFFF2D6F).withValues(alpha: 0.14), const Color(0xFF8B5CF6).withValues(alpha: 0.10)]),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.08), width: 0.8),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.tune_rounded, color: Color(0xFF8B5CF6), size: 12),
+                        const SizedBox(width: 4),
+                        Text('Edit', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.75), fontSize: 11, fontWeight: FontWeight.w700)),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
           if (order.isEmpty)
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+              padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
               decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0.04), Colors.white.withValues(alpha: 0.02)]),
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0.06), Colors.white.withValues(alpha: 0.03)]),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: Colors.white.withValues(alpha: 0.08), width: 0.9),
+                boxShadow: [BoxShadow(color: const Color(0xFF8B5CF6).withValues(alpha: 0.06), blurRadius: 18, spreadRadius: -10)],
               ),
               child: GestureDetector(
                 onTap: _openCustomizeSheet,
                 child: Column(
                   children: [
                     Container(
-                      width: 40,
-                      height: 40,
+                      width: 48,
+                      height: 48,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(colors: [const Color(0xFF8B5CF6).withValues(alpha: 0.15), const Color(0xFFFF2D6F).withValues(alpha: 0.10)]),
-                        borderRadius: BorderRadius.circular(12),
+                        gradient: LinearGradient(colors: [const Color(0xFFFF2D6F).withValues(alpha: 0.16), const Color(0xFF8B5CF6).withValues(alpha: 0.12)]),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
                       ),
-                      child: Icon(Icons.widgets_rounded, color: Colors.white.withValues(alpha: 0.6), size: 20),
+                      child: Icon(Icons.auto_awesome_rounded, color: Colors.white.withValues(alpha: 0.85), size: 22),
                     ),
-                    const SizedBox(height: 10),
-                    Text('No widgets yet', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13, fontWeight: FontWeight.w600)),
-                    const SizedBox(height: 4),
-                    Text('Tap to add widgets — make it yours, Darling ♡', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.4), fontSize: 11), textAlign: TextAlign.center),
                     const SizedBox(height: 12),
+                    Text('No widgets yet', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.85), fontSize: 14, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 4),
+                    Text('Tap to add widgets — make it yours, Darling ♡', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.45), fontSize: 11), textAlign: TextAlign.center),
+                    const SizedBox(height: 14),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(colors: [Color(0xFFFF2D6F), Color(0xFF8B5CF6)]),
                         borderRadius: BorderRadius.circular(12),
+                        boxShadow: [BoxShadow(color: const Color(0xFFFF2D6F).withValues(alpha: 0.28), blurRadius: 14, spreadRadius: -4)],
                       ),
-                      child: Text('Add Widgets', style: GoogleFonts.outfit(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+                      child: Text('Add Widgets', style: GoogleFonts.outfit(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
                     ),
                   ],
                 ),
