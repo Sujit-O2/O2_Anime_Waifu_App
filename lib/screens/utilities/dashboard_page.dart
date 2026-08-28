@@ -30,6 +30,9 @@ class _DashboardPageState extends State<DashboardPage> {
   int _aiCalls = 0;
   int _aiHandled = 0;
   int _aiTransferred = 0;
+  int _aiMessages = 0;
+  int _cmReplies = 0;
+  int _aaAnswered = 0;
   bool _bbRunning = false;
   bool _busy = false;
 
@@ -53,6 +56,7 @@ class _DashboardPageState extends State<DashboardPage> {
     final aaEnabled = _aa.enabled;
     final aaAcc = await _aa.isAccessibilityEnabled();
     final bbRunning = await BlackBoxService.instance.isRunning();
+    final aaAnswered = await AndroidBridge.instance.getAutoAnswerAnsweredCount();
     if (mounted) {
       setState(() {
         _cmEnabled = cmEnabled;
@@ -66,6 +70,9 @@ class _DashboardPageState extends State<DashboardPage> {
         _aiCalls = _ai.callsToday;
         _aiHandled = _ai.handled;
         _aiTransferred = _ai.transferred;
+        _aiMessages = _ai.messagesCount;
+        _cmReplies = _cm.repliesCount;
+        _aaAnswered = aaAnswered;
         _bbRunning = bbRunning;
       });
     }
@@ -183,11 +190,13 @@ class _DashboardPageState extends State<DashboardPage> {
                   enabled: _cmEnabled,
                   perms: _cmPerms,
                   busy: _busy,
+                  replies: _cmReplies,
                   onToggle: _toggleCallMonitor,
                   onGrant: () async {
                     await _cm.requestPermissions();
                     if (mounted) await _refresh();
                   },
+                  onViewReplies: _showReplies,
                 ),
                 const SizedBox(height: 16),
                 _AutoAnswerCard(
@@ -195,6 +204,7 @@ class _DashboardPageState extends State<DashboardPage> {
                   accessibility: _aaAccessibility,
                   delayMs: _aaDelay,
                   contactsOnly: _aaContactsOnly,
+                  answered: _aaAnswered,
                   busy: _busy,
                   onToggle: _toggleAutoAnswer,
                   onContactsOnly: (v) async {
@@ -224,8 +234,10 @@ class _DashboardPageState extends State<DashboardPage> {
                   calls: _aiCalls,
                   handled: _aiHandled,
                   transferred: _aiTransferred,
+                  messages: _aiMessages,
                   busy: _busy,
                   onToggle: _toggleAi,
+                  onViewMessages: _showMessages,
                 ),
                 const SizedBox(height: 16),
                 _BlackBoxCard(
@@ -238,6 +250,79 @@ class _DashboardPageState extends State<DashboardPage> {
             ),
     );
   }
+
+  void _showReplies() {
+    final items = _cm.replies.reversed.take(30).map((r) {
+      final t = DateTime.fromMillisecondsSinceEpoch(r['t'] as int);
+      final name = r['name'] as String? ?? '';
+      final msg = r['message'] as String? ?? '';
+      return '${_hhmmLocal(t)} · $name\n$msg';
+    }).toList();
+    _showLogSheet('Auto-reply log', items, onClear: () async {
+      await _cm.clearReplies();
+      if (mounted) await _refresh();
+    });
+  }
+
+  void _showMessages() {
+    final items = _ai.messages.reversed.take(30).map((m) {
+      final t = DateTime.fromMillisecondsSinceEpoch(m['t'] as int);
+      final text = m['text'] as String? ?? '';
+      return '${_hhmmLocal(t)}\n$text';
+    }).toList();
+    _showLogSheet('Messages taken by Receptionist', items);
+  }
+
+  void _showLogSheet(String title, List<String> items, {VoidCallback? onClear}) {
+    showModalBottomSheet(
+      context: context,
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(title,
+                      style: const TextStyle(
+                          fontSize: 18, fontWeight: FontWeight.bold)),
+                ),
+                if (onClear != null)
+                  TextButton(
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      onClear();
+                    },
+                    child: const Text('Clear'),
+                  ),
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Close'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Expanded(
+              child: items.isEmpty
+                  ? const Center(
+                      child: Text('Nothing yet.',
+                          style: TextStyle(color: Colors.grey)))
+                  : ListView.separated(
+                      itemCount: items.length,
+                      separatorBuilder: (_, __) => const Divider(),
+                      itemBuilder: (_, i) => Text(items[i],
+                          style: const TextStyle(fontSize: 13, height: 1.4)),
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _hhmmLocal(DateTime d) =>
+      '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
 }
 
 class _BlackBoxCard extends StatelessWidget {
@@ -327,14 +412,18 @@ class _CallMonitorCard extends StatelessWidget {
   final bool enabled;
   final Map<String, bool> perms;
   final bool busy;
+  final int replies;
   final ValueChanged<bool> onToggle;
   final VoidCallback onGrant;
+  final VoidCallback onViewReplies;
   const _CallMonitorCard({
     required this.enabled,
     required this.perms,
     required this.busy,
+    required this.replies,
     required this.onToggle,
     required this.onGrant,
+    required this.onViewReplies,
   });
 
   static const _labels = {
@@ -375,6 +464,14 @@ class _CallMonitorCard extends StatelessWidget {
             const SizedBox(height: 10),
             Wrap(spacing: 6, runSpacing: 6, children: chips),
             const SizedBox(height: 10),
+            Row(
+              children: [
+                _Stat('Replies', replies),
+                const Spacer(),
+                TextButton(onPressed: onViewReplies, child: const Text('View')),
+              ],
+            ),
+            const SizedBox(height: 6),
             Align(
               alignment: Alignment.centerRight,
               child: TextButton.icon(
@@ -395,6 +492,7 @@ class _AutoAnswerCard extends StatelessWidget {
   final bool accessibility;
   final int delayMs;
   final bool contactsOnly;
+  final int answered;
   final bool busy;
   final ValueChanged<bool> onToggle;
   final ValueChanged<bool> onContactsOnly;
@@ -406,6 +504,7 @@ class _AutoAnswerCard extends StatelessWidget {
     required this.accessibility,
     required this.delayMs,
     required this.contactsOnly,
+    required this.answered,
     required this.busy,
     required this.onToggle,
     required this.onContactsOnly,
@@ -473,6 +572,8 @@ class _AutoAnswerCard extends StatelessWidget {
                 Text('$delayMs ms', style: const TextStyle(fontSize: 12)),
               ],
             ),
+            const SizedBox(height: 8),
+            _Stat('Auto-answered', answered),
           ],
         ),
       ),
@@ -486,16 +587,20 @@ class _AiReceptionistCard extends StatelessWidget {
   final int calls;
   final int handled;
   final int transferred;
+  final int messages;
   final bool busy;
   final ValueChanged<bool> onToggle;
+  final VoidCallback onViewMessages;
   const _AiReceptionistCard({
     required this.enabled,
     required this.status,
     required this.calls,
     required this.handled,
     required this.transferred,
+    required this.messages,
     required this.busy,
     required this.onToggle,
+    required this.onViewMessages,
   });
 
   static const _statusLabel = {
@@ -551,6 +656,12 @@ class _AiReceptionistCard extends StatelessWidget {
                 _Stat('Calls', calls),
                 _Stat('AI handled', handled),
                 _Stat('Transferred', transferred),
+                _Stat('Msgs', messages),
+                if (messages > 0)
+                  TextButton(
+                    onPressed: onViewMessages,
+                    child: const Text('View'),
+                  ),
               ],
             ),
           ],
