@@ -115,6 +115,9 @@ class LauncherNotificationListenerService : NotificationListenerService() {
     private fun isDialerPackage(pkg: String): Boolean {
         val lower = pkg.lowercase()
         return lower.contains("dialer") || lower.contains("com.android.phone") ||
+            lower.contains("telecom") || lower.contains("incallui") ||
+            lower.contains("server.telecom") || lower.contains("google.android.dialer") ||
+            lower.contains("samsung") && lower.contains("call") ||
             lower.contains("call") || lower.contains("contacts")
     }
 

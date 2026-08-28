@@ -258,12 +258,15 @@ class CallMonitorService {
     final message = await _generateMissedCallMessage(callerName, number);
     if (message.isEmpty) return;
 
-    // Send SMS silently
+    // Send REAL SMS via the phone's SIM (SmsManager) — not just in-app storage
     final smsSent = await AndroidBridge.instance.sendSms(
       number: number,
       body: message,
     );
-    debugPrint('CallMonitor: SMS sent=$smsSent to $number');
+    debugPrint('CallMonitor: SMS sent=$smsSent to $number via SmsManager (body=${message.length} chars)');
+    if (!smsSent) {
+      debugPrint('CallMonitor: SMS FAILED — likely SEND_SMS permission not granted. User must grant via Dashboard > Grant / Check Permissions');
+    }
     _recordReply(callerName, number, message);
 
     // Only open WhatsApp if user explicitly chose 'whatsapp' style

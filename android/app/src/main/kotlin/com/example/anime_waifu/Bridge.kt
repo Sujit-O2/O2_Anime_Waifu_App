@@ -592,20 +592,43 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
 
     @Suppress("DEPRECATION")
     private fun sendSms(call: MethodCall, result: MethodChannel.Result) {
+        val number = (call.argument<String>("number") ?: "").trim()
+        val body = (call.argument<String>("body") ?: "").trim()
+        if (number.isEmpty() || body.isEmpty()) {
+            result.success(false)
+            return
+        }
+        // Must have SEND_SMS runtime permission — return false so Dart can prompt
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS)
+            != PackageManager.PERMISSION_GRANTED) {
+            android.util.Log.w("Bridge", "sendSms: SEND_SMS not granted")
+            result.success(false)
+            return
+        }
         try {
             val smsManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 context.getSystemService(SmsManager::class.java)
             } else {
                 SmsManager.getDefault()
             }
-            smsManager?.sendTextMessage(
-                call.argument<String>("number") ?: "",
-                null,
-                call.argument<String>("body") ?: "",
-                null, null
-            )
+            if (smsManager == null) {
+                result.success(false)
+                return
+            }
+            // Use multipart for messages >160 chars — prevents silent truncation
+            if (body.length > 160) {
+                val parts = smsManager.divideMessage(body)
+                smsManager.sendMultipartTextMessage(number, null, parts, null, null)
+            } else {
+                smsManager.sendTextMessage(number, null, body, null, null)
+            }
+            android.util.Log.i("Bridge", "SMS sent to $number (${body.length} chars)")
             result.success(true)
         } catch (e: SecurityException) {
+            android.util.Log.w("Bridge", "sendSms SecurityException: ${e.message}")
+            result.success(false)
+        } catch (e: Exception) {
+            android.util.Log.e("Bridge", "sendSms failed: ${e.message}", e)
             result.success(false)
         }
     }
@@ -712,7 +735,8 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             Manifest.permission.READ_PHONE_STATE,
             Manifest.permission.READ_CALL_LOG,
             Manifest.permission.READ_PHONE_NUMBERS,
-            Manifest.permission.SEND_SMS
+            Manifest.permission.SEND_SMS,
+            Manifest.permission.ANSWER_PHONE_CALLS
         )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             perms.add(Manifest.permission.POST_NOTIFICATIONS)
@@ -802,7 +826,8 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             Manifest.permission.READ_PHONE_STATE,
             Manifest.permission.READ_CALL_LOG,
             Manifest.permission.READ_PHONE_NUMBERS,
-            Manifest.permission.SEND_SMS
+            Manifest.permission.SEND_SMS,
+            Manifest.permission.ANSWER_PHONE_CALLS
         ) + if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             listOf(Manifest.permission.POST_NOTIFICATIONS)
         } else emptyList()

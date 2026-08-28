@@ -113,6 +113,11 @@ class CallMonitorService : Service() {
         }
 
         private fun sendDefaultSms(context: Context, number: String) {
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                Log.w(TAG, "SEND_SMS not granted — can't auto-send fallback")
+                return
+            }
             try {
                 val sms = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     context.getSystemService(SmsManager::class.java)
@@ -120,12 +125,22 @@ class CallMonitorService : Service() {
                     @Suppress("DEPRECATION")
                     SmsManager.getDefault()
                 }
-                sms.sendTextMessage(number, null, DEFAULT_MESSAGE, null, null)
-                Log.d(TAG, "Default SMS sent to $number")
+                if (sms == null) {
+                    Log.w(TAG, "SmsManager null — can't send")
+                    return
+                }
+                // Multipart-safe: default is short, but use same path for consistency
+                if (DEFAULT_MESSAGE.length > 160) {
+                    val parts = sms.divideMessage(DEFAULT_MESSAGE)
+                    sms.sendMultipartTextMessage(number, null, parts, null, null)
+                } else {
+                    sms.sendTextMessage(number, null, DEFAULT_MESSAGE, null, null)
+                }
+                Log.i(TAG, "Default SMS sent to $number via ${if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) "getSystemService" else "getDefault"}")
             } catch (e: SecurityException) {
                 Log.w(TAG, "SEND_SMS not granted — can't auto-send")
             } catch (e: Exception) {
-                Log.e(TAG, "Failed to send SMS: ${e.message}")
+                Log.e(TAG, "Failed to send SMS: ${e.message}", e)
             }
         }
 
