@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.Manifest
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
@@ -38,17 +39,33 @@ class AutoAnswerAccessibilityService : AccessibilityService() {
     private var scheduledAnswer: Runnable? = null
     private var answeredThisCall = false
     private var ringingNumber: String? = null
+    private var wasRinging = false
     private var telephonyManager: TelephonyManager? = null
+    private var audioManager: AudioManager? = null
 
     private val phoneStateListener = object : PhoneStateListener() {
         override fun onCallStateChanged(state: Int, phoneNumber: String?) {
             when (state) {
-                TelephonyManager.CALL_STATE_RINGING -> ringingNumber = phoneNumber
-                TelephonyManager.CALL_STATE_IDLE,
+                TelephonyManager.CALL_STATE_RINGING -> {
+                    ringingNumber = phoneNumber
+                    wasRinging = true
+                }
                 TelephonyManager.CALL_STATE_OFFHOOK -> {
+                    // Call became active. If it was an incoming ring, signal the
+                    // AI Receptionist (speakerphone on so the app can hear/speak).
+                    if (wasRinging) {
+                        wasRinging = false
+                        enableSpeakerphone(true)
+                        Bridge.sendAutoAnswerEvent("answered")
+                    }
+                }
+                TelephonyManager.CALL_STATE_IDLE -> {
                     ringingNumber = null
+                    wasRinging = false
                     answeredThisCall = false
                     cancelScheduled()
+                    enableSpeakerphone(false)
+                    Bridge.sendAutoAnswerEvent("ended")
                 }
             }
         }
@@ -117,6 +134,11 @@ class AutoAnswerAccessibilityService : AccessibilityService() {
             } catch (_: Exception) {
                 telephonyManager = null
             }
+        }
+        try {
+            audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        } catch (_: Exception) {
+            audioManager = null
         }
     }
 
@@ -236,6 +258,14 @@ class AutoAnswerAccessibilityService : AccessibilityService() {
     private fun cancelScheduled() {
         scheduledAnswer?.let { handler.removeCallbacks(it) }
         scheduledAnswer = null
+    }
+
+    private fun enableSpeakerphone(on: Boolean) {
+        try {
+            audioManager?.isSpeakerphoneOn = on
+        } catch (_: Exception) {
+            // Needs MODIFY_AUDIO_SETTINGS; ignore if unavailable.
+        }
     }
 
     override fun onInterrupt() {

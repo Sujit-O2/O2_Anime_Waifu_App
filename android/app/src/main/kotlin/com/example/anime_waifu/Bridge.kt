@@ -34,7 +34,9 @@ import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import android.view.KeyEvent
+import java.io.File
 import java.util.*
+import org.json.JSONObject
 
 class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
 
@@ -118,6 +120,22 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
                 pendingEvents.clear()
             }
         }
+
+        /** Notifies Flutter when an auto-answered call becomes active/ends. */
+        fun sendAutoAnswerEvent(state: String) {
+            val bridge = instance
+            if (bridge != null && bridge.eventSink != null) {
+                bridge.sendEvent("auto_answer", mapOf("state" to state))
+            }
+        }
+
+        /** Forwards the latest Black Box telemetry snapshot to Flutter. */
+        fun sendBlackBoxEvent(snapshot: Map<String, Any>) {
+            val bridge = instance
+            if (bridge != null && bridge.eventSink != null) {
+                bridge.sendEvent("black_box", snapshot)
+            }
+        }
     }
 
     @Volatile
@@ -186,6 +204,17 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
                 result.success(true)
             }
             "requestAutoAnswerPermissions" -> requestAutoAnswerPermissions(result)
+            "startBlackBox" -> { BlackBoxService.start(context); result.success(true) }
+            "stopBlackBox" -> { BlackBoxService.stop(context); result.success(true) }
+            "isBlackBoxRunning" -> result.success(BlackBoxService.isRunning(context))
+            "getBlackBoxLast" -> result.success(readLastBlackBox())
+            "queryBlackBox" -> {
+                val from = call.argument<Long>("from") ?: 0L
+                val to = call.argument<Long>("to") ?: System.currentTimeMillis()
+                val max = call.argument<Int>("maxPoints") ?: 600
+                result.success(queryBlackBox(from, to, max))
+            }
+            "clearBlackBox" -> { clearBlackBox(); result.success(true) }
             "simulateAutoAnswerMatch" -> {
                 val raw = call.argument<List<Any>>("nodes")
                 val nodes = (raw ?: emptyList()).mapNotNull { it as? Map<*, *> }.map { m ->
@@ -1012,5 +1041,69 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
 
     private fun getStepCount(result: MethodChannel.Result) {
         result.success(0)
+    }
+
+    // ---- Phone Black Box: read the local telemetry ring-buffer ----
+
+    private fun jsonToMap(j: JSONObject): Map<String, Any> {
+        val map = mutableMapOf<String, Any>()
+        val it = j.keys()
+        while (it.hasNext()) {
+            val k = it.next()
+            map[k] = j.get(k)
+        }
+        return map
+    }
+
+    private fun readLastBlackBox(): Map<String, Any> {
+        return try {
+            val file = File(context.filesDir, "blackbox/blackbox.jsonl")
+            if (!file.exists()) return emptyMap()
+            val last = file.useLines { seq -> seq.lastOrNull { l -> l.isNotBlank() } }
+            if (last.isNullOrBlank()) emptyMap() else jsonToMap(JSONObject(last))
+        } catch (_: Exception) {
+            emptyMap()
+        }
+    }
+
+    private fun queryBlackBox(from: Long, to: Long, maxPoints: Int): List<Map<String, Any>> {
+        return try {
+            val file = File(context.filesDir, "blackbox/blackbox.jsonl")
+            if (!file.exists()) return emptyList()
+            val all = file.useLines { seq ->
+                seq.mapNotNull { line ->
+                    try {
+                        val j = JSONObject(line)
+                        val t = j.optLong("t", 0L)
+                        if (t in from..to) j else null
+                    } catch (_: Exception) {
+                        null
+                    }
+                }.toList()
+            }
+            val chosen = if (all.size > maxPoints) {
+                val step = (all.size.toDouble() / maxPoints).toInt().coerceAtLeast(1)
+                val list = mutableListOf<JSONObject>()
+                var i = 0
+                while (i < all.size) {
+                    list.add(all[i])
+                    i += step
+                }
+                if (list.last() != all.last()) list.add(all.last())
+                list
+            } else {
+                all
+            }
+            chosen.map { jsonToMap(it) }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun clearBlackBox() {
+        try {
+            File(context.filesDir, "blackbox/blackbox.jsonl").delete()
+        } catch (_: Exception) {
+        }
     }
 }
