@@ -1395,10 +1395,12 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
           ),
 
           SafeArea(
+            top: false,
             child: Column(children: [
+              SizedBox(height: MediaQuery.paddingOf(context).top + (widget.onBack != null ? 60 : 12)),
               // Premium Header
               Container(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [

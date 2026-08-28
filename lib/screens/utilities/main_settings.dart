@@ -43,14 +43,17 @@ extension _MainSettingsExtension on _ChatHomePageState {
     final colors = theme.colorScheme;
     final tokens = context.appTokens;
     final primary = colors.primary;
+    final topInset = MediaQuery.paddingOf(context).top;
     return SafeArea(
       top: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Offset for beast AppBar (58) + gap — prevents overlap with Zero Two top bar
+          SizedBox(height: topInset + 60),
           // BEAST premium top header — glass pill, never compressed
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
             child: RepaintBoundary(
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

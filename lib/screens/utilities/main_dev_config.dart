@@ -3,10 +3,12 @@ part of 'package:anime_waifu/main.dart';
 extension _MainDevConfigExtension on _ChatHomePageState {
   Widget _buildDevConfigPage() {
     return SafeArea(
+      top: false,
       child: Column(
         children: [
+          SizedBox(height: MediaQuery.paddingOf(context).top + 60),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
             child: Text(
               'DEV CONFIG',
               style: GoogleFonts.outfit(

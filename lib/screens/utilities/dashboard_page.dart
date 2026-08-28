@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/screens/utilities/auto_answer_self_test_page.dart';
+import 'package:anime_waifu/screens/utilities/black_box_page.dart';
+import 'package:anime_waifu/services/integrations/ai_receptionist_service.dart';
 import 'package:anime_waifu/services/integrations/auto_answer_service.dart';
+import 'package:anime_waifu/services/integrations/black_box_service.dart';
 import 'package:anime_waifu/services/integrations/call_monitor_service.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 
@@ -14,6 +17,7 @@ class DashboardPage extends StatefulWidget {
 class _DashboardPageState extends State<DashboardPage> {
   final _cm = CallMonitorService.instance;
   final _aa = AutoAnswerService.instance;
+  final _ai = AiReceptionistService.instance;
 
   bool _cmEnabled = false;
   Map<String, bool> _cmPerms = {};
@@ -21,6 +25,12 @@ class _DashboardPageState extends State<DashboardPage> {
   bool _aaAccessibility = false;
   int _aaDelay = 1500;
   bool _aaContactsOnly = false;
+  bool _aiEnabled = false;
+  String _aiStatus = 'idle';
+  int _aiCalls = 0;
+  int _aiHandled = 0;
+  int _aiTransferred = 0;
+  bool _bbRunning = false;
   bool _busy = false;
 
   @override
@@ -32,6 +42,8 @@ class _DashboardPageState extends State<DashboardPage> {
   Future<void> _init() async {
     await _aa.initialize();
     await _cm.initialize();
+    await _ai.initialize();
+    _ai.statusStream.listen((s) => setState(() => _aiStatus = s));
     await _refresh();
   }
 
@@ -40,6 +52,7 @@ class _DashboardPageState extends State<DashboardPage> {
     final cmPerms = await _cm.permissionStatus();
     final aaEnabled = _aa.enabled;
     final aaAcc = await _aa.isAccessibilityEnabled();
+    final bbRunning = await BlackBoxService.instance.isRunning();
     if (mounted) {
       setState(() {
         _cmEnabled = cmEnabled;
@@ -48,6 +61,12 @@ class _DashboardPageState extends State<DashboardPage> {
         _aaAccessibility = aaAcc;
         _aaDelay = _aa.delayMs;
         _aaContactsOnly = _aa.contactsOnly;
+        _aiEnabled = _ai.enabled;
+        _aiStatus = _ai.status;
+        _aiCalls = _ai.callsToday;
+        _aiHandled = _ai.handled;
+        _aiTransferred = _ai.transferred;
+        _bbRunning = bbRunning;
       });
     }
   }
@@ -119,6 +138,24 @@ class _DashboardPageState extends State<DashboardPage> {
     }
   }
 
+  Future<void> _toggleAi(bool v) async {
+    setState(() => _busy = true);
+    try {
+      await _ai.setEnabled(v);
+      if (v && !_aaEnabled) {
+        // AI Receptionist needs Auto-Answer to pick up the call first.
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Enable Auto-Answer too, or the call won\'t be picked up.'),
+          ));
+        }
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+      await _refresh();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -180,8 +217,71 @@ class _DashboardPageState extends State<DashboardPage> {
                     if (mounted) setState(() => _aaDelay = ms);
                   },
                 ),
+                const SizedBox(height: 16),
+                _AiReceptionistCard(
+                  enabled: _aiEnabled,
+                  status: _aiStatus,
+                  calls: _aiCalls,
+                  handled: _aiHandled,
+                  transferred: _aiTransferred,
+                  busy: _busy,
+                  onToggle: _toggleAi,
+                ),
+                const SizedBox(height: 16),
+                _BlackBoxCard(
+                  running: _bbRunning,
+                  onOpen: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const BlackBoxPage()),
+                  ),
+                ),
               ],
             ),
+    );
+  }
+}
+
+class _BlackBoxCard extends StatelessWidget {
+  final bool running;
+  final VoidCallback onOpen;
+  const _BlackBoxCard({required this.running, required this.onOpen});
+
+  @override
+  Widget build(BuildContext context) {
+    final dot = running ? Colors.green : Colors.grey;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.fiber_manual_record),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Text('Phone Black Box',
+                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                ),
+                Icon(Icons.circle, color: dot, size: 12),
+                const SizedBox(width: 6),
+                Text(running ? 'Recording' : 'Off',
+                    style: TextStyle(color: dot, fontSize: 13)),
+              ],
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Continuously records local device telemetry and can explain '
+              'why your phone slowed down, drained battery, or got hot.',
+              style: TextStyle(color: Colors.grey),
+            ),
+            const SizedBox(height: 10),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(onPressed: onOpen, child: const Text('Open')),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -378,4 +478,109 @@ class _AutoAnswerCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _AiReceptionistCard extends StatelessWidget {
+  final bool enabled;
+  final String status;
+  final int calls;
+  final int handled;
+  final int transferred;
+  final bool busy;
+  final ValueChanged<bool> onToggle;
+  const _AiReceptionistCard({
+    required this.enabled,
+    required this.status,
+    required this.calls,
+    required this.handled,
+    required this.transferred,
+    required this.busy,
+    required this.onToggle,
+  });
+
+  static const _statusLabel = {
+    'idle': 'Idle',
+    'active': 'On call (active)',
+    'listening': 'Listening…',
+    'thinking': 'Thinking…',
+    'speaking': 'Speaking…',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final dot = enabled ? Colors.green : Colors.grey;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.smart_toy_outlined),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Text('AI Receptionist',
+                      style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                ),
+                Switch(value: enabled, onChanged: busy ? null : onToggle),
+              ],
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'After a call is auto-answered, your app greets the caller, '
+              'understands them via on-device STT + AI, and replies with TTS.',
+              style: TextStyle(color: Colors.grey),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Icon(Icons.circle, color: dot, size: 12),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    'Status: ${_statusLabel[status] ?? status}',
+                    style: TextStyle(color: dot, fontSize: 13),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                _Stat('Calls', calls),
+                _Stat('AI handled', handled),
+                _Stat('Transferred', transferred),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  final String label;
+  final int value;
+  const _Stat(this.label, this.value);
+  @override
+  Widget build(BuildContext context) => Expanded(
+        child: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 4),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.05),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Column(
+            children: [
+              Text('$value',
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 2),
+              Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+            ],
+          ),
+        ),
+      );
 }
