@@ -53,6 +53,7 @@ dependencies:
   provider: ^6.1.2
   file_picker: ^12.0.0-beta.7
   connectivity_plus: ^7.1.1
+  network_info_plus: ^8.2.1
   web_socket_channel: ^3.0.3
   mobile_scanner: ^7.2.0
   qr_flutter: ^4.1.0
