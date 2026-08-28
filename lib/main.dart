@@ -31,6 +31,7 @@ import 'package:anime_waifu/screens/media/web_streamers_hub_page.dart';
  import 'package:anime_waifu/screens/utilities/dashboard_page.dart';
  import 'package:anime_waifu/screens/utilities/app_logs_page.dart';
  import 'package:anime_waifu/services/app_log.dart';
+ import 'package:anime_waifu/services/integrations/ai_receptionist_service.dart';
 import 'package:anime_waifu/screens/utilities/advanced_settings_page.dart';
 import 'package:anime_waifu/screens/utilities/animated_splash_screen.dart';
 import 'package:anime_waifu/screens/utilities/anime_section_page.dart';
@@ -183,6 +184,7 @@ const Set<AppThemeMode> _activeThemeModes = {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   AppLog.instance.init();
+  unawaited(AiReceptionistService.instance.initialize());
   if (kDebugMode) {
     _installLayoutErrorDump();
     debugPrint('O2TRACE: main start');
@@ -6589,6 +6591,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
           child: FadeTransition(
             opacity: const AlwaysStoppedAnimation(1.0),
             child: SafeArea(
+              top: false,
               bottom: false,
               child: Stack(
                 children: [
@@ -6599,6 +6602,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
                             : 0),
                     child: Column(
                       children: [
+                        SizedBox(height: MediaQuery.paddingOf(context).top + 60),
                         _buildAvatarArea(),
                         _buildChatList(),
                         _buildInputArea(),
