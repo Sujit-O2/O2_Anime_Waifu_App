@@ -1,388 +1,651 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
 
-class AppLocalizations {
-  final Locale locale;
-  AppLocalizations(this.locale);
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
 
-  static final Map<Locale, Map<String, String>> _localizedValues = {
-    const Locale('en', ''): const {
-      'appTitle': 'Anime Waifu',
-      'zeroTwo': 'Zero Two',
-      'onboardingWelcome': 'Welcome to Your AI Companion',
-      'onboardingDesc': 'Your personal anime-style AI assistant for conversations, voice, and more.',
-      'btnContinue': 'Continue',
-      'btnGetStarted': 'Get Started',
-      'settingsTitle': 'Settings',
-      'appLockTitle': 'App Lock',
-      'appLockDesc': 'Protect your chats with biometric or PIN',
-      'backupTitle': 'Encrypted Backup',
-      'backupDesc': 'Securely backup your chat history',
-      'searchHint': 'Search conversations...',
-      'noMessages': 'No messages yet. Start a conversation!',
-      'typeMessage': 'Type your message...',
-      'send': 'Send',
-      'listening': 'Listening...',
-      'stopListening': 'Stop listening',
-      'wakeWordDetected': 'Wake word detected',
-      'wakeWordListening': 'Say "Hey Zero Two" to wake',
-      'checkIn': 'Check In',
-      'checkInTitle': 'Daily Check-In',
-      'checkInDesc': 'How are you feeling today?',
-      'voiceInput': 'Voice Input',
-      'camera': 'Camera',
-      'gallery': 'Gallery',
-      'settings': 'Settings',
-      'about': 'About',
-      'help': 'Help',
-      'logout': 'Logout',
-      'cancel': 'Cancel',
-      'confirm': 'Confirm',
-      'ok': 'OK',
-      'retry': 'Retry',
-      'loading': 'Loading...',
-      'you': 'YOU',
-      'justNow': 'Just now',
-      'yesterday': 'Yesterday',
-      'generatedMusic': 'Generated Music',
-      'errorGeneric': 'Something went wrong',
-      'noInternet': 'No internet connection',
-      'failedToLoad': 'Failed to load',
-      'tapToRetry': 'Tap to retry',
-      'healthDashboardTitle': 'Health Dashboard',
-      'healthScore': 'Health Score',
-      'healthScoreGreat': 'Great job! \uD83C\uDF89',
-      'healthScoreGood': 'Keep going! \uD83D\uDCAA',
-      'healthScoreNeedsCare': 'Take care of yourself! \uD83D\uDC9C',
-      'waterIntake': 'Water Intake',
-      'sleep': 'Sleep',
-      'steps': 'Steps',
-      'currentMood': 'Current Mood',
-      'stressLevel': 'Stress Level',
-      'stressLow': 'Low \uD83D\uDE0C',
-      'stressMedium': 'Medium \uD83D\uDE10',
-      'stressHigh': 'High \uD83D\uDE30',
-      'recommendations': 'Recommendations',
-      'tipWater': '\uD83D\uDCA7 Drink more water today!',
-      'tipSleep': '\uD83D\uDE34 Try to get 7-8 hours of sleep.',
-      'tipSteps': '\uD83D\uDEB6 Take a walk to reach your daily steps goal!',
-      'tipStress': '\uD83E\uDDD8 Try a breathing exercise.',
-      'tipMood': '\uD83D\uDE0A Log your mood to track patterns.',
-      'tipGreat': '\uD83C\uDF89 You\'re doing great! Keep it up!',
-      'dailyStepsGoal': 'Daily steps goal',
-      'stepsGoalHint': 'e.g. 10000',
-      'stepsSuffix': 'steps',
-      'save': 'Save',
-      'glasses': 'glasses',
-      'hours': 'hours',
-      'allApps': 'All Apps',
-      'searchAppsHint': 'Search apps...',
-      'noAppsFound': 'No apps found',
-      'tryDifferentSearch': 'Try a different search',
-      'failedToLoadApps': 'Failed to load apps',
-      'checkConnectionAndRetry': 'Please check your connection and try again',
-      'cleanerShell': 'Cleaner shell',
-      'adult': 'Adult',
-      'anime': 'Anime',
-      'back': 'Back',
-      'home': 'Home',
-      'reload': 'Reload',
-      'hide': 'Hide',
-      'show': 'Show',
-      'pageLoadFailed': 'Failed to load page',
-      'pageLoadErrorDesc': 'We couldn\'t load this page. Check your internet and try again.',
-      'tryAgain': 'Try Again',
-    },
-    const Locale('hi', ''): const {
-      'appTitle': 'एनिमे वाफु',
-      'zeroTwo': 'ज़ीरो टू',
-      'onboardingWelcome': 'अपने AI साथी के स्वागत है',
-      'onboardingDesc': 'बातचीत, आवाज़ और अधिक के लिए अपना व्यक्तिगत एनिमे-शैली AI सहायक।',
-      'btnContinue': 'जारी रखें',
-      'btnGetStarted': 'शुरू करें',
-      'settingsTitle': 'सेटिंग्स',
-      'appLockTitle': 'ऐप लॉक',
-      'appLockDesc': 'बायोमेट्रिक या पिन के साथ अपनी बातचीत की सुरक्षा',
-      'backupTitle': 'एन्क्रिप्टेड बैकअप',
-      'backupDesc': 'अपने चैट इतिहास का सुरक्षित बैकअप',
-      'searchHint': 'बातचीत ढूंढें...',
-      'noMessages': 'अभी तक कोई संदेश नहीं। एक बातचीत शुरू करें!',
-      'typeMessage': 'अपना संदेश टाइप करें...',
-      'send': 'भेजें',
-      'listening': 'सुन रहा है...',
-      'stopListening': 'सुनना बंद करें',
-      'wakeWordDetected': 'वेक शब्द मिला',
-      'wakeWordListening': '"हे ज़ीरो टू" कहें',
-      'checkIn': 'चेक इन',
-      'checkInTitle': 'दैनिक चेक-इन',
-      'checkInDesc': 'आज आप कैसा महसूस कर रहे हैं?',
-      'voiceInput': 'आवाज़ में दर्ज करें',
-      'camera': 'कैमरा',
-      'gallery': 'गैलरी',
-      'settings': 'सेटिंग्स',
-      'about': 'बारे में',
-      'help': 'मदद',
-      'logout': 'लॉग आउट',
-      'cancel': 'रद्द करें',
-      'confirm': 'पुष्टि करें',
-      'ok': 'ठीक है',
-      'retry': 'पुनः प्रयास करें',
-      'loading': 'लोड हो रहा है...',
-      'you': 'आप',
-      'justNow': 'अभी',
-      'yesterday': 'कल',
-      'generatedMusic': 'जेनरेटेड संगीत',
-      'errorGeneric': 'कुछ गलत हुआ',
-      'noInternet': 'इंटरनेट कनेक्शन नहीं',
-      'failedToLoad': 'लोड करने में विफल',
-      'tapToRetry': 'पुनः प्रयास के लिए टैप करें',
-      'healthDashboardTitle': 'स्वास्थ्य डैशबोर्ड',
-      'healthScore': 'स्वास्थ्य स्कोर',
-      'healthScoreGreat': 'बहुत बढ़िया! \uD83C\uDF89',
-      'healthScoreGood': 'लगे रहो! \uD83D\uDCAA',
-      'healthScoreNeedsCare': 'अपना ख्याल रखें! \uD83D\uDC9C',
-      'waterIntake': 'पानी का सेवन',
-      'sleep': 'नींद',
-      'steps': 'कदम',
-      'currentMood': 'वर्तमान मूड',
-      'stressLevel': 'तनाव स्तर',
-      'stressLow': 'कम \uD83D\uDE0C',
-      'stressMedium': 'मध्यम \uD83D\uDE10',
-      'stressHigh': 'उच्च \uD83D\uDE30',
-      'recommendations': 'सुझाव',
-      'tipWater': '\uD83D\uDCA7 आज अधिक पानी पिएं!',
-      'tipSleep': '\uD83D\uDE34 7-8 घंटे की नींद लें।',
-      'tipSteps': '\uD83D\uDEB6 दैनिक कदम लक्ष्य तक पहुँचने के लिए टहलें!',
-      'tipStress': '\uD83E\uDDD8 साँस लेने का व्यायाम करें।',
-      'tipMood': '\uD83D\uDE0A पैटर्न ट्रैक करने के लिए मूड लॉग करें।',
-      'tipGreat': '\uD83C\uDF89 आप बहुत अच्छा कर रहे हैं!',
-      'dailyStepsGoal': 'दैनिक कदम लक्ष्य',
-      'stepsGoalHint': 'जैसे 10000',
-      'stepsSuffix': 'कदम',
-      'save': 'सहेजें',
-      'glasses': 'गिलास',
-      'hours': 'घंटे',
-      'allApps': 'सभी ऐप्स',
-      'searchAppsHint': 'ऐप्स खोजें...',
-      'noAppsFound': 'कोई ऐप नहीं मिला',
-      'tryDifferentSearch': 'दूसरी खोज आज़माएं',
-      'failedToLoadApps': 'ऐप्स लोड करने में विफल',
-      'checkConnectionAndRetry': 'कनेक्शन जाँचें और पुनः प्रयास करें',
-      'cleanerShell': 'क्लीनर शेल',
-      'adult': 'वयस्क',
-      'anime': 'एनीमे',
-      'back': 'वापस',
-      'home': 'होम',
-      'reload': 'रीलोड',
-      'hide': 'छुपाएं',
-      'show': 'दिखाएं',
-      'pageLoadFailed': 'पेज लोड करने में विफल',
-      'pageLoadErrorDesc': 'हम यह पेज लोड नहीं कर सके। इंटरनेट जाँचें और पुनः प्रयास करें।',
-      'tryAgain': 'फिर से प्रयास करें',
-    },
-    const Locale('ja', ''): const {
-      'appTitle': 'アニメワフー',
-      'zeroTwo': 'ゼロツー',
-      'onboardingWelcome': 'あなたのAIアシスタントへようこそ',
-      'onboardingDesc': '会話、音声、その他すべてのための、あなたのパーソナルアニメスタイルAIアシスタント。',
-      'btnContinue': '続ける',
-      'btnGetStarted': '始める',
-      'settingsTitle': '設定',
-      'appLockTitle': 'アプリロック',
-      'appLockDesc': 'バイオメトリックまたはPINでチャットを保護',
-      'backupTitle': '暗号化バックアップ',
-      'backupDesc': 'チャット履歴の安全なバックアップ',
-      'searchHint': '会話を検索...',
-      'noMessages': 'まだメッセージはありません。会話を始めましょう！',
-      'typeMessage': 'メッセージを入力してください...',
-      'send': '送る',
-      'listening': '聞いています...',
-      'stopListening': 'リスニングを停止',
-      'wakeWordDetected': 'ウェイクワードを検出',
-      'wakeWordListening': '「ヘイ ゼロツー」と言ってください',
-      'checkIn': 'チェックイン',
-      'checkInTitle': 'デイリーチェックイン',
-      'checkInDesc': '今日の気分はどうですか？',
-      'voiceInput': '音声入力',
-      'camera': 'カメラ',
-      'gallery': 'ギャラリー',
-      'settings': '設定',
-      'about': 'について',
-      'help': 'ヘルプ',
-      'logout': 'ログアウト',
-      'cancel': 'キャンセル',
-      'confirm': '確認',
-      'ok': 'OK',
-      'retry': '再試行',
-      'loading': '読み込み中...',
-      'you': 'あなた',
-      'justNow': 'たった今',
-      'yesterday': '昨日',
-      'generatedMusic': '生成された音楽',
-      'errorGeneric': '問題が発生しました',
-      'noInternet': 'インターネット接続なし',
-      'failedToLoad': '読み込みに失敗しました',
-      'tapToRetry': 'タップして再試行',
-      'healthDashboardTitle': 'ヘルスダッシュボード',
-      'healthScore': 'ヘルススコア',
-      'healthScoreGreat': '素晴らしい！ \uD83C\uDF89',
-      'healthScoreGood': '頑張って！ \uD83D\uDCAA',
-      'healthScoreNeedsCare': 'お大事に！ \uD83D\uDC9C',
-      'waterIntake': '水分摂取',
-      'sleep': '睡眠',
-      'steps': '歩数',
-      'currentMood': '今の気分',
-      'stressLevel': 'ストレスレベル',
-      'stressLow': '低 \uD83D\uDE0C',
-      'stressMedium': '中 \uD83D\uDE10',
-      'stressHigh': '高 \uD83D\uDE30',
-      'recommendations': 'おすすめ',
-      'tipWater': '\uD83D\uDCA7 今日はもっと水を飲みましょう！',
-      'tipSleep': '\uD83D\uDE34 7〜8時間の睡眠をとりましょう。',
-      'tipSteps': '\uD83D\uDEB6 毎日の歩数目標を達成するために散歩しましょう！',
-      'tipStress': '\uD83E\uDDD8 呼吸エクササイズを試してみましょう。',
-      'tipMood': '\uD83D\uDE0A 気分の記録をつけてパターンを追跡しましょう。',
-      'tipGreat': '\uD83C\uDF89 素晴らしいです！この調子で！',
-      'dailyStepsGoal': '1日の歩数目標',
-      'stepsGoalHint': '例 10000',
-      'stepsSuffix': '歩',
-      'save': '保存',
-      'glasses': '杯',
-      'hours': '時間',
-      'allApps': 'すべてのアプリ',
-      'searchAppsHint': 'アプリを検索...',
-      'noAppsFound': 'アプリが見つかりません',
-      'tryDifferentSearch': '別のキーワードで試す',
-      'failedToLoadApps': 'アプリの読み込みに失敗しました',
-      'checkConnectionAndRetry': '接続を確認して再試行してください',
-      'cleanerShell': 'クリーンシェル',
-      'adult': '大人',
-      'anime': 'アニメ',
-      'back': '戻る',
-      'home': 'ホーム',
-      'reload': '再読み込み',
-      'hide': '非表示',
-      'show': '表示',
-      'pageLoadFailed': 'ページの読み込みに失敗しました',
-      'pageLoadErrorDesc': 'このページを読み込めませんでした。インターネットを確認して再試行してください。',
-      'tryAgain': '再試行',
-    },
-    const Locale('ar', ''): const {
-      'appTitle': 'أنيمي وافو',
-      'zeroTwo': 'زيرو تو',
-      'onboardingWelcome': 'مرحباً بك في مساعدك الذكي',
-      'onboardingDesc': 'مساعد ذكي شخصي بنمط الأنيمي للمحادثات والصوت وغيرها.',
-      'btnContinue': 'متابعة',
-      'btnGetStarted': 'ابدأ',
-      'settingsTitle': 'الإعدادات',
-      'appLockTitle': 'قفل التطبيق',
-      'appLockDesc': 'حماية محادثاتك بختم الأصابع أو رمز PIN',
-      'backupTitle': 'نسخة احتياطية مشفرة',
-      'backupDesc': 'نسخة احتياطية آمنة لسجل محادثاتك',
-      'searchHint': 'ابحث عن المحادثات...',
-      'noMessages': 'لا توجد رسائل بعد. ابدأ محادثة!',
-      'typeMessage': 'اكتب رسالتك...',
-      'send': 'إرسال',
-      'listening': 'يستمع...',
-      'stopListening': 'إيقاف الاستماع',
-      'wakeWordDetected': 'تم اكتشاف كلمة التنبيه',
-      'wakeWordListening': 'قل "مرحبا زيرو تو"',
-      'checkIn': 'تسجيل الوصول',
-      'checkInTitle': 'تسجيل الوصول اليومي',
-      'checkInDesc': 'كيف تشعر اليوم؟',
-      'voiceInput': 'إدخال صوتي',
-      'camera': 'الكاميرا',
-      'gallery': 'المعرض',
-      'settings': 'الإعدادات',
-      'about': 'عن',
-      'help': 'مساعدة',
-      'logout': 'تسجيل الخروج',
-      'cancel': 'إلغاء',
-      'confirm': 'تأكيد',
-      'ok': 'حسناً',
-      'retry': 'إعادة المحاولة',
-      'loading': 'جار التحميل...',
-      'you': 'أنت',
-      'justNow': 'الآن',
-      'yesterday': 'أمس',
-      'generatedMusic': 'موسيقى مولدة',
-      'errorGeneric': 'حدث خطأ ما',
-      'noInternet': 'لا يوجد اتصال بالإنترنت',
-      'failedToLoad': 'فشل التحميل',
-      'tapToRetry': 'انقر لإعادة المحاولة',
-      'healthDashboardTitle': 'لوحة الصحة',
-      'healthScore': 'نقاط الصحة',
-      'healthScoreGreat': 'عمل رائع! \uD83C\uDF89',
-      'healthScoreGood': 'استمر! \uD83D\uDCAA',
-      'healthScoreNeedsCare': 'اعتن بنفسك! \uD83D\uDC9C',
-      'waterIntake': 'استهلاك الماء',
-      'sleep': 'النوم',
-      'steps': 'الخطوات',
-      'currentMood': 'المزاج الحالي',
-      'stressLevel': 'مستوى التوتر',
-      'stressLow': 'منخفض \uD83D\uDE0C',
-      'stressMedium': 'متوسط \uD83D\uDE10',
-      'stressHigh': 'مرتفع \uD83D\uDE30',
-      'recommendations': 'التوصيات',
-      'tipWater': '\uD83D\uDCA7 اشرب المزيد من الماء اليوم!',
-      'tipSleep': '\uD83D\uDE34 حاول الحصول على 7-8 ساعات نوم.',
-      'tipSteps': '\uD83D\uDEB6 قم بالمشي للوصول إلى هدف خطواتك اليومي!',
-      'tipStress': '\uD83E\uDDD8 جرب تمرين التنفس.',
-      'tipMood': '\uD83D\uDE0A سجل مزاجك لتتبع الأنماط.',
-      'tipGreat': '\uD83C\uDF89 أنت تقوم بعمل رائع!',
-      'dailyStepsGoal': 'هدف الخطوات اليومي',
-      'stepsGoalHint': 'مثلاً 10000',
-      'stepsSuffix': 'خطوة',
-      'save': 'حفظ',
-      'glasses': 'أكواب',
-      'hours': 'ساعات',
-      'allApps': 'جميع التطبيقات',
-      'searchAppsHint': 'ابحث عن التطبيقات...',
-      'noAppsFound': 'لم يتم العثور على تطبيقات',
-      'tryDifferentSearch': 'جرب بحثًا مختلفًا',
-      'failedToLoadApps': 'فشل تحميل التطبيقات',
-      'checkConnectionAndRetry': 'تحقق من الاتصال وحاول مرة أخرى',
-      'cleanerShell': 'غلاف نظيف',
-      'adult': 'للبالغين',
-      'anime': 'أنمي',
-      'back': 'رجوع',
-      'home': 'الرئيسية',
-      'reload': 'إعادة تحميل',
-      'hide': 'إخفاء',
-      'show': 'إظهار',
-      'pageLoadFailed': 'فشل تحميل الصفحة',
-      'pageLoadErrorDesc': 'تعذر تحميل هذه الصفحة. تحقق من الإنترنت وحاول مرة أخرى.',
-      'tryAgain': 'حاول مرة أخرى',
-    },
-  };
+import 'app_localizations_ar.dart';
+import 'app_localizations_en.dart';
+import 'app_localizations_hi.dart';
+import 'app_localizations_ja.dart';
 
-  String get(String key) {
-    return _localizedValues[locale]?[key] ?? _localizedValues[const Locale('en', '')]?[key] ?? key;
-  }
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
 
   static AppLocalizations of(BuildContext context) {
-    final loc = Localizations.of<AppLocalizations>(context, AppLocalizations);
-    if (loc == null) {
-      return AppLocalizations(const Locale('en', ''));
-    }
-    return loc;
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('ar'),
+    Locale('hi'),
+    Locale('ja')
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Anime Waifu'**
+  String get appTitle;
+
+  /// No description provided for @zeroTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Zero Two'**
+  String get zeroTwo;
+
+  /// No description provided for @onboardingWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Your AI Companion'**
+  String get onboardingWelcome;
+
+  /// No description provided for @onboardingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your personal anime-style AI assistant for conversations, voice, and more.'**
+  String get onboardingDesc;
+
+  /// No description provided for @btnContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get btnContinue;
+
+  /// No description provided for @btnGetStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get btnGetStarted;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @appLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App Lock'**
+  String get appLockTitle;
+
+  /// No description provided for @appLockDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect your chats with biometric or PIN'**
+  String get appLockDesc;
+
+  /// No description provided for @backupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted Backup'**
+  String get backupTitle;
+
+  /// No description provided for @backupDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Securely backup your chat history'**
+  String get backupDesc;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search conversations...'**
+  String get searchHint;
+
+  /// No description provided for @noMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet. Start a conversation!'**
+  String get noMessages;
+
+  /// No description provided for @typeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your message...'**
+  String get typeMessage;
+
+  /// No description provided for @send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get send;
+
+  /// No description provided for @listening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening...'**
+  String get listening;
+
+  /// No description provided for @stopListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop listening'**
+  String get stopListening;
+
+  /// No description provided for @wakeWordDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake word detected'**
+  String get wakeWordDetected;
+
+  /// No description provided for @wakeWordListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Say \"Hey Zero Two\" to wake'**
+  String get wakeWordListening;
+
+  /// No description provided for @checkIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Check In'**
+  String get checkIn;
+
+  /// No description provided for @checkInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Check-In'**
+  String get checkInTitle;
+
+  /// No description provided for @checkInDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'How are you feeling today?'**
+  String get checkInDesc;
+
+  /// No description provided for @voiceInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice Input'**
+  String get voiceInput;
+
+  /// No description provided for @camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get camera;
+
+  /// No description provided for @gallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get gallery;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @help.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get help;
+
+  /// No description provided for @logout.
+  ///
+  /// In en, this message translates to:
+  /// **'Logout'**
+  String get logout;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get loading;
+
+  /// No description provided for @you.
+  ///
+  /// In en, this message translates to:
+  /// **'YOU'**
+  String get you;
+
+  /// No description provided for @justNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get justNow;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterday;
+
+  /// No description provided for @generatedMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated Music'**
+  String get generatedMusic;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get errorGeneric;
+
+  /// No description provided for @noInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection'**
+  String get noInternet;
+
+  /// No description provided for @failedToLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load'**
+  String get failedToLoad;
+
+  /// No description provided for @tapToRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to retry'**
+  String get tapToRetry;
+
+  /// No description provided for @healthDashboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Dashboard'**
+  String get healthDashboardTitle;
+
+  /// No description provided for @healthScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Score'**
+  String get healthScore;
+
+  /// No description provided for @healthScoreGreat.
+  ///
+  /// In en, this message translates to:
+  /// **'Great job! 🎉'**
+  String get healthScoreGreat;
+
+  /// No description provided for @healthScoreGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep going! 💪'**
+  String get healthScoreGood;
+
+  /// No description provided for @healthScoreNeedsCare.
+  ///
+  /// In en, this message translates to:
+  /// **'Take care of yourself! 💜'**
+  String get healthScoreNeedsCare;
+
+  /// No description provided for @waterIntake.
+  ///
+  /// In en, this message translates to:
+  /// **'Water Intake'**
+  String get waterIntake;
+
+  /// No description provided for @sleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get sleep;
+
+  /// No description provided for @steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get steps;
+
+  /// No description provided for @currentMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Mood'**
+  String get currentMood;
+
+  /// No description provided for @stressLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress Level'**
+  String get stressLevel;
+
+  /// No description provided for @stressLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low 😌'**
+  String get stressLow;
+
+  /// No description provided for @stressMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium 😐'**
+  String get stressMedium;
+
+  /// No description provided for @stressHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High 😰'**
+  String get stressHigh;
+
+  /// No description provided for @recommendations.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommendations'**
+  String get recommendations;
+
+  /// No description provided for @tipWater.
+  ///
+  /// In en, this message translates to:
+  /// **'💧 Drink more water today!'**
+  String get tipWater;
+
+  /// No description provided for @tipSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'😴 Try to get 7-8 hours of sleep.'**
+  String get tipSleep;
+
+  /// No description provided for @tipSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'🚶 Take a walk to reach your daily steps goal!'**
+  String get tipSteps;
+
+  /// No description provided for @tipStress.
+  ///
+  /// In en, this message translates to:
+  /// **'🧘 Try a breathing exercise.'**
+  String get tipStress;
+
+  /// No description provided for @tipMood.
+  ///
+  /// In en, this message translates to:
+  /// **'😊 Log your mood to track patterns.'**
+  String get tipMood;
+
+  /// No description provided for @tipGreat.
+  ///
+  /// In en, this message translates to:
+  /// **'🎉 You\'re doing great! Keep it up!'**
+  String get tipGreat;
+
+  /// No description provided for @dailyStepsGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily steps goal'**
+  String get dailyStepsGoal;
+
+  /// No description provided for @stepsGoalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 10000'**
+  String get stepsGoalHint;
+
+  /// No description provided for @stepsSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'steps'**
+  String get stepsSuffix;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @glasses.
+  ///
+  /// In en, this message translates to:
+  /// **'glasses'**
+  String get glasses;
+
+  /// No description provided for @hours.
+  ///
+  /// In en, this message translates to:
+  /// **'hours'**
+  String get hours;
+
+  /// No description provided for @allApps.
+  ///
+  /// In en, this message translates to:
+  /// **'All Apps'**
+  String get allApps;
+
+  /// No description provided for @searchAppsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search apps...'**
+  String get searchAppsHint;
+
+  /// No description provided for @noAppsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No apps found'**
+  String get noAppsFound;
+
+  /// No description provided for @tryDifferentSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different search'**
+  String get tryDifferentSearch;
+
+  /// No description provided for @failedToLoadApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load apps'**
+  String get failedToLoadApps;
+
+  /// No description provided for @checkConnectionAndRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check your connection and try again'**
+  String get checkConnectionAndRetry;
+
+  /// No description provided for @cleanerShell.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleaner shell'**
+  String get cleanerShell;
+
+  /// No description provided for @adult.
+  ///
+  /// In en, this message translates to:
+  /// **'Adult'**
+  String get adult;
+
+  /// No description provided for @anime.
+  ///
+  /// In en, this message translates to:
+  /// **'Anime'**
+  String get anime;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
+  /// No description provided for @reload.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload'**
+  String get reload;
+
+  /// No description provided for @hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get hide;
+
+  /// No description provided for @show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get show;
+
+  /// No description provided for @pageLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load page'**
+  String get pageLoadFailed;
+
+  /// No description provided for @pageLoadErrorDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load this page. Check your internet and try again.'**
+  String get pageLoadErrorDesc;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Again'**
+  String get tryAgain;
 }
 
-class AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
-  const AppLocalizationsDelegate();
-
-  @override
-  bool isSupported(Locale locale) {
-    return const ['en', 'hi', 'ja', 'ar'].contains(locale.languageCode);
-  }
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
 
   @override
   Future<AppLocalizations> load(Locale locale) {
-    return Future<AppLocalizations>.value(AppLocalizations(locale));
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
   }
 
   @override
-  bool shouldReload(covariant LocalizationsDelegate<AppLocalizations> old) {
-    return false;
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en', 'hi', 'ja'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'en':
+      return AppLocalizationsEn();
+    case 'hi':
+      return AppLocalizationsHi();
+    case 'ja':
+      return AppLocalizationsJa();
   }
+
+  throw FlutterError(
+      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
 }
