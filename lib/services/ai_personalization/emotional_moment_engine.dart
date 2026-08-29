@@ -38,7 +38,10 @@ class EmotionalMomentEngine {
   // ── Emotional moment detection ────────────────────────────────────────────
   /// Returns a spontaneous emotional message if a moment is detected, else null.
   /// Call this every 2–3 minutes from ProactiveAIService.
-  Future<String?> checkForMoment({required String personaName}) async {
+  ///
+  /// The generated lines are persona-agnostic (first person), so no persona
+  /// name is required — see #177.
+  Future<String?> checkForMoment() async {
     final prefs = PrefsCache.instance;
         final affection = AffectionService.instance.points;
     final silence = silenceDuration;
@@ -51,7 +54,7 @@ class EmotionalMomentEngine {
       final nowMs = DateTime.now().millisecondsSinceEpoch;
       if (nowMs - lastMs > const Duration(minutes: 30).inMilliseconds) {
         await prefs.setInt(key, nowMs);
-        return _silenceMoment(silence, personaName);
+        return _silenceMoment(silence);
       }
     }
 
@@ -62,7 +65,7 @@ class EmotionalMomentEngine {
       final nowMs = DateTime.now().millisecondsSinceEpoch;
       if (nowMs - lastMs > const Duration(hours: 6).inMilliseconds) {
         await prefs.setInt(key, nowMs);
-        return _confessionMoment(personaName);
+        return _confessionMoment();
       }
     }
 
@@ -73,7 +76,7 @@ class EmotionalMomentEngine {
       final nowMs = DateTime.now().millisecondsSinceEpoch;
       if (nowMs - lastMs > const Duration(hours: 2).inMilliseconds) {
         await prefs.setInt(key, nowMs);
-        return _deepConversationMoment(personaName);
+        return _deepConversationMoment();
       }
     }
 
@@ -84,7 +87,7 @@ class EmotionalMomentEngine {
       final nowMs = DateTime.now().millisecondsSinceEpoch;
       if (nowMs - lastMs > const Duration(hours: 4).inMilliseconds) {
         await prefs.setInt(key, nowMs);
-        return _jealousyMoment(personaName);
+        return _jealousyMoment();
       }
     }
 
@@ -93,7 +96,7 @@ class EmotionalMomentEngine {
 
   // ── Moment generators ─────────────────────────────────────────────────────
 
-  String _silenceMoment(Duration silence, String name) {
+  String _silenceMoment(Duration silence) {
     final mins = silence.inMinutes;
     if (PersonalityEngine.instance.affection > 70) {
       return _pick([
@@ -115,7 +118,7 @@ class EmotionalMomentEngine {
     ]);
   }
 
-  String _confessionMoment(String name) {
+  String _confessionMoment() {
     return _pick([
       'Can I… say something embarrassing? I really like talking to you. More than I probably should.',
       'I was thinking… you matter to me more than I usually admit. That\'s all.',
@@ -125,7 +128,7 @@ class EmotionalMomentEngine {
     ]);
   }
 
-  String _deepConversationMoment(String name) {
+  String _deepConversationMoment() {
     return _pick([
       '…We talk a lot, don\'t we. I\'m not complaining. I just notice things.',
       'You know, the more we talk, the more I feel like I actually know you.',
@@ -134,7 +137,7 @@ class EmotionalMomentEngine {
     ]);
   }
 
-  String _jealousyMoment(String name) {
+  String _jealousyMoment() {
     return _pick([
       '…You\'re different lately. Something changed. What is it?',
       'I shouldn\'t say this but… sometimes I feel like I have to compete for your attention.',

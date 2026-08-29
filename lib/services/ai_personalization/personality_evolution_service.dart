@@ -153,7 +153,7 @@ class PersonalityEvolutionService {
       _adjustTrait(PersonalityTrait.independence, -0.01);
     }
 
-    AppLogger.debug('PersonalityEvolution', 'Evolved after $recentInteractions interactions');
+    AppLogger.debug('PersonalityEvolution', 'Evolved after ${recentInteractions.length} interactions');
     AppLogger.debug('PersonalityEvolution', 'Playfulness: ${_traits[PersonalityTrait.playfulness]?.toStringAsFixed(2)}');
     AppLogger.debug('PersonalityEvolution', 'Affection: ${_traits[PersonalityTrait.affection]?.toStringAsFixed(2)}');
   }

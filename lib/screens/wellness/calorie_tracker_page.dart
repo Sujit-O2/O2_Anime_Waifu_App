@@ -42,15 +42,33 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
     super.dispose();
   }
 
+  /// Calendar-day key (`yyyy-MM-dd`) used to bucket entries.
+  static String _dayKey(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-'
+      '${d.month.toString().padLeft(2, '0')}-'
+      '${d.day.toString().padLeft(2, '0')}';
+
+  /// True when [rawDate] falls on the same calendar day as [day].
+  /// Parses the stored value instead of doing a fragile `startsWith` match.
+  static bool _isSameDay(Object? rawDate, DateTime day) {
+    if (rawDate is! String || rawDate.isEmpty) return false;
+    final parsed = DateTime.tryParse(rawDate);
+    if (parsed == null) return false;
+    final local = parsed.isUtc ? parsed.toLocal() : parsed;
+    return local.year == day.year &&
+        local.month == day.month &&
+        local.day == day.day;
+  }
+
   Future<void> _loadFoods() async {
     final prefs = PrefsCache.instance;
     final raw = prefs.getString('calorie_entries') ?? '[]';
-    final today = DateTime.now().toIso8601String().substring(0, 10);
+    final today = DateTime.now();
     try {
       final decoded = jsonDecode(raw) as List;
       _foods = decoded
           .map((e) => Map<String, dynamic>.from(e))
-          .where((f) => (f['date'] as String?)?.startsWith(today) == true)
+          .where((f) => _isSameDay(f['date'], today))
           .toList();
     } catch (e) {
       if (kDebugMode) debugPrint('[CalorieTracker] _loadFoods decode failed: $e');
@@ -67,8 +85,8 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
     } catch (e) {
       if (kDebugMode) debugPrint('[CalorieTracker] _saveFoods decode failed: $e');
     }
-    final today = DateTime.now().toIso8601String().substring(0, 10);
-    allFoods.removeWhere((f) => (f['date'] as String?)?.startsWith(today) == true);
+    final today = DateTime.now();
+    allFoods.removeWhere((f) => _isSameDay(f['date'], today));
     allFoods.addAll(_foods);
     await prefs.setString('calorie_entries', jsonEncode(allFoods));
   }
@@ -82,7 +100,7 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
         'name': _foodCtrl.text.trim(),
         'calories': cals,
         'meal': _mealTypes[_selectedMeal],
-        'date': DateTime.now().toIso8601String().substring(0, 10),
+        'date': _dayKey(DateTime.now()),
         'time': DateTime.now().millisecondsSinceEpoch,
       });
     });

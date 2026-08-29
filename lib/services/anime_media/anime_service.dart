@@ -6,21 +6,39 @@ import 'package:anime_waifu/services/anime_providers/hianime_provider.dart';
 
 enum AnimeSource { amvstrm, anilist, jikanPopular }
 
+/// Facade over the anime providers.
+///
+/// #181: this used to expose a mutable `static currentSource`, which made the
+/// selected provider global hidden state that tests could not isolate. It is
+/// now a normal instance service — obtain it through the DI container
+/// (`sl<AnimeService>()`) or construct your own for tests.
 class AnimeService {
-  static AnimeSource currentSource = AnimeSource.anilist;
+  AnimeService({
+    AnimeSource initialSource = AnimeSource.anilist,
+    AmvstrmProvider? amvstrm,
+    AniListProvider? anilist,
+    HiAnimeProvider? legacyStreamProvider,
+  })  : currentSource = initialSource,
+        _amvstrm = amvstrm ?? AmvstrmProvider(),
+        _anilist = anilist ?? AniListProvider(),
+        _legacyStreamProvider = legacyStreamProvider ?? HiAnimeProvider();
 
-  static final AmvstrmProvider _amvstrm = AmvstrmProvider();
-  static final AniListProvider _anilist = AniListProvider();
-  static final HiAnimeProvider _legacyStreamProvider = HiAnimeProvider();
+  final AmvstrmProvider _amvstrm;
+  final AniListProvider _anilist;
+  final HiAnimeProvider _legacyStreamProvider;
 
-  static final Map<AnimeSource, AnimeProvider> _providers = {
-    AnimeSource.amvstrm: _amvstrm,
-    AnimeSource.anilist: _anilist,
-    AnimeSource.jikanPopular: _amvstrm,
-  };
+  /// Currently selected content source.
+  AnimeSource currentSource;
 
-  static AnimeProvider get _provider => _providers[currentSource]!;
-  static String get sourceName => _provider.name;
+  Map<AnimeSource, AnimeProvider> get _providers => {
+        AnimeSource.amvstrm: _amvstrm,
+        AnimeSource.anilist: _anilist,
+        AnimeSource.jikanPopular: _amvstrm,
+      };
+
+  AnimeProvider get _provider => _providers[currentSource]!;
+
+  String get sourceName => _provider.name;
 
   static String sourceDisplayName(AnimeSource source) {
     switch (source) {
@@ -33,27 +51,27 @@ class AnimeService {
     }
   }
 
-  static Future<List<AnimeItem>> searchAnime(String title, {int limit = 24}) {
+  Future<List<AnimeItem>> searchAnime(String title, {int limit = 24}) {
     return _provider.searchAnime(title, limit: limit);
   }
 
-  static Future<List<AnimeItem>> getTrending({int limit = 24}) {
+  Future<List<AnimeItem>> getTrending({int limit = 24}) {
     return _provider.getTrending(limit: limit);
   }
 
-  static Future<List<AnimeItem>> getPopular({int limit = 24}) {
+  Future<List<AnimeItem>> getPopular({int limit = 24}) {
     return _provider.getPopular(limit: limit);
   }
 
-  static Future<List<AnimeEpisode>> getEpisodes(String animeId) {
+  Future<List<AnimeEpisode>> getEpisodes(String animeId) {
     return _provider.getEpisodes(animeId);
   }
 
-  static Future<List<AnimeVideoSource>> getVideoSources(String episodeId) {
+  Future<List<AnimeVideoSource>> getVideoSources(String episodeId) {
     return _provider.getVideoSources(episodeId);
   }
 
-  static Future<List<AnimeVideoSource>> getVideoSourcesForType(
+  Future<List<AnimeVideoSource>> getVideoSourcesForType(
     String episodeId,
     String type,
   ) async {
@@ -72,20 +90,15 @@ class AnimeService {
     return _provider.getVideoSources(episodeId);
   }
 
-  static Future<String> getGogoSlug(String animeTitle) async {
+  Future<String> getGogoSlug(String animeTitle) async {
     return await _legacyStreamProvider.searchHiAnimeId(animeTitle) ?? '';
   }
 
-  static Future<String> getGogoSlugForType(
-    String animeTitle,
-    String type,
-  ) async {
+  Future<String> getGogoSlugForType(String animeTitle, String type) async {
     return getGogoSlug(animeTitle);
   }
 
-  static Future<List<AnimeEpisode>> getGogoEpisodes(String sourceUrl) {
+  Future<List<AnimeEpisode>> getGogoEpisodes(String sourceUrl) {
     return _legacyStreamProvider.getEpisodesByProviderId(sourceUrl);
   }
 }
-
-

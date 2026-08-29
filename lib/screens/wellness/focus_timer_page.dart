@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/utils/persistent_timer_state.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 
 class FocusTimerPage extends StatefulWidget {
@@ -25,12 +26,50 @@ class _FocusTimerPageState extends State<FocusTimerPage>
   late AnimationController _pulseCtrl;
   late AnimationController _ringCtrl;
 
+  /// Keeps the running session alive across backgrounding / process death.
+  final _stateStore = PersistentTimerState('focus_timer');
+
   @override
   void initState() {
     super.initState();
     _pulseCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat(reverse: true);
     _ringCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200));
     _currentSeconds = _focusMinutes * 60;
+    _restoreState();
+  }
+
+  /// Restore a previously running session, fast-forwarded by the time the app
+  /// spent in the background.
+  void _restoreState() {
+    final snap = _stateStore.restore();
+    if (snap == null || !snap.running) return;
+
+    setState(() {
+      _focusMinutes = (snap.extra['focusMinutes'] as num?)?.toInt() ?? _focusMinutes;
+      _breakMinutes = (snap.extra['breakMinutes'] as num?)?.toInt() ?? _breakMinutes;
+      _sessions = (snap.extra['sessions'] as num?)?.toInt() ?? 0;
+      _isFocus = snap.extra['isFocus'] as bool? ?? true;
+      _running = true;
+      _paused = snap.paused;
+      _currentSeconds = snap.remainingSeconds;
+    });
+    _ringCtrl.forward(from: 0);
+    _tick();
+  }
+
+  /// Snapshot the current state so it can be resumed later.
+  void _persistState() {
+    unawaited(_stateStore.save(
+      remainingSeconds: _currentSeconds,
+      running: _running,
+      paused: _paused,
+      extra: {
+        'isFocus': _isFocus,
+        'sessions': _sessions,
+        'focusMinutes': _focusMinutes,
+        'breakMinutes': _breakMinutes,
+      },
+    ));
   }
 
   @override
@@ -44,6 +83,7 @@ class _FocusTimerPageState extends State<FocusTimerPage>
   void _start() {
     setState(() { _running = true; _paused = false; });
     _ringCtrl.forward(from: 0);
+    _persistState();
     _tick();
   }
 
@@ -53,6 +93,7 @@ class _FocusTimerPageState extends State<FocusTimerPage>
       if (!mounted) { t.cancel(); return; }
       if (_currentSeconds > 0 && !_paused) {
         setState(() => _currentSeconds--);
+        _persistState();
       } else if (_currentSeconds <= 0) {
         HapticFeedback.heavyImpact();
         if (_isFocus) {
@@ -61,29 +102,41 @@ class _FocusTimerPageState extends State<FocusTimerPage>
             _isFocus = false;
             _currentSeconds = _breakMinutes * 60;
           });
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('🎉 Focus session complete! Take a break.', style: GoogleFonts.outfit()),
-            backgroundColor: const Color(0xFF4CAF50),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          ));
+          _showPhaseSnack(
+            '🎉 Focus session complete! Take a break.',
+            const Color(0xFF4CAF50),
+          );
         } else {
           setState(() {
             _isFocus = true;
             _currentSeconds = _focusMinutes * 60;
           });
-          ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text('⏰ Break over! Ready to focus?', style: GoogleFonts.outfit()),
-            backgroundColor: const Color(0xFF2196F3),
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          ));
+          _showPhaseSnack(
+            '⏰ Break over! Ready to focus?',
+            const Color(0xFF2196F3),
+          );
         }
+        _persistState();
       }
     });
   }
 
-  void _pause() => setState(() => _paused = !_paused);
+  /// Phase-change notification. Guards `mounted` because the timer callback can
+  /// outlive the widget by one tick.
+  void _showPhaseSnack(String message, Color background) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(message, style: GoogleFonts.outfit()),
+      backgroundColor: background,
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    ));
+  }
+
+  void _pause() {
+    setState(() => _paused = !_paused);
+    _persistState();
+  }
 
   void _stop() {
     _timer?.cancel();
@@ -93,6 +146,7 @@ class _FocusTimerPageState extends State<FocusTimerPage>
       _isFocus = true;
       _currentSeconds = _focusMinutes * 60;
     });
+    unawaited(_stateStore.clear());
   }
 
   @override

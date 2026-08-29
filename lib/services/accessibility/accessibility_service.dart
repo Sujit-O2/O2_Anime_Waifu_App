@@ -6,7 +6,14 @@ import 'package:flutter/material.dart';
 
 class AccessibilityService {
   static const _minContrastRatio = 4.5;
-  
+
+  /// Minimum tappable padding for accessible buttons (WCAG target size).
+  static const EdgeInsets buttonPadding =
+      EdgeInsets.symmetric(horizontal: 24, vertical: 12);
+
+  /// Corner radius shared by accessible controls.
+  static const double controlBorderRadius = 8;
+
   static double calculateContrastRatio(Color foreground, Color background) {
     final luminance1 = foreground.computeLuminance();
     final luminance2 = background.computeLuminance();
@@ -54,8 +61,11 @@ class AccessibleButton extends StatelessWidget {
           style: ElevatedButton.styleFrom(
             backgroundColor: effectiveBg,
             foregroundColor: accessibleFg,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            padding: AccessibilityService.buttonPadding,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(
+                  AccessibilityService.controlBorderRadius),
+            ),
           ),
           child: Text(text),
         ),

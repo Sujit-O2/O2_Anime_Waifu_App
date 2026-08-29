@@ -128,7 +128,7 @@ class VoiceCloneTrainingService {
     await _saveProfiles();
 
     try {
-      // Simulate training process (replace with actual API call)
+      // TODO(#180): _trainModel is still a simulation — see its doc comment.
       await _trainModel(profile, apiKey);
 
       profile.status = TrainingStatus.completed;
@@ -152,7 +152,16 @@ class VoiceCloneTrainingService {
     }
   }
 
-  /// Train the model (mock implementation - replace with actual API)
+  /// Simulated training loop.
+  ///
+  /// TODO(#180): Replace this mock with the real voice-cloning pipeline:
+  ///   1. Upload the recorded samples in [profile.samplePaths] using [apiKey]
+  ///   2. Submit the training job to the provider
+  ///   3. Poll the job until it reports completion, mapping remote progress
+  ///      onto [VoiceProfile.trainingProgress]
+  ///   4. Persist the returned model id in [VoiceProfile.modelId]
+  /// Until then [trainVoiceModel] only *appears* to train and produces a
+  /// locally generated placeholder model id.
   Future<void> _trainModel(VoiceProfile profile, String apiKey) async {
     // Simulate training progress, batching SharedPreferences writes to at
     // most once every 5 seconds to avoid excessive I/O during training.
@@ -169,12 +178,6 @@ class VoiceCloneTrainingService {
         }
       }
     }
-
-    // In production, this would call the actual API:
-    // - Upload audio samples
-    // - Submit training job
-    // - Poll for completion
-    // - Download trained model
   }
 
   /// Set active voice profile

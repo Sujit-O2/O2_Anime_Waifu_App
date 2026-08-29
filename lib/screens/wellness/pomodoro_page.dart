@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/utils/persistent_timer_state.dart';
 
 class PomodoroPage extends StatefulWidget {
   const PomodoroPage({super.key});
@@ -33,6 +34,9 @@ class _PomodoroPageState extends State<PomodoroPage>
   // #121: Surface JSON corruption instead of silently leaving log empty.
   String? _logLoadError;
 
+  /// #130: keeps a running pomodoro alive across backgrounding / restart.
+  final _stateStore = PersistentTimerState('pomodoro');
+
   @override
   void initState() {
     super.initState();
@@ -44,6 +48,33 @@ class _PomodoroPageState extends State<PomodoroPage>
         .animate(CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
     _remaining = _workMins * 60;
     _loadLog();
+    _restoreTimerState();
+  }
+
+  /// Restore an in-flight pomodoro, fast-forwarded by the elapsed wall time.
+  void _restoreTimerState() {
+    final snap = _stateStore.restore();
+    if (snap == null || !snap.running) return;
+    setState(() {
+      _session = (snap.extra['session'] as num?)?.toInt() ?? 0;
+      _isBreak = snap.extra['isBreak'] as bool? ?? false;
+      _remaining = snap.remainingSeconds;
+    });
+    if (snap.remainingSeconds <= 0) {
+      // Ran out while we were away — settle the session immediately.
+      unawaited(_onComplete());
+    } else {
+      _start();
+    }
+  }
+
+  /// Snapshot timer state for [_restoreTimerState].
+  void _persistTimerState() {
+    unawaited(_stateStore.save(
+      remainingSeconds: _remaining,
+      running: _running,
+      extra: {'isBreak': _isBreak, 'session': _session},
+    ));
   }
 
   @override
@@ -100,8 +131,10 @@ class _PomodoroPageState extends State<PomodoroPage>
         unawaited(_onComplete());
       } else {
         setState(() => _remaining--);
+        _persistTimerState();
       }
     });
+    _persistTimerState();
   }
 
   Future<void> _onComplete() async {
@@ -129,6 +162,7 @@ class _PomodoroPageState extends State<PomodoroPage>
       });
       _remaining = _workMins * 60;
     }
+    unawaited(_stateStore.clear());
     HapticFeedback.mediumImpact();
   }
 
@@ -136,6 +170,7 @@ class _PomodoroPageState extends State<PomodoroPage>
     _timer?.cancel();
     if (!mounted) return;
     setState(() => _running = false);
+    _persistTimerState();
   }
 
   void _reset() {
@@ -146,6 +181,7 @@ class _PomodoroPageState extends State<PomodoroPage>
       _isBreak = false;
       _remaining = _workMins * 60;
     });
+    unawaited(_stateStore.clear());
   }
 
   Future<void> _skip() async {

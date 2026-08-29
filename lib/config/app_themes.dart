@@ -200,8 +200,27 @@ extension AppThemeContext on BuildContext {
   }
 }
 
-class _ThemeSeed {
-  const _ThemeSeed({
+// ============================================================
+//   MOOD PALETTE — single source of truth for waifu mood colors
+//   (used by WaifuMood in services/ai_personalization/personality_engine.dart)
+// ============================================================
+
+/// Accent colors for each waifu mood. Kept here with the rest of the theme
+/// constants so services never hardcode brand colors (#176).
+class MoodColors {
+  const MoodColors._();
+
+  static const Color happy = Color(0xFF56D364);
+  static const Color playful = Color(0xFFFFD700);
+  static const Color clingy = Color(0xFFFF4FA8);
+  static const Color jealous = Color(0xFFFF6B35);
+  static const Color cold = Color(0xFF79C0FF);
+  static const Color guarded = Color(0xFFBB52FF);
+  static const Color sad = Color(0xFF607D8B);
+  static const Color sleepy = Color(0xFF455A64);
+}
+
+class _ThemeSeed {  const _ThemeSeed({
     required this.primary,
     required this.secondary,
     required this.background,
