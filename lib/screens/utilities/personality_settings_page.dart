@@ -237,7 +237,8 @@ class _PersonalitySettingsPageState extends State<PersonalitySettingsPage> {
                             color: V2Theme.primaryColor,
                           ),
                         ),
-                        Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                           child: StatCard(
                             title: 'Current Mood',
                             value: engine.mood.label.split(' ').first,
@@ -257,7 +258,8 @@ class _PersonalitySettingsPageState extends State<PersonalitySettingsPage> {
                             color: Color(_selectedMode.color),
                           ),
                         ),
-                        Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                           child: StatCard(
                             title: 'Auto Mode',
                             value: _autoMode ? 'On' : 'Off',

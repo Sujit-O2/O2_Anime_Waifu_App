@@ -288,7 +288,8 @@ class _ThemeSwitcherPageState extends State<ThemeSwitcherPage> {
                     color: V2Theme.primaryColor,
                   ),
                 ),
-                Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                   child: StatCard(
                     title: 'Active',
                     value: _selected.displayName,
@@ -309,7 +310,8 @@ class _ThemeSwitcherPageState extends State<ThemeSwitcherPage> {
                     color: _selected.secondary,
                   ),
                 ),
-                Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                   child: StatCard(
                     title: 'Mood',
                     value: _selected == AppThemeVariant.cyber ? 'Bold' : 'Soft',

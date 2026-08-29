@@ -125,7 +125,7 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               _buildHeader(tokens, theme),
               _buildCalorieSummary(tokens, theme, progress),
@@ -161,7 +161,7 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
     return GlassCard(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       glow: true,
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           AnimatedBuilder(
             animation: _progressCtrl,
@@ -327,7 +327,7 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
   Widget _buildFoodList(AppDesignTokens tokens, ThemeData theme) {
     if (_foods.isEmpty) {
       return Center(
-        child: Column(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.restaurant_menu, size: 48, color: tokens.textMuted),

@@ -240,7 +240,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
               color: Colors.white10, borderRadius: BorderRadius.circular(16)),
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               Text(
                 '${AffectionService.instance.points} 💖',
