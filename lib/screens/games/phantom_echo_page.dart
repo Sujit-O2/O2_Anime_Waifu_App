@@ -238,7 +238,7 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
         ),
       );
     }
-    return Column(
+    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
       children: _cloneList.map((clone) {
         final active = clone['active'] as bool;
         return Padding(
@@ -345,7 +345,7 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
   }
 
   Widget _stat(String label, String value, IconData icon) {
-    return Column(children: [
+    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
       Icon(icon, color: const Color(0xFFCC44FF), size: 20),
       const SizedBox(height: 4),
       Text(value,

@@ -244,7 +244,8 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
                             color: V2Theme.primaryColor,
                           ),
                         ),
-                        Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                           child: StatCard(
                             title: "I Haven't",
                             value: '$_haventCount',
@@ -264,7 +265,8 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
                             color: Colors.amberAccent,
                           ),
                         ),
-                        Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                           child: StatCard(
                             title: 'Card',
                             value: _prompts.isEmpty ? '--' : '${_idx + 1}',
@@ -290,7 +292,7 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
                             GlassCard(
                               margin: EdgeInsets.zero,
                               padding: const EdgeInsets.all(28),
-                              child: Column(
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                                 children: [
                                   const Text(
                                     '🎲',

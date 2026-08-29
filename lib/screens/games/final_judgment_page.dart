@@ -156,7 +156,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
                   : Colors.white12),
         ),
         child: Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
             AnimatedBuilder(
               animation: _executeAnim,
               builder: (_, __) => Transform.rotate(
@@ -358,7 +358,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
   }
 
   Widget _stat(String label, String value, IconData icon) {
-    return Column(children: [
+    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
       Icon(icon, color: const Color(0xFFFF2244), size: 20),
       const SizedBox(height: 4),
       Text(value,

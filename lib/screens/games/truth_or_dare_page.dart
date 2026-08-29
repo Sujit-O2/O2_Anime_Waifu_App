@@ -261,6 +261,7 @@ class _TruthOrDarePageState extends State<TruthOrDarePage>
                               color: V2Theme.secondaryColor,
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: StatCard(
                               title: 'Dare',
@@ -281,6 +282,7 @@ class _TruthOrDarePageState extends State<TruthOrDarePage>
                               color: Colors.amberAccent,
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: StatCard(
                               title: 'Dare Deck',
@@ -301,7 +303,7 @@ class _TruthOrDarePageState extends State<TruthOrDarePage>
                               margin: EdgeInsets.zero,
                               padding: const EdgeInsets.all(28),
                               glow: true,
-                              child: Column(
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                                 children: [
                                   Container(
                                     padding: const EdgeInsets.symmetric(

@@ -137,7 +137,7 @@ class _RhythmGamePageState extends State<RhythmGamePage>
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               _buildHUD(tokens, theme),
               Expanded(child: _buildLaneArea(tokens, theme)),
@@ -198,7 +198,7 @@ class _RhythmGamePageState extends State<RhythmGamePage>
       return Center(
         child: GlassCard(
           padding: const EdgeInsets.all(32),
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.music_off, size: 48, color: tokens.textMuted),
@@ -292,7 +292,7 @@ class _RhythmGamePageState extends State<RhythmGamePage>
                 Center(
                   child: GlassCard(
                     padding: const EdgeInsets.all(24),
-                    child: Column(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.music_note, size: 48, color: theme.colorScheme.primary),

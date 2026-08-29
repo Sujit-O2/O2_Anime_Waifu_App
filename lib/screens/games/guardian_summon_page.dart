@@ -184,7 +184,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
               color: _summonActive ? color.withAlpha(180) : Colors.white12),
         ),
         child: Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
             Icon(
               guardian['icon'] as IconData,
               size: _summonActive ? 70 * _glowAnim.value : 50,
@@ -341,7 +341,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
   }
 
   Widget _stat(String label, String value, IconData icon) {
-    return Column(children: [
+    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
       Icon(icon, color: const Color(0xFF8844FF), size: 20),
       const SizedBox(height: 4),
       Text(value,

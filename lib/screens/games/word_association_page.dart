@@ -156,7 +156,8 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
                 color: V2Theme.primaryColor,
               ),
             ),
-            Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
               child: StatCard(
                 title: 'Best',
                 value: '$_longestStreak',
