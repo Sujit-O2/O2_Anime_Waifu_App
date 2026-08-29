@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:uuid/uuid.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
 import 'error_handler.dart';
@@ -332,6 +333,11 @@ class MessageRepository extends BaseRepository<Map<String, dynamic>> {
 
 /// Offline Repository Implementation
 /// Can work with local cache when offline
+///
+/// TODO(#43): [_offlineCache] is currently in-memory only and is lost on
+/// app restart. Persist to SharedPreferences/SQLite (e.g. via
+/// [_persistOfflineCache]/[_restoreOfflineCache] stubs below) so offline
+/// creations survive restarts. Until then, offline writes are best-effort.
 class OfflineCapableRepository<T> extends BaseRepository<T> {
   static const int _maxOfflineCacheSize = 100;
   final Map<String, T> _offlineCache = {};
@@ -371,7 +377,7 @@ class OfflineCapableRepository<T> extends BaseRepository<T> {
         }
       }
       // Create locally with temporary ID
-      final tempId = 'offline_${DateTime.now().millisecondsSinceEpoch}';
+      final tempId = 'offline_${const Uuid().v4()}';
       _offlineCache[tempId] = item;
       AppLogger.debug('Repository', 'Document created offline: $tempId');
       return Result.success(tempId);
@@ -419,6 +425,26 @@ class OfflineCapableRepository<T> extends BaseRepository<T> {
   /// Get offline cache size
   int getOfflineCacheSize() {
     return _offlineCache.length;
+  }
+
+  // ── Persistence stubs (TODO #43) ────────────────────────────────────────
+  /// Persist current [_offlineCache] to local storage.
+  /// Currently a stub — implement with SharedPreferences/SQLite (serialize via
+  /// [toFirestore]) to survive app restarts.
+  // ignore: unused_element
+  Future<void> _persistOfflineCache() async {
+    // TODO(#43): Implement persistence, e.g.:
+    // final prefs = await SharedPreferences.getInstance();
+    // final encoded = _offlineCache.map((k,v) => MapEntry(k, jsonEncode(toFirestore(v))));
+    // await prefs.setString('offline_cache_$collectionName', jsonEncode(encoded));
+    AppLogger.debug('Repository', '_persistOfflineCache stub called (${_offlineCache.length} items) – not yet persisted');
+  }
+
+  /// Restore [_offlineCache] from local storage.
+  // ignore: unused_element
+  Future<void> _restoreOfflineCache() async {
+    // TODO(#43): Implement restoration counterpart to [_persistOfflineCache].
+    AppLogger.debug('Repository', '_restoreOfflineCache stub called – not yet implemented');
   }
 }
 
