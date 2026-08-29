@@ -300,12 +300,40 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
               child: const SizedBox.expand(),
             ),
           ),
-          // Subtle top hero wash (no full-bleed image — greeting card owns identity)
+          // Zero Two character hero — anchored top, melts into the dashboard.
           Positioned(
             top: 0,
             left: 0,
             right: 0,
-            height: MediaQuery.sizeOf(context).height * 0.38,
+            child: IgnorePointer(
+              child: ShaderMask(
+                shaderCallback: (rect) => const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Colors.white, Colors.white, Colors.transparent],
+                  stops: [0.0, 0.5, 1.0],
+                ).createShader(rect),
+                blendMode: BlendMode.dstIn,
+                child: Image.asset(
+                  'assets/img/z2s.jpg',
+                  height: MediaQuery.of(context).size.height * 0.52,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
+                  // Moody darken so foreground text stays legible.
+                  color: Colors.black.withValues(alpha: 0.32),
+                  colorBlendMode: BlendMode.darken,
+                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                ),
+              ),
+            ),
+          ),
+          // Pink wash tying the hero into the launcher's accent palette.
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            height: MediaQuery.of(context).size.height * 0.52,
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
@@ -313,11 +341,9 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      const Color(0xFFFF2D6F).withValues(alpha: 0.08),
-                      const Color(0xFF8B5CF6).withValues(alpha: 0.04),
+                      const Color(0xFFFF2D6F).withValues(alpha: 0.10),
                       Colors.transparent,
                     ],
-                    stops: const [0.0, 0.4, 1.0],
                   ),
                 ),
               ),
