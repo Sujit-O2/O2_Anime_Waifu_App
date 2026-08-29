@@ -869,8 +869,7 @@ class ChatHomePage extends StatefulWidget {
 class _ChatHomePageState extends State<ChatHomePage>
     with TickerProviderStateMixin, WidgetsBindingObserver {
   static const _defaultModel = 'openai/gpt-oss-120b';
-  static const _defaultApiUrl =
-      'https://api.groq.com/openai/v1/chat/completions';
+  static final _defaultApiUrl = ApiConfig.groqChatUrl;
 
   // ── Chat state now delegated to ChatProvider ─────────────────────────────
   List<ChatMessage> get _messages => _cp.messages;
@@ -2821,6 +2820,21 @@ class _ChatHomePageState extends State<ChatHomePage>
     unawaited(_wakeWordService.dispose().catchError((Object e) {
       if (kDebugMode) AppLogger.debug('Dispose', 'wake dispose error: $e');
     }));
+    // #302: tear down the long-lived singletons so their timers/streams don't
+    // outlive the app. Guarded — a missing dispose() shouldn't crash teardown.
+    for (final disposeFn in [
+      () => ProactiveAIService.instance.dispose(),
+      () => RealWorldPresenceEngine.instance.dispose(),
+      () => SimulatedLifeLoop.instance.dispose(),
+    ]) {
+      try {
+        disposeFn();
+      } catch (e) {
+        if (kDebugMode) AppLogger.debug('Dispose', 'singleton dispose error: $e');
+      }
+    }
+    // #267: release the shared HTTP client.
+    disposeHttpClient();
     _animationController.dispose();
     _scrollController.dispose();
     _textController.dispose();

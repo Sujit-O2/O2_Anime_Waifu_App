@@ -10,3 +10,13 @@ export 'app_lifecycle_observer.dart';
 export 'o2_async_utils.dart';
 export 'o2_extensions.dart';
 export 'o2_haptics.dart';
+export 'app_logger.dart';
+export 'highlight_text.dart';
+export 'lazy_service_loader.dart';
+export 'load_wakeword_code.dart';
+export 'performance_utils.dart';
+export 'persistent_timer_state.dart';
+export 'smooth_animations.dart';
+export 'stt.dart';
+export 'tts.dart';
+

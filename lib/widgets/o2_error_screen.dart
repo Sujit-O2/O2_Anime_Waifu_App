@@ -25,16 +25,14 @@ class O2ErrorScreen extends StatelessWidget {
     this.onRetry,
   });
 
-  /// Brand canvas used when the failure happens above any [Theme] ancestor.
-  static const Color _fallbackCanvas = Color(0xFF0A0B14);
-
   @override
   Widget build(BuildContext context) {
-    // #215: prefer theme tokens; only fall back to the literal brand color when
-    // no AppDesignTokens extension is available (e.g. error above MaterialApp).
+    // #215: prefer theme tokens; fall back to the scaffold background when no
+    // AppDesignTokens extension is available (e.g. error above MaterialApp).
+    final cs = Theme.of(context).colorScheme;
     final canvas =
         Theme.of(context).extension<AppDesignTokens>()?.panelMuted ??
-            _fallbackCanvas;
+            Theme.of(context).scaffoldBackgroundColor;
     return Material(
       color: canvas,
       child: Center(
@@ -51,21 +49,21 @@ class O2ErrorScreen extends StatelessWidget {
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
                     colors: [
-                      Colors.redAccent.withValues(alpha: 0.3),
-                      Colors.pinkAccent.withValues(alpha: 0.1),
+                      cs.error.withValues(alpha: 0.3),
+                      cs.primary.withValues(alpha: 0.1),
                     ],
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.redAccent.withValues(alpha: 0.2),
+                      color: cs.error.withValues(alpha: 0.2),
                       blurRadius: 24,
                       spreadRadius: 4,
                     ),
                   ],
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.sentiment_dissatisfied_rounded,
-                  color: Colors.redAccent,
+                  color: cs.error,
                   size: 40,
                 ),
               ),
@@ -73,7 +71,7 @@ class O2ErrorScreen extends StatelessWidget {
               Text(
                 'Something went wrong',
                 style: GoogleFonts.outfit(
-                  color: Colors.white,
+                  color: cs.onSurface,
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
                 ),
@@ -84,7 +82,7 @@ class O2ErrorScreen extends StatelessWidget {
                     'Don\'t worry, your data is safe.\nThis is just a temporary glitch.',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.outfit(
-                  color: Colors.white54,
+                  color: cs.onSurface.withValues(alpha: 0.7),
                   fontSize: 13,
                   height: 1.5,
                 ),
@@ -102,8 +100,8 @@ class O2ErrorScreen extends StatelessWidget {
                         style: GoogleFonts.outfit(fontWeight: FontWeight.w600),
                       ),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.pinkAccent,
-                        side: const BorderSide(color: Colors.pinkAccent),
+                        foregroundColor: cs.primary,
+                        side: BorderSide(color: cs.primary),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -123,7 +121,7 @@ class O2ErrorScreen extends StatelessWidget {
                     child: Text(
                       'Go Back',
                       style: GoogleFonts.outfit(
-                        color: Colors.white38,
+                        color: cs.onSurface.withValues(alpha: 0.6),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -138,17 +136,17 @@ class O2ErrorScreen extends StatelessWidget {
                     constraints: const BoxConstraints(maxHeight: 120),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.03),
+                      color: cs.onSurface.withValues(alpha: 0.06),
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.06),
+                        color: cs.onSurface.withValues(alpha: 0.1),
                       ),
                     ),
                     child: SingleChildScrollView(
                       child: Text(
                         details!.exceptionAsString(),
                         style: GoogleFonts.firaCode(
-                          color: Colors.redAccent.withValues(alpha: 0.6),
+                          color: cs.error.withValues(alpha: 0.6),
                           fontSize: 10,
                         ),
                       ),

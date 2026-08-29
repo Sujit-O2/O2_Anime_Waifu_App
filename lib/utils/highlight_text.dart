@@ -20,6 +20,10 @@ List<TextSpan> buildHighlightedSpans(
   final spans = <TextSpan>[];
   int start = 0;
 
+  // #291: build the highlight paint once — allocating a fresh `Paint` per
+  // matched span created unnecessary GC churn on long, multi-hit queries.
+  final highlightPaint = Paint()..color = highlightColor;
+
   while (true) {
     final index = lowerText.indexOf(lowerQuery, start);
     if (index == -1) {
@@ -38,7 +42,7 @@ List<TextSpan> buildHighlightedSpans(
       text: text.substring(index, index + query.length),
       style: style.copyWith(
         color: fallbackColor,
-        background: Paint()..color = highlightColor,
+        background: highlightPaint,
         fontWeight: FontWeight.w700,
       ),
     ));

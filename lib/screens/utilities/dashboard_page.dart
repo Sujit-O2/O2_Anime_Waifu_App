@@ -391,9 +391,9 @@ class _StatusBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.15),
+        color: color.withValues(alpha:0.15),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withOpacity(0.5)),
+        border: Border.all(color: color.withValues(alpha:0.5)),
       ),
       child: Row(
         children: [
@@ -440,7 +440,7 @@ class _CallMonitorCard extends StatelessWidget {
       final ok = perms[e.key] == true;
       return Chip(
         label: Text(e.value),
-        backgroundColor: ok ? Colors.green.withOpacity(0.2) : Colors.red.withOpacity(0.2),
+        backgroundColor: ok ? Colors.green.withValues(alpha:0.2) : Colors.red.withValues(alpha:0.2),
         visualDensity: VisualDensity.compact,
       );
     }).toList();

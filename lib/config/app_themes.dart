@@ -172,29 +172,35 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
       ),
       shadowColor: Color.lerp(shadowColor, other.shadowColor, t) ?? shadowColor,
       glowColor: Color.lerp(glowColor, other.glowColor, t) ?? glowColor,
-      radiusCard: _lerp(radiusCard, other.radiusCard, t),
-      radiusButton: _lerp(radiusButton, other.radiusButton, t),
-      radiusTile: _lerp(radiusTile, other.radiusTile, t),
-      radiusSmall: _lerp(radiusSmall, other.radiusSmall, t),
-      padCard: _lerp(padCard, other.padCard, t),
-      padTile: _lerp(padTile, other.padTile, t),
-      padButtonV: _lerp(padButtonV, other.padButtonV, t),
-      gapIcon: _lerp(gapIcon, other.gapIcon, t),
-      spaceSection: _lerp(spaceSection, other.spaceSection, t),
+      radiusCard: _ThemeLerp.lerp(radiusCard, other.radiusCard, t),
+      radiusButton: _ThemeLerp.lerp(radiusButton, other.radiusButton, t),
+      radiusTile: _ThemeLerp.lerp(radiusTile, other.radiusTile, t),
+      radiusSmall: _ThemeLerp.lerp(radiusSmall, other.radiusSmall, t),
+      padCard: _ThemeLerp.lerp(padCard, other.padCard, t),
+      padTile: _ThemeLerp.lerp(padTile, other.padTile, t),
+      padButtonV: _ThemeLerp.lerp(padButtonV, other.padButtonV, t),
+      gapIcon: _ThemeLerp.lerp(gapIcon, other.gapIcon, t),
+      spaceSection: _ThemeLerp.lerp(spaceSection, other.spaceSection, t),
     );
   }
 }
 
-double _lerp(double a, double b, double t) => a + (b - a) * t;
+/// #275: keeping the interpolation helper off the global top-level namespace
+/// by nesting it in a private utility class.
+class _ThemeLerp {
+  const _ThemeLerp._();
+  static double lerp(double a, double b, double t) => a + (b - a) * t;
+}
 
 extension AppThemeContext on BuildContext {
   AppDesignTokens get appTokens {
+    // #249: only the theme-extension lookup can fail; catch the narrow
+    // exception type it can throw rather than a blanket `Exception`.
     try {
-      final theme = Theme.of(this);
-      final tokens = theme.extension<AppDesignTokens>();
+      final tokens = Theme.of(this).extension<AppDesignTokens>();
       if (tokens != null) return tokens;
-    } catch (e) {
-      debugPrint('appTokens error: $e');
+    } on FlutterError {
+      // Theme not ready (e.g. before MaterialApp mounts) — fall back quietly.
     }
     return AppDesignTokens.fallback();
   }

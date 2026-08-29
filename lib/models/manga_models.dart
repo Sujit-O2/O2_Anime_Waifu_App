@@ -1,5 +1,9 @@
 // fallback if needed
 
+/// #258: MangaDex cover host moved to a single constant so a base-URL change
+/// (or regional mirror) only needs one edit.
+const String kMangaDexCoverBase = 'https://uploads.mangadex.org/covers';
+
 class MangaItem {
   final String id;
   final String title;
@@ -27,13 +31,13 @@ class MangaItem {
 
   String? get coverUrl {
     if (externalCoverUrl != null) return externalCoverUrl;
-    if (coverFileName != null) return 'https://uploads.mangadex.org/covers/$id/$coverFileName.256.jpg';
+    if (coverFileName != null) return '$kMangaDexCoverBase/$id/$coverFileName.256.jpg';
     return null;
   }
 
   String? get coverUrlFull {
     if (externalCoverUrl != null) return externalCoverUrl;
-    if (coverFileName != null) return 'https://uploads.mangadex.org/covers/$id/$coverFileName';
+    if (coverFileName != null) return '$kMangaDexCoverBase/$id/$coverFileName';
     return null;
   }
 

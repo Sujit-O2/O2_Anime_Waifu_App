@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/constants.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -68,7 +69,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
     final apiKey = rawKey.split(',').first.trim();
     if (apiKey.isEmpty) return 'API key not configured. Set GROQ_API_KEY in .env.';
     try {
-      final uri = Uri.parse('https://api.groq.com/openai/v1/chat/completions');
+      final uri = Uri.parse(ApiConfig.groqChatUrl);
       final response = await http.post(
         uri,
         headers: {
