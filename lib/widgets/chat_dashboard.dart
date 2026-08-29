@@ -178,7 +178,7 @@ class ChatDashboard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
-                      children: _buildLegend(distribution),
+                      children: _buildLegend(distribution, theme.colorScheme),
                     ),
                   ),
                 ],
@@ -225,12 +225,12 @@ class ChatDashboard extends StatelessWidget {
     }).toList();
   }
 
-  List<Widget> _buildLegend(Map<String, int> distribution) {
+  List<Widget> _buildLegend(Map<String, int> distribution, ColorScheme cs) {
     if (distribution.isEmpty) {
       return [
-        const Text(
+        Text(
           'No messages yet',
-          style: TextStyle(color: Colors.white54, fontSize: 13),
+          style: TextStyle(color: cs.onSurfaceVariant, fontSize: 13),
         ),
       ];
     }
@@ -260,8 +260,8 @@ class ChatDashboard extends StatelessWidget {
             Expanded(
               child: Text(
                 labelMap[e.key] ?? e.key,
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: cs.onSurface,
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                 ),
@@ -272,7 +272,7 @@ class ChatDashboard extends StatelessWidget {
             Text(
               '$percent%',
               style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.6),
+                color: cs.onSurfaceVariant,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
