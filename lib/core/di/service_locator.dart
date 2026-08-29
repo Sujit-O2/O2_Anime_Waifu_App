@@ -9,6 +9,7 @@ import 'package:anime_waifu/services/memory_context/memory_service.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/notifications_email/smart_notification_service.dart';
 import 'package:anime_waifu/services/analytics_monitoring/performance_monitoring_service.dart';
+import 'package:anime_waifu/services/anime_media/anime_service.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/utils/tts.dart';
 import 'package:anime_waifu/utils/stt.dart';
@@ -50,4 +51,6 @@ Future<void> initServiceLocator() async {
   sl.registerLazySingleton<PerformanceMonitoringService>(
     () => PerformanceMonitoringService(),
   );
+  // #181: AnimeService no longer keeps a mutable static source.
+  sl.registerLazySingleton<AnimeService>(() => AnimeService());
 }

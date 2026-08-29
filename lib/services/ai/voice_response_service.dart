@@ -12,30 +12,50 @@ class VoiceResponseService {
 
   final FlutterTts _flutterTts = FlutterTts();
   bool _isSpeaking = false;
+  bool _disposed = false;
+
+  /// Typed wrapper over `FlutterTts.getVoices`, which is declared as
+  /// `Future<dynamic>` by the plugin. Always returns a normalised list of
+  /// `{name, locale}` maps so callers never deal with `dynamic`.
+  Future<List<Map<String, String>>> availableVoices() async {
+    try {
+      final raw = await _flutterTts.getVoices;
+      if (raw is! List) return const [];
+      return raw
+          .map<Map<String, String>>((v) {
+            if (v is Map) {
+              return {
+                'name': v['name']?.toString() ?? '',
+                'locale': v['locale']?.toString() ?? '',
+              };
+            }
+            return {'name': v?.toString() ?? '', 'locale': ''};
+          })
+          .where((v) => v['name']!.isNotEmpty)
+          .toList();
+    } catch (e) {
+      AppLogger.debug('VoiceResponse', 'getVoices error: $e');
+      return const [];
+    }
+  }
 
   Future<void> initialize() async {
+    _disposed = false;
     try {
       await _flutterTts.setLanguage('en-US');
       await _flutterTts.setSpeechRate(0.9);
       await _flutterTts.setVolume(1.0);
       await _flutterTts.setPitch(1.2);
 
-      final rawVoices = await _flutterTts.getVoices;
-      if (rawVoices is List && rawVoices.isNotEmpty) {
-        for (final v in rawVoices) {
-          String? name;
-          if (v is Map) {
-            name = v['name']?.toString();
-          } else if (v != null) {
-            name = v.toString();
-          }
-          if (name != null &&
-              (name.toLowerCase().contains('female') ||
-                  name.toLowerCase().contains('samantha') ||
-                  name.toLowerCase().contains('zira'))) {
-            await _flutterTts.setVoice({'name': name, 'locale': 'en-US'});
-            break;
-          }
+      const preferred = ['female', 'samantha', 'zira'];
+      for (final voice in await availableVoices()) {
+        final lower = voice['name']!.toLowerCase();
+        if (preferred.any(lower.contains)) {
+          await _flutterTts.setVoice({
+            'name': voice['name']!,
+            'locale': voice['locale']!.isEmpty ? 'en-US' : voice['locale']!,
+          });
+          break;
         }
       }
 
@@ -116,4 +136,22 @@ class VoiceResponseService {
   }
 
   bool get isSpeaking => _isSpeaking;
+
+  /// Release the underlying TTS engine and detach handlers.
+  ///
+  /// Safe to call multiple times; [initialize] can be used again afterwards.
+  Future<void> dispose() async {
+    if (_disposed) return;
+    _disposed = true;
+    try {
+      await _flutterTts.stop();
+      // Detach handlers so a released engine can't call back into us.
+      _flutterTts.setProgressHandler((_, __, ___, ____) {});
+      _flutterTts.setCompletionHandler(() {});
+      _flutterTts.setErrorHandler((_) {});
+    } catch (e) {
+      AppLogger.debug('VoiceResponse', 'Dispose error: $e');
+    }
+    _isSpeaking = false;
+  }
 }

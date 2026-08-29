@@ -46,7 +46,10 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
     super.dispose();
   }
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  /// Cached once — `FirebaseAuth.instance` lookups per access are wasteful and
+  /// the uid cannot change while this page is mounted.
+  late final String _uid =
+      FirebaseAuth.instance.currentUser?.uid ?? 'anon';
 
   Future<void> _loadStats() async {
     try {

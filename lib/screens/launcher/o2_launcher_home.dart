@@ -1947,17 +1947,11 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     final lower = suggestion.toLowerCase();
     if (lower.contains('notification')) {
       _openNotifications();
-    } else if (lower.contains('weather')) {
-      widget.onCommand?.call(suggestion);
-    } else if (lower.contains('reminder')) {
-      widget.onCommand?.call(suggestion);
-    } else if (lower.contains('music')) {
-      widget.onCommand?.call(suggestion);
-    } else if (lower.startsWith('open ')) {
-      widget.onCommand?.call(suggestion);
-    } else {
-      widget.onCommand?.call(suggestion);
+      return;
     }
+    // Every other suggestion (weather, reminder, music, "open …", free text)
+    // is forwarded verbatim to the command handler.
+    widget.onCommand?.call(suggestion);
   }
 
   // ── scroll haptics ──

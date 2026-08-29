@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:async';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/utils/persistent_timer_state.dart';
 
 class CountdownTimerPage extends StatefulWidget {
   const CountdownTimerPage({super.key});
@@ -19,6 +20,9 @@ class _CountdownTimerPageState extends State<CountdownTimerPage>
   bool _done = false;
   late AnimationController _pulseCtrl;
   late Animation<double> _pulseAnim;
+
+  /// #130: survives app backgrounding / process death.
+  final _stateStore = PersistentTimerState('countdown_timer');
 
   static const _presets = [
     {'label': '5 min', 'seconds': 300},
@@ -42,6 +46,62 @@ class _CountdownTimerPageState extends State<CountdownTimerPage>
     _pulseAnim = Tween<double>(begin: 0.95, end: 1.05)
         .animate(CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
     _remaining = _hours * 3600 + _minutes * 60 + _seconds;
+    _restoreTimerState();
+  }
+
+  /// Restore a countdown that was running when the app went away.
+  void _restoreTimerState() {
+    final snap = _stateStore.restore();
+    if (snap == null || !snap.running) return;
+    final total = (snap.extra['total'] as num?)?.toInt() ?? snap.remainingSeconds;
+    setState(() {
+      _totalSeconds = total;
+      _hours = total ~/ 3600;
+      _minutes = (total % 3600) ~/ 60;
+      _seconds = total % 60;
+      _remaining = snap.remainingSeconds;
+    });
+    if (snap.remainingSeconds <= 0) {
+      _finish();
+    } else {
+      _resume();
+    }
+  }
+
+  /// Snapshot for [_restoreTimerState].
+  void _persistTimerState() {
+    unawaited(_stateStore.save(
+      remainingSeconds: _remaining,
+      running: _running,
+      extra: {'total': _totalSeconds},
+    ));
+  }
+
+  /// Shared per-second countdown loop used by [_start] and [_resume].
+  void _runTicker() {
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (!mounted) { t.cancel(); return; }
+      if (_remaining <= 1) {
+        t.cancel();
+        HapticFeedback.heavyImpact();
+        _finish();
+      } else {
+        setState(() => _remaining--);
+        _persistTimerState();
+      }
+    });
+    _persistTimerState();
+  }
+
+  void _finish() {
+    if (!mounted) return;
+    setState(() {
+      _remaining = 0;
+      _running = false;
+      _done = true;
+    });
+    unawaited(_stateStore.clear());
   }
 
   @override
@@ -60,26 +120,14 @@ class _CountdownTimerPageState extends State<CountdownTimerPage>
       _running = true;
       _done = false;
     });
-    _timer?.cancel();    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) { t.cancel(); return; }
-      if (_remaining <= 1) {
-        t.cancel();
-        HapticFeedback.heavyImpact();
-        setState(() {
-          _remaining = 0;
-          _running = false;
-          _done = true;
-        });
-      } else {
-        setState(() => _remaining--);
-      }
-    });
+    _runTicker();
   }
 
 
   void _pause() {
     _timer?.cancel();
     setState(() => _running = false);
+    _persistTimerState();
   }
 
   void _resume() {
@@ -87,20 +135,8 @@ class _CountdownTimerPageState extends State<CountdownTimerPage>
     setState(() {
       _running = true;
       _done = false;
-    });    _timer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) { t.cancel(); return; }
-      if (_remaining <= 1) {
-        t.cancel();
-        HapticFeedback.heavyImpact();
-        setState(() {
-          _remaining = 0;
-          _running = false;
-          _done = true;
-        });
-      } else {
-        setState(() => _remaining--);
-      }
     });
+    _runTicker();
   }
 
 
@@ -111,6 +147,7 @@ class _CountdownTimerPageState extends State<CountdownTimerPage>
       _running = false;
       _done = false;
     });
+    unawaited(_stateStore.clear());
   }
 
   void _applyPreset(int secs) {
@@ -124,6 +161,7 @@ class _CountdownTimerPageState extends State<CountdownTimerPage>
       _running = false;
       _done = false;
     });
+    unawaited(_stateStore.clear());
   }
 
   String _fmt(int secs) {
