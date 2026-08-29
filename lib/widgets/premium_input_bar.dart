@@ -48,6 +48,11 @@ class PremiumChatInputBar extends StatefulWidget {
 
 class _PremiumChatInputBarState extends State<PremiumChatInputBar>
     with TickerProviderStateMixin {
+  /// #209: cached blur filter — recreating `ImageFilter.blur` on every frame
+  /// forced the backdrop to be re-uploaded to the GPU.
+  static final ImageFilter _barBlur =
+      ImageFilter.blur(sigmaX: 18, sigmaY: 18);
+
   late AnimationController _morphCtrl;
   late AnimationController _waveCtrl;
   late AnimationController _chipCtrl;
@@ -167,6 +172,35 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
     widget.onSend();
   }
 
+  /// Insert [emoji] at the caret.
+  ///
+  /// #225: `TextEditingController.selection` can be invalid (`baseOffset == -1`)
+  /// or stale relative to the text, so validate before slicing and always
+  /// append as a fallback.
+  void _insertEmoji(String emoji) {
+    final controller = widget.controller;
+    final text = controller.text;
+    final selection = controller.selection;
+
+    final int start;
+    final int end;
+    if (selection.isValid &&
+        selection.start >= 0 &&
+        selection.end <= text.length) {
+      start = selection.start;
+      end = selection.end;
+    } else {
+      start = text.length;
+      end = text.length;
+    }
+
+    final updated = text.replaceRange(start, end, emoji);
+    controller.value = TextEditingValue(
+      text: updated,
+      selection: TextSelection.collapsed(offset: start + emoji.length),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final accent = widget.accentColor ?? Theme.of(context).colorScheme.primary;
@@ -199,34 +233,13 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
     final borderWidth = isListening ? 1.7 : (hasText ? 1.3 : 1.0);
     final glow = isListening ? 0.45 : hasText ? 0.22 : 0.10;
 
-    return AnimatedBuilder(
-      animation: _pulseCtrl,
-      builder: (_, __) {
-        final pulse = (_pulseCtrl.value * 2 - 1).abs(); // 0..1
-        return AnimatedContainer(
-          duration: const Duration(milliseconds: 260),
-          curve: Curves.easeOutCubic,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
-            boxShadow: [
-              BoxShadow(
-                color: accent.withValues(alpha: glow * (0.5 + pulse * 0.15)),
-                blurRadius: isListening ? 22 + pulse * 6 : 16,
-                spreadRadius: isListening ? -2 : -6,
-                offset: const Offset(0, 6),
-              ),
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.22),
-                blurRadius: 18,
-                spreadRadius: -10,
-                offset: const Offset(0, 8),
-              ),
-            ],
-          ),
-          child: ClipRRect(
+    // #209: the blurred bar is built once per `build()` and passed to
+    // AnimatedBuilder as `child`, so the expensive BackdropFilter subtree is
+    // NOT rebuilt on every pulse frame — only the outer glow decoration is.
+    final barContent = ClipRRect(
             borderRadius: BorderRadius.circular(28),
             child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+              filter: _barBlur,
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 260),
                 padding: EdgeInsets.symmetric(horizontal: isNarrow ? 6 : 8, vertical: 6),
@@ -264,14 +277,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
                         child: const Text('💖', style: TextStyle(fontSize: 16)),
                         onTap: () {
                           HapticFeedback.selectionClick();
-                          final t = widget.controller.text;
-                          final pos = widget.controller.selection.baseOffset;
-                          const add = '💖';
-                          final nt = pos >= 0 ? '${t.substring(0, pos)}$add${t.substring(pos)}' : '$t$add';
-                          widget.controller.text = nt;
-                          widget.controller.selection = TextSelection.fromPosition(
-                            TextPosition(offset: pos >= 0 ? pos + add.length : nt.length),
-                          );
+                          _insertEmoji('💖');
                         },
                       ),
                     SizedBox(width: isNarrow ? 4 : 6),
@@ -286,7 +292,34 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
                 ),
               ),
             ),
+          );
+
+    return AnimatedBuilder(
+      animation: _pulseCtrl,
+      child: barContent,
+      builder: (_, child) {
+        final pulse = (_pulseCtrl.value * 2 - 1).abs(); // 0..1
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: [
+              BoxShadow(
+                color: accent.withValues(alpha: glow * (0.5 + pulse * 0.15)),
+                blurRadius: isListening ? 22 + pulse * 6 : 16,
+                spreadRadius: isListening ? -2 : -6,
+                offset: const Offset(0, 6),
+              ),
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.22),
+                blurRadius: 18,
+                spreadRadius: -10,
+                offset: const Offset(0, 8),
+              ),
+            ],
           ),
+          child: child,
         );
       },
     );

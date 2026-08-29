@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// Displays lifetime records and high scores across the app.
@@ -250,10 +251,12 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
       ),
     ];
 
+    final tokens = context.appTokens;
     return RefreshIndicator(
       key: key,
-      color: Colors.pinkAccent,
-      backgroundColor: const Color(0xFF17111E),
+      color: Theme.of(context).colorScheme.primary,
+      // #212: pull background from theme tokens instead of a literal color.
+      backgroundColor: tokens.panelElevated,
       onRefresh: () => _loadBestRecords(showLoading: false),
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(

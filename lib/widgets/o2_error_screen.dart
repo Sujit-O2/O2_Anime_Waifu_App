@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'package:anime_waifu/config/app_themes.dart' show AppDesignTokens;
+
 /// A branded error screen that replaces Flutter's red error page.
 /// Shows a friendly message and gives the user recovery options.
 ///
@@ -23,10 +25,18 @@ class O2ErrorScreen extends StatelessWidget {
     this.onRetry,
   });
 
+  /// Brand canvas used when the failure happens above any [Theme] ancestor.
+  static const Color _fallbackCanvas = Color(0xFF0A0B14);
+
   @override
   Widget build(BuildContext context) {
+    // #215: prefer theme tokens; only fall back to the literal brand color when
+    // no AppDesignTokens extension is available (e.g. error above MaterialApp).
+    final canvas =
+        Theme.of(context).extension<AppDesignTokens>()?.panelMuted ??
+            _fallbackCanvas;
     return Material(
-      color: const Color(0xFF0A0B14),
+      color: canvas,
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(32),

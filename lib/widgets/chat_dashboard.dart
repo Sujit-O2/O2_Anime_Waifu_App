@@ -59,9 +59,10 @@ class ChatDashboard extends StatelessWidget {
           icon: const Icon(Icons.arrow_back_rounded),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
+        title: Text(
           'Chat Dashboard',
-          style: TextStyle(
+          // #214: derive from the theme instead of a bare TextStyle.
+          style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.w700,
             letterSpacing: 0.3,
           ),
