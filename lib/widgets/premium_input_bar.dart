@@ -207,6 +207,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
               SizedBox(width: isNarrow ? 4 : 8),
               
               _buildActionButton(accent),
+              const SizedBox(width: 8),
             ],
           ),
         ),
