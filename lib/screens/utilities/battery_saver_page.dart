@@ -79,7 +79,7 @@ class _BatterySaverPageState extends State<BatterySaverPage>
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               _buildHeader(tokens, theme),
               _buildBatteryEstimate(tokens, theme),

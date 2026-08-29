@@ -77,7 +77,7 @@ class ChatStatisticsPage extends StatelessWidget {
                         margin: EdgeInsets.zero,
                         glow: true,
                         child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          
                           children: <Widget>[
                             Text(
                               'Conversation Snapshot',
@@ -158,7 +158,8 @@ class ChatStatisticsPage extends StatelessWidget {
                           color: V2Theme.primaryColor,
                         ),
                       ),
-                      Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                         child: StatCard(
                           title: 'Assistant Replies',
                           value: '$aiCount',
@@ -183,7 +184,8 @@ class ChatStatisticsPage extends StatelessWidget {
                           color: Colors.orangeAccent,
                         ),
                       ),
-                      Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                         child: StatCard(
                           title: 'Days Active',
                           value: '$distinctDays',

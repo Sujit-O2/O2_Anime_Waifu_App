@@ -229,7 +229,8 @@ class _CountdownTimerPageState extends State<CountdownTimerPage>
                   color: V2Theme.primaryColor,
                 ),
               ),
-              Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                 child: StatCard(
                   title: 'Status',
                   value: _running ? 'Running' : (_done ? 'Done' : 'Ready'),

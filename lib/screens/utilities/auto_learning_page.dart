@@ -104,7 +104,7 @@ class _AutoLearningPageState extends State<AutoLearningPage> with TickerProvider
                   gradient: LinearGradient(colors: [Colors.purpleAccent.withValues(alpha: 0.1), Colors.cyanAccent.withValues(alpha: 0.05)]),
                   border: Border.all(color: Colors.purpleAccent.withValues(alpha: 0.2)),
                 ),
-                child: Column(children: [
+                child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                   const Text('🧬', style: TextStyle(fontSize: 42)),
                   const SizedBox(height: 8),
                   Text('Self-Evolving AI', style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),

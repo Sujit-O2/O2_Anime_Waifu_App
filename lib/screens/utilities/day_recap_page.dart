@@ -181,9 +181,7 @@ class _DayRecapPageState extends State<DayRecapPage>
                       border:
                           isSelected ? null : Border.all(color: Colors.white12),
                     ),
-                    child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                           Text(_getDayAbbr(date.weekday),
                               style: TextStyle(
                                   fontSize: 12,
@@ -266,15 +264,13 @@ class _DayRecapPageState extends State<DayRecapPage>
           child: GlassCard(
             glow: true,
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Column(children: [
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
               Row(children: [
                 ProgressRing(
                     progress: progress,
                     size: 80,
                     strokeWidth: 8,
-                    child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
+                    child: Column(  children: [
                           Text('${(progress * 100).round()}%',
                               style: const TextStyle(
                                   fontSize: 16,
@@ -339,7 +335,7 @@ class _DayRecapPageState extends State<DayRecapPage>
         index: 3,
         child: GlassCard(
           margin: EdgeInsets.zero,
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(icon, color: color, size: 28),
             const SizedBox(height: 8),
             Text(value,

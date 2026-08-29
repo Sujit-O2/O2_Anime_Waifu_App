@@ -684,7 +684,7 @@ class _Stat extends StatelessWidget {
             color: Colors.white.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               Text('$value',
                   style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),

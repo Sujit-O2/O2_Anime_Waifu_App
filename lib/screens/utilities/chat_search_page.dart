@@ -63,7 +63,7 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               _buildHeader(tokens, theme),
               _buildSearchBar(tokens, theme),
@@ -178,7 +178,7 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
 
     if (_results.isEmpty) {
       return Center(
-        child: Column(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
           mainAxisSize: MainAxisSize.min,
           children: [
             const Text('🔍', style: TextStyle(fontSize: 40)),

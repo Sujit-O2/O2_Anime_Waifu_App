@@ -672,7 +672,8 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
                           color: accent,
                         ),
                       ),
-                      Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                         child: StatCard(
                           title: 'Watchlist',
                           value: '${_favoriteIds.length}',
@@ -692,7 +693,8 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
                           color: V2Theme.secondaryColor,
                         ),
                       ),
-                      Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                         child: StatCard(
                           title: 'Top Score',
                           value: _items.isNotEmpty && _items.first.score > 0

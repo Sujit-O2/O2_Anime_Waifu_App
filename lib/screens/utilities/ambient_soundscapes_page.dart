@@ -254,7 +254,7 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
                 child: child,
               ),
             ),
-            child: Column(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
               children: [
                 // ── Header ──────────────────────────────────────────────
                 Padding(

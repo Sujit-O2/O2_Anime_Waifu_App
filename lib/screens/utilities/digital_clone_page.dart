@@ -132,7 +132,7 @@ class _DigitalClonePageState extends State<DigitalClonePage> {
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: Colors.cyanAccent.withValues(alpha: 0.2)),
             ),
-            child: Column(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
               children: [
                 const Text('🧬', style: TextStyle(fontSize: 36)),
                 const SizedBox(height: 6),

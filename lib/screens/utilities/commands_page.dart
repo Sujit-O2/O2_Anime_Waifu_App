@@ -188,7 +188,8 @@ class _CommandsPageState extends State<CommandsPage> {
                                   color: V2Theme.primaryColor,
                                 ),
                               ),
-                              Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                                 child: StatCard(
                                   title: 'Total Commands',
                                   value: '$totalCommands',
@@ -208,7 +209,8 @@ class _CommandsPageState extends State<CommandsPage> {
                                   color: Colors.orangeAccent,
                                 ),
                               ),
-                              Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                                 child: StatCard(
                                   title: 'Expanded',
                                   value: '${_expanded.length}',
@@ -254,7 +256,7 @@ class _CommandsPageState extends State<CommandsPage> {
                             child: GlassCard(
                               margin: EdgeInsets.zero,
                               glow: isExpanded,
-                              child: Column(
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                                 children: <Widget>[
                                   InkWell(
                                     borderRadius: BorderRadius.circular(20),

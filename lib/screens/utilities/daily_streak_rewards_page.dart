@@ -120,13 +120,13 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage>
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               _buildHeader(tokens, theme),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(16),
-                  child: Column(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                     children: [
                       _buildStreakCard(tokens, theme),
                       const SizedBox(height: 16),
@@ -177,7 +177,7 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage>
       builder: (_, __) => GlassCard(
         glow: true,
         glowColor: _currentStreak > 0 ? const Color(0xFFFF6D00) : theme.colorScheme.primary,
-        child: Column(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
           children: [
             TweenAnimationBuilder<int>(
               tween: Tween(begin: 0, end: _currentStreak),
@@ -235,7 +235,7 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage>
         children: List.generate(7, (i) {
           final done = _weekCheckins[i];
           final today = DateTime.now().weekday - 1 == i;
-          return Column(
+          return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               Text(days[i], style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
               const SizedBox(height: 4),
