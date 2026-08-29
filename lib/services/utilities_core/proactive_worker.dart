@@ -8,7 +8,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 const String proactiveTaskName = 'proactiveAiCheckinTask';
 const String proactiveTaskUniqueName = 'proactive-ai-checkin';
@@ -72,7 +72,7 @@ void callbackDispatcher() {
 
       String apiUrl = prefs.getString('dev_api_url_override') ?? '';
       if (apiUrl.isEmpty) {
-        apiUrl = dotenv.env['API_URL'] ?? 'https://api.groq.com/openai/v1/chat/completions';
+        apiUrl = dotenv.env['API_URL'] ?? ApiConfig.groqChatUrl;
       }
 
       String systemOverride = prefs.getString('dev_system_query') ?? '';

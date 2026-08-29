@@ -3245,7 +3245,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     try {
       final wavBytes = _pcmToWav(pcmData, 16000);
       var request = http.MultipartRequest('POST',
-          Uri.parse('https://api.groq.com/openai/v1/audio/transcriptions'));
+          Uri.parse(ApiConfig.groqTranscriptionUrl));
       request.headers['Authorization'] = 'Bearer $apiKey';
       request.fields['model'] = 'whisper-large-v3-turbo';
       request.fields['language'] = 'en';

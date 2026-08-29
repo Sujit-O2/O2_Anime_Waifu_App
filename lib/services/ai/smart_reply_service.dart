@@ -10,11 +10,12 @@ import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:http/http.dart' as http;
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 // TODO(#150) Duplicate SmartReplyService — see file header; prefer ai_personalization variant for learned replies
 @Deprecated('Use SmartReplyService from package:anime_waifu/services/ai_personalization/smart_reply_service.dart or consolidate')
 class SmartReplyService {
-  static const _defaultUrl = 'https://api.groq.com/openai/v1/chat/completions';
+  static final _defaultUrl = ApiConfig.groqChatUrl;
   static final http.Client _client = CertificatePinningClient();
 
   static Future<List<String>> generateSmartReplies({

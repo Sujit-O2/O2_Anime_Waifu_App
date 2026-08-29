@@ -7,7 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 class AiPenPalPage extends StatefulWidget {
   const AiPenPalPage({super.key});
@@ -105,7 +105,7 @@ class _AiPenPalPageState extends State<AiPenPalPage>
         final userMsg = letter['message'] as String;
         final resp = await http
             .post(
-              Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
+              Uri.parse(ApiConfig.groqChatUrl),
               headers: {
                 'Content-Type': 'application/json',
                 'Authorization': 'Bearer $apiKey',
