@@ -879,7 +879,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   String get _currentVoiceText => _cp.currentVoiceText;
   set _currentVoiceText(String v) => _cp.currentVoiceText = v;
 
-  final SpeechService _speechService = SpeechService();
+  final SpeechService _speechService = di.sl<SpeechService>();
   final TtsService _ttsService = TtsService();
   final ApiService _apiService = ApiService();
   final WakeWordService _wakeWordService = WakeWordService();
