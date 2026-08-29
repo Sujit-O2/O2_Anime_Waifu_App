@@ -78,7 +78,7 @@ class _ExpenseSplitPageState extends State<ExpenseSplitPage> {
           gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [tokens.panelMuted, tokens.panel, tokens.panelMuted]),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               _buildHeader(tokens, theme),
               _buildSummary(tokens, theme),
@@ -126,16 +126,18 @@ class _ExpenseSplitPageState extends State<ExpenseSplitPage> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          Column(children: [
+          Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
             Text('\$${_total.toStringAsFixed(2)}', style: GoogleFonts.outfit(color: theme.colorScheme.primary, fontSize: 24, fontWeight: FontWeight.w800)),
             Text('Total', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
           ]),
-          Container(width: 1, height: 40, color: tokens.outline),
-          Column(children: [
+                          const SizedBox(width: 8),
+                          Container(width: 1, height: 40, color: tokens.outline),
+          Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
             Text('$_maxPeople', style: GoogleFonts.outfit(color: const Color(0xFF4CAF50), fontSize: 24, fontWeight: FontWeight.w800)),
             Text('People', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
           ]),
-          Container(width: 1, height: 40, color: tokens.outline),
+                          const SizedBox(width: 8),
+                          Container(width: 1, height: 40, color: tokens.outline),
           Column(children: [
             Text(_expenses.isNotEmpty ? '\$${(double.tryParse(_expenses.first['perPerson']) ?? 0).toStringAsFixed(2)}' : '\$0', style: GoogleFonts.outfit(color: const Color(0xFFFFEB3B), fontSize: 24, fontWeight: FontWeight.w800)),
             Text('Last Split', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),

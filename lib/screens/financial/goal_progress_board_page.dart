@@ -100,7 +100,7 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               _buildHeader(tokens, theme),
               _buildAddGoal(tokens, theme),
@@ -148,10 +148,10 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
   Widget _buildAddGoal(AppDesignTokens tokens, ThemeData theme) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+            
             children: List.generate(_icons.length, (i) {
               final selected = _selectedIcon == i;
               return GestureDetector(
@@ -229,7 +229,7 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
   Widget _buildGoalsList(AppDesignTokens tokens, ThemeData theme) {
     if (_goals.isEmpty) {
       return Center(
-        child: Column(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(

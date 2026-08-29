@@ -173,7 +173,7 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
               borderRadius: BorderRadius.circular(16),
               color: Colors.white.withValues(alpha: 0.04),
               border: Border.all(color: Colors.white.withValues(alpha: 0.1))),
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                 const Text('📖', style: TextStyle(fontSize: 48)),
                 const SizedBox(height: 8),
                 Text('Pick a manga panel to translate',

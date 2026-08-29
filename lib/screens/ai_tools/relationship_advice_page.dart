@@ -299,7 +299,8 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
                     color: V2Theme.primaryColor,
                   ),
                 ),
-                Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                   child: StatCard(
                     title: 'History',
                     value: '${_history.length}',
@@ -319,7 +320,8 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
                     color: Colors.amberAccent,
                   ),
                 ),
-                Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                   child: StatCard(
                     title: 'Mode',
                     value: _loading ? 'Thinking' : 'Ready',

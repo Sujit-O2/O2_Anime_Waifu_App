@@ -278,7 +278,8 @@ class _AiStoryGamePageState extends State<AiStoryGamePage> {
                 color: V2Theme.primaryColor,
               ),
             ),
-            Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
               child: StatCard(
                 title: 'Runs',
                 value: '$_turnCount',

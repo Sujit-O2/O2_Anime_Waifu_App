@@ -432,12 +432,17 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
       );
 
   Widget _statsCard(String label, String value) => GlassCard(
-        margin: EdgeInsets.zero,
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        margin: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
             Text(
               value,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: GoogleFonts.outfit(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
@@ -447,6 +452,9 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
             const SizedBox(height: 2),
             Text(
               label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: GoogleFonts.outfit(
                 color: Colors.white.withValues(alpha: 0.60),
                 fontSize: 11,
@@ -528,7 +536,7 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
           borderRadius: BorderRadius.circular(8),
           color: color.withValues(alpha: 0.12),
         ),
-        child: Column(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
           children: <Widget>[
             Text(
               label,

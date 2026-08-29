@@ -58,7 +58,7 @@ class _SimulatorPageState extends State<SimulatorPage> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               PremiumGlassCard(
                 accentColor: accent,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                child: Column( children: [
                   Row(children: [
                     Icon(Icons.lightbulb_rounded, color: accent, size: 16),
                     const SizedBox(width: 8),
@@ -97,7 +97,7 @@ class _SimulatorPageState extends State<SimulatorPage> {
                     final drain = _result!.avgDrainPerHour * (1 - h * 0.12);
                     final save = _result!.savingPerHour;
                     final remWithSave = (100 - (drain - save) * h).clamp(0, 100);
-                    return Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 1), child: Column(children: [
+                    return Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 1), child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                       Expanded(child: Container(decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(1)))),
                       const SizedBox(height: 2),
                       Container(height: 2 + (remWithSave / 100) * 10, decoration: BoxDecoration(color: Colors.greenAccent.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(1))),

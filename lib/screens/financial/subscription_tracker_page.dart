@@ -101,7 +101,7 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               _buildHeader(tokens, theme),
               _buildSummary(tokens, theme),
@@ -147,7 +147,7 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          Column(
+          Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               TweenAnimationBuilder<int>(
                 tween: Tween(begin: 0, end: _totalMonthly),
@@ -157,8 +157,9 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
               Text('Monthly', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
             ],
           ),
-          Container(width: 1, height: 40, color: tokens.outline),
-          Column(
+                          const SizedBox(width: 8),
+                          Container(width: 1, height: 40, color: tokens.outline),
+          Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               TweenAnimationBuilder<int>(
                 tween: Tween(begin: 0, end: _totalYearly),
@@ -168,7 +169,8 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
               Text('Yearly', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
             ],
           ),
-          Container(width: 1, height: 40, color: tokens.outline),
+                          const SizedBox(width: 8),
+                          Container(width: 1, height: 40, color: tokens.outline),
           Column(
             children: [
               Text('${_subscriptions.where((s) => s['active'] == true).length}', style: GoogleFonts.outfit(color: const Color(0xFF4CAF50), fontSize: 28, fontWeight: FontWeight.w800)),
@@ -276,7 +278,7 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
   Widget _buildSubList(AppDesignTokens tokens, ThemeData theme) {
     if (_subscriptions.isEmpty) {
       return Center(
-        child: Column(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(

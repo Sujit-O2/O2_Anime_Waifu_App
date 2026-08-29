@@ -88,13 +88,13 @@ class _SmartInvoicePageState extends State<SmartInvoicePage> {
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               _buildHeader(tokens, theme),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(16),
-                  child: Column(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                     children: [
                       _buildClientField(tokens),
                       const SizedBox(height: 12),
@@ -208,7 +208,7 @@ class _SmartInvoicePageState extends State<SmartInvoicePage> {
   Widget _buildItemsList(AppDesignTokens tokens, ThemeData theme) {
     if (_items.isEmpty) return const SizedBox.shrink();
     return GlassCard(
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: _items.asMap().entries.map((entry) {
           final i = entry.key;
           final item = entry.value;
@@ -282,7 +282,7 @@ class _SmartInvoicePageState extends State<SmartInvoicePage> {
   Widget _buildSummary(AppDesignTokens tokens, ThemeData theme) {
     return GlassCard(
       glow: true,
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           _summaryRow('Subtotal', '$_currency${_subtotal.toStringAsFixed(2)}', tokens),
           Divider(color: tokens.outline),
