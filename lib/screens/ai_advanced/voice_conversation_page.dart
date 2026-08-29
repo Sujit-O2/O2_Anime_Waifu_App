@@ -233,7 +233,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                
                 children: [
                   Icon(Icons.person_rounded, color: Colors.white.withValues(alpha: 0.54), size: 18),
                   const SizedBox(width: 8),

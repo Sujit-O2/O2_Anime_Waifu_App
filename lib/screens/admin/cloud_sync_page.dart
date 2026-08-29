@@ -87,7 +87,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.15)),
       ),
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           Row(
             children: [

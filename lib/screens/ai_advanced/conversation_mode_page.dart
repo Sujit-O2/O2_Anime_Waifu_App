@@ -142,13 +142,15 @@ class _ConversationModePageState extends State<ConversationModePage> {
                       value: '${ConversationMode.values.length}',
                       icon: Icons.chat_bubble_rounded,
                       color: theme.colorScheme.primary)),
-              Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                   child: StatCard(
                       title: 'Active',
                       value: _current.emoji,
                       icon: _iconFor(_current),
                       color: activeColor)),
-              Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                   child: StatCard(
                       title: 'Style',
                       value: _current.label,

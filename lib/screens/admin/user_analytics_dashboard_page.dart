@@ -100,7 +100,7 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
                       ProgressRing(
                         progress: progress.clamp(0.0, 1.0),
                         size: 116,
-                        child: Column(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
                             Text(
@@ -174,7 +174,8 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
                         color: V2Theme.primaryColor,
                       ),
                     ),
-                    Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                       child: StatCard(
                         title: 'Current Streak',
                         value: '$streak d',
@@ -194,7 +195,8 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
                         color: V2Theme.secondaryColor,
                       ),
                     ),
-                    Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                       child: StatCard(
                         title: 'Affinity Tier',
                         value: _tierLabel(points),

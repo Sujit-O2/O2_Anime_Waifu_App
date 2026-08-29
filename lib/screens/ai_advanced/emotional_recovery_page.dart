@@ -150,8 +150,10 @@ class _EmotionalRecoveryPageState extends State<EmotionalRecoveryPage> {
                   index: 1,
                   child: Row(children: [
                     Expanded(child: StatCard(title: 'Phase', value: phase == RecoveryPhase.none ? 'None' : phase.name, icon: Icons.healing_rounded, color: color)),
-                    Expanded(child: StatCard(title: 'Progress', value: '${(progress * 100).toStringAsFixed(0)}%', icon: Icons.trending_up_rounded, color: primary)),
-                    Expanded(child: StatCard(title: 'Status', value: _service.isInRecovery ? 'Active' : 'Healthy', icon: Icons.favorite_rounded, color: _service.isInRecovery ? Colors.amberAccent : Colors.lightGreenAccent)),
+                          const SizedBox(width: 8),
+                          Expanded(child: StatCard(title: 'Progress', value: '${(progress * 100).toStringAsFixed(0)}%', icon: Icons.trending_up_rounded, color: primary)),
+                          const SizedBox(width: 8),
+                          Expanded(child: StatCard(title: 'Status', value: _service.isInRecovery ? 'Active' : 'Healthy', icon: Icons.favorite_rounded, color: _service.isInRecovery ? Colors.amberAccent : Colors.lightGreenAccent)),
                   ]),
                 ),
                 const SizedBox(height: 12),
@@ -229,7 +231,7 @@ class _EmotionalRecoveryPageState extends State<EmotionalRecoveryPage> {
                     const SizedBox(height: 10),
                     GlassCard(
                       margin: EdgeInsets.zero,
-                      child: Column(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                         children: [
                           '⏰ User returns after 3+ hour gap',
                           '🔇 AI ignored 3+ times in a row',

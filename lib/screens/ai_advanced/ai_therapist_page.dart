@@ -141,7 +141,7 @@ class _AiTherapistPageState extends State<AiTherapistPage>
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               _buildHeader(tokens, theme),
               _buildMoodSelector(tokens, theme),

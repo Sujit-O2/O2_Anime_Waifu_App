@@ -602,7 +602,8 @@ class _AdminPanelPageState extends State<AdminPanelPage>
                   color: colors.primary,
                 ),
               ),
-              Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                 child: StatCard(
                   title: 'Reports',
                   value: '${_systemHealth['pendingReports'] ?? 0}',
@@ -610,7 +611,8 @@ class _AdminPanelPageState extends State<AdminPanelPage>
                   color: Colors.orangeAccent,
                 ),
               ),
-              Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                 child: StatCard(
                   title: 'Health',
                   value: (_systemHealth['status'] ?? 'ok')

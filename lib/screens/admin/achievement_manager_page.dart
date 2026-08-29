@@ -70,10 +70,10 @@ class _AchievementManagerPageState extends State<AchievementManagerPage> {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFEAB308).withValues(alpha: 0.15)),
       ),
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            
             children: [
               _stat(Icons.emoji_events_rounded, '$unlocked', 'Unlocked'),
               _stat(Icons.lock_rounded, '${total - unlocked}', 'Locked'),

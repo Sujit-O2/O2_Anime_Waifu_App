@@ -250,7 +250,8 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
                                 color: Colors.blueAccent, size: 20),
                           ),
                         ),
-                        Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                             child: _langDropdown(
                                 _toLang,
                                 (v) => setState(() {
