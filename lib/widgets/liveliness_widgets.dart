@@ -1,4 +1,3 @@
-// ignore_for_file: use_build_context_synchronously
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -969,6 +968,7 @@ class _MessageReactionBarState extends State<MessageReactionBar>
               onTap: () {
                 HapticFeedback.mediumImpact();
                 widget.onReact(emoji);
+                if (!mounted) return;
                 Navigator.pop(context);
               },
               child: Transform.scale(

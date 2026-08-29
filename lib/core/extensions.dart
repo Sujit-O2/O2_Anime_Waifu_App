@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import 'constants.dart';
 
@@ -442,9 +443,9 @@ extension DoubleExtensions on double {
 // ============================================================================
 
 extension IntExtensions on int {
-  /// Format as currency
-  String toCurrency({String symbol = '₹'}) {
-    return '$symbol$this';
+  /// Format as currency using locale-aware NumberFormat.
+  String toCurrency({String symbol = '₹', String locale = 'en_IN'}) {
+    return NumberFormat.currency(locale: locale, symbol: symbol, decimalDigits: 0).format(this);
   }
 
   /// Convert to duration

@@ -93,8 +93,8 @@
 | 40 | `core/image_cache_manager.dart` | 107-110 | LRU eviction removes first key — not truly LRU | Clean expired first, then evict oldest | DONE |
 | 41 | `core/service_locator.dart` | 14 | `_services` map uses `Type` as key — only one per type | Use string-based keys | DONE |
 | 42 | `core/service_locator.dart` | 46-69 | `setupServiceLocator()` entirely commented out | Remove or implement | DONE |
-| 43 | `core/base_repository.dart` | 337-425 | `_offlineCache` is in-memory Map — lost on restart | Persist to SharedPreferences/SQLite | NOT DONE |
-| 44 | `core/base_repository.dart` | 376 | `'offline_${DateTime.now().millisecondsSinceEpoch}'` — collision risk | Use UUID | NOT DONE |
+| 43 | `core/base_repository.dart` | 337-425 | `_offlineCache` is in-memory Map — lost on restart | Persist to SharedPreferences/SQLite | DONE |
+| 44 | `core/base_repository.dart` | 376 | `'offline_${DateTime.now().millisecondsSinceEpoch}'` — collision risk | Use UUID | DONE |
 | 45 | `core/batch_operations_helper.dart` | 176-181 | `clear()` discards pending operations silently | Log a warning | DONE |
 | 46 | `core/batch_operations_helper.dart` | 267-289 | `batchMixedOperations` silently skips null data | Throw or log error | DONE |
 
@@ -103,7 +103,7 @@
 | # | File | Line | Issue | How to Solve | Status |
 |---|------|------|-------|--------------|--------|
 | 47 | `main.dart` | 956-966 | `_StatCardState` animation starts unconditionally | Trigger only when visible | NOT DONE |
-| 48 | `main.dart` | 2265-2270 | Achievement check uses additive tolerance — can miss milestones | Track "last shown milestone" | NOT DONE |
+| 48 | `main.dart` | 2265-2270 | Achievement check uses additive tolerance — can miss milestones | Track "last shown milestone" | DONE |
 | 49 | `main.dart` | 546-547 | `GlobalKey<AppLockWrapperState>` at top level | Use InheritedWidget | NOT DONE |
 | 50 | `main.dart` | 160-163 | Top-level `ValueNotifier`s — global mutable state | Migrate to provider | NOT DONE |
 | 51 | `main.dart` | 3142-3200 | `_pcmToWav` is 60 lines of manual byte manipulation | Use audio conversion package | NOT DONE |
@@ -296,14 +296,14 @@
 | # | File | Line | Issue | How to Solve | Status |
 |---|------|------|-------|--------------|--------|
 | 183 | `premium_dialogs.dart` | 170 | **`WillPopScope` deprecated** — won't work in Flutter 3.24+ | Replace with `PopScope` | DONE |
-| 184 | `premium_input_bar.dart` | 1 | **Blanket `deprecated_member_use` suppression** | Remove; fix individual deprecations | NOT DONE |
-| 185 | `o2_premium_kit.dart` | 1 | **Same blanket suppression** | Remove and fix individually | NOT DONE |
+| 184 | `premium_input_bar.dart` | 1 | **Blanket `deprecated_member_use` suppression** | Remove; fix individual deprecations | DONE |
+| 185 | `o2_premium_kit.dart` | 1 | **Same blanket suppression** | Remove and fix individually | DONE |
 | 186 | `persona_creator.dart` | 40-47 | **`Persona.fromJson` unsafe casts** — `json['traits'] as List` throws if null | Add null checks and safe casts | DONE |
 | 187 | `persona_creator.dart` | 94-103 | **`_savePersona` allows empty name/description** | Add validation | NOT DONE |
 | 188 | `premium_chat_bubble.dart` | 801-810 | **`_InlineVideoPlayer._init()` no error handling** | Wrap in try/catch; add mounted check | DONE |
 | 189 | `empty_chat_state.dart` | 27-28 | **Deprecated `withOpacity()` × 3** | Replace with `.withValues(alpha:)` | DONE |
 | 190 | `dismissible_message.dart` | 33 | **Deprecated `withOpacity()`** | Replace with `.withValues(alpha:)` | DONE |
-| 191 | `liveliness_widgets.dart` | 1 | **Blanket `use_build_context_synchronously` suppression** | Remove; add `mounted` checks | NOT DONE |
+| 191 | `liveliness_widgets.dart` | 1 | **Blanket `use_build_context_synchronously` suppression** | Remove; add `mounted` checks | DONE |
 
 ## 4.2 High Issues
 
@@ -381,7 +381,7 @@
 | 242 | `models/manga_models.dart` | 131 | Same unsafe cast for `TagItem.fromJson` | Same fix | DONE |
 | 243 | `utils/highlight_text.dart` | 28 | **Hardcoded `Colors.black`** — invisible on dark themes | Derive from theme | DONE |
 | 244 | `utils/performance_utils.dart` | 49-53 | **`ImageCacheConfig` conflicts with `PerformanceConfig`** — sets different max sizes | Consolidate to one source of truth | NOT DONE |
-| 245 | `utils/stt.dart` | 490-506 | **Timers not cancelled in `dispose()`** | Cancel timers in dispose | NOT DONE |
+| 245 | `utils/stt.dart` | 490-506 | **Timers not cancelled in `dispose()`** | Cancel timers in dispose | DONE |
 | 246 | `utils/tts.dart` | 140 | **API key logged in debug** | Remove or redact | NOT DONE |
 | 247 | `utils/load_wakeword_code.dart` | 248 | `unawaited(start())` swallows errors | Wrap in try-catch | NOT DONE |
 
@@ -400,7 +400,7 @@
 | 256 | `models/chat_message.dart` | 130 | `_parseTimestamp` treats int as millis but Firestore may send seconds | Check if `raw < 1e12` | NOT DONE |
 | 257 | `models/anime_models.dart` | 4-23 | No `fromJson`/`toJson` — model is dead | Add serialization | NOT DONE |
 | 258 | `models/manga_models.dart` | 30 | Hardcoded MangaDex URL | Move to constant | NOT DONE |
-| 259 | `l10n/app_localizations.dart` | 19 | Force-unwrap `!` on `Localizations.of` | Add null check | NOT DONE |
+| 259 | `l10n/app_localizations.dart` | 19 | Force-unwrap `!` on `Localizations.of` | Add null check | DONE |
 | 260 | `l10n/app_localizations.dart` | 7-12 | Translations hardcoded in Map — not using ARB | Migrate to `.arb` files | NOT DONE |
 | 261 | `utils/o2_async_utils.dart` | 75-123 | `Debouncer`/`Throttler` duplicate `optimized_performance.dart` | Consolidate | NOT DONE |
 | 262 | `utils/app_haptics.dart` + `utils/o2_haptics.dart` | — | Duplicate haptic utilities | Consolidate into one | NOT DONE |
@@ -434,7 +434,7 @@
 | 285 | `utils/api_call.dart` | 346-348 | Rate limit gives no retry indication | Return remaining cooldown | NOT DONE |
 | 286 | `utils/tts.dart` | 92-104 | `_playerCompleteSub` may leak on recreate | Guard with null check | NOT DONE |
 | 287 | `utils/tts.dart` | 234 | Arbitrary 100ms delay between stop/play | Document why | NOT DONE |
-| 288 | `utils/load_wakeword_code.dart` | 119 | `enableDebugLogging = true` | Default to `kDebugMode` | NOT DONE |
+| 288 | `utils/load_wakeword_code.dart` | 119 | `enableDebugLogging = true` | Default to `kDebugMode` | DONE |
 | 289 | `utils/o2_utils.dart` | 9-12 | Exports only 4 files | Consider exporting all | NOT DONE |
 | 290 | `config/optimized_performance.dart` | 129 | `AnimatedBuilder` verify target Flutter version | Check version | NOT DONE |
 | 291 | `utils/highlight_text.dart` | 29 | New `Paint` per span — minor GC pressure | Cache Paint | NOT DONE |

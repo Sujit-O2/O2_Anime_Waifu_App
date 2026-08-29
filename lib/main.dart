@@ -1152,6 +1152,8 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
       0; // 0=Chat 1=Notification 2=Videos 3=Setting 4=Themes 5=DevConfig 6=Debug 7=About
   // Cached from AdaptivePerformanceEngine — updated once on init, not every build
   int _cachedParticleCount = 20;
+  // Fix #48: track last shown achievement milestone to avoid missing via additive tolerance or duplicate popups.
+  int _lastShownAchievementMilestone = 0;
   Timer? _wakeInitRetryTimer;
   Timer? _wakeWatchdogTimer;
   int _wakeInitRetryCount = 0;
@@ -1329,7 +1331,11 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-
+    // Fix #48: restore last shown achievement milestone to prevent re-triggering or missing after restart.
+    try {
+      _lastShownAchievementMilestone =
+          PrefsCache.instance.getInt('last_shown_achievement_milestone') ?? 0;
+    } catch (_) {}
     // Deep Screen Vision: Observe shared screen shots over the shoulder
     _intentSub = ReceiveSharingIntent.instance
         .getMediaStream()
@@ -2410,21 +2416,35 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
 
   void _checkAndShowAchievementPopup() {
     final pts = AffectionService.instance.points;
-    if (pts >= AppLimits.achievement100Points &&
-        pts <
-            AppLimits.achievement100Points +
-                AppLimits.achievementPointTolerance) {
-      _showAchievementPopup('100 Points of Love!');
-    } else if (pts >= AppLimits.achievement500Points &&
-        pts <
-            AppLimits.achievement500Points +
-                AppLimits.achievementPointTolerance) {
-      _showAchievementPopup('500 Points – Soulmates!');
-    } else if (pts >= AppLimits.achievement1000Points &&
-        pts <
-            AppLimits.achievement1000Points +
-                AppLimits.achievementPointTolerance) {
-      _showAchievementPopup('1000 Points – Eternal Partners!');
+    // Fix #48: track last shown milestone instead of fragile additive tolerance window.
+    // This ensures milestones are not missed when points jump over the tolerance range
+    // and prevents duplicate popups when staying inside the window.
+    const milestones = [
+      AppLimits.achievement100Points,
+      AppLimits.achievement500Points,
+      AppLimits.achievement1000Points,
+    ];
+    const titles = {
+      100: '100 Points of Love!',
+      500: '500 Points – Soulmates!',
+      1000: '1000 Points – Eternal Partners!',
+    };
+    // Lazy restore if initState restoration was missed (e.g., PrefsCache not ready at init).
+    if (_lastShownAchievementMilestone == 0) {
+      try {
+        final stored = PrefsCache.instance.getInt('last_shown_achievement_milestone');
+        if (stored != null) _lastShownAchievementMilestone = stored;
+      } catch (_) {}
+    }
+    for (final m in milestones) {
+      if (pts >= m && _lastShownAchievementMilestone < m) {
+        _lastShownAchievementMilestone = m;
+        try {
+          unawaited(PrefsCache.instance.setInt('last_shown_achievement_milestone', m));
+        } catch (_) {}
+        _showAchievementPopup(titles[m]!);
+        break;
+      }
     }
   }
 
