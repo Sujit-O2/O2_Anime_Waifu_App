@@ -391,21 +391,24 @@ class _HiAnimeWebviewPageState extends State<HiAnimeWebviewPage> {
                                 },
                               ),
                             ),
-                            Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                               child: _actionButton(
                                 icon: Icons.home_rounded,
                                 label: 'Home',
                                 onTap: _goHome,
                               ),
                             ),
-                            Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                               child: _actionButton(
                                 icon: Icons.refresh_rounded,
                                 label: 'Reload',
                                 onTap: () => _webViewController?.reload(),
                               ),
                             ),
-                            Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                               child: _actionButton(
                                 icon: Icons.visibility_rounded,
                                 label: _chromeVisible ? 'Hide' : 'Show',

@@ -76,7 +76,7 @@ class _InternetDoctorPageState extends State<InternetDoctorPage> {
                         if (i.isEven) {
                           final h = _diag!.hops[i ~/ 2];
                           final c = h.status == HopStatus.ok ? Colors.greenAccent : h.status == HopStatus.warning ? Colors.orangeAccent : h.status == HopStatus.failed ? Colors.redAccent : Colors.white24;
-                          return Column(children: [
+                          return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                             Container(width: 10, height: 10, decoration: BoxDecoration(color: c, shape: BoxShape.circle, boxShadow: [BoxShadow(color: c.withValues(alpha: 0.5), blurRadius: 6)])),
                             const SizedBox(height: 4),
                             Text(h.label.substring(0, 3), style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.6), fontSize: 8), maxLines: 1, overflow: TextOverflow.ellipsis),

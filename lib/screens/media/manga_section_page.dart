@@ -806,7 +806,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                 color: const Color(0xFFBB52FF),
               ),
             ),
-            Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
               child: StatCard(
                 title: 'Shelf',
                 value: '${_favoriteIds.length}',
@@ -826,7 +827,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                 color: V2Theme.secondaryColor,
               ),
             ),
-            Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
               child: StatCard(
                 title: 'Genres',
                 value: '${_genres.length}',

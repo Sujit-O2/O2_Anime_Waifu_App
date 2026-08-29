@@ -157,7 +157,7 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
         ),
         child: _isLoading
             ? const Center(child: CircularProgressIndicator())
-            : Column(
+            : Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                 children: [
                   const SizedBox(height: 120), // AppBar spacing
                   _buildMoodFilter(context),
@@ -524,7 +524,7 @@ class _MemoryDetailSheetState extends State<_MemoryDetailSheet> {
         color: theme.colorScheme.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           // Handle bar
           Container(
