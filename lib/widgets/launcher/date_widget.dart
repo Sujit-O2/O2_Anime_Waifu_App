@@ -59,9 +59,7 @@ class DateWidget extends StatelessWidget {
               ),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                 Text(
                   dayName.substring(0, 3).toUpperCase(),
                   style: GoogleFonts.outfit(

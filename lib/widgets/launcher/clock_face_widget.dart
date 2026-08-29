@@ -131,7 +131,7 @@ class _ClockFaceWidgetState extends State<ClockFaceWidget> with SingleTickerProv
           width: 0.5,
         ),
       ),
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(

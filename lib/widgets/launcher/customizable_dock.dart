@@ -515,7 +515,7 @@ class _AppPickerSheetState extends State<_AppPickerSheet> {
             color: LauncherColors.secondary.withValues(alpha: 0.25),
             width: 0.5),
       ),
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           Container(
             width: 36,

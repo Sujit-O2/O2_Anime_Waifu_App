@@ -28,7 +28,7 @@ Future<void> showReactionPicker(
         margin: EdgeInsets.zero,
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         glow: true,
-        child: Column(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
           mainAxisSize: MainAxisSize.min,
           children: [
             Text('React to this message',

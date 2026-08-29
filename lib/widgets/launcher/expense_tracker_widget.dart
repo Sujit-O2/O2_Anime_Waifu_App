@@ -401,7 +401,7 @@ class _ExpenseTrackerFullPageState extends State<_ExpenseTrackerFullPage> {
         ),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           Row(
             children: [

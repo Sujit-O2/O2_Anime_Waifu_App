@@ -630,7 +630,7 @@ class _StatCard extends StatelessWidget {
           width: 0.8,
         ),
       ),
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null)
@@ -940,7 +940,7 @@ class _DrawerFooter extends StatelessWidget {
           ),
         ),
       ),
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           Material(
             color: Colors.transparent,

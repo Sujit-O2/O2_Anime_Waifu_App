@@ -25,7 +25,7 @@ class _QuickSettingsWidgetState extends State<QuickSettingsWidget> {
           end: Alignment.bottomRight,
         ),
       ),
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           const Text('Quick Settings', style: TextStyle(fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),

@@ -139,9 +139,7 @@ class _SystemMonitorWidgetState extends State<SystemMonitorWidget> {
           width: 0.5,
         ),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(icon, color: color, size: 16),
           const SizedBox(height: 4),
           Text(

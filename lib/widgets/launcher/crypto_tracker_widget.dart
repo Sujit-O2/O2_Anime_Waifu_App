@@ -103,7 +103,7 @@ class _CryptoTrackerWidgetState extends State<CryptoTrackerWidget>
           const GlassCardHeader(title: 'CRYPTO', icon: Icons.currency_bitcoin_rounded),
           const SizedBox(height: 12),
           if (_isLoading)
-            Column(children: List.generate(3, (i) => Container(
+            Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: List.generate(3, (i) => Container(
               height: 20,
               margin: const EdgeInsets.only(bottom: 8),
               decoration: BoxDecoration(
@@ -117,7 +117,7 @@ class _CryptoTrackerWidgetState extends State<CryptoTrackerWidget>
     );
   }
 
-  Widget _buildCoinList() => Column(
+  Widget _buildCoinList() => Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
     children: _coins.map((c) => _buildCoinItem(c)).toList(),
   );
 

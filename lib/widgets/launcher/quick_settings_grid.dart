@@ -243,9 +243,7 @@ class _ToggleTile extends StatelessWidget {
             width: 0.5,
           ),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(icon, color: color, size: 18),
             const SizedBox(height: 4),
             Text(

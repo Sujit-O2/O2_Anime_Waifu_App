@@ -122,7 +122,7 @@ class _MilestoneCelebrationDialogState
                 )
               ],
             ),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
               // Confetti emoji row
               TweenAnimationBuilder<double>(
                 tween: Tween(begin: 0.5, end: 1.0),

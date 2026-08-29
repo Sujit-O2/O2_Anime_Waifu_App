@@ -135,7 +135,7 @@ class _PomodoroTimerWidgetState extends State<PomodoroTimerWidget>
   Widget build(BuildContext context) {
     return PremiumGlassCard(
       accentColor: _accent,
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           // Header
           Row(
