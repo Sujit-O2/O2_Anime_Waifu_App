@@ -59,9 +59,11 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
   late AnimationController _sendBounceController;
   late AnimationController _glassShimmerController;
   late AnimationController _scrollFadeController;
+  // ignore: unused_field
   late Animation<double> _inputGlowAnim;
   // ignore: unused_field
   late Animation<double> _micPulseAnim;
+  // ignore: unused_field
   late Animation<double> _sendBounceAnim;
   late Animation<double> _glassShimmerAnim;
   late Animation<double> _scrollFadeAnim;
@@ -86,7 +88,8 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
     _scrollController.addListener(() {
       if (!_scrollController.hasClients) return;
       final position = _scrollController.position;
-      final isAtBottom = position.pixels >= position.maxScrollExtent - _scrollThreshold;
+      final isAtBottom =
+          position.pixels >= position.maxScrollExtent - _scrollThreshold;
       if (isAtBottom && _showScrollToBottom) {
         setState(() => _showScrollToBottom = false);
         _scrollFadeController.reverse();
@@ -140,7 +143,8 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
     );
 
     _scrollFadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
-      CurvedAnimation(parent: _scrollFadeController, curve: Curves.easeOutCubic),
+      CurvedAnimation(
+          parent: _scrollFadeController, curve: Curves.easeOutCubic),
     );
   }
 
@@ -188,7 +192,8 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
           _micPulseController.stop();
           _micPulseController.reset();
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Voice recognition failed. Please try again.')),
+            const SnackBar(
+                content: Text('Voice recognition failed. Please try again.')),
           );
         }
       };
@@ -211,13 +216,15 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
   // ─── SEND MESSAGE → Action Dispatcher + Real AI ─────────────────────────────
   Future<void> _sendMessage() async {
     if (_isSubmitting || _isBusy) return;
-    
+
     final text = _controller.text.trim();
     if (text.isEmpty) return;
 
     // Haptic + sound for send action
     GameSoundsService.instance.playTap();
-    _sendBounceController.forward().then((_) => _sendBounceController.reverse());
+    _sendBounceController
+        .forward()
+        .then((_) => _sendBounceController.reverse());
 
     // Add user message to UI
     final userMsg = ChatMessage(
@@ -242,7 +249,8 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
     if (syntheticAction != null) {
       final actionRes = await _dispatchActions(syntheticAction);
 
-      final replyContent = actionRes?.assistantMessage ?? 'Executed command for you, darling~ 💕';
+      final replyContent = actionRes?.assistantMessage ??
+          'Executed command for you, darling~ 💕';
       _history.add({'role': 'assistant', 'content': replyContent});
 
       if (!mounted) return;
@@ -275,7 +283,8 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
     // Check if replyText contains an action block returned by LLM
     final actionRes = await _dispatchActions(replyText);
 
-    final finalDisplayContent = actionRes?.assistantMessage ?? _cleanActionTags(replyText);
+    final finalDisplayContent =
+        actionRes?.assistantMessage ?? _cleanActionTags(replyText);
 
     _history.add({'role': 'assistant', 'content': finalDisplayContent});
 
@@ -340,13 +349,14 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
     if (_isBusy || _isSubmitting) {
       GameSoundsService.instance.playAlert();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please wait, processing previous message...')),
+        const SnackBar(
+            content: Text('Please wait, processing previous message...')),
       );
       return;
     }
     // Distinct haptic pattern for mic toggle
     GameSoundsService.instance.playSpin();
-    
+
     if (_isMicActive) {
       // Stop listening
       await _speechService.stopListening();
@@ -357,14 +367,16 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
       // Start listening
       setState(() => _isMicActive = true);
       _micPulseController.repeat(reverse: true);
-      
+
       final started = await _speechService.startListening();
       if (!started && mounted) {
         setState(() => _isMicActive = false);
         _micPulseController.stop();
         _micPulseController.reset();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not start voice recognition. Check microphone permission.')),
+          const SnackBar(
+              content: Text(
+                  'Could not start voice recognition. Check microphone permission.')),
         );
       }
     }
@@ -373,11 +385,13 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scrollController.hasClients) return;
-      _scrollController.animateTo(
+      _scrollController
+          .animateTo(
         _scrollController.position.maxScrollExtent,
         duration: const Duration(milliseconds: 400),
         curve: Curves.easeOutCubic,
-      ).then((_) {
+      )
+          .then((_) {
         if (mounted) {
           setState(() => _showScrollToBottom = false);
           _scrollFadeController.reverse();
@@ -397,7 +411,8 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (_) => _VoiceCallDialog(tokens: tokens, voiceService: _voiceService),
+      builder: (_) =>
+          _VoiceCallDialog(tokens: tokens, voiceService: _voiceService),
     );
   }
 
@@ -440,7 +455,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
           ),
           child: SafeArea(
             top: false,
-            child: Column(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
               children: [
                 _buildGlassAppBar(theme, tokens),
                 Expanded(
@@ -465,7 +480,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
         filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
         child: Container(
           padding: EdgeInsets.fromLTRB(
-            16, MediaQuery.of(context).padding.top + 10, 16, 14),
+              16, MediaQuery.of(context).padding.top + 10, 16, 14),
           decoration: BoxDecoration(
             color: isDark
                 ? Colors.black.withValues(alpha: 0.35)
@@ -498,7 +513,8 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
                     height: 42,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: tokens.glowColor.withValues(alpha: isDark ? 0.25 : 0.15),
+                      color: tokens.glowColor
+                          .withValues(alpha: isDark ? 0.25 : 0.15),
                       border: Border.all(
                         color: tokens.glowColor.withValues(alpha: 0.6),
                         width: 2,
@@ -731,7 +747,8 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
                       height: 130,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: tokens.glowColor.withValues(alpha: 0.06 + 0.06 * v),
+                        color:
+                            tokens.glowColor.withValues(alpha: 0.06 + 0.06 * v),
                       ),
                     ),
                     Container(
@@ -739,7 +756,8 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
                       height: 110,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: tokens.glowColor.withValues(alpha: isDark ? 0.18 : 0.12),
+                        color: tokens.glowColor
+                            .withValues(alpha: isDark ? 0.18 : 0.12),
                         border: Border.all(
                           color: tokens.glowColor.withValues(alpha: 0.6),
                           width: 2,
@@ -838,165 +856,166 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
   // ── Glass Input bar ──────────────────────────────────────────────────────
   Widget _buildGlassInputBar(ThemeData theme, AppDesignTokens tokens) {
     final isDark = theme.brightness == Brightness.dark;
+    final isFocused = _focusNode.hasFocus;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(36),
+        borderRadius: BorderRadius.circular(32),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  isDark ? Colors.white.withValues(alpha: 0.1) : Colors.white.withValues(alpha: 0.8),
-                  isDark ? Colors.white.withValues(alpha: 0.05) : Colors.white.withValues(alpha: 0.6),
+                  isDark
+                      ? Colors.white.withValues(alpha: 0.1)
+                      : Colors.white.withValues(alpha: 0.8),
+                  isDark
+                      ? Colors.white.withValues(alpha: 0.05)
+                      : Colors.white.withValues(alpha: 0.6),
                 ],
               ),
-              borderRadius: BorderRadius.circular(36),
+              borderRadius: BorderRadius.circular(32),
               border: Border.all(
-                color: isDark ? Colors.white.withValues(alpha: 0.15) : Colors.black.withValues(alpha: 0.05),
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.15)
+                    : Colors.black.withValues(alpha: 0.05),
                 width: 1.2,
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 30,
-                  offset: const Offset(0, 10),
-                  spreadRadius: 2,
-                ),
-              ],
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                // ── Add/Attachment Button ─────────────────────────────────
+                // Attach button
                 Padding(
                   padding: const EdgeInsets.only(bottom: 2),
-                  child: Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: isDark ? Colors.black.withValues(alpha: 0.2) : Colors.black.withValues(alpha: 0.03),
-                    ),
-                    child: IconButton(
-                      icon: Icon(Icons.add_rounded, color: isDark ? Colors.white70 : Colors.black87),
-                      onPressed: () {
-                        // TODO: Implement attachment
-                      },
+                  child: GestureDetector(
+                    onTap: () {},
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: isDark ? Colors.black.withValues(alpha: 0.2) : Colors.black.withValues(alpha: 0.05),
+                        border: Border.all(
+                          color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
+                          width: 1,
+                        ),
+                      ),
+                      child: Icon(Icons.add_rounded, color: isDark ? Colors.white70 : Colors.black87, size: 22),
                     ),
                   ),
                 ),
                 
                 const SizedBox(width: 8),
 
-                // ── Professional Text Field ────────────────────────────────────────
+                // Text Field
                 Expanded(
-                  child: AnimatedBuilder(
-                    animation: _inputGlowAnim,
-                    builder: (_, __) {
-                      final isFocused = _focusNode.hasFocus;
-                      return Container(
-                        constraints: const BoxConstraints(minHeight: 48),
-                        decoration: BoxDecoration(
-                          color: isDark 
-                              ? Colors.black.withValues(alpha: isFocused ? 0.3 : 0.2)
-                              : Colors.white.withValues(alpha: isFocused ? 0.9 : 0.7),
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(
-                            color: isFocused
-                                ? tokens.glowColor.withValues(alpha: 0.5)
-                                : Colors.transparent,
-                            width: 1.5,
-                          ),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeOutCubic,
+                    constraints: const BoxConstraints(minHeight: 48, maxHeight: 120),
+                    decoration: BoxDecoration(
+                      color: isDark 
+                          ? Colors.black.withValues(alpha: isFocused ? 0.3 : 0.2)
+                          : Colors.white.withValues(alpha: isFocused ? 0.9 : 0.7),
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: isFocused ? tokens.glowColor.withValues(alpha: 0.6) : Colors.transparent,
+                        width: isFocused ? 1.5 : 1.0,
+                      ),
+                      boxShadow: isFocused ? [
+                        BoxShadow(
+                          color: tokens.glowColor.withValues(alpha: 0.15),
+                          blurRadius: 16,
+                          spreadRadius: -2,
+                          offset: const Offset(0, 4),
+                        )
+                      ] : null,
+                    ),
+                    child: TextField(
+                      controller: _controller,
+                      focusNode: _focusNode,
+                      minLines: 1,
+                      maxLines: 5,
+                      textInputAction: TextInputAction.send,
+                      onSubmitted: (_) => _sendMessage(),
+                      style: GoogleFonts.inter(
+                        color: theme.colorScheme.onSurface,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w400,
+                        height: 1.35,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: _isBusy || _isSubmitting
+                            ? 'Processing...'
+                            : 'Message...',
+                        hintStyle: GoogleFonts.inter(
+                          color: isDark ? Colors.white54 : Colors.black54,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w400,
                         ),
-                        child: TextField(
-                          controller: _controller,
-                          focusNode: _focusNode,
-                          minLines: 1,
-                          maxLines: 5,
-                          textInputAction: TextInputAction.send,
-                          onSubmitted: (_) => _sendMessage(),
-                          style: GoogleFonts.inter(
-                            color: theme.colorScheme.onSurface,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w400,
-                            height: 1.4,
-                          ),
-                          decoration: InputDecoration(
-                            hintText: _isBusy || _isSubmitting
-                                ? 'Processing...'
-                                : 'Message...',
-                            hintStyle: GoogleFonts.inter(
-                              color: isDark ? Colors.white54 : Colors.black54,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w400,
-                            ),
-                            border: InputBorder.none,
-                            isDense: true,
-                            contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 20, vertical: 14),
-                          ),
-                        ),
-                      );
-                    },
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 13),
+                      ),
+                    ),
                   ),
                 ),
 
                 const SizedBox(width: 8),
 
-                // ── Send/Mic Button ─────────────────────────────────
+                // Send/Mic button
                 Padding(
                   padding: const EdgeInsets.only(bottom: 2),
                   child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: _isBusy || _isSubmitting
-                        ? null
-                        : () {
-                            if (_hasText) {
-                              _sendMessage();
-                            } else {
-                              _toggleMic();
-                            }
-                          },
-                    child: AnimatedBuilder(
-                      animation: _sendBounceAnim,
-                      builder: (_, __) => Transform.scale(
-                        alignment: Alignment.center,
-                        scale: _sendBounceAnim.value,
-                        child: Container(
-                          width: 44,
-                          height: 44,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: _hasText ? tokens.glowColor : (isDark ? Colors.white12 : Colors.black12),
-                            boxShadow: _hasText
-                                ? [
-                                    BoxShadow(
-                                      color: tokens.glowColor.withValues(alpha: 0.4),
-                                      blurRadius: 12,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ]
-                                : null,
+                    onTap: () {
+                      if (_isBusy || _isSubmitting) return;
+                      if (_hasText) {
+                        _sendMessage();
+                      } else {
+                        _toggleMic();
+                      }
+                    },
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeOutBack,
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: _hasText ? tokens.glowColor : (isDark ? Colors.white12 : Colors.black12),
+                        border: Border.all(
+                          color: _hasText ? Colors.transparent : (isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05)),
+                          width: 1,
+                        ),
+                        boxShadow: _hasText
+                            ? [
+                                BoxShadow(
+                                    color: tokens.glowColor.withValues(alpha: 0.4),
+                                    blurRadius: 12,
+                                    spreadRadius: -2,
+                                    offset: const Offset(0, 4))
+                              ]
+                            : null,
+                      ),
+                      child: Center(
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 250),
+                          transitionBuilder: (child, anim) => ScaleTransition(
+                            scale: CurvedAnimation(parent: anim, curve: Curves.easeOutBack),
+                            child: child,
                           ),
-                          child: AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 220),
-                            child: Icon(
-                              key: ValueKey(_hasText || _isBusy || _isSubmitting),
-                              _isBusy || _isSubmitting
-                                  ? Icons.stop_rounded
-                                  : (_hasText
-                                      ? Icons.arrow_upward_rounded
-                                      : Icons.mic_rounded),
-                              color: _hasText || isDark ? Colors.white : Colors.black87,
-                              size: 20,
-                            ),
-                          ),
+                          child: _isBusy || _isSubmitting
+                              ? const Icon(Icons.stop_rounded, key: ValueKey('stop'), color: Colors.white, size: 22)
+                              : (_hasText
+                                  ? const Icon(Icons.arrow_upward_rounded, key: ValueKey('send'), color: Colors.white, size: 22)
+                                  : Icon(Icons.mic_rounded, key: const ValueKey('mic'), color: isDark || _hasText ? Colors.white : Colors.black87, size: 22)),
                         ),
                       ),
                     ),
@@ -1102,7 +1121,9 @@ class _SuggestionChip extends StatelessWidget {
               Text(
                 text,
                 style: GoogleFonts.inter(
-                  color: isDark ? Colors.white.withValues(alpha: 0.87) : Colors.black87,
+                  color: isDark
+                      ? Colors.white.withValues(alpha: 0.87)
+                      : Colors.black87,
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                 ),
@@ -1204,7 +1225,7 @@ class _VoiceCallDialogState extends State<_VoiceCallDialog>
                 width: 1,
               ),
             ),
-            child: Column(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
               mainAxisSize: MainAxisSize.min,
               children: [
                 // Pulsing avatar
@@ -1230,7 +1251,8 @@ class _VoiceCallDialogState extends State<_VoiceCallDialog>
                         height: 96,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: tokens.glowColor.withValues(alpha: isDark ? 0.25 : 0.15),
+                          color: tokens.glowColor
+                              .withValues(alpha: isDark ? 0.25 : 0.15),
                           border: Border.all(
                             color: tokens.glowColor.withValues(alpha: 0.7),
                             width: 2.5,

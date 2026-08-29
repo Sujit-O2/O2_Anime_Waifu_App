@@ -501,7 +501,7 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
       ),
-      child: Column(children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
         const Text('📊', style: TextStyle(fontSize: 36)),
         const SizedBox(height: 12),
         Text(title,

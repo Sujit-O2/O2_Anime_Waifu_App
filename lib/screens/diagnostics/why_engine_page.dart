@@ -79,7 +79,7 @@ class _WhyEnginePageState extends State<WhyEnginePage> {
                     PremiumGlassCard(
                       accentColor: accent,
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        
                         children: [
                           Row(children: [
                             Icon(Icons.battery_charging_full_rounded, color: accent, size: 16),

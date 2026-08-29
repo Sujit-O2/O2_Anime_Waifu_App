@@ -206,7 +206,7 @@ class _BossBattlePageState extends State<BossBattlePage> with TickerProviderStat
             child: GlassCard(
               margin: const EdgeInsets.symmetric(horizontal: 16),
               padding: const EdgeInsets.all(20),
-              child: Column(children: [
+              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                 Text(boss.emoji, style: const TextStyle(fontSize: 64)),
                 Text(boss.name, style: GoogleFonts.outfit(color: boss.color, fontWeight: FontWeight.w900, fontSize: 20)),
                 Text(boss.difficulty, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 12)),
@@ -298,7 +298,7 @@ class _BossBattlePageState extends State<BossBattlePage> with TickerProviderStat
     Container(margin: const EdgeInsets.all(20), padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(20),
         color: color.withValues(alpha: 0.15), border: Border.all(color: color.withValues(alpha: 0.3))),
-      child: Column(children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
         Text(title, style: GoogleFonts.outfit(color: color, fontSize: 22, fontWeight: FontWeight.w900)),
         Text(sub, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
         const SizedBox(height: 12),

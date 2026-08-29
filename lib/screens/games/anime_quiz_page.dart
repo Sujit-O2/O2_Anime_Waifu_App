@@ -334,7 +334,7 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: tokens.outline, width: 1),
                     ),
-                    child: Column(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         CircularProgressIndicator(
@@ -358,7 +358,7 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: tokens.outline, width: 1),
                       ),
-                      child: Column(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(Icons.quiz_rounded,

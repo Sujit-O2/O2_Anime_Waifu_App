@@ -66,7 +66,7 @@ class _MemeGeneratorPageState extends State<MemeGeneratorPage>
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               _buildHeader(tokens, theme),
               _buildPreview(tokens, theme, template),
@@ -119,9 +119,7 @@ class _MemeGeneratorPageState extends State<MemeGeneratorPage>
             ),
           ],
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
             if (_topCtrl.text.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),

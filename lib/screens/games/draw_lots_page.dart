@@ -207,7 +207,8 @@ class _DrawLotsPageState extends State<DrawLotsPage>
                     color: V2Theme.secondaryColor,
                   ),
                 ),
-                Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                   child: StatCard(
                     title: 'Status',
                     value: _drawing ? 'Drawing' : 'Ready',

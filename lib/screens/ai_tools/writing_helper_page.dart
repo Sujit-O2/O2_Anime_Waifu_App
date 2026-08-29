@@ -192,7 +192,7 @@ class _WritingHelperPageState extends State<WritingHelperPage>
                               color: sel ? color.withValues(alpha: 0.15) : Colors.white.withValues(alpha: 0.03),
                               border: Border.all(color: sel ? color.withValues(alpha: 0.5) : Colors.white12, width: sel ? 1.5 : 1),
                             ),
-                            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                               Text(t['emoji'] as String, style: const TextStyle(fontSize: 20)),
                               const SizedBox(height: 2),
                               Text(t['label'] as String, style: GoogleFonts.outfit(color: sel ? color : Colors.white.withValues(alpha: 0.38), fontSize: 9, fontWeight: FontWeight.w700)),
