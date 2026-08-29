@@ -208,7 +208,7 @@ class _ChatShareExportPageState extends State<ChatShareExportPage>
         border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.3)),
         boxShadow: [BoxShadow(color: Colors.pinkAccent.withValues(alpha: 0.08), blurRadius: 20)],
       ),
-      child: Column(children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
         const Text('📤', style: TextStyle(fontSize: 42)),
         const SizedBox(height: 8),
         Text('Your Bond Stats', style: GoogleFonts.outfit(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900)),
@@ -235,7 +235,7 @@ class _ChatShareExportPageState extends State<ChatShareExportPage>
     );
   }
 
-  Widget _previewStat(String emoji, String value, String label) => Column(children: [
+  Widget _previewStat(String emoji, String value, String label) => Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
     Text(emoji, style: const TextStyle(fontSize: 18)),
     Text(value, style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
     Text(label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 9)),
@@ -284,7 +284,7 @@ class _ChatShareExportPageState extends State<ChatShareExportPage>
         color: color.withValues(alpha: 0.06),
         border: Border.all(color: color.withValues(alpha: 0.2)),
       ),
-      child: Column(children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
         Icon(icon, color: color, size: 20),
         const SizedBox(height: 4),
         Text(label, style: GoogleFonts.outfit(color: color, fontSize: 10, fontWeight: FontWeight.w700)),

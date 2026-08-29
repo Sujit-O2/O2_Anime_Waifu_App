@@ -314,7 +314,7 @@ class _CouplesModePageState extends State<CouplesModePage>
         final scale = 1.0 + _heartCtrl.value * 0.08;
         return Transform.scale(
           scale: scale,
-          child: Column(children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
             const Text('💕', style: TextStyle(fontSize: 48)),
             const SizedBox(height: 8),
             Text('You & $_partnerName',
@@ -418,7 +418,7 @@ class _CouplesModePageState extends State<CouplesModePage>
         GestureDetector(
           onTap: _sendThinkingOfYou,
           child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 14),
+            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                   colors: [Color(0xFFFFB74D), Color(0xFFFF9800)]),
@@ -680,7 +680,7 @@ class _CouplesModePageState extends State<CouplesModePage>
                         Navigator.pop(ctx);
                       },
                       child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(colors: [
                             Color(0xFFFF4081),
@@ -844,7 +844,7 @@ class _CouplesModePageState extends State<CouplesModePage>
                         }
                       },
                       child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(colors: [
                             Color(0xFF7C4DFF),
@@ -956,14 +956,14 @@ class _CouplesModePageState extends State<CouplesModePage>
       IconData icon, String value, String label, Color color) {
     return Expanded(
         child: Container(
-      padding: const EdgeInsets.symmetric(vertical: 14),
+      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
             color: color.withValues(alpha: 0.1), width: 0.5),
       ),
-      child: Column(children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
         Icon(icon, color: color.withValues(alpha: 0.6), size: 20),
         const SizedBox(height: 6),
         Text(value,

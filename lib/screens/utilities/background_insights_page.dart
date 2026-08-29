@@ -110,7 +110,7 @@ class _BackgroundInsightsPageState extends State<BackgroundInsightsPage> with Ti
       ],
       content: FadeTransition(
         opacity: _fadeCtrl,
-        child: Column(children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
           Expanded(
             child: _insights.isEmpty
                 ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [

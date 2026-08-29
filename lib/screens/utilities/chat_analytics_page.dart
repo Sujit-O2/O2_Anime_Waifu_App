@@ -201,6 +201,7 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
                               color: V2Theme.primaryColor,
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: StatCard(
                               title: 'Your Side',
@@ -221,6 +222,7 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
                               color: Colors.purpleAccent,
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: StatCard(
                               title: 'Word Count',
@@ -241,6 +243,7 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
                               color: Colors.orangeAccent,
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: StatCard(
                               title: 'Avg Length',
@@ -441,7 +444,7 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
                         color: V2Theme.primaryColor.withValues(alpha: 0.25),
                       ),
                     ),
-                    child: Column(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(entry.key, style: const TextStyle(fontSize: 24)),
@@ -529,7 +532,7 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
         const SizedBox(height: 12),
         GlassCard(
           margin: EdgeInsets.zero,
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: List<Widget>.generate(
               4,
               (index) => Padding(

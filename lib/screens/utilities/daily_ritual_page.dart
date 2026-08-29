@@ -603,7 +603,7 @@ class _StatMini extends StatelessWidget {
           width: 0.5,
         ),
       ),
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           Icon(icon, color: accent.withValues(alpha: 0.7), size: 20),
           const SizedBox(height: 8),
