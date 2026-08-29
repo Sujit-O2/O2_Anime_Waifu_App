@@ -891,23 +891,21 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 // Attach button
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 2),
-                  child: GestureDetector(
-                    onTap: () {},
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: isDark ? Colors.black.withValues(alpha: 0.2) : Colors.black.withValues(alpha: 0.05),
-                        border: Border.all(
-                          color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
-                          width: 1,
-                        ),
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {},
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: isDark ? Colors.black.withValues(alpha: 0.2) : Colors.black.withValues(alpha: 0.05),
+                      border: Border.all(
+                        color: isDark ? Colors.white.withValues(alpha: 0.1) : Colors.black.withValues(alpha: 0.05),
+                        width: 1,
                       ),
-                      child: Icon(Icons.add_rounded, color: isDark ? Colors.white70 : Colors.black87, size: 22),
                     ),
+                    child: Icon(Icons.add_rounded, color: isDark ? Colors.white70 : Colors.black87, size: 22),
                   ),
                 ),
                 
@@ -971,17 +969,18 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
                 const SizedBox(width: 8),
 
                 // Send/Mic button
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 2),
-                  child: GestureDetector(
-                    onTap: () {
-                      if (_isBusy || _isSubmitting) return;
-                      if (_hasText) {
-                        _sendMessage();
-                      } else {
-                        _toggleMic();
-                      }
-                    },
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    if (_isBusy || _isSubmitting) return;
+                    if (_hasText) {
+                      _sendMessage();
+                    } else {
+                      _toggleMic();
+                    }
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 8, top: 8, bottom: 8),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 300),
                       curve: Curves.easeOutBack,
