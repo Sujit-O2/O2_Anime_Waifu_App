@@ -12,6 +12,9 @@ class ImageUnderstandingService {
   factory ImageUnderstandingService() => _instance;
   ImageUnderstandingService._();
 
+  /// Explicit singleton accessor for #19
+  static ImageUnderstandingService get instance => _instance;
+
   static const String _visionApiUrl = 'https://api.openai.com/v1/chat/completions';
   
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();

@@ -151,8 +151,6 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tokens = context.appTokens;
-    // ignore: unused_local_variable
-    final primary = theme.colorScheme.primary;
     final waterMl = _service.getTodayWaterIntakeMl();
     final calories = _service.getTodayCalories();
     final meals = _service.getRecentMeals();
@@ -198,8 +196,6 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
   Widget _buildWaterTab(int waterMl, List<dynamic> logs) {
     final theme = Theme.of(context);
     final tokens = context.appTokens;
-    // ignore: unused_local_variable
-    final primary = theme.colorScheme.primary;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
       children: [
@@ -479,8 +475,7 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
   }
 
   Widget _waterBtn(String emoji, String label, int ml, Color color) {
-    // ignore: unused_local_variable
-    final tokens = context.appTokens;    return Expanded(
+    return Expanded(
       child: GestureDetector(
         onTap: () => _logWater(ml),
         child: Container(

@@ -185,6 +185,7 @@ class PerformanceMonitoringService {
         return {'totalCrashes': crashes.length, 'topError': 'none'};
       }
 
+      // #165: guarded above — reduce is safe only when map non-empty.
       final topError = errorCounts.entries
           .reduce((a, b) => a.value > b.value ? a : b)
           .key;

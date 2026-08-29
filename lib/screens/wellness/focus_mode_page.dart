@@ -500,7 +500,20 @@ class _FocusModePageState extends State<FocusModePage>
     );
   }
 
-  String _formatDate(DateTime dt) => '${dt.day}/${dt.month}';
+  // #122: Include year for old entries (was day/month only, ambiguous).
+  String _formatDate(DateTime dt) {
+    final now = DateTime.now();
+    // Always include year to avoid ambiguity; for current year we could short-form,
+    // but spec says include year — so show year explicitly.
+    final day = dt.day.toString().padLeft(2, '0');
+    final month = dt.month.toString().padLeft(2, '0');
+    // Include year for clarity, especially for sessions older than current year.
+    // Use full date to avoid ambiguity across years.
+    if (dt.year == now.year) {
+      return '$day/$month/${dt.year}';
+    }
+    return '$day/$month/${dt.year}';
+  }
 }
 
 class FocusSession {

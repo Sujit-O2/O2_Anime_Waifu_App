@@ -2,7 +2,9 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart' as http;
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -85,26 +87,74 @@ class _AiPenPalPageState extends State<AiPenPalPage>
     _messageCtrl.clear();
     _saveLetters();
 
-    Future.delayed(const Duration(seconds: 2), () {
+    Future.delayed(const Duration(seconds: 1), () async {
       if (!mounted) return;
-      final replies = [
+      String replyText;
+      // Try real AI service with fallback to hardcoded replies (#105).
+      const fallbackReplies = [
         'Thank you for your letter! It means so much to me. 💜',
         'I read your letter with a smile! Let\'s keep writing to each other. ✉️',
         'Your words touch my heart. I\'ll treasure this always. 💕',
         'I was waiting for your letter! Here\'s my reply with love. 🌸',
         'Every letter from you makes my day brighter. Keep writing! ☀️',
       ];
+      try {
+        final rawKey = dotenv.env['GROQ_API_KEY'] ?? dotenv.env['API_KEY'] ?? '';
+        final apiKey = rawKey.split(',').first.trim();
+        if (apiKey.isEmpty) throw Exception('No API key');
+        final userMsg = letter['message'] as String;
+        final resp = await http
+            .post(
+              Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer $apiKey',
+              },
+              body: jsonEncode({
+                'model': 'openai/gpt-oss-120b',
+                'messages': [
+                  {
+                    'role': 'system',
+                    'content':
+                        'You are $_selectedCharacter, a warm anime pen pal. Reply affectionately in 1-3 sentences, staying in character.',
+                  },
+                  {'role': 'user', 'content': userMsg},
+                ],
+                'temperature': 0.8,
+                'max_tokens': 200,
+              }),
+            )
+            .timeout(const Duration(seconds: 12));
+        if (resp.statusCode == 200) {
+          final data = jsonDecode(resp.body) as Map<String, dynamic>;
+          final choices = data['choices'] as List<dynamic>?;
+          final content = choices != null && choices.isNotEmpty
+              ? (choices[0]['message']?['content'] as String?)?.trim()
+              : null;
+          if (content != null && content.isNotEmpty) {
+            replyText = content;
+          } else {
+            throw Exception('Empty AI response');
+          }
+        } else {
+          throw Exception('AI status ${resp.statusCode}');
+        }
+      } catch (e) {
+        if (kDebugMode) debugPrint('[PenPal] AI fallback: $e');
+        replyText = fallbackReplies[DateTime.now().millisecond % fallbackReplies.length];
+      }
+      if (!mounted) return;
       final reply = {
         'from': _selectedCharacter,
         'to': _nameCtrl.text.trim().isEmpty ? 'Anonymous' : _nameCtrl.text.trim(),
-        'message': replies[DateTime.now().millisecond % replies.length],
+        'message': replyText,
         'emoji': char['emoji'],
         'color': char['color'],
         'time': DateTime.now().millisecondsSinceEpoch,
         'isAI': true,
       };
       setState(() => _letters.insert(0, reply));
-      _saveLetters();
+      await _saveLetters();
     });
   }
 

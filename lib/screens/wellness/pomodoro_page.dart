@@ -30,6 +30,8 @@ class _PomodoroPageState extends State<PomodoroPage>
   int _longBreakMins = 15;
 
   List<Map<String, dynamic>> _log = [];
+  // #121: Surface JSON corruption instead of silently leaving log empty.
+  String? _logLoadError;
 
   @override
   void initState() {
@@ -56,11 +58,18 @@ class _PomodoroPageState extends State<PomodoroPage>
     try {
       final raw = p.getString('pomodoro_log') ?? '[]';
       if (!mounted) return;
-      setState(() => _log = (jsonDecode(raw) as List)
-          .map((e) => Map<String, dynamic>.from(e))
-          .toList());
+      final decoded = (jsonDecode(raw) as List)
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
+      if (!mounted) return;
+      setState(() {
+        _log = decoded;
+        _logLoadError = null;
+      });
     } catch (e) {
       if (kDebugMode) debugPrint('[Pomodoro] _loadLog decode failed: $e');
+      if (!mounted) return;
+      setState(() => _logLoadError = 'Saved sessions corrupted — showing empty log. Error: $e');
     }
   }
 
@@ -336,7 +345,97 @@ class _PomodoroPageState extends State<PomodoroPage>
                 ]),
           ),
 
-          if (_log.isNotEmpty) ...[
+          // #121: Show error UI when JSON corruption was detected.
+          if (_logLoadError != null) ...[
+            const Divider(color: Colors.white12, height: 20),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.redAccent.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.redAccent.withValues(alpha: 0.25)),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 18),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Couldn\'t load sessions',
+                              style: GoogleFonts.outfit(
+                                  color: Colors.redAccent, fontSize: 12, fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 2),
+                          Text(_logLoadError!,
+                              style: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.6), fontSize: 11)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    GestureDetector(
+                      onTap: () async {
+                        final p = PrefsCache.instance;
+                        await p.remove('pomodoro_log');
+                        if (!mounted) return;
+                        setState(() {
+                          _log = [];
+                          _logLoadError = null;
+                        });
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Corrupted log cleared')),
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: Colors.redAccent.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text('Clear',
+                            style: GoogleFonts.outfit(
+                                color: Colors.redAccent, fontSize: 11, fontWeight: FontWeight.w700)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            if (_log.isNotEmpty)
+              Expanded(
+                child: ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  itemCount: _log.length.clamp(0, 5),
+                  itemBuilder: (ctx, i) {
+                    final l = _log[i];
+                    final d = DateTime.fromMillisecondsSinceEpoch(l['time'] as int);
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(children: [
+                        const Text('\uD83D\uDC95', style: TextStyle(fontSize: 14)),
+                        const SizedBox(width: 8),
+                        Text('Session #${l['session']}',
+                            style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
+                        const Spacer(),
+                        Text('${d.hour}:${d.minute.toString().padLeft(2, '0')}',
+                            style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.24), fontSize: 11)),
+                      ]),
+                    );
+                  },
+                ),
+              )
+            else
+              const Spacer(),
+          ] else if (_log.isNotEmpty) ...[
             const Divider(color: Colors.white12, height: 20),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
@@ -346,8 +445,7 @@ class _PomodoroPageState extends State<PomodoroPage>
                         color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
                 const Spacer(),
                 Text('${_log.length} total \uD83D\uDC95',
-                    style:
-                        GoogleFonts.outfit(color: _themeColor, fontSize: 11)),
+                    style: GoogleFonts.outfit(color: _themeColor, fontSize: 11)),
               ]),
             ),
             Expanded(
@@ -356,8 +454,7 @@ class _PomodoroPageState extends State<PomodoroPage>
                 itemCount: _log.length.clamp(0, 5),
                 itemBuilder: (ctx, i) {
                   final l = _log[i];
-                  final d =
-                      DateTime.fromMillisecondsSinceEpoch(l['time'] as int);
+                  final d = DateTime.fromMillisecondsSinceEpoch(l['time'] as int);
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Row(children: [

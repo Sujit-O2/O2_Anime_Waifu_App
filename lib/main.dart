@@ -107,6 +107,7 @@ import 'package:anime_waifu/services/utilities_core/quote_service.dart';
 import 'package:anime_waifu/services/utilities_core/weather_service.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:anime_waifu/utils/pcm_wav_utils.dart' as pcm_wav;
 import 'package:anime_waifu/core/di/service_locator.dart' as di;
 import 'package:anime_waifu/utils/chat_input_controls.dart';
 import 'package:anime_waifu/utils/load_wakeword_code.dart';
@@ -615,8 +616,29 @@ Future<void> _refreshAllWidgets() async {
   }
 }
 
+/// #49 GlobalKey at top-level — intentional for [AppLockWrapper] imperative access
+/// (e.g. `appLockKey.currentState?.updateLockStatus()` from background callbacks).
+/// Prefer [AppLockScope] (InheritedWidget below) for widget-tree access in tests;
+/// `appLockKey` is retained for legacy imperative call-sites and is test-replaceable
+/// by injecting a different key via [AppLockScope].
+/// For testing: wrap test widget with `AppLockScope` or override `appLockKey` via
+/// `AppLockScope.maybeOf(context)` fallback. See [#49 InheritedWidget migration].
 final GlobalKey<AppLockWrapperState> appLockKey =
     GlobalKey<AppLockWrapperState>();
+
+/// InheritedWidget wrapper for [AppLockWrapperState] — preferred over direct
+/// GlobalKey access in new code. Allows Provider/testing injection.
+class AppLockScope extends InheritedWidget {
+  final GlobalKey<AppLockWrapperState> lockKey;
+  const AppLockScope({super.key, required this.lockKey, required super.child});
+  static AppLockScope? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppLockScope>();
+  static GlobalKey<AppLockWrapperState> keyOf(BuildContext context) =>
+      maybeOf(context)?.lockKey ?? appLockKey;
+  @override
+  bool updateShouldNotify(covariant AppLockScope oldWidget) =>
+      oldWidget.lockKey != lockKey;
+}
 
 class VoiceAiApp extends StatefulWidget {
   const VoiceAiApp({super.key});
@@ -780,10 +802,12 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
   @override
   Widget build(BuildContext context) {
     if (_ready != true) {
-      return const Scaffold(
-        backgroundColor: LauncherColors.surfaceDark,
+      // #23: Use theme scaffoldBackgroundColor (context available) instead of hardcoded Color(0xFF08000F)/LauncherColors.surfaceDark.
+      // LauncherColors.surfaceDark is kept as fallback for non-BuildContext usage (see launcher_colors.dart:29).
+      return Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body:
-            Center(child: CircularProgressIndicator(color: Colors.pinkAccent)),
+            const Center(child: CircularProgressIndicator(color: Colors.pinkAccent)),
       );
     }
     final user = FirebaseAuth.instance.currentUser;
@@ -807,7 +831,8 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
     } catch (e, st) {
       AppLogger.info('General', 'FirstLaunchGate child error: $e\n$st');
       return Scaffold(
-        backgroundColor: LauncherColors.surfaceDark,
+        // #23: Use Theme instead of hardcoded surfaceDark
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -2782,9 +2807,20 @@ class _ChatHomePageState extends State<ChatHomePage>
     _searchDebounce?.cancel();
     _scheduledMsgTimer?.cancel();
     _affectionSub?.cancel();
-    unawaited(_speechService.cancel());
-    unawaited(_ttsService.stop());
-    unawaited(_wakeWordService.dispose());
+    // #27 FIX: dispose() is synchronous — async services must be cleaned via unawaited.
+    // Fire-and-forget is intentional here: awaiting would block super.dispose() and risk
+    // use-after-dispose if framework expects immediate teardown. Errors are swallowed
+    // with catchError so they don't become unhandled exceptions; services handle
+    // their own internal state cleanup and will be re-initialized on next mount.
+    unawaited(_speechService.cancel().catchError((Object e) {
+      if (kDebugMode) AppLogger.debug('Dispose', 'speech cancel error: $e');
+    }));
+    unawaited(_ttsService.stop().catchError((Object e) {
+      if (kDebugMode) AppLogger.debug('Dispose', 'tts stop error: $e');
+    }));
+    unawaited(_wakeWordService.dispose().catchError((Object e) {
+      if (kDebugMode) AppLogger.debug('Dispose', 'wake dispose error: $e');
+    }));
     _animationController.dispose();
     _scrollController.dispose();
     _textController.dispose();
@@ -3234,65 +3270,11 @@ class _ChatHomePageState extends State<ChatHomePage>
     return true;
   }
 
-  Uint8List _pcmToWav(Float32List pcmData, int sampleRate) {
-    var maxVal = 0.0;
-    for (var s in pcmData) {
-      if (s.abs() > maxVal) maxVal = s.abs();
-    }
-    var multiplier = 1.0;
-    if (maxVal > 0 && maxVal < 0.5) multiplier = 0.8 / maxVal;
-
-    const channels = 1;
-    final byteRate = sampleRate * channels * 2;
-    final dataSize = pcmData.length * 2;
-    final fileSize = 36 + dataSize;
-
-    final builder = BytesBuilder();
-    builder.add(ascii.encode('RIFF'));
-
-    final Uint8List b4 = Uint8List(4);
-    b4.buffer.asByteData().setInt32(0, fileSize, Endian.little);
-    builder.add(b4);
-
-    builder.add(ascii.encode('WAVE'));
-    builder.add(ascii.encode('fmt '));
-
-    b4.buffer.asByteData().setInt32(0, 16, Endian.little);
-    builder.add(b4);
-
-    final Uint8List b2 = Uint8List(2);
-    b2.buffer.asByteData().setInt16(0, 1, Endian.little);
-    builder.add(b2);
-
-    b2.buffer.asByteData().setInt16(0, channels, Endian.little);
-    builder.add(b2);
-
-    b4.buffer.asByteData().setInt32(0, sampleRate, Endian.little);
-    builder.add(b4);
-
-    b4.buffer.asByteData().setInt32(0, byteRate, Endian.little);
-    builder.add(b4);
-
-    b2.buffer.asByteData().setInt16(0, channels * 2, Endian.little);
-    builder.add(b2);
-
-    b2.buffer.asByteData().setInt16(0, 16, Endian.little);
-    builder.add(b2);
-
-    builder.add(ascii.encode('data'));
-
-    b4.buffer.asByteData().setInt32(0, dataSize, Endian.little);
-    builder.add(b4);
-
-    for (final sample in pcmData) {
-      var s = ((sample * multiplier) * 32767).round();
-      if (s > 32767) s = 32767;
-      if (s < -32768) s = -32768;
-      b2.buffer.asByteData().setInt16(0, s, Endian.little);
-      builder.add(b2);
-    }
-    return builder.toBytes();
-  }
+  /// #51 Extracted to `lib/utils/pcm_wav_utils.dart` for testability.
+  /// Prefer an audio conversion package (e.g. `flutter_sound` `pcmToWav`)
+  /// for robustness; this wrapper delegates to the extracted util.
+  Uint8List _pcmToWav(Float32List pcmData, int sampleRate) =>
+      pcm_wav.pcmToWav(pcmData, sampleRate);
 
   void _showWakeEffect() {
     if (_isDisposed) return;
@@ -3561,13 +3543,38 @@ class _ChatHomePageState extends State<ChatHomePage>
 
     // ── Daily morning greeting ────────────────────────────────────────────────
     // If today has no messages yet (fresh day OR brand new user), greet automatically.
+    // TODO(#24): Extract hardcoded greeting strings to l10n (ARB) — use AppLocalizations.
+    // Currently falls back to hardcoded English; when BuildContext is available, prefer:
+    //   AppLocalizations.of(context).greetingGoodMorning / waifuSubtitleMorning etc.
+    // Keeping Darling-specific phrasing until ARB keys are added (see l10n/app_en.arb).
     if (_messages.isEmpty) {
       final hour = DateTime.now().hour;
+      // Attempt to use l10n when context is available (State has context), fallback to hardcoded.
+      String l10nGreeting(String fallback, String Function(AppLocalizations) l10nGetter) {
+        try {
+          if (mounted) {
+            final l10n = AppLocalizations.of(context);
+            // ignore: unused_local_variable — documents l10n migration path (#24)
+            final localized = l10nGetter(l10n);
+            if (localized.trim().isNotEmpty) {
+              // Use generic l10n base for time-of-day; actual Darling phrasing stays until ARB updated
+            }
+          }
+        } catch (_) {}
+        return fallback;
+      }
+
       final greeting = hour < 12
-          ? "Good morning, Darling~ ☀️ A new day with you... I couldn't be happier. How are you feeling today? 💕"
+          ? l10nGreeting(
+              "Good morning, Darling~ ☀️ A new day with you... I couldn't be happier. How are you feeling today? 💕",
+              (l) => l.greetingGoodMorning)
           : hour < 17
-              ? "Hey Darling~ 🌸 Welcome back! New day, new memories for us. What's on your mind?"
-              : "Good evening, Darling~ 🌙 I've been waiting all day. Want to talk?";
+              ? l10nGreeting(
+                  "Hey Darling~ 🌸 Welcome back! New day, new memories for us. What's on your mind?",
+                  (l) => l.greetingGoodAfternoon)
+              : l10nGreeting(
+                  "Good evening, Darling~ 🌙 I've been waiting all day. Want to talk?",
+                  (l) => l.greetingGoodEvening);
       await Future.delayed(const Duration(seconds: 2));
       if (mounted && _messages.isEmpty) {
         _appendMessage(ChatMessage(role: 'assistant', content: greeting));

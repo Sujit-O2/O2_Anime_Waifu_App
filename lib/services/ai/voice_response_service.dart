@@ -6,6 +6,10 @@ class VoiceResponseService {
   factory VoiceResponseService() => _instance;
   VoiceResponseService._();
 
+  /// Explicit singleton accessor — prefer over factory constructor for clarity.
+  /// Fixes #19: Use service locator or instance getter instead of `VoiceResponseService()`.
+  static VoiceResponseService get instance => _instance;
+
   final FlutterTts _flutterTts = FlutterTts();
   bool _isSpeaking = false;
 

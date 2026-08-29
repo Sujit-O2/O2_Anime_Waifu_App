@@ -304,9 +304,9 @@ class PersonalityEvolutionService {
         _behaviorPatterns.clear();
         _behaviorPatterns.addAll(
             (data['behaviorPatterns'] as Map<String, dynamic>)
-                .map((k, v) => MapEntry(k, v as int)));
+                .map((k, v) => MapEntry(k, (v as num).toInt())));
 
-        _totalInteractions = data['totalInteractions'] as int;
+        _totalInteractions = (data['totalInteractions'] as num?)?.toInt() ?? 0;
 
         if (data['lastEvolution'] != null) {
           _lastEvolution = DateTime.parse(data['lastEvolution'] as String);

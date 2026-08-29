@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/main.dart';
+import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/services/games_gamification/game_progress_db.dart';
 import 'package:anime_waifu/widgets/premium_page_route.dart';
 import 'package:anime_waifu/screens/games/game_common.dart';
@@ -70,10 +70,8 @@ class _GamesHubPageState extends State<GamesHubPage> {
         if (!didPop) {
           Navigator.canPop(context)
               ? Navigator.pop(context)
-              : Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (_) => const ChatHomePage()),
-                  (r) => false);
+              : Navigator.pushNamedAndRemoveUntil(
+                  context, AppRouter.chat, (r) => false);
         }
       },
       child: Scaffold(
@@ -103,10 +101,8 @@ class _GamesHubPageState extends State<GamesHubPage> {
                     size: 22),
                 onPressed: () => Navigator.canPop(context)
                     ? Navigator.pop(context)
-                    : Navigator.pushAndRemoveUntil(
-                        context,
-                        MaterialPageRoute(builder: (_) => const ChatHomePage()),
-                        (r) => false),
+                    : Navigator.pushNamedAndRemoveUntil(
+                        context, AppRouter.chat, (r) => false),
               ),
               flexibleSpace: FlexibleSpaceBar(
                 centerTitle: false,

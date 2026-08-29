@@ -4,6 +4,9 @@ class Live2DService {
   factory Live2DService() => _instance;
   Live2DService._();
 
+  /// Explicit singleton accessor for #19
+  static Live2DService get instance => _instance;
+
   bool _isInitialized = false;
   double _expression = 0.0;
   String _currentMotion = 'idle';

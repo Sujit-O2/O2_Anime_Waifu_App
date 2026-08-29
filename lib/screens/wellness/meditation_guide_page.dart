@@ -18,6 +18,19 @@ class _MeditationGuidePageState extends State<MeditationGuidePage> {
   double _duration = 5;
   double _focus = 0.7;
   double _calm = 0.7;
+  // #128: Previously hardcoded 'beginner' — now user-selectable difficulty.
+  String _difficulty = 'beginner';
+  static const _difficulties = ['beginner', 'intermediate', 'advanced'];
+  static const _difficultyLabels = {
+    'beginner': 'Beginner',
+    'intermediate': 'Intermediate',
+    'advanced': 'Advanced',
+  };
+  static const _difficultyIcons = {
+    'beginner': Icons.spa_rounded,
+    'intermediate': Icons.self_improvement_rounded,
+    'advanced': Icons.psychology_rounded,
+  };
   bool _loading = true;
 
   static const _typeEmojis = {
@@ -42,7 +55,8 @@ class _MeditationGuidePageState extends State<MeditationGuidePage> {
 
   Future<void> _start() async {
     HapticFeedback.mediumImpact();
-    await _service.startMeditationSession(type: _type, durationMinutes: _duration.round(), difficulty: 'beginner');
+    await _service.startMeditationSession(
+        type: _type, durationMinutes: _duration.round(), difficulty: _difficulty);
     if (mounted) setState(() {});
   }
 
@@ -231,9 +245,52 @@ class _MeditationGuidePageState extends State<MeditationGuidePage> {
                 ),
                 const SizedBox(height: 16),
 
-                // ── Duration ──────────────────────────────────────────────
+                // ── Difficulty selector (#128) ─────────────────────────────
                 AnimatedEntry(
                   index: 6,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('DIFFICULTY', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
+                    const SizedBox(height: 10),
+                    Row(children: _difficulties.map((d) {
+                      final sel = _difficulty == d;
+                      return Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: Semantics(
+                            button: true,
+                            label: 'Select ${_difficultyLabels[d]} difficulty',
+                            selected: sel,
+                            child: GestureDetector(
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                setState(() => _difficulty = d);
+                              },
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 150),
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: sel ? primary.withValues(alpha: 0.15) : tokens.panelMuted,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(color: sel ? primary.withValues(alpha: 0.5) : tokens.outline, width: sel ? 1.5 : 1),
+                                ),
+                                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                  Icon(_difficultyIcons[d], color: sel ? primary : tokens.textMuted, size: 18),
+                                  const SizedBox(height: 4),
+                                  Text(_difficultyLabels[d]!, style: GoogleFonts.outfit(color: sel ? primary : tokens.textMuted, fontSize: 11, fontWeight: sel ? FontWeight.w700 : FontWeight.w500)),
+                                ]),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }).toList()),
+                  ]),
+                ),
+                const SizedBox(height: 16),
+
+                // ── Duration ──────────────────────────────────────────────
+                AnimatedEntry(
+                  index: 7,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('DURATION', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                     const SizedBox(height: 10),
@@ -249,7 +306,7 @@ class _MeditationGuidePageState extends State<MeditationGuidePage> {
                           label: 'Session duration',
                           value: '${_duration.round()} minutes',
                           slider: true,
-                          child: Slider(value: _duration, min: 3, max: 30, divisions: 27, label: '${_duration.round()} min', onChanged: (v) => setState(() => _duration = v)),
+                          child: Slider(value: _duration.clamp(3.0, 30.0), min: 3, max: 30, divisions: 27, label: '${_duration.round()} min', onChanged: (v) => setState(() => _duration = v.clamp(3.0, 30.0))),
                         ),
                         Row(children: [3, 5, 10, 15, 20, 30].map((m) {
                           final sel = _duration.round() == m;
@@ -281,17 +338,17 @@ class _MeditationGuidePageState extends State<MeditationGuidePage> {
 
                 // ── Start button ───────────────────────────────────────────
                 AnimatedEntry(
-                  index: 7,
+                  index: 8,
                   child: SizedBox(
                     width: double.infinity,
                     child: Semantics(
                       button: true,
-                      label: active != null ? 'Session active' : 'Start ${_type.split(' ').first} meditation session',
+                      label: active != null ? 'Session active' : 'Start ${_type.split(' ').first} $_difficulty meditation session',
                       enabled: active == null,
                       child: FilledButton.icon(
                         onPressed: active != null ? null : _start,
                         icon: const Icon(Icons.self_improvement_rounded, size: 20),
-                        label: Text(active != null ? 'Session Active' : 'Start ${_type.split(' ').first} Session', style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 15)),
+                        label: Text(active != null ? 'Session Active' : 'Start ${_type.split(' ').first} (${_difficultyLabels[_difficulty]}) Session', style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 15)),
                         style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
                       ),
                     ),
@@ -302,12 +359,12 @@ class _MeditationGuidePageState extends State<MeditationGuidePage> {
                 if (sessions.isNotEmpty) ...[
                   const SizedBox(height: 20),
                   AnimatedEntry(
-                    index: 8,
+                    index: 9,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text('SESSION HISTORY', style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                       const SizedBox(height: 10),
                       ...sessions.take(5).toList().asMap().entries.map((entry) => AnimatedEntry(
-                        index: 9 + entry.key,
+                        index: 10 + entry.key,
                         child: GlassCard(
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.all(14),

@@ -35,7 +35,7 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
     'Every cycle is helping your body settle down.',
   ];
 
-  String get _waifuMsg => _messages[DateTime.now().second % _messages.length];
+  String get _waifuMsg => _messages[_cyclesLeft % _messages.length];
 
   @override
   void initState() {

@@ -27,6 +27,7 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
   bool _loading = true;
   late AnimationController _fadeCtrl;
   String _todayKey = '';
+  final Map<String, int> _streakCache = {};
 
   static final _emojiOptions = [
     '💪',
@@ -151,6 +152,9 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
   }
 
   void _toggleHabit(int idx) {
+    // Recalculate today key to handle past-midnight toggles (#99).
+    final now = DateTime.now();
+    _todayKey = '${now.year}-${now.month}-${now.day}';
     HapticFeedback.selectionClick();
     final habit = Map<String, dynamic>.from(_habits[idx]);
     final completedOn = List<String>.from(habit['completedOn'] as List);
@@ -163,17 +167,26 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
       HapticFeedback.heavyImpact();
     }
     habit['completedOn'] = completedOn;
-    // Recalculate streak
-    int streak = 0;
-    final now = DateTime.now();
-    for (int i = 0; i < 365; i++) {
-      final d = now.subtract(Duration(days: i));
-      final key = '${d.year}-${d.month}-${d.day}';
-      if (completedOn.contains(key)) {
-        streak++;
-      } else {
-        break;
+    // Recalculate streak with O(1) lookup via Set and cache (#98).
+    final completedSet = completedOn.toSet();
+    final cacheKey = "${habit['id']}_${completedSet.length}_${completedSet.contains(_todayKey)}";
+    int streak;
+    if (_streakCache.containsKey(cacheKey)) {
+      streak = _streakCache[cacheKey]!;
+    } else {
+      streak = 0;
+      for (int i = 0; i < 365; i++) {
+        final d = now.subtract(Duration(days: i));
+        final key = '${d.year}-${d.month}-${d.day}';
+        if (completedSet.contains(key)) {
+          streak++;
+        } else {
+          break;
+        }
       }
+      _streakCache[cacheKey] = streak;
+      // Keep cache bounded.
+      if (_streakCache.length > 200) _streakCache.clear();
     }
     habit['streak'] = streak;
     if (streak > (habit['longStreak'] as int? ?? 0)) {

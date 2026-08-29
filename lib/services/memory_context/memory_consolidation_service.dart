@@ -8,6 +8,9 @@ class MemoryConsolidationService {
   factory MemoryConsolidationService() => _instance;
   MemoryConsolidationService._();
 
+  /// Explicit singleton accessor for #19
+  static MemoryConsolidationService get instance => _instance;
+
   static const String _memoryKey = 'consolidated_memories_v1';
   static const int _maxMessagesPerSummary = 50;
 

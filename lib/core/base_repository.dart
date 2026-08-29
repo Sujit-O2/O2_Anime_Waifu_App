@@ -156,13 +156,21 @@ abstract class BaseRepository<T> {
     }
   }
 
-  /// Count documents
+  /// Count documents — robust against null count (e.g. Firestore SDK returns null
+  /// on error or when count aggregation is unavailable). Logs and returns 0 instead
+  /// of propagating null, and surfaces exception via [Result.failure].
   Future<Result<int>> count() async {
     try {
       final snapshot = await firestore.collection(collectionName).count().get();
-      final count = snapshot.count ?? 0;
-      return Result.success(count);
+      final rawCount = snapshot.count;
+      if (rawCount == null) {
+        AppLogger.warn('Repository',
+            'count() returned null for $collectionName — treating as 0 (snapshot: $snapshot)');
+        return Result.success(0);
+      }
+      return Result.success(rawCount);
     } catch (e, stackTrace) {
+      AppLogger.warn('Repository', 'count() failed for $collectionName: $e');
       return Result.failure(ErrorHandler.handleException(e, stackTrace));
     }
   }

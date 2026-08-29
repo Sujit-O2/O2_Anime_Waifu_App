@@ -1341,7 +1341,88 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     );
   }
 
-  Widget _buildEnhancedWidgetGrid() => const SizedBox.shrink();
+  // #117 Previously returned empty SizedBox — now shows a "More" discovery section
+  // instead of silently rendering nothing. Keeps the 'more' widgetOrder key alive
+  // for saved prefs without having to remove the entry.
+  Widget _buildEnhancedWidgetGrid() {
+    return RepaintBoundary(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const SectionHeader(label: 'Discover More'),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: [
+                Colors.white.withValues(alpha: 0.06),
+                Colors.white.withValues(alpha: 0.03),
+              ]),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
+            ),
+            child: Column(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(colors: [
+                      LauncherColors.accent,
+                      LauncherColors.secondary,
+                    ]),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.explore_rounded, color: Colors.white, size: 22),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'More widgets coming soon',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.9),
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Customize your launcher — add Notes, Crypto, AI Insights and more from the Customize sheet. Darling, make it yours ♡',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.45),
+                    fontSize: 12,
+                    height: 1.4,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 14),
+                GestureDetector(
+                  onTap: _openCustomizeSheet,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(colors: [
+                        LauncherColors.accent,
+                        LauncherColors.secondary,
+                      ]),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      'Open Customize',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   Widget _buildWidgetGrid() {
     final Map<String, Widget Function()> widgetRegistry = {
