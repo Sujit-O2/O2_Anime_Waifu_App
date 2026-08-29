@@ -93,6 +93,11 @@ class PrefsKeys {
   // Memory Architecture
   static const String memoryStackData = 'memory_stack_data';
   static const String knowledgeGraphData = 'knowledge_graph_data';
+
+  // Health Dashboard
+  static const String stepsGoal = 'health_steps_goal_v1';
+  static const String hydrationGoalMl = 'health_hydration_goal_v1';
+  static const String calorieGoalKcal = 'health_calorie_goal_v1';
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
