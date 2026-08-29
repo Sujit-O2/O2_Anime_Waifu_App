@@ -526,7 +526,7 @@ class _LoginScreenState extends State<LoginScreen>
 
                 const SizedBox(height: 20),
                 Center(
-                  child: Text('v17.0.2 · Zero Two',
+                  child: Text('v2.0.2 · Zero Two',
                       style: GoogleFonts.jetBrainsMono(
                         color: Colors.white.withValues(alpha: 0.12),
                         fontSize: 9,
