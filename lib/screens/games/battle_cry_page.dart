@@ -143,7 +143,7 @@ class _BattleCryPageState extends State<BattleCryPage>
                   : Colors.white12),
         ),
         child: Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
             Icon(
               Icons.campaign,
               size: 60 * (_buffActive ? _auraAnim.value : 0.8),
@@ -223,7 +223,7 @@ class _BattleCryPageState extends State<BattleCryPage>
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white12),
       ),
-      child: Column(children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
         _buffRow('Damage Boost', '+30%', _buffActive),
         const SizedBox(height: 6),
         _buffRow('Armor Buff', 'Active', _buffActive),
@@ -307,7 +307,7 @@ class _BattleCryPageState extends State<BattleCryPage>
   }
 
   Widget _stat(String label, String value, IconData icon) {
-    return Column(children: [
+    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
       Icon(icon, color: const Color(0xFF00FF88), size: 20),
       const SizedBox(height: 4),
       Text(value,

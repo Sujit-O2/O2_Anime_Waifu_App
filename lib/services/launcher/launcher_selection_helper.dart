@@ -1,8 +1,11 @@
+// TODO(#133): Widget code in services — _LauncherSelectionDialog is a
+// StatelessWidget. Move to lib/widgets/launcher_selection_dialog.dart.
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// LauncherSelectionHelper — Prompts user to set O2 Launcher as default.
 ///
@@ -63,6 +66,7 @@ class LauncherSelectionHelper {
   }
 }
 
+// TODO(#133): Move to lib/widgets/ — see file header.
 class _LauncherSelectionDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -71,7 +75,7 @@ class _LauncherSelectionDialog extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
         side: BorderSide(
-          color: const Color(0xFFFF2D6F).withValues(alpha: 0.3),
+          color: LauncherColors.accent.withValues(alpha: 0.3),
         ),
       ),
       child: Padding(
@@ -86,11 +90,11 @@ class _LauncherSelectionDialog extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: const LinearGradient(
-                  colors: [Color(0xFFFF2D6F), Color(0xFF8B5CF6)],
+                  colors: [LauncherColors.accent, LauncherColors.secondary],
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFFFF2D6F).withValues(alpha: 0.4),
+                    color: LauncherColors.accent.withValues(alpha: 0.4),
                     blurRadius: 30,
                     spreadRadius: -5,
                   ),
@@ -140,7 +144,7 @@ class _LauncherSelectionDialog extends StatelessWidget {
                   Navigator.of(context).pop(true);
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFFF2D6F),
+                  backgroundColor: LauncherColors.accent,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(14),

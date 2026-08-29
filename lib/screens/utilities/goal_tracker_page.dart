@@ -335,13 +335,15 @@ class _GoalTrackerPageState extends State<GoalTrackerPage>
                         value: '$active',
                         icon: Icons.flag,
                         color: Colors.green)),
-                Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                     child: StatCard(
                         title: 'Completed',
                         value: '$completed',
                         icon: Icons.check_circle,
                         color: Colors.blue)),
-                Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                     child: StatCard(
                         title: 'Progress',
                         value: '${(avgProgress * 100).round()}%',

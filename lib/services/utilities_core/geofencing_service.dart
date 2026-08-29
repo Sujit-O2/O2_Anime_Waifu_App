@@ -1,11 +1,10 @@
 import 'dart:convert';
-import 'package:flutter/cupertino.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
-import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 const String _zeroTwoSystemExtra = '';
 
@@ -131,10 +130,10 @@ Keep your response under 25 words. Do not use asterisks or actions.
 $_zeroTwoSystemExtra''';
 
       final resp = await http.post(
-        Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
+        Uri.parse(ApiConfig.groqChatUrl),
         headers: {'Authorization': 'Bearer $apiKey', 'Content-Type': 'application/json'},
         body: jsonEncode({
-          'model': 'llama-3.3-70b-versatile',
+          'model': 'openai/gpt-oss-120b',
           'messages': [
             {'role': 'system', 'content': sysPrompt},
             {'role': 'user', 'content': prompt}

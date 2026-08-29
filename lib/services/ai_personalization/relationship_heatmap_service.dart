@@ -437,6 +437,8 @@ class RelationshipHeatmapService {
       'Saturday',
       'Sunday'
     ];
+    // #164: guard against 0-indexed, out-of-range, or corrupted weekday values.
+    if (day < 1 || day > days.length) return 'Unknown';
     return days[day - 1];
   }
 

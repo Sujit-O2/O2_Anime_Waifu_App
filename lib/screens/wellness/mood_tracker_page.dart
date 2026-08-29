@@ -26,6 +26,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
   final _noteCtrl = TextEditingController();
   List<Map<String, dynamic>> _entries = [];
   bool _loading = true;
+  bool _saving = false;
   int _selectedMood = -1;
   late AnimationController _fadeCtrl;
 
@@ -104,7 +105,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
   }
 
   Future<void> _saveEntry() async {
-    if (_selectedMood < 0) return;
+    if (_selectedMood < 0 || _saving) return;
     HapticFeedback.mediumImpact();
     final mood = _moods[_selectedMood];
     final entry = {
@@ -113,27 +114,49 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
       'note': _noteCtrl.text.trim(),
       'time': DateTime.now().millisecondsSinceEpoch,
     };
+    final previous = _entries;
     final updated = [entry, ..._entries];
-    setState(() {
-      _entries = updated;
-      _selectedMood = -1;
-    });
-    _noteCtrl.clear();
+    // Keep the pending entry visible but block further taps until the write
+    // completes, so the user never sees "saved" state for lost data.
+    setState(() => _saving = true);
 
     final encoded = jsonEncode(updated);
-    // Save local
-    final prefs = PrefsCache.instance;
-    await prefs.setString('mood_entries', encoded);
-    // Save Firestore
-    if (_uid != null) {
-      try {
-        await _db.collection('mood').doc(_uid).set({
-          'entries': encoded,
-          'updatedAt': FieldValue.serverTimestamp(),
-        });
-      } catch (e) { if (kDebugMode) debugPrint('MoodTracker: $e'); }
+    var persisted = false;
+    try {
+      // Save local (source of truth for offline)
+      await PrefsCache.instance.setString('mood_entries', encoded);
+      persisted = true;
+      // Save Firestore (best-effort mirror)
+      if (_uid != null) {
+        try {
+          await _db.collection('mood').doc(_uid).set({
+            'entries': encoded,
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
+        } catch (e) {
+          if (kDebugMode) debugPrint('MoodTracker: $e');
+        }
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('MoodTracker: $e');
     }
-    _snack('Mood saved to your journal.');
+
+    if (!mounted) return;
+    setState(() {
+      _saving = false;
+      if (persisted) {
+        _entries = updated;
+        _selectedMood = -1;
+      } else {
+        _entries = previous;
+      }
+    });
+    if (persisted) {
+      _noteCtrl.clear();
+      _snack('Mood saved to your journal.');
+    } else {
+      showErrorSnackbar(context, 'Could not save mood. Please try again.');
+    }
   }
 
   Future<void> _deleteEntry(int idx) async {
@@ -313,7 +336,8 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
                         color: V2Theme.primaryColor,
                       ),
                     ),
-                    Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                       child: StatCard(
                         title: 'This Week',
                         value: '$_weeklyEntries',
@@ -333,7 +357,8 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
                         color: Colors.amberAccent,
                       ),
                     ),
-                    Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                       child: StatCard(
                         title: 'Storage',
                         value: _uid == null ? 'Local' : 'Cloud',
@@ -439,7 +464,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: _selectedMood < 0 ? null : _saveEntry,
+                  onPressed: (_selectedMood < 0 || _saving) ? null : _saveEntry,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: V2Theme.primaryColor,
                     foregroundColor: Colors.white,
@@ -449,9 +474,16 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
                         borderRadius: BorderRadius.circular(12)),
                     padding: const EdgeInsets.symmetric(vertical: 12),
                   ),
-                  child: Text('Save Mood',
-                      style: GoogleFonts.outfit(
-                          fontSize: 14, fontWeight: FontWeight.w800)),
+                  child: _saving
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2, color: Colors.white),
+                        )
+                      : Text('Save Mood',
+                          style: GoogleFonts.outfit(
+                              fontSize: 14, fontWeight: FontWeight.w800)),
                 ),
               ),
             ]),
@@ -479,7 +511,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
                           itemBuilder: (ctx, i) {
                             final e = _entries[i];
                             return Dismissible(
-                              key: ValueKey(e['time']),
+                              key: ValueKey(e['id'] ?? '${e['time']}_$i'),
                               direction: DismissDirection.endToStart,
                               background: Container(
                                 alignment: Alignment.centerRight,

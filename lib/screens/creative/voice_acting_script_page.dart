@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 class VoiceActingScriptPage extends StatefulWidget {
   const VoiceActingScriptPage({super.key});
@@ -36,13 +37,13 @@ class _VoiceActingScriptPageState extends State<VoiceActingScriptPage> {
 
     try {
       final resp = await http.post(
-        Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
+        Uri.parse(ApiConfig.groqChatUrl),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer ${dotenv.env['GROQ_API_KEY'] ?? ''}',
         },
         body: jsonEncode({
-          'model': 'llama-3.3-70b-versatile',
+          'model': 'openai/gpt-oss-120b',
           'messages': [
             {
               'role': 'system',

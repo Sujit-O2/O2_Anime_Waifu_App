@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/constants.dart' show PrefsCache;
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// CountdownWidget — counts down to a user-set event.
 ///
@@ -18,7 +19,7 @@ class CountdownWidget extends StatefulWidget {
 class _CountdownWidgetState extends State<CountdownWidget> {
   static const _kName = 'countdown_name';
   static const _kDate = 'countdown_date';
-  static const _purple = Color(0xFF8B5CF6);
+  static const _purple = LauncherColors.secondary;
 
   String _name = '';
   DateTime? _target;
@@ -81,7 +82,7 @@ class _CountdownWidgetState extends State<CountdownWidget> {
               margin: const EdgeInsets.all(16),
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: const Color(0xFF160B22),
+                color: LauncherColors.darkSurface,
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(
                     color: _purple.withValues(alpha: 0.3), width: 0.5),
@@ -176,7 +177,7 @@ class _CountdownWidgetState extends State<CountdownWidget> {
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [Color(0xFFFF2D6F), _purple],
+                                colors: [LauncherColors.accent, _purple],
                               ),
                               borderRadius: BorderRadius.circular(12),
                             ),

@@ -584,7 +584,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: color.withValues(alpha: 0.15)),
           ),
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               Icon(icon, color: color, size: 28),
               const SizedBox(height: 10),

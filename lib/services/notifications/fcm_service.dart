@@ -59,10 +59,12 @@ class NotificationService {
         body: notification.body ?? '',
         notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(
-            'chat_channel',
+            'chat_channel_v2',
             'Chat Messages',
             importance: Importance.high,
             priority: Priority.high,
+            playSound: true,
+            sound: RawResourceAndroidNotificationSound('dar'),
           ),
         ),
       );

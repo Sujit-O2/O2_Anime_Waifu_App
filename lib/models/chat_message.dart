@@ -2,6 +2,11 @@ import 'package:uuid/uuid.dart';
 
 /// Model for chat messages in the conversation
 class ChatMessage {
+  /// #273: reuse a single [Uuid] instance instead of constructing one on every
+  /// message creation (and again in [fromJson]) — `const Uuid()` allocates a
+  /// fresh RNG each call, which is wasteful at high message volume.
+  static const Uuid _uuid = Uuid();
+
   /// Unique ID for deletion/selection tracking
   final String id;
 
@@ -15,10 +20,10 @@ class ChatMessage {
   final DateTime timestamp;
 
   /// Whether this message has been pinned/starred by the user
-  bool isPinned;
+  final bool isPinned;
 
   /// Emoji reaction on this message (e.g. '❤️', '😂', '🔥')
-  String? reaction;
+  final String? reaction;
 
   /// Optional local image path (for image-in-chat feature — user gallery photos)
   final String? imagePath;
@@ -52,13 +57,13 @@ class ChatMessage {
     this.audioUrl,
     this.videoUrl,
     DateTime? timestamp,
-  })  : id = id ?? const Uuid().v4(),
+  })  : id = id ?? _uuid.v4(),
         timestamp = timestamp ?? DateTime.now();
 
   /// Restore a chat message from stored JSON (preserves timestamp if present)
   factory ChatMessage.fromJson(Map<String, dynamic> map) {
     return ChatMessage(
-      id: map['id'] as String? ?? const Uuid().v4(),
+      id: map['id'] as String? ?? _uuid.v4(),
       role: (map['role'] ?? 'user').toString(),
       content: (map['content'] ?? '').toString(),
       isPinned: map['isPinned'] as bool? ?? false,
@@ -73,7 +78,11 @@ class ChatMessage {
     );
   }
 
+  // Sentinel for distinguishing "not passed" vs "explicitly null" for nullable fields
+  static const Object _unset = Object();
+
   /// Create a copy with optional field overrides
+  /// Use [reaction] = null to clear reaction, omit to keep existing.
   ChatMessage copyWith({
     String? id,
     String? role,
@@ -81,7 +90,7 @@ class ChatMessage {
     String? internalThought,
     bool? isPinned,
     bool? isGhost,
-    String? reaction,
+    Object? reaction = _unset,
     String? imagePath,
     String? imageUrl,
     String? audioUrl,
@@ -95,7 +104,7 @@ class ChatMessage {
         internalThought: internalThought ?? this.internalThought,
         isPinned: isPinned ?? this.isPinned,
         isGhost: isGhost ?? this.isGhost,
-        reaction: reaction ?? this.reaction,
+        reaction: reaction == _unset ? this.reaction : reaction as String?,
         imagePath: imagePath ?? this.imagePath,
         imageUrl: imageUrl ?? this.imageUrl,
         audioUrl: audioUrl ?? this.audioUrl,
@@ -123,13 +132,29 @@ class ChatMessage {
         if (videoUrl != null) 'videoUrl': videoUrl,
       };
 
-  /// Robustly parse timestamps from various sources (ISO string, Firestore Timestamp, epoch int)
+  /// Robustly parse timestamps from various sources (ISO string, Firestore
+  /// Timestamp, epoch int in milliseconds *or* seconds).
+  ///
+  /// #256: Firestore exports epoch values that may be seconds (10 digits) or
+  /// milliseconds (13 digits). Treating a seconds value as milliseconds puts
+  /// every restored message in 1970, so detect the unit by magnitude.
   static DateTime _parseTimestamp(dynamic raw) {
     if (raw == null) return DateTime.now();
     if (raw is DateTime) return raw;
-    if (raw is int) return DateTime.fromMillisecondsSinceEpoch(raw);
+    if (raw is int) {
+      // < 1e12 ⇒ seconds (or smaller) — upscale to milliseconds.
+      final value = raw < 1e12 ? raw * 1000 : raw;
+      return DateTime.fromMillisecondsSinceEpoch(value);
+    }
     final str = raw.toString();
     if (str.isEmpty) return DateTime.now();
+    // Firestore `Timestamp` serializes as "Timestamp(seconds=<n>, nanos=<n>)".
+    final secondsMatch = RegExp(r'seconds=(\d+)').firstMatch(str);
+    if (secondsMatch != null) {
+      return DateTime.fromMillisecondsSinceEpoch(
+        int.parse(secondsMatch.group(1)!) * 1000,
+      );
+    }
     return DateTime.tryParse(str) ?? DateTime.now();
   }
 

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class FocusModeWidget extends StatefulWidget {
   const FocusModeWidget({super.key});
@@ -68,7 +69,7 @@ class _FocusModeWidgetState extends State<FocusModeWidget> with TickerProviderSt
       gradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFF8B5CF6), Color(0xFF7C3AED)],
+        colors: [LauncherColors.secondary, Color(0xFF7C3AED)],
       ),
       accentColor: GlassAccents.purple,
       child: Column(

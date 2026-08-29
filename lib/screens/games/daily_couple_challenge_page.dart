@@ -148,7 +148,7 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
           ),
         ),
         child: SafeArea(
-          child: Column(children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: Row(children: [
@@ -215,7 +215,8 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
                       color: Colors.orangeAccent,
                     ),
                   ),
-                  Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                     child: StatCard(
                       title: 'Status',
                       value: _completed ? 'Done' : 'Open',
@@ -245,7 +246,7 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
                 child: GlassCard(
                   margin: EdgeInsets.zero,
                   glow: _completed,
-                  child: Column(children: [
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                     const Icon(Icons.favorite_rounded,
                         color: Colors.pinkAccent, size: 54),
                     const SizedBox(height: 12),

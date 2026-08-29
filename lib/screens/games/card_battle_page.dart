@@ -164,7 +164,7 @@ class _CardBattlePageState extends State<CardBattlePage>
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               _buildHeader(tokens, theme),
               _buildBattleField(tokens, theme),

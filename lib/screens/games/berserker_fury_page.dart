@@ -181,7 +181,7 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
           border: Border.all(color: _modeColor.withAlpha(180)),
         ),
         child: Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
             Icon(
               _berserkActive ? Icons.whatshot : Icons.person,
               size: _berserkActive ? 80 * _rageAnim.value : 60,
@@ -312,7 +312,7 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
   }
 
   Widget _stat(String label, String value, IconData icon) {
-    return Column(children: [
+    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
       Icon(icon, color: const Color(0xFFFF4400), size: 20),
       const SizedBox(height: 4),
       Text(value,

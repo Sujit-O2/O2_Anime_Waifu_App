@@ -485,7 +485,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: color.withValues(alpha: 0.3)),
         ),
-        child: Column(children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
           Text(value,
               style: GoogleFonts.outfit(
                   color: color,

@@ -153,7 +153,7 @@ class _LoveQuizPageState extends State<LoveQuizPage>
       ],
       content: _loading
           ? Center(
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
+              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
               const CircularProgressIndicator(color: Colors.pinkAccent),
               const SizedBox(height: 16),
               Text('Generating love quiz with AI…',

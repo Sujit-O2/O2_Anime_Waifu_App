@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'package:flutter/widgets.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
@@ -16,11 +17,12 @@ import 'package:anime_waifu/services/prefs_cache.dart';
 /// • Proactive messages (she initiates based on her state)
 /// • System prompt color (injected life state block)
 /// ─────────────────────────────────────────────────────────────────────────────
-class SimulatedLifeLoop {
+class SimulatedLifeLoop with WidgetsBindingObserver {
   static final SimulatedLifeLoop instance = SimulatedLifeLoop._();
   SimulatedLifeLoop._();
 
   Timer? _driftTimer;
+  bool _isObserving = false;
 
   // ── Life States ────────────────────────────────────────────────────────────
   LifeState _currentState = LifeState.energetic;
@@ -58,11 +60,39 @@ class SimulatedLifeLoop {
     // Re-evaluate every 15 minutes to reflect time passage
     _driftTimer?.cancel();
     _driftTimer = Timer.periodic(const Duration(minutes: 30), (_) => _recalcState());
+    // Ensure dispose is eventually triggered via app lifecycle (#146)
+    if (!_isObserving) {
+      WidgetsBinding.instance.addObserver(this);
+      _isObserving = true;
+    }
   }
 
   void dispose() {
     _driftTimer?.cancel();
     _driftTimer = null;
+    if (_isObserving) {
+      try {
+        WidgetsBinding.instance.removeObserver(this);
+      } catch (_) {}
+      _isObserving = false;
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.paused:
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.hidden:
+        // Keep timer but avoid heavy drift while backgrounded
+        break;
+      case AppLifecycleState.resumed:
+        _recalcState();
+        break;
+      case AppLifecycleState.detached:
+        dispose();
+        break;
+    }
   }
 
   // ── State Calculation ─────────────────────────────────────────────────────

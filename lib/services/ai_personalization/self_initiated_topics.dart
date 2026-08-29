@@ -53,8 +53,7 @@ class SelfInitiatedTopicsService {
     message ??= await SelfReflectionService.instance.popNextObservation();
 
     // Priority 3: Emotional moment initiation
-    message ??= await EmotionalMomentEngine.instance.checkForMoment(
-          personaName: personaName);
+    message ??= await EmotionalMomentEngine.instance.checkForMoment();
 
     // Priority 4: AI-generated absence message
     message ??= await _generateAbsenceMessage(silenceDuration, personaName);

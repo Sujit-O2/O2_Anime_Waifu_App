@@ -6,6 +6,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 class StoryBrancherPage extends StatefulWidget {
   const StoryBrancherPage({super.key});
@@ -58,10 +59,10 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
 
     try {
       final resp = await http.post(
-        Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
+        Uri.parse(ApiConfig.groqChatUrl),
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ${dotenv.env['GROQ_API_KEY'] ?? ''}' },
         body: jsonEncode({
-          'model': 'llama-3.3-70b-versatile',
+          'model': 'openai/gpt-oss-120b',
           'messages': [
             {'role': 'system', 'content': 'You are an interactive fiction writer. Given a theme, write a short story paragraph (3-4 sentences) that ends with exactly 2 choices. Format:\nSTORY: [paragraph]\nA) [choice 1]\nB) [choice 2]'},
             {'role': 'user', 'content': 'Genre: $_genre. Theme: ${_themeCtrl.text.trim()}'}
@@ -116,10 +117,10 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
     try {
       final storySoFar = _storyNodes.map((n) => n['text'] as String).join('\n');
       final resp = await http.post(
-        Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
+        Uri.parse(ApiConfig.groqChatUrl),
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ${dotenv.env['GROQ_API_KEY'] ?? ''}' },
         body: jsonEncode({
-          'model': 'llama-3.3-70b-versatile',
+          'model': 'openai/gpt-oss-120b',
           'messages': [
             {'role': 'system', 'content': 'Continue the interactive fiction. Write a short paragraph (3-4 sentences) ending with 2 choices. Format:\nSTORY: [paragraph]\nA) [choice 1]\nB) [choice 2]'},
             {'role': 'user', 'content': 'Story so far: $storySoFar\nLast choice: $choice'}

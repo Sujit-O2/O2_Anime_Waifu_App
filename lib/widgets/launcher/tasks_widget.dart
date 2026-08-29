@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/constants.dart' show PrefsCache;
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// TasksWidget — a lightweight to-do checklist on the home screen.
 ///
@@ -28,8 +29,8 @@ class _Task {
 
 class _TasksWidgetState extends State<TasksWidget> {
   static const _kTasks = 'home_tasks_v1';
-  static const _green = Color(0xFF00E676);
-  static const _cyan = Color(0xFF06B6D4);
+  static const _green = LauncherColors.green;
+  static const _cyan = LauncherColors.cyan;
 
   final List<_Task> _tasks = [];
   final TextEditingController _controller = TextEditingController();
@@ -236,7 +237,7 @@ class _TasksWidgetState extends State<TasksWidget> {
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 8),
         child: Icon(Icons.delete_rounded,
-            color: const Color(0xFFEF4444).withValues(alpha: 0.7), size: 16),
+            color: LauncherColors.red.withValues(alpha: 0.7), size: 16),
       ),
       child: GestureDetector(
         onTap: () => _toggle(i),

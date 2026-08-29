@@ -400,9 +400,7 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
   Widget _buildHistoryTab() {
     return _history.isEmpty
         ? Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                 const Icon(Icons.history_rounded,
                     color: Colors.white12, size: 64),
                 const SizedBox(height: 12),
@@ -488,7 +486,7 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
           ],
         ),
       ),
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         mainAxisSize: MainAxisSize.min,
         children: [
           if (_lastResult.isNotEmpty)

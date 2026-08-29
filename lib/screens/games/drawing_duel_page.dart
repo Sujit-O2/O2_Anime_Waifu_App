@@ -169,7 +169,7 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               _buildHeader(tokens, theme),
               _buildPrompt(tokens, theme),
@@ -216,7 +216,7 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
   }
 
   Widget _scoreChip(String label, int score, Color color, AppDesignTokens tokens) {
-    return Column(
+    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
       children: [
         Text(label, style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 10)),
         Text('$score', style: GoogleFonts.outfit(color: color, fontSize: 18, fontWeight: FontWeight.w800)),

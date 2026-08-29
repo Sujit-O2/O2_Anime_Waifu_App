@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -150,7 +151,7 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
                   Padding(
                     padding: const EdgeInsets.only(top: 6, left: 6, right: 6),
                     child: Text(
-                      _formatTimestamp(widget.message.timestamp),
+                      _formatTimestamp(context, widget.message.timestamp),
                       style: GoogleFonts.outfit(
                         color: tokens.textSoft,
                         fontSize: 11,
@@ -185,15 +186,22 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
                 fit: BoxFit.cover,
                 placeholder: (context, url) => Container(
                   height: 200,
-                  color: Colors.grey[800],
-                  child: const Center(
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                  // #89: Theme-driven placeholder instead of hardcoded grey[800].
+                  color: Theme.of(context).cardColor,
+                  child: Center(
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
                   ),
                 ),
                 errorWidget: (context, url, error) => Container(
                   height: 200,
-                  color: Colors.grey[800],
-                  child: const Icon(Icons.error_outline, color: Colors.white54),
+                  color: Theme.of(context).cardColor,
+                  child: Icon(
+                    Icons.error_outline,
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                  ),
                 ),
               )
             : imagePath != null
@@ -202,9 +210,11 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Container(
                       height: 200,
-                      color: Colors.grey[800],
-                      child: const Icon(Icons.error_outline,
-                          color: Colors.white54),
+                      color: Theme.of(context).cardColor,
+                      child: Icon(
+                        Icons.error_outline,
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                      ),
                     ),
                   )
                 : const SizedBox.shrink(),
@@ -217,15 +227,16 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        // #89: Use theme tokens instead of hardcoded premium pinks — respects dark/light & custom accent.
+        gradient: LinearGradient(
           colors: [
-            Color(0xFFFF4081),
-            Color(0xFFC2185B),
-            Color(0xFF7C4DFF),
+            theme.colorScheme.primary,
+            theme.colorScheme.secondary,
+            tokens.tertiary,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          stops: [0.0, 0.5, 1.0],
+          stops: const [0.0, 0.5, 1.0],
         ),
         border: widget.isSelected
             ? Border.all(color: theme.colorScheme.primary, width: 2.5)
@@ -285,7 +296,8 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
-        color: theme.colorScheme.onSurface.withValues(alpha: 0.03),
+        // #194: use tokens.panel instead of hardcoded white
+        color: tokens.panel.withValues(alpha: 0.92),
         border: widget.isSelected
             ? Border.all(color: theme.colorScheme.primary, width: 2.5)
             : Border.all(
@@ -341,18 +353,19 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
     );
   }
 
-  String _formatTimestamp(DateTime timestamp) {
+  String _formatTimestamp(BuildContext context, DateTime timestamp) {
+    final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
     final diff = now.difference(timestamp);
 
     if (diff.inMinutes < 1) {
-      return 'Just now';
+      return l10n.justNow;
     } else if (diff.inHours < 1) {
       return '${diff.inMinutes}m ago';
     } else if (diff.inDays < 1) {
       return '${diff.inHours}h ago';
     } else if (diff.inDays == 1) {
-      return 'Yesterday';
+      return l10n.yesterday;
     } else if (diff.inDays < 7) {
       return '${diff.inDays}d ago';
     } else {
@@ -691,11 +704,13 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer> {
   @override
   Widget build(BuildContext context) {
     final isPlaying = _state == PlayerState.playing;
+    final theme = Theme.of(context);
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [Colors.purple.shade900, Colors.deepPurple.shade800]),
+        // #193: use theme tokens instead of hardcoded purple
+        gradient: LinearGradient(colors: [theme.colorScheme.primary, theme.colorScheme.secondary]),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(children: [
@@ -704,9 +719,12 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer> {
           children: [
             const Icon(Icons.music_note_rounded, color: Colors.amberAccent, size: 18),
             const SizedBox(width: 6),
-            const Expanded(
-              child: Text('Generated Music',
-                  style: TextStyle(color: Colors.white70, fontSize: 12)),
+            Expanded(
+              child: Text(AppLocalizations.of(context).generatedMusic,
+                  style: (Theme.of(context).textTheme.labelMedium ?? const TextStyle()).copyWith(
+                    color: theme.colorScheme.onPrimary.withValues(alpha: 0.85),
+                    fontSize: Theme.of(context).textTheme.labelMedium?.fontSize ?? 12,
+                  )),
             ),
             IconButton(
               padding: EdgeInsets.zero,
@@ -745,30 +763,40 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(_fmt(_pos),
-                style: const TextStyle(color: Colors.white38, fontSize: 10)),
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () async {
-                if (isPlaying) {
-                  await _player.pause();
-                } else {
-                  await _player.play(_src);
-                }
-              },
-              child: Container(
-                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                alignment: Alignment.center,
-                child: Icon(
-                  isPlaying
-                      ? Icons.pause_circle_filled_rounded
-                      : Icons.play_circle_filled_rounded,
-                  color: Colors.amberAccent,
-                  size: 36,
+                style: (Theme.of(context).textTheme.labelSmall ?? const TextStyle()).copyWith(
+                  color: theme.colorScheme.onPrimary.withValues(alpha: 0.6),
+                  fontSize: Theme.of(context).textTheme.labelSmall?.fontSize ?? 10,
+                )),
+            Semantics(
+              label: isPlaying ? 'Pause audio' : 'Play audio',
+              button: true,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () async {
+                  if (isPlaying) {
+                    await _player.pause();
+                  } else {
+                    await _player.play(_src);
+                  }
+                },
+                child: Container(
+                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    isPlaying
+                        ? Icons.pause_circle_filled_rounded
+                        : Icons.play_circle_filled_rounded,
+                    color: Colors.amberAccent,
+                    size: 36,
+                  ),
                 ),
               ),
             ),
             Text(_fmt(_total),
-                style: const TextStyle(color: Colors.white38, fontSize: 10)),
+                style: (Theme.of(context).textTheme.labelSmall ?? const TextStyle()).copyWith(
+                  color: theme.colorScheme.onPrimary.withValues(alpha: 0.6),
+                  fontSize: Theme.of(context).textTheme.labelSmall?.fontSize ?? 10,
+                )),
           ],
         ),
       ]),
@@ -843,9 +871,11 @@ class _InlineVideoPlayerState extends State<_InlineVideoPlayer> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tokens = context.appTokens;
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: Colors.black),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: tokens.panel),
       clipBehavior: Clip.hardEdge,
       child: Column(children: [
         if (!_initialized)
@@ -863,9 +893,12 @@ class _InlineVideoPlayerState extends State<_InlineVideoPlayer> {
               const Icon(Icons.videocam_rounded,
                   color: Colors.deepPurpleAccent, size: 16),
               const SizedBox(width: 4),
-              const Expanded(
+              Expanded(
                 child: Text('Generated Video',
-                    style: TextStyle(color: Colors.white54, fontSize: 11)),
+                    style: (Theme.of(context).textTheme.labelSmall ?? const TextStyle()).copyWith(
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                      fontSize: Theme.of(context).textTheme.labelSmall?.fontSize ?? 11,
+                    )),
               ),
               if (_initialized)
                 IconButton(

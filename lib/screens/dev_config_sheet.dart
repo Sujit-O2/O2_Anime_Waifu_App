@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/constants.dart';
 import 'package:flutter/material.dart';
 
 class DevConfigSheet extends StatefulWidget {
@@ -44,15 +45,16 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
   late final TextEditingController _ttsVoiceController;
   late final TextEditingController _brevoApiController;
 
-  // Popular Groq-compatible models shown as quick-pick chips
+  // Popular Groq-compatible models — default 120b first in all areas
   static const _quickModels = [
     'openai/gpt-oss-120b',
-    'qwen/qwen3-27b',
-    'llama-3.3-70b-versatile',
-    'meta-llama/llama-4-scout-17b-16e-instruct',
+    'openai/gpt-oss-20b',
     'meta-llama/llama-4-maverick-17b-128e-instruct',
-    'gemma2-9b-it',
-    'mixtral-8x7b-32768',
+    'meta-llama/llama-4-scout-17b-16e-instruct',
+    'llama-3.3-70b-versatile',
+    'qwen/qwen3-32b',
+    'moonshotai/kimi-k2-instruct',
+    'deepseek-r1-distill-llama-70b',
     'compound-beta',
   ];
 
@@ -239,8 +241,8 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
             ),
             _exampleBox(
               'API Key: gsk_xxx...\n'
-              'Model: openai/gpt-oss-120b\n'
-              'URL: https://api.groq.com/openai/v1/chat/completions',
+              'Model: meta-llama/llama-4-maverick-17b-128e-instruct\n'
+              'URL: ${ApiConfig.groqChatUrl}',
             ),
             const SizedBox(height: 8),
             TextField(
@@ -279,7 +281,7 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
               style: const TextStyle(color: Colors.white),
               decoration: _dec(
                 'Chat URL',
-                'https://api.groq.com/openai/v1/chat/completions',
+                ApiConfig.groqChatUrl,
               ),
             ),
             const SizedBox(height: 10),

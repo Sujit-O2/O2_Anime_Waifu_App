@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// UpcomingEventsWidget — Countdown to next calendar event with animated timeline.
 ///
@@ -81,10 +82,10 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
 
   Color _eventColor(int index) {
     const colors = [
-      Color(0xFFFF2D6F),
-      Color(0xFF8B5CF6),
-      Color(0xFF06B6D4),
-      Color(0xFFF59E0B),
+      LauncherColors.accent,
+      LauncherColors.secondary,
+      LauncherColors.cyan,
+      LauncherColors.gold,
     ];
     return colors[index % colors.length];
   }
@@ -109,12 +110,12 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
                 width: 22,
                 height: 22,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.12),
+                  color: LauncherColors.secondary.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Icon(
                   Icons.event_rounded,
-                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.8),
+                  color: LauncherColors.secondary.withValues(alpha: 0.8),
                   size: 13,
                 ),
               ),
@@ -158,7 +159,7 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
                   height: 20,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: const Color(0xFF8B5CF6).withValues(alpha: 0.5),
+                    color: LauncherColors.secondary.withValues(alpha: 0.5),
                   ),
                 ),
               ),
@@ -180,7 +181,7 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
                 child: Row(
                   children: [
                     Icon(Icons.lock_open_rounded,
-                        color: const Color(0xFF8B5CF6).withValues(alpha: 0.7),
+                        color: LauncherColors.secondary.withValues(alpha: 0.7),
                         size: 15),
                     const SizedBox(width: 8),
                     Expanded(

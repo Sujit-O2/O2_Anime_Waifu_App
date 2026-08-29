@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/widgets/particle_effects_engine.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// MEMORY CAPSULE — Time-Locked Messages to Your Future Self
@@ -77,7 +78,7 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  const Color(0xFF1A1025).withValues(alpha: 0.98),
+                  LauncherColors.surface.withValues(alpha: 0.98),
                   const Color(0xFF0A0012).withValues(alpha: 1.0),
                 ],
               ),
@@ -161,7 +162,7 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
                             data: Theme.of(context).copyWith(
                               colorScheme: const ColorScheme.dark(
                                 primary: Color(0xFF7C4DFF),
-                                surface: Color(0xFF1A1025),
+                                surface: LauncherColors.surface,
                               ),
                             ),
                             child: child!,
@@ -278,7 +279,7 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Column(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text('💎', style: TextStyle(fontSize: 48)),
@@ -472,7 +473,7 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
                           child: Text(
                             'UNLOCKED (${unlocked.length})',
                             style: GoogleFonts.outfit(
-                              color: const Color(0xFF00E676).withValues(alpha: 0.5),
+                              color: LauncherColors.green.withValues(alpha: 0.5),
                               fontSize: 9,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 2,
@@ -650,13 +651,13 @@ class _UnlockedCapsuleCard extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            const Color(0xFF00E676).withValues(alpha: 0.08),
+            LauncherColors.green.withValues(alpha: 0.08),
             Colors.white.withValues(alpha: 0.03),
           ],
         ),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: const Color(0xFF00E676).withValues(alpha: 0.12),
+          color: LauncherColors.green.withValues(alpha: 0.12),
           width: 0.8,
         ),
       ),
@@ -669,8 +670,8 @@ class _UnlockedCapsuleCard extends StatelessWidget {
               shape: BoxShape.circle,
               gradient: LinearGradient(
                 colors: [
-                  const Color(0xFF00E676).withValues(alpha: 0.2),
-                  const Color(0xFF00E676).withValues(alpha: 0.05),
+                  LauncherColors.green.withValues(alpha: 0.2),
+                  LauncherColors.green.withValues(alpha: 0.05),
                 ],
               ),
             ),
@@ -684,7 +685,7 @@ class _UnlockedCapsuleCard extends StatelessWidget {
                 Text(
                   'Ready to Open!',
                   style: GoogleFonts.outfit(
-                    color: const Color(0xFF00E676),
+                    color: LauncherColors.green,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
                   ),
@@ -701,7 +702,7 @@ class _UnlockedCapsuleCard extends StatelessWidget {
             ),
           ),
           Icon(Icons.lock_open_rounded,
-              color: const Color(0xFF00E676).withValues(alpha: 0.5), size: 20),
+              color: LauncherColors.green.withValues(alpha: 0.5), size: 20),
         ],
       ),
     );

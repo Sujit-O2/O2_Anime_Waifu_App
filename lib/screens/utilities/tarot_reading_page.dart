@@ -148,9 +148,7 @@ class _TarotReadingPageState extends State<TarotReadingPage>
                       end: Alignment.bottomRight,
                     ),
                   ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                       Text(_isRevealing ? '✨' : '❓',
                           style: const TextStyle(fontSize: 28)),
                       const SizedBox(height: 8),
@@ -197,9 +195,7 @@ class _TarotReadingPageState extends State<TarotReadingPage>
                         border: Border.all(
                             color: card.color.withValues(alpha: 0.5)),
                       ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                           Text(card.emoji,
                               style: const TextStyle(fontSize: 30)),
                           const SizedBox(height: 6),

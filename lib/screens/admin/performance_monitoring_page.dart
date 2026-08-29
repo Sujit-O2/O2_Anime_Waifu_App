@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/analytics_monitoring/advanced_performance_monitoring.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class PerformanceMonitoringPage extends StatefulWidget {
   const PerformanceMonitoringPage({super.key});
@@ -75,10 +76,10 @@ class _PerformanceMonitoringPageState extends State<PerformanceMonitoringPage> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [const Color(0xFF8B5CF6).withValues(alpha: 0.1), Colors.transparent],
+          colors: [LauncherColors.secondary.withValues(alpha: 0.1), Colors.transparent],
         ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.15)),
+        border: Border.all(color: LauncherColors.secondary.withValues(alpha: 0.15)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -92,9 +93,9 @@ class _PerformanceMonitoringPageState extends State<PerformanceMonitoringPage> {
   }
 
   Widget _stat(IconData icon, String value, String label) {
-    return Column(
+    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
       children: [
-        Icon(icon, color: const Color(0xFF8B5CF6).withValues(alpha: 0.7), size: 20),
+        Icon(icon, color: LauncherColors.secondary.withValues(alpha: 0.7), size: 20),
         const SizedBox(height: 4),
         Text(value, style: GoogleFonts.orbitron(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
         Text(label, style: GoogleFonts.outfit(fontSize: 10, color: Colors.white.withValues(alpha: 0.38))),
@@ -120,7 +121,7 @@ class _PerformanceMonitoringPageState extends State<PerformanceMonitoringPage> {
 
   Widget _buildAlertCard(PerformanceAlert a) {
     final isWarning = a.severity == 'warning';
-    final color = isWarning ? const Color(0xFFEAB308) : const Color(0xFFEF4444);
+    final color = isWarning ? const Color(0xFFEAB308) : LauncherColors.red;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(12),
@@ -152,7 +153,7 @@ class _PerformanceMonitoringPageState extends State<PerformanceMonitoringPage> {
           Expanded(
             child: Text(m.metricName, style: GoogleFonts.outfit(fontSize: 11, color: Colors.white.withValues(alpha: 0.7))),
           ),
-          Text('${m.value}${m.unit}', style: GoogleFonts.orbitron(fontSize: 11, fontWeight: FontWeight.w600, color: const Color(0xFF8B5CF6).withValues(alpha: 0.8))),
+          Text('${m.value}${m.unit}', style: GoogleFonts.orbitron(fontSize: 11, fontWeight: FontWeight.w600, color: LauncherColors.secondary.withValues(alpha: 0.8))),
         ],
       ),
     );

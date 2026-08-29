@@ -133,8 +133,10 @@ class _StressDetectionPageState extends State<StressDetectionPage> {
                   index: 1,
                   child: Row(children: [
                     Expanded(child: StatCard(title: 'Readings', value: '${readings.length}', icon: Icons.history_rounded, color: theme.colorScheme.primary)),
-                    Expanded(child: StatCard(title: 'Voice', value: '${(_voice * 100).toStringAsFixed(0)}%', icon: Icons.mic_rounded, color: Colors.lightBlueAccent)),
-                    Expanded(child: StatCard(title: 'Typing', value: '${(_typing * 100).toStringAsFixed(0)}%', icon: Icons.keyboard_rounded, color: Colors.amberAccent)),
+                          const SizedBox(width: 8),
+                          Expanded(child: StatCard(title: 'Voice', value: '${(_voice * 100).toStringAsFixed(0)}%', icon: Icons.mic_rounded, color: Colors.lightBlueAccent)),
+                          const SizedBox(width: 8),
+                          Expanded(child: StatCard(title: 'Typing', value: '${(_typing * 100).toStringAsFixed(0)}%', icon: Icons.keyboard_rounded, color: Colors.amberAccent)),
                   ]),
                 ),
                 const SizedBox(height: 12),
@@ -178,7 +180,7 @@ class _StressDetectionPageState extends State<StressDetectionPage> {
                     const SizedBox(height: 10),
                     GlassCard(
                       margin: EdgeInsets.zero,
-                      child: Column(children: [
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                         Row(children: [
                           Text('Voice stress', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
                           const Spacer(),

@@ -143,7 +143,7 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
               // ── Content ──
               Expanded(
                 child: _loading
-                  ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  ? Center(child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
                       const CircularProgressIndicator(color: Colors.indigoAccent),
                       const SizedBox(height: 12),
                       Text('Loading schedule...', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 12)),

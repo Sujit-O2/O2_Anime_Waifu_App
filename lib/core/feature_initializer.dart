@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:anime_waifu/core/di/service_locator.dart' as di;
 import 'package:anime_waifu/services/ai/voice_response_service.dart';
 import 'package:anime_waifu/services/ui/haptic_feedback_service.dart';
 import 'package:anime_waifu/services/ui/live2d_service.dart';
@@ -18,20 +19,27 @@ class FeatureInitializer {
   }
 
   static Future<void> _initAIServices() async {
-    await VoiceResponseService().initialize();
+    // #19 FIX: Use singleton instance getter / service locator instead of `VoiceResponseService()` constructor.
+    // Factory already returns singleton, but explicit .instance makes intent clear and allows DI swap.
+    // If registered in get_it, prefer locator; fallback to singleton instance.
+    final voiceSvc = di.sl.isRegistered<VoiceResponseService>()
+        ? di.sl<VoiceResponseService>()
+        : VoiceResponseService.instance;
+    await voiceSvc.initialize();
     // WakeWordService (ONNX) is fully managed by ChatHomePageState in main.dart.
     // Full init (model load + audio capture) requires the detection callback
     // (_onWakeWordDetected) which only exists there, so we do not call init()
     // here to avoid creating a headless engine with no callback.
     final apiKey = dotenv.env['OPENAI_API_KEY'];
     if (apiKey != null && apiKey.isNotEmpty) {
-      await ImageUnderstandingService().init(apiKey);
+      // Use explicit singleton accessor
+      await ImageUnderstandingService.instance.init(apiKey);
     }
   }
 
   static Future<void> _initUIServices() async {
-    await Live2DService().init('assets/live2d/zero_two.model');
-    await HapticFeedbackService().success();
+    await Live2DService.instance.init('assets/live2d/zero_two.model');
+    await HapticFeedbackService.instance.success();
   }
 
   static Future<void> _initSocialServices() async {
@@ -39,7 +47,7 @@ class FeatureInitializer {
   }
 
   static Future<void> _initMemoryServices() async {
-    await MemoryConsolidationService().loadSummaries();
+    await MemoryConsolidationService.instance.loadSummaries();
   }
 }
 
@@ -58,8 +66,9 @@ class FeatureToggle {
 }
 
 class MoodListener extends ChangeNotifier {
-  final MoodService _moodService = MoodService();
-  final MoodThemeService _themeService = MoodThemeService();
+  // #19: Use explicit singleton accessor via .instance (and DI where registered)
+  final MoodService _moodService = MoodService.instance;
+  final MoodThemeService _themeService = MoodThemeService.instance;
 
   WaifuMood get currentMood => _moodService.currentMood.value;
 

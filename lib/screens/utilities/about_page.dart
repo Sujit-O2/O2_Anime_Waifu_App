@@ -1,4 +1,17 @@
+// TODO(#306) Migrate from `part of main.dart` anti-pattern to standalone widget.
+// This file currently extends _ChatHomePageState via `part of` to share state
+// (AffectionService, SettingsProvider, etc.). Extract into dedicated
+// StatelessWidget/StatefulWidget with explicit imports and Provider wiring.
+// Example standalone header:
+//   import 'package:flutter/material.dart';
+//   import 'package:provider/provider.dart';
+//   import 'package:anime_waifu/config/app_themes.dart';
+//   class AboutPage extends StatelessWidget { ... }
 part of 'package:anime_waifu/main.dart';
+
+/// Tracks taps on the About "Version" chip. After 5 taps the in-app log viewer
+/// unlocks. Module-level so it survives the extension's build() rebuilds.
+final _logUnlockTaps = ValueNotifier<int>(0);
 
 extension _AboutPageExtension on _ChatHomePageState {
   Widget _buildAboutPage() {
@@ -38,8 +51,10 @@ extension _AboutPageExtension on _ChatHomePageState {
         ),
         const Positioned.fill(child: _AboutFireflyLayer()),
         SafeArea(
-          child: Column(
+          top: false,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
+              SizedBox(height: MediaQuery.paddingOf(context).top + 60),
               _AboutAnimatedItem(index: 0, child: _buildAboutHeader()),
               _AboutAnimatedItem(index: 1, child: _buildHorizontalDivider()),
               Expanded(
@@ -280,7 +295,7 @@ extension _AboutPageExtension on _ChatHomePageState {
   }
 
   Widget _buildSubNavigationDashboard() {
-    return Column(
+    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
       children: [
         Row(
           children: [
@@ -534,6 +549,26 @@ extension _AboutPageExtension on _ChatHomePageState {
                 'Version',
                 'v17.0.2',
                 Colors.cyanAccent,
+                onTap: () {
+                  _logUnlockTaps.value++;
+                  if (_logUnlockTaps.value >= 5) {
+                    _logUnlockTaps.value = 0;
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const AppLogsPage(),
+                      ),
+                    );
+                  } else if (_logUnlockTaps.value >= 3) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Log viewer unlocks in ${5 - _logUnlockTaps.value} more taps…',
+                        ),
+                        duration: const Duration(seconds: 1),
+                      ),
+                    );
+                  }
+                },
               ),
             ],
           ),
@@ -546,6 +581,16 @@ extension _AboutPageExtension on _ChatHomePageState {
               const SizedBox(width: 8),
               _buildStatChip(Icons.emoji_events, '${AffectionService.instance.level}', 'Level'),
             ],
+          ),
+          const SizedBox(height: 16),
+          Center(
+            child: Text(
+              '🔧 Tip: tap the "Version" chip above 5 times to open live App Logs',
+              style: GoogleFonts.outfit(
+                color: Colors.cyanAccent.withValues(alpha: 0.7),
+                fontSize: 11,
+              ),
+            ),
           ),
           const SizedBox(height: 16),
           InkWell(
@@ -729,44 +774,48 @@ extension _AboutPageExtension on _ChatHomePageState {
     IconData icon,
     String label,
     String value,
-    Color color,
-  ) {
+    Color color, {
+    VoidCallback? onTap,
+  }) {
     return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: color.withValues(alpha: 0.2)),
-        ),
-        child: Row(
-          children: [
-            Icon(icon, color: color, size: 16),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.54),
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: color.withValues(alpha: 0.2)),
+          ),
+          child: Row(
+            children: [
+              Icon(icon, color: color, size: 16),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      label,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.54),
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                  Text(
-                    value,
-                    style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
+                    Text(
+                      value,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -855,7 +904,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                 color: Colors.pinkAccent.withValues(alpha: 0.2),
               ),
             ),
-            child: Column(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
               children: [
                 Text(
                   '💕 Our Mission',
@@ -1242,7 +1291,7 @@ class _FeatureGuideDialog extends StatelessWidget {
             ),
           ],
         ),
-        child: Column(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),

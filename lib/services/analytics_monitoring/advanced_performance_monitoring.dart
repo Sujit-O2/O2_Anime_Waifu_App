@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -31,6 +32,10 @@ class AdvancedPerformanceMonitoring {
   // ===== PERFORMANCE TRACKING =====
   static const int _saveBatchSize = 10;
   int _metricsSinceLastSave = 0;
+  // #167 batch persistence for alerts — avoid serializing all 100 alerts each time
+  static const int _alertSaveBatchSize = 10;
+  int _alertsSinceLastSave = 0;
+  Timer? _alertFlushTimer;
 
   Future<void> recordMetric({
     required String metricName,
@@ -174,7 +179,24 @@ class AdvancedPerformanceMonitoring {
 
   Future<void> clearAlerts() async {
     _alerts.clear();
+    _alertsSinceLastSave = 0;
+    _alertFlushTimer?.cancel();
     await _prefs.setStringList('perf_alerts', []);
+  }
+
+  /// Flush any pending batched alerts immediately (e.g. on dispose/background).
+  Future<void> flushAlerts() async {
+    if (_alertsSinceLastSave == 0) return;
+    await _saveAlerts();
+    _alertsSinceLastSave = 0;
+    _alertFlushTimer?.cancel();
+    _alertFlushTimer = null;
+  }
+
+  void dispose() {
+    _alertFlushTimer?.cancel();
+    // Best-effort flush; caller may also await flushAlerts().
+    unawaited(_saveAlerts());
   }
 
   // ===== SUMMARY & REPORTING =====
@@ -229,10 +251,27 @@ class AdvancedPerformanceMonitoring {
       _alerts.removeAt(0);
     }
 
-    await _prefs.setStringList(
-      'perf_alerts',
-      _alerts.map((a) => jsonEncode(a.toJson())).toList(),
-    );
+    _alertsSinceLastSave++;
+
+    // #167 batch persistence: persist every _alertSaveBatchSize alerts or via timer.
+    if (_alertsSinceLastSave >= _alertSaveBatchSize) {
+      await _saveAlerts();
+      _alertsSinceLastSave = 0;
+      _alertFlushTimer?.cancel();
+      _alertFlushTimer = null;
+    } else {
+      // Debounced flush within 2s to ensure alerts are not lost if batch never fills.
+      _alertFlushTimer?.cancel();
+      _alertFlushTimer = Timer(const Duration(seconds: 2), () async {
+        await _saveAlerts();
+        _alertsSinceLastSave = 0;
+      });
+    }
+  }
+
+  Future<void> _saveAlerts() async {
+    final data = _alerts.map((a) => jsonEncode(a.toJson())).toList();
+    await _prefs.setStringList('perf_alerts', data);
   }
 
   List<String> _generateOptimizations(List<SlowMethod> slowMethods, int errorCount) {

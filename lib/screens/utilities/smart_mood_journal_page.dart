@@ -252,7 +252,7 @@ class _SmartMoodJournalPageState extends State<SmartMoodJournalPage>
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: color.withValues(alpha: 0.1), width: 0.5),
         ),
-        child: Column(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
           children: [
             Icon(icon, color: color.withValues(alpha: 0.6), size: 16),
             const SizedBox(height: 4),
@@ -336,9 +336,7 @@ class _SmartMoodJournalPageState extends State<SmartMoodJournalPage>
                 width: selected ? 2 : 1,
               ),
             ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                 Text(m['emoji'] as String, style: const TextStyle(fontSize: 22)),
                 const SizedBox(height: 2),
                 Text(m['label'] as String, style: GoogleFonts.outfit(

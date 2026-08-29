@@ -1,8 +1,19 @@
+// TODO(#133): Widget code in services layer — AccessibleButton/AccessibleTextField
+// are StatelessWidgets and belong in lib/widgets/. Keep here temporarily for
+// backward-compat, then move to lib/widgets/accessible_widgets.dart and
+// re-export from this file (or update importers). See ALL_ISSUES.md #133.
 import 'package:flutter/material.dart';
 
 class AccessibilityService {
   static const _minContrastRatio = 4.5;
-  
+
+  /// Minimum tappable padding for accessible buttons (WCAG target size).
+  static const EdgeInsets buttonPadding =
+      EdgeInsets.symmetric(horizontal: 24, vertical: 12);
+
+  /// Corner radius shared by accessible controls.
+  static const double controlBorderRadius = 8;
+
   static double calculateContrastRatio(Color foreground, Color background) {
     final luminance1 = foreground.computeLuminance();
     final luminance2 = background.computeLuminance();
@@ -21,6 +32,7 @@ class AccessibilityService {
   }
 }
 
+// TODO(#133): Move to lib/widgets/accessible_widgets.dart — see file header.
 class AccessibleButton extends StatelessWidget {
   final VoidCallback onPressed;
   final String text;
@@ -38,7 +50,8 @@ class AccessibleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveBg = backgroundColor ?? Theme.of(context).primaryColor;
-    
+    // Use ensureAccessibleColor so text remains readable on any background (#157)
+    final accessibleFg = AccessibilityService.ensureAccessibleColor(Colors.white, effectiveBg);
     return Semantics(
       button: true,
       label: text,
@@ -47,9 +60,12 @@ class AccessibleButton extends StatelessWidget {
           onPressed: onPressed,
           style: ElevatedButton.styleFrom(
             backgroundColor: effectiveBg,
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            foregroundColor: accessibleFg,
+            padding: AccessibilityService.buttonPadding,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(
+                  AccessibilityService.controlBorderRadius),
+            ),
           ),
           child: Text(text),
         ),
@@ -58,6 +74,7 @@ class AccessibleButton extends StatelessWidget {
   }
 }
 
+// TODO(#133): Move to lib/widgets/accessible_widgets.dart — see file header.
 class AccessibleTextField extends StatelessWidget {
   final TextEditingController controller;
   final String labelText;

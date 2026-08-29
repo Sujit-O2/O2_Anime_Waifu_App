@@ -14,6 +14,10 @@ class BootReceiver : BroadcastReceiver() {
             } else {
                 Log.d("BootReceiver", "Call Monitor disabled by user — not starting")
             }
+            if (BlackBoxService.isRunning(context)) {
+                Log.d("BootReceiver", "Black Box was running — restarting")
+                BlackBoxService.start(context)
+            }
             // WorkManager automatically reschedules Flutter tasks after reboot
         }
     }

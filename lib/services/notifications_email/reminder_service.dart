@@ -1,3 +1,11 @@
+// TODO(#150) Duplicate ReminderService — this file (notifications_email/reminder_service.dart)
+// provides generic scheduleReminder via MethodChannel vs
+// lib/services/utilities_core/reminder_service.dart (hydration/gratitude periodic timers).
+// Same class name causes import confusion. Consolidate by renaming to
+// AssistantReminderService / WellnessReminderService or merging into single
+// ReminderService with distinct methods. This variant is deprecated in favor
+// of utilities_core for periodic reminders; keep for MethodChannel scheduling
+// until migration.
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/services.dart';
@@ -32,6 +40,8 @@ class ReminderItem {
 }
 
 /// Manages reminders stored locally. Uses platform channel for scheduling.
+// TODO(#150) Duplicate — see file header; consider renaming to AssistantReminderService
+@Deprecated('Use ReminderService from package:anime_waifu/services/utilities_core/reminder_service.dart or rename to avoid collision')
 class ReminderService {
   static const MethodChannel _channel =
       MethodChannel('anime_waifu/assistant_mode');

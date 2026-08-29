@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
 
 /// AnalyticsDashboard — shows widget interaction analytics.
@@ -46,22 +47,22 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
 
   // Colors for each widget category
   static const Map<String, Color> _widgetColors = {
-    'ai_orb': Color(0xFFFF2D6F),
-    'search': Color(0xFF06B6D4),
-    'notifications': Color(0xFFF59E0B),
-    'suggestion': Color(0xFF8B5CF6),
-    'quick_actions': Color(0xFF00E676),
-    'pomodoro': Color(0xFFEF4444),
+    'ai_orb': LauncherColors.accent,
+    'search': LauncherColors.cyan,
+    'notifications': LauncherColors.gold,
+    'suggestion': LauncherColors.secondary,
+    'quick_actions': LauncherColors.green,
+    'pomodoro': LauncherColors.red,
     'world_clock': Color(0xFF3B82F6),
     'magic_8ball': Color(0xFFA855F7),
     'daily_quote': Color(0xFFEC4899),
     'quick_notes': Color(0xFF14B8A6),
     'battery': Color(0xFF22C55E),
     'music': Color(0xFFF97316),
-    'activity_rings': Color(0xFFFF2D6F),
-    'habit_tracker': Color(0xFF06B6D4),
-    'clock_face': Color(0xFF8B5CF6),
-    'focus_mode': Color(0xFFF59E0B),
+    'activity_rings': LauncherColors.accent,
+    'habit_tracker': LauncherColors.cyan,
+    'clock_face': LauncherColors.secondary,
+    'focus_mode': LauncherColors.gold,
     'screen_time': Color(0xFFEC4899),
   };
 
@@ -106,7 +107,7 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
 
   Color _widgetColor(String id) {
     final base = id.startsWith('suggestion:') ? 'suggestion' : id;
-    return _widgetColors[base] ?? const Color(0xFF8B5CF6);
+    return _widgetColors[base] ?? LauncherColors.secondary;
   }
 
   @override
@@ -126,7 +127,7 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
           height: 20,
           child: CircularProgressIndicator(
             strokeWidth: 2,
-            color: const Color(0xFFFF2D6F).withValues(alpha: 0.5),
+            color: LauncherColors.accent.withValues(alpha: 0.5),
           ),
         ),
       ),
@@ -154,7 +155,7 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
               height: 28,
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFFFF2D6F), Color(0xFF8B5CF6)],
+                  colors: [LauncherColors.accent, LauncherColors.secondary],
                 ),
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -346,11 +347,11 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: (isUp ? const Color(0xFF00E676) : const Color(0xFFEF4444))
+        color: (isUp ? LauncherColors.green : LauncherColors.red)
             .withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: (isUp ? const Color(0xFF00E676) : const Color(0xFFEF4444))
+          color: (isUp ? LauncherColors.green : LauncherColors.red)
               .withValues(alpha: 0.15),
           width: 0.5,
         ),
@@ -360,7 +361,7 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
         children: [
           Icon(
             isUp ? Icons.trending_up_rounded : Icons.trending_down_rounded,
-            color: (isUp ? const Color(0xFF00E676) : const Color(0xFFEF4444))
+            color: (isUp ? LauncherColors.green : LauncherColors.red)
                 .withValues(alpha: 0.7),
             size: 12,
           ),
@@ -368,7 +369,7 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
           Text(
             isUp ? '+$percent% from yesterday' : '$percent% from yesterday',
             style: GoogleFonts.outfit(
-              color: (isUp ? const Color(0xFF00E676) : const Color(0xFFEF4444))
+              color: (isUp ? LauncherColors.green : LauncherColors.red)
                   .withValues(alpha: 0.7),
               fontSize: 9,
               fontWeight: FontWeight.w600,

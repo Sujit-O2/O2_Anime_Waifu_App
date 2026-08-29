@@ -258,7 +258,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
             color: Color(0xFF0A0B14),
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
@@ -867,7 +867,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
                   ),
-                  child: Column(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                     children: [
                       Icon(
                         _searchQuery.isNotEmpty

@@ -327,7 +327,12 @@ class WakeWordService {
       if (_inferenceInFlight) return;
       _inferenceInFlight = true;
       final copy = Float32List.fromList(_audioWindow);
-      unawaited(_processAsync(copy, rms));
+      // #247: don't swallow inference errors — a crash inside the
+      // fire-and-forget future would otherwise pass silently.
+      unawaited(
+        _processAsync(copy, rms)
+            .catchError((Object e) => _log('processAsync error: $e')),
+      );
     } catch (e) {
       _log('onAudioChunk error: $e');
     }

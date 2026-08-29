@@ -1,40 +1,711 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
 
-class AppLocalizations {
-  final Locale locale;
-  AppLocalizations(this.locale);
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
 
-  static final Map<Locale, Map<String, String>> _localizedValues = {
-    const Locale('en', ''): const {'appTitle': 'Anime Waifu', 'onboardingWelcome': 'Welcome to Your AI Companion', 'onboardingDesc': 'Your personal anime-style AI assistant.', 'btnContinue': 'Continue', 'btnGetStarted': 'Get Started', 'settingsTitle': 'Settings', 'appLockTitle': 'App Lock', 'appLockDesc': 'Protect your chats with biometric or PIN', 'backupTitle': 'Encrypted Backup', 'backupDesc': 'Securely backup your chat history', 'searchHint': 'Search conversations...', 'noMessages': 'No messages yet.', 'typeMessage': 'Type your message...', 'send': 'Send', 'voiceInput': 'Voice Input', 'camera': 'Camera', 'gallery': 'Gallery', 'settings': 'Settings', 'about': 'About', 'help': 'Help', 'logout': 'Logout'},
-    const Locale('hi', ''): const {'appTitle': 'एनिमे वाफु', 'onboardingWelcome': 'अपने AI साथी के स्वागत है', 'onboardingDesc': 'बातचीत, आवाज़ और अधिक के लिए अपना व्यक्तिगत एनिमे-शैली AI सहायक।', 'btnContinue': 'जारी रखें', 'btnGetStarted': 'शुरू करें', 'settingsTitle': 'सेटिंग्स', 'appLockTitle': 'ऐप लॉक', 'appLockDesc': 'बायोमेट्रिक या पिन के साथ अपनी बातचीत की सुरक्षा', 'backupTitle': 'एन्क्रिप्टेड बैकअप', 'backupDesc': 'अपने चैट इतिहास का सुरक्षित बैकअप', 'searchHint': 'बातचीत ढूंढें...', 'noMessages': 'अभी तक कोई संदेश नहीं। एक बातचीत शुरू करें!', 'typeMessage': 'अपना संदेश टाइप करें...', 'send': 'भेजें', 'voiceInput': 'आवाज़ में दर्ज करें', 'camera': 'कैमरा', 'gallery': 'गैलरी', 'settings': 'सेटिंग्स', 'about': 'बारे में', 'help': 'मदद', 'logout': 'लॉग आउट'},
-    const Locale('ja', ''): const {'appTitle': 'アニメワフー', 'onboardingWelcome': 'あなたのAIアシスタントへようこそ', 'onboardingDesc': '会話、音声、その他すべてのための、あなたのパーソナルアニメスタイルAIアシスタント。', 'btnContinue': '続ける', 'btnGetStarted': '始める', 'settingsTitle': '設定', 'appLockTitle': 'アプリロック', 'appLockDesc': 'バイオメトリックまたはPINでチャットを保護', 'backupTitle': '暗号化バックアップ', 'backupDesc': 'チャット履歴の安全なバックアップ', 'searchHint': '会話を検索...', 'noMessages': 'まだメッセージはありません。会話を始めましょう！', 'typeMessage': 'メッセージを入力してください...', 'send': '送る', 'voiceInput': '音声入力', 'camera': 'カメラ', 'gallery': 'ギャラリー', 'settings': '設定', 'about': 'について', 'help': 'ヘルプ', 'logout': 'ログアウト'},
-    const Locale('ar', ''): const {'appTitle': 'أنيمي وافو', 'onboardingWelcome': 'مرحباً بك في مساعدك الذكي', 'onboardingDesc': 'مساعد ذكي شخصي بنمط الأنيمي للمحادثات والصوت وغيرها.', 'btnContinue': 'متابعة', 'btnGetStarted': 'ابدأ', 'settingsTitle': 'الإعدادات', 'appLockTitle': 'قفل التطبيق', 'appLockDesc': 'حماية محادثاتك بختم الأصابع أو رمز PIN', 'backupTitle': 'نسخة احتياطية مشفرة', 'backupDesc': 'نسخة احتياطية آمنة لسجل محادثاتك', 'searchHint': 'ابحث عن المحادثات...', 'noMessages': 'لا توجد رسائل بعد. ابدأ محادثة!', 'typeMessage': 'اكتب رسالتك...', 'send': 'إرسال', 'voiceInput': 'إدخال صوتي', 'camera': 'الكاميرا', 'gallery': 'المعرض', 'settings': 'الإعدادات', 'about': 'عن', 'help': 'مساعدة', 'logout': 'تسجيل الخروج'},
-  };
+import 'app_localizations_ar.dart';
+import 'app_localizations_en.dart';
+import 'app_localizations_hi.dart';
+import 'app_localizations_ja.dart';
 
-  String get(String key) {
-    return _localizedValues[locale]?[key] ?? _localizedValues[const Locale('en', '')]?[key] ?? key;
-  }
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
 
   static AppLocalizations of(BuildContext context) {
     return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+    delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+  ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('ar'),
+    Locale('hi'),
+    Locale('ja')
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Anime Waifu'**
+  String get appTitle;
+
+  /// No description provided for @zeroTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Zero Two'**
+  String get zeroTwo;
+
+  /// No description provided for @onboardingWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Your AI Companion'**
+  String get onboardingWelcome;
+
+  /// No description provided for @onboardingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your personal anime-style AI assistant for conversations, voice, and more.'**
+  String get onboardingDesc;
+
+  /// No description provided for @btnContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get btnContinue;
+
+  /// No description provided for @btnGetStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get btnGetStarted;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @appLockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'App Lock'**
+  String get appLockTitle;
+
+  /// No description provided for @appLockDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect your chats with biometric or PIN'**
+  String get appLockDesc;
+
+  /// No description provided for @backupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted Backup'**
+  String get backupTitle;
+
+  /// No description provided for @backupDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Securely backup your chat history'**
+  String get backupDesc;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search conversations...'**
+  String get searchHint;
+
+  /// No description provided for @noMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet. Start a conversation!'**
+  String get noMessages;
+
+  /// No description provided for @typeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your message...'**
+  String get typeMessage;
+
+  /// No description provided for @send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get send;
+
+  /// No description provided for @listening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening...'**
+  String get listening;
+
+  /// No description provided for @stopListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop listening'**
+  String get stopListening;
+
+  /// No description provided for @wakeWordDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake word detected'**
+  String get wakeWordDetected;
+
+  /// No description provided for @wakeWordListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Say \"Hey Zero Two\" to wake'**
+  String get wakeWordListening;
+
+  /// No description provided for @checkIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Check In'**
+  String get checkIn;
+
+  /// No description provided for @checkInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Check-In'**
+  String get checkInTitle;
+
+  /// No description provided for @checkInDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'How are you feeling today?'**
+  String get checkInDesc;
+
+  /// No description provided for @voiceInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice Input'**
+  String get voiceInput;
+
+  /// No description provided for @camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get camera;
+
+  /// No description provided for @gallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get gallery;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @help.
+  ///
+  /// In en, this message translates to:
+  /// **'Help'**
+  String get help;
+
+  /// No description provided for @logout.
+  ///
+  /// In en, this message translates to:
+  /// **'Logout'**
+  String get logout;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
+  /// No description provided for @ok.
+  ///
+  /// In en, this message translates to:
+  /// **'OK'**
+  String get ok;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get loading;
+
+  /// No description provided for @you.
+  ///
+  /// In en, this message translates to:
+  /// **'YOU'**
+  String get you;
+
+  /// No description provided for @justNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get justNow;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterday;
+
+  /// No description provided for @generatedMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated Music'**
+  String get generatedMusic;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get errorGeneric;
+
+  /// No description provided for @noInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection'**
+  String get noInternet;
+
+  /// No description provided for @failedToLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load'**
+  String get failedToLoad;
+
+  /// No description provided for @tapToRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to retry'**
+  String get tapToRetry;
+
+  /// No description provided for @healthDashboardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Dashboard'**
+  String get healthDashboardTitle;
+
+  /// No description provided for @healthScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Health Score'**
+  String get healthScore;
+
+  /// No description provided for @healthScoreGreat.
+  ///
+  /// In en, this message translates to:
+  /// **'Great job! 🎉'**
+  String get healthScoreGreat;
+
+  /// No description provided for @healthScoreGood.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep going! 💪'**
+  String get healthScoreGood;
+
+  /// No description provided for @healthScoreNeedsCare.
+  ///
+  /// In en, this message translates to:
+  /// **'Take care of yourself! 💜'**
+  String get healthScoreNeedsCare;
+
+  /// No description provided for @waterIntake.
+  ///
+  /// In en, this message translates to:
+  /// **'Water Intake'**
+  String get waterIntake;
+
+  /// No description provided for @sleep.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleep'**
+  String get sleep;
+
+  /// No description provided for @steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get steps;
+
+  /// No description provided for @currentMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Mood'**
+  String get currentMood;
+
+  /// No description provided for @stressLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Stress Level'**
+  String get stressLevel;
+
+  /// No description provided for @stressLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low 😌'**
+  String get stressLow;
+
+  /// No description provided for @stressMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium 😐'**
+  String get stressMedium;
+
+  /// No description provided for @stressHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'High 😰'**
+  String get stressHigh;
+
+  /// No description provided for @recommendations.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommendations'**
+  String get recommendations;
+
+  /// No description provided for @tipWater.
+  ///
+  /// In en, this message translates to:
+  /// **'💧 Drink more water today!'**
+  String get tipWater;
+
+  /// No description provided for @tipSleep.
+  ///
+  /// In en, this message translates to:
+  /// **'😴 Try to get 7-8 hours of sleep.'**
+  String get tipSleep;
+
+  /// No description provided for @tipSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'🚶 Take a walk to reach your daily steps goal!'**
+  String get tipSteps;
+
+  /// No description provided for @tipStress.
+  ///
+  /// In en, this message translates to:
+  /// **'🧘 Try a breathing exercise.'**
+  String get tipStress;
+
+  /// No description provided for @tipMood.
+  ///
+  /// In en, this message translates to:
+  /// **'😊 Log your mood to track patterns.'**
+  String get tipMood;
+
+  /// No description provided for @tipGreat.
+  ///
+  /// In en, this message translates to:
+  /// **'🎉 You\'re doing great! Keep it up!'**
+  String get tipGreat;
+
+  /// No description provided for @dailyStepsGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily steps goal'**
+  String get dailyStepsGoal;
+
+  /// No description provided for @stepsGoalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 10000'**
+  String get stepsGoalHint;
+
+  /// No description provided for @stepsSuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'steps'**
+  String get stepsSuffix;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @glasses.
+  ///
+  /// In en, this message translates to:
+  /// **'glasses'**
+  String get glasses;
+
+  /// No description provided for @hours.
+  ///
+  /// In en, this message translates to:
+  /// **'hours'**
+  String get hours;
+
+  /// No description provided for @allApps.
+  ///
+  /// In en, this message translates to:
+  /// **'All Apps'**
+  String get allApps;
+
+  /// No description provided for @searchAppsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search apps...'**
+  String get searchAppsHint;
+
+  /// No description provided for @noAppsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No apps found'**
+  String get noAppsFound;
+
+  /// No description provided for @tryDifferentSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Try a different search'**
+  String get tryDifferentSearch;
+
+  /// No description provided for @failedToLoadApps.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load apps'**
+  String get failedToLoadApps;
+
+  /// No description provided for @checkConnectionAndRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check your connection and try again'**
+  String get checkConnectionAndRetry;
+
+  /// No description provided for @cleanerShell.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleaner shell'**
+  String get cleanerShell;
+
+  /// No description provided for @adult.
+  ///
+  /// In en, this message translates to:
+  /// **'Adult'**
+  String get adult;
+
+  /// No description provided for @anime.
+  ///
+  /// In en, this message translates to:
+  /// **'Anime'**
+  String get anime;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @home.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
+  /// No description provided for @reload.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload'**
+  String get reload;
+
+  /// No description provided for @hide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get hide;
+
+  /// No description provided for @show.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get show;
+
+  /// No description provided for @pageLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load page'**
+  String get pageLoadFailed;
+
+  /// No description provided for @pageLoadErrorDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load this page. Check your internet and try again.'**
+  String get pageLoadErrorDesc;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Again'**
+  String get tryAgain;
+
+  /// No description provided for @greetingGoodMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Morning'**
+  String get greetingGoodMorning;
+
+  /// No description provided for @greetingGoodAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Afternoon'**
+  String get greetingGoodAfternoon;
+
+  /// No description provided for @greetingGoodEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Evening'**
+  String get greetingGoodEvening;
+
+  /// No description provided for @greetingGoodNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Night'**
+  String get greetingGoodNight;
+
+  /// No description provided for @waifuSubtitleMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Rise and shine, Darling ♡'**
+  String get waifuSubtitleMorning;
+
+  /// No description provided for @waifuSubtitleAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed me, Darling?'**
+  String get waifuSubtitleAfternoon;
+
+  /// No description provided for @waifuSubtitleEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome home, Darling ♡'**
+  String get waifuSubtitleEvening;
+
+  /// No description provided for @waifuSubtitleNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Still awake, Darling?'**
+  String get waifuSubtitleNight;
+
+  /// No description provided for @offlineModeBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection — using offline mode'**
+  String get offlineModeBanner;
+
+  /// No description provided for @backOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Back online ✨'**
+  String get backOnline;
 }
 
-class AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
-  const AppLocalizationsDelegate();
-
-  @override
-  bool isSupported(Locale locale) {
-    return const ['en', 'hi', 'ja', 'ar'].contains(locale.languageCode);
-  }
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
 
   @override
   Future<AppLocalizations> load(Locale locale) {
-    return Future<AppLocalizations>.value(AppLocalizations(locale));
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
   }
 
   @override
-  bool shouldReload(covariant LocalizationsDelegate<AppLocalizations> old) {
-    return false;
+  bool isSupported(Locale locale) =>
+      <String>['ar', 'en', 'hi', 'ja'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'ar':
+      return AppLocalizationsAr();
+    case 'en':
+      return AppLocalizationsEn();
+    case 'hi':
+      return AppLocalizationsHi();
+    case 'ja':
+      return AppLocalizationsJa();
   }
+
+  throw FlutterError(
+      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+      'an issue with the localizations generation tool. Please file an issue '
+      'on GitHub with a reproducible sample app and the gen-l10n configuration '
+      'that was used.');
 }

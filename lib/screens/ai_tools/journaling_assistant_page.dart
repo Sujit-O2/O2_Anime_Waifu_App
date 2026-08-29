@@ -129,7 +129,7 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               _buildHeader(tokens, theme),
               _buildStreakBar(tokens, theme),
@@ -300,11 +300,11 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
         color: tokens.panelElevated,
         border: Border(top: BorderSide(color: tokens.outline)),
       ),
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+            
             children: _moods.map((m) {
               final selected = _selectedMood == m;
               return GestureDetector(

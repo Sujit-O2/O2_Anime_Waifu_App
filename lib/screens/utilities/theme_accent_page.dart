@@ -184,7 +184,8 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
                     color: V2Theme.primaryColor,
                   ),
                 ),
-                Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                   child: StatCard(
                     title: 'Palette',
                     value: '${_accentColors.length}',
@@ -204,7 +205,8 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
                     color: Colors.amberAccent,
                   ),
                 ),
-                Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                   child: StatCard(
                     title: 'Preview',
                     value: _selectedAccent == null ? 'Mood' : 'Glow',

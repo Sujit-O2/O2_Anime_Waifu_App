@@ -625,9 +625,7 @@ class _ComprehensiveFeaturesHubState extends State<ComprehensiveFeaturesHub> {
       onTap: () => Navigator.pushNamed(context, feature.route),
       child: Stack(
         children: [
-          Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
+          Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
               Container(
                 width: 48,
                 height: 48,

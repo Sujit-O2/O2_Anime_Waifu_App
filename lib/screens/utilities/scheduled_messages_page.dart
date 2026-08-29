@@ -205,9 +205,7 @@ class _ScheduledMessagesPageState extends State<ScheduledMessagesPage> {
                           border: Border.all(
                               color: Colors.pinkAccent.withValues(alpha: 0.3)),
                         ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                             Text(p.$1.split(' ').last,
                                 style: const TextStyle(fontSize: 22)),
                             const SizedBox(height: 4),

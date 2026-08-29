@@ -257,6 +257,7 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
                               color: V2Theme.secondaryColor,
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: StatCard(
                               title: 'Option B',
@@ -277,6 +278,7 @@ class _WouldYouRatherPageState extends State<WouldYouRatherPage>
                               color: Colors.amberAccent,
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: StatCard(
                               title: 'Deck',

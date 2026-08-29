@@ -125,8 +125,10 @@ class _PersonalityEvolutionPageState extends State<PersonalityEvolutionPage> {
                   index: 1,
                   child: Row(children: [
                     Expanded(child: StatCard(title: 'Top Trait', value: sorted.isNotEmpty ? sorted.first.key.label : '--', icon: Icons.star_rounded, color: Colors.amberAccent)),
-                    Expanded(child: StatCard(title: 'Avg Level', value: '${(_avgTrait() * 100).toStringAsFixed(0)}%', icon: Icons.trending_up_rounded, color: primary)),
-                    Expanded(child: StatCard(title: 'Traits', value: '${_traits.length}', icon: Icons.psychology_rounded, color: Colors.purpleAccent)),
+                          const SizedBox(width: 8),
+                          Expanded(child: StatCard(title: 'Avg Level', value: '${(_avgTrait() * 100).toStringAsFixed(0)}%', icon: Icons.trending_up_rounded, color: primary)),
+                          const SizedBox(width: 8),
+                          Expanded(child: StatCard(title: 'Traits', value: '${_traits.length}', icon: Icons.psychology_rounded, color: Colors.purpleAccent)),
                   ]),
                 ),
                 const SizedBox(height: 16),
@@ -139,7 +141,7 @@ class _PersonalityEvolutionPageState extends State<PersonalityEvolutionPage> {
                     const SizedBox(height: 10),
                     GlassCard(
                       margin: EdgeInsets.zero,
-                      child: Column(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                         children: sorted.toList().asMap().entries.map((entry) {
                           final trait = entry.value.key;
                           final val = entry.value.value;

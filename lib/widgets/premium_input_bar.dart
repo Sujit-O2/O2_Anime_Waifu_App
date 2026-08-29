@@ -1,14 +1,9 @@
-// ignore_for_file: deprecated_member_use
-import 'dart:math' as math;
+
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-
-/// ═══════════════════════════════════════════════════════════════════════════════════
-/// PREMIUM CHAT INPUT BAR — v15.02
-/// Glassmorphism design with frosted blur, neon glow border, morphing button
-/// ═══════════════════════════════════════════════════════════════════════════
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class PremiumChatInputBar extends StatefulWidget {
   final TextEditingController controller;
@@ -46,286 +41,191 @@ class PremiumChatInputBar extends StatefulWidget {
   State<PremiumChatInputBar> createState() => _PremiumChatInputBarState();
 }
 
-class _PremiumChatInputBarState extends State<PremiumChatInputBar>
-    with TickerProviderStateMixin {
-  late AnimationController _sendMorphCtrl;
-  late AnimationController _waveCtrl;
-  late AnimationController _chipCtrl;
-  late AnimationController _glowCtrl;
-
-  late Animation<double> _sendMorph;
-  late Animation<double> _chipSlide;
-  late Animation<double> _chipFade;
-
+class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
   bool _hasText = false;
-  bool _showChips = false;
-  final List<double> _waveBars = List.generate(16, (_) => 0.2);
-  final _random = math.Random();
+  bool _isFocused = false;
 
   @override
   void initState() {
     super.initState();
-
-    _sendMorphCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 300));
-    _waveCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 100))
-      ..addListener(_updateWave);
-    _chipCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 400));
-    _glowCtrl =
-        AnimationController(vsync: this, duration: const Duration(seconds: 2));
-    // Only start glow when listening — started in didUpdateWidget
-
-    _sendMorph =
-        CurvedAnimation(parent: _sendMorphCtrl, curve: Curves.easeInOut);
-    _chipSlide = CurvedAnimation(parent: _chipCtrl, curve: Curves.easeOutBack);
-    _chipFade = CurvedAnimation(parent: _chipCtrl, curve: Curves.easeOut);
-
     _hasText = widget.controller.text.trim().isNotEmpty;
-    widget.controller.addListener(_onTextChanged);
-    if (_hasText) {
-      _sendMorphCtrl.value = 1;
-    }
-
-    if (widget.smartReplies.isNotEmpty || widget.onSurpriseMe != null) {
-      _showChips = true;
-      _chipCtrl.forward();
-    }
+    widget.controller.addListener(_onText);
+    widget.focusNode?.addListener(_onFocus);
   }
 
-  void _onTextChanged() {
-    final hasText = widget.controller.text.trim().isNotEmpty;
-    if (hasText != _hasText) {
-      setState(() => _hasText = hasText);
-      if (hasText) {
-        _sendMorphCtrl.forward();
-        HapticFeedback.selectionClick();
-      } else {
-        _sendMorphCtrl.reverse();
-      }
-    }
+  void _onFocus() {
+    final f = widget.focusNode?.hasFocus ?? false;
+    if (f != _isFocused) setState(() => _isFocused = f);
   }
 
-  void _updateWave() {
-    if (!widget.isListening) return;
-    for (int i = 0; i < _waveBars.length; i++) {
-      final target = 0.1 + _random.nextDouble() * 0.9;
-      _waveBars[i] += (target - _waveBars[i]) * 0.3;
+  void _onText() {
+    final has = widget.controller.text.trim().isNotEmpty;
+    if (has != _hasText) {
+      setState(() => _hasText = has);
     }
   }
 
   @override
   void didUpdateWidget(PremiumChatInputBar old) {
     super.didUpdateWidget(old);
-
     if (widget.controller != old.controller) {
-      old.controller.removeListener(_onTextChanged);
-      widget.controller.addListener(_onTextChanged);
-      _onTextChanged();
+      old.controller.removeListener(_onText);
+      widget.controller.addListener(_onText);
+      _onText();
     }
-
-    if (widget.isListening && !old.isListening) {
-      _waveCtrl.repeat();
-      _glowCtrl.repeat(reverse: true);
-    } else if (!widget.isListening && old.isListening) {
-      _waveCtrl.stop();
-      _glowCtrl.stop();
-      for (int i = 0; i < _waveBars.length; i++) _waveBars[i] = 0.2;
-    }
-
-    final hasReplies =
-        widget.smartReplies.isNotEmpty || widget.onSurpriseMe != null;
-    final hadReplies = old.smartReplies.isNotEmpty || old.onSurpriseMe != null;
-
-    if (hasReplies && !hadReplies) {
-      _showChips = true;
-      _chipCtrl.forward(from: 0);
-    } else if (!hasReplies && hadReplies) {
-      _chipCtrl.reverse().then((_) {
-        if (mounted) setState(() => _showChips = false);
-      });
-    } else if (widget.smartReplies != old.smartReplies && hasReplies) {
-      _chipCtrl.forward(from: 0);
+    if (widget.focusNode != old.focusNode) {
+      old.focusNode?.removeListener(_onFocus);
+      widget.focusNode?.addListener(_onFocus);
     }
   }
 
   @override
   void dispose() {
-    widget.controller.removeListener(_onTextChanged);
-    _sendMorphCtrl.dispose();
-    _waveCtrl.dispose();
-    _chipCtrl.dispose();
-    _glowCtrl.dispose();
+    widget.controller.removeListener(_onText);
+    widget.focusNode?.removeListener(_onFocus);
     super.dispose();
   }
 
-  void _handleSend() {
+  void _send() {
     if (!_hasText) return;
     HapticFeedback.mediumImpact();
     widget.onSend();
   }
 
+  void _insertEmoji(String emoji) {
+    final controller = widget.controller;
+    final text = controller.text;
+    final selection = controller.selection;
+
+    final int start;
+    final int end;
+    if (selection.isValid &&
+        selection.start >= 0 &&
+        selection.end <= text.length) {
+      start = selection.start;
+      end = selection.end;
+    } else {
+      start = text.length;
+      end = text.length;
+    }
+
+    final updated = text.replaceRange(start, end, emoji);
+    controller.value = TextEditingValue(
+      text: updated,
+      selection: TextSelection.collapsed(offset: start + emoji.length),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final accent = widget.accentColor ?? Theme.of(context).colorScheme.primary;
+    final isNarrow = MediaQuery.sizeOf(context).width < 360;
+    
+    final showChips = widget.smartReplies.isNotEmpty || widget.onSurpriseMe != null;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
+      padding: EdgeInsets.fromLTRB(isNarrow ? 8 : 12, 4, isNarrow ? 8 : 12, 0),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (_showChips) _buildChips(accent),
-          _buildGlassBar(accent),
+          if (showChips) _buildChips(accent),
+          if (showChips) const SizedBox(height: 8),
+          _buildInputContainer(accent, isNarrow),
         ],
       ),
     );
   }
 
-  Widget _buildGlassBar(Color accent) {
-    final glowOpacity = widget.isListening ? 0.4 : (_hasText ? 0.35 : 0.15);
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 300),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: widget.isListening
-                ? accent.withValues(alpha: glowOpacity * 0.6)
-                : accent.withValues(alpha: glowOpacity * 0.3),
-            blurRadius: widget.isListening ? 20 : 14,
-            spreadRadius: widget.isListening ? -2 : -4,
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
-              color: widget.isListening
-                  ? accent.withValues(alpha: 0.06)
-                  : Colors.white.withValues(alpha: 0.06),
-              border: Border.all(
-                color: widget.isListening
-                    ? accent.withValues(alpha: 0.7)
-                    : _hasText
-                        ? accent.withValues(alpha: 0.4)
-                        : Colors.white.withValues(alpha: 0.1),
-                width: widget.isListening ? 1.8 : 1.2,
-              ),
+  Widget _buildInputContainer(Color accent, bool isNarrow) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(28),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOutCubic,
+          padding: EdgeInsets.symmetric(horizontal: isNarrow ? 6 : 8, vertical: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(28),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: widget.isListening
+                  ? [accent.withValues(alpha: 0.12), accent.withValues(alpha: 0.04)]
+                  : [Colors.white.withValues(alpha: 0.08), Colors.white.withValues(alpha: 0.03)],
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                const SizedBox(width: 4),
-                if (widget.onImagePick != null) _buildImageButton(accent),
-                _buildEmojiButton(accent),
-                Expanded(
-                  child: widget.isListening
-                      ? _buildWaveform(accent)
-                      : _buildTextField(),
+            border: Border.all(
+              color: widget.isListening 
+                  ? accent.withValues(alpha: 0.7) 
+                  : (_isFocused ? accent.withValues(alpha: 0.4) : Colors.white.withValues(alpha: 0.08)), 
+              width: widget.isListening ? 1.5 : 1.0,
+            ),
+            boxShadow: (_isFocused || widget.isListening) ? [
+              BoxShadow(
+                color: accent.withValues(alpha: widget.isListening ? 0.3 : 0.15),
+                blurRadius: widget.isListening ? 24 : 16,
+                spreadRadius: -2,
+                offset: const Offset(0, 4),
+              )
+            ] : null,
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              if (widget.onImagePick != null) 
+                _circleIcon(
+                  size: 48,
+                  bg: widget.hasImage ? accent.withValues(alpha: 0.2) : Colors.transparent,
+                  border: widget.hasImage ? accent.withValues(alpha: 0.5) : Colors.white.withValues(alpha: 0.1),
+                  icon: widget.hasImage ? Icons.image_rounded : Icons.add_rounded,
+                  iconColor: widget.hasImage ? accent : Colors.white.withValues(alpha: 0.7),
+                  onTap: () { HapticFeedback.selectionClick(); widget.onImagePick!(); },
                 ),
-                _buildActionButton(accent),
-                const SizedBox(width: 4),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+              if (widget.onImagePick != null)
+                SizedBox(width: isNarrow ? 4 : 8),
+                
+              if (!isNarrow || !widget.isListening)
+                _circleIcon(
+                  size: 48,
+                  bg: Colors.transparent,
+                  border: Colors.white.withValues(alpha: 0.1),
+                  child: const Text('💖', style: TextStyle(fontSize: 16)),
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    _insertEmoji('💖');
+                  },
+                ),
+              if (!isNarrow || !widget.isListening)
+                SizedBox(width: isNarrow ? 4 : 8),
 
-  Widget _buildImageButton(Color accent) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
-        HapticFeedback.selectionClick();
-        widget.onImagePick!();
-      },
-      child: SizedBox(
-        width: 48,
-        height: 48,
-        child: Align(
-          alignment: Alignment.center,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.all(7),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: widget.hasImage
-                  ? accent.withValues(alpha: 0.2)
-                  : Colors.white.withValues(alpha: 0.06),
-              border: Border.all(
-                color: widget.hasImage
-                    ? accent.withValues(alpha: 0.6)
-                    : Colors.white.withValues(alpha: 0.12),
-                width: 1,
+              Expanded(
+                child: widget.isListening 
+                    ? _buildListeningIndicator(accent) 
+                    : _buildTextField(accent),
               ),
-            ),
-            child: Icon(
-              widget.hasImage
-                  ? Icons.image_rounded
-                  : Icons.add_photo_alternate_outlined,
-              color: widget.hasImage
-                  ? accent
-                  : Colors.white.withValues(alpha: 0.5),
-              size: 20,
-            ),
+              
+              SizedBox(width: isNarrow ? 4 : 8),
+              
+              _buildActionButton(accent),
+              const SizedBox(width: 8),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _buildEmojiButton(Color accent) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
-        HapticFeedback.selectionClick();
-        final text = widget.controller.text;
-        final cursorPos = widget.controller.selection.baseOffset;
-        final newText = cursorPos >= 0
-            ? '${text.substring(0, cursorPos)}💖${text.substring(cursorPos)}'
-            : '$text💖';
-        widget.controller.text = newText;
-        widget.controller.selection = TextSelection.fromPosition(
-          TextPosition(offset: cursorPos >= 0 ? cursorPos + 1 : newText.length),
-        );
-      },
-      child: SizedBox(
-        width: 48,
-        height: 48,
-        child: Align(
-          alignment: Alignment.center,
-          child: Container(
-            width: 32,
-            height: 32,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(8),
-              color: Colors.white.withValues(alpha: 0.05),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.08),
-              ),
-            ),
-            child: const Center(
-              child: Text('💖', style: TextStyle(fontSize: 16)),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTextField() {
+  Widget _buildTextField(Color accent) {
+    final textTheme = Theme.of(context).textTheme;
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 4),
+      constraints: const BoxConstraints(minHeight: 48, maxHeight: 120),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        color: Colors.black.withValues(alpha: 0.2),
+        color: Colors.black.withValues(alpha: 0.25),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: _isFocused ? accent.withValues(alpha: 0.3) : Colors.white.withValues(alpha: 0.08),
+          width: 1,
+        ),
       ),
       child: TextField(
         controller: widget.controller,
@@ -333,320 +233,198 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
         maxLines: 5,
         minLines: 1,
         textCapitalization: TextCapitalization.sentences,
-        style: GoogleFonts.outfit(
+        textInputAction: TextInputAction.newline,
+        style: (textTheme.bodyMedium ?? GoogleFonts.outfit()).copyWith(
           fontSize: 15,
-          height: 1.4,
-          color: Colors.white.withValues(alpha: 0.95),
-          fontWeight: FontWeight.w400,
+          height: 1.35,
+          color: Colors.white,
         ),
-        cursorColor: widget.accentColor ?? const Color(0xFFFF0057),
-        cursorWidth: 2,
-        cursorRadius: const Radius.circular(4),
+        cursorColor: accent,
         decoration: InputDecoration(
-          hintText: widget.isThinking
-              ? 'Zero Two is thinking...'
-              : 'Type a message...',
-          hintStyle: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.25),
-            fontSize: 14,
+          hintText: widget.isThinking ? 'Zero Two is thinking…' : 'Message Zero Two…',
+          hintStyle: (textTheme.bodySmall ?? GoogleFonts.outfit()).copyWith(
+            color: Colors.white.withValues(alpha: 0.4),
+            fontSize: 14.5,
             fontStyle: widget.isThinking ? FontStyle.italic : FontStyle.normal,
-            fontWeight: FontWeight.w400,
           ),
           border: InputBorder.none,
-          focusedBorder: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         ),
       ),
     );
   }
 
-  Widget _buildWaveform(Color accent) {
-    return SizedBox(
+  Widget _buildListeningIndicator(Color accent) {
+    return Container(
       height: 48,
-      child: AnimatedBuilder(
-        animation: _waveCtrl,
-        builder: (_, __) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: List.generate(_waveBars.length, (i) {
-              final height = 6 + _waveBars[i] * 30;
-              final isCenter = (i - _waveBars.length ~/ 2).abs() < 3;
-              final color = isCenter
-                  ? accent
-                  : accent.withValues(alpha: 0.5 + _waveBars[i] * 0.3);
-              return Container(
-                width: 3,
-                height: height,
-                margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(2),
-                  color: color,
-                ),
-              );
-            }),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.25),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: accent.withValues(alpha: 0.4), width: 1.5),
+        boxShadow: [
+          BoxShadow(color: accent.withValues(alpha: 0.2), blurRadius: 12, spreadRadius: -2)
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.graphic_eq_rounded, color: accent, size: 18),
+          const SizedBox(width: 8),
+          Text(
+            'Listening...',
+            style: TextStyle(color: accent, fontWeight: FontWeight.bold, fontSize: 15),
           ),
-        ),
+        ],
       ),
     );
   }
 
   Widget _buildActionButton(Color accent) {
-    return AnimatedBuilder(
-      animation: _sendMorph,
-      builder: (_, __) {
-        final isSend = _hasText || _sendMorph.value > 0.5;
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: GestureDetector(
-            key: const ValueKey('chat_input_action_button'),
-            behavior: HitTestBehavior.opaque,
-            onTap: () {
-              HapticFeedback.heavyImpact();
-              if (_hasText) {
-                _handleSend();
-              } else {
-                widget.onMicTap();
-              }
-            },
-            child: AnimatedContainer(
+    final bool showSend = _hasText && !widget.isListening;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        HapticFeedback.mediumImpact();
+        if (widget.isListening) {
+          widget.onMicTap();
+        } else if (_hasText) {
+          _send();
+        } else {
+          widget.onMicTap();
+        }
+      },
+      // Massive hitbox wrap to combat Android Edge Swipe zones
+      child: Padding(
+        padding: const EdgeInsets.only(left: 8, top: 8, bottom: 8),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOutBack,
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: widget.isListening 
+                  ? [accent, LauncherColors.secondary]
+                  : showSend 
+                      ? [accent, LauncherColors.accentSoft]
+                      : [Colors.white.withValues(alpha: 0.1), Colors.white.withValues(alpha: 0.04)],
+            ),
+            border: Border.all(
+              color: (showSend || widget.isListening) ? Colors.transparent : Colors.white.withValues(alpha: 0.15),
+              width: 1,
+            ),
+            boxShadow: (showSend || widget.isListening)
+                ? [BoxShadow(color: accent.withValues(alpha: 0.4), blurRadius: 12, spreadRadius: -2, offset: const Offset(0, 4))]
+                : null,
+          ),
+          child: Center(
+            child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 250),
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: widget.isListening
-                      ? [accent, const Color(0xFF6C00FF)]
-                      : isSend
-                          ? [accent, const Color(0xFFFF6B9D)]
-                          : [
-                              Colors.white.withValues(alpha: 0.12),
-                              Colors.white.withValues(alpha: 0.06),
-                            ],
-                ),
-                border: Border.all(
-                  color: (isSend || widget.isListening)
-                      ? Colors.transparent
-                      : Colors.white.withValues(alpha: 0.15),
-                  width: 1,
-                ),
-                boxShadow: (isSend || widget.isListening)
-                    ? [
-                        BoxShadow(
-                          color: accent.withValues(alpha: 0.5),
-                          blurRadius: 14,
-                          spreadRadius: -2,
-                        ),
-                      ]
-                    : [],
+              transitionBuilder: (child, anim) => ScaleTransition(
+                scale: CurvedAnimation(parent: anim, curve: Curves.easeOutBack),
+                child: child,
               ),
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                transitionBuilder: (child, anim) =>
-                    ScaleTransition(scale: anim, child: child),
-                child: widget.isListening
-                    ? const Icon(Icons.stop_rounded,
-                        key: ValueKey('stop'), color: Colors.white, size: 20)
-                    : isSend
-                        ? const Icon(Icons.send_rounded,
-                            key: ValueKey('send'),
-                            color: Colors.white,
-                            size: 18)
-                        : Icon(Icons.mic_rounded,
-                            key: const ValueKey('mic'),
-                            color: Colors.white.withValues(alpha: 0.6),
-                            size: 20),
-              ),
+              child: widget.isListening
+                  ? const Icon(Icons.stop_rounded, key: ValueKey('stop'), color: Colors.white, size: 22)
+                  : showSend
+                      ? const Icon(Icons.arrow_upward_rounded, key: ValueKey('send'), color: Colors.white, size: 20)
+                      : Icon(Icons.mic_rounded, key: const ValueKey('mic'), color: Colors.white.withValues(alpha: 0.8), size: 22),
             ),
           ),
-        );
-      },
+        ),
+      ),
+    );
+  }
+
+  Widget _circleIcon({
+    required double size,
+    Color? bg,
+    Color? border,
+    IconData? icon,
+    Color? iconColor,
+    Widget? child,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: bg,
+          border: border != null ? Border.all(color: border, width: 1) : null,
+        ),
+        child: Center(
+          child: child ?? Icon(icon, color: iconColor, size: 20),
+        ),
+      ),
     );
   }
 
   Widget _buildChips(Color accent) {
-    return SlideTransition(
-      position: Tween<Offset>(
-        begin: const Offset(0, 1),
-        end: Offset.zero,
-      ).animate(_chipSlide),
-      child: FadeTransition(
-        opacity: _chipFade,
-        child: SizedBox(
-          height: 44,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-            children: [
-              if (widget.onSurpriseMe != null)
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: _SurpriseChip(onPressed: widget.onSurpriseMe!),
+    final textTheme = Theme.of(context).textTheme;
+    return SizedBox(
+      height: 36,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        children: [
+          if (widget.onSurpriseMe != null)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: GestureDetector(
+                onTap: widget.onSurpriseMe,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(18),
+                    gradient: const LinearGradient(colors: [LauncherColors.secondary, LauncherColors.accent]),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.bolt_rounded, color: Colors.white, size: 14),
+                      SizedBox(width: 4),
+                      Text('Surprise Me', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                    ],
+                  ),
                 ),
-              ...widget.smartReplies.map((reply) => Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: GestureDetector(
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        widget.onSmartReply?.call(reply);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 8),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          color: accent.withValues(alpha: 0.15),
-                          border: Border.all(
-                              color: accent.withValues(alpha: 0.35), width: 1),
-                        ),
-                        child: Text(
-                          reply,
-                          style: GoogleFonts.outfit(
-                            fontSize: 12,
-                            color: Colors.white.withValues(alpha: 0.85),
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  )),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ─── Surprise Chip ────────────────────────────────────────────────────────────
-class _SurpriseChip extends StatefulWidget {
-  final VoidCallback onPressed;
-  const _SurpriseChip({required this.onPressed});
-
-  @override
-  State<_SurpriseChip> createState() => _SurpriseChipState();
-}
-
-class _SurpriseChipState extends State<_SurpriseChip> {
-  @override
-  Widget build(BuildContext context) {
-    const p1 = Color(0xFFBB52FF);
-    const p2 = Color(0xFFFF4FA8);
-    return GestureDetector(
-      onTap: widget.onPressed,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          gradient: const LinearGradient(colors: [p1, p2]),
-          boxShadow: [
-            BoxShadow(
-              color: p1.withValues(alpha: 0.3),
-              blurRadius: 8,
-              spreadRadius: 0,
-            ),
-          ],
-        ),
-        child: const Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.auto_awesome_rounded, color: Colors.white, size: 13),
-            SizedBox(width: 5),
-            Text(
-              'Surprise Me',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
               ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ─── Thinking Indicator ───────────────────────────────────────────────────────
-class ThinkingIndicator extends StatefulWidget {
-  final Color color;
-  final String label;
-
-  const ThinkingIndicator({
-    super.key,
-    this.color = const Color(0xFFFF0057),
-    this.label = 'Zero Two is thinking',
-  });
-
-  @override
-  State<ThinkingIndicator> createState() => _ThinkingIndicatorState();
-}
-
-class _ThinkingIndicatorState extends State<ThinkingIndicator>
-    with TickerProviderStateMixin {
-  final List<AnimationController> _ctrls = [];
-  final List<Animation<double>> _anims = [];
-
-  @override
-  void initState() {
-    super.initState();
-    for (int i = 0; i < 3; i++) {
-      final ctrl = AnimationController(
-          vsync: this, duration: const Duration(milliseconds: 600))
-        ..repeat(reverse: true);
-      Future.delayed(Duration(milliseconds: i * 150), () {
-        if (mounted) ctrl.forward();
-      });
-      _ctrls.add(ctrl);
-      _anims.add(Tween<double>(begin: 0, end: -6)
-          .animate(CurvedAnimation(parent: ctrl, curve: Curves.easeInOut)));
-    }
-  }
-
-  @override
-  void dispose() {
-    for (final c in _ctrls) c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          widget.label,
-          style: TextStyle(
-            color: widget.color.withValues(alpha: 0.7),
-            fontSize: 12,
-            fontStyle: FontStyle.italic,
-          ),
-        ),
-        const SizedBox(width: 6),
-        ...List.generate(3, (i) {
-          return AnimatedBuilder(
-            animation: _anims[i],
-            builder: (_, __) => Transform.translate(
-              offset: Offset(0, _anims[i].value),
+          ...widget.smartReplies.map((r) => Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: GestureDetector(
+              onTap: () {
+                HapticFeedback.selectionClick();
+                widget.onSmartReply?.call(r);
+              },
               child: Container(
-                width: 5,
-                height: 5,
-                margin: const EdgeInsets.symmetric(horizontal: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: widget.color,
+                  borderRadius: BorderRadius.circular(18),
+                  color: accent.withValues(alpha: 0.15),
+                  border: Border.all(color: accent.withValues(alpha: 0.3)),
+                ),
+                child: Text(
+                  r,
+                  style: (textTheme.labelMedium ?? GoogleFonts.outfit()).copyWith(
+                    fontSize: 12.5,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
-          );
-        }),
-      ],
+          )),
+        ],
+      ),
     );
   }
 }

@@ -278,9 +278,7 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
                 spreadRadius: -5)
           ],
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
             Text(card.emoji, style: const TextStyle(fontSize: 36)),
             Text(card.kanji,
                 style: TextStyle(
@@ -327,9 +325,7 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
         border: Border.all(
             color: card.rarity.borderColor.withValues(alpha: 0.5), width: 1),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
           Text(card.emoji, style: const TextStyle(fontSize: 20)),
           const SizedBox(height: 2),
           Text(card.name,

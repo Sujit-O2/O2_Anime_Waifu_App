@@ -1,6 +1,7 @@
 import 'package:anime_waifu/services/utilities_core/quote_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 // ─── Public widget (replaces the old _buildGachaPage extension) ─────────────
 class GachaPage extends StatelessWidget {
@@ -214,12 +215,12 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
                               ? [
                                   rarityColor.withValues(alpha: 0.18),
                                   rarityColor.withValues(alpha: 0.06),
-                                  const Color(0xFF0D0D1A),
+                                  LauncherColors.surfaceDark,
                                 ]
                               : [
                                   Colors.pinkAccent.withValues(alpha: 0.10),
                                   Colors.deepPurple.withValues(alpha: 0.06),
-                                  const Color(0xFF0D0D1A),
+                                  LauncherColors.surfaceDark,
                                 ],
                         ),
                         borderRadius: BorderRadius.circular(24),
@@ -341,7 +342,7 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
         children: [
           // Rarity star decoration
           Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+            
             children: List.generate(
               _rarity.index + 1 < 4 ? _rarity.index + 1 : 4,
               (_) => Padding(
@@ -392,6 +393,5 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
     );
   }
 }
-
 
 

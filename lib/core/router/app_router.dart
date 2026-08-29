@@ -263,6 +263,7 @@ class AppRouter {
   // ── O2 Launcher Routes ──────────────────────────────────────────────────
   static const String launcherHome = '/launcher-home';
   static const String launcherChat = '/launcher-chat';
+  static const String chat = '/chat';
   static const String appDrawer = '/app-drawer';
 
   static const String wakeDebug = '/wake-debug';
@@ -512,6 +513,7 @@ class AppRouter {
   static Map<String, WidgetBuilder> get routes => {
         launcherHome: (_) => const O2LauncherHome(),
         launcherChat: (_) => const ChatHomePage(),
+        chat: (_) => const ChatHomePage(),
         appDrawer: (_) => const AppDrawerPage(),
         wakeDebug: (_) => const WakewordDebugPage(),
         profile: (_) => const ProfileScreen(),

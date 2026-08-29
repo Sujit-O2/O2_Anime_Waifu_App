@@ -1,11 +1,18 @@
+// TODO(#133): Widget code in services — AdaptiveThemeWrapper is a StatelessWidget.
+// Move to lib/widgets/adaptive_theme_wrapper.dart and re-export. Keep service
+// pure per architecture boundary.
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 import 'package:anime_waifu/services/ai_personalization/mood_service.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class MoodThemeService {
   static final MoodThemeService _instance = MoodThemeService._();
   factory MoodThemeService() => _instance;
   MoodThemeService._();
+
+  /// Explicit singleton accessor for #19
+  static MoodThemeService get instance => _instance;
 
   static final Map<WaifuMood, Map<String, Color>> _moodColors = {
     WaifuMood.happy: {
@@ -22,7 +29,7 @@ class MoodThemeService {
     },
     WaifuMood.jealous: {
       'primary': const Color(0xFFFF4500),
-      'secondary': const Color(0xFFFF8C00),
+      'secondary': LauncherColors.orange,
       'accent': const Color(0xFFFF0000),
       'background': const Color(0xFF1a0000),
     },
@@ -82,6 +89,7 @@ class MoodThemeService {
   }
 }
 
+// TODO(#133): Move to lib/widgets/ — see file header.
 class AdaptiveThemeWrapper extends StatelessWidget {
   final Widget child;
   const AdaptiveThemeWrapper({super.key, required this.child});

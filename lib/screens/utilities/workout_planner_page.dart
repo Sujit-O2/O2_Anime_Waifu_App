@@ -286,7 +286,8 @@ class _WorkoutPlannerPageState extends State<WorkoutPlannerPage> {
                       color: Colors.redAccent,
                     ),
                   ),
-                  Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                     child: StatCard(
                       title: 'Completed',
                       value: '${_completed.length}',
@@ -306,6 +307,7 @@ class _WorkoutPlannerPageState extends State<WorkoutPlannerPage> {
                       color: V2Theme.secondaryColor,
                     ),
                   ),
+                  const SizedBox(width: 8),
                   const Expanded(
                     child: StatCard(
                       title: 'Source',

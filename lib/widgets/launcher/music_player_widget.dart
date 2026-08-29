@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/services/audio_voice/music_player_service.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
 
 /// Mini music player widget with album art, play/pause, and progress bar.
@@ -18,6 +20,8 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
   double _progress = 0.0;
   String _songTitle = 'Media remote';
   String _songArtist = 'Controls your music app';
+  Duration _remoteElapsed = Duration.zero;
+  Timer? _remoteTicker;
 
   @override
   void initState() {
@@ -32,10 +36,14 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
     svc.isPlaying.addListener(_onPlayStateChanged);
     svc.position.addListener(_onPositionChanged);
     svc.currentSong.addListener(_onSongChanged);
+    // If already playing in remote mode, start ticker
+    final isRemoteInit = svc.currentSong.value == null || svc.duration.value == Duration.zero;
+    if (_isPlaying && isRemoteInit) _startRemoteTicker();
   }
 
   @override
   void dispose() {
+    _remoteTicker?.cancel();
     final svc = MusicPlayerService.instance;
     svc.isPlaying.removeListener(_onPlayStateChanged);
     svc.position.removeListener(_onPositionChanged);
@@ -43,17 +51,66 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
     super.dispose();
   }
 
+  void _startRemoteTicker() {
+    _remoteTicker?.cancel();
+    _remoteTicker = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted || !_isPlaying) return;
+      // Only tick when in remote mode (no in-app song) or duration unknown
+      final svc = MusicPlayerService.instance;
+      final isRemote = svc.currentSong.value == null || svc.duration.value == Duration.zero;
+      if (!isRemote) {
+        _stopRemoteTicker();
+        return;
+      }
+      setState(() => _remoteElapsed += const Duration(seconds: 1));
+    });
+  }
+
+  void _stopRemoteTicker() {
+    _remoteTicker?.cancel();
+    _remoteTicker = null;
+  }
+
+  void _resetRemote() {
+    _stopRemoteTicker();
+    _remoteElapsed = Duration.zero;
+  }
+
   void _onPlayStateChanged() {
-    if (mounted) setState(() => _isPlaying = MusicPlayerService.instance.isPlaying.value);
+    final playing = MusicPlayerService.instance.isPlaying.value;
+    if (mounted) setState(() => _isPlaying = playing);
+    final svc = MusicPlayerService.instance;
+    final isRemote = svc.currentSong.value == null || svc.duration.value == Duration.zero;
+    if (isRemote) {
+      if (playing) {
+        _startRemoteTicker();
+      } else {
+        _stopRemoteTicker();
+      }
+    } else {
+      _stopRemoteTicker();
+    }
   }
 
   void _onPositionChanged() {
     final svc = MusicPlayerService.instance;
     final pos = svc.position.value;
     final dur = svc.duration.value;
+    final isRemote = svc.currentSong.value == null || dur == Duration.zero;
     if (mounted) {
       setState(() {
-        _progress = dur.inMilliseconds > 0 ? pos.inMilliseconds / dur.inMilliseconds : 0.0;
+        if (!isRemote && dur.inMilliseconds > 0) {
+          _progress = pos.inMilliseconds / dur.inMilliseconds;
+          // Synced to real player — stop remote ticker
+          _stopRemoteTicker();
+        } else if (isRemote && _isPlaying) {
+          // Remote: animate progress loop 60s
+          _progress = (_remoteElapsed.inSeconds % 60) / 60.0;
+          // ensure ticker running
+          if (_remoteTicker == null) _startRemoteTicker();
+        } else {
+          _progress = 0.0;
+        }
       });
     }
   }
@@ -65,6 +122,13 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
         _songTitle = song?.title ?? 'Media remote';
         _songArtist = song?.artist ?? 'Controls your music app';
       });
+    }
+    // Reset remote timer on song change
+    if (song != null) {
+      _resetRemote();
+    } else {
+      // No song — remote mode, keep elapsed but ensure ticker state matches playing
+      if (_isPlaying) _startRemoteTicker();
     }
   }
 
@@ -78,31 +142,46 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
     HapticFeedback.lightImpact();
     final svc = MusicPlayerService.instance;
     if (svc.currentSong.value != null) {
-      // In-app song loaded → control the app's own player.
       if (_isPlaying) {
         await svc.pause();
       } else {
         await svc.play();
       }
     } else {
-      // Nothing in-app → act as a remote for the phone's active music app.
-      if (_isPlaying) {
+      final wasPlaying = _isPlaying;
+      if (wasPlaying) {
         await AndroidBridge.instance.mediaPause();
       } else {
         await AndroidBridge.instance.mediaPlay();
       }
-      if (mounted) setState(() => _isPlaying = !_isPlaying);
+      if (mounted) {
+        setState(() => _isPlaying = !wasPlaying);
+        if (!wasPlaying) {
+          _startRemoteTicker();
+        } else {
+          _stopRemoteTicker();
+        }
+      }
     }
   }
 
   Future<void> _next() async {
     HapticFeedback.lightImpact();
     await AndroidBridge.instance.mediaNext();
+    // Reset remote timer for next track
+    if (MusicPlayerService.instance.currentSong.value == null) {
+      setState(() => _remoteElapsed = Duration.zero);
+      if (_isPlaying) _startRemoteTicker();
+    }
   }
 
   Future<void> _prev() async {
     HapticFeedback.lightImpact();
     await AndroidBridge.instance.mediaPrevious();
+    if (MusicPlayerService.instance.currentSong.value == null) {
+      setState(() => _remoteElapsed = Duration.zero);
+      if (_isPlaying) _startRemoteTicker();
+    }
   }
 
   @override
@@ -118,12 +197,12 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
                 width: 22,
                 height: 22,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFF2D6F).withValues(alpha: 0.12),
+                  color: LauncherColors.accent.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Icon(
                   Icons.music_note_rounded,
-                  color: const Color(0xFFFF2D6F).withValues(alpha: 0.8),
+                  color: LauncherColors.accent.withValues(alpha: 0.8),
                   size: 13,
                 ),
               ),
@@ -150,12 +229,12 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
                   gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0xFFFF2D6F), Color(0xFF8B5CF6)],
+                    colors: [LauncherColors.accent, LauncherColors.secondary],
                   ),
                   borderRadius: BorderRadius.circular(10),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFF2D6F).withValues(alpha: 0.2),
+                      color: LauncherColors.accent.withValues(alpha: 0.2),
                       blurRadius: 8,
                       spreadRadius: -2,
                     ),
@@ -214,7 +293,7 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: _isPlaying
-                          ? [const Color(0xFFFF2D6F), const Color(0xFFE11D48)]
+                          ? [LauncherColors.accent, const Color(0xFFE11D48)]
                           : [
                               Colors.white.withValues(alpha: 0.1),
                               Colors.white.withValues(alpha: 0.05),
@@ -252,7 +331,7 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
                     value: _progress,
                     backgroundColor: Colors.white.withValues(alpha: 0.06),
                     valueColor: const AlwaysStoppedAnimation(
-                      Color(0xFFFF2D6F),
+                      LauncherColors.accent,
                     ),
                     minHeight: 3,
                   ),
@@ -261,27 +340,33 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
             ],
           ),
           const SizedBox(height: 4),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                _formatDuration(MusicPlayerService.instance.position.value),
-                style: GoogleFonts.orbitron(
-                  color: Colors.white.withValues(alpha: 0.3),
-                  fontSize: 8,
-                  fontWeight: FontWeight.w500,
+          Builder(builder: (context) {
+            final svc = MusicPlayerService.instance;
+            final isRemote = svc.currentSong.value == null || svc.duration.value == Duration.zero;
+            final displayPos = isRemote ? _remoteElapsed : svc.position.value;
+            final displayDur = isRemote ? null : svc.duration.value;
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  _formatDuration(displayPos),
+                  style: GoogleFonts.orbitron(
+                    color: Colors.white.withValues(alpha: 0.45),
+                    fontSize: 8,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-              ),
-              Text(
-                _formatDuration(MusicPlayerService.instance.duration.value),
-                style: GoogleFonts.orbitron(
-                  color: Colors.white.withValues(alpha: 0.3),
-                  fontSize: 8,
-                  fontWeight: FontWeight.w500,
+                Text(
+                  displayDur == null ? '--:--' : _formatDuration(displayDur),
+                  style: GoogleFonts.orbitron(
+                    color: Colors.white.withValues(alpha: 0.3),
+                    fontSize: 8,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            );
+          }),
         ],
       ),
     );

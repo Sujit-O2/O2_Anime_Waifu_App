@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/utilities_core/weather_service.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
 
 class WeatherCardWidget extends StatefulWidget {
@@ -92,7 +93,7 @@ class _WeatherCardWidgetState extends State<WeatherCardWidget>
       gradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFF06B6D4), Color(0xFF0891B4)],
+        colors: [LauncherColors.cyan, Color(0xFF0891B4)],
       ),
       accentColor: GlassAccents.cyan,
       child: Column(
@@ -115,7 +116,7 @@ class _WeatherCardWidgetState extends State<WeatherCardWidget>
           else
             Row(
               children: [
-                Icon(_weatherIcon, color: const Color(0xFFF59E0B), size: 28),
+                Icon(_weatherIcon, color: LauncherColors.gold, size: 28),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

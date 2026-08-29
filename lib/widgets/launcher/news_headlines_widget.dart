@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:anime_waifu/services/utilities_core/news_service.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
 
 /// NewsHeadlinesWidget — Live news headlines with refresh and open-on-tap.
@@ -101,7 +102,7 @@ class _NewsHeadlinesWidgetState extends State<NewsHeadlinesWidget>
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          Color(0xFF8B5CF6),
+          LauncherColors.secondary,
           Color(0xFF7C3AED),
         ],
       ),
@@ -249,7 +250,7 @@ class _NewsHeadlinesWidgetState extends State<NewsHeadlinesWidget>
               height: 6,
               margin: const EdgeInsets.only(top: 6),
               decoration: const BoxDecoration(
-                color: Color(0xFFFF2D6F),
+                color: LauncherColors.accent,
                 shape: BoxShape.circle,
               ),
             ),
@@ -275,7 +276,7 @@ class _NewsHeadlinesWidgetState extends State<NewsHeadlinesWidget>
                       Text(
                         item.source,
                         style: GoogleFonts.outfit(
-                          color: const Color(0xFFFF2D6F).withValues(alpha: 0.7),
+                          color: LauncherColors.accent.withValues(alpha: 0.7),
                           fontSize: 9,
                           fontWeight: FontWeight.w600,
                         ),

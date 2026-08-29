@@ -127,7 +127,7 @@ class _AnniversaryPageState extends State<AnniversaryPage> {
                     child: GlassCard(
                       margin: EdgeInsets.zero,
                       glow: _startDate != null,
-                      child: Column(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                         children: <Widget>[
                           Text(
                             'LOVE MILESTONE',
@@ -183,7 +183,8 @@ class _AnniversaryPageState extends State<AnniversaryPage> {
                             color: Colors.pinkAccent,
                           ),
                         ),
-                        Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                           child: StatCard(
                             title: 'Current streak',
                             value: '${AffectionService.instance.streakDays}d',
@@ -191,7 +192,8 @@ class _AnniversaryPageState extends State<AnniversaryPage> {
                             color: Colors.orangeAccent,
                           ),
                         ),
-                        Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                           child: StatCard(
                             title: 'Next event',
                             value: daysUntil == null

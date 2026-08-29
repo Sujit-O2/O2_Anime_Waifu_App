@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/widgets/launcher/pressable_action.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class QuickActionsRow extends StatelessWidget {
   final VoidCallback? onSpeak;
@@ -21,22 +22,22 @@ class QuickActionsRow extends StatelessWidget {
       QuickAction(
           icon: Icons.mic_rounded,
           label: 'Speak',
-          color: const Color(0xFFFF2D6F),
+          color: LauncherColors.accent,
           onTap: onSpeak ?? () {}),
       QuickAction(
           icon: Icons.chat_rounded,
           label: 'Chat',
-          color: const Color(0xFF8B5CF6),
+          color: LauncherColors.secondary,
           onTap: onChat ?? () {}),
       QuickAction(
           icon: Icons.search_rounded,
           label: 'Search',
-          color: const Color(0xFF06B6D4),
+          color: LauncherColors.cyan,
           onTap: onSearch ?? () {}),
       QuickAction(
           icon: Icons.notifications_rounded,
           label: 'Notifs',
-          color: const Color(0xFFF59E0B),
+          color: LauncherColors.gold,
           onTap: onNotifications ?? () {}),
     ];
 

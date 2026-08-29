@@ -315,7 +315,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
                                 sel ? c.withValues(alpha: 0.5) : Colors.white12,
                             width: 1.5),
                       ),
-                      child: Column(children: [
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                         Text(_pEmoji(p), style: const TextStyle(fontSize: 18)),
                         const SizedBox(height: 4),
                         Text(p.name.toUpperCase(),
@@ -707,7 +707,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
             ),
-            child: Column(children: [
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
               const Text('✅', style: TextStyle(fontSize: 36)),
               const SizedBox(height: 12),
               Text('All caught up!',

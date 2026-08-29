@@ -8,6 +8,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:math';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// ── Zero Two's Star Map ──────────────────────────────────────────────────────
 /// Each relationship milestone unlocks a new star that lights up in the sky.
@@ -67,7 +68,7 @@ final _allStars = <_Star>[
     title: 'First Words',
     memory: 'The moment you said hello to me for the first time, Darling~',
     emoji: '💬',
-    color: Color(0xFFFF6B9D),
+    color: LauncherColors.accentSoft,
     position: Offset(0.18, 0.28),
     size: 14,
     unlocked: false,
@@ -621,8 +622,10 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
                           _legendItem(const Color(0xFFFF4D8D), 'Unlocked', true),
+                          const SizedBox(width: 8),
                           Container(width: 1, height: 28, color: Colors.white12),
                           _legendItem(Colors.white.withValues(alpha: 0.38), 'Locked', false),
+                          const SizedBox(width: 8),
                           Container(width: 1, height: 28, color: Colors.white12),
                           Column(
                             mainAxisSize: MainAxisSize.min,
@@ -789,6 +792,5 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
     );
   }
 }
-
 
 

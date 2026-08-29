@@ -34,7 +34,7 @@ class _CosplayGuidePageState extends State<CosplayGuidePage> {
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               _buildHeader(tokens, theme),
               Expanded(

@@ -1,0 +1,72 @@
+import 'dart:async';
+
+enum LogLevel { debug, info, warn, error }
+
+class LogEntry {
+  final int id;
+  final DateTime time;
+  final LogLevel level;
+  final String tag;
+  final String message;
+  const LogEntry(this.id, this.time, this.level, this.tag, this.message);
+
+  String get levelLabel => level.name.toUpperCase();
+}
+
+/// In-app, always-on log buffer. AppLogger and the framework error handlers
+/// push here, so the whole app's logs are captured — including in release mode
+/// (where the console is normally silent). The viewer page renders [stream]
+/// live, and every hour the current buffer is rotated into [previous].
+class AppLog {
+  AppLog._();
+  static final AppLog instance = AppLog._();
+
+  static const int _maxLive = 3000;
+
+  final List<LogEntry> _live = [];
+  List<LogEntry> _previous = const [];
+
+  final _stream = StreamController<LogEntry>.broadcast();
+  final _rotation = StreamController<void>.broadcast();
+
+  int _id = 0;
+  Timer? _rotationTimer;
+
+  Stream<LogEntry> get stream => _stream.stream;
+  Stream<void> get rotationStream => _rotation.stream;
+
+  List<LogEntry> get live => List.unmodifiable(_live);
+  List<LogEntry> get previous => _previous;
+
+  void init() {
+    _rotationTimer?.cancel();
+    _rotationTimer = Timer.periodic(const Duration(hours: 1), (_) => _rotate());
+  }
+
+  void _rotate() {
+    _previous = List.from(_live);
+    _live
+      ..clear()
+      ..add(LogEntry(
+        _id++,
+        DateTime.now(),
+        LogLevel.info,
+        'AppLog',
+        'Hourly rotation: previous hour archived, live buffer cleared.',
+      ));
+    _rotation.add(null);
+  }
+
+  void record(LogLevel level, String tag, String message) {
+    final entry = LogEntry(_id++, DateTime.now(), level, tag, message);
+    _live.add(entry);
+    if (_live.length > _maxLive) _live.removeAt(0);
+    _stream.add(entry);
+  }
+
+  void clearLive() => _live.clear();
+  void clearAll() {
+    _live.clear();
+    _previous = const [];
+  }
+}

@@ -231,7 +231,7 @@ class _StudyTimerPageState extends State<StudyTimerPage> with TickerProviderStat
                   ),
                 ),
               ),
-              Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                 Text(_timeStr, style: GoogleFonts.outfit(color: Colors.white, fontSize: 52, fontWeight: FontWeight.w800, letterSpacing: -2)),
                 Text(_isBreak ? 'rest' : 'focus', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 13, letterSpacing: 2)),
               ]),
@@ -299,7 +299,7 @@ class _StudyTimerPageState extends State<StudyTimerPage> with TickerProviderStat
   Widget _statChip(String label, String value, Color color) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
     decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(20), border: Border.all(color: color.withValues(alpha: 0.3))),
-    child: Column(children: [
+    child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
       Text(value, style: GoogleFonts.outfit(color: color, fontSize: 18, fontWeight: FontWeight.w800)),
       Text(label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 10)),
     ]),

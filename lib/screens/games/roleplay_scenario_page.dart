@@ -307,7 +307,7 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
                   Border.all(color: Colors.pinkAccent.withValues(alpha: 0.25)),
             ),
             child:
-                Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
               Text(s.emoji, style: const TextStyle(fontSize: 38)),
               const SizedBox(height: 8),
               Text(s.title,

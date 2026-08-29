@@ -384,7 +384,8 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
                           color: V2Theme.primaryColor,
                         ),
                       ),
-                      Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                         child: StatCard(
                           title: 'Last Sync',
                           value: _lastSync == null ? 'Never' : 'Ready',
@@ -404,7 +405,8 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
                           color: Colors.amberAccent,
                         ),
                       ),
-                      Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                         child: StatCard(
                           title: 'Restore',
                           value: _restoring ? 'Live' : 'Idle',

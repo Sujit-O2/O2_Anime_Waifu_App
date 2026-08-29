@@ -8,7 +8,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 const String proactiveTaskName = 'proactiveAiCheckinTask';
 const String proactiveTaskUniqueName = 'proactive-ai-checkin';
@@ -72,7 +72,7 @@ void callbackDispatcher() {
 
       String apiUrl = prefs.getString('dev_api_url_override') ?? '';
       if (apiUrl.isEmpty) {
-        apiUrl = dotenv.env['API_URL'] ?? 'https://api.groq.com/openai/v1/chat/completions';
+        apiUrl = dotenv.env['API_URL'] ?? ApiConfig.groqChatUrl;
       }
 
       String systemOverride = prefs.getString('dev_system_query') ?? '';
@@ -94,7 +94,7 @@ void callbackDispatcher() {
                   'Content-Type': 'application/json'
                 },
                 body: jsonEncode({
-                  'model': 'llama-3.3-70b-versatile',
+                  'model': 'openai/gpt-oss-120b',
                   'messages': [
                     {'role': 'system', 'content': activeSysPrompt},
                     {'role': 'user', 'content': prompt}
@@ -228,6 +228,7 @@ FlutterLocalNotificationsPlugin get _flutterLocalNotificationsPlugin {
   return _notifPlugin!;
 }
 
+// ignore: unused_element
 Future<void> _showNotification(String message) async {
   final flutterLocalNotificationsPlugin = _flutterLocalNotificationsPlugin;
 
@@ -246,11 +247,12 @@ Future<void> _showNotification(String message) async {
   }
 
   const AndroidNotificationChannel channel = AndroidNotificationChannel(
-    'zero_two_checkin',
+    'zero_two_checkin_v2',
     'Zero Two Messages',
     description: 'Messages and check-ins from your waifu',
     importance: Importance.high,
     playSound: true,
+    sound: RawResourceAndroidNotificationSound('dar'),
     enableVibration: true,
     enableLights: true,
     ledColor: Color(0xFFFF0057),
@@ -280,11 +282,13 @@ Future<void> _showNotification(String message) async {
   }
 
   final androidDetails = AndroidNotificationDetails(
-    'zero_two_checkin',
+    'zero_two_checkin_v2',
     'Zero Two Messages',
     channelDescription: 'Messages and check-ins from your waifu',
     importance: Importance.max, // Changed to max importance for visual impact
     priority: Priority.high,
+    playSound: true,
+    sound: const RawResourceAndroidNotificationSound('dar'),
     color: const Color(0xFFFF4FA8),
     ledColor: const Color(0xFFFF4FA8),
     ledOnMs: 300,

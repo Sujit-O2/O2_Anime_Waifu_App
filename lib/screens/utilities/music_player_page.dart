@@ -93,7 +93,7 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
               ),
             ),
             SafeArea(
-              child: Column(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                 children: [
                   // ── Top bar ──────────────────────────────────────────────
                   Padding(

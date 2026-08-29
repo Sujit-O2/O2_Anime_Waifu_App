@@ -162,7 +162,8 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage> with SingleTi
                 color: V2Theme.primaryColor,
               ),
             ),
-            Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
               child: StatCard(
                 title: 'Wins',
                 value: '$_wins',
@@ -251,7 +252,7 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage> with SingleTi
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row( children: [
                       const Text('🌸', style: TextStyle(fontSize: 18)),
                       const SizedBox(width: 8),
                       Expanded(child: Container(
@@ -292,7 +293,7 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage> with SingleTi
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.4)),
               ),
-              child: Column(children: [
+              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                 Text(_zerotwoWins > _wins ? 'Fufu~ I guessed it! 🎉' : 'You win! I couldn\'t guess it~ 😤',
                     style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 12),

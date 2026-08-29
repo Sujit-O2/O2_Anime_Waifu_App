@@ -251,7 +251,8 @@ class _KaomojiPickerPageState extends State<KaomojiPickerPage>
                             color: V2Theme.primaryColor,
                           ),
                         ),
-                        Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                           child: StatCard(
                             title: 'Recent',
                             value: '${_recent.length}',
@@ -271,7 +272,8 @@ class _KaomojiPickerPageState extends State<KaomojiPickerPage>
                             color: Colors.orangeAccent,
                           ),
                         ),
-                        Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                           child: StatCard(
                             title: 'Category',
                             value: _selectedCategory,

@@ -96,7 +96,7 @@ class _LoveCalculatorPageState extends State<LoveCalculatorPage>
         child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(16),
-            child: Column(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
               children: [
                 _buildHeader(tokens, theme),
                 const SizedBox(height: 24),
@@ -177,7 +177,7 @@ class _LoveCalculatorPageState extends State<LoveCalculatorPage>
   Widget _nameField(String label, TextEditingController ctrl, Color color, AppDesignTokens tokens) {
     return GlassCard(
       padding: const EdgeInsets.all(4),
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           Text(label, style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
           TextField(
@@ -207,7 +207,7 @@ class _LoveCalculatorPageState extends State<LoveCalculatorPage>
               child: GlassCard(
                 glow: true,
                 glowColor: color,
-                child: Column(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                   children: [
                     SizedBox(
                       width: 140, height: 140,

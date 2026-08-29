@@ -67,7 +67,7 @@ class _SleepModePageState extends State<SleepModePage> {
             onPrimary: Colors.white,
           ),
         ),
-        child: child!,
+        child: child ?? const SizedBox.shrink(),
       ),
     );
     if (picked != null) {

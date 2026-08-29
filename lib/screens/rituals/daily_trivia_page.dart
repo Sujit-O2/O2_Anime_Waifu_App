@@ -118,7 +118,8 @@ class _DailyTriviaPageState extends State<DailyTriviaPage>
                   color: Colors.amberAccent,
                 ),
               ),
-              Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                 child: StatCard(
                   title: 'Question',
                   value: _questions.isEmpty ? '0' : '${_idx + 1}',

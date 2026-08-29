@@ -263,6 +263,7 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                               color: Colors.greenAccent,
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: StatCard(
                               title: 'Zero Two',
@@ -283,6 +284,7 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                               color: Colors.amberAccent,
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: StatCard(
                               title: 'Round',
@@ -369,7 +371,7 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
   Widget _buildArena() {
       return GlassCard(
           margin: EdgeInsets.zero,
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
               children: [
                   Text('ARENA', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13, fontWeight: FontWeight.bold, letterSpacing: 2)),
                   const SizedBox(height: 24),
@@ -377,7 +379,7 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                           // Player Choice
-                          Column(
+                          Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                               children: [
                                   Text('You', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
                                   const SizedBox(height: 12),

@@ -131,7 +131,7 @@ class _DownloadsPageState extends State<DownloadsPage>
       ],
       content: FadeTransition(
         opacity: _fadeCtrl,
-        child: Column(children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
           // ── Filter Chips ──
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
@@ -215,7 +215,7 @@ class _DownloadsPageState extends State<DownloadsPage>
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                 child: GlassCard(
                   margin: EdgeInsets.zero,
-                  child: Column(children: [
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                     Row(children: [
                       const Text('💾', style: TextStyle(fontSize: 14)),
                       const SizedBox(width: 6),
@@ -306,16 +306,19 @@ class _DownloadsPageState extends State<DownloadsPage>
   Widget _statCard(String emoji, String value, String label, Color color) =>
       Expanded(
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
           decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
               color: color.withValues(alpha: 0.05),
               border: Border.all(color: color.withValues(alpha: 0.15))),
-          child: Column(children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
             Text('$emoji $value',
                 style: GoogleFonts.outfit(
                     color: color, fontSize: 11, fontWeight: FontWeight.w700)),
             Text(label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 8)),
           ]),
         ),

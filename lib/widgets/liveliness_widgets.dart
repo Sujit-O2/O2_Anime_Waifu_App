@@ -1,4 +1,3 @@
-// ignore_for_file: use_build_context_synchronously
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -536,8 +535,11 @@ class ParticleOverlayState extends State<ParticleOverlay>
   @override
   void initState() {
     super.initState();
+    // #220: the controller is only used as a frame ticker (its value is never
+    // read), so a short 5s loop is enough — a 60s duration kept a very
+    // long-lived animation registered with the scheduler.
     _ctrl =
-        AnimationController(vsync: this, duration: const Duration(seconds: 60))
+        AnimationController(vsync: this, duration: const Duration(seconds: 5))
           ..addListener(_tick);
   }
 
@@ -829,18 +831,21 @@ class _EnhancedTypingIndicatorState extends State<EnhancedTypingIndicator>
 }
 
 /// ─────────────────────────────────────────────────────────────────────────────
-/// StreakBadge
+/// AnimatedStreakBadge
 ///
 /// Shows the current daily streak count. Animates on increment.
+///
+/// #219: renamed from `StreakBadge` to avoid clashing with the static
+/// `StreakBadge` in `premium_ui_kit.dart`.
 /// ─────────────────────────────────────────────────────────────────────────────
-class StreakBadge extends StatefulWidget {
+class AnimatedStreakBadge extends StatefulWidget {
   final int streak;
-  const StreakBadge({super.key, required this.streak});
+  const AnimatedStreakBadge({super.key, required this.streak});
   @override
-  State<StreakBadge> createState() => _StreakBadgeState();
+  State<AnimatedStreakBadge> createState() => _AnimatedStreakBadgeState();
 }
 
-class _StreakBadgeState extends State<StreakBadge>
+class _AnimatedStreakBadgeState extends State<AnimatedStreakBadge>
     with SingleTickerProviderStateMixin {
   late AnimationController _ctrl;
   late Animation<double> _scaleAnim;
@@ -858,7 +863,7 @@ class _StreakBadgeState extends State<StreakBadge>
   }
 
   @override
-  void didUpdateWidget(StreakBadge old) {
+  void didUpdateWidget(AnimatedStreakBadge old) {
     super.didUpdateWidget(old);
     if (old.streak != widget.streak) _ctrl.forward(from: 0);
   }
@@ -969,6 +974,7 @@ class _MessageReactionBarState extends State<MessageReactionBar>
               onTap: () {
                 HapticFeedback.mediumImpact();
                 widget.onReact(emoji);
+                if (!mounted) return;
                 Navigator.pop(context);
               },
               child: Transform.scale(

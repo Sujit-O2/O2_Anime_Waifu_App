@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
 
 class SmartSearchWidget extends StatefulWidget {
@@ -119,9 +120,9 @@ class _SmartSearchWidgetState extends State<SmartSearchWidget> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
-          color: const Color(0xFF06B6D4).withValues(alpha: 0.15),
+          color: LauncherColors.cyan.withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: const Color(0xFF06B6D4).withValues(alpha: 0.3), width: 0.5),
+          border: Border.all(color: LauncherColors.cyan.withValues(alpha: 0.3), width: 0.5),
         ),
         child: Text(label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.8), fontSize: 10)),
       ),

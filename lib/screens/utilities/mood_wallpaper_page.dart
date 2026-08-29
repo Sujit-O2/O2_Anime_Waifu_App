@@ -90,7 +90,7 @@ class _MoodWallpaperPageState extends State<MoodWallpaperPage>
         child: SafeArea(
           child: Stack(
             children: [
-              Column(
+              Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                 children: [
                   _buildHeader(tokens, theme),
                   _buildPreview(tokens, colors),
@@ -206,7 +206,7 @@ class _MoodWallpaperPageState extends State<MoodWallpaperPage>
                   border: Border.all(color: selected ? c : tokens.outline),
                   boxShadow: selected ? [BoxShadow(color: c.withValues(alpha: 0.3), blurRadius: 12, spreadRadius: 2)] : null,
                 ),
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                   Text(m['emoji'] as String, style: TextStyle(fontSize: selected ? 26 : 20)),
                   Text(m['name'] as String, style: GoogleFonts.outfit(color: selected ? Colors.white : tokens.textMuted, fontSize: 9, fontWeight: FontWeight.w600)),
                 ]),

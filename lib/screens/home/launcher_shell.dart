@@ -4,6 +4,7 @@ import 'package:anime_waifu/screens/launcher/app_drawer_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// LauncherShell wraps the O2 Launcher home, existing chat, and settings
 /// into a bottom-tab navigation shell with animated transitions.
@@ -195,7 +196,7 @@ class _BottomNavBar extends StatelessWidget {
             ),
             border: Border(
               top: BorderSide(
-                color: const Color(0xFF8B5CF6).withValues(alpha: 0.08),
+                color: LauncherColors.secondary.withValues(alpha: 0.08),
                 width: 0.5,
               ),
             ),
@@ -211,14 +212,14 @@ class _BottomNavBar extends StatelessWidget {
                     label: 'Home',
                     isSelected: currentIndex == 0,
                     onTap: () => onTap(0),
-                    activeColor: const Color(0xFFFF2D6F),
+                    activeColor: LauncherColors.accent,
                   ),
                   _NavItem(
                     icon: Icons.chat_bubble_rounded,
                     label: 'Chat',
                     isSelected: currentIndex == 1,
                     onTap: () => onTap(1),
-                    activeColor: const Color(0xFF8B5CF6),
+                    activeColor: LauncherColors.secondary,
                   ),
                 ],
               ),
@@ -242,7 +243,7 @@ class _NavItem extends StatelessWidget {
     required this.label,
     required this.isSelected,
     required this.onTap,
-    this.activeColor = const Color(0xFFFF2D6F),
+    this.activeColor = LauncherColors.accent,
   });
 
   @override

@@ -85,11 +85,12 @@ class ProactiveEngineService {
     await _notif.initialize(settings: initSettings);
 
     const AndroidNotificationChannel channel = AndroidNotificationChannel(
-      'zero_two_checkin',
+      'zero_two_checkin_v2',
       'Zero Two Messages',
       description: 'Proactive messages from Zero Two',
       importance: Importance.max, // Matching AndroidNotificationDetails
       playSound: true,
+      sound: RawResourceAndroidNotificationSound('dar'),
       enableVibration: true,
       enableLights: true,
       ledColor: Color(0xFFFF4FA8), // Using the accent color for LED
@@ -271,10 +272,13 @@ class ProactiveEngineService {
         body: msg,
         notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
-          'zero_two_checkin',            'Zero Two Messages',
+            'zero_two_checkin_v2',
+            'Zero Two Messages',
             channelDescription: 'Proactive messages from Zero Two',
             importance: Importance.max,
             priority: Priority.high,
+            playSound: true,
+            sound: const RawResourceAndroidNotificationSound('dar'),
             icon: '@drawable/ic_stat_waifu',
             color: const Color(0xFFFF4FA8),
             largeIcon: _cachedLargeIcon != null ? ByteArrayAndroidBitmap(_cachedLargeIcon!) : null,

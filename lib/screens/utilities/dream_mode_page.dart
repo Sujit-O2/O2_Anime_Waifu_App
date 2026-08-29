@@ -227,7 +227,7 @@ class _DreamModePageState extends State<DreamModePage>
         opacity: _fadeCtrl,
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
-          child: Column(children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
             // ── Hero Card ──
             AnimatedEntry(
               index: 1,
@@ -324,7 +324,7 @@ class _DreamModePageState extends State<DreamModePage>
             if (_visibleDreams.isEmpty && !_generating)
               Padding(
                   padding: const EdgeInsets.all(40),
-                  child: Column(children: [
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                     const Icon(Icons.nightlight_round, color: Colors.deepPurpleAccent, size: 48),
                     const SizedBox(height: 12),
                     Text('No dreams yet...',
@@ -351,7 +351,7 @@ class _DreamModePageState extends State<DreamModePage>
         child: GlassCard(
           margin: EdgeInsets.zero,
           glow: true,
-          child: Column(children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
             const Icon(Icons.nightlight_round, color: Colors.deepPurpleAccent, size: 52),
             const SizedBox(height: 12),
             Text('Her Dreams',
@@ -392,7 +392,7 @@ class _DreamModePageState extends State<DreamModePage>
               borderRadius: BorderRadius.circular(12),
               color: color.withValues(alpha: 0.06),
               border: Border.all(color: color.withValues(alpha: 0.2))),
-          child: Column(children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
             Text(emoji, style: const TextStyle(fontSize: 16)),
             Text(value,
                 style: GoogleFonts.outfit(

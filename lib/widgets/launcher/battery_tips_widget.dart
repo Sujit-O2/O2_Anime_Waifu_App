@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
 
 /// BatteryTipsWidget — Shows battery info and smart tips with premium glass UI.
@@ -41,8 +42,8 @@ class _BatteryTipsWidgetState extends State<BatteryTipsWidget> {
     if (_batteryInfo.level < 0) return Colors.white54;
     if (_batteryInfo.isCharging) return const Color(0xFF10B981);
     if (_batteryInfo.level > 50) return const Color(0xFF10B981);
-    if (_batteryInfo.level > 20) return const Color(0xFFF59E0B);
-    return const Color(0xFFEF4444);
+    if (_batteryInfo.level > 20) return LauncherColors.gold;
+    return LauncherColors.red;
   }
 
   @override

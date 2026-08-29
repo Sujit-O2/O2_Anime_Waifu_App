@@ -324,7 +324,7 @@ class _VirtualDatePageState extends State<VirtualDatePage>
         ),
 
         SafeArea(
-          child: Column(children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
             // Header
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -419,7 +419,7 @@ class _VirtualDatePageState extends State<VirtualDatePage>
                   border: Border.all(
                       color: Colors.pinkAccent.withValues(alpha: 0.4)),
                 ),
-                child: Column(children: [
+                child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                   const Text('💕', style: TextStyle(fontSize: 40)),
                   const SizedBox(height: 12),
                   Text('Date Complete!',

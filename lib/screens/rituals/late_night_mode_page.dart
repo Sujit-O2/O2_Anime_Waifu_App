@@ -220,7 +220,8 @@ class _LateNightModePageState extends State<LateNightModePage> {
                         color: V2Theme.primaryColor,
                       ),
                     ),
-                    Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                       child: StatCard(
                         title: 'Window',
                         value:
@@ -241,7 +242,8 @@ class _LateNightModePageState extends State<LateNightModePage> {
                         color: Colors.orangeAccent,
                       ),
                     ),
-                    Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                       child: StatCard(
                         title: 'Sleep Reminders',
                         value: _sleepReminder ? 'On' : 'Off',

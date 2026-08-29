@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:anime_waifu/widgets/particle_effects_engine.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// AI PHOTO ANIME-IFIER
@@ -104,7 +105,7 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
                   child: child,
                 ),
               ),
-              child: Column(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                 children: [
                   // Header
                   Padding(
@@ -515,11 +516,11 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
                         builder: (ctx) => Container(
                           margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF1A1025),
+                            color: LauncherColors.surface,
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: SafeArea(
-                            child: Column(
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 ListTile(

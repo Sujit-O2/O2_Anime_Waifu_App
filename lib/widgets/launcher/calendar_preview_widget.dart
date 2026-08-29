@@ -44,10 +44,10 @@ class _CalendarPreviewWidgetState extends State<CalendarPreviewWidget> {
           end: Alignment.bottomRight,
         ),
       ),
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+            
             children: [
               IconButton(icon: const Icon(Icons.chevron_left), onPressed: () {
                 setState(() => _focusedDay = DateTime(_focusedDay.year, _focusedDay.month - 1, 1));

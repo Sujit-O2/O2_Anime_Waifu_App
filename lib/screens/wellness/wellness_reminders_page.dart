@@ -49,9 +49,6 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
 
   Future<void> _load() async {
     final prefs = PrefsCache.instance;
-    if (!mounted) {
-      return;
-    }
     if (!mounted) return;
     setState(() {
       _hydration = prefs.getBool('reminders_hydration') ?? false;

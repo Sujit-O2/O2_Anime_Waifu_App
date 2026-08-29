@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// PomodoroTimerWidget — Premium compact pomodoro timer with gradient ring.
 class PomodoroTimerWidget extends StatefulWidget {
@@ -127,14 +128,14 @@ class _PomodoroTimerWidgetState extends State<PomodoroTimerWidget>
   }
 
   Color get _accent => _isBreak
-      ? const Color(0xFF06B6D4)
-      : const Color(0xFFFF2D6F);
+      ? LauncherColors.cyan
+      : LauncherColors.accent;
 
   @override
   Widget build(BuildContext context) {
     return PremiumGlassCard(
       accentColor: _accent,
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           // Header
           Row(
@@ -261,8 +262,8 @@ class _PomodoroTimerWidgetState extends State<PomodoroTimerWidget>
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: _isBreak
-                          ? [const Color(0xFF06B6D4), const Color(0xFF0891B2)]
-                          : [const Color(0xFFFF2D6F), const Color(0xFFE11D48)],
+                          ? [LauncherColors.cyan, const Color(0xFF0891B2)]
+                          : [LauncherColors.accent, const Color(0xFFE11D48)],
                     ),
                     shape: BoxShape.circle,
                     boxShadow: [

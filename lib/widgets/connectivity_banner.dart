@@ -4,6 +4,8 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'package:anime_waifu/l10n/app_localizations.dart';
+
 /// A sleek connectivity banner that appears when the device goes offline.
 /// Slides in from the top with a smooth animation and auto-dismisses
 /// when the connection is restored.
@@ -90,6 +92,7 @@ class _ConnectivityBannerState extends State<ConnectivityBanner>
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Stack(
       children: [
         Positioned(
@@ -106,16 +109,16 @@ class _ConnectivityBannerState extends State<ConnectivityBanner>
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
                   color: _isOffline
-                      ? const Color(0xCC2D1B1B)
-                      : const Color(0xCC2D1020),
+                      ? colors.errorContainer.withValues(alpha: 0.92)
+                      : colors.secondaryContainer.withValues(alpha: 0.92),
                   border: Border.all(
                     color: _isOffline
-                        ? Colors.redAccent.withValues(alpha: 0.4)
-                        : Colors.pinkAccent.withValues(alpha: 0.5),
+                        ? colors.error.withValues(alpha: 0.5)
+                        : colors.secondary.withValues(alpha: 0.5),
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: (_isOffline ? Colors.redAccent : Colors.pinkAccent)
+                      color: (_isOffline ? colors.error : colors.secondary)
                           .withValues(alpha: 0.2),
                       blurRadius: 16,
                       spreadRadius: 0,
@@ -128,17 +131,20 @@ class _ConnectivityBannerState extends State<ConnectivityBanner>
                       _isOffline
                           ? Icons.wifi_off_rounded
                           : Icons.wifi_rounded,
-                      color: _isOffline ? Colors.redAccent : Colors.pinkAccent,
+                      color: _isOffline ? colors.error : colors.secondary,
                       size: 18,
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
+                        // #233: localized connection messages.
                         _isOffline
-                            ? 'No internet connection — using offline mode'
-                            : 'Back online ✨',
+                            ? AppLocalizations.of(context).offlineModeBanner
+                            : AppLocalizations.of(context).backOnline,
                         style: GoogleFonts.outfit(
-                          color: Colors.white,
+                          color: _isOffline
+                              ? colors.onErrorContainer
+                              : colors.onSecondaryContainer,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -150,10 +156,13 @@ class _ConnectivityBannerState extends State<ConnectivityBanner>
                           final online = results.any((r) => r != ConnectivityResult.none);
                           _setOffline(!online);
                         }),
-                        child: const Icon(
-                          Icons.refresh_rounded,
-                          color: Colors.white54,
-                          size: 18,
+                        child: Semantics(
+                          label: 'Retry connection',
+                          child: Icon(
+                            Icons.refresh_rounded,
+                            color: colors.onSurfaceVariant,
+                            size: 18,
+                          ),
                         ),
                       ),
                   ],

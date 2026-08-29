@@ -129,16 +129,19 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
     if (other is! AppDesignTokens) {
       return this;
     }
+    // TODO(#248) Fix Color.lerp force unwrap — lerp can return null if both
+    // colors are null (or in some edge cases). Use fallback to `this` color
+    // to avoid runtime exception from `!`.
     return AppDesignTokens(
-      panel: Color.lerp(panel, other.panel, t)!,
-      panelElevated: Color.lerp(panelElevated, other.panelElevated, t)!,
-      panelMuted: Color.lerp(panelMuted, other.panelMuted, t)!,
-      outline: Color.lerp(outline, other.outline, t)!,
-      outlineStrong: Color.lerp(outlineStrong, other.outlineStrong, t)!,
-      textMuted: Color.lerp(textMuted, other.textMuted, t)!,
-      textSoft: Color.lerp(textSoft, other.textSoft, t)!,
-      onSurface: Color.lerp(onSurface, other.onSurface, t)!,
-      tertiary: Color.lerp(tertiary, other.tertiary, t)!,
+      panel: Color.lerp(panel, other.panel, t) ?? panel,
+      panelElevated: Color.lerp(panelElevated, other.panelElevated, t) ?? panelElevated,
+      panelMuted: Color.lerp(panelMuted, other.panelMuted, t) ?? panelMuted,
+      outline: Color.lerp(outline, other.outline, t) ?? outline,
+      outlineStrong: Color.lerp(outlineStrong, other.outlineStrong, t) ?? outlineStrong,
+      textMuted: Color.lerp(textMuted, other.textMuted, t) ?? textMuted,
+      textSoft: Color.lerp(textSoft, other.textSoft, t) ?? textSoft,
+      onSurface: Color.lerp(onSurface, other.onSurface, t) ?? onSurface,
+      tertiary: Color.lerp(tertiary, other.tertiary, t) ?? tertiary,
       heroGradient: LinearGradient(
         begin: heroGradient.begin,
         end: heroGradient.end,
@@ -150,7 +153,7 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
                 ? index
                 : other.heroGradient.colors.length - 1],
             t,
-          )!,
+          ) ?? heroGradient.colors[index],
         ),
       ),
       glassGradient: LinearGradient(
@@ -164,41 +167,66 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
                 ? index
                 : other.glassGradient.colors.length - 1],
             t,
-          )!,
+          ) ?? glassGradient.colors[index],
         ),
       ),
-      shadowColor: Color.lerp(shadowColor, other.shadowColor, t)!,
-      glowColor: Color.lerp(glowColor, other.glowColor, t)!,
-      radiusCard: _lerp(radiusCard, other.radiusCard, t),
-      radiusButton: _lerp(radiusButton, other.radiusButton, t),
-      radiusTile: _lerp(radiusTile, other.radiusTile, t),
-      radiusSmall: _lerp(radiusSmall, other.radiusSmall, t),
-      padCard: _lerp(padCard, other.padCard, t),
-      padTile: _lerp(padTile, other.padTile, t),
-      padButtonV: _lerp(padButtonV, other.padButtonV, t),
-      gapIcon: _lerp(gapIcon, other.gapIcon, t),
-      spaceSection: _lerp(spaceSection, other.spaceSection, t),
+      shadowColor: Color.lerp(shadowColor, other.shadowColor, t) ?? shadowColor,
+      glowColor: Color.lerp(glowColor, other.glowColor, t) ?? glowColor,
+      radiusCard: _ThemeLerp.lerp(radiusCard, other.radiusCard, t),
+      radiusButton: _ThemeLerp.lerp(radiusButton, other.radiusButton, t),
+      radiusTile: _ThemeLerp.lerp(radiusTile, other.radiusTile, t),
+      radiusSmall: _ThemeLerp.lerp(radiusSmall, other.radiusSmall, t),
+      padCard: _ThemeLerp.lerp(padCard, other.padCard, t),
+      padTile: _ThemeLerp.lerp(padTile, other.padTile, t),
+      padButtonV: _ThemeLerp.lerp(padButtonV, other.padButtonV, t),
+      gapIcon: _ThemeLerp.lerp(gapIcon, other.gapIcon, t),
+      spaceSection: _ThemeLerp.lerp(spaceSection, other.spaceSection, t),
     );
   }
 }
 
-double _lerp(double a, double b, double t) => a + (b - a) * t;
+/// #275: keeping the interpolation helper off the global top-level namespace
+/// by nesting it in a private utility class.
+class _ThemeLerp {
+  const _ThemeLerp._();
+  static double lerp(double a, double b, double t) => a + (b - a) * t;
+}
 
 extension AppThemeContext on BuildContext {
   AppDesignTokens get appTokens {
+    // #249: only the theme-extension lookup can fail; catch the narrow
+    // exception type it can throw rather than a blanket `Exception`.
     try {
-      final theme = Theme.of(this);
-      final tokens = theme.extension<AppDesignTokens>();
+      final tokens = Theme.of(this).extension<AppDesignTokens>();
       if (tokens != null) return tokens;
-    } catch (e) {
-      debugPrint('appTokens error: $e');
+    } on FlutterError {
+      // Theme not ready (e.g. before MaterialApp mounts) — fall back quietly.
     }
     return AppDesignTokens.fallback();
   }
 }
 
-class _ThemeSeed {
-  const _ThemeSeed({
+// ============================================================
+//   MOOD PALETTE — single source of truth for waifu mood colors
+//   (used by WaifuMood in services/ai_personalization/personality_engine.dart)
+// ============================================================
+
+/// Accent colors for each waifu mood. Kept here with the rest of the theme
+/// constants so services never hardcode brand colors (#176).
+class MoodColors {
+  const MoodColors._();
+
+  static const Color happy = Color(0xFF56D364);
+  static const Color playful = Color(0xFFFFD700);
+  static const Color clingy = Color(0xFFFF4FA8);
+  static const Color jealous = Color(0xFFFF6B35);
+  static const Color cold = Color(0xFF79C0FF);
+  static const Color guarded = Color(0xFFBB52FF);
+  static const Color sad = Color(0xFF607D8B);
+  static const Color sleepy = Color(0xFF455A64);
+}
+
+class _ThemeSeed {  const _ThemeSeed({
     required this.primary,
     required this.secondary,
     required this.background,
@@ -786,19 +814,19 @@ class AppThemes {
         space: 1,
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: const Color(0xE6200010),
+        backgroundColor: colorScheme.surfaceContainerHighest,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
           side: BorderSide(
-            color: Colors.pinkAccent.withValues(alpha: 0.35),
+            color: colorScheme.primary.withValues(alpha: 0.35),
           ),
         ),
         contentTextStyle: textTheme.bodyMedium?.copyWith(
-          color: Colors.white,
+          color: colorScheme.onSurface,
           fontWeight: FontWeight.w600,
         ),
-        actionTextColor: Colors.pinkAccent,
+        actionTextColor: colorScheme.primary,
         elevation: 8,
       ),
       // Modern dialog theme
@@ -886,7 +914,7 @@ class AppThemes {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: effectivePrimary,
-          foregroundColor: Colors.white,
+          foregroundColor: colorScheme.onPrimary,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
           shape: RoundedRectangleBorder(
@@ -898,7 +926,7 @@ class AppThemes {
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: Colors.white.withValues(alpha: 0.06),
+        backgroundColor: colorScheme.surfaceContainerHighest,
         selectedColor: effectivePrimary.withValues(alpha: 0.22),
         disabledColor: onSurface.withValues(alpha: 0.04),
         side: BorderSide(color: outline.withValues(alpha: 0.25)),

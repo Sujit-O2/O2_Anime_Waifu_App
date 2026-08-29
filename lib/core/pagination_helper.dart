@@ -16,6 +16,7 @@ class PaginationHelper<T> {
   bool _hasPreviousPage = false;
   List<T> _currentPage = [];
   int _pageSize = AppLimits.pageSize;
+  int _currentPageIndex = 0;
 
   PaginationHelper({
     required this.collectionName,
@@ -36,6 +37,7 @@ class PaginationHelper<T> {
       _firstDocument = null;
       _hasNextPage = true;
       _hasPreviousPage = false;
+      _currentPageIndex = 0;
 
       return await _fetchPage(
         constraints: constraints,
@@ -154,14 +156,20 @@ class PaginationHelper<T> {
         }
       }
 
-      // Update pagination state
+      // Update pagination state — track page index correctly (fix #8)
       if (_currentPage.isNotEmpty) {
         _firstDocument = snapshot.docs[0];
         _lastDocument = snapshot.docs[resultCount - 1];
         _hasNextPage = hasMore;
-        _hasPreviousPage = startAfter == null && endBefore == null
-            ? false
-            : true; // Simplified logic
+        // Fix inverted _hasPreviousPage by tracking _currentPageIndex
+        if (startAfter != null) {
+          _currentPageIndex++;
+        } else if (endBefore != null) {
+          _currentPageIndex = (_currentPageIndex - 1).clamp(0, 999999);
+        } else {
+          // First page — index stays 0 (reset handled in getFirstPage/reset)
+        }
+        _hasPreviousPage = _currentPageIndex > 0;
       }
 
       if (kDebugMode) {
@@ -212,6 +220,7 @@ class PaginationHelper<T> {
     _hasNextPage = true;
     _hasPreviousPage = false;
     _currentPage = [];
+    _currentPageIndex = 0;
   }
 
   /// Get pagination info

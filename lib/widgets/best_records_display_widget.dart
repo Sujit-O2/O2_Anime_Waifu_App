@@ -5,6 +5,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// Displays lifetime records and high scores across the app.
 class BestRecordsDisplay extends StatefulWidget {
@@ -153,8 +155,13 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
 
   Widget _buildFull(BuildContext context, {required Key key}) {
     final records = _records ?? _emptyRecords;
-    final width = MediaQuery.sizeOf(context).width;
-    final useGrid = width >= 560;
+    // #120: Responsive via LayoutBuilder — replaces MediaQuery width check
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        final useGrid = width >= 560;
+        final isNarrow = width < 360;
+        final horizontalPadding = isNarrow ? 12.0 : 16.0;
 
     final sections = [
       _RecordSection(
@@ -244,16 +251,18 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
       ),
     ];
 
+    final tokens = context.appTokens;
     return RefreshIndicator(
       key: key,
-      color: Colors.pinkAccent,
-      backgroundColor: const Color(0xFF17111E),
+      color: Theme.of(context).colorScheme.primary,
+      // #212: pull background from theme tokens instead of a literal color.
+      backgroundColor: tokens.panelElevated,
       onRefresh: () => _loadBestRecords(showLoading: false),
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(
           parent: BouncingScrollPhysics(),
         ),
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        padding: EdgeInsets.fromLTRB(horizontalPadding, 16, horizontalPadding, 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -266,6 +275,8 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
           ],
         ),
       ),
+    );
+      },
     );
   }
 
@@ -300,9 +311,9 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
                   '$totalWins wins tracked across games and milestones',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.outfit(
+                  style: (Theme.of(context).textTheme.bodySmall ?? GoogleFonts.outfit()).copyWith(
                     color: Colors.white.withValues(alpha: 0.62),
-                    fontSize: 12,
+                    fontSize: Theme.of(context).textTheme.bodySmall?.fontSize ?? 12,
                   ),
                 ),
               ],
@@ -328,9 +339,9 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
             const SizedBox(width: 8),
             Text(
               section.title,
-              style: GoogleFonts.outfit(
+              style: (Theme.of(context).textTheme.labelMedium ?? GoogleFonts.outfit()).copyWith(
                 color: Colors.white.withValues(alpha: 0.68),
-                fontSize: 12,
+                fontSize: Theme.of(context).textTheme.labelMedium?.fontSize ?? 12,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -375,9 +386,9 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
             child: Text(
               label,
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.outfit(
+              style: (Theme.of(context).textTheme.bodySmall ?? GoogleFonts.outfit()).copyWith(
                 color: Colors.white.withValues(alpha: 0.7),
-                fontSize: 12,
+                fontSize: Theme.of(context).textTheme.bodySmall?.fontSize ?? 12,
               ),
             ),
           ),
@@ -387,9 +398,9 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
               value,
               textAlign: TextAlign.end,
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.outfit(
+              style: (Theme.of(context).textTheme.bodySmall ?? GoogleFonts.outfit()).copyWith(
                 color: color,
-                fontSize: 12,
+                fontSize: Theme.of(context).textTheme.bodySmall?.fontSize ?? 12,
                 fontWeight: FontWeight.w800,
               ),
             ),
@@ -400,7 +411,8 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
   }
 
   TextStyle _titleStyle(double size) {
-    return GoogleFonts.outfit(
+    final base = Theme.of(context).textTheme.titleMedium ?? GoogleFonts.outfit(color: Colors.white);
+    return base.copyWith(
       color: Colors.white,
       fontSize: size,
       fontWeight: FontWeight.w900,
@@ -410,7 +422,7 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
   BoxDecoration _cardDecoration(Color accent) {
     return BoxDecoration(
       borderRadius: BorderRadius.circular(14),
-      color: const Color(0xFF0D0D1A).withValues(alpha: 0.72),
+      color: LauncherColors.surfaceDark.withValues(alpha: 0.72),
       border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       boxShadow: [
         BoxShadow(
@@ -464,9 +476,9 @@ class _RecordTile extends StatelessWidget {
                     data.label,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.outfit(
+                    style: (Theme.of(context).textTheme.labelMedium ?? GoogleFonts.outfit()).copyWith(
                       color: Colors.white.withValues(alpha: 0.72),
-                      fontSize: 12,
+                      fontSize: Theme.of(context).textTheme.labelMedium?.fontSize ?? 12,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -474,9 +486,9 @@ class _RecordTile extends StatelessWidget {
                 if (progress != null)
                   Text(
                     '${(progress * 100).round()}%',
-                    style: GoogleFonts.outfit(
+                    style: (Theme.of(context).textTheme.labelSmall ?? GoogleFonts.outfit()).copyWith(
                       color: data.color.withValues(alpha: 0.9),
-                      fontSize: 11,
+                      fontSize: Theme.of(context).textTheme.labelSmall?.fontSize ?? 11,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -487,9 +499,9 @@ class _RecordTile extends StatelessWidget {
               data.value,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: GoogleFonts.outfit(
+              style: (Theme.of(context).textTheme.titleMedium ?? GoogleFonts.outfit()).copyWith(
                 color: data.color,
-                fontSize: 15,
+                fontSize: Theme.of(context).textTheme.titleMedium?.fontSize ?? 15,
                 fontWeight: FontWeight.w900,
               ),
             ),
@@ -562,7 +574,7 @@ class _RecordsLoading extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
-        color: const Color(0xFF0D0D1A).withValues(alpha: 0.72),
+        color: LauncherColors.surfaceDark.withValues(alpha: 0.72),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       child: const SizedBox(

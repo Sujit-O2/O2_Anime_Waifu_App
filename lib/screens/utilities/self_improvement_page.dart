@@ -347,7 +347,8 @@ class _SelfImprovementPageState extends State<SelfImprovementPage>
                         value: '$totalStreak days',
                         icon: Icons.local_fire_department,
                         color: Colors.orange)),
-                Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                     child: StatCard(
                         title: 'Goals Done',
                         value: '$completedGoals/$totalGoals',
@@ -367,8 +368,10 @@ class _SelfImprovementPageState extends State<SelfImprovementPage>
                   .copyWith(borderRadius: BorderRadius.circular(16)),
               child: Row(children: [
                 Expanded(child: _buildTab('Habits', 0)),
-                Expanded(child: _buildTab('Goals', 1)),
-                Expanded(child: _buildTab('All', 2)),
+                          const SizedBox(width: 8),
+                          Expanded(child: _buildTab('Goals', 1)),
+                          const SizedBox(width: 8),
+                          Expanded(child: _buildTab('All', 2)),
               ]))),
     );
   }

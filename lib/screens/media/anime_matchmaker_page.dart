@@ -263,12 +263,17 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
 
   Widget _statCard(String label, String value, Color color) {
     return GlassCard(
-      margin: EdgeInsets.zero,
+      margin: const EdgeInsets.all(4),
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           Text(
             value,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: GoogleFonts.outfit(
               color: color,
               fontSize: 16,
@@ -278,6 +283,9 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
           const SizedBox(height: 4),
           Text(
             label,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10),
           ),
         ],

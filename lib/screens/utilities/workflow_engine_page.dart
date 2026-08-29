@@ -210,7 +210,7 @@ class _WorkflowEnginePageState extends State<WorkflowEnginePage> {
               border:
                   Border.all(color: c.withValues(alpha: isActive ? 0.4 : 0.12)),
             ),
-            child: Column(children: [
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
               // Header
               ListTile(
                 title: Text(w['name'],

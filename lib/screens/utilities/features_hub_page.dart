@@ -203,6 +203,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 // ─── Hub category model ──────────────────────────────────────────────────────
 class _HubCategory {
@@ -300,11 +301,14 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
   late List<_HubCategory> _categories;
   String _query = '';
   late TextEditingController _searchCtrl;
+  late ScrollController _scrollController;
+  final Map<int, GlobalKey> _categoryKeys = {};
 
   @override
   void initState() {
     super.initState();
     _searchCtrl = TextEditingController();
+    _scrollController = ScrollController();
     final rng = Random(42);
     _petals = List.generate(
         18,
@@ -334,6 +338,7 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
   void dispose() {
     _searchCtrl.dispose();
     _sakuraCtrl.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -762,7 +767,7 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
           title: 'Extras',
           emoji: '🌸',
           description: 'Fun extras, Zero Two lore, and more',
-          color: const Color(0xFFFF6B9D),
+          color: LauncherColors.accentSoft,
           items: [
             _HubItem(
                 label: 'ZT Facts',
@@ -1297,8 +1302,24 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
 
       ];
 
-  void _toggle(int idx) =>
-      setState(() => _expandedIdx = _expandedIdx == idx ? null : idx);
+  void _toggle(int idx) {
+    final willOpen = _expandedIdx != idx;
+    setState(() => _expandedIdx = willOpen ? idx : null);
+    if (willOpen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final key = _categoryKeys[idx];
+        if (key?.currentContext != null) {
+          Scrollable.ensureVisible(
+            key!.currentContext!,
+            duration: const Duration(milliseconds: 380),
+            curve: Curves.easeOutCubic,
+            alignment: 0.05,
+            alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
+          );
+        }
+      });
+    }
+  }
 
   Future<void> _restoreHubPrefs() async {
     final prefs = PrefsCache.instance;
@@ -1395,10 +1416,13 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
           ),
 
           SafeArea(
-            child: Column(children: [
-              // Premium Header
+            top: false,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
+              // Tight top offset — previously 60 caused large gap. Main hides global AppBar for hub.
+              SizedBox(height: MediaQuery.paddingOf(context).top + 12),
+              // Premium Header — compacted padding to reduce top gap
               Container(
-                padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
@@ -1412,7 +1436,7 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                     end: Alignment.bottomCenter,
                   ),
                 ),
-                child: Column(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                   children: [
                     Row(children: [
                       IconButton(
@@ -1496,12 +1520,12 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                       ),
                     ]),
 
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 10),
 
                     // ═══ IMPROVED SEARCH BAR ═══
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 8),
+                          horizontal: 8, vertical: 6),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(24),
                         gradient: LinearGradient(
@@ -1617,10 +1641,11 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                 ),
               ),
 
-              // Scrollable overview + category list
+              // Scrollable overview + category list — tightened
               Expanded(
                 child: ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+                  controller: _scrollController,
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
                   addRepaintBoundaries: true,
                   cacheExtent: 800,
                   itemCount: 2 +
@@ -1635,7 +1660,7 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                         visibleItems: visibleItems,
                       );
                     }
-                    if (index == 1) return const SizedBox(height: 12);
+                    if (index == 1) return const SizedBox(height: 8);
                     if (visibleCategories.isEmpty) {
                       return const EmptyState(
                         icon: Icons.search_off_rounded,
@@ -1665,8 +1690,8 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
     return AnimatedEntry(
       index: 0,
       child: GlassCard(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1694,10 +1719,12 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
     final theme = Theme.of(context);
     final tokens = context.appTokens;
 
+    final key = _categoryKeys.putIfAbsent(idx, () => GlobalKey());
     return AnimatedContainer(
+      key: key,
       duration: const Duration(milliseconds: 400),
       curve: Curves.easeOutCubic,
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
         gradient: LinearGradient(
@@ -1756,12 +1783,12 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
               splashColor: cat.color.withValues(alpha: 0.1),
               highlightColor: cat.color.withValues(alpha: 0.05),
               child: Padding(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(14),
                 child: Row(children: [
-                  // Premium emoji container
+                  // Premium emoji container — compacted
                   Container(
-                    width: 56,
-                    height: 56,
+                    width: 48,
+                    height: 48,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: LinearGradient(
@@ -1788,11 +1815,11 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                     ),
                     child: Center(
                       child:
-                          Text(cat.emoji, style: const TextStyle(fontSize: 24)),
+                          Text(cat.emoji, style: const TextStyle(fontSize: 20)),
                     ),
                   ),
 
-                  const SizedBox(width: 16),
+                  const SizedBox(width: 12),
 
                   // Content section
                   Expanded(
@@ -1805,7 +1832,7 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                                     ? cat.color
                                     : theme.colorScheme.onSurface,
                                 fontWeight: FontWeight.w800,
-                                fontSize: 18,
+                                fontSize: 16,
                                 letterSpacing: 0.5)),
                         const SizedBox(height: 4),
                         Text(cat.description,
@@ -1869,8 +1896,8 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
               alignment: Alignment.topCenter,
               child: isOpen
                   ? Container(
-                      margin: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-                      padding: const EdgeInsets.all(16),
+                      margin: const EdgeInsets.fromLTRB(10, 0, 10, 12),
+                      padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         color: tokens.panelMuted.withValues(alpha: 0.6),
                         borderRadius: BorderRadius.circular(16),
@@ -1879,7 +1906,7 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                           width: 1,
                         ),
                       ),
-                      child: Column(children: [
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                         Container(
                           height: 1,
                           decoration: BoxDecoration(
@@ -1892,16 +1919,16 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
                             ),
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 10),
                         GridView.builder(
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           gridDelegate:
                               const SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: 3,
-                            mainAxisSpacing: 12,
-                            crossAxisSpacing: 12,
-                            childAspectRatio: 0.9,
+                            mainAxisSpacing: 8,
+                            crossAxisSpacing: 8,
+                            childAspectRatio: 0.92,
                           ),
                           itemCount: cat.items.length,
                           itemBuilder: (ctx, j) {

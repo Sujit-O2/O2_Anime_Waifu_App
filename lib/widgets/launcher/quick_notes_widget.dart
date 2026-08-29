@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// QuickNotesWidget — Sticky-note style widget with premium glass UI.
 class QuickNotesWidget extends StatefulWidget {
@@ -85,12 +86,12 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
                   width: 22,
                   height: 22,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF59E0B).withValues(alpha: 0.12),
+                    color: LauncherColors.gold.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Icon(
                     Icons.sticky_note_2_rounded,
-                    color: const Color(0xFFF59E0B).withValues(alpha: 0.8),
+                    color: LauncherColors.gold.withValues(alpha: 0.8),
                     size: 13,
                   ),
                 ),
@@ -125,7 +126,7 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
                       ),
                       child: Icon(
                         _isEditing ? Icons.check_rounded : Icons.edit_rounded,
-                        color: const Color(0xFFF59E0B).withValues(alpha: 0.7),
+                        color: LauncherColors.gold.withValues(alpha: 0.7),
                         size: 13,
                       ),
                     ),

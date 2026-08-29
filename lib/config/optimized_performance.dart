@@ -1,6 +1,12 @@
-import 'dart:async';
+import 'dart:io' show Platform;
+
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
+import 'package:flutter/rendering.dart' show debugProfilePaintsEnabled;
+
+// #261/#292: Debouncer/Throttler live in lib/utils/o2_async_utils.dart. The
+// duplicate copies that used to be defined here were removed; this re-export
+// keeps existing `optimized_performance.dart` imports working.
+export 'package:anime_waifu/utils/o2_async_utils.dart' show Debouncer, Throttler;
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// PERFORMANCE OPTIMIZATION CONFIG
@@ -53,10 +59,7 @@ class PerformanceConfig {
 
   /// Initialize performance optimizations
   static void initialize() {
-    // Set image cache size
-    PaintingBinding.instance.imageCache.maximumSize = imageCacheCount;
-    PaintingBinding.instance.imageCache.maximumSizeBytes =
-        imageCacheSize * 1024 * 1024;
+    configureImageCache();
 
     // Enable performance optimizations
     debugProfilePaintsEnabled = false;
@@ -74,14 +77,30 @@ class PerformanceConfig {
     return const FadeUpwardsPageTransitionsBuilder();
   }
 
-  /// Check if device can handle heavy animations
-  static bool canHandleHeavyAnimations(BuildContext context) {
+  /// Device capability tier, derived from CPU core count and screen workload.
+  ///
+  /// #254: pixel count alone is misleading — a cheap high-resolution phone has
+  /// *more* pixels but less CPU/GPU headroom than a flagship. Core count is a
+  /// cheap, sync proxy for the device tier and is combined with the render
+  /// workload below.
+  static DeviceTier deviceTier(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     final pixelRatio = MediaQuery.devicePixelRatioOf(context);
-    final totalPixels = size.width * size.height * pixelRatio;
+    final totalPixels = size.width * size.height * pixelRatio * pixelRatio;
+    final cores = Platform.numberOfProcessors;
 
-    // Devices with > 2M pixels can handle heavy animations
-    return totalPixels > 2000000;
+    // Accessibility/battery setting always wins.
+    if (MediaQuery.disableAnimationsOf(context)) return DeviceTier.low;
+
+    if (cores <= 4) return DeviceTier.low;
+    if (cores >= 8 && totalPixels <= 6000000) return DeviceTier.high;
+    if (cores >= 8) return DeviceTier.medium;
+    return totalPixels <= 3000000 ? DeviceTier.medium : DeviceTier.low;
+  }
+
+  /// Check if device can handle heavy animations.
+  static bool canHandleHeavyAnimations(BuildContext context) {
+    return deviceTier(context) != DeviceTier.low;
   }
 
   /// Get adaptive blur sigma based on device capability
@@ -91,9 +110,27 @@ class PerformanceConfig {
 
   /// Get adaptive particle count based on device capability
   static int getAdaptiveParticleCount(BuildContext context) {
-    return canHandleHeavyAnimations(context) ? maxParticles : maxParticles ~/ 2;
+    switch (deviceTier(context)) {
+      case DeviceTier.high:
+        return maxParticles;
+      case DeviceTier.medium:
+        return (maxParticles * 0.7).round();
+      case DeviceTier.low:
+        return maxParticles ~/ 2;
+    }
+  }
+
+  // ── Image cache (single source of truth — see #244) ─────────────────────
+  /// Applies the image-cache limits declared above to the running engine.
+  static void configureImageCache() {
+    PaintingBinding.instance.imageCache.maximumSize = imageCacheCount;
+    PaintingBinding.instance.imageCache.maximumSizeBytes =
+        imageCacheSize * 1024 * 1024;
   }
 }
+
+/// Coarse device capability buckets used for adaptive effects (#254).
+enum DeviceTier { low, medium, high }
 
 /// Optimized RepaintBoundary wrapper
 class OptimizedRepaintBoundary extends StatelessWidget {
@@ -133,15 +170,21 @@ class OptimizedAnimatedBuilder extends StatelessWidget {
   }
 }
 
-/// Lazy loading wrapper for expensive widgets
+/// Lazy loading wrapper for expensive widgets.
+///
+/// #265: the initial placeholder delay was a fixed 100ms, which wastes frames
+/// on capable devices and still janks on weak ones. The default is now derived
+/// from the device capability [DeviceTier] so fast devices mount the child
+/// almost immediately while low-tier devices get a longer grace period. The
+/// [delay] can still be overridden for callers that know better.
 class LazyLoadWidget extends StatefulWidget {
   final Widget child;
-  final Duration delay;
+  final Duration? delay;
 
   const LazyLoadWidget({
     super.key,
     required this.child,
-    this.delay = const Duration(milliseconds: 100),
+    this.delay,
   });
 
   @override
@@ -151,10 +194,26 @@ class LazyLoadWidget extends StatefulWidget {
 class _LazyLoadWidgetState extends State<LazyLoadWidget> {
   bool _loaded = false;
 
+  Duration get _delay {
+    final override = widget.delay;
+    if (override != null) return override;
+    // `context` is available once initState runs, but deviceTier needs a
+    // context; fall back to a medium delay if not yet mounted.
+    if (!mounted) return const Duration(milliseconds: 60);
+    switch (PerformanceConfig.deviceTier(context)) {
+      case DeviceTier.high:
+        return Duration.zero;
+      case DeviceTier.medium:
+        return const Duration(milliseconds: 60);
+      case DeviceTier.low:
+        return const Duration(milliseconds: 120);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
-    Future.delayed(widget.delay, () {
+    Future.delayed(_delay, () {
       if (mounted) setState(() => _loaded = true);
     });
   }
@@ -198,43 +257,5 @@ class OptimizedListView extends StatelessWidget {
         );
       },
     );
-  }
-}
-
-/// Debouncer for expensive operations
-class Debouncer {
-  final Duration delay;
-  Timer? _timer;
-
-  Debouncer({this.delay = const Duration(milliseconds: 300)});
-
-  void call(VoidCallback action) {
-    _timer?.cancel();
-    _timer = Timer(delay, action);
-  }
-
-  void dispose() {
-    _timer?.cancel();
-  }
-}
-
-/// Throttler for rate-limiting operations
-class Throttler {
-  final Duration interval;
-  DateTime? _lastCall;
-
-  Throttler({this.interval = const Duration(milliseconds: 300)});
-
-  bool canCall() {
-    final now = DateTime.now();
-    if (_lastCall == null || now.difference(_lastCall!) >= interval) {
-      _lastCall = now;
-      return true;
-    }
-    return false;
-  }
-
-  void call(VoidCallback action) {
-    if (canCall()) action();
   }
 }

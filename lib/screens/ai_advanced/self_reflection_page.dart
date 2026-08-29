@@ -99,8 +99,10 @@ class _SelfReflectionPageState extends State<SelfReflectionPage> {
                   index: 1,
                   child: Row(children: [
                     Expanded(child: StatCard(title: 'Observations', value: '${_observations.length}', icon: Icons.visibility_rounded, color: primary)),
-                    Expanded(child: StatCard(title: 'Insights', value: _behaviourBlock.isNotEmpty ? 'Ready' : 'None', icon: Icons.insights_rounded, color: Colors.amberAccent)),
-                    Expanded(child: StatCard(title: 'Status', value: _observations.isEmpty ? 'Watching' : 'Active', icon: Icons.psychology_rounded, color: Colors.lightGreenAccent)),
+                          const SizedBox(width: 8),
+                          Expanded(child: StatCard(title: 'Insights', value: _behaviourBlock.isNotEmpty ? 'Ready' : 'None', icon: Icons.insights_rounded, color: Colors.amberAccent)),
+                          const SizedBox(width: 8),
+                          Expanded(child: StatCard(title: 'Status', value: _observations.isEmpty ? 'Watching' : 'Active', icon: Icons.psychology_rounded, color: Colors.lightGreenAccent)),
                   ]),
                 ),
                 const SizedBox(height: 12),

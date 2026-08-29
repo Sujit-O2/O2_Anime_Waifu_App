@@ -5,6 +5,9 @@ import 'dart:ui';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
+// ignore: unnecessary_import — RenderBox needed for visibility check
+import 'package:flutter/rendering.dart' show RenderBox;
+import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/widgets/waifu_background.dart';
@@ -70,6 +73,10 @@ class V2Storage {
 class V2Theme {
   V2Theme._();
 
+  // TODO(#37): Hardcoded legacy colors — prefer AppDesignTokens via BuildContext.
+  // Keep consts for backward compat (used in const contexts), but expose
+  // themed getters that delegate to AppDesignTokens when BuildContext is available.
+  // New code should use primaryColorOf(context) / surfaceDarkOf(context) etc.
   static const Color primaryColor = Color(0xFFFF5B7F);
   static const Color secondaryColor = Color(0xFF5FE2FF);
   static const Color accentColor = Color(0xFFFFC857);
@@ -77,6 +84,16 @@ class V2Theme {
   static const Color surfaceLight = Color(0xFF141E2D);
   static const Color darkGlass = Color(0x66202A3D);
   static const Color borderGlow = Color(0x33FFFFFF);
+
+  /// Themed accessors — prefer over hardcoded consts when BuildContext is available.
+  /// These delegate to [AppDesignTokens] (via context.appTokens) or Theme.
+  static Color primaryColorOf(BuildContext context) => context.appTokens.tertiary;
+  static Color secondaryColorOf(BuildContext context) => context.appTokens.tertiary.withValues(alpha: 0.85);
+  static Color accentColorOf(BuildContext context) => Theme.of(context).colorScheme.tertiary;
+  static Color surfaceDarkOf(BuildContext context) => Theme.of(context).scaffoldBackgroundColor;
+  static Color surfaceLightOf(BuildContext context) => context.appTokens.panelElevated;
+  static Color darkGlassOf(BuildContext context) => context.appTokens.panel.withValues(alpha: 0.40);
+  static Color borderGlowOf(BuildContext context) => context.appTokens.outline;
 
   static const LinearGradient primaryGradient = LinearGradient(
     begin: Alignment.topLeft,
@@ -169,12 +186,12 @@ class _AnimatedEntryState extends State<AnimatedEntry> {
   @override
   void initState() {
     super.initState();
+    // #56: Guard timer callback with mounted check to avoid setState after disposal.
     _timer = Timer(
       Duration(milliseconds: 70 * widget.index),
       () {
-        if (mounted) {
-          setState(() => _visible = true);
-        }
+        if (!mounted) return;
+        setState(() => _visible = true);
       },
     );
   }
@@ -182,6 +199,7 @@ class _AnimatedEntryState extends State<AnimatedEntry> {
   @override
   void dispose() {
     _timer?.cancel();
+    _timer = null;
     super.dispose();
   }
 
@@ -741,7 +759,7 @@ class PremiumLoadingState extends StatelessWidget {
         margin: const EdgeInsets.all(24),
         padding: const EdgeInsets.all(22),
         glow: true,
-        child: Column(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Stack(
@@ -826,7 +844,7 @@ class PremiumErrorState extends StatelessWidget {
       child: GlassCard(
         margin: const EdgeInsets.all(24),
         padding: const EdgeInsets.all(22),
-        child: Column(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Container(
@@ -902,6 +920,7 @@ class StatCard extends StatefulWidget {
 
 class _StatCardState extends State<StatCard> with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  bool _hasAnimated = false;
 
   @override
   void initState() {
@@ -910,7 +929,30 @@ class _StatCardState extends State<StatCard> with SingleTickerProviderStateMixin
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
-    _controller.forward();
+    // #47: Defer animation until widget is actually visible (post-frame + route check).
+    // Previously animation started unconditionally in initState even when off-screen.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeStartAnimation());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_hasAnimated) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _maybeStartAnimation());
+    }
+  }
+
+  void _maybeStartAnimation() {
+    if (!mounted || _hasAnimated) return;
+    // Only animate when route is current / widget is in visible tree.
+    // ModalRoute check covers tab/page visibility; fallback to mounted check.
+    final route = ModalRoute.of(context);
+    if (route != null && !route.isCurrent) return;
+    // Ensure render object is attached and has size (visible in viewport).
+    final obj = context.findRenderObject();
+    if (obj is RenderBox && (!obj.hasSize || obj.size.isEmpty)) return;
+    _hasAnimated = true;
+    if (mounted) _controller.forward();
   }
 
   @override
@@ -931,10 +973,11 @@ class _StatCardState extends State<StatCard> with SingleTickerProviderStateMixin
       child: FadeTransition(
         opacity: CurvedAnimation(parent: _controller, curve: Curves.easeOut),
         child: GlassCard(
-          margin: EdgeInsets.zero,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          margin: const EdgeInsets.all(4),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
               Container(
                 width: 36,
@@ -948,9 +991,10 @@ class _StatCardState extends State<StatCard> with SingleTickerProviderStateMixin
               const SizedBox(height: 8),
               Text(
                 widget.value,
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   color: theme.colorScheme.onSurface,
-                  fontSize: 17,
+                  fontSize: 16,
                   fontWeight: FontWeight.w800,
                 ),
                 maxLines: 1,
@@ -959,6 +1003,7 @@ class _StatCardState extends State<StatCard> with SingleTickerProviderStateMixin
               const SizedBox(height: 2),
               Text(
                 widget.title,
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   color: tokens.textMuted,
                   fontSize: 11,
@@ -1181,62 +1226,81 @@ class FeaturePageV2 extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              // Header
+              // BEAST Header — glass pill, never compressed
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-                child: Row(
-                  children: <Widget>[
-                    GestureDetector(
-                      onTap: onBack,
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: tokens.panelMuted,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: tokens.outlineStrong,
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [tokens.panel.withValues(alpha: 0.92), tokens.panelElevated.withValues(alpha: 0.78)],
+                    ),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.14), width: 0.9),
+                    boxShadow: [
+                      BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.08), blurRadius: 18, spreadRadius: -8, offset: const Offset(0, 8)),
+                      BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 14, spreadRadius: -10),
+                    ],
+                  ),
+                  child: Row(
+                    children: <Widget>[
+                      GestureDetector(
+                        onTap: onBack,
+                        child: Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [theme.colorScheme.primary.withValues(alpha: 0.14), theme.colorScheme.primary.withValues(alpha: 0.06)],
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.18), width: 0.8),
                           ),
-                        ),
-                        child: Icon(
-                          Icons.arrow_back_ios_new,
-                          color: tokens.textMuted,
-                          size: 16,
+                          child: Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            color: Colors.white.withValues(alpha: 0.85),
+                            size: 18,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: theme.colorScheme.onSurface,
-                              fontSize: 16,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 1.5,
-                            ),
-                          ),
-                          if (subtitle != null)
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: <Widget>[
                             Text(
-                              subtitle!,
+                              title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: tokens.textSoft,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
+                              style: GoogleFonts.outfit(
+                                color: theme.colorScheme.onSurface,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.4,
                               ),
                             ),
-                        ],
+                            if (subtitle != null)
+                              Text(
+                                subtitle!,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.outfit(
+                                  color: tokens.textMuted,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
-                    ),
-                    if (actions != null) ...actions!,
-                  ],
+                      if (actions != null) ...[
+                        const SizedBox(width: 8),
+                        ...actions!,
+                      ],
+                    ],
+                  ),
                 ),
               ),
               // Content

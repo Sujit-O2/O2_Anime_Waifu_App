@@ -4,6 +4,7 @@ import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/user_profile/relationship_progression_service.dart';
 import 'package:anime_waifu/services/ai_personalization/mood_service.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class ConversationContextWidget extends StatefulWidget {
   const ConversationContextWidget({super.key});
@@ -63,7 +64,7 @@ class _ConversationContextWidgetState
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
                     colors: [
-                      Color(0xFF06B6D4),
+                      LauncherColors.cyan,
                       Color(0xFF0EA5E9),
                     ],
                   ),
@@ -107,7 +108,7 @@ class _ConversationContextWidgetState
   Widget _contextRow(IconData icon, String label, String value) {
     return Row(
       children: [
-        Icon(icon, size: 14, color: const Color(0xFF06B6D4)),
+        Icon(icon, size: 14, color: LauncherColors.cyan),
         const SizedBox(width: 8),
         Text(label,
             style: GoogleFonts.outfit(

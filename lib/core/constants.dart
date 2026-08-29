@@ -2,6 +2,7 @@
 /// Centralizes all magic strings and configuration values
 library;
 
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -86,6 +87,9 @@ class PrefsKeys {
   // Alarm
   static const String alarmTriggered = 'alarm_triggered';
 
+  // City & location — user-configurable via Defaults
+  static const String defaultCityPrefs = 'flutter.default_city';
+
   // AI Personality
   static const String aiPersonalityPrompt = 'ai_personality_prompt';
   static const String autoLearningPrefs = 'auto_learning_prefs';
@@ -93,6 +97,11 @@ class PrefsKeys {
   // Memory Architecture
   static const String memoryStackData = 'memory_stack_data';
   static const String knowledgeGraphData = 'knowledge_graph_data';
+
+  // Health Dashboard
+  static const String stepsGoal = 'health_steps_goal_v1';
+  static const String hydrationGoalMl = 'health_hydration_goal_v1';
+  static const String calorieGoalKcal = 'health_calorie_goal_v1';
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -105,19 +114,37 @@ class ApiConfig {
   static const Duration sttTimeout = Duration(seconds: 10);
   static const Duration wakeVerificationTimeout = Duration(seconds: 6);
 
-  static const String defaultApiUrl =
-      'https://api.groq.com/openai/v1/chat/completions';
-  static const String defaultModel = 'openai/gpt-oss-120b';
-  static const String brevoApiUrl = 'https://api.brevo.com/v3/smtp/email';
-  static const String openWeatherApiUrl =
-      'https://api.openweathermap.org/data/2.5/weather';
-  static const String safebooruApiUrl = 'https://safebooru.org/index.php';
+  // TODO(#31): Move API URLs to .env / remote config — getters read dotenv.env with hardcoded fallback.
+  // Allows overriding per-environment via .env: GROQ_API_URL, GROQ_MODEL, BREVO_API_URL, etc.
+  static String get defaultApiUrl => groqChatUrl;
 
-  // Fallback models for retry logic
+  // #305: single source of truth for Groq endpoints so the host isn't
+  // copy-pasted across 15+ files.
+  static String get groqBaseUrl =>
+      (dotenv.env['GROQ_API_URL'] ?? 'https://api.groq.com/openai/v1')
+          .replaceFirst(RegExp(r'/chat/completions\$'), '');
+  static String get groqChatUrl => '$groqBaseUrl/chat/completions';
+  static String get groqSpeechUrl => '$groqBaseUrl/audio/speech';
+  static String get groqTranscriptionUrl => '$groqBaseUrl/audio/transcriptions';
+
+  static String get defaultModel =>
+      dotenv.env['GROQ_MODEL'] ?? 'openai/gpt-oss-120b';
+  static String get brevoApiUrl =>
+      dotenv.env['BREVO_API_URL'] ?? 'https://api.brevo.com/v3/smtp/email';
+  static String get openWeatherApiUrl =>
+      dotenv.env['OPENWEATHER_API_URL'] ?? 'https://api.openweathermap.org/data/2.5/weather';
+  static String get safebooruApiUrl =>
+      dotenv.env['SAFEBOORU_API_URL'] ?? 'https://safebooru.org/index.php';
+
+  // Fallback models for retry logic — 120b first as default beast
   static const List<String> fallbackModels = [
     'openai/gpt-oss-120b',
-    'llama-3.3-70b-versatile',
+    'openai/gpt-oss-20b',
+    'meta-llama/llama-4-maverick-17b-128e-instruct',
     'meta-llama/llama-4-scout-17b-16e-instruct',
+    'llama-3.3-70b-versatile',
+    'qwen/qwen3-32b',
+    'moonshotai/kimi-k2-instruct',
   ];
 }
 
@@ -183,7 +210,29 @@ class Defaults {
   // Configure these in .env — do not hardcode personal emails
   static const String defaultEmail = '';
   static const String defaultSenderEmail = '';
-  static const String defaultCity = 'Bhubaneswar';
+  // #29: defaultCity is now configurable via SharedPreferences/PrefsCache.
+  // Read with fallback so existing code stays compatible. Use setDefaultCity() to persist.
+  static const String _fallbackCity = 'Bhubaneswar';
+  static String get defaultCity {
+    // Also respect .env override if provided (DEFAULT_CITY)
+    final envCity = dotenv.env['DEFAULT_CITY']?.trim();
+    if (envCity != null && envCity.isNotEmpty) return envCity;
+    try {
+      final stored = PrefsCache.instance.getString(PrefsKeys.defaultCityPrefs);
+      if (stored != null && stored.trim().isNotEmpty) return stored.trim();
+    } catch (_) {
+      // PrefsCache not yet initialized or no stored value — fall back
+    }
+    return _fallbackCity;
+  }
+
+  /// Persist user's preferred city for [defaultCity] getter.
+  static Future<void> setDefaultCity(String city) async {
+    try {
+      await PrefsCache.instance.setString(PrefsKeys.defaultCityPrefs, city.trim());
+    } catch (_) {}
+  }
+
   static const String defaultPersona = 'Default';
   static const String defaultVoiceModel = 'english';
   static const String defaultSttProvider = 'groq';
@@ -230,6 +279,35 @@ class RegexPatterns {
   static const String usernameRegex = r'^[a-zA-Z0-9_]{3,20}$';
   static const String phoneRegex = r'^\+?[\d\s-]{10,}$';
   static const String urlRegex = r'^https?:\/\/[\w\-]+(\.[\w\-]+)+[/#?]?.*$';
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// ASSET PATHS
+// ═══════════════════════════════════════════════════════════════════════════
+
+/// Bundled asset paths.
+///
+/// #221: use these constants instead of repeating string literals — a typo in
+/// a literal only shows up at runtime (as a silent `errorBuilder` fallback).
+/// Every path here is registered under `assets/img/` in `pubspec.yaml`.
+class AppAssets {
+  const AppAssets._();
+
+  /// Zero Two portrait — used for avatars and hero images.
+  static const String waifuPortrait = 'assets/img/z2s.jpg';
+
+  /// Alternate portrait.
+  static const String waifuPortraitAlt = 'assets/img/z12.jpg';
+
+  /// App logo / icon source.
+  static const String appLogo = 'assets/img/logi.jpg';
+
+  /// Default chat/scene backgrounds.
+  static const String background = 'assets/img/bg.jpg';
+  static const String backgroundAlt = 'assets/img/bg2.jpg';
+
+  /// Notification large icon.
+  static const String notificationIcon = 'assets/img/front.png';
 }
 
 /// Cached SharedPreferences singleton — avoids repeated disk reads.

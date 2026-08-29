@@ -1,3 +1,5 @@
+// TODO(#304): Duplicate file — canonical is lib/screens/social/gratitude_journal_page.dart
+// This copy in screens/utilities is deprecated; use the social version.
 import 'dart:async' show unawaited;
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
@@ -200,7 +202,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
             color: Color(0xFF12101E),
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               Row(children: [
                 IconButton(
@@ -308,7 +310,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
                       return GestureDetector(
                         onTap: () => setBS(() => itemsCtrl.add(TextEditingController())),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
                           child: Row(
                             children: [
                               Icon(Icons.add_circle_outline_rounded,
@@ -431,7 +433,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
       ],
       content: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 80),
-        child: Column(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
           children: [
             // Stats
             Row(
@@ -449,7 +451,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
               GestureDetector(
                 onTap: _addEntry,
                 child: GlassCard(
-                  child: Column(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                     children: [
                       const Text('☀️', style: TextStyle(fontSize: 32)),
                       const SizedBox(height: 8),
@@ -579,14 +581,20 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
   Widget _statCard(String label, String value, Color color) {
     return Expanded(
       child: GlassCard(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Column(
-          children: [
+        margin: const EdgeInsets.all(4),
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
             Text(value,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.outfit(
                     color: color, fontSize: 16, fontWeight: FontWeight.w800)),
             const SizedBox(height: 2),
             Text(label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
           ],
         ),

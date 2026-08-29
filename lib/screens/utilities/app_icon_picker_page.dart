@@ -207,7 +207,8 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
                                 color: V2Theme.primaryColor,
                               ),
                             ),
-                            Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                               child: StatCard(
                                 title: 'Live Aliases',
                                 value: '$liveCount',
@@ -227,7 +228,8 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
                                 color: Colors.orangeAccent,
                               ),
                             ),
-                            Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                               child: StatCard(
                                 title: 'Active',
                                 value: _icons

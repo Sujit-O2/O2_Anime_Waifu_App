@@ -305,7 +305,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
               border: Border.all(
                   color: Colors.white.withValues(alpha: 0.06)),
             ),
-            child: Column(children: [
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
               const Text('📬', style: TextStyle(fontSize: 48)),
               const SizedBox(height: 16),
               Text('No emails analyzed yet',
@@ -490,7 +490,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
               border: Border.all(
                   color: Colors.white.withValues(alpha: 0.06)),
             ),
-            child: Column(children: [
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
               const Text('✅', style: TextStyle(fontSize: 48)),
               const SizedBox(height: 16),
               Text('No action items',
@@ -597,7 +597,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
               border: Border.all(
                   color: Colors.white.withValues(alpha: 0.06)),
             ),
-            child: Column(children: [
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
               const Text('💬', style: TextStyle(fontSize: 48)),
               const SizedBox(height: 16),
               Text('No suggested replies',
