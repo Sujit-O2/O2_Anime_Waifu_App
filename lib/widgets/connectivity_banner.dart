@@ -4,6 +4,8 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'package:anime_waifu/l10n/app_localizations.dart';
+
 /// A sleek connectivity banner that appears when the device goes offline.
 /// Slides in from the top with a smooth animation and auto-dismisses
 /// when the connection is restored.
@@ -134,9 +136,10 @@ class _ConnectivityBannerState extends State<ConnectivityBanner>
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
+                        // #233: localized connection messages.
                         _isOffline
-                            ? 'No internet connection — using offline mode'
-                            : 'Back online ✨',
+                            ? AppLocalizations.of(context).offlineModeBanner
+                            : AppLocalizations.of(context).backOnline,
                         style: GoogleFonts.outfit(
                           color: Colors.white,
                           fontSize: 12,

@@ -288,4 +288,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get waifuSubtitleNight => 'ما زلت مستيقظاً يا عزيزي؟';
+
+  @override
+  String get offlineModeBanner =>
+      'لا يوجد اتصال بالإنترنت — يتم استخدام وضع عدم الاتصال';
+
+  @override
+  String get backOnline => 'تم استعادة الاتصال ✨';
 }

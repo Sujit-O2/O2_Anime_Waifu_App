@@ -570,8 +570,21 @@ class _ParticleEffectsPainter extends CustomPainter {
     required this.animValue,
   });
 
-  static Path? _sakuraPath;
-  static Path? _petalPath;
+  // #238: immutable, eagerly-built shapes. Previously these were nullable
+  // mutable statics lazily filled inside paint() — shared mutable state across
+  // every painter instance. The geometry never changes, so a `static final`
+  // path is both cheaper than per-instance allocation and thread-safe.
+  static final Path _sakuraPath = Path()
+    ..moveTo(0, -1.5)
+    ..cubicTo(1.2, -1.5, 1.0, 1.0, 0, 2.0)
+    ..cubicTo(-1.0, 1.0, -1.2, -1.5, 0, -1.5)
+    ..close();
+
+  static final Path _petalPath = Path()
+    ..moveTo(0, -2)
+    ..cubicTo(1.5, -1, 1.5, 1, 0, 2)
+    ..cubicTo(-1.5, 1, -1.5, -1, 0, -2)
+    ..close();
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -618,30 +631,20 @@ class _ParticleEffectsPainter extends CustomPainter {
   }
 
   void _drawSakura(Canvas canvas, _Particle p) {
-    _sakuraPath ??= Path()
-        ..moveTo(0, -1.5)
-        ..cubicTo(1.2, -1.5, 1.0, 1.0, 0, 2.0)
-        ..cubicTo(-1.0, 1.0, -1.2, -1.5, 0, -1.5)
-        ..close();
     final fadeOpacity = p.life < 30 ? (p.life / 30) : 1.0;
     final paint = Paint()..style = PaintingStyle.fill..color = color.withValues(alpha: p.opacity * fadeOpacity);
     canvas.save();
     canvas.scale(p.size * 0.7);
-    canvas.drawPath(_sakuraPath!, paint);
+    canvas.drawPath(_sakuraPath, paint);
     canvas.restore();
   }
 
   void _drawPetal(Canvas canvas, _Particle p) {
-    _petalPath ??= Path()
-        ..moveTo(0, -2)
-        ..cubicTo(1.5, -1, 1.5, 1, 0, 2)
-        ..cubicTo(-1.5, 1, -1.5, -1, 0, -2)
-        ..close();
     final fadeOpacity = p.life < 30 ? (p.life / 30) : 1.0;
     final paint = Paint()..style = PaintingStyle.fill..color = color.withValues(alpha: p.opacity * fadeOpacity);
     canvas.save();
     canvas.scale(p.size * 0.6);
-    canvas.drawPath(_petalPath!, paint);
+    canvas.drawPath(_petalPath, paint);
     canvas.restore();
   }
 

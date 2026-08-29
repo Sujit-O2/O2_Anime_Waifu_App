@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 import 'package:anime_waifu/services/ai_personalization/proactive_ai_service.dart';
 import 'package:flutter/material.dart';
@@ -190,6 +192,16 @@ class _InnerThoughtsManagerState extends State<InnerThoughtsManager> {
   String _thought = '';
   bool _visible = false;
 
+  /// #234: hold the auto-hide timer so it can be cancelled on dispose (and
+  /// restarted when a new thought arrives) instead of leaking a `Future.delayed`.
+  Timer? _hideTimer;
+
+  @override
+  void dispose() {
+    _hideTimer?.cancel();
+    super.dispose();
+  }
+
   void showThought() {
     // #204: Guard against singleton not yet initialized
     if (!PersonalityEngine.instance.isReady) {
@@ -202,10 +214,13 @@ class _InnerThoughtsManagerState extends State<InnerThoughtsManager> {
       _thought = t;
       _visible = true;
     });
-    Future.delayed(const Duration(seconds: 4), hide);
+    _hideTimer?.cancel();
+    _hideTimer = Timer(const Duration(seconds: 4), hide);
   }
 
   void hide() {
+    _hideTimer?.cancel();
+    _hideTimer = null;
     if (mounted) setState(() => _visible = false);
   }
 

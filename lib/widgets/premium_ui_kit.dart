@@ -7,6 +7,34 @@ import 'package:anime_waifu/config/app_themes.dart';
 /// PREMIUM UI KIT — Production-Ready Components
 /// ═══════════════════════════════════════════════════════════════════════════
 
+/// Cached typography for the kit.
+///
+/// #239: `GoogleFonts.outfit(...)` performs a font-family lookup and allocates
+/// a fresh [TextStyle] on *every* call. The kit renders many labels per frame,
+/// so the base style is resolved once and reused via `copyWith`.
+class KitTypography {
+  const KitTypography._();
+
+  /// Base Outfit style — resolved lazily on first use, then cached forever.
+  static final TextStyle outfit = GoogleFonts.outfit();
+
+  /// Convenience: base style with the given overrides.
+  static TextStyle style({
+    Color? color,
+    double? fontSize,
+    FontWeight? fontWeight,
+    double? letterSpacing,
+    double? height,
+  }) =>
+      outfit.copyWith(
+        color: color,
+        fontSize: fontSize,
+        fontWeight: fontWeight,
+        letterSpacing: letterSpacing,
+        height: height,
+      );
+}
+
 /// Premium Glass Card with optimized blur and proper hit-testing
 class GlassCard extends StatelessWidget {
   final Widget child;
@@ -128,6 +156,12 @@ class PremiumButton extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
   final double? width;
 
+  /// #231: label typography is configurable instead of a fixed 14 / w700.
+  /// Falls back to `theme.textTheme.labelLarge` and then to the kit defaults.
+  final double? fontSize;
+  final FontWeight? fontWeight;
+  final TextStyle? textStyle;
+
   const PremiumButton({
     super.key,
     required this.text,
@@ -138,7 +172,13 @@ class PremiumButton extends StatelessWidget {
     this.isDestructive = false,
     this.padding,
     this.width,
+    this.fontSize,
+    this.fontWeight,
+    this.textStyle,
   });
+
+  static const double _defaultFontSize = 14;
+  static const FontWeight _defaultFontWeight = FontWeight.w700;
 
   @override
   Widget build(BuildContext context) {
@@ -221,10 +261,18 @@ class PremiumButton extends StatelessWidget {
                 if (text.isNotEmpty)
                   Text(
                     text,
-                    style: GoogleFonts.outfit(
+                    style: (textStyle ??
+                            theme.textTheme.labelLarge ??
+                            KitTypography.outfit)
+                        .copyWith(
                       color: foregroundColor,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                      fontSize: fontSize ??
+                          textStyle?.fontSize ??
+                          theme.textTheme.labelLarge?.fontSize ??
+                          _defaultFontSize,
+                      fontWeight: fontWeight ??
+                          textStyle?.fontWeight ??
+                          _defaultFontWeight,
                       letterSpacing: 0.3,
                       height: 1.2,
                     ),
@@ -285,7 +333,7 @@ class PremiumTextField extends StatelessWidget {
       onChanged: onChanged,
       onSubmitted: onSubmitted,
       enabled: enabled,
-      style: GoogleFonts.outfit(
+      style: KitTypography.style(
         color: theme.colorScheme.onSurface,
         fontSize: 14,
         fontWeight: FontWeight.w500,
@@ -330,16 +378,16 @@ class PremiumTextField extends StatelessWidget {
             width: 1.6,
           ),
         ),
-        hintStyle: GoogleFonts.outfit(
+        hintStyle: KitTypography.style(
           color: tokens.textSoft,
           fontSize: 14,
         ),
-        labelStyle: GoogleFonts.outfit(
+        labelStyle: KitTypography.style(
           color: tokens.textMuted,
           fontSize: 14,
           fontWeight: FontWeight.w600,
         ),
-        floatingLabelStyle: GoogleFonts.outfit(
+        floatingLabelStyle: KitTypography.style(
           color: theme.colorScheme.primary,
           fontSize: 12,
           fontWeight: FontWeight.w700,
@@ -382,7 +430,7 @@ class SectionHeader extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: GoogleFonts.outfit(
+                  style: KitTypography.style(
                     color: theme.colorScheme.onSurface,
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
@@ -394,7 +442,7 @@ class SectionHeader extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     subtitle!,
-                    style: GoogleFonts.outfit(
+                    style: KitTypography.style(
                       color: tokens.textMuted,
                       fontSize: 12,
                       height: 1.4,
@@ -481,7 +529,7 @@ class PremiumListTile extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: GoogleFonts.outfit(
+                      style: KitTypography.style(
                         color: theme.colorScheme.onSurface,
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -492,7 +540,7 @@ class PremiumListTile extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         subtitle!,
-                        style: GoogleFonts.outfit(
+                        style: KitTypography.style(
                           color: tokens.textMuted,
                           fontSize: 12,
                           height: 1.3,
@@ -572,7 +620,7 @@ class PremiumBadge extends StatelessWidget {
           ],
           Text(
             text,
-            style: GoogleFonts.outfit(
+            style: KitTypography.style(
               color: effectiveColor,
               fontSize: 10,
               fontWeight: FontWeight.w800,
@@ -734,7 +782,7 @@ class PremiumEmptyState extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: GoogleFonts.outfit(
+              style: KitTypography.style(
                 color: theme.colorScheme.onSurface,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
@@ -744,7 +792,7 @@ class PremiumEmptyState extends StatelessWidget {
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: GoogleFonts.outfit(
+              style: KitTypography.style(
                 color: tokens.textMuted,
                 fontSize: 14,
                 height: 1.5,
@@ -802,7 +850,7 @@ class StreakBadge extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             '$streak',
-            style: GoogleFonts.outfit(
+            style: KitTypography.style(
               color: Colors.orange,
               fontSize: 13,
               fontWeight: FontWeight.w800,
