@@ -814,19 +814,19 @@ class AppThemes {
         space: 1,
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: const Color(0xE6200010),
+        backgroundColor: colorScheme.surfaceContainerHighest,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
           side: BorderSide(
-            color: Colors.pinkAccent.withValues(alpha: 0.35),
+            color: colorScheme.primary.withValues(alpha: 0.35),
           ),
         ),
         contentTextStyle: textTheme.bodyMedium?.copyWith(
-          color: Colors.white,
+          color: colorScheme.onSurface,
           fontWeight: FontWeight.w600,
         ),
-        actionTextColor: Colors.pinkAccent,
+        actionTextColor: colorScheme.primary,
         elevation: 8,
       ),
       // Modern dialog theme
@@ -914,7 +914,7 @@ class AppThemes {
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: effectivePrimary,
-          foregroundColor: Colors.white,
+          foregroundColor: colorScheme.onPrimary,
           elevation: 0,
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
           shape: RoundedRectangleBorder(
@@ -926,7 +926,7 @@ class AppThemes {
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: Colors.white.withValues(alpha: 0.06),
+        backgroundColor: colorScheme.surfaceContainerHighest,
         selectedColor: effectivePrimary.withValues(alpha: 0.22),
         disabledColor: onSurface.withValues(alpha: 0.04),
         side: BorderSide(color: outline.withValues(alpha: 0.25)),

@@ -92,6 +92,7 @@ class _ConnectivityBannerState extends State<ConnectivityBanner>
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return Stack(
       children: [
         Positioned(
@@ -108,16 +109,16 @@ class _ConnectivityBannerState extends State<ConnectivityBanner>
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
                   color: _isOffline
-                      ? const Color(0xCC2D1B1B)
-                      : const Color(0xCC2D1020),
+                      ? colors.errorContainer.withValues(alpha: 0.92)
+                      : colors.secondaryContainer.withValues(alpha: 0.92),
                   border: Border.all(
                     color: _isOffline
-                        ? Colors.redAccent.withValues(alpha: 0.4)
-                        : Colors.pinkAccent.withValues(alpha: 0.5),
+                        ? colors.error.withValues(alpha: 0.5)
+                        : colors.secondary.withValues(alpha: 0.5),
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: (_isOffline ? Colors.redAccent : Colors.pinkAccent)
+                      color: (_isOffline ? colors.error : colors.secondary)
                           .withValues(alpha: 0.2),
                       blurRadius: 16,
                       spreadRadius: 0,
@@ -130,7 +131,7 @@ class _ConnectivityBannerState extends State<ConnectivityBanner>
                       _isOffline
                           ? Icons.wifi_off_rounded
                           : Icons.wifi_rounded,
-                      color: _isOffline ? Colors.redAccent : Colors.pinkAccent,
+                      color: _isOffline ? colors.error : colors.secondary,
                       size: 18,
                     ),
                     const SizedBox(width: 10),
@@ -141,7 +142,9 @@ class _ConnectivityBannerState extends State<ConnectivityBanner>
                             ? AppLocalizations.of(context).offlineModeBanner
                             : AppLocalizations.of(context).backOnline,
                         style: GoogleFonts.outfit(
-                          color: Colors.white,
+                          color: _isOffline
+                              ? colors.onErrorContainer
+                              : colors.onSecondaryContainer,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -153,9 +156,9 @@ class _ConnectivityBannerState extends State<ConnectivityBanner>
                           final online = results.any((r) => r != ConnectivityResult.none);
                           _setOffline(!online);
                         }),
-                        child: const Icon(
+                        child: Icon(
                           Icons.refresh_rounded,
-                          color: Colors.white54,
+                          color: colors.onSurfaceVariant,
                           size: 18,
                         ),
                       ),
