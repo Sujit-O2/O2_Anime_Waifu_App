@@ -1,3 +1,7 @@
+// TODO(#133): Widget code in services layer — AccessibleButton/AccessibleTextField
+// are StatelessWidgets and belong in lib/widgets/. Keep here temporarily for
+// backward-compat, then move to lib/widgets/accessible_widgets.dart and
+// re-export from this file (or update importers). See ALL_ISSUES.md #133.
 import 'package:flutter/material.dart';
 
 class AccessibilityService {
@@ -21,6 +25,7 @@ class AccessibilityService {
   }
 }
 
+// TODO(#133): Move to lib/widgets/accessible_widgets.dart — see file header.
 class AccessibleButton extends StatelessWidget {
   final VoidCallback onPressed;
   final String text;
@@ -58,6 +63,7 @@ class AccessibleButton extends StatelessWidget {
   }
 }
 
+// TODO(#133): Move to lib/widgets/accessible_widgets.dart — see file header.
 class AccessibleTextField extends StatelessWidget {
   final TextEditingController controller;
   final String labelText;

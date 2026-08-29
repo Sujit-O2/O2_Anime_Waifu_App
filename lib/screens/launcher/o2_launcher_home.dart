@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
@@ -45,6 +46,7 @@ import 'package:anime_waifu/widgets/launcher/smart_search_widget.dart';
 import 'package:anime_waifu/widgets/launcher/ai_quick_actions_widget.dart';
 import 'package:anime_waifu/widgets/launcher/conversation_context_widget.dart';
 
+import 'package:anime_waifu/widgets/launcher/launcher_greeting_hero.dart';
 import 'package:anime_waifu/widgets/launcher/wellness_dashboard_widget.dart';
 import 'package:anime_waifu/widgets/launcher/expense_tracker_widget.dart';
 import 'package:anime_waifu/widgets/launcher/customizable_dock.dart';
@@ -55,6 +57,13 @@ import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:anime_waifu/core/providers/voice_provider.dart';
 import 'package:anime_waifu/services/launcher/suggestion_engine.dart';
+
+// TODO(#298) God Object — this file was 2801 lines (#74). Incremental fix:
+// Extracted LauncherGreetingHero to lib/widgets/launcher/launcher_greeting_hero.dart.
+// Next: split _buildAiOrb*, _buildQuickActionsBento, _buildTodaySection,
+// _buildWidgetGrid, _LauncherCustomizeSheet into standalone widget files
+// and move business logic to LauncherViewModel. See also lib/core/launcher_colors.dart
+// for centralized colors (#295) and lib/core/storage_migration.dart for prefs migration (#299).
 
 /// O2 Launcher Home — ZERO TWO OS — BEAST premium AI-first Android home screen.
 ///
@@ -83,7 +92,21 @@ class O2LauncherHome extends StatefulWidget {
 }
 
 class _O2LauncherHomeState extends State<O2LauncherHome>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, WidgetsBindingObserver {
+  // TODO(#102) Responsive padding duplicated — extracted to helper.
+  // Previously duplicated as `MediaQuery.sizeOf(context).width < 380 ? 16 : 20`
+  // across this file (and lib/widgets/launcher/launcher_top_bar.dart).
+  // Consolidated here; use getHorizontalPadding(context) everywhere.
+  static const double _launcherNarrowBreakpoint = 380.0;
+  static const double _launcherHorizontalPaddingNarrow = 16.0;
+  static const double _launcherHorizontalPaddingWide = 20.0;
+  static double getHorizontalPadding(BuildContext context) =>
+      MediaQuery.sizeOf(context).width < _launcherNarrowBreakpoint
+          ? _launcherHorizontalPaddingNarrow
+          : _launcherHorizontalPaddingWide;
+  static bool isNarrowScreen(BuildContext context) =>
+      MediaQuery.sizeOf(context).width < _launcherNarrowBreakpoint;
+
   // ── BEAST: 4 AnimationControllers + 1 ScrollController = 5 total (was 9 + 1) ──
   // fade: entrance fade, stagger: staggered entrance, orbPulse: orb spin+glow, colon: blinking clock
   late final AnimationController _fadeController;
@@ -98,11 +121,12 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   List<NotificationInfo> _recentNotifs = [];
   String get _greeting {
     final hour = _now.hour;
-    if (hour < 5) return 'Good Night';
-    if (hour < 12) return 'Good Morning';
-    if (hour < 17) return 'Good Afternoon';
-    if (hour < 21) return 'Good Evening';
-    return 'Good Night';
+    final l10n = AppLocalizations.of(context);
+    if (hour < 5) return l10n.greetingGoodNight;
+    if (hour < 12) return l10n.greetingGoodMorning;
+    if (hour < 17) return l10n.greetingGoodAfternoon;
+    if (hour < 21) return l10n.greetingGoodEvening;
+    return l10n.greetingGoodNight;
   }
 
   String _userName = '';
@@ -141,6 +165,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _widgetOrder = List.from(_defaultWidgetOrder);
     _scrollController.addListener(_onScrollUpdate);
     _initAnimations();
@@ -150,6 +175,21 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     _initMemoryService();
     _loadWidgetOrder();
     _loadHiddenSections();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    // #71: Pause repeating tickers when app is backgrounded to save battery/GPU.
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden) {
+      if (_orbPulseController.isAnimating) _orbPulseController.stop();
+      if (_colonController.isAnimating) _colonController.stop();
+    } else if (state == AppLifecycleState.resumed) {
+      if (!_orbPulseController.isAnimating) _orbPulseController.repeat();
+      if (!_colonController.isAnimating) _colonController.repeat(reverse: true);
+    }
   }
 
   void _initMemoryService() {
@@ -274,6 +314,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _clockTimer?.cancel();
     _fadeController.dispose();
     _staggerController.dispose();
@@ -289,9 +330,16 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
 
   @override
   Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: _fadeController,
-      child: Stack(
+    // #71 TickerMode: automatically mutes tickers when widget is off-screen
+    // or app is backgrounded (paired with WidgetsBindingObserver above).
+    final bool tickerEnabled =
+        WidgetsBinding.instance.lifecycleState == null ||
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    return TickerMode(
+      enabled: tickerEnabled,
+      child: FadeTransition(
+        opacity: _fadeController,
+        child: Stack(
         children: [
           // Ambient aurora — scroll reactive
           Positioned.fill(
@@ -382,8 +430,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                           parent: BouncingScrollPhysics(),
                         ),
                         padding: EdgeInsets.symmetric(
-                          horizontal:
-                              MediaQuery.sizeOf(context).width < 380 ? 16 : 20,
+                          horizontal: getHorizontalPadding(context),
                         ),
                         child: Center(
                           child: ConstrainedBox(
@@ -470,6 +517,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
           ),
         ],
       ),
+      ),
     );
   }
 
@@ -507,10 +555,11 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     final hourStr = _now.hour.toString().padLeft(2, '0');
     final minStr = _now.minute.toString().padLeft(2, '0');
     final dateStr = '${_now.day}/${_now.month}/${_now.year}';
-    final isNarrow = MediaQuery.sizeOf(context).width < 380;
+    final isNarrow = isNarrowScreen(context);
+    final hPad = getHorizontalPadding(context);
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(isNarrow ? 16 : 20, 8, isNarrow ? 16 : 20, 0),
+      padding: EdgeInsets.fromLTRB(hPad, 8, hPad, 0),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(18),
         child: BackdropFilter(
@@ -710,293 +759,22 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   // BEAST GREETING HERO — single premium glass card (greeting + avatar + subtitle + today+weather)
   // ═══════════════════════════════════════════════════════════════════
 
-  Widget _buildBeastGreetingHero() {
-    final eventsCount = _todayEvents.length;
-    final hasEvents = eventsCount > 0;
-    final nextEvent = hasEvents ? _todayEvents.first : null;
-    final nextTime = nextEvent != null
-        ? '${nextEvent.start.hour.toString().padLeft(2, '0')}:${nextEvent.start.minute.toString().padLeft(2, '0')}'
-        : null;
-
-    return RepaintBoundary(
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Colors.white.withValues(alpha: 0.09),
-              Colors.white.withValues(alpha: 0.03),
-            ],
-          ),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.10), width: 0.9),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFFFF2D6F).withValues(alpha: 0.07),
-              blurRadius: 24,
-              spreadRadius: -10,
-              offset: const Offset(0, 12),
-            ),
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.28),
-              blurRadius: 20,
-              spreadRadius: -10,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(22),
-          child: Stack(
-            children: [
-              // Subtle inner highlight
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                height: 1,
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Colors.white.withValues(alpha: 0.0),
-                        Colors.white.withValues(alpha: 0.18),
-                        Colors.white.withValues(alpha: 0.0),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        // Zero Two avatar circle — premium ring + glow
-                        Container(
-                          width: 56,
-                          height: 56,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFFFF2D6F), Color(0xFF8B5CF6)],
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFFFF2D6F).withValues(alpha: 0.35),
-                                blurRadius: 16,
-                                spreadRadius: -2,
-                              ),
-                            ],
-                          ),
-                          padding: const EdgeInsets.all(2),
-                          child: Container(
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Color(0xFF160B22),
-                            ),
-                            clipBehavior: Clip.antiAlias,
-                            child: Image.asset(
-                              'assets/img/z2s.jpg',
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(
-                                color: const Color(0xFF2A1440),
-                                child: Icon(
-                                  Icons.favorite_rounded,
-                                  color: const Color(0xFFFF2D6F).withValues(alpha: 0.9),
-                                  size: 26,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Icon(_greetingIcon, color: _greetingIconColor, size: 16),
-                                  const SizedBox(width: 6),
-                                  Expanded(
-                                    child: ShaderMask(
-                                      shaderCallback: (b) => const LinearGradient(
-                                        colors: [Color(0xFFE8E0FF), Color(0xFFFF2D6F), Color(0xFF8B5CF6)],
-                                      ).createShader(b),
-                                      child: Text(
-                                        '$_greeting, ${_userName.isNotEmpty ? _userName : 'Darling'}',
-                                        style: GoogleFonts.outfit(
-                                          color: Colors.white,
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.w700,
-                                          letterSpacing: 0.2,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                _waifuSubtitle,
-                                style: GoogleFonts.outfit(
-                                  color: Colors.white.withValues(alpha: 0.50),
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w400,
-                                  letterSpacing: 0.2,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    // Today + weather preview pills
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.06),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 28,
-                                  height: 28,
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF8B5CF6).withValues(alpha: 0.15),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Icon(Icons.event_rounded, color: const Color(0xFF8B5CF6), size: 14),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        hasEvents ? '$eventsCount today' : 'No events',
-                                        style: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(alpha: 0.85),
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      if (hasEvents && nextEvent != null)
-                                        Text(
-                                          '${nextEvent.title} • $nextTime',
-                                          style: GoogleFonts.outfit(
-                                            color: Colors.white.withValues(alpha: 0.38),
-                                            fontSize: 10,
-                                          ),
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                        )
-                                      else
-                                        Text(
-                                          'All clear, Darling ♡',
-                                          style: GoogleFonts.outfit(
-                                            color: Colors.white.withValues(alpha: 0.38),
-                                            fontSize: 10,
-                                          ),
-                                        ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  const Color(0xFF06B6D4).withValues(alpha: 0.14),
-                                  const Color(0xFFFF2D6F).withValues(alpha: 0.06),
-                                ],
-                              ),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: 28,
-                                  height: 28,
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFF06B6D4).withValues(alpha: 0.15),
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Icon(Icons.wb_sunny_rounded, color: const Color(0xFF06B6D4), size: 14),
-                                ),
-                                const SizedBox(width: 10),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        'Zero Two OS',
-                                        style: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(alpha: 0.85),
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      Text(
-                                        hasEvents ? 'Tap for forecast' : 'Weather preview',
-                                        style: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(alpha: 0.38),
-                                          fontSize: 10,
-                                        ),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  // TODO(#74,#298) Extracted to lib/widgets/launcher/launcher_greeting_hero.dart
+  // Original 280-line _buildBeastGreetingHero lives there as LauncherGreetingHero
+  // to shrink this God class (2800+ lines). Keep delegator for minimal diff.
+  Widget _buildBeastGreetingHero() => LauncherGreetingHero(
+        now: _now,
+        userName: _userName,
+        todayEvents: _todayEvents,
+      );
 
   String get _waifuSubtitle {
     final hour = _now.hour;
-    if (hour >= 5 && hour < 12) return 'Rise and shine, Darling ♡';
-    if (hour >= 12 && hour < 17) return 'Missed me, Darling?';
-    if (hour >= 17 && hour < 21) return 'Welcome home, Darling ♡';
-    return 'Still awake, Darling?';
+    final l10n = AppLocalizations.of(context);
+    if (hour >= 5 && hour < 12) return l10n.waifuSubtitleMorning;
+    if (hour >= 12 && hour < 17) return l10n.waifuSubtitleAfternoon;
+    if (hour >= 17 && hour < 21) return l10n.waifuSubtitleEvening;
+    return l10n.waifuSubtitleNight;
   }
 
   IconData get _greetingIcon {

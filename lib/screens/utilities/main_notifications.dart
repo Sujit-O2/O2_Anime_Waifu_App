@@ -1,3 +1,5 @@
+// TODO(#306) Migrate from `part of main.dart` anti-pattern to standalone widget.
+// Extract _MainNotificationsExtension into dedicated NotificationsPage widget.
 part of 'package:anime_waifu/main.dart';
 
 extension _MainNotificationsExtension on _ChatHomePageState {

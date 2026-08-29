@@ -1,3 +1,5 @@
+// TODO(#306) Migrate from `part of main.dart` anti-pattern to standalone widget.
+// See about_page.dart and main_drawer.dart for migration pattern.
 part of 'package:anime_waifu/main.dart';
 
 class FeaturesPage extends StatelessWidget {

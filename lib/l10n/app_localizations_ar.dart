@@ -264,4 +264,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tryAgain => 'حاول مرة أخرى';
+
+  @override
+  String get greetingGoodMorning => 'صباح الخير';
+
+  @override
+  String get greetingGoodAfternoon => 'مساء الخير';
+
+  @override
+  String get greetingGoodEvening => 'مساء الخير';
+
+  @override
+  String get greetingGoodNight => 'تصبح على خير';
+
+  @override
+  String get waifuSubtitleMorning => 'أشرق الصباح يا عزيزي ♡';
+
+  @override
+  String get waifuSubtitleAfternoon => 'اشتقت إليّ يا عزيزي؟';
+
+  @override
+  String get waifuSubtitleEvening => 'مرحباً بعودتك يا عزيزي ♡';
+
+  @override
+  String get waifuSubtitleNight => 'ما زلت مستيقظاً يا عزيزي؟';
 }

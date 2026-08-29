@@ -1,3 +1,9 @@
+// TODO(#296) Consolidate duplicate Debouncer/Throttler — canonical
+// implementations live in lib/utils/o2_async_utils.dart. This file's copies
+// are retained for backward-compat but are deprecated; new code should import
+// from o2_async_utils.dart. Consider re-exporting:
+//   export 'package:anime_waifu/utils/o2_async_utils.dart' show Debouncer, Throttler;
+// and removing local definitions in a follow-up.
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -202,6 +208,8 @@ class OptimizedListView extends StatelessWidget {
 }
 
 /// Debouncer for expensive operations
+// TODO(#296) Consolidate duplicate — deprecated, use Debouncer from lib/utils/o2_async_utils.dart
+@Deprecated('Use Debouncer from package:anime_waifu/utils/o2_async_utils.dart')
 class Debouncer {
   final Duration delay;
   Timer? _timer;
@@ -219,6 +227,8 @@ class Debouncer {
 }
 
 /// Throttler for rate-limiting operations
+// TODO(#296) Consolidate duplicate — deprecated, use Throttler from lib/utils/o2_async_utils.dart
+@Deprecated('Use Throttler from package:anime_waifu/utils/o2_async_utils.dart')
 class Throttler {
   final Duration interval;
   DateTime? _lastCall;

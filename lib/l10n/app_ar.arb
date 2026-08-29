@@ -84,5 +84,13 @@
   "show": "إظهار",
   "pageLoadFailed": "فشل تحميل الصفحة",
   "pageLoadErrorDesc": "تعذر تحميل هذه الصفحة. تحقق من الإنترنت وحاول مرة أخرى.",
-  "tryAgain": "حاول مرة أخرى"
+  "tryAgain": "حاول مرة أخرى",
+  "greetingGoodMorning": "صباح الخير",
+  "greetingGoodAfternoon": "مساء الخير",
+  "greetingGoodEvening": "مساء الخير",
+  "greetingGoodNight": "تصبح على خير",
+  "waifuSubtitleMorning": "أشرق الصباح يا عزيزي ♡",
+  "waifuSubtitleAfternoon": "اشتقت إليّ يا عزيزي؟",
+  "waifuSubtitleEvening": "مرحباً بعودتك يا عزيزي ♡",
+  "waifuSubtitleNight": "ما زلت مستيقظاً يا عزيزي؟"
 }

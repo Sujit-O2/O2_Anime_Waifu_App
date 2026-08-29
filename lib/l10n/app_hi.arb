@@ -84,5 +84,13 @@
   "show": "दिखाएं",
   "pageLoadFailed": "पेज लोड करने में विफल",
   "pageLoadErrorDesc": "हम यह पेज लोड नहीं कर सके। इंटरनेट जाँचें और पुनः प्रयास करें।",
-  "tryAgain": "फिर से प्रयास करें"
+  "tryAgain": "फिर से प्रयास करें",
+  "greetingGoodMorning": "सुप्रभात",
+  "greetingGoodAfternoon": "नमस्ते",
+  "greetingGoodEvening": "शुभ संध्या",
+  "greetingGoodNight": "शुभ रात्रि",
+  "waifuSubtitleMorning": "उठो और चमको, डार्लिंग ♡",
+  "waifuSubtitleAfternoon": "मेरी याद आई, डार्लिंग?",
+  "waifuSubtitleEvening": "घर में स्वागत है, डार्लिंग ♡",
+  "waifuSubtitleNight": "अभी भी जाग रहे हो, डार्लिंग?"
 }

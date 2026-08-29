@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
 import 'package:anime_waifu/services/wellness/hydration_nutrition_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -16,6 +15,14 @@ class HydrationNutritionPage extends StatefulWidget {
 }
 
 class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
+  // TODO(#110-112) Hardcoded wellness goals — make user-configurable via
+  // SettingsProvider. Extracted to constants; PrefsKeys.hydrationGoalMl and
+  // calorieGoalKcal already persist via PrefsCache, but UI should expose a
+  // Settings tile (e.g., in Advanced Settings or Health Dashboard) to let
+  // user edit goals without diving into the page dialog. Consider migrating
+  // _waterGoalMl/_calorieGoalKcal into SettingsProvider with notifyListeners.
+  static const int _kDefaultWaterGoalMl = 2500;
+  static const int _kDefaultCalorieGoalKcal = 2000;
   final _service = HydrationNutritionService.instance;
   final _mealCtrl = TextEditingController();
   final _calCtrl = TextEditingController();
@@ -23,8 +30,8 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
   bool _loading = true;
   bool _savingMeal = false;
   int _tab = 0;
-  int _waterGoalMl = 2500;
-  int _calorieGoalKcal = 2000;
+  int _waterGoalMl = _kDefaultWaterGoalMl;
+  int _calorieGoalKcal = _kDefaultCalorieGoalKcal;
 
   @override
   void initState() {
@@ -49,11 +56,11 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
   void _loadGoals() {
     try {
       final prefs = PrefsCache.instance;
-      _waterGoalMl = prefs.getInt(PrefsKeys.hydrationGoalMl) ?? 2500;
-      _calorieGoalKcal = prefs.getInt(PrefsKeys.calorieGoalKcal) ?? 2000;
+      _waterGoalMl = prefs.getInt(PrefsKeys.hydrationGoalMl) ?? _kDefaultWaterGoalMl;
+      _calorieGoalKcal = prefs.getInt(PrefsKeys.calorieGoalKcal) ?? _kDefaultCalorieGoalKcal;
     } catch (_) {
-      _waterGoalMl = 2500;
-      _calorieGoalKcal = 2000;
+      _waterGoalMl = _kDefaultWaterGoalMl;
+      _calorieGoalKcal = _kDefaultCalorieGoalKcal;
     }
   }
 
@@ -87,7 +94,7 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
           keyboardType: TextInputType.number,
           autofocus: true,
           decoration: InputDecoration(
-            hintText: isWaterGoal ? 'e.g. 2500' : 'e.g. 2000',
+            hintText: isWaterGoal ? 'e.g. $_kDefaultWaterGoalMl' : 'e.g. $_kDefaultCalorieGoalKcal',
             suffixText: isWaterGoal ? 'ml' : 'kcal',
           ),
         ),

@@ -185,15 +185,22 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
                 fit: BoxFit.cover,
                 placeholder: (context, url) => Container(
                   height: 200,
-                  color: Colors.grey[800],
-                  child: const Center(
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                  // #89: Theme-driven placeholder instead of hardcoded grey[800].
+                  color: Theme.of(context).cardColor,
+                  child: Center(
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
                   ),
                 ),
                 errorWidget: (context, url, error) => Container(
                   height: 200,
-                  color: Colors.grey[800],
-                  child: const Icon(Icons.error_outline, color: Colors.white54),
+                  color: Theme.of(context).cardColor,
+                  child: Icon(
+                    Icons.error_outline,
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                  ),
                 ),
               )
             : imagePath != null
@@ -202,9 +209,11 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
                     fit: BoxFit.cover,
                     errorBuilder: (_, __, ___) => Container(
                       height: 200,
-                      color: Colors.grey[800],
-                      child: const Icon(Icons.error_outline,
-                          color: Colors.white54),
+                      color: Theme.of(context).cardColor,
+                      child: Icon(
+                        Icons.error_outline,
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                      ),
                     ),
                   )
                 : const SizedBox.shrink(),
@@ -217,15 +226,16 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        // #89: Use theme tokens instead of hardcoded premium pinks — respects dark/light & custom accent.
+        gradient: LinearGradient(
           colors: [
-            Color(0xFFFF4081),
-            Color(0xFFC2185B),
-            Color(0xFF7C4DFF),
+            theme.colorScheme.primary,
+            theme.colorScheme.secondary,
+            tokens.tertiary,
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          stops: [0.0, 0.5, 1.0],
+          stops: const [0.0, 0.5, 1.0],
         ),
         border: widget.isSelected
             ? Border.all(color: theme.colorScheme.primary, width: 2.5)

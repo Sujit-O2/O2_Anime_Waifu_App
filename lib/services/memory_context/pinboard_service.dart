@@ -1,3 +1,5 @@
+// TODO(#133): Widget code in services — PinboardWidget is a StatelessWidget.
+// Move to lib/widgets/pinboard_widget.dart. Keep service pure.
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -70,6 +72,7 @@ class PinnedMoment {
   }
 }
 
+// TODO(#133): Move to lib/widgets/ — see file header.
 class PinboardWidget extends StatelessWidget {
   final List<PinnedMoment> moments;
   const PinboardWidget({super.key, required this.moments});

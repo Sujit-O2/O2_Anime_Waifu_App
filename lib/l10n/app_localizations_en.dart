@@ -265,4 +265,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tryAgain => 'Try Again';
+
+  @override
+  String get greetingGoodMorning => 'Good Morning';
+
+  @override
+  String get greetingGoodAfternoon => 'Good Afternoon';
+
+  @override
+  String get greetingGoodEvening => 'Good Evening';
+
+  @override
+  String get greetingGoodNight => 'Good Night';
+
+  @override
+  String get waifuSubtitleMorning => 'Rise and shine, Darling ♡';
+
+  @override
+  String get waifuSubtitleAfternoon => 'Missed me, Darling?';
+
+  @override
+  String get waifuSubtitleEvening => 'Welcome home, Darling ♡';
+
+  @override
+  String get waifuSubtitleNight => 'Still awake, Darling?';
 }
