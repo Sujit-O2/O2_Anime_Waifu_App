@@ -649,7 +649,7 @@ class _VoiceAiAppState extends State<VoiceAiApp> {
 
         return ErrorBoundary(
           child: MaterialApp(
-            title: 'Zero Two',
+            onGenerateTitle: (context) => AppLocalizations.of(context).zeroTwo,
             debugShowCheckedModeBanner: false,
             showPerformanceOverlay: false,
             showSemanticsDebugger: false,
@@ -1175,6 +1175,8 @@ class _ChatHomePageState extends State<ChatHomePage>
   // ignore: unused_field
   StreamSubscription<dynamic>? _intentSub;
   StreamSubscription<dynamic>? _affectionSub;
+  Timer? _shareIntentStreamTimer;
+  Timer? _shareIntentInitialTimer;
 
   @override
   void initState() {
@@ -1185,16 +1187,18 @@ class _ChatHomePageState extends State<ChatHomePage>
       _lastShownAchievementMilestone =
           PrefsCache.instance.getInt('last_shown_achievement_milestone') ?? 0;
     } catch (_) {}
-    // Deep Screen Vision: Observe shared screen shots over the shoulder
+    // Deep Screen Vision: Observe shared screen shots over the shoulder (fix #16, #17)
     _intentSub = ReceiveSharingIntent.instance
         .getMediaStream()
         .listen((List<SharedMediaFile> value) {
+      if (_isDisposed || !mounted) return;
       if (value.isNotEmpty && mounted) {
         final filePath = value.first.path;
         _cp.selectedImage = File(filePath);
-        // We delay the text submission slightly to allow UI image attachment to render
-        Future.delayed(const Duration(milliseconds: 500), () {
-          if (!mounted) return;
+        // Use cancelable Timer instead of Future.delayed so it can be cancelled on dispose (fix #16)
+        _shareIntentStreamTimer?.cancel();
+        _shareIntentStreamTimer = Timer(const Duration(milliseconds: 500), () {
+          if (_isDisposed || !mounted) return;
           _messages.add(ChatMessage(
               role: 'user',
               content: 'Darling, read this screen for me! What do you see?',
@@ -1209,11 +1213,13 @@ class _ChatHomePageState extends State<ChatHomePage>
     ReceiveSharingIntent.instance
         .getInitialMedia()
         .then((List<SharedMediaFile> value) {
+      if (_isDisposed || !mounted) return;
       if (value.isNotEmpty && mounted) {
         final filePath = value.first.path;
         _cp.selectedImage = File(filePath);
-        Future.delayed(const Duration(milliseconds: 2000), () {
-          if (!mounted) return;
+        _shareIntentInitialTimer?.cancel();
+        _shareIntentInitialTimer = Timer(const Duration(milliseconds: 2000), () {
+          if (_isDisposed || !mounted) return;
           _messages.add(ChatMessage(
               role: 'user',
               content: 'Darling, read this screen for me! What do you see?',
@@ -1306,7 +1312,8 @@ class _ChatHomePageState extends State<ChatHomePage>
 
     // ── Defensive watchdog: periodically clear stuck state flags ─────────
     // If _isSubmittingText or _isBusy somehow gets stuck, both buttons become
-    // permanently unresponsive. This timer checks every 30s and resets them.
+    // permanently unresponsive. This timer checks every 30s and resets them
+    // with user feedback (fix #15).
     _inputStuckWatchdog?.cancel();
     _inputStuckWatchdog = Timer.periodic(const Duration(seconds: 30), (_) {
       if (!mounted || _isDisposed) {
@@ -1318,8 +1325,19 @@ class _ChatHomePageState extends State<ChatHomePage>
         _isSubmittingText = false;
       }
       if (_isBusy && !_isManualMicSession && !_speechService.listening) {
-        if (kDebugMode) AppLogger.debug('Watchdog', 'Clearing stuck _isBusy');
+        if (kDebugMode) AppLogger.debug('Watchdog', 'Clearing stuck _isBusy — cancelling pending');
+        _pendingReplyDispatch = false;
+        _pendingReplyNeedsVoice = false;
         setState(() => _isBusy = false);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Action timed out — reset. Please try again.'),
+              duration: Duration(seconds: 2),
+            ),
+          );
+        }
+        unawaited(_ttsService.stop());
       }
     });
 
@@ -1502,7 +1520,26 @@ class _ChatHomePageState extends State<ChatHomePage>
         return AssetImage(customPath);
       }
       final file = File(customPath.trim());
-      if (file.existsSync()) {
+      // Avoid blocking File.existsSync() on main isolate (fix #26).
+      // Return FileImage directly; widget errorBuilder handles missing files.
+      // For strict existence check, use _imageProviderForAsync with await file.exists().
+      return FileImage(file);
+    }
+    return AssetImage(assetPath);
+  }
+
+  /// Async variant that performs non-blocking existence check (fix #26).
+  // ignore: unused_element
+  Future<ImageProvider> _imageProviderForAsync({
+    required String assetPath,
+    required String? customPath,
+  }) async {
+    if (customPath != null && customPath.trim().isNotEmpty) {
+      if (customPath.startsWith('assets/')) {
+        return AssetImage(customPath);
+      }
+      final file = File(customPath.trim());
+      if (await file.exists()) {
         return FileImage(file);
       }
     }
@@ -2417,7 +2454,18 @@ class _ChatHomePageState extends State<ChatHomePage>
                       Navigator.pop(context);
                       final isHeart = emoji == '❤️';
                       final isNew = msg.reaction != emoji;
-                      setState(() => msg.reaction = isSelected ? null : emoji);
+                      setState(() {
+                        final idx = _messages.indexWhere((m) => m.id == msg.id);
+                        if (idx != -1) {
+                          _messages[idx] = _messages[idx].copyWith(reaction: isSelected ? null : emoji);
+                        } else {
+                          // Fallback for pastMessages
+                          final pIdx = _cp.pastMessages.indexWhere((m) => m.id == msg.id);
+                          if (pIdx != -1) {
+                            _cp.pastMessages[pIdx] = _cp.pastMessages[pIdx].copyWith(reaction: isSelected ? null : emoji);
+                          }
+                        }
+                      });
                       if (isHeart && isNew && msg.role == 'assistant') {
                         await AffectionService.instance.addPoints(5);
                         if (mounted) setState(() {});
@@ -2743,6 +2791,8 @@ class _ChatHomePageState extends State<ChatHomePage>
     _chatFocusNode.dispose();
     _chatSearchController.dispose();
     _intentSub?.cancel();
+    _shareIntentStreamTimer?.cancel();
+    _shareIntentInitialTimer?.cancel();
     super.dispose();
   }
 
@@ -4329,12 +4379,24 @@ class _ChatHomePageState extends State<ChatHomePage>
     _busyTimer = Timer(const Duration(seconds: 90), () {
       if (_isBusy) {
         if (kDebugMode)
-          AppLogger.debug('API', 'Busy watchdog fired — resetting _isBusy');
+          AppLogger.debug('API', 'Busy watchdog fired — resetting _isBusy and cancelling pending request');
+        // Cancel pending dispatch and reset busy flag (fix #15)
+        _pendingReplyDispatch = false;
+        _pendingReplyNeedsVoice = false;
         if (mounted) {
           setState(() => _isBusy = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Request timed out — please try again.'),
+              duration: Duration(seconds: 3),
+            ),
+          );
         } else {
           _isBusy = false;
         }
+        // Attempt to cancel in-flight TTS/STT to free resources
+        unawaited(_ttsService.stop());
+        unawaited(_speechService.cancel());
       }
     });
 
@@ -5925,12 +5987,16 @@ class _ChatHomePageState extends State<ChatHomePage>
       },
       onTogglePin: (message) {
         setState(() {
-          message.isPinned = !message.isPinned;
-          if (message.isPinned) {
-            _pinnedMessages.add(message);
+          final updated = message.copyWith(isPinned: !message.isPinned);
+          final idx = _messages.indexWhere((m) => m.id == message.id);
+          if (idx != -1) _messages[idx] = updated;
+          final pIdx = _cp.pastMessages.indexWhere((m) => m.id == message.id);
+          if (pIdx != -1) _cp.pastMessages[pIdx] = updated;
+          if (updated.isPinned) {
+            _pinnedMessages.add(updated);
             _showInAppNotificationPopup('Pinned message');
           } else {
-            _pinnedMessages.remove(message);
+            _pinnedMessages.removeWhere((m) => m.id == updated.id);
             _showInAppNotificationPopup('Unpinned');
           }
         });

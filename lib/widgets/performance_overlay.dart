@@ -36,8 +36,11 @@ class _PerformanceOverlayState extends State<PerformanceOverlay> {
     super.initState();
     if (!kDebugMode) return;
 
-    SchedulerBinding.instance.addPostFrameCallback(_onFrame);
-    _updateTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+    SchedulerBinding.instance.addPostFrameCallback((frameTime) {
+      if (!mounted) return;
+      _onFrame(frameTime);
+    });
+    _updateTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted) return;
       if (_frameTimes.isEmpty) return;
       setState(() {

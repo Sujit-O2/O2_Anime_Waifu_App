@@ -1,8 +1,10 @@
+import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
 import '../config/app_themes.dart';
 
@@ -52,7 +54,15 @@ Future<void> showReactionPicker(
                     Navigator.pop(context);
                     final isHeart = emoji == '❤️';
                     final isNew = msg.reaction != emoji;
-                    msg.reaction = isSelected ? null : emoji;
+                    // #255: immutable model — use copyWith and update provider lists
+                    final updated = msg.copyWith(reaction: isSelected ? null : emoji);
+                    try {
+                      final cp = Provider.of<ChatProvider>(context, listen: false);
+                      final idx = cp.messages.indexWhere((m) => m.id == msg.id);
+                      if (idx != -1) cp.messages[idx] = updated;
+                      final pIdx = cp.pastMessages.indexWhere((m) => m.id == msg.id);
+                      if (pIdx != -1) cp.pastMessages[pIdx] = updated;
+                    } catch (_) {}
                     onReactionChanged();
                     if (isHeart && isNew && msg.role == 'assistant') {
                       await AffectionService.instance.addPoints(5);

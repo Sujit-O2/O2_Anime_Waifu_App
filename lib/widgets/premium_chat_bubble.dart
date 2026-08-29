@@ -296,7 +296,8 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
-        color: theme.colorScheme.onSurface.withValues(alpha: 0.03),
+        // #194: use tokens.panel instead of hardcoded white
+        color: tokens.panel.withValues(alpha: 0.92),
         border: widget.isSelected
             ? Border.all(color: theme.colorScheme.primary, width: 2.5)
             : Border.all(
@@ -703,11 +704,13 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer> {
   @override
   Widget build(BuildContext context) {
     final isPlaying = _state == PlayerState.playing;
+    final theme = Theme.of(context);
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [Colors.purple.shade900, Colors.deepPurple.shade800]),
+        // #193: use theme tokens instead of hardcoded purple
+        gradient: LinearGradient(colors: [theme.colorScheme.primary, theme.colorScheme.secondary]),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(children: [
@@ -718,7 +721,10 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer> {
             const SizedBox(width: 6),
             Expanded(
               child: Text(AppLocalizations.of(context).generatedMusic,
-                  style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                  style: (Theme.of(context).textTheme.labelMedium ?? const TextStyle()).copyWith(
+                    color: theme.colorScheme.onPrimary.withValues(alpha: 0.85),
+                    fontSize: Theme.of(context).textTheme.labelMedium?.fontSize ?? 12,
+                  )),
             ),
             IconButton(
               padding: EdgeInsets.zero,
@@ -757,30 +763,40 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(_fmt(_pos),
-                style: const TextStyle(color: Colors.white38, fontSize: 10)),
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () async {
-                if (isPlaying) {
-                  await _player.pause();
-                } else {
-                  await _player.play(_src);
-                }
-              },
-              child: Container(
-                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
-                alignment: Alignment.center,
-                child: Icon(
-                  isPlaying
-                      ? Icons.pause_circle_filled_rounded
-                      : Icons.play_circle_filled_rounded,
-                  color: Colors.amberAccent,
-                  size: 36,
+                style: (Theme.of(context).textTheme.labelSmall ?? const TextStyle()).copyWith(
+                  color: theme.colorScheme.onPrimary.withValues(alpha: 0.6),
+                  fontSize: Theme.of(context).textTheme.labelSmall?.fontSize ?? 10,
+                )),
+            Semantics(
+              label: isPlaying ? 'Pause audio' : 'Play audio',
+              button: true,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () async {
+                  if (isPlaying) {
+                    await _player.pause();
+                  } else {
+                    await _player.play(_src);
+                  }
+                },
+                child: Container(
+                  constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    isPlaying
+                        ? Icons.pause_circle_filled_rounded
+                        : Icons.play_circle_filled_rounded,
+                    color: Colors.amberAccent,
+                    size: 36,
+                  ),
                 ),
               ),
             ),
             Text(_fmt(_total),
-                style: const TextStyle(color: Colors.white38, fontSize: 10)),
+                style: (Theme.of(context).textTheme.labelSmall ?? const TextStyle()).copyWith(
+                  color: theme.colorScheme.onPrimary.withValues(alpha: 0.6),
+                  fontSize: Theme.of(context).textTheme.labelSmall?.fontSize ?? 10,
+                )),
           ],
         ),
       ]),
@@ -855,9 +871,11 @@ class _InlineVideoPlayerState extends State<_InlineVideoPlayer> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final tokens = context.appTokens;
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: Colors.black),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: tokens.panel),
       clipBehavior: Clip.hardEdge,
       child: Column(children: [
         if (!_initialized)
@@ -875,9 +893,12 @@ class _InlineVideoPlayerState extends State<_InlineVideoPlayer> {
               const Icon(Icons.videocam_rounded,
                   color: Colors.deepPurpleAccent, size: 16),
               const SizedBox(width: 4),
-              const Expanded(
+              Expanded(
                 child: Text('Generated Video',
-                    style: TextStyle(color: Colors.white54, fontSize: 11)),
+                    style: (Theme.of(context).textTheme.labelSmall ?? const TextStyle()).copyWith(
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                      fontSize: Theme.of(context).textTheme.labelSmall?.fontSize ?? 11,
+                    )),
               ),
               if (_initialized)
                 IconButton(

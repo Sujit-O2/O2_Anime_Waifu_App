@@ -19,6 +19,7 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
   List<AppInfo> _allApps = [];
   List<AppInfo> _filteredApps = [];
   bool _isLoading = true;
+  String? _error;
   String _searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
   Timer? _searchDebounce;
@@ -37,6 +38,12 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
   }
 
   Future<void> _loadApps() async {
+    if (mounted) {
+      setState(() {
+        _isLoading = true;
+        _error = null;
+      });
+    }
     try {
       final apps = await FlutterDeviceApps.listApps(
         // Include system apps too — Play Store, Settings, Camera, Clock etc.
@@ -52,10 +59,16 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
           _allApps = apps;
           _filteredApps = apps;
           _isLoading = false;
+          _error = null;
         });
       }
     } catch (e) {
-      if (mounted) setState(() => _isLoading = false);
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _error = e.toString();
+        });
+      }
     }
   }
 
@@ -82,7 +95,7 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
     final topPadding = MediaQuery.of(context).padding.top;
 
     return Scaffold(
-      backgroundColor: const Color(0xF008000F),
+      backgroundColor: LauncherColors.surfaceDark,
       body: Column(
         children: [
           // BEAST Header — glass pill
@@ -205,54 +218,117 @@ class _AppDrawerPageState extends State<AppDrawerPage> {
                       strokeWidth: 2,
                     ),
                   )
-                : _filteredApps.isEmpty
+                : _error != null
                     ? Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              Icons.search_off_rounded,
-                              color: Colors.white.withValues(alpha: 0.25),
+                              Icons.error_outline_rounded,
+                              color: Colors.redAccent.withValues(alpha: 0.7),
                               size: 44,
                             ),
                             const SizedBox(height: 12),
                             Text(
-                              'No apps found',
+                              'Failed to load apps',
                               style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.5),
+                                color: Colors.white.withValues(alpha: 0.7),
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Text(
-                              'Try a different search',
-                              style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.3),
-                                fontSize: 13,
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 24),
+                              child: Text(
+                                _error!,
+                                style: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.38),
+                                  fontSize: 12,
+                                ),
+                                textAlign: TextAlign.center,
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            ElevatedButton.icon(
+                              onPressed: _loadApps,
+                              icon: const Icon(Icons.refresh_rounded, size: 18),
+                              label: Text('Retry',
+                                  style: GoogleFonts.outfit(
+                                      fontWeight: FontWeight.w700)),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: LauncherColors.secondary,
+                                foregroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12)),
                               ),
                             ),
                           ],
                         ),
                       )
-                    : GridView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 4,
-                          mainAxisSpacing: 12,
-                          crossAxisSpacing: 12,
-                          childAspectRatio: 0.85,
-                        ),
-                        itemCount: _filteredApps.length,
-                        itemBuilder: (context, index) {
-                          final app = _filteredApps[index];
-                          return _AppTile(
-                            app: app,
-                            onTap: () => _launchApp(app),
-                          );
-                        },
-                      ),
+                    : _filteredApps.isEmpty
+                        ? Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.search_off_rounded,
+                                  color: Colors.white.withValues(alpha: 0.25),
+                                  size: 44,
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  'No apps found',
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.white.withValues(alpha: 0.5),
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Try a different search',
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.white.withValues(alpha: 0.3),
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        : LayoutBuilder(
+                            builder: (context, constraints) {
+                              final w = constraints.maxWidth;
+                              final crossAxisCount = w < 340
+                                  ? 3
+                                  : w < 600
+                                      ? 4
+                                      : w < 900
+                                          ? 5
+                                          : 6;
+                              return GridView.builder(
+                                padding:
+                                    const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                                gridDelegate:
+                                    SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: crossAxisCount,
+                                  mainAxisSpacing: 12,
+                                  crossAxisSpacing: 12,
+                                  childAspectRatio: 0.85,
+                                ),
+                                itemCount: _filteredApps.length,
+                                itemBuilder: (context, index) {
+                                  final app = _filteredApps[index];
+                                  return _AppTile(
+                                    app: app,
+                                    onTap: () => _launchApp(app),
+                                  );
+                                },
+                              );
+                            },
+                          ),
           ),
         ],
       ),

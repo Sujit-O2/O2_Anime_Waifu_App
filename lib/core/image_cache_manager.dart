@@ -66,11 +66,18 @@ class ImageCacheManager {
       }
 
       // 2. Check disk cache (fast), fallback to network fetch
-      final diskCached = await _getFromDiskOrNetworkCache(imageUrl);
-      if (diskCached != null) {
-        AppLogger.debug('ImageCache', 'Image loaded from disk cache');
-        _addToMemoryCache(imageUrl, diskCached);
-        return Result.success(diskCached);
+      final diskResult = await _getFromDiskOrNetworkCache(imageUrl);
+      if (diskResult.isSuccess) {
+        final diskCached = diskResult.data;
+        if (diskCached != null) {
+          AppLogger.debug('ImageCache', 'Image loaded from disk cache');
+          _addToMemoryCache(imageUrl, diskCached);
+          return Result.success(diskCached);
+        }
+      } else {
+        // Preserve distinction: log already done in _getFromDiskOrNetworkCache;
+        // fall through to generic failure below (error vs miss handled via Result)
+        if (kDebugMode) AppLogger.debug('ImageCache', 'Disk cache miss or error: ${diskResult.getErrorMessage()}');
       }
 
       return Result.failure(
@@ -122,15 +129,20 @@ class ImageCacheManager {
     );
   }
 
-  /// Get from disk cache
-  Future<Uint8List?> _getFromDiskOrNetworkCache(String url) async {
+  /// Get from disk cache — returns [Result] to distinguish cache-miss /
+  /// network error ([Failure]) from hit ([Success]). Previously returned
+  /// nullable [Uint8List] which conflated "not cached" and "error" (fix #20).
+  Future<Result<Uint8List>> _getFromDiskOrNetworkCache(String url) async {
     try {
+      if (_cacheManager == null) {
+        return Result.failure(AppException(message: 'Cache manager not initialized'));
+      }
       final file = await _cacheManager!.getSingleFile(url);
       final data = await file.readAsBytes();
-      return data;
-    } catch (e) {
+      return Result.success(data);
+    } catch (e, stackTrace) {
       AppLogger.error('ImageCache', 'Error downloading image', e);
-      return null;
+      return Result.failure(ErrorHandler.handleException(e, stackTrace));
     }
   }
 

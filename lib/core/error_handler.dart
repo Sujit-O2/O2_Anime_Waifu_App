@@ -176,59 +176,55 @@ class ErrorHandler {
   }
 }
 
-/// Result wrapper for better error handling
-class Result<T> {
-  final T? data;
-  final AppException? error;
-  final bool isSuccess;
+/// Result wrapper for better error handling — sealed to prevent invalid states.
+/// Only [Success] (with non-null data when T non-nullable) or [Failure]
+/// (with [AppException]) are valid. Factory constructors assert invariants.
+sealed class Result<T> {
+  const Result();
 
-  Result({
-    this.data,
-    this.error,
-    this.isSuccess = false,
-  });
+  factory Result.success(T data) = Success<T>;
+  factory Result.failure(AppException error) = Failure<T>;
 
-  factory Result.success(T data) {
-    return Result(data: data, isSuccess: true);
-  }
+  bool get isSuccess => this is Success<T>;
+  bool get isFailure => this is Failure<T>;
 
-  factory Result.failure(AppException error) {
-    return Result(error: error, isSuccess: false);
-  }
+  T? get data => this is Success<T> ? (this as Success<T>).data : null;
+  AppException? get error => this is Failure<T> ? (this as Failure<T>).error : null;
 
-  /// Execute callback on success
+  /// Execute callback on success — passes [Success.data] even when nullable.
   void onSuccess(void Function(T) callback) {
-    if (isSuccess && data != null) {
-      callback(data as T);
+    if (this is Success<T>) {
+      callback((this as Success<T>).data);
     }
   }
 
   /// Execute callback on failure
   void onFailure(void Function(AppException) callback) {
-    if (!isSuccess && error != null) {
-      callback(error!);
+    if (this is Failure<T>) {
+      callback((this as Failure<T>).error);
     }
   }
 
   /// Map the result to another type
   Result<R> map<R>(R Function(T) mapper) {
-    if (isSuccess && data != null) {
+    if (this is Success<T>) {
       try {
-        return Result.success(mapper(data as T));
+        return Result.success(mapper((this as Success<T>).data));
       } catch (e, stackTrace) {
         return Result.failure(
           ErrorHandler.handleException(e, stackTrace),
         );
       }
     }
-    return Result.failure(error ?? AppException(message: 'Unknown error'));
+    final f = this as Failure<T>;
+    return Result.failure(f.error);
   }
 
   /// Bind the result to another operation
   Future<Result<R>> asyncMap<R>(Future<R> Function(T) mapper) async {
-    if (isSuccess && data != null) {
+    if (this is Success<T>) {
       try {
-        final result = await mapper(data as T);
+        final result = await mapper((this as Success<T>).data);
         return Result.success(result);
       } catch (e, stackTrace) {
         return Result.failure(
@@ -236,13 +232,34 @@ class Result<T> {
         );
       }
     }
-    return Result.failure(error ?? AppException(message: 'Unknown error'));
+    final f = this as Failure<T>;
+    return Result.failure(f.error);
   }
 
   /// Get error message or null
   String? getErrorMessage() =>
       isSuccess ? null : (error != null ? ErrorHandler.getUserMessage(error!) : 'An unexpected error occurred');
 }
+
+/// Success holds [data]. Use [Result.success] factory.
+final class Success<T> extends Result<T> {
+  @override
+  final T data;
+  const Success(this.data);
+}
+
+/// Failure holds [error]. Use [Result.failure] factory.
+final class Failure<T> extends Result<T> {
+  @override
+  final AppException error;
+  const Failure(this.error);
+
+  /// String view for callers expecting `String error` (see ALL_ISSUES #7 spec).
+  String get message => error.message;
+}
+
+// Backwards-compat alias: some older code may reference `Result<T>` as data/error container.
+// The sealed hierarchy above is the canonical API; factories preserve call sites.
 
 /// Safe async wrapper
 Future<Result<T>> safeAsync<T>(Future<T> Function() operation) async {

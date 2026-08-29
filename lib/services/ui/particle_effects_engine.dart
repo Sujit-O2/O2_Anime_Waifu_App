@@ -1,3 +1,7 @@
+// TODO(#304): Duplicate file — canonical is lib/widgets/particle_effects_engine.dart
+// This lightweight ParticleEngine (services/ui) is deprecated in favor of the
+// full-featured ParticleEffects widget with presets in widgets/particle_effects_engine.dart.
+// Kept for backward compatibility; new code should import the widget version.
 import 'dart:async';
 import 'dart:math';
 

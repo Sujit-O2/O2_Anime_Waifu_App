@@ -244,6 +244,7 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
                       _query,
                       GoogleFonts.outfit(color: tokens.onSurface, fontSize: 13, height: 1.4),
                       Colors.yellowAccent.withValues(alpha: 0.5),
+                      context: context,
                     ),
                   ),
                   maxLines: 3,

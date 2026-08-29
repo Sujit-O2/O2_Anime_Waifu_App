@@ -88,14 +88,14 @@ class _PomodoroPageState extends State<PomodoroPage>
       if (_remaining <= 1) {
         t.cancel();
         HapticFeedback.heavyImpact();
-        _onComplete();
+        unawaited(_onComplete());
       } else {
         setState(() => _remaining--);
       }
     });
   }
 
-  void _onComplete() {
+  Future<void> _onComplete() async {
     _timer?.cancel();
     if (!_isBreak) {
       final newCount = _session + 1;
@@ -104,7 +104,7 @@ class _PomodoroPageState extends State<PomodoroPage>
         'time': DateTime.now().millisecondsSinceEpoch,
         'type': 'work',
       });
-      _saveLog();
+      await _saveLog();
       if (!mounted) return;
       setState(() {
         _session = newCount;
@@ -139,9 +139,9 @@ class _PomodoroPageState extends State<PomodoroPage>
     });
   }
 
-  void _skip() {
+  Future<void> _skip() async {
     _timer?.cancel();
-    _onComplete();
+    await _onComplete();
   }
 
   String _fmt(int secs) {
@@ -414,22 +414,15 @@ class _PomodoroPageState extends State<PomodoroPage>
         ),
       );
 
+  static const _cycleValues = [5, 10, 15, 20, 25, 45, 60];
+
   Widget _settingChip(String label, int val, void Function(int) onChange) =>
       GestureDetector(
         onTap: () {
-          final newVal = val == 5
-              ? 10
-              : val == 10
-                  ? 15
-                  : val == 15
-                      ? 20
-                      : val == 20
-                          ? 25
-                          : val == 25
-                              ? 45
-                              : val == 45
-                                  ? 60
-                                  : 5;
+          final idx = _cycleValues.indexOf(val);
+          final newVal = idx == -1
+              ? _cycleValues.first
+              : _cycleValues[(idx + 1) % _cycleValues.length];
           onChange(newVal);
         },
         child: Container(

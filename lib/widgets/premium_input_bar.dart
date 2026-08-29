@@ -293,6 +293,8 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
   }
 
   Widget _buildTextField(Color accent, bool focused, bool hasText) {
+    final textTheme = Theme.of(context).textTheme;
+    final onSurface = Theme.of(context).colorScheme.onSurface;
     return Container(
       constraints: const BoxConstraints(minHeight: 44, maxHeight: 128),
       decoration: BoxDecoration(
@@ -307,30 +309,33 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Expanded(
-            child: TextField(
-              controller: widget.controller,
-              focusNode: widget.focusNode,
-              maxLines: 5,
-              minLines: 1,
-              textCapitalization: TextCapitalization.sentences,
-              textInputAction: TextInputAction.newline,
-              style: GoogleFonts.outfit(
-                fontSize: 15,
-                height: 1.35,
-                color: Colors.white.withValues(alpha: 0.96),
-                fontWeight: FontWeight.w400,
-              ),
-              cursorColor: accent,
-              cursorWidth: 2.2,
-              cursorRadius: const Radius.circular(4),
-              decoration: InputDecoration(
-                hintText: widget.isThinking ? 'Zero Two is thinking…' : 'Message Zero Two…',
-                hintStyle: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.28),
-                  fontSize: 14.5,
+            child: Semantics(
+              label: 'Message input field',
+              textField: true,
+              child: TextField(
+                controller: widget.controller,
+                focusNode: widget.focusNode,
+                maxLines: 5,
+                minLines: 1,
+                textCapitalization: TextCapitalization.sentences,
+                textInputAction: TextInputAction.newline,
+                style: (textTheme.bodyMedium ?? GoogleFonts.outfit()).copyWith(
+                  fontSize: textTheme.bodyMedium?.fontSize ?? 15,
+                  height: 1.35,
+                  color: onSurface.withValues(alpha: 0.96),
                   fontWeight: FontWeight.w400,
-                  fontStyle: widget.isThinking ? FontStyle.italic : FontStyle.normal,
                 ),
+                cursorColor: accent,
+                cursorWidth: 2.2,
+                cursorRadius: const Radius.circular(4),
+                decoration: InputDecoration(
+                  hintText: widget.isThinking ? 'Zero Two is thinking…' : 'Message Zero Two…',
+                  hintStyle: (textTheme.bodySmall ?? GoogleFonts.outfit()).copyWith(
+                    color: onSurface.withValues(alpha: 0.28),
+                    fontSize: textTheme.bodySmall?.fontSize ?? 14.5,
+                    fontWeight: FontWeight.w400,
+                    fontStyle: widget.isThinking ? FontStyle.italic : FontStyle.normal,
+                  ),
                 border: InputBorder.none,
                 focusedBorder: InputBorder.none,
                 enabledBorder: InputBorder.none,
@@ -338,6 +343,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               ),
             ),
+          ),
           ),
           // subtle send hint when empty
           if (!hasText && !focused)
@@ -390,53 +396,58 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
         final isSend = hasText || t > 0.5;
         // scale pulse when listening
         final pulse = isListening ? 1.0 + 0.04 * math.sin(DateTime.now().millisecondsSinceEpoch * 0.008) : 1.0;
+        final morphLabel = isListening ? 'Stop listening' : isSend ? 'Send message' : 'Start voice input';
         return Transform.scale(
           scale: pulse,
-          child: GestureDetector(
-            key: const ValueKey('chat_input_action_button'),
-            behavior: HitTestBehavior.opaque,
-            onTap: () {
-              HapticFeedback.mediumImpact();
-              if (isListening) {
-                widget.onMicTap();
-              } else if (hasText) {
-                _send();
-              } else {
-                widget.onMicTap();
-              }
-            },
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 240),
-              curve: Curves.easeOutCubic,
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: isListening
-                      ? [accent, const Color(0xFF6C00FF)]
+          child: Semantics(
+            label: morphLabel,
+            button: true,
+            child: GestureDetector(
+              key: const ValueKey('chat_input_action_button'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                HapticFeedback.mediumImpact();
+                if (isListening) {
+                  widget.onMicTap();
+                } else if (hasText) {
+                  _send();
+                } else {
+                  widget.onMicTap();
+                }
+              },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 240),
+                curve: Curves.easeOutCubic,
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: isListening
+                        ? [accent, LauncherColors.secondary]
+                        : isSend
+                            ? [accent, LauncherColors.accentSoft]
+                            : [Colors.white.withValues(alpha: 0.10), Colors.white.withValues(alpha: 0.06)],
+                  ),
+                  border: Border.all(
+                    color: (isSend || isListening) ? Colors.transparent : Colors.white.withValues(alpha: 0.12),
+                    width: 1,
+                  ),
+                  boxShadow: (isSend || isListening)
+                      ? [BoxShadow(color: accent.withValues(alpha: 0.42), blurRadius: 16, spreadRadius: -2, offset: const Offset(0, 4))]
+                      : null,
+                ),
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  transitionBuilder: (child, anim) => ScaleTransition(scale: CurvedAnimation(parent: anim, curve: Curves.easeOutBack), child: child),
+                  child: isListening
+                      ? const Icon(Icons.stop_rounded, key: ValueKey('stop'), color: Colors.white, size: 20)
                       : isSend
-                          ? [accent, LauncherColors.accentSoft]
-                          : [Colors.white.withValues(alpha: 0.10), Colors.white.withValues(alpha: 0.06)],
+                          ? const Icon(Icons.arrow_upward_rounded, key: ValueKey('send'), color: Colors.white, size: 20)
+                          : Icon(Icons.mic_rounded, key: const ValueKey('mic'), color: Colors.white.withValues(alpha: 0.72), size: 20),
                 ),
-                border: Border.all(
-                  color: (isSend || isListening) ? Colors.transparent : Colors.white.withValues(alpha: 0.12),
-                  width: 1,
-                ),
-                boxShadow: (isSend || isListening)
-                    ? [BoxShadow(color: accent.withValues(alpha: 0.42), blurRadius: 16, spreadRadius: -2, offset: const Offset(0, 4))]
-                    : null,
-              ),
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 220),
-                transitionBuilder: (child, anim) => ScaleTransition(scale: CurvedAnimation(parent: anim, curve: Curves.easeOutBack), child: child),
-                child: isListening
-                    ? const Icon(Icons.stop_rounded, key: ValueKey('stop'), color: Colors.white, size: 20)
-                    : isSend
-                        ? const Icon(Icons.arrow_upward_rounded, key: ValueKey('send'), color: Colors.white, size: 20)
-                        : Icon(Icons.mic_rounded, key: const ValueKey('mic'), color: Colors.white.withValues(alpha: 0.72), size: 20),
               ),
             ),
           ),
@@ -454,26 +465,41 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
     double? iconSize,
     Widget? child,
     required VoidCallback onTap,
+    String? semanticsLabel,
   }) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: bg,
-          border: Border.all(color: border ?? Colors.transparent, width: 0.9),
-        ),
-        child: Center(
-          child: child ?? Icon(icon, color: iconColor, size: iconSize),
+    final label = semanticsLabel ??
+        (icon == Icons.image_rounded
+            ? 'Attach image'
+            : icon == Icons.add_rounded
+                ? 'Add attachment'
+                : child != null
+                    ? 'Insert emoji'
+                    : 'Action button');
+    return Semantics(
+      label: label,
+      button: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: bg,
+            border: Border.all(color: border ?? Colors.transparent, width: 0.9),
+          ),
+          child: Center(
+            child: child ?? Icon(icon, color: iconColor, size: iconSize),
+          ),
         ),
       ),
     );
   }
 
   Widget _buildChips(Color accent) {
+    final textTheme = Theme.of(context).textTheme;
+    final onSurface = Theme.of(context).colorScheme.onSurface;
     return SlideTransition(
       position: _chipSlide,
       child: FadeTransition(
@@ -488,41 +514,49 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
               if (widget.onSurpriseMe != null)
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
-                  child: _SurpriseChip(onPressed: widget.onSurpriseMe!),
+                  child: Semantics(
+                    label: 'Surprise me suggestion',
+                    button: true,
+                    child: _SurpriseChip(onPressed: widget.onSurpriseMe!),
+                  ),
                 ),
               ...widget.smartReplies.map((r) => Padding(
                     padding: const EdgeInsets.only(right: 8),
-                    child: GestureDetector(
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        widget.onSmartReply?.call(r);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          gradient: LinearGradient(
-                            colors: [accent.withValues(alpha: 0.14), accent.withValues(alpha: 0.07)],
-                          ),
-                          border: Border.all(color: accent.withValues(alpha: 0.28), width: 0.9),
-                          boxShadow: [
-                            BoxShadow(color: accent.withValues(alpha: 0.10), blurRadius: 10, spreadRadius: -4),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.auto_awesome_rounded, color: accent.withValues(alpha: 0.85), size: 12),
-                            const SizedBox(width: 6),
-                            Text(
-                              r,
-                              style: GoogleFonts.outfit(
-                                fontSize: 12.5,
-                                color: Colors.white.withValues(alpha: 0.88),
-                                fontWeight: FontWeight.w600,
-                              ),
+                    child: Semantics(
+                      label: 'Quick reply: $r',
+                      button: true,
+                      child: GestureDetector(
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          widget.onSmartReply?.call(r);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            gradient: LinearGradient(
+                              colors: [accent.withValues(alpha: 0.14), accent.withValues(alpha: 0.07)],
                             ),
-                          ],
+                            border: Border.all(color: accent.withValues(alpha: 0.28), width: 0.9),
+                            boxShadow: [
+                              BoxShadow(color: accent.withValues(alpha: 0.10), blurRadius: 10, spreadRadius: -4),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.auto_awesome_rounded, color: accent.withValues(alpha: 0.85), size: 12),
+                              const SizedBox(width: 6),
+                              Text(
+                                r,
+                                style: (textTheme.labelMedium ?? GoogleFonts.outfit()).copyWith(
+                                  fontSize: textTheme.labelMedium?.fontSize ?? 12.5,
+                                  color: onSurface.withValues(alpha: 0.88),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -541,22 +575,34 @@ class _SurpriseChip extends StatelessWidget {
   const _SurpriseChip({required this.onPressed});
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onPressed,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(20),
-          gradient: const LinearGradient(colors: [LauncherColors.secondary, LauncherColors.accent]),
-          boxShadow: [BoxShadow(color: LauncherColors.secondary.withValues(alpha: 0.32), blurRadius: 12, spreadRadius: -4)],
-        ),
-        child: const Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.bolt_rounded, color: Colors.white, size: 13),
-            SizedBox(width: 5),
-            Text('Surprise Me', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800, letterSpacing: 0.2)),
-          ],
+    final textTheme = Theme.of(context).textTheme;
+    final onPrimary = Theme.of(context).colorScheme.onPrimary;
+    return Semantics(
+      label: 'Surprise me',
+      button: true,
+      child: GestureDetector(
+        onTap: onPressed,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            gradient: const LinearGradient(colors: [LauncherColors.secondary, LauncherColors.accent]),
+            boxShadow: [BoxShadow(color: LauncherColors.secondary.withValues(alpha: 0.32), blurRadius: 12, spreadRadius: -4)],
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.bolt_rounded, color: onPrimary, size: 13),
+              const SizedBox(width: 5),
+              Text('Surprise Me',
+                  style: (textTheme.labelSmall ?? const TextStyle()).copyWith(
+                    color: onPrimary,
+                    fontSize: textTheme.labelSmall?.fontSize ?? 12,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.2,
+                  )),
+            ],
+          ),
         ),
       ),
     );
