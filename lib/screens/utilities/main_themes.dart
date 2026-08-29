@@ -495,8 +495,8 @@ class _ThemesPageState extends State<ThemesPage> {
         border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
         color: Colors.white.withValues(alpha: 0.03),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+        
         children: [
           Text(theme.name,
               maxLines: 1,

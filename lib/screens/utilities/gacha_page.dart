@@ -342,7 +342,7 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
         children: [
           // Rarity star decoration
           Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+            
             children: List.generate(
               _rarity.index + 1 < 4 ? _rarity.index + 1 : 4,
               (_) => Padding(

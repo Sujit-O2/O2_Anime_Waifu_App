@@ -1911,7 +1911,7 @@ class _LandscapeEpisodePlayerPageState
                     color: Colors.black.withValues(alpha: 0.75),
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Column(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(_feedbackIcon, color: Colors.white, size: 48),

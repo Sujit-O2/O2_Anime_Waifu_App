@@ -194,7 +194,7 @@ class _KnowledgeGraphPageState extends State<KnowledgeGraphPage> {
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: Colors.deepPurpleAccent.withValues(alpha: 0.2)),
           ),
-          child: Column(children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
             TextField(
               controller: _ctrl,
               style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
@@ -229,7 +229,7 @@ class _KnowledgeGraphPageState extends State<KnowledgeGraphPage> {
   }
 
   Widget _stat(String emoji, String val, String label) {
-    return Column(children: [
+    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
       Text('$emoji $val', style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800)),
       Text(label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 10)),
     ]);

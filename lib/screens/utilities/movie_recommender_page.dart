@@ -280,7 +280,7 @@ class _MovieRecommenderPageState extends State<MovieRecommenderPage>
                                     border: Border.all(color: Colors.purpleAccent.withValues(alpha: 0.3)),
                                   ),
                                   child: Center(
-                                    child: Column(
+                                    child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         const Icon(Icons.add_circle_outline_rounded,

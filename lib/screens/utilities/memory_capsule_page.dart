@@ -279,7 +279,7 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Column(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text('💎', style: TextStyle(fontSize: 48)),

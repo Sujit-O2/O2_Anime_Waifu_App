@@ -312,7 +312,8 @@ class FeaturesPage extends StatelessWidget {
                     fontSize: 12,
                     fontWeight: FontWeight.w600)),
           ),
-          Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
             flex: 3,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),

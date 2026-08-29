@@ -86,7 +86,7 @@ class _LifeCountdownPageState extends State<LifeCountdownPage>
         child: SafeArea(
           child: Stack(
             children: [
-              Column(
+              Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                 children: [
                   _buildHeader(tokens, theme),
                   const SizedBox(height: 16),
@@ -162,7 +162,7 @@ class _LifeCountdownPageState extends State<LifeCountdownPage>
         return GlassCard(
           margin: const EdgeInsets.symmetric(horizontal: 16),
           glow: true,
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               Text(_eventName, style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 13)),
               const SizedBox(height: 12),

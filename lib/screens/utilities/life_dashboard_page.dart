@@ -362,7 +362,7 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
                   ),
                 ),
                 // Score text
-                Column(
+                Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
@@ -402,10 +402,10 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
     final title = titles[(level - 1).clamp(0, titles.length - 1)];
 
     return _GlassCard(
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            
             children: [
               Text(
                 'LEVEL $level — $title',
@@ -559,9 +559,7 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
                     width: 0.5,
                   ),
                 ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
+                child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                     Text(
                       a.icon,
                       style: TextStyle(

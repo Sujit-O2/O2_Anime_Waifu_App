@@ -93,7 +93,7 @@ class _ErrorMemoryPageState extends State<ErrorMemoryPage>
             color: Color(0xFF1A1A2E),
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
-          child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
             Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.24), borderRadius: BorderRadius.circular(2))),
             const SizedBox(height: 16),
             Text('Log Error 🐛', style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
@@ -225,7 +225,7 @@ class _ErrorMemoryPageState extends State<ErrorMemoryPage>
       ],
       content: FadeTransition(
         opacity: _fadeCtrl,
-        child: Column(children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
 
               // ── Search ──
               Padding(
@@ -313,7 +313,7 @@ class _ErrorMemoryPageState extends State<ErrorMemoryPage>
     child: Container(
       padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(10), color: color.withValues(alpha: 0.05), border: Border.all(color: color.withValues(alpha: 0.15))),
-      child: Column(children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
         Text('$emoji $value', style: GoogleFonts.outfit(color: color, fontSize: 12, fontWeight: FontWeight.w700)),
         Text(label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 8)),
       ]),
