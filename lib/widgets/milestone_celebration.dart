@@ -66,6 +66,7 @@ class _MilestoneCelebrationDialogState
   late AnimationController _ctrl;
   late Animation<double> _scale;
   late Animation<double> _fade;
+  Timer? _autoDismiss;
 
   @override
   void initState() {
@@ -77,14 +78,16 @@ class _MilestoneCelebrationDialogState
     _fade = CurvedAnimation(parent: _ctrl, curve: Curves.easeIn);
     _ctrl.forward();
 
-    // Auto-dismiss after 4 seconds
-    Future.delayed(const Duration(seconds: 4), () {
+    // #235: auto-dismiss timer is stored so it can be cancelled in dispose —
+    // an un-cancelled Future.delayed would pop a route that no longer exists.
+    _autoDismiss = Timer(const Duration(seconds: 4), () {
       if (mounted) Navigator.of(context).pop();
     });
   }
 
   @override
   void dispose() {
+    _autoDismiss?.cancel();
     _ctrl.dispose();
     super.dispose();
   }

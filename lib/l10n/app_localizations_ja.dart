@@ -286,4 +286,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get waifuSubtitleNight => 'まだ起きてるの、ダーリン？';
+
+  @override
+  String get offlineModeBanner => 'インターネット接続なし — オフラインモードです';
+
+  @override
+  String get backOnline => 'オンラインに戻りました ✨';
 }

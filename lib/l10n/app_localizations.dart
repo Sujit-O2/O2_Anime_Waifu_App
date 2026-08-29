@@ -659,6 +659,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Still awake, Darling?'**
   String get waifuSubtitleNight;
+
+  /// No description provided for @offlineModeBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection — using offline mode'**
+  String get offlineModeBanner;
+
+  /// No description provided for @backOnline.
+  ///
+  /// In en, this message translates to:
+  /// **'Back online ✨'**
+  String get backOnline;
 }
 
 class _AppLocalizationsDelegate

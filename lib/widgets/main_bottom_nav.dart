@@ -11,31 +11,37 @@ class MainBottomNav extends StatelessWidget {
   final ValueChanged<int> onTap;
   final Color accentColor;
 
+  /// #232: destinations are configurable — pass a custom list to reorder,
+  /// localize or trim the bar. Defaults to [defaultItems].
+  final List<NavBarItem>? items;
+
   const MainBottomNav({
     super.key,
     required this.currentIndex,
     required this.onTap,
     required this.accentColor,
+    this.items,
   });
 
-  static const _items = [
-    _NavItem(
+  /// The stock Zero Two OS destinations.
+  static const List<NavBarItem> defaultItems = [
+    NavBarItem(
         icon: Icons.chat_bubble_outline_rounded,
         activeIcon: Icons.chat_bubble_rounded,
         label: 'Chat'),
-    _NavItem(
+    NavBarItem(
         icon: Icons.notifications_outlined,
         activeIcon: Icons.notifications_rounded,
         label: 'Alerts'),
-    _NavItem(
+    NavBarItem(
         icon: Icons.explore_outlined,
         activeIcon: Icons.explore_rounded,
         label: 'Explore'),
-    _NavItem(
+    NavBarItem(
         icon: Icons.settings_outlined,
         activeIcon: Icons.settings_rounded,
         label: 'Settings'),
-    _NavItem(
+    NavBarItem(
         icon: Icons.palette_outlined,
         activeIcon: Icons.palette_rounded,
         label: 'Themes'),
@@ -45,7 +51,8 @@ class MainBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final selectedIndex = currentIndex.clamp(0, _items.length - 1);
+    final navItems = (items == null || items!.isEmpty) ? defaultItems : items!;
+    final selectedIndex = currentIndex.clamp(0, navItems.length - 1);
     final tokens = context.appTokens;
 
     return RepaintBoundary(
@@ -89,10 +96,10 @@ class MainBottomNav extends StatelessWidget {
               ),
               child: Row(
                 children: List.generate(
-                    _items.length,
+                    navItems.length,
                     (i) => Expanded(
                           child: _NavButton(
-                            item: _items[i],
+                            item: navItems[i],
                             isSelected: selectedIndex == i,
                             accentColor: accentColor,
                             disableAnimations: disableAnimations,
@@ -113,16 +120,17 @@ class MainBottomNav extends StatelessWidget {
   }
 }
 
-class _NavItem {
+/// A single destination in [MainBottomNav].
+class NavBarItem {
   final IconData icon;
   final IconData activeIcon;
   final String label;
-  const _NavItem(
+  const NavBarItem(
       {required this.icon, required this.activeIcon, required this.label});
 }
 
 class _NavButton extends StatefulWidget {
-  final _NavItem item;
+  final NavBarItem item;
   final bool isSelected;
   final Color accentColor;
   final bool disableAnimations;

@@ -289,4 +289,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get waifuSubtitleNight => 'Still awake, Darling?';
+
+  @override
+  String get offlineModeBanner => 'No internet connection — using offline mode';
+
+  @override
+  String get backOnline => 'Back online ✨';
 }

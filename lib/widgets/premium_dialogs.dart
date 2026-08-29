@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
@@ -157,12 +158,16 @@ class PremiumDialogs {
     );
   }
 
-  /// Show loading dialog
+  /// Show loading dialog.
+  ///
+  /// #229: [message] defaults to the localized "Loading…" string instead of a
+  /// hardcoded English literal.
   static void showLoading({
     required BuildContext context,
-    String message = 'Loading...',
+    String? message,
   }) {
     final tokens = context.appTokens;
+    final label = message ?? AppLocalizations.of(context).loading;
 
     showDialog(
       context: context,
@@ -176,7 +181,7 @@ class PremiumDialogs {
               const SizedBox(width: 20),
               Expanded(
                 child: Text(
-                  message,
+                  label,
                   style: GoogleFonts.outfit(
                     color: tokens.textMuted,
                     fontSize: 14,

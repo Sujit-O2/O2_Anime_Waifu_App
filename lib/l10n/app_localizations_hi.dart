@@ -288,4 +288,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get waifuSubtitleNight => 'अभी भी जाग रहे हो, डार्लिंग?';
+
+  @override
+  String get offlineModeBanner => 'इंटरनेट कनेक्शन नहीं — ऑफ़लाइन मोड में';
+
+  @override
+  String get backOnline => 'फिर ऑनलाइन ✨';
 }
