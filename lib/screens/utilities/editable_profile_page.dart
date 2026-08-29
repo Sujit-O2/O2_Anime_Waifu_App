@@ -159,7 +159,7 @@ class _EditableProfilePageState extends State<EditableProfilePage> {
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(color: accent.withValues(alpha: 0.2)),
                         ),
-                        child: Column(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                           children: [
                             Container(
                               width: 80, height: 80,

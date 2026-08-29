@@ -92,7 +92,7 @@ class _FutureSimPageState extends State<FutureSimPage> with TickerProviderStateM
                         gradient: LinearGradient(colors: [Colors.deepPurpleAccent.withValues(alpha: 0.1), Colors.cyanAccent.withValues(alpha: 0.05)]),
                         border: Border.all(color: Colors.deepPurpleAccent.withValues(alpha: 0.25)),
                       ),
-                      child: Column(children: [
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                         const Text('🔮', style: TextStyle(fontSize: 52)),
                         const SizedBox(height: 10),
                         Text('If I keep doing this,\nwhere will I be?', textAlign: TextAlign.center, style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),

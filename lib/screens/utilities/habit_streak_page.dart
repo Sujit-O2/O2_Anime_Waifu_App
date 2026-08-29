@@ -141,7 +141,7 @@ class _HabitStreakPageState extends State<HabitStreakPage>
           gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [tokens.panelMuted, tokens.panel, tokens.panelMuted]),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               _buildHeader(tokens, theme),
               _buildSummary(tokens, theme),
@@ -244,7 +244,7 @@ class _HabitStreakPageState extends State<HabitStreakPage>
 
   Widget _buildHabitList(AppDesignTokens tokens, ThemeData theme) {
     if (_habits.isEmpty) {
-      return Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+      return Center(child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.track_changes, size: 48, color: tokens.textMuted),
         const SizedBox(height: 8),
         Text('No habits yet', style: GoogleFonts.outfit(color: tokens.textMuted)),

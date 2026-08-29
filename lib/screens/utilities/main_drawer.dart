@@ -653,9 +653,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
           border:
               Border.all(color: color.withValues(alpha: isAdded ? 0.5 : 0.2)),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(icon,
                 color: isAdded ? color : color.withValues(alpha: 0.6),
                 size: 24),
@@ -803,7 +801,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
             color: tokens.panel,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           ),
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               Container(
                 margin: const EdgeInsets.only(top: 12),
@@ -1031,7 +1029,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
-                                crossAxisAlignment: CrossAxisAlignment.end,
+                                
                                 children: [
                                   // Scaled down Avatar
                                   Container(

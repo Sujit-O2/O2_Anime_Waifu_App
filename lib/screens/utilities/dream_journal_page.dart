@@ -109,7 +109,7 @@ class _DreamJournalPageState extends State<DreamJournalPage>
                   color: Color(0xFF12101E),
                   borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
                 ),
-                child: Column(children: [
+                child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                   Row(children: [
                     IconButton(
                         icon: Icon(Icons.close, color: Colors.white.withValues(alpha: 0.38)),
@@ -259,9 +259,7 @@ class _DreamJournalPageState extends State<DreamJournalPage>
                   strokeWidth: 2, color: Colors.purpleAccent))
           : _entries.isEmpty
               ? Center(
-                  child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                       const Icon(Icons.nightlight_round, color: Colors.purpleAccent, size: 48),
                       const SizedBox(height: 12),
                       Text('No dreams logged yet~',
