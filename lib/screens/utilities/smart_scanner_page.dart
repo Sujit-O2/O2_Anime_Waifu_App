@@ -220,7 +220,7 @@ class _SmartScannerPageState extends State<SmartScannerPage> {
                       border: Border.all(
                           color: Colors.tealAccent.withValues(alpha: 0.2)),
                     ),
-                    child: Column(children: [
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                       const SizedBox(
                           width: 32,
                           height: 32,

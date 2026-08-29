@@ -121,7 +121,7 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
                     border: Border.all(
                         color: Colors.pinkAccent.withValues(alpha: 0.3)),
                   ),
-                  child: Column(children: [
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                     const Text('🌸', style: TextStyle(fontSize: 48)),
                     const SizedBox(height: 12),
                     Text('Your $year with Zero Two',
@@ -170,7 +170,7 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
                     border: Border.all(
                         color: Colors.purpleAccent.withValues(alpha: 0.3)),
                   ),
-                  child: Column(children: [
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                     const Text('👑', style: TextStyle(fontSize: 36)),
                     const SizedBox(height: 8),
                     Text('Level Reached',

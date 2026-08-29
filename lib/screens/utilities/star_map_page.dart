@@ -622,8 +622,10 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
                           _legendItem(const Color(0xFFFF4D8D), 'Unlocked', true),
+                          const SizedBox(width: 8),
                           Container(width: 1, height: 28, color: Colors.white12),
                           _legendItem(Colors.white.withValues(alpha: 0.38), 'Locked', false),
+                          const SizedBox(width: 8),
                           Container(width: 1, height: 28, color: Colors.white12),
                           Column(
                             mainAxisSize: MainAxisSize.min,

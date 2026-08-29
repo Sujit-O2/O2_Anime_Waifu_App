@@ -272,7 +272,7 @@ class _PinnedMessagesPageState extends State<PinnedMessagesPage>
   Widget _statCard(String emoji, String value, String label, Color color) =>
       Expanded(
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
@@ -290,11 +290,14 @@ class _PinnedMessagesPageState extends State<PinnedMessagesPage>
               ),
             ],
           ),
-          child: Column(children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
             Text('$emoji $value',
                 style: GoogleFonts.outfit(
                     color: color, fontSize: 12, fontWeight: FontWeight.w700)),
             Text(label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 8)),
           ]),
         ),

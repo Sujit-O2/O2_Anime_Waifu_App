@@ -357,7 +357,8 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                       color: _strengthColor,
                     ),
                   ),
-                  Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                     child: StatCard(
                       title: 'History',
                       value: '${_history.length}',
@@ -377,7 +378,8 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                       color: V2Theme.secondaryColor,
                     ),
                   ),
-                  Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                     child: StatCard(
                       title: 'Symbols',
                       value: _symbols ? 'On' : 'Off',
@@ -394,7 +396,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
                   margin: EdgeInsets.zero,
                   padding: const EdgeInsets.all(18),
                   glow: true,
-                  child: Column(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                     children: [
                       SelectableText(
                         _password,

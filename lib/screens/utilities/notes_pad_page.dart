@@ -98,7 +98,7 @@ class _NotesPadPageState extends State<NotesPadPage> {
                     color: _parseColor(color),
                     borderRadius:
                         const BorderRadius.vertical(top: Radius.circular(24))),
-                child: Column(children: [
+                child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                   Row(children: [
                     IconButton(
                         icon: Icon(Icons.close, color: Colors.white.withValues(alpha: 0.38)),

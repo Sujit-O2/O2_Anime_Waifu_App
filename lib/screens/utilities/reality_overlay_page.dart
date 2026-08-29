@@ -188,7 +188,7 @@ class _RealityOverlayPageState extends State<RealityOverlayPage>
         ],
         // Center content
         Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
             Icon(_cameraActive ? Icons.camera : Icons.camera_alt,
                 color: _cameraActive ? _accent : Colors.white.withValues(alpha: 0.24), size: 40),
             const SizedBox(height: 8),

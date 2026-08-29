@@ -115,7 +115,7 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
           ),
           // Content
           SafeArea(
-            child: Column(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
               children: [
                 const SizedBox(height: 40),
                 // Call status

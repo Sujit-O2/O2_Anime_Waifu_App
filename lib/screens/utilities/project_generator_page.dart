@@ -155,7 +155,7 @@ class _ProjectGeneratorPageState extends State<ProjectGeneratorPage> with Ticker
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: Colors.cyanAccent.withValues(alpha: 0.18)),
                       ),
-                      child: Column(children: [
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                         const CircularProgressIndicator(color: Colors.cyanAccent),
                         const SizedBox(height: 10),
                         Text('Generating $_selectedTemplate...', style: GoogleFonts.outfit(color: Colors.cyanAccent, fontSize: 13, fontWeight: FontWeight.w600)),

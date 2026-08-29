@@ -198,9 +198,7 @@ class _VirtualGiftShopPageState extends State<VirtualGiftShopPage> {
                     color: g.color.withValues(alpha: 0.07),
                     border: Border.all(color: g.color.withValues(alpha: 0.25)),
                   ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                       Text(g.emoji, style: const TextStyle(fontSize: 30)),
                       const SizedBox(height: 6),
                       Text(g.name,
@@ -260,7 +258,7 @@ class _GiftDialog extends StatelessWidget {
                 color: Colors.pinkAccent.withValues(alpha: 0.2), blurRadius: 30)
           ],
         ),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
           Text(gift.emoji, style: const TextStyle(fontSize: 56)),
           const SizedBox(height: 8),
           Text(gift.name,
