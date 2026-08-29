@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/utilities_core/crash_reporting_service.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class CrashReportingPage extends StatefulWidget {
   const CrashReportingPage({super.key});
@@ -38,18 +39,18 @@ class _CrashReportingPageState extends State<CrashReportingPage> {
 
   Color _severityColor(String severity) {
     switch (severity) {
-      case 'critical': return const Color(0xFFEF4444);
+      case 'critical': return LauncherColors.red;
       case 'error': return const Color(0xFFF97316);
       case 'warning': return const Color(0xFFEAB308);
-      default: return const Color(0xFF6B7280);
+      default: return LauncherColors.chipGray;
     }
   }
 
   Color _logLevelColor(String level) {
     switch (level) {
-      case 'error': return const Color(0xFFEF4444);
-      case 'warning': return const Color(0xFFF59E0B);
-      default: return const Color(0xFF6B7280);
+      case 'error': return LauncherColors.red;
+      case 'warning': return LauncherColors.gold;
+      default: return LauncherColors.chipGray;
     }
   }
 
@@ -68,7 +69,7 @@ class _CrashReportingPageState extends State<CrashReportingPage> {
         actions: [
           Switch(
             value: _isEnabled,
-            activeColor: const Color(0xFFEF4444),
+            activeColor: LauncherColors.red,
             onChanged: (v) {
               if (v) _service.enableCrashReporting();
               else _service.disableCrashReporting();
@@ -113,10 +114,10 @@ class _CrashReportingPageState extends State<CrashReportingPage> {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [const Color(0xFFEF4444).withValues(alpha: 0.1), Colors.transparent],
+          colors: [LauncherColors.red.withValues(alpha: 0.1), Colors.transparent],
         ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.15)),
+        border: Border.all(color: LauncherColors.red.withValues(alpha: 0.15)),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -132,7 +133,7 @@ class _CrashReportingPageState extends State<CrashReportingPage> {
   Widget _stat(IconData icon, String value, String label) {
     return Column(
       children: [
-        Icon(icon, color: const Color(0xFFEF4444).withValues(alpha: 0.7), size: 20),
+        Icon(icon, color: LauncherColors.red.withValues(alpha: 0.7), size: 20),
         const SizedBox(height: 4),
         Text(value, style: GoogleFonts.orbitron(fontSize: 18, fontWeight: FontWeight.w700, color: Colors.white)),
         Text(label, style: GoogleFonts.outfit(fontSize: 10, color: Colors.white.withValues(alpha: 0.38))),

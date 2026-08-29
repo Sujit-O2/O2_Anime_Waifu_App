@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/ai_personalization/ai_copilot_service.dart';
 import 'package:anime_waifu/services/ai_personalization/mood_service.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
 
 class AiQuickActionsWidget extends StatefulWidget {
@@ -122,8 +123,8 @@ class _AiQuickActionsWidgetState extends State<AiQuickActionsWidget> {
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
                     colors: [
-                      Color(0xFFFF2D6F),
-                      Color(0xFFFF6B9D),
+                      LauncherColors.accent,
+                      LauncherColors.accentSoft,
                     ],
                   ),
                 ),
@@ -223,7 +224,7 @@ class _ActionChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 14, color: const Color(0xFFFF2D6F)),
+            Icon(icon, size: 14, color: LauncherColors.accent),
             const SizedBox(width: 6),
             Flexible(
               child: Text(label,

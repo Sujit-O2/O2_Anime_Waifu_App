@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -150,7 +151,7 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
                   Padding(
                     padding: const EdgeInsets.only(top: 6, left: 6, right: 6),
                     child: Text(
-                      _formatTimestamp(widget.message.timestamp),
+                      _formatTimestamp(context, widget.message.timestamp),
                       style: GoogleFonts.outfit(
                         color: tokens.textSoft,
                         fontSize: 11,
@@ -351,18 +352,19 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
     );
   }
 
-  String _formatTimestamp(DateTime timestamp) {
+  String _formatTimestamp(BuildContext context, DateTime timestamp) {
+    final l10n = AppLocalizations.of(context);
     final now = DateTime.now();
     final diff = now.difference(timestamp);
 
     if (diff.inMinutes < 1) {
-      return 'Just now';
+      return l10n.justNow;
     } else if (diff.inHours < 1) {
       return '${diff.inMinutes}m ago';
     } else if (diff.inDays < 1) {
       return '${diff.inHours}h ago';
     } else if (diff.inDays == 1) {
-      return 'Yesterday';
+      return l10n.yesterday;
     } else if (diff.inDays < 7) {
       return '${diff.inDays}d ago';
     } else {
@@ -714,9 +716,9 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer> {
           children: [
             const Icon(Icons.music_note_rounded, color: Colors.amberAccent, size: 18),
             const SizedBox(width: 6),
-            const Expanded(
-              child: Text('Generated Music',
-                  style: TextStyle(color: Colors.white70, fontSize: 12)),
+            Expanded(
+              child: Text(AppLocalizations.of(context).generatedMusic,
+                  style: const TextStyle(color: Colors.white70, fontSize: 12)),
             ),
             IconButton(
               padding: EdgeInsets.zero,

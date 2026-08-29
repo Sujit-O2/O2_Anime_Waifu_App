@@ -203,6 +203,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 // ─── Hub category model ──────────────────────────────────────────────────────
 class _HubCategory {
@@ -762,7 +763,7 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
           title: 'Extras',
           emoji: '🌸',
           description: 'Fun extras, Zero Two lore, and more',
-          color: const Color(0xFFFF6B9D),
+          color: LauncherColors.accentSoft,
           items: [
             _HubItem(
                 label: 'ZT Facts',

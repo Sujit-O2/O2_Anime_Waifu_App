@@ -6,6 +6,7 @@ import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// Quick settings grid — WiFi, Bluetooth, Flashlight, Airplane, DND, Auto-rotate.
 ///
@@ -135,12 +136,12 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
                 width: 22,
                 height: 22,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF06B6D4).withValues(alpha: 0.12),
+                  color: LauncherColors.cyan.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Icon(
                   Icons.tune_rounded,
-                  color: const Color(0xFF06B6D4).withValues(alpha: 0.8),
+                  color: LauncherColors.cyan.withValues(alpha: 0.8),
                   size: 13,
                 ),
               ),
@@ -223,7 +224,7 @@ class _ToggleTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = isOn
-        ? const Color(0xFF06B6D4)
+        ? LauncherColors.cyan
         : Colors.white.withValues(alpha: 0.3);
 
     return GestureDetector(
@@ -232,12 +233,12 @@ class _ToggleTile extends StatelessWidget {
         duration: const Duration(milliseconds: 200),
         decoration: BoxDecoration(
           color: isOn
-              ? const Color(0xFF06B6D4).withValues(alpha: 0.12)
+              ? LauncherColors.cyan.withValues(alpha: 0.12)
               : Colors.white.withValues(alpha: 0.04),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isOn
-                ? const Color(0xFF06B6D4).withValues(alpha: 0.2)
+                ? LauncherColors.cyan.withValues(alpha: 0.2)
                 : Colors.white.withValues(alpha: 0.06),
             width: 0.5,
           ),

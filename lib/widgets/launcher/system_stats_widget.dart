@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// SystemStatsWidget — RAM + Storage usage with animated circular progress rings.
 ///
@@ -133,10 +134,10 @@ class _SystemStatsWidgetState extends State<SystemStatsWidget>
             ),
           ),
           const SizedBox(height: 10),
-          _statRow('RAM', _ramUsed, _ramLabel, const Color(0xFF8B5CF6)),
+          _statRow('RAM', _ramUsed, _ramLabel, LauncherColors.secondary),
           const SizedBox(height: 4),
           _statRow(
-              'Storage', _storageUsed, _storageLabel, const Color(0xFF06B6D4)),
+              'Storage', _storageUsed, _storageLabel, LauncherColors.cyan),
         ],
       ),
     );
@@ -198,10 +199,10 @@ class _SystemRingsPainter extends CustomPainter {
 
     // RAM ring (outer)
     _drawRing(canvas, center, 42, strokeWidth, ramProgress,
-        const Color(0xFF8B5CF6));
+        LauncherColors.secondary);
     // Storage ring (inner)
     _drawRing(canvas, center, 32, strokeWidth, storageProgress,
-        const Color(0xFF06B6D4));
+        LauncherColors.cyan);
 
     // Center icon
     final iconPaint = Paint()

@@ -22,9 +22,9 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
   late final AnimationController _controller;
 
   static const List<Color> _appColors = [
-    Color(0xFFEF4444), Color(0xFFE11D48), Color(0xFFF59E0B),
-    Color(0xFF10B981), Color(0xFF3B82F6), Color(0xFF8B5CF6),
-    Color(0xFFEC4899), Color(0xFF06B6D4), Color(0xFF14B8A6),
+    LauncherColors.red, Color(0xFFE11D48), LauncherColors.gold,
+    Color(0xFF10B981), Color(0xFF3B82F6), LauncherColors.secondary,
+    Color(0xFFEC4899), LauncherColors.cyan, Color(0xFF14B8A6),
     Color(0xFFF97316), Color(0xFFA855F7), Color(0xFF22C55E),
   ];
 
@@ -287,7 +287,7 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFFEC4899), Color(0xFF8B5CF6)],
+                  colors: [Color(0xFFEC4899), LauncherColors.secondary],
                 ),
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: [
@@ -362,7 +362,7 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
                           colors: isToday
                               ? [
                                   const Color(0xFFEC4899),
-                                  const Color(0xFF8B5CF6),
+                                  LauncherColors.secondary,
                                 ]
                               : [
                                   Colors.white.withValues(alpha: 0.15),
@@ -619,7 +619,7 @@ class _GoalPickerSheetState extends State<_GoalPickerSheet> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            const Color(0xFF1A1025).withValues(alpha: 0.98),
+            LauncherColors.surface.withValues(alpha: 0.98),
             const Color(0xFF0D0A14).withValues(alpha: 0.98),
           ],
         ),
@@ -715,7 +715,7 @@ class _GoalPickerSheetState extends State<_GoalPickerSheet> {
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFFEC4899), Color(0xFF8B5CF6)],
+                        colors: [Color(0xFFEC4899), LauncherColors.secondary],
                       ),
                       borderRadius: BorderRadius.circular(12),
                     ),

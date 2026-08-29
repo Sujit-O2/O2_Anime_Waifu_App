@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// WorldClockWidget — Shows time in multiple time zones with premium glass UI.
 class WorldClockWidget extends StatefulWidget {
@@ -93,7 +94,7 @@ class _WorldClockWidgetState extends State<WorldClockWidget> {
                 '${displayTime.hour.toString().padLeft(2, '0')}:${displayTime.minute.toString().padLeft(2, '0')}';
             final isNoon = displayTime.hour >= 12;
             final dotColor = isNoon
-                ? const Color(0xFFF59E0B)
+                ? LauncherColors.gold
                 : const Color(0xFF3B82F6);
 
             return Padding(

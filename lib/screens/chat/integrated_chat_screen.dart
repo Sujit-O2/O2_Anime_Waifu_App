@@ -16,6 +16,7 @@ import 'package:anime_waifu/utils/stt.dart';
 import 'package:anime_waifu/widgets/chat/typing_indicator.dart';
 import 'package:anime_waifu/widgets/chat/enhanced_chat_bubble.dart';
 import 'package:provider/provider.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 // ─── Zero Two system prompt ───────────────────────────────────────────────────
 const _kSystemPrompt = '''You are Zero Two from "Darling in the FranXX". 
@@ -1296,10 +1297,10 @@ class _VoiceCallDialogState extends State<_VoiceCallDialog>
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: const Color(0xFFEF4444),
+                          color: LauncherColors.red,
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFEF4444).withValues(alpha: 0.4),
+                              color: LauncherColors.red.withValues(alpha: 0.4),
                               blurRadius: 20,
                               offset: const Offset(0, 6),
                             ),

@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/widgets/launcher/frosted_pill.dart';
 import 'package:anime_waifu/widgets/launcher/battery_painter.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class LauncherTopBar extends StatelessWidget {
   final DateTime now;
@@ -136,12 +137,12 @@ class LauncherTopBar extends StatelessWidget {
                   height: 28,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFFFF2D6F), Color(0xFFFF6B9D)],
+                      colors: [LauncherColors.accent, LauncherColors.accentSoft],
                     ),
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFFFF2D6F).withValues(alpha: 0.5),
+                        color: LauncherColors.accent.withValues(alpha: 0.5),
                         blurRadius: 10,
                         spreadRadius: 1,
                       ),

@@ -157,6 +157,7 @@ import 'widgets/chat_message_list.dart';
 import 'screens/dev_config_sheet.dart';
 import 'package:anime_waifu/core/notifiers/theme_notifiers.dart'
     show themeNotifier, defaultThemeMode;
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 // TODO(#306) part of main.dart anti-pattern — 8 files use `part of` tying to
 // main.dart God Object. Migrate to standalone widgets with explicit imports.
@@ -780,7 +781,7 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
   Widget build(BuildContext context) {
     if (_ready != true) {
       return const Scaffold(
-        backgroundColor: Color(0xFF08000F),
+        backgroundColor: LauncherColors.surfaceDark,
         body:
             Center(child: CircularProgressIndicator(color: Colors.pinkAccent)),
       );
@@ -806,7 +807,7 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
     } catch (e, st) {
       AppLogger.info('General', 'FirstLaunchGate child error: $e\n$st');
       return Scaffold(
-        backgroundColor: const Color(0xFF08000F),
+        backgroundColor: LauncherColors.surfaceDark,
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -5638,7 +5639,7 @@ class _ChatHomePageState extends State<ChatHomePage>
               ),
             ),
             body: Container(
-              color: const Color(0xFF08000F), // Fallback dark background
+              color: LauncherColors.surfaceDark, // Fallback dark background
               child: Stack(
                 children: [
                   finalDecorativeBackground(themeMode),
@@ -6187,7 +6188,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                                     width: 26,
                                     height: 26,
                                     decoration: BoxDecoration(
-                                      gradient: LinearGradient(colors: [primary, const Color(0xFFFF6B9D)]),
+                                      gradient: LinearGradient(colors: [primary, LauncherColors.accentSoft]),
                                       shape: BoxShape.circle,
                                       border: Border.all(color: tokens.panelElevated, width: 1.6),
                                       boxShadow: [BoxShadow(color: primary.withValues(alpha: 0.35), blurRadius: 10, spreadRadius: -2)],

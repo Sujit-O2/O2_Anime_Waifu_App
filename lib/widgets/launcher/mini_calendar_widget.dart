@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
 
 /// MiniCalendarWidget — Compact month view with today highlighted.
@@ -163,12 +164,12 @@ class _MiniCalendarWidgetState extends State<MiniCalendarWidget> {
                         height: 26,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Color(0xFFFF2D6F), Color(0xFF8B5CF6)],
+                            colors: [LauncherColors.accent, LauncherColors.secondary],
                           ),
                           borderRadius: BorderRadius.circular(8),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFFF2D6F)
+                              color: LauncherColors.accent
                                   .withValues(alpha: 0.3),
                               blurRadius: 8,
                               spreadRadius: -2,

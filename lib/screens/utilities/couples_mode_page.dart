@@ -8,6 +8,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 import 'package:anime_waifu/widgets/particle_effects_engine.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// COUPLES MODE — Shared Relationship Dashboard
@@ -562,7 +563,7 @@ class _CouplesModePageState extends State<CouplesModePage>
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  const Color(0xFF1A1025).withValues(alpha: 0.98),
+                  LauncherColors.surface.withValues(alpha: 0.98),
                   const Color(0xFF0A0012),
                 ],
               ),
@@ -630,7 +631,7 @@ class _CouplesModePageState extends State<CouplesModePage>
                             data: Theme.of(ctx).copyWith(
                                 colorScheme: const ColorScheme.dark(
                                     primary: Color(0xFFFF4081),
-                                    surface: Color(0xFF1A1025))),
+                                    surface: LauncherColors.surface)),
                             child: child!,
                           ),
                         );
@@ -732,7 +733,7 @@ class _CouplesModePageState extends State<CouplesModePage>
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  const Color(0xFF1A1025).withValues(alpha: 0.98),
+                  LauncherColors.surface.withValues(alpha: 0.98),
                   const Color(0xFF0A0012),
                 ],
               ),

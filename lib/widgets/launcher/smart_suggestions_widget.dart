@@ -5,6 +5,7 @@ import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
 import 'package:anime_waifu/widgets/launcher/app_icon.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// SmartSuggestionsWidget — predicts the apps you're likely to want right now.
 ///
@@ -140,7 +141,7 @@ class _SmartSuggestionsWidgetState extends State<SmartSuggestionsWidget>
             children: [
               Icon(
                 Icons.auto_awesome_rounded,
-                color: const Color(0xFF8B5CF6).withValues(alpha: 0.8),
+                color: LauncherColors.secondary.withValues(alpha: 0.8),
                 size: 13,
               ),
               const SizedBox(width: 8),
@@ -157,7 +158,7 @@ class _SmartSuggestionsWidgetState extends State<SmartSuggestionsWidget>
               Text(
                 _periodLabel,
                 style: GoogleFonts.outfit(
-                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.7),
+                  color: LauncherColors.secondary.withValues(alpha: 0.7),
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
                 ),

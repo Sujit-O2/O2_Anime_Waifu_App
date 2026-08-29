@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:anime_waifu/services/conversation/voice_conversation_service.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class VoiceConversationPage extends StatefulWidget {
   /// Callback to send user transcript to AI and return the response text.
@@ -199,11 +200,11 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: const RadialGradient(
-                    colors: [Color(0xFFFF2D6F), Color(0xFF7B2D8E)],
+                    colors: [LauncherColors.accent, Color(0xFF7B2D8E)],
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFF2D6F).withValues(alpha: 0.3),
+                      color: LauncherColors.accent.withValues(alpha: 0.3),
                       blurRadius: 20,
                       spreadRadius: 5,
                     ),
@@ -256,7 +257,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.favorite_rounded, color: Color(0xFFFF2D6F), size: 18),
+                    const Icon(Icons.favorite_rounded, color: LauncherColors.accent, size: 18),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Container(
@@ -264,7 +265,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              const Color(0xFFFF2D6F).withValues(alpha: 0.1),
+                              LauncherColors.accent.withValues(alpha: 0.1),
                               const Color(0xFF7B2D8E).withValues(alpha: 0.05),
                             ],
                           ),
@@ -285,7 +286,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.favorite_rounded, color: Color(0xFFFF2D6F), size: 18),
+                    const Icon(Icons.favorite_rounded, color: LauncherColors.accent, size: 18),
                     const SizedBox(width: 8),
                     Text(
                       'Thinking...',
@@ -348,10 +349,10 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: active
-                        ? const Color(0xFFFF2D6F).withValues(alpha: 0.2)
+                        ? LauncherColors.accent.withValues(alpha: 0.2)
                         : Colors.white.withValues(alpha: 0.05),
                   ),
-                  child: Icon(icon, color: active ? const Color(0xFFFF2D6F) : Colors.white.withValues(alpha: 0.38), size: 22),
+                  child: Icon(icon, color: active ? LauncherColors.accent : Colors.white.withValues(alpha: 0.38), size: 22),
                 ),
               );
             },

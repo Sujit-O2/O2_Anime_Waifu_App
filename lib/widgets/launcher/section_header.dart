@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class SectionHeader extends StatelessWidget {
   final String label;
@@ -27,12 +28,12 @@ class SectionHeader extends StatelessWidget {
             gradient: const LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFFFF2D6F), Color(0xFF8B5CF6)],
+              colors: [LauncherColors.accent, LauncherColors.secondary],
             ),
             borderRadius: BorderRadius.circular(2),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFFF2D6F).withValues(alpha: 0.4),
+                color: LauncherColors.accent.withValues(alpha: 0.4),
                 blurRadius: 6,
                 spreadRadius: -1,
               ),

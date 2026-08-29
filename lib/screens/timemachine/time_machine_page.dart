@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/timemachine/phone_time_machine.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class TimeMachinePage extends StatefulWidget {
   const TimeMachinePage({super.key});
@@ -40,7 +41,7 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
       showModalBottomSheet(context: context, backgroundColor: Colors.transparent, builder: (_) => Container(
         margin: const EdgeInsets.all(16),
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(gradient: LinearGradient(colors: [const Color(0xFF1A1025).withValues(alpha: 0.96), const Color(0xFF0A0012).withValues(alpha: 0.98)]), borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.white.withValues(alpha: 0.08))),
+        decoration: BoxDecoration(gradient: LinearGradient(colors: [LauncherColors.surface.withValues(alpha: 0.96), const Color(0xFF0A0012).withValues(alpha: 0.98)]), borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.white.withValues(alpha: 0.08))),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('What changed?', style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
           const SizedBox(height: 12),
@@ -57,7 +58,7 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
 
   @override
   Widget build(BuildContext context) {
-    const accent = Color(0xFF8B5CF6);
+    const accent = LauncherColors.secondary;
     return Scaffold(
       backgroundColor: const Color(0xFF05000A),
       body: SafeArea(

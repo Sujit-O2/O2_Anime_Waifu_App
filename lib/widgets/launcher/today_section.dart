@@ -31,7 +31,7 @@ class TodaySection extends StatelessWidget {
                     gradient: const LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [Color(0xFF8B5CF6), Color(0xFF6B21A8)],
+                      colors: [LauncherColors.secondary, LauncherColors.secondaryDeep],
                     ),
                     borderRadius: BorderRadius.circular(2),
                   ),
@@ -65,7 +65,7 @@ class TodaySection extends StatelessWidget {
                 Text(
                   timeStr,
                   style: GoogleFonts.orbitron(
-                    color: const Color(0xFF8B5CF6).withValues(alpha: 0.8),
+                    color: LauncherColors.secondary.withValues(alpha: 0.8),
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                   ),

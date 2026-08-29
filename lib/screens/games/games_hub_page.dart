@@ -12,6 +12,7 @@ import 'package:anime_waifu/screens/games/anime_quiz_page.dart';
 import 'package:anime_waifu/screens/games/block_blast_page.dart';
 import 'package:anime_waifu/screens/games/block_breaker_page.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class GamesHubPage extends StatefulWidget {
   const GamesHubPage({super.key});
@@ -396,7 +397,7 @@ class _GamesHubPageState extends State<GamesHubPage> {
                               subtitle: 'Classic snake — eat, grow, survive',
                               icon: Icons.shuffle_rounded,
                               gradient: const [
-                                Color(0xFF00E676),
+                                LauncherColors.green,
                                 Color(0xFF00897B)
                               ],
                               level: _level('snake'),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// Date & time widget — elegant calendar-style date display.
 class DateWidget extends StatelessWidget {
@@ -19,18 +20,18 @@ class DateWidget extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            const Color(0xFF8B5CF6).withValues(alpha: 0.06),
+            LauncherColors.secondary.withValues(alpha: 0.06),
             Colors.white.withValues(alpha: 0.02),
           ],
         ),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: const Color(0xFF8B5CF6).withValues(alpha: 0.1),
+          color: LauncherColors.secondary.withValues(alpha: 0.1),
           width: 0.8,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF8B5CF6).withValues(alpha: 0.04),
+            color: LauncherColors.secondary.withValues(alpha: 0.04),
             blurRadius: 12,
             spreadRadius: -4,
           ),
@@ -52,8 +53,8 @@ class DateWidget extends StatelessWidget {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  const Color(0xFF8B5CF6).withValues(alpha: 0.2),
-                  const Color(0xFF6B21A8).withValues(alpha: 0.1),
+                  LauncherColors.secondary.withValues(alpha: 0.2),
+                  LauncherColors.secondaryDeep.withValues(alpha: 0.1),
                 ],
               ),
               borderRadius: BorderRadius.circular(12),
@@ -64,7 +65,7 @@ class DateWidget extends StatelessWidget {
                 Text(
                   dayName.substring(0, 3).toUpperCase(),
                   style: GoogleFonts.outfit(
-                    color: const Color(0xFF8B5CF6).withValues(alpha: 0.7),
+                    color: LauncherColors.secondary.withValues(alpha: 0.7),
                     fontSize: 8,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1,

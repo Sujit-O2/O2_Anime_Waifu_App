@@ -2657,7 +2657,7 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
                   width: 3,
                   height: 14,
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [theme.colorScheme.primary, const Color(0xFFFF6B9D)]),
+                    gradient: LinearGradient(colors: [theme.colorScheme.primary, LauncherColors.accentSoft]),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -3413,16 +3413,16 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF06B6D4).withValues(alpha: 0.06),
+        color: LauncherColors.cyan.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF06B6D4).withValues(alpha: 0.2)),
+        border: Border.all(color: LauncherColors.cyan.withValues(alpha: 0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
             const Icon(Icons.thunderstorm_rounded,
-                color: Color(0xFF06B6D4), size: 18),
+                color: LauncherColors.cyan, size: 18),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -3644,7 +3644,7 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
           children: [
             Icon(icon,
                 color: value
-                    ? const Color(0xFF06B6D4)
+                    ? LauncherColors.cyan
                     : Colors.white.withValues(alpha: 0.38),
                 size: 18),
             const SizedBox(width: 10),
@@ -3666,7 +3666,7 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
             Switch.adaptive(
               value: value,
               onChanged: onChanged,
-              activeColor: const Color(0xFF06B6D4),
+              activeColor: LauncherColors.cyan,
             ),
           ],
         ),
@@ -3827,16 +3827,16 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF8B5CF6).withValues(alpha: 0.05),
+        color: LauncherColors.secondary.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF8B5CF6).withValues(alpha: 0.2)),
+        border: Border.all(color: LauncherColors.secondary.withValues(alpha: 0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
             const Icon(Icons.dark_mode_rounded,
-                color: Color(0xFF8B5CF6), size: 20),
+                color: LauncherColors.secondary, size: 20),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -3860,7 +3860,7 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
                 _sp.saveDarkModeSchedule();
                 updateState(() {});
               },
-              activeColor: const Color(0xFF8B5CF6),
+              activeColor: LauncherColors.secondary,
             ),
           ]),
           if (_sp.darkModeScheduleEnabled) ...[
@@ -3897,7 +3897,7 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
             min: 0,
             max: 23,
             divisions: 23,
-            activeColor: const Color(0xFF8B5CF6),
+            activeColor: LauncherColors.secondary,
             onChanged: (v) => onChanged(v.round()),
           ),
         ),

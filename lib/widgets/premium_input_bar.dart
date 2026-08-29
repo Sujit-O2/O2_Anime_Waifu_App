@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// BEAST PREMIUM CHAT INPUT BAR — Zero Two OS v16.0
@@ -417,7 +418,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar>
                   colors: isListening
                       ? [accent, const Color(0xFF6C00FF)]
                       : isSend
-                          ? [accent, const Color(0xFFFF6B9D)]
+                          ? [accent, LauncherColors.accentSoft]
                           : [Colors.white.withValues(alpha: 0.10), Colors.white.withValues(alpha: 0.06)],
                 ),
                 border: Border.all(
@@ -546,8 +547,8 @@ class _SurpriseChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
-          gradient: const LinearGradient(colors: [Color(0xFF8B5CF6), Color(0xFFFF2D6F)]),
-          boxShadow: [BoxShadow(color: const Color(0xFF8B5CF6).withValues(alpha: 0.32), blurRadius: 12, spreadRadius: -4)],
+          gradient: const LinearGradient(colors: [LauncherColors.secondary, LauncherColors.accent]),
+          boxShadow: [BoxShadow(color: LauncherColors.secondary.withValues(alpha: 0.32), blurRadius: 12, spreadRadius: -4)],
         ),
         child: const Row(
           mainAxisSize: MainAxisSize.min,

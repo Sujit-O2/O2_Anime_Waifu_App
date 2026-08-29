@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/memory_context/memory_service.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class MemoryExplorerPage extends StatefulWidget {
   const MemoryExplorerPage({super.key});
@@ -151,7 +152,7 @@ class _MemoryExplorerPageState extends State<MemoryExplorerPage> {
                                 children: [
                                   Text(key,
                                       style: GoogleFonts.outfit(
-                                          color: const Color(0xFF8B5CF6),
+                                          color: LauncherColors.secondary,
                                           fontSize: 11,
                                           fontWeight: FontWeight.w700)),
                                   const SizedBox(height: 4),

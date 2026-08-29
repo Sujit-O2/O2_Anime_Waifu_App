@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// Displays lifetime records and high scores across the app.
 class BestRecordsDisplay extends StatefulWidget {
@@ -410,7 +411,7 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
   BoxDecoration _cardDecoration(Color accent) {
     return BoxDecoration(
       borderRadius: BorderRadius.circular(14),
-      color: const Color(0xFF0D0D1A).withValues(alpha: 0.72),
+      color: LauncherColors.surfaceDark.withValues(alpha: 0.72),
       border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       boxShadow: [
         BoxShadow(
@@ -562,7 +563,7 @@ class _RecordsLoading extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
-        color: const Color(0xFF0D0D1A).withValues(alpha: 0.72),
+        color: LauncherColors.surfaceDark.withValues(alpha: 0.72),
         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
       ),
       child: const SizedBox(

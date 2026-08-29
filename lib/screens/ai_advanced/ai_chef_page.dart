@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class AiChefPage extends StatefulWidget {
   const AiChefPage({super.key});
@@ -285,7 +286,7 @@ class _AiChefPageState extends State<AiChefPage> with TickerProviderStateMixin {
       },
       child: GlassCard(
         glow: true,
-        glowColor: const Color(0xFFFF8C00),
+        glowColor: LauncherColors.orange,
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
@@ -293,7 +294,7 @@ class _AiChefPageState extends State<AiChefPage> with TickerProviderStateMixin {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                const Color(0xFFFF8C00).withValues(alpha: 0.04),
+                LauncherColors.orange.withValues(alpha: 0.04),
                 const Color(0xFFFF6B35).withValues(alpha: 0.02),
                 Colors.transparent,
               ],

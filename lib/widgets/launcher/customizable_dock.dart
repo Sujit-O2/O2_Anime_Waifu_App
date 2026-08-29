@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/widgets/launcher/app_icon.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// CustomizableDock — Interactive dock at the bottom of launcher with editable shortcuts.
 ///
@@ -93,28 +94,28 @@ class _CustomizableDockState extends State<CustomizableDock>
         id: 'camera',
         iconName: 'camera_alt_rounded',
         label: 'Camera',
-        color: Color(0xFF06B6D4),
+        color: LauncherColors.cyan,
         packageName: 'com.android.camera',
       ),
       const DockItem(
         id: 'chrome',
         iconName: 'language_rounded',
         label: 'Browser',
-        color: Color(0xFFF59E0B),
+        color: LauncherColors.gold,
         packageName: 'com.android.chrome',
       ),
       const DockItem(
         id: 'mms',
         iconName: 'chat_bubble_rounded',
         label: 'Messages',
-        color: Color(0xFF8B5CF6),
+        color: LauncherColors.secondary,
         packageName: 'com.android.mms',
       ),
       const DockItem(
         id: 'settings',
         iconName: 'settings_rounded',
         label: 'Settings',
-        color: Color(0xFFFF2D6F),
+        color: LauncherColors.accent,
         packageName: 'com.android.settings',
       ),
     ];
@@ -151,7 +152,7 @@ class _CustomizableDockState extends State<CustomizableDock>
         id: app.packageName,
         iconName: 'android_rounded',
         label: app.name,
-        color: const Color(0xFF8B5CF6),
+        color: LauncherColors.secondary,
         packageName: app.packageName,
       ));
     });
@@ -185,7 +186,7 @@ class _CustomizableDockState extends State<CustomizableDock>
               borderRadius: BorderRadius.circular(28),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.18),
+                  color: LauncherColors.secondary.withValues(alpha: 0.18),
                   blurRadius: 30,
                   spreadRadius: -8,
                   offset: const Offset(0, 12),
@@ -215,7 +216,7 @@ class _CustomizableDockState extends State<CustomizableDock>
                     ),
                     borderRadius: BorderRadius.circular(28),
                     border: Border.all(
-                      color: const Color(0xFF8B5CF6).withValues(alpha: 0.14),
+                      color: LauncherColors.secondary.withValues(alpha: 0.14),
                       width: 0.9,
                     ),
                   ),
@@ -253,7 +254,7 @@ class _CustomizableDockState extends State<CustomizableDock>
                 color: Colors.white.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.3),
+                  color: LauncherColors.secondary.withValues(alpha: 0.3),
                   width: 1,
                 ),
               ),
@@ -274,8 +275,8 @@ class _CustomizableDockState extends State<CustomizableDock>
               gradient: _isEditing
                   ? LinearGradient(
                       colors: [
-                        const Color(0xFF8B5CF6).withValues(alpha: 0.3),
-                        const Color(0xFFFF2D6F).withValues(alpha: 0.2),
+                        LauncherColors.secondary.withValues(alpha: 0.3),
+                        LauncherColors.accent.withValues(alpha: 0.2),
                       ],
                     )
                   : null,
@@ -285,7 +286,7 @@ class _CustomizableDockState extends State<CustomizableDock>
               shape: BoxShape.circle,
               border: Border.all(
                 color: _isEditing
-                    ? const Color(0xFF8B5CF6).withValues(alpha: 0.5)
+                    ? LauncherColors.secondary.withValues(alpha: 0.5)
                     : Colors.white.withValues(alpha: 0.15),
                 width: 0.8,
               ),
@@ -332,10 +333,10 @@ class _CustomizableDockState extends State<CustomizableDock>
                   width: 20,
                   height: 20,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEF4444),
+                    color: LauncherColors.red,
                     shape: BoxShape.circle,
                     border: Border.all(
-                        color: const Color(0xFF160B22), width: 1.5),
+                        color: LauncherColors.darkSurface, width: 1.5),
                   ),
                   child: const Icon(Icons.close_rounded,
                       color: Colors.white, size: 12),
@@ -355,7 +356,7 @@ class _CustomizableDockState extends State<CustomizableDock>
         color: Colors.white.withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFF8B5CF6).withValues(alpha: 0.2),
+          color: LauncherColors.secondary.withValues(alpha: 0.2),
           width: 0.5,
         ),
       ),
@@ -508,10 +509,10 @@ class _AppPickerSheetState extends State<_AppPickerSheet> {
       margin: const EdgeInsets.all(12),
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       decoration: BoxDecoration(
-        color: const Color(0xFF160B22),
+        color: LauncherColors.darkSurface,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-            color: const Color(0xFF8B5CF6).withValues(alpha: 0.25),
+            color: LauncherColors.secondary.withValues(alpha: 0.25),
             width: 0.5),
       ),
       child: Column(
@@ -549,7 +550,7 @@ class _AppPickerSheetState extends State<_AppPickerSheet> {
             controller: _search,
             onChanged: _onSearch,
             style: GoogleFonts.outfit(color: Colors.white, fontSize: 14),
-            cursorColor: const Color(0xFF8B5CF6),
+            cursorColor: LauncherColors.secondary,
             decoration: InputDecoration(
               isDense: true,
               hintText: 'Search apps…',
@@ -570,7 +571,7 @@ class _AppPickerSheetState extends State<_AppPickerSheet> {
             child: _loading
                 ? const Center(
                     child: CircularProgressIndicator(
-                        strokeWidth: 2, color: Color(0xFF8B5CF6)))
+                        strokeWidth: 2, color: LauncherColors.secondary))
                 : ListView.builder(
                     itemCount: _filtered.length,
                     itemBuilder: (context, i) {

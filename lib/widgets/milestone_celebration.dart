@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// Overlay widget that shows confetti + waifu message when a milestone is hit.
 /// Usage: wrap your root widget in a Stack and add MilestoneCelebrationOverlay
@@ -143,7 +144,7 @@ class _MilestoneCelebrationDialogState
                   borderRadius: BorderRadius.circular(20),
                   gradient: LinearGradient(
                       colors: widget.milestone >= 5000
-                          ? const [Color(0xFFFFD700), Color(0xFFFF8C00)]
+                          ? const [Color(0xFFFFD700), LauncherColors.orange]
                           : const [Color(0xFFFF4D8D), Color(0xFFB44FD6)]),
                 ),
                 child: Text('${widget.milestone} POINTS',
