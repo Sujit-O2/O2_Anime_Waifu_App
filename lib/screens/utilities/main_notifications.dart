@@ -1,3 +1,5 @@
+// TODO(#306) Migrate from `part of main.dart` anti-pattern to standalone widget.
+// Extract _MainNotificationsExtension into dedicated NotificationsPage widget.
 part of 'package:anime_waifu/main.dart';
 
 extension _MainNotificationsExtension on _ChatHomePageState {
@@ -17,10 +19,12 @@ extension _MainNotificationsExtension on _ChatHomePageState {
           ),
         ),
         SafeArea(
+      top: false,
       child: Column(
         children: [
+          SizedBox(height: MediaQuery.paddingOf(context).top + 60),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
             child: Row(
               children: [
                 Text('NOTIFICATIONS',
@@ -1907,7 +1911,7 @@ class _LandscapeEpisodePlayerPageState
                     color: Colors.black.withValues(alpha: 0.75),
                     borderRadius: BorderRadius.circular(16),
                   ),
-                  child: Column(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(_feedbackIcon, color: Colors.white, size: 48),

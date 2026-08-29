@@ -391,6 +391,160 @@ class AndroidBridge {
     } catch (_) {}
   }
 
+  /// Requests the runtime permissions required for call monitoring
+  /// (READ_PHONE_STATE, READ_CALL_LOG, SEND_SMS, POST_NOTIFICATIONS).
+  /// Returns a map of permission name -> granted.
+  Future<Map<String, bool>> requestCallMonitorPermissions() async {
+    try {
+      final result = await _channel.invokeMethod<Map<Object?, Object?>>(
+        'requestCallMonitorPermissions',
+      );
+      return result?.map((k, v) => MapEntry(k.toString(), v == true)) ?? {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  /// Returns the current call-monitor permission grant state WITHOUT prompting.
+  Future<Map<String, bool>> checkCallMonitorPermissions() async {
+    try {
+      final result = await _channel.invokeMethod<Map<Object?, Object?>>(
+        'checkCallMonitorPermissions',
+      );
+      return result?.map((k, v) => MapEntry(k.toString(), v == true)) ?? {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  /// (Re)starts the native CallMonitorService so it re-registers its
+  /// listeners/observers after permissions are granted.
+  Future<bool> restartCallMonitor() async {
+    try {
+      return await _channel.invokeMethod<bool>('restartCallMonitor') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Opens the app's system settings so the user can manually grant restricted
+  /// permissions (e.g. READ_CALL_LOG on Android 11+).
+  Future<bool> openAppSettings() async {
+    try {
+      return await _channel.invokeMethod<bool>('openCallMonitorSettings') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Whether the user has granted Notification Listener access (needed for the
+  /// missed-call notification fallback).
+  Future<bool> isNotificationListenerEnabled() async {
+    try {
+      return await _channel.invokeMethod<bool>('isNotificationListenerEnabled') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Opens the system Notification Access settings screen.
+  Future<bool> openNotificationListenerSettings() async {
+    try {
+      return await _channel.invokeMethod<bool>('openNotificationListenerSettings') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Whether the Auto-Answer Accessibility Service is enabled in system settings.
+  Future<bool> isAccessibilityServiceEnabled() async {
+    try {
+      return await _channel.invokeMethod<bool>('isAccessibilityServiceEnabled') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Opens the system Accessibility settings screen.
+  Future<bool> openAccessibilitySettings() async {
+    try {
+      return await _channel.invokeMethod<bool>('openAccessibilitySettings') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Enables/disables the app-level auto-answer toggle (the Accessibility
+  /// Service itself must also be enabled by the user in system settings).
+  Future<bool> setAutoAnswerEnabled(bool enabled) async {
+    try {
+      return await _channel.invokeMethod<bool>(
+            'setAutoAnswerEnabled',
+            {'enabled': enabled},
+          ) ??
+          false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Sets the auto-answer delay in milliseconds.
+  Future<bool> setAutoAnswerDelayMs(int ms) async {
+    try {
+      return await _channel.invokeMethod<bool>(
+            'setAutoAnswerDelayMs',
+            {'ms': ms},
+          ) ??
+          false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Enables/disables the "contacts only" auto-answer filter.
+  Future<bool> setAutoAnswerContactsOnly(bool enabled) async {
+    try {
+      return await _channel.invokeMethod<bool>(
+            'setAutoAnswerContactsOnly',
+            {'enabled': enabled},
+          ) ??
+          false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Requests READ_PHONE_NUMBERS + READ_CONTACTS (+ notifications) for the
+  /// auto-answer contacts-only filter. Returns a map of permission -> granted.
+  Future<Map<String, bool>> requestAutoAnswerPermissions() async {
+    try {
+      final result = await _channel.invokeMethod<Map<Object?, Object?>>(
+        'requestAutoAnswerPermissions',
+      );
+      return result?.map((k, v) => MapEntry(k.toString(), v == true)) ?? {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  /// Runs the real auto-answer matching logic against a list of simulated nodes
+  /// (used by the in-app self-test). Each node: {text, contentDescription,
+  /// viewIdResourceName, clickable}. Returns {isIncomingCallScreen, wouldAnswer,
+  /// answerIndex}.
+  Future<Map<String, dynamic>> simulateAutoAnswerMatch(
+    List<Map<String, dynamic>> nodes,
+  ) async {
+    try {
+      final result = await _channel.invokeMethod<Map<Object?, Object?>>(
+        'simulateAutoAnswerMatch',
+        {'nodes': nodes},
+      );
+      return result?.map((k, v) => MapEntry(k.toString(), v)) ?? {};
+    } catch (_) {
+      return {};
+    }
+  }
+
   // ── DND ─────────────────────────────────────────────────────────────────
 
   /// Returns true if Do Not Disturb is currently active.
@@ -558,6 +712,84 @@ class AndroidBridge {
       return result ?? -1;
     } catch (_) {
       return -1;
+    }
+  }
+
+  // ── Phone Black Box ────────────────────────────────────────────────────────
+
+  /// Start the foreground telemetry-recording service.
+  Future<bool> startBlackBox() async {
+    try {
+      return await _channel.invokeMethod<bool>('startBlackBox') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Stop the foreground telemetry-recording service.
+  Future<bool> stopBlackBox() async {
+    try {
+      await _channel.invokeMethod('stopBlackBox');
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Whether the telemetry-recording service is currently running.
+  Future<bool> isBlackBoxRunning() async {
+    try {
+      return await _channel.invokeMethod<bool>('isBlackBoxRunning') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// The most recent snapshot, or an empty map if nothing is recorded yet.
+  Future<Map<String, dynamic>> getBlackBoxLast() async {
+    try {
+      final r = await _channel.invokeMethod('getBlackBoxLast');
+      return Map<String, dynamic>.from(r ?? {});
+    } catch (_) {
+      return {};
+    }
+  }
+
+  /// Query snapshots in [fromMs, toMs], downsampled to at most [maxPoints].
+  Future<List<Map<String, dynamic>>> queryBlackBox({
+    required int fromMs,
+    required int toMs,
+    int maxPoints = 600,
+  }) async {
+    try {
+      final r = await _channel.invokeMethod<List>('queryBlackBox', {
+        'from': fromMs,
+        'to': toMs,
+        'maxPoints': maxPoints,
+      });
+      if (r == null) return [];
+      return r.map((e) => Map<String, dynamic>.from(e)).toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  /// Delete the local telemetry log.
+  Future<bool> clearBlackBox() async {
+    try {
+      await _channel.invokeMethod('clearBlackBox');
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Number of calls the Auto-Answer accessibility service has auto-answered.
+  Future<int> getAutoAnswerAnsweredCount() async {
+    try {
+      return await _channel.invokeMethod<int>('getAutoAnswerAnsweredCount') ?? 0;
+    } catch (_) {
+      return 0;
     }
   }
 }

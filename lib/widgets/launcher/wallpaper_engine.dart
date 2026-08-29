@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// WallpaperEngine — Manages dynamic/animated wallpapers for the O2 Launcher.
 ///
@@ -182,7 +183,7 @@ class _WallpaperEngineState extends State<WallpaperEngine>
                 widget.primaryColor,
                 const Color(0xFF00FF88).withValues(alpha: 0.08),
                 widget.secondaryColor,
-                const Color(0xFFFF2D6F).withValues(alpha: 0.06),
+                LauncherColors.accent.withValues(alpha: 0.06),
                 widget.primaryColor,
               ],
             ),

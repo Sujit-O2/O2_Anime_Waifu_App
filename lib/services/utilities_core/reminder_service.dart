@@ -1,3 +1,8 @@
+// TODO(#150) Duplicate ReminderService — canonical periodic reminder service
+// (hydration/gratitude) vs generic MethodChannel scheduler in
+// lib/services/notifications_email/reminder_service.dart. Same class name
+// causes collision. Consolidate by renaming this to WellnessReminderService
+// or merging. This file is preferred for wellness timers.
 import 'dart:async';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -83,9 +88,11 @@ class ReminderService {
         body: msg,
         notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(
-            'hydration_reminders',
+            'hydration_reminders_v2',
             'Hydration Reminders',
             channelDescription: 'Reminders to drink water throughout the day',
+            playSound: true,
+            sound: RawResourceAndroidNotificationSound('dar'),
             icon: '@drawable/ic_stat_waifu',
           ),
         ),
@@ -145,9 +152,11 @@ class ReminderService {
         body: msg,
         notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(
-            'gratitude_reminders',
+            'gratitude_reminders_v2',
             'Gratitude Reminders',
             channelDescription: 'Evening reminder to log gratitude entries',
+            playSound: true,
+            sound: RawResourceAndroidNotificationSound('dar'),
             icon: '@drawable/ic_stat_waifu',
           ),
         ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
 
 class AIInsightsWidget extends StatefulWidget {
@@ -63,10 +64,10 @@ class _AIInsightsWidgetState extends State<AIInsightsWidget>
       crossAxisSpacing: 8,
       childAspectRatio: 1.3,
       children: [
-        _buildInsightTile(icon: Icons.schedule_rounded, value: '4.2h', label: 'Focus Time', color: const Color(0xFF00E676)),
-        _buildInsightTile(icon: Icons.trending_up_rounded, value: '+23%', label: 'Productivity', color: const Color(0xFFFF2D6F)),
-        _buildInsightTile(icon: Icons.notifications_rounded, value: '12', label: 'Smart Filtered', color: const Color(0xFF8B5CF6)),
-        _buildInsightTile(icon: Icons.chat_rounded, value: '89', label: 'Messages', color: const Color(0xFF06B6D4)),
+        _buildInsightTile(icon: Icons.schedule_rounded, value: '4.2h', label: 'Focus Time', color: LauncherColors.green),
+        _buildInsightTile(icon: Icons.trending_up_rounded, value: '+23%', label: 'Productivity', color: LauncherColors.accent),
+        _buildInsightTile(icon: Icons.notifications_rounded, value: '12', label: 'Smart Filtered', color: LauncherColors.secondary),
+        _buildInsightTile(icon: Icons.chat_rounded, value: '89', label: 'Messages', color: LauncherColors.cyan),
       ],
     );
   }
@@ -79,9 +80,7 @@ class _AIInsightsWidgetState extends State<AIInsightsWidget>
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 0.5),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(icon, color: color, size: 18),
           const SizedBox(height: 6),
           Text(value, style: GoogleFonts.orbitron(fontSize: 14, fontWeight: FontWeight.w700)),

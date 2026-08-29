@@ -68,7 +68,7 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: GlassCard(
-                  child: Column(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                     children: [
                       PremiumListTile(
                         leadingIcon: Icons.mic_rounded,
@@ -165,7 +165,7 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: GlassCard(
-                  child: Column(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                     children: [
                       PremiumListTile(
                         leadingIcon: Icons.schedule_rounded,
@@ -217,7 +217,7 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: GlassCard(
-                  child: Column(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                     children: [
                       PremiumListTile(
                         leadingIcon: Icons.notifications_rounded,
@@ -262,7 +262,7 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: GlassCard(
-                  child: Column(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                     children: [
                       PremiumListTile(
                         leadingIcon: Icons.code_rounded,
@@ -307,7 +307,7 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: GlassCard(
-                  child: Column(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                     children: [
                       PremiumListTile(
                         leadingIcon: Icons.info_outline_rounded,
@@ -341,7 +341,7 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
         margin: const EdgeInsets.all(16),
         child: GlassCard(
           margin: EdgeInsets.zero,
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
@@ -410,7 +410,7 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
         margin: const EdgeInsets.all(16),
         child: GlassCard(
           margin: EdgeInsets.zero,
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(

@@ -46,7 +46,10 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
     super.dispose();
   }
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  /// Cached once — `FirebaseAuth.instance` lookups per access are wasteful and
+  /// the uid cannot change while this page is mounted.
+  late final String _uid =
+      FirebaseAuth.instance.currentUser?.uid ?? 'anon';
 
   Future<void> _loadStats() async {
     try {
@@ -311,7 +314,7 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
     );
   }
 
-  Widget _scoreChip(String label, int score, Color color) => Column(children: [
+  Widget _scoreChip(String label, int score, Color color) => Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
     Text('$score', style: GoogleFonts.outfit(color: color, fontSize: 22, fontWeight: FontWeight.w800)),
     Text(label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
   ]);

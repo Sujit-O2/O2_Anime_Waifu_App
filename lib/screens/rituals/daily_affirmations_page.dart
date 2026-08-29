@@ -100,7 +100,8 @@ class _DailyAffirmationsPageState extends State<DailyAffirmationsPage>
                       color: V2Theme.accentColor,
                     ),
                   ),
-                  Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                     child: GestureDetector(
                       onTap: _toggleLike,
                       child: StatCard(
@@ -161,9 +162,7 @@ class _DailyAffirmationsPageState extends State<DailyAffirmationsPage>
                   opacity: _fadeAnim,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 24),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                         Container(
                           width: 80,
                           height: 80,

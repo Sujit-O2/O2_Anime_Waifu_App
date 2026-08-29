@@ -7,6 +7,7 @@ import 'dart:convert';
 import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/utils/persistent_timer_state.dart';
 
 class PomodoroPage extends StatefulWidget {
   const PomodoroPage({super.key});
@@ -30,6 +31,11 @@ class _PomodoroPageState extends State<PomodoroPage>
   int _longBreakMins = 15;
 
   List<Map<String, dynamic>> _log = [];
+  // #121: Surface JSON corruption instead of silently leaving log empty.
+  String? _logLoadError;
+
+  /// #130: keeps a running pomodoro alive across backgrounding / restart.
+  final _stateStore = PersistentTimerState('pomodoro');
 
   @override
   void initState() {
@@ -42,6 +48,33 @@ class _PomodoroPageState extends State<PomodoroPage>
         .animate(CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut));
     _remaining = _workMins * 60;
     _loadLog();
+    _restoreTimerState();
+  }
+
+  /// Restore an in-flight pomodoro, fast-forwarded by the elapsed wall time.
+  void _restoreTimerState() {
+    final snap = _stateStore.restore();
+    if (snap == null || !snap.running) return;
+    setState(() {
+      _session = (snap.extra['session'] as num?)?.toInt() ?? 0;
+      _isBreak = snap.extra['isBreak'] as bool? ?? false;
+      _remaining = snap.remainingSeconds;
+    });
+    if (snap.remainingSeconds <= 0) {
+      // Ran out while we were away — settle the session immediately.
+      unawaited(_onComplete());
+    } else {
+      _start();
+    }
+  }
+
+  /// Snapshot timer state for [_restoreTimerState].
+  void _persistTimerState() {
+    unawaited(_stateStore.save(
+      remainingSeconds: _remaining,
+      running: _running,
+      extra: {'isBreak': _isBreak, 'session': _session},
+    ));
   }
 
   @override
@@ -56,11 +89,18 @@ class _PomodoroPageState extends State<PomodoroPage>
     try {
       final raw = p.getString('pomodoro_log') ?? '[]';
       if (!mounted) return;
-      setState(() => _log = (jsonDecode(raw) as List)
-          .map((e) => Map<String, dynamic>.from(e))
-          .toList());
+      final decoded = (jsonDecode(raw) as List)
+          .map((e) => Map<String, dynamic>.from(e as Map))
+          .toList();
+      if (!mounted) return;
+      setState(() {
+        _log = decoded;
+        _logLoadError = null;
+      });
     } catch (e) {
       if (kDebugMode) debugPrint('[Pomodoro] _loadLog decode failed: $e');
+      if (!mounted) return;
+      setState(() => _logLoadError = 'Saved sessions corrupted — showing empty log. Error: $e');
     }
   }
 
@@ -88,14 +128,16 @@ class _PomodoroPageState extends State<PomodoroPage>
       if (_remaining <= 1) {
         t.cancel();
         HapticFeedback.heavyImpact();
-        _onComplete();
+        unawaited(_onComplete());
       } else {
         setState(() => _remaining--);
+        _persistTimerState();
       }
     });
+    _persistTimerState();
   }
 
-  void _onComplete() {
+  Future<void> _onComplete() async {
     _timer?.cancel();
     if (!_isBreak) {
       final newCount = _session + 1;
@@ -104,7 +146,7 @@ class _PomodoroPageState extends State<PomodoroPage>
         'time': DateTime.now().millisecondsSinceEpoch,
         'type': 'work',
       });
-      _saveLog();
+      await _saveLog();
       if (!mounted) return;
       setState(() {
         _session = newCount;
@@ -120,6 +162,7 @@ class _PomodoroPageState extends State<PomodoroPage>
       });
       _remaining = _workMins * 60;
     }
+    unawaited(_stateStore.clear());
     HapticFeedback.mediumImpact();
   }
 
@@ -127,6 +170,7 @@ class _PomodoroPageState extends State<PomodoroPage>
     _timer?.cancel();
     if (!mounted) return;
     setState(() => _running = false);
+    _persistTimerState();
   }
 
   void _reset() {
@@ -137,11 +181,12 @@ class _PomodoroPageState extends State<PomodoroPage>
       _isBreak = false;
       _remaining = _workMins * 60;
     });
+    unawaited(_stateStore.clear());
   }
 
-  void _skip() {
+  Future<void> _skip() async {
     _timer?.cancel();
-    _onComplete();
+    await _onComplete();
   }
 
   String _fmt(int secs) {
@@ -336,7 +381,97 @@ class _PomodoroPageState extends State<PomodoroPage>
                 ]),
           ),
 
-          if (_log.isNotEmpty) ...[
+          // #121: Show error UI when JSON corruption was detected.
+          if (_logLoadError != null) ...[
+            const Divider(color: Colors.white12, height: 20),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.redAccent.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.redAccent.withValues(alpha: 0.25)),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 18),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Couldn\'t load sessions',
+                              style: GoogleFonts.outfit(
+                                  color: Colors.redAccent, fontSize: 12, fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 2),
+                          Text(_logLoadError!,
+                              style: GoogleFonts.outfit(
+                                  color: Colors.white.withValues(alpha: 0.6), fontSize: 11)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    GestureDetector(
+                      onTap: () async {
+                        final p = PrefsCache.instance;
+                        await p.remove('pomodoro_log');
+                        if (!mounted) return;
+                        setState(() {
+                          _log = [];
+                          _logLoadError = null;
+                        });
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Corrupted log cleared')),
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: Colors.redAccent.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text('Clear',
+                            style: GoogleFonts.outfit(
+                                color: Colors.redAccent, fontSize: 11, fontWeight: FontWeight.w700)),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            if (_log.isNotEmpty)
+              Expanded(
+                child: ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  itemCount: _log.length.clamp(0, 5),
+                  itemBuilder: (ctx, i) {
+                    final l = _log[i];
+                    final d = DateTime.fromMillisecondsSinceEpoch(l['time'] as int);
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 6),
+                      child: Row(children: [
+                        const Text('\uD83D\uDC95', style: TextStyle(fontSize: 14)),
+                        const SizedBox(width: 8),
+                        Text('Session #${l['session']}',
+                            style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
+                        const Spacer(),
+                        Text('${d.hour}:${d.minute.toString().padLeft(2, '0')}',
+                            style: GoogleFonts.outfit(
+                                color: Colors.white.withValues(alpha: 0.24), fontSize: 11)),
+                      ]),
+                    );
+                  },
+                ),
+              )
+            else
+              const Spacer(),
+          ] else if (_log.isNotEmpty) ...[
             const Divider(color: Colors.white12, height: 20),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
@@ -346,8 +481,7 @@ class _PomodoroPageState extends State<PomodoroPage>
                         color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
                 const Spacer(),
                 Text('${_log.length} total \uD83D\uDC95',
-                    style:
-                        GoogleFonts.outfit(color: _themeColor, fontSize: 11)),
+                    style: GoogleFonts.outfit(color: _themeColor, fontSize: 11)),
               ]),
             ),
             Expanded(
@@ -356,8 +490,7 @@ class _PomodoroPageState extends State<PomodoroPage>
                 itemCount: _log.length.clamp(0, 5),
                 itemBuilder: (ctx, i) {
                   final l = _log[i];
-                  final d =
-                      DateTime.fromMillisecondsSinceEpoch(l['time'] as int);
+                  final d = DateTime.fromMillisecondsSinceEpoch(l['time'] as int);
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Row(children: [
@@ -414,22 +547,15 @@ class _PomodoroPageState extends State<PomodoroPage>
         ),
       );
 
+  static const _cycleValues = [5, 10, 15, 20, 25, 45, 60];
+
   Widget _settingChip(String label, int val, void Function(int) onChange) =>
       GestureDetector(
         onTap: () {
-          final newVal = val == 5
-              ? 10
-              : val == 10
-                  ? 15
-                  : val == 15
-                      ? 20
-                      : val == 20
-                          ? 25
-                          : val == 25
-                              ? 45
-                              : val == 45
-                                  ? 60
-                                  : 5;
+          final idx = _cycleValues.indexOf(val);
+          final newVal = idx == -1
+              ? _cycleValues.first
+              : _cycleValues[(idx + 1) % _cycleValues.length];
           onChange(newVal);
         },
         child: Container(

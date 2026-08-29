@@ -120,6 +120,8 @@ class PerformanceMonitoringService {
     required String stackTrace,
     String? context,
   }) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
     try {
       await FirebaseFirestore.instance.collection('crash_reports').add({
         'exceptionType': exceptionType,
@@ -127,7 +129,7 @@ class PerformanceMonitoringService {
         'stackTrace': stackTrace,
         'context': context,
         'timestamp': FieldValue.serverTimestamp(),
-        'userId': FirebaseAuth.instance.currentUser?.uid ?? 'anonymous',
+        'userId': uid,
         'platform': Platform.operatingSystem,
         'severity': 'HIGH',
       });
@@ -185,6 +187,7 @@ class PerformanceMonitoringService {
         return {'totalCrashes': crashes.length, 'topError': 'none'};
       }
 
+      // #165: guarded above — reduce is safe only when map non-empty.
       final topError = errorCounts.entries
           .reduce((a, b) => a.value > b.value ? a : b)
           .key;
@@ -209,6 +212,8 @@ class PerformanceMonitoringService {
     required int statusCode,
     String? error,
   }) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
     try {
       await FirebaseFirestore.instance
           .collection('performance_metrics')
@@ -218,7 +223,7 @@ class PerformanceMonitoringService {
         'statusCode': statusCode,
         'error': error,
         'timestamp': FieldValue.serverTimestamp(),
-        'userId': FirebaseAuth.instance.currentUser?.uid ?? 'anonymous',
+        'userId': uid,
       });
 
       // Alert if response time is slow (> 5 seconds)
@@ -239,6 +244,8 @@ class PerformanceMonitoringService {
     required double fps,
     required String screen,
   }) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
     try {
       // Only log if FPS is below 50 (performance issue)
       if (fps < 50) {
@@ -249,7 +256,7 @@ class PerformanceMonitoringService {
           'value': fps,
           'screen': screen,
           'timestamp': FieldValue.serverTimestamp(),
-          'userId': FirebaseAuth.instance.currentUser?.uid ?? 'anonymous',
+          'userId': uid,
         });
       }
     } catch (e) {
@@ -262,6 +269,8 @@ class PerformanceMonitoringService {
     required int usedMemoryMb,
     required int totalMemoryMb,
   }) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
     try {
       if (totalMemoryMb <= 0) return;
       final percentage = (usedMemoryMb / totalMemoryMb * 100).toInt();
@@ -276,7 +285,7 @@ class PerformanceMonitoringService {
           'totalMb': totalMemoryMb,
           'percentage': percentage,
           'timestamp': FieldValue.serverTimestamp(),
-          'userId': FirebaseAuth.instance.currentUser?.uid ?? 'anonymous',
+          'userId': uid,
         });
 
         if (percentage > 80) {
@@ -296,6 +305,8 @@ class PerformanceMonitoringService {
     required int batteryPercentage,
     required int drainedPercent,
   }) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
     try {
       if (drainedPercent > 10) {
         // Only log significant drain
@@ -306,7 +317,7 @@ class PerformanceMonitoringService {
           'currentBattery': batteryPercentage,
           'drainedRecently': drainedPercent,
           'timestamp': FieldValue.serverTimestamp(),
-          'userId': FirebaseAuth.instance.currentUser?.uid ?? 'anonymous',
+          'userId': uid,
         });
       }
     } catch (e) {
@@ -366,6 +377,8 @@ class PerformanceMonitoringService {
     required dynamic value,
     String? endpoint,
   }) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
     try {
       await FirebaseFirestore.instance
           .collection('performance_alerts')
@@ -374,7 +387,7 @@ class PerformanceMonitoringService {
         'value': value,
         'endpoint': endpoint,
         'timestamp': FieldValue.serverTimestamp(),
-        'userId': FirebaseAuth.instance.currentUser?.uid ?? 'anonymous',
+        'userId': uid,
         'severity': 'MEDIUM',
       });
     } catch (e) {
@@ -386,10 +399,12 @@ class PerformanceMonitoringService {
 
   /// Log user session start
   static Future<void> logSessionStart() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
     try {
       await FirebaseFirestore.instance.collection('user_sessions').add({
         'event': 'session_start',
-        'userId': FirebaseAuth.instance.currentUser?.uid ?? 'anonymous',
+        'userId': uid,
         'startTime': FieldValue.serverTimestamp(),
         'platform': Platform.operatingSystem,
       });
@@ -400,10 +415,12 @@ class PerformanceMonitoringService {
 
   /// Log user session end
   static Future<void> logSessionEnd({int? sessionDurationSeconds}) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
     try {
       await FirebaseFirestore.instance.collection('user_sessions').add({
         'event': 'session_end',
-        'userId': FirebaseAuth.instance.currentUser?.uid ?? 'anonymous',
+        'userId': uid,
         'endTime': FieldValue.serverTimestamp(),
         'sessionDurationSeconds': sessionDurationSeconds,
       });

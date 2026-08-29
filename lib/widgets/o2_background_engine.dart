@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// O2 BACKGROUND ENGINE — v15.02
@@ -50,16 +51,16 @@ class BackgroundPalette {
   static const sakuraDream = BackgroundPalette(
     base: Color(0xFF1A0010),
     aurora: [
-      Color(0xFFFF6B9D),
+      LauncherColors.accentSoft,
       Color(0xFFFF0057),
       Color(0xFFFFB3D1),
-      Color(0xFFFF6B9D),
+      LauncherColors.accentSoft,
     ],
-    particleColor: Color(0xFFFF6B9D),
+    particleColor: LauncherColors.accentSoft,
   );
 
   static const voidPurple = BackgroundPalette(
-    base: Color(0xFF08000F),
+    base: LauncherColors.surfaceDark,
     aurora: [
       Color(0xFFBF00FF),
       Color(0xFF6600CC),

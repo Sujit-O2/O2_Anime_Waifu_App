@@ -197,7 +197,7 @@ class _LifeTimelinePageState extends State<LifeTimelinePage>
   }
 
   Widget _buildStatItem(IconData icon, String value, String label) {
-    return Column(
+    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
       children: [
         Icon(icon, color: _accent, size: 20),
         const SizedBox(height: 4),

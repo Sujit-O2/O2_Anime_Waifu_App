@@ -124,7 +124,7 @@ class _ChatCardsPageState extends State<ChatCardsPage>
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               _buildHeader(tokens, theme),
               _buildTemplateGrid(tokens, theme),
@@ -200,9 +200,7 @@ class _ChatCardsPageState extends State<ChatCardsPage>
                           BoxShadow(color: colors[0].withValues(alpha: 0.15), blurRadius: 20, offset: const Offset(0, 2), spreadRadius: 2),
                         ],
                       ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                           Text(t['icon'] as String, style: const TextStyle(fontSize: 24)),
                           const SizedBox(height: 4),
                           Text(

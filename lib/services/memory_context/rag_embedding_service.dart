@@ -33,8 +33,8 @@ class RagEmbeddingService {
   static const int _maxStoredChunks = 200;
   static const int _topK = 5;
   static const double _minSimilarity = 0.35;
-  static const int _cooldownSeconds = 30;  // Min seconds between RAG calls
-  static const int _minTextLength = 15;    // Skip tiny messages
+  static const int _cooldownSeconds = 300; // Min seconds between RAG calls (PERF-007: 5-min)
+  static const int _minTextLength = 50;    // Skip tiny messages (PERF-007: only embed >50 chars)
 
   // In-memory cache
   List<RagChunk>? _cache;

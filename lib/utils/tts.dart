@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/constants.dart';
 import 'dart:async';
 import 'dart:convert';
 // ignore: file_names
@@ -147,7 +148,7 @@ class TtsService {
     // Shuffle for random rotation
     final shuffledKeys = List<String>.of(keys)..shuffle();
 
-    final url = Uri.parse('https://api.groq.com/openai/v1/audio/speech');
+    final url = Uri.parse(ApiConfig.groqSpeechUrl);
     final bodyData = {
       'model': _effectiveModel,
       'voice': _effectiveVoice,
@@ -222,6 +223,9 @@ class TtsService {
       _playerSessionId = sessionId;
       _fallbackSessionId = 0;
       await _player.stop();
+      // #287: small yield so the stop() command is fully flushed before we
+      // swap the source and call play(). Without it some audio backends
+      // (audioplayers on Android) drop the new BytesSource or glitch.
       await Future.delayed(const Duration(milliseconds: 100));
       if (_speedMultiplier != 1.0) {
         await _player.setPlaybackRate(_speedMultiplier);

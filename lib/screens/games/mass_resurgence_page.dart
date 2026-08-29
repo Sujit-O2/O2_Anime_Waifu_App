@@ -148,7 +148,7 @@ class _MassResurgencePageState extends State<MassResurgencePage>
                   : Colors.white12),
         ),
         child: Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
             Icon(
               _reviving ? Icons.auto_awesome : Icons.healing,
               size: _reviving ? 70 * _lightAnim.value : 55,
@@ -298,7 +298,7 @@ class _MassResurgencePageState extends State<MassResurgencePage>
   }
 
   Widget _stat(String label, String value, IconData icon) {
-    return Column(children: [
+    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
       Icon(icon, color: const Color(0xFFFFDD44), size: 20),
       const SizedBox(height: 4),
       Text(value,

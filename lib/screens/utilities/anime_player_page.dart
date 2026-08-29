@@ -1,6 +1,7 @@
 import 'package:anime_waifu/models/anime_models.dart';
 import 'package:anime_waifu/screens/media/hianime_webview_page.dart';
 import 'package:anime_waifu/screens/utilities/anime_embed_player_page.dart';
+import 'package:anime_waifu/core/di/service_locator.dart';
 import 'package:anime_waifu/services/anime_media/anime_service.dart';
 import 'package:anime_waifu/services/anime_media/watch_history_service.dart';
 import 'package:anime_waifu/services/games_gamification/streak_service.dart';
@@ -16,6 +17,9 @@ import 'package:video_player/video_player.dart';
 ///  - Streak tracking on play
 ///  - Position saving for auto-resume
 ///  - Quality selector (1080p/720p/480p)
+/// #181: resolved from the DI container instead of using static state.
+AnimeService get _anime => sl<AnimeService>();
+
 class AnimePlayerPage extends StatefulWidget {
   final String animeTitle;
   final AnimeEpisode episode;
@@ -96,11 +100,11 @@ class _AnimePlayerPageState extends State<AnimePlayerPage> {
       List<AnimeVideoSource> sources = [];
 
       if (_subOrDub == 'dub') {
-        sources = await AnimeService.getVideoSourcesForType(widget.episode.id, 'dub');
+        sources = await _anime.getVideoSourcesForType(widget.episode.id, 'dub');
       }
 
       if (sources.isEmpty) {
-        sources = await AnimeService.getVideoSources(widget.episode.id);
+        sources = await _anime.getVideoSources(widget.episode.id);
       }
 
       // ── If no M3U8 sources found, always go to Cinetaro embed ──────────

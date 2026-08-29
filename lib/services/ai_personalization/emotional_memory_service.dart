@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:anime_waifu/core/storage_migration.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
@@ -18,7 +20,7 @@ class EmotionalMemoryService {
   static const int _maxMemories    = 80;
   static const int _contextLimit   = 6;   // max memories injected per prompt
   DateTime? _lastPruneTime;
-  bool _pruneInProgress = false;
+  Completer<void>? _pruneCompleter;
 
   CollectionReference<Map<String, dynamic>>? get _col {
     final uid = FirebaseAuth.instance.currentUser?.uid;
@@ -82,13 +84,18 @@ class EmotionalMemoryService {
 
   // ── Load memories ──────────────────────────────────────────────────────────
   /// Returns all memories sorted by timestamp (for timeline UI).
+  /// #135 enforces hard cap via [StorageMigration.capList] and is staged for
+  /// SQLite migration (see [StorageMigration.migrateIfNeeded]) to avoid
+  /// unbounded SharedPreferences / in-memory growth.
   Future<List<EmotionalMemory>> getAllMemories() async {
     try {
       final snap = await _col
           ?.orderBy('timestamp', descending: true)
           .limit(100)
           .get();
-      return snap?.docs.map((d) => EmotionalMemory.fromDoc(d)).toList() ?? [];
+      final list = snap?.docs.map((d) => EmotionalMemory.fromDoc(d)).toList() ?? [];
+      // Enforce hard cap; future: migrate paginated history to SQLite (#135/#299).
+      return StorageMigration.capList(list, cap: _maxMemories);
     } catch (e) {
       if (kDebugMode) debugPrint('[EmotionalMem] getAllMemories failed: $e');
       return [];
@@ -156,23 +163,36 @@ class EmotionalMemoryService {
       keywords.any((k) => text.contains(k));
 
   // ── Prune old low-importance memories ─────────────────────────────────────
+  // Uses Completer as mutex so concurrent callers await the same prune instead
+  // of racing on a non-atomic bool (#152)
   Future<void> _pruneIfNeeded() async {
-    if (_pruneInProgress) return;
+    if (_pruneCompleter != null) {
+      try {
+        await _pruneCompleter!.future;
+      } catch (_) {}
+      return;
+    }
     final now = DateTime.now();
     if (_lastPruneTime != null && now.difference(_lastPruneTime!) < const Duration(minutes: 5)) return;
-    _pruneInProgress = true;
+    _pruneCompleter = Completer<void>();
     try {
       final snap = await _col?.orderBy('timestamp', descending: false).get();
-      if (snap == null || snap.docs.length <= _maxMemories) return;
+      if (snap == null || snap.docs.length <= _maxMemories) {
+        if (!_pruneCompleter!.isCompleted) _pruneCompleter!.complete();
+        return;
+      }
       final toDelete = snap.docs
           .where((d) => (d.data()['pinned'] as bool?) != true)
           .take(snap.docs.length - _maxMemories);
       for (final doc in toDelete) { await doc.reference.delete(); }
       _lastPruneTime = now;
+      if (!_pruneCompleter!.isCompleted) _pruneCompleter!.complete();
     } catch (e) {
       if (kDebugMode) debugPrint('[EmotionalMem] _pruneIfNeeded failed: $e');
+      if (!_pruneCompleter!.isCompleted) _pruneCompleter!.completeError(e);
+    } finally {
+      _pruneCompleter = null;
     }
-    finally { _pruneInProgress = false; }
   }
 }
 

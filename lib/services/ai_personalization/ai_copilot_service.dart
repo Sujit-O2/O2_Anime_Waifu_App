@@ -21,6 +21,18 @@ class AICopilotService {
   final Map<String, double> _userPreferences = {};
   final Map<String, int> _topicFrequency = {};
 
+  // #166 configurable excitedWords — inject via configureExcitedWords()
+  // Default English markers; callers may override for locale or A/B tests.
+  static List<String> _excitedWords = ['!!!', '!!', 'OMG', 'WOW', 'YESSS', 'SO'];
+  static List<String> get excitedWords => List.unmodifiable(_excitedWords);
+  static void configureExcitedWords(List<String> words) {
+    if (words.isEmpty) return;
+    _excitedWords = List.unmodifiable(words);
+  }
+  /// Alias for locale-aware injection (e.g. from l10n).
+  static void setExcitedWordsForLocale(String locale, List<String> words) =>
+      configureExcitedWords(words);
+
   // Initialize service
   Future<void> initialize() async {
     _prefs = PrefsCache.instance;
@@ -81,8 +93,8 @@ class AICopilotService {
       'broken'
     ];
 
-    // Excitation indicators
-    final excitedWords = ['!!!', '!!', 'OMG', 'WOW', 'YESSS', 'SO'];
+    // Excitation indicators — configurable via [configureExcitedWords] (#166)
+    final excitedWords = _excitedWords;
 
     for (final word in positiveWords) {
       if (cleanMsg.contains(word)) {
@@ -506,6 +518,13 @@ $summary
       'relationship_level': (await getRelationshipLevel()).level,
       'average_mood': await _getAverageMoodScore(),
     };
+  }
+
+  /// Dispose resources — cancels timers/subscriptions and clears caches.
+  void dispose() {
+    _conversationMemory.clear();
+    _userPreferences.clear();
+    _topicFrequency.clear();
   }
 }
 

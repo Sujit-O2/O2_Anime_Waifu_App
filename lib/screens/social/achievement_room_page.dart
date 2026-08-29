@@ -485,7 +485,8 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
                                   color: V2Theme.primaryColor,
                                 ),
                               ),
-                              Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                                 child: StatCard(
                                   title: 'Locked',
                                   value: '${_achievements.length - _unlocked}',
@@ -510,7 +511,8 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
                                   color: Colors.amberAccent,
                                 ),
                               ),
-                              Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                                 child: StatCard(
                                   title: 'Categories',
                                   value: '${categories.length}',

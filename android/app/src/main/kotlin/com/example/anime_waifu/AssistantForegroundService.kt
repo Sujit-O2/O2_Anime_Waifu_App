@@ -646,7 +646,7 @@ class AssistantForegroundService : Service() {
                 conn.doOutput = true
 
                 val payload = JSONObject().apply {
-                    put("model", if (model.isNullOrEmpty()) "meta-llama/llama-4-scout-17b-16e-instruct" else model)
+                    put("model", if (model.isNullOrEmpty()) "openai/gpt-oss-120b" else model)
                     val messages = JSONArray().apply {
                         put(JSONObject().apply {
                             put("role", "system")
@@ -1369,7 +1369,7 @@ class AssistantForegroundService : Service() {
                 conn.doOutput = true
 
                 val payload = JSONObject().apply {
-                    put("model", if (model.isNullOrEmpty()) "meta-llama/llama-4-scout-17b-16e-instruct" else model)
+                    put("model", if (model.isNullOrEmpty()) "openai/gpt-oss-120b" else model)
                     val messages = buildVoiceRequestMessages(command)
                     put("messages", messages)
                 }

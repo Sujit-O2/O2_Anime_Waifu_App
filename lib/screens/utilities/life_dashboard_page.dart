@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/widgets/particle_effects_engine.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// LIFE DASHBOARD — RPG-Style Stat Screen
@@ -105,7 +106,7 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
       'Social': _StatEntry(icon: Icons.people_rounded, value: socialScore, color: const Color(0xFF00BCD4)),
       'Productivity': _StatEntry(icon: Icons.bolt_rounded, value: productivityScore, color: const Color(0xFFFFB74D)),
       'Creativity': _StatEntry(icon: Icons.palette_rounded, value: creativityScore, color: const Color(0xFFE040FB)),
-      'Wellness': _StatEntry(icon: Icons.spa_rounded, value: wellnessScore, color: const Color(0xFF00E676)),
+      'Wellness': _StatEntry(icon: Icons.spa_rounded, value: wellnessScore, color: LauncherColors.green),
     };
 
     _lifeScore = ((healthScore + mindScore + socialScore + productivityScore + creativityScore + wellnessScore) / 6).round();
@@ -361,7 +362,7 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
                   ),
                 ),
                 // Score text
-                Column(
+                Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
@@ -401,10 +402,10 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
     final title = titles[(level - 1).clamp(0, titles.length - 1)];
 
     return _GlassCard(
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            
             children: [
               Text(
                 'LEVEL $level — $title',
@@ -468,7 +469,7 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
     ];
     final colors = [
       const Color(0xFFFF6F00),
-      const Color(0xFF00E676),
+      LauncherColors.green,
       const Color(0xFFFFB74D),
       const Color(0xFF2196F3),
       const Color(0xFF4CAF50),
@@ -558,9 +559,7 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
                     width: 0.5,
                   ),
                 ),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
+                child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                     Text(
                       a.icon,
                       style: TextStyle(
@@ -593,7 +592,7 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
   }
 
   Color _scoreColor(double score) {
-    if (score >= 80) return const Color(0xFF00E676);
+    if (score >= 80) return LauncherColors.green;
     if (score >= 60) return const Color(0xFFFFB74D);
     if (score >= 40) return const Color(0xFFFF9800);
     return const Color(0xFFFF5252);

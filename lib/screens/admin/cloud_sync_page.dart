@@ -4,7 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/services/database_storage/cloud_settings_sync_service.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 class CloudSyncPage extends StatefulWidget {
   const CloudSyncPage({super.key});
@@ -14,6 +16,7 @@ class CloudSyncPage extends StatefulWidget {
 }
 
 class _CloudSyncPageState extends State<CloudSyncPage> {
+  final CloudSettingsSyncService _sync = CloudSettingsSyncService();
   bool _syncing = false;
   bool _restoring = false;
   DateTime? _lastSync;
@@ -84,7 +87,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFF3B82F6).withValues(alpha: 0.15)),
       ),
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           Row(
             children: [
@@ -154,31 +157,85 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
     );
   }
 
+  /// Shows a result snackbar (guards `mounted` internally).
+  void _showResult(String message, {required bool success}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message, style: GoogleFonts.outfit(fontSize: 12)),
+        backgroundColor:
+            success ? const Color(0xFF22C55E) : Theme.of(context).colorScheme.error,
+      ),
+    );
+  }
+
+  /// Real cloud backup of all (non-sensitive) settings via
+  /// [CloudSettingsSyncService]. Requires an authenticated user.
+  Future<void> _syncToCloud() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) {
+      _showResult('Sign in to sync your data to the cloud', success: false);
+      return;
+    }
+
+    setState(() => _syncing = true);
+    try {
+      await _sync.initialize();
+      if (!_sync.isSyncEnabled) {
+        // enableCloudSync performs the initial full backup itself.
+        final ok = await _sync.enableCloudSync(uid);
+        if (!ok) throw Exception('Could not enable cloud sync');
+      } else {
+        await _sync.backupSettingsToCloud(uid);
+      }
+
+      final syncedAt = _sync.lastSyncTime ?? DateTime.now();
+      await PrefsCache.instance
+          .setString('last_cloud_sync', syncedAt.toIso8601String());
+      if (!mounted) return;
+      setState(() => _lastSync = syncedAt);
+      HapticFeedback.heavyImpact();
+      _showResult('Synced successfully', success: true);
+    } catch (e) {
+      AppLogger.debug('Cloud Sync Page', 'Sync failed: $e');
+      _showResult('Sync failed — please try again', success: false);
+    } finally {
+      if (mounted) setState(() => _syncing = false);
+    }
+  }
+
+  /// Real restore of settings from the cloud backup document.
+  Future<void> _restoreFromCloud() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) {
+      _showResult('Sign in to restore your cloud backup', success: false);
+      return;
+    }
+
+    setState(() => _restoring = true);
+    try {
+      await _sync.initialize();
+      final restored = await _sync.restoreSettingsFromCloud(uid);
+      HapticFeedback.lightImpact();
+      if (restored == null) {
+        _showResult('No cloud backup found for this account', success: false);
+      } else {
+        _showResult('Restored ${restored.length} settings', success: true);
+      }
+    } catch (e) {
+      AppLogger.debug('Cloud Sync Page', 'Restore failed: $e');
+      _showResult('Restore failed — please try again', success: false);
+    } finally {
+      if (mounted) setState(() => _restoring = false);
+    }
+  }
+
   Widget _buildActionButtons() {
     return Row(
       children: [
         Expanded(
           child: GestureDetector(
-            onTap: _syncing ? null : () async {
-              setState(() => _syncing = true);
-              await Future.delayed(const Duration(seconds: 2));
-              if (!mounted) return;
-              final prefs = PrefsCache.instance;
-              await prefs.setString('last_cloud_sync', DateTime.now().toIso8601String());
-              setState(() {
-                _syncing = false;
-                _lastSync = DateTime.now();
-              });
-              HapticFeedback.heavyImpact();
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('Synced successfully', style: GoogleFonts.outfit(fontSize: 12)),
-                    backgroundColor: const Color(0xFF22C55E),
-                  ),
-                );
-              }
-            },
+            onTap: _syncing ? null : _syncToCloud,
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 14),
               decoration: BoxDecoration(
@@ -196,21 +253,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
         const SizedBox(width: 12),
         Expanded(
           child: GestureDetector(
-            onTap: _restoring ? null : () async {
-              setState(() => _restoring = true);
-              await Future.delayed(const Duration(seconds: 1));
-              if (!mounted) return;
-              setState(() => _restoring = false);
-              HapticFeedback.lightImpact();
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('Restore initiated', style: GoogleFonts.outfit(fontSize: 12)),
-                    backgroundColor: const Color(0xFFEAB308),
-                  ),
-                );
-              }
-            },
+            onTap: _restoring ? null : _restoreFromCloud,
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 14),
               decoration: BoxDecoration(

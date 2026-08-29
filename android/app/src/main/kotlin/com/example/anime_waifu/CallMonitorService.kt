@@ -1,5 +1,6 @@
 package com.example.anime_waifu
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -8,26 +9,45 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.database.ContentObserver
+import android.database.Cursor
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
+import android.provider.CallLog
 import android.telephony.SmsManager
 import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 
 /**
  * Native Android Service that monitors incoming calls independently of Flutter.
  *
- * - Registers a PhoneStateListener in onCreate
- * - Returns START_STICKY so the OS restarts it if killed
- * - Shows a foreground notification so Android 12+ doesn't kill it immediately
- * - When a call rings and ends without answer => missed call detected
- * - If Flutter is running (CallMonitorBridge.onMissedCall is set), forwards the
- *   event to Flutter so it can send an AI-generated SMS reply
- * - If Flutter is NOT running, sends a default SMS directly
+ * Detection strategy (robust across Android 9–15):
+ *  - Registers a telephony call-state listener (PhoneStateListener pre-31,
+ *    TelephonyCallback on 31+) to detect the RINGING → IDLE (unanswered)
+ *    transition. On Android 9+ the incoming number is NOT delivered to this
+ *    callback unless READ_CALL_LOG (and/or READ_PHONE_NUMBERS) is granted.
+ *  - Reads the number from the Call Log after a short delay (the system writes
+ *    the missed-call row a few hundred ms after the call ends — querying
+ *    immediately can race and miss it, so we retry). Needs READ_CALL_LOG.
+ *  - A ContentObserver on the Call Log acts as a backup trigger.
+ *  - A NotificationListenerService (see LauncherNotificationListenerService)
+ *    detects the system "Missed call" notification and can extract the number
+ *    directly from its text — this works WITHOUT READ_CALL_LOG for unknown
+ *    (non-contact) callers, which is the common hard-restricted Android 11+ case.
  *
- * Started from BootReceiver (reboot), MainActivity, and AssistantForegroundService.
+ * When a missed call is confirmed:
+ *  - If Flutter is alive (CallMonitorBridge.onMissedCall set), forward the
+ *    number so Flutter can send an AI-generated SMS reply.
+ *  - If Flutter is not alive, send a default SMS directly.
+ *
+ * Started from BootReceiver (reboot), MainActivity, and
+ * AssistantForegroundService. Uses a foreground notification so Android 12+
+ * keeps it alive.
  */
 class CallMonitorService : Service() {
 
@@ -40,6 +60,20 @@ class CallMonitorService : Service() {
         private const val PREFS_NAME = "assistant_prefs"
         private const val PREFS_ENABLED_KEY = "call_monitor_enabled"
 
+        /** Max age (ms) of a call-log row we still treat as "this missed call". */
+        private const val LOG_LOOKUP_WINDOW_MS = 20_000L
+        private const val cooldownMs = 30_000L
+
+        @Volatile
+        private var lastHandledMs = 0L
+
+        fun isEnabled(context: Context): Boolean {
+            return try {
+                context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                    .getBoolean(PREFS_ENABLED_KEY, true)
+            } catch (_: Exception) { true }
+        }
+
         fun start(context: Context) {
             val intent = Intent(context, CallMonitorService::class.java)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -49,12 +83,112 @@ class CallMonitorService : Service() {
             }
         }
 
-        /** Returns whether the user has the Call Monitor feature enabled. */
-        fun isEnabled(context: Context): Boolean {
-            return try {
-                context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                    .getBoolean(PREFS_ENABLED_KEY, true)
-            } catch (_: Exception) { true }
+        /** Shared processing path used by the service AND the notification listener. */
+        @JvmStatic
+        fun processMissedCall(context: Context, number: String, durationMs: Long) {
+            if (number.isBlank()) {
+                Log.w(TAG, "Empty number — skipping")
+                return
+            }
+            val now = System.currentTimeMillis()
+            if (now - lastHandledMs < cooldownMs) {
+                Log.d(TAG, "Cooldown active — skipping (${now - lastHandledMs}ms since last)")
+                return
+            }
+            lastHandledMs = now
+
+            if (!isEnabled(context)) {
+                Log.d(TAG, "Call Monitor disabled — skipping")
+                return
+            }
+
+            val flutterHandler = CallMonitorBridge.onMissedCall
+            if (flutterHandler != null) {
+                Log.d(TAG, "Flutter is available — forwarding missed call event")
+                val delivered = flutterHandler.invoke(number, durationMs)
+                if (delivered) return
+                Log.d(TAG, "Event not delivered to Flutter (engine gone) — falling back to SMS")
+            }
+            sendDefaultSms(context, number)
+        }
+
+        private fun sendDefaultSms(context: Context, number: String) {
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                Log.w(TAG, "SEND_SMS not granted — can't auto-send fallback")
+                return
+            }
+            try {
+                val sms = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    context.getSystemService(SmsManager::class.java)
+                } else {
+                    @Suppress("DEPRECATION")
+                    SmsManager.getDefault()
+                }
+                if (sms == null) {
+                    Log.w(TAG, "SmsManager null — can't send")
+                    return
+                }
+                // Multipart-safe: default is short, but use same path for consistency
+                if (DEFAULT_MESSAGE.length > 160) {
+                    val parts = sms.divideMessage(DEFAULT_MESSAGE)
+                    sms.sendMultipartTextMessage(number, null, parts, null, null)
+                } else {
+                    sms.sendTextMessage(number, null, DEFAULT_MESSAGE, null, null)
+                }
+                Log.i(TAG, "Default SMS sent to $number via ${if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) "getSystemService" else "getDefault"}")
+            } catch (e: SecurityException) {
+                Log.w(TAG, "SEND_SMS not granted — can't auto-send")
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to send SMS: ${e.message}", e)
+            }
+        }
+
+        /** Reads the most recent MISSED call from the Call Log within the window.
+         *  Requires READ_CALL_LOG; returns null otherwise. */
+        @JvmStatic
+        fun queryLatestMissedCallNumber(context: Context): String? {
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CALL_LOG)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) return null
+            val now = System.currentTimeMillis()
+            if (now - lastHandledMs < cooldownMs) return null
+            try {
+                val cursor = context.contentResolver.query(
+                    CallLog.Calls.CONTENT_URI,
+                    arrayOf(CallLog.Calls.NUMBER, CallLog.Calls.DATE),
+                    "${CallLog.Calls.TYPE} = ? AND ${CallLog.Calls.DATE} > ?",
+                    arrayOf(
+                        CallLog.Calls.MISSED_TYPE.toString(),
+                        (now - LOG_LOOKUP_WINDOW_MS).toString()
+                    ),
+                    "${CallLog.Calls.DATE} DESC"
+                )
+                cursor?.use {
+                    if (it.moveToFirst()) {
+                        val number = it.getString(0) ?: ""
+                        val date = it.getLong(1)
+                        if (number.isNotBlank() && now - date < LOG_LOOKUP_WINDOW_MS) {
+                            return number
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Call log query failed: ${e.message}")
+            }
+            return null
+        }
+
+        /** Extracts a phone number from free text (e.g. a notification title).
+         *  Useful for unknown callers whose number appears in the missed-call
+         *  notification without needing READ_CALL_LOG. */
+        @JvmStatic
+        fun extractNumberFromText(text: String): String? {
+            if (text.isBlank()) return null
+            val regex = Regex("(\\+\\d{1,3}[\\s.-]?)?(\\(?\\d{2,4}\\)?[\\s.-]?){2,}\\d{2,}")
+            val match = regex.find(text) ?: return null
+            var raw = match.value.replace(Regex("[^\\d+]"), "")
+            if (raw.startsWith("00")) raw = "+" + raw.substring(2)
+            return if (raw.length >= 7) raw else null
         }
     }
 
@@ -62,8 +196,6 @@ class CallMonitorService : Service() {
     @Volatile private var wasAnswered = false
     @Volatile private var missedNumber = ""
     @Volatile private var missedTime = 0L
-    @Volatile private var lastHandledMs = 0L
-    private val cooldownMs = 30_000L
 
     private val telephonyManager: TelephonyManager? by lazy {
         getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager
@@ -72,45 +204,23 @@ class CallMonitorService : Service() {
     private var callListener: Any? = null
     private var useTelephonyCallback = false
 
-    private fun handleCallStateChange(state: Int, phoneNumber: String?) {
-        when (state) {
-            TelephonyManager.CALL_STATE_RINGING -> {
-                missedNumber = phoneNumber ?: ""
-                missedTime = System.currentTimeMillis()
-                wasRinging = true
-                wasAnswered = false
-                Log.d(TAG, "Incoming call from: $missedNumber")
-            }
-            TelephonyManager.CALL_STATE_OFFHOOK -> {
-                if (wasRinging) wasAnswered = true
-                wasRinging = false
-            }
-            TelephonyManager.CALL_STATE_IDLE -> {
-                if (wasRinging && !wasAnswered) {
-                    var number = missedNumber
-                    val duration = System.currentTimeMillis() - missedTime
-                    // On Android 12+ (API 31+), TelephonyCallback doesn't provide
-                    // the phone number. Fall back to querying the call log.
-                    if (number.isBlank()) {
-                        val logNumber = getLastMissedCallNumber()
-                        if (logNumber != null) {
-                            number = logNumber
-                            Log.d(TAG, "Got missed call number from call log: $number")
-                        }
-                    }
-                    Log.d(TAG, "Missed call from: $number (rang ${duration}ms)")
-                    handleMissedCall(number, duration)
-                }
-                wasRinging = false
-                wasAnswered = false
-            }
-        }
-    }
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var callLogObserver: ContentObserver? = null
+
+    private fun hasPerm(perm: String): Boolean =
+        ContextCompat.checkSelfPermission(this, perm) == android.content.pm.PackageManager.PERMISSION_GRANTED
 
     override fun onCreate() {
         super.onCreate()
         Log.d(TAG, "Starting call monitoring")
         createNotificationChannel()
+        registerCallStateListener()
+        registerCallLogObserver()
+    }
+
+    /** Registers the telephony call-state listener. Safe to call repeatedly. */
+    private fun registerCallStateListener() {
+        if (callListener != null) return
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 val callback = object : TelephonyCallback(), TelephonyCallback.CallStateListener {
@@ -133,8 +243,34 @@ class CallMonitorService : Service() {
                 telephonyManager?.listen(listener, android.telephony.PhoneStateListener.LISTEN_CALL_STATE)
                 callListener = listener
             }
+            Log.d(TAG, "Telephony listener registered")
         } catch (e: SecurityException) {
             Log.w(TAG, "READ_PHONE_STATE not granted — can't listen for calls")
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to register telephony listener: ${e.message}")
+        }
+    }
+
+    /** ContentObserver on the Call Log so missed calls are caught even if the
+     *  telephony callback number is blank (Android 12+). */
+    private fun registerCallLogObserver() {
+        if (callLogObserver != null) return
+        if (!hasPerm(Manifest.permission.READ_CALL_LOG)) {
+            Log.d(TAG, "READ_CALL_LOG not granted — skipping call-log observer")
+            return
+        }
+        try {
+            callLogObserver = object : ContentObserver(mainHandler) {
+                override fun onChange(selfChange: Boolean) {
+                    scheduleMissedCallCheck()
+                }
+            }
+            contentResolver.registerContentObserver(
+                CallLog.Calls.CONTENT_URI, true, callLogObserver!!
+            )
+            Log.d(TAG, "Call log observer registered")
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to register call log observer: ${e.message}")
         }
     }
 
@@ -157,6 +293,8 @@ class CallMonitorService : Service() {
         } catch (e: Exception) {
             Log.w(TAG, "startForeground failed: ${e.message}")
         }
+        registerCallStateListener()
+        registerCallLogObserver()
         return START_STICKY
     }
 
@@ -170,31 +308,72 @@ class CallMonitorService : Service() {
                 telephonyManager?.listen(callListener as? android.telephony.PhoneStateListener, android.telephony.PhoneStateListener.LISTEN_NONE)
             }
         } catch (_: Exception) {}
+        try {
+            callLogObserver?.let { contentResolver.unregisterContentObserver(it) }
+        } catch (_: Exception) {}
+        callListener = null
+        callLogObserver = null
         super.onDestroy()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    /**
-     * Query the call log for the most recent missed call number.
-     * Used as fallback on Android 12+ where TelephonyCallback doesn't provide the number.
-     */
-    private fun getLastMissedCallNumber(): String? {
-        try {
-            val cursor = contentResolver.query(
-                android.provider.CallLog.Calls.CONTENT_URI,
-                arrayOf(android.provider.CallLog.Calls.NUMBER),
-                "${android.provider.CallLog.Calls.TYPE} = ?",
-                arrayOf(android.provider.CallLog.Calls.MISSED_TYPE.toString()),
-                "${android.provider.CallLog.Calls.DATE} DESC"
-            )
-            cursor?.use {
-                if (it.moveToFirst()) {
-                    return it.getString(0)
-                }
+    private fun handleCallStateChange(state: Int, phoneNumber: String?) {
+        when (state) {
+            TelephonyManager.CALL_STATE_RINGING -> {
+                missedNumber = phoneNumber ?: ""
+                missedTime = System.currentTimeMillis()
+                wasRinging = true
+                wasAnswered = false
+                Log.i(TAG, "Incoming call ringing (number present=${phoneNumber?.isNotBlank() == true})")
             }
-        } catch (_: Exception) {}
-        return null
+            TelephonyManager.CALL_STATE_OFFHOOK -> {
+                if (wasRinging) wasAnswered = true
+                wasRinging = false
+            }
+            TelephonyManager.CALL_STATE_IDLE -> {
+                if (wasRinging && !wasAnswered) {
+                    val duration = System.currentTimeMillis() - missedTime
+                    val direct = if (missedNumber.isNotBlank()) missedNumber else (phoneNumber ?: "")
+                    Log.i(TAG, "Missed call detected (direct number present=${direct.isNotBlank()}, rang ${duration}ms)")
+                    onMissedCallDetected(direct)
+                }
+                wasRinging = false
+                wasAnswered = false
+            }
+        }
+    }
+
+    private fun onMissedCallDetected(directNumber: String) {
+        if (!isEnabled(this)) {
+            Log.d(TAG, "Call Monitor disabled — skipping")
+            return
+        }
+        if (directNumber.isNotBlank()) {
+            processMissedCall(this, directNumber, 0)
+        }
+        scheduleMissedCallCheck()
+    }
+
+    private fun scheduleMissedCallCheck() {
+        if (!hasPerm(Manifest.permission.READ_CALL_LOG)) {
+            Log.d(TAG, "READ_CALL_LOG not granted — cannot resolve number from log")
+            return
+        }
+        mainHandler.postDelayed({ queryAndProcessMissedCall() }, 1500)
+        mainHandler.postDelayed({ queryAndProcessMissedCall() }, 4000)
+    }
+
+    private fun queryAndProcessMissedCall() {
+        if (!isEnabled(this)) return
+        val number = CallMonitorService.queryLatestMissedCallNumber(this) ?: return
+        processMissedCall(this, number, 0)
+    }
+
+    // The instance-level handleMissedCall is kept for API compatibility; it
+    // delegates to the shared companion path.
+    private fun handleMissedCall(number: String, durationMs: Long) {
+        processMissedCall(this, number, durationMs)
     }
 
     private fun createNotificationChannel() {
@@ -232,58 +411,6 @@ class CallMonitorService : Service() {
             PendingIntent.getActivity(ctx, 3004, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         } else {
             PendingIntent.getActivity(ctx, 3004, intent, PendingIntent.FLAG_UPDATE_CURRENT)
-        }
-    }
-
-    private fun handleMissedCall(number: String, durationMs: Long) {
-        if (number.isBlank()) {
-            Log.w(TAG, "Empty number — skipping")
-            return
-        }
-
-        // Debounce: ignore if we just handled a missed call
-        val now = System.currentTimeMillis()
-        if (now - lastHandledMs < cooldownMs) {
-            Log.d(TAG, "Cooldown active — skipping (${now - lastHandledMs}ms since last)")
-            return
-        }
-        lastHandledMs = now
-
-        // Check user preference (persisted from Dart)
-        if (!isEnabled(this)) {
-            Log.d(TAG, "Call Monitor disabled by user — skipping")
-            return
-        }
-
-        // Try Flutter first — if it's alive it will send an AI-generated SMS
-        val flutterHandler = CallMonitorBridge.onMissedCall
-        if (flutterHandler != null) {
-            Log.d(TAG, "Flutter is available — forwarding missed call event")
-            val delivered = flutterHandler.invoke(number, durationMs)
-            if (delivered) {
-                return
-            }
-            Log.d(TAG, "Event not delivered to Flutter (engine gone) — falling back to SMS")
-        }
-
-        // Flutter not available — send default SMS directly
-        sendDefaultSms(number)
-    }
-
-    private fun sendDefaultSms(number: String) {
-        try {
-            val sms = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                getSystemService(SmsManager::class.java)
-            } else {
-                @Suppress("DEPRECATION")
-                SmsManager.getDefault()
-            }
-            sms.sendTextMessage(number, null, DEFAULT_MESSAGE, null, null)
-            Log.d(TAG, "Default SMS sent to $number")
-        } catch (e: SecurityException) {
-            Log.w(TAG, "SEND_SMS not granted — can't auto-send")
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to send SMS: ${e.message}")
         }
     }
 }

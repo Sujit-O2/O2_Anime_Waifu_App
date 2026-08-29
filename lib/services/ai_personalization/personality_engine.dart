@@ -4,6 +4,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 
+import 'package:anime_waifu/config/app_themes.dart' show MoodColors;
+
 /// ─────────────────────────────────────────────────────────────────────────────
 /// PersonalityEngine — the Heart of the AI Companion
 ///
@@ -242,14 +244,14 @@ class PersonalityEngine extends ChangeNotifier {
 
 // ── Mood Enum ──────────────────────────────────────────────────────────────────
 enum WaifuMood {
-  happy('Happy 😊', Color(0xFF56D364)),
-  playful('Playful 😜', Color(0xFFFFD700)),
-  clingy('Clingy 💕', Color(0xFFFF4FA8)),
-  jealous('Jealous 😈', Color(0xFFFF6B35)),
-  cold('Cold ❄️', Color(0xFF79C0FF)),
-  guarded('Guarded 🔒', Color(0xFFBB52FF)),
-  sad('Sad 😢', Color(0xFF607D8B)),
-  sleepy('Sleepy 🌙', Color(0xFF455A64));
+  happy('Happy 😊', MoodColors.happy),
+  playful('Playful 😜', MoodColors.playful),
+  clingy('Clingy 💕', MoodColors.clingy),
+  jealous('Jealous 😈', MoodColors.jealous),
+  cold('Cold ❄️', MoodColors.cold),
+  guarded('Guarded 🔒', MoodColors.guarded),
+  sad('Sad 😢', MoodColors.sad),
+  sleepy('Sleepy 🌙', MoodColors.sleepy);
 
   final String label;
   final Color color;

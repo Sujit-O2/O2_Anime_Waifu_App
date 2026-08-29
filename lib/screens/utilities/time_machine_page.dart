@@ -359,7 +359,8 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
                       color: V2Theme.primaryColor,
                     ),
                   ),
-                  Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                     child: StatCard(
                       title: 'Date',
                       value: _isToday ? 'Today' : _dayNames[_selectedDate.weekday - 1],
@@ -379,7 +380,8 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
                       color: Colors.amberAccent,
                     ),
                   ),
-                  Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                     child: StatCard(
                       title: 'Mode',
                       value: _events.isEmpty ? 'Quiet' : 'Loaded',
@@ -404,7 +406,7 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
                     Expanded(
                       child: GestureDetector(
                         onTap: _selectDate,
-                        child: Column(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                           children: [
                             Text(
                               _isToday

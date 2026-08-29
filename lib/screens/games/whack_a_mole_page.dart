@@ -170,7 +170,7 @@ class _WhackAMolePageState extends State<WhackAMolePage>
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               _buildHUD(tokens, theme),
               const SizedBox(height: 8),
@@ -276,7 +276,7 @@ class _WhackAMolePageState extends State<WhackAMolePage>
       return Center(
         child: GlassCard(
           padding: const EdgeInsets.all(32),
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             mainAxisSize: MainAxisSize.min,
             children: [
               const Text('🐹', style: TextStyle(fontSize: 64)),

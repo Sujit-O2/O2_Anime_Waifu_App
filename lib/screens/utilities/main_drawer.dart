@@ -1,4 +1,43 @@
 // ignore_for_file: use_build_context_synchronously
+// TODO(#306) Migrate from `part of main.dart` anti-pattern to standalone widget.
+// This file currently uses `part of 'package:anime_waifu/main.dart'` and
+// extends _ChatHomePageState via extension `_MainDrawerExtension`, sharing
+// private state (_navIndex, _customFavorites, tokens, colors, primary, etc.).
+//
+// STANDALONE MIGRATION EXAMPLE (keep `part of` for now; migrate incrementally):
+// ---------------------------------------------------------------------------
+// /*
+// import 'package:flutter/material.dart';
+// import 'package:flutter/services.dart';
+// import 'package:google_fonts/google_fonts.dart';
+// import 'package:provider/provider.dart';
+// import 'package:anime_waifu/config/app_themes.dart';
+// import 'package:anime_waifu/core/providers/settings_provider.dart';
+// import 'package:anime_waifu/services/user_profile/affection_service.dart';
+//
+// class MainDrawer extends StatelessWidget {
+//   final int navIndex;
+//   final ValueChanged<int> onNavChanged;
+//   final VoidCallback onTriggerRebuild;
+//   const MainDrawer({super.key, required this.navIndex, required this.onNavChanged, required this.onTriggerRebuild});
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     final tokens = context.appTokens;
+//     final colors = Theme.of(context).colorScheme;
+//     final primary = colors.primary;
+//     // ... move _buildDrawer() body here, replacing _navIndex -> navIndex,
+//     // _customFavorites -> context.watch<SettingsProvider>().customFavorites, etc.
+//     return Drawer(...);
+//   }
+// }
+// // In main.dart, replace `part 'screens/utilities/main_drawer.dart';` with:
+// // import 'package:anime_waifu/screens/utilities/main_drawer.dart';
+// // and use `MainDrawer(navIndex: _navIndex, onNavChanged: (i) => setState(() => _navIndex = i), ...)`
+// */
+// ---------------------------------------------------------------------------
+// Tracking: ALL_ISSUES.md #306. This header documents the intended standalone
+// import style; actual `part of` is retained until incremental migration lands.
 part of 'package:anime_waifu/main.dart';
 
 extension _MainDrawerExtension on _ChatHomePageState {
@@ -614,9 +653,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
           border:
               Border.all(color: color.withValues(alpha: isAdded ? 0.5 : 0.2)),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(icon,
                 color: isAdded ? color : color.withValues(alpha: 0.6),
                 size: 24),
@@ -764,7 +801,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
             color: tokens.panel,
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           ),
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               Container(
                 margin: const EdgeInsets.only(top: 12),
@@ -992,7 +1029,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
-                                crossAxisAlignment: CrossAxisAlignment.end,
+                                
                                 children: [
                                   // Scaled down Avatar
                                   Container(

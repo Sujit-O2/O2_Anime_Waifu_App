@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
 
 /// SystemMonitorWidget — live device stats from real Android data.
@@ -107,7 +108,7 @@ class _SystemMonitorWidgetState extends State<SystemMonitorWidget> {
             childAspectRatio: 1.6,
             children: [
               _tile('Memory', _loaded ? '$_memory%' : '—',
-                  Icons.memory_rounded, const Color(0xFF06B6D4)),
+                  Icons.memory_rounded, LauncherColors.cyan),
               _tile('Storage', _loaded ? '$_storage%' : '—',
                   Icons.storage_rounded, const Color(0xFF10B981)),
               _tile(
@@ -116,10 +117,10 @@ class _SystemMonitorWidgetState extends State<SystemMonitorWidget> {
                 _charging
                     ? Icons.battery_charging_full_rounded
                     : Icons.battery_full_rounded,
-                _charging ? const Color(0xFF00E676) : const Color(0xFFF59E0B),
+                _charging ? LauncherColors.green : LauncherColors.gold,
               ),
               _tile('Network', _loaded ? _network : '—', Icons.wifi_rounded,
-                  const Color(0xFF8B5CF6)),
+                  LauncherColors.secondary),
             ],
           ),
         ],
@@ -138,9 +139,7 @@ class _SystemMonitorWidgetState extends State<SystemMonitorWidget> {
           width: 0.5,
         ),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(icon, color: color, size: 16),
           const SizedBox(height: 4),
           Text(

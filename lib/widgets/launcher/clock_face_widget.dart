@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
 
 /// ClockFaceWidget — Analog clock with animated second hand and dual timezone.
@@ -104,7 +105,7 @@ class _ClockFaceWidgetState extends State<ClockFaceWidget> with SingleTickerProv
               _timezonePill(
                 label: 'UTC',
                 time: '${utc.hour.toString().padLeft(2, '0')}:${utc.minute.toString().padLeft(2, '0')}',
-                color: const Color(0xFF8B5CF6),
+                color: LauncherColors.secondary,
                 active: false,
               ),
             ],
@@ -130,7 +131,7 @@ class _ClockFaceWidgetState extends State<ClockFaceWidget> with SingleTickerProv
           width: 0.5,
         ),
       ),
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(

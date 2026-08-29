@@ -162,7 +162,7 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
       else
         GestureDetector(onTap: _startScanner, child: Container(height: 200, width: double.infinity,
           decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), color: Colors.indigoAccent.withValues(alpha: 0.08), border: Border.all(color: Colors.indigoAccent.withValues(alpha: 0.3), width: 2)),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
             const Icon(Icons.qr_code_scanner_rounded, color: Colors.indigoAccent, size: 48), const SizedBox(height: 12),
             Text('TAP TO SCAN', style: GoogleFonts.outfit(color: Colors.indigoAccent, fontSize: 15, fontWeight: FontWeight.w800, letterSpacing: 1)),
             Text('Point camera at QR code or barcode', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),

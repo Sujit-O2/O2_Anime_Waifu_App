@@ -115,7 +115,7 @@ class _EnhancedMemoryPageState extends State<EnhancedMemoryPage> {
       ],
       content: _loading
           ? const PremiumLoadingState(label: 'Loading memories…', icon: Icons.memory_rounded)
-          : Column(children: [
+          : Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
               // ── Stats + hero ───────────────────────────────────────────
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -153,7 +153,8 @@ class _EnhancedMemoryPageState extends State<EnhancedMemoryPage> {
                     child: Row(children: [
                       Expanded(child: StatCard(title: 'Stored', value: '${_facts.length}', icon: Icons.storage_rounded, color: primary)),
                       const Expanded(child: StatCard(title: 'Capacity', value: '30', icon: Icons.data_usage_rounded, color: Colors.amberAccent)),
-                      Expanded(child: StatCard(title: 'Status', value: _facts.isEmpty ? 'Empty' : 'Active', icon: Icons.check_circle_rounded, color: _facts.isEmpty ? tokens.textMuted : Colors.lightGreenAccent)),
+                          const SizedBox(width: 8),
+                          Expanded(child: StatCard(title: 'Status', value: _facts.isEmpty ? 'Empty' : 'Active', icon: Icons.check_circle_rounded, color: _facts.isEmpty ? tokens.textMuted : Colors.lightGreenAccent)),
                     ]),
                   ),
                   const SizedBox(height: 12),

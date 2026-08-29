@@ -142,7 +142,7 @@ class _AnimeStickerSheetState extends State<AnimeStickerSheet>
               color: Color(0xFF12101E),
               borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             ),
-            child: Column(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
               children: [
                 // Header
                 Container(

@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/models/anime_models.dart';
+import 'package:anime_waifu/core/di/service_locator.dart';
 import 'package:anime_waifu/services/anime_media/anime_service.dart';
 import 'package:anime_waifu/services/anime_media/episode_alert_service.dart';
 import 'package:anime_waifu/services/anime_media/watchlist_service.dart';
@@ -23,6 +24,9 @@ import 'character_database_page.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// Main Anime browsing page — 4 servers, search, trending, visual effects.
+/// #181: resolved from the DI container instead of using static state.
+AnimeService get _anime => sl<AnimeService>();
+
 class AnimeSectionPage extends StatefulWidget {
   const AnimeSectionPage({super.key});
   @override
@@ -79,7 +83,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
 
     for (final source in AnimeSource.values) {
       if (source.name == savedSource) {
-        AnimeService.currentSource = source;
+        _anime.currentSource = source;
         break;
       }
     }
@@ -97,7 +101,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
 
   Future<void> _persistState() async {
     final prefs = PrefsCache.instance;
-    await prefs.setString(_sourceKey, AnimeService.currentSource.name);
+    await prefs.setString(_sourceKey, _anime.currentSource.name);
     await prefs.setString(_queryKey, _searchQuery);
   }
 
@@ -118,7 +122,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
     });
     List<AnimeItem> results = <AnimeItem>[];
     try {
-      results = await AnimeService.getTrending(limit: 24);
+      results = await _anime.getTrending(limit: 24);
     } catch (e) {
       if (kDebugMode) debugPrint('[AnimeSection] _loadContent failed: $e');
       results = <AnimeItem>[];
@@ -164,7 +168,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
 
     List<AnimeItem> results = <AnimeItem>[];
     try {
-      results = await AnimeService.searchAnime(query, limit: 24);
+      results = await _anime.searchAnime(query, limit: 24);
     } catch (e) {
       if (kDebugMode) debugPrint('[AnimeSection] _performSearch failed: $e');
       results = <AnimeItem>[];
@@ -189,11 +193,11 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
   }
 
   Future<void> _switchSource(AnimeSource source) async {
-    if (AnimeService.currentSource == source) {
+    if (_anime.currentSource == source) {
       return;
     }
     HapticFeedback.selectionClick();
-    AnimeService.currentSource = source;
+    _anime.currentSource = source;
     await _persistState();
     if (mounted) {
       setState(() {
@@ -313,7 +317,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
   }
 
   Widget _buildSourceChip(AnimeSource source, Color accent) {
-    final isActive = AnimeService.currentSource == source;
+    final isActive = _anime.currentSource == source;
     final color = _sourceColors[source] ?? accent;
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
@@ -509,7 +513,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
     final displayItems = isSearching ? _searchResults : _items;
     final isLoading = isSearching ? _loadingSearch : _loading;
     final accent =
-        _sourceColors[AnimeService.currentSource] ?? V2Theme.primaryColor;
+        _sourceColors[_anime.currentSource] ?? V2Theme.primaryColor;
 
     return Scaffold(
       backgroundColor: V2Theme.surfaceDark,
@@ -569,7 +573,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
                           ),
                         ),
                         child: Text(
-                          AnimeService.sourceName,
+                          _anime.sourceName,
                           style: GoogleFonts.outfit(
                             color: Colors.white,
                             fontSize: 11,
@@ -668,7 +672,8 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
                           color: accent,
                         ),
                       ),
-                      Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                         child: StatCard(
                           title: 'Watchlist',
                           value: '${_favoriteIds.length}',
@@ -688,7 +693,8 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
                           color: V2Theme.secondaryColor,
                         ),
                       ),
-                      Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                         child: StatCard(
                           title: 'Top Score',
                           value: _items.isNotEmpty && _items.first.score > 0
@@ -802,7 +808,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
                           )
                         : RefreshIndicator(
                             key: ValueKey(
-                                'grid_${AnimeService.currentSource.name}'),
+                                'grid_${_anime.currentSource.name}'),
                             onRefresh: _refreshPage,
                             color: accent,
                             backgroundColor: Theme.of(context)
@@ -1162,10 +1168,10 @@ class _AnimeDetailPageState extends State<_AnimeDetailPage> {
 
   Future<void> _loadEpisodes() async {
     setState(() => _loading = true);
-    _gogoSlug = await AnimeService.getGogoSlug(widget.anime.title);
+    _gogoSlug = await _anime.getGogoSlug(widget.anime.title);
     List<AnimeEpisode> eps = [];
-    if (_gogoSlug != null) eps = await AnimeService.getGogoEpisodes(_gogoSlug!);
-    if (eps.isEmpty) eps = await AnimeService.getEpisodes(widget.anime.id);
+    if (_gogoSlug != null) eps = await _anime.getGogoEpisodes(_gogoSlug!);
+    if (eps.isEmpty) eps = await _anime.getEpisodes(widget.anime.id);
     _episodes = eps;
     if (mounted) setState(() => _loading = false);
   }
@@ -1544,7 +1550,7 @@ class _DownloadSheetState extends State<_DownloadSheet> {
 
     try {
       // Fetch the actual streaming URL for this episode
-      final sources = await AnimeService.getVideoSources(ep.id);
+      final sources = await _anime.getVideoSources(ep.id);
       if (sources.isEmpty) {
         if (mounted) setState(() => _status[key] = _DlStatus.error);
         return;

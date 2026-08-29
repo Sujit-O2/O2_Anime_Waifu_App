@@ -8,7 +8,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 /// AI Writing Coach — Analyze and improve your writing with Groq AI-powered feedback.
 /// Falls back to local heuristics when no API key is configured.
@@ -174,13 +174,13 @@ Score guidelines:
 Keep suggestions and strengths to 2-4 items each. Be specific and actionable.''';
 
     final response = await http.post(
-      Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
+      Uri.parse(ApiConfig.groqChatUrl),
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer $apiKey',
       },
       body: jsonEncode({
-        'model': 'meta-llama/llama-4-scout-17b-16e-instruct',
+        'model': 'openai/gpt-oss-120b',
         'messages': [
           {'role': 'system', 'content': systemPrompt},
           {'role': 'user', 'content': text},
@@ -377,7 +377,7 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
           ),
         ),
       ],
-      content: Column(
+      content: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           // Mode selector
           SizedBox(
@@ -952,7 +952,7 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
         color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(label, style: GoogleFonts.outfit(color: color, fontSize: 11, fontWeight: FontWeight.w600)),

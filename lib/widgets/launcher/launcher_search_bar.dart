@@ -6,6 +6,7 @@ import 'dart:ui';
 import 'package:flutter_device_apps/flutter_device_apps.dart';
 import 'package:anime_waifu/services/launcher/launcher_search_service.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// LauncherSearchBar — Full-screen search overlay with real-time results.
 ///
@@ -178,7 +179,7 @@ class _LauncherSearchBarState extends State<LauncherSearchBar> {
                     color: Colors.white.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: const Color(0xFFFF2D6F).withValues(alpha: 0.3),
+                      color: LauncherColors.accent.withValues(alpha: 0.3),
                     ),
                   ),
                   child: Row(
@@ -186,7 +187,7 @@ class _LauncherSearchBarState extends State<LauncherSearchBar> {
                       const SizedBox(width: 16),
                       Icon(
                         Icons.search_rounded,
-                        color: const Color(0xFFFF2D6F).withValues(alpha: 0.7),
+                        color: LauncherColors.accent.withValues(alpha: 0.7),
                         size: 22,
                       ),
                       const SizedBox(width: 12),
@@ -235,7 +236,7 @@ class _LauncherSearchBarState extends State<LauncherSearchBar> {
                 child: _isSearching
                     ? Center(
                         child: CircularProgressIndicator(
-                          color: const Color(0xFFFF2D6F).withValues(alpha: 0.6),
+                          color: LauncherColors.accent.withValues(alpha: 0.6),
                           strokeWidth: 2,
                         ),
                       )
@@ -288,19 +289,19 @@ class _LauncherSearchBarState extends State<LauncherSearchBar> {
     switch (result.type) {
       case SearchResultType.app:
         icon = Icons.apps_rounded;
-        iconColor = const Color(0xFF8B5CF6);
+        iconColor = LauncherColors.secondary;
         break;
       case SearchResultType.contact:
         icon = Icons.person_rounded;
-        iconColor = const Color(0xFF06B6D4);
+        iconColor = LauncherColors.cyan;
         break;
       case SearchResultType.setting:
         icon = result.iconData ?? Icons.settings_rounded;
-        iconColor = const Color(0xFFF59E0B);
+        iconColor = LauncherColors.gold;
         break;
       case SearchResultType.action:
         icon = result.iconData ?? Icons.flash_on_rounded;
-        iconColor = const Color(0xFFFF2D6F);
+        iconColor = LauncherColors.accent;
         break;
     }
 

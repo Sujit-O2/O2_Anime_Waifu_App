@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// Overlay widget that shows confetti + waifu message when a milestone is hit.
 /// Usage: wrap your root widget in a Stack and add MilestoneCelebrationOverlay
@@ -65,6 +66,7 @@ class _MilestoneCelebrationDialogState
   late AnimationController _ctrl;
   late Animation<double> _scale;
   late Animation<double> _fade;
+  Timer? _autoDismiss;
 
   @override
   void initState() {
@@ -76,14 +78,16 @@ class _MilestoneCelebrationDialogState
     _fade = CurvedAnimation(parent: _ctrl, curve: Curves.easeIn);
     _ctrl.forward();
 
-    // Auto-dismiss after 4 seconds
-    Future.delayed(const Duration(seconds: 4), () {
+    // #235: auto-dismiss timer is stored so it can be cancelled in dispose —
+    // an un-cancelled Future.delayed would pop a route that no longer exists.
+    _autoDismiss = Timer(const Duration(seconds: 4), () {
       if (mounted) Navigator.of(context).pop();
     });
   }
 
   @override
   void dispose() {
+    _autoDismiss?.cancel();
     _ctrl.dispose();
     super.dispose();
   }
@@ -118,7 +122,7 @@ class _MilestoneCelebrationDialogState
                 )
               ],
             ),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
               // Confetti emoji row
               TweenAnimationBuilder<double>(
                 tween: Tween(begin: 0.5, end: 1.0),
@@ -143,7 +147,7 @@ class _MilestoneCelebrationDialogState
                   borderRadius: BorderRadius.circular(20),
                   gradient: LinearGradient(
                       colors: widget.milestone >= 5000
-                          ? const [Color(0xFFFFD700), Color(0xFFFF8C00)]
+                          ? const [Color(0xFFFFD700), LauncherColors.orange]
                           : const [Color(0xFFFF4D8D), Color(0xFFB44FD6)]),
                 ),
                 child: Text('${widget.milestone} POINTS',

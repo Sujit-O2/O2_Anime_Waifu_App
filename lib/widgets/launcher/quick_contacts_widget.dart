@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// QuickContactsWidget — User-managed favorite contacts with add/remove.
 ///
@@ -219,11 +220,11 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
 
   Color _avatarColor(String name) {
     final colors = [
-      const Color(0xFFFF2D6F),
-      const Color(0xFF8B5CF6),
-      const Color(0xFF06B6D4),
-      const Color(0xFFF59E0B),
-      const Color(0xFF00E676),
+      LauncherColors.accent,
+      LauncherColors.secondary,
+      LauncherColors.cyan,
+      LauncherColors.gold,
+      LauncherColors.green,
       const Color(0xFFE11D48),
     ];
     return colors[name.hashCode.abs() % colors.length];
@@ -251,7 +252,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                const Color(0xFF1A1025).withValues(alpha: 0.98),
+                LauncherColors.surface.withValues(alpha: 0.98),
                 const Color(0xFF0A0012).withValues(alpha: 1.0),
               ],
             ),
@@ -448,7 +449,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              const Color(0xFF1A1025).withValues(alpha: 0.95),
+              LauncherColors.surface.withValues(alpha: 0.95),
               const Color(0xFF0A0012).withValues(alpha: 0.98),
             ],
           ),
@@ -459,7 +460,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             mainAxisSize: MainAxisSize.min,
             children: [
               const SizedBox(height: 8),
@@ -593,7 +594,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              const Color(0xFF1A1025).withValues(alpha: 0.95),
+              LauncherColors.surface.withValues(alpha: 0.95),
               const Color(0xFF0A0012).withValues(alpha: 0.98),
             ],
           ),
@@ -604,7 +605,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             mainAxisSize: MainAxisSize.min,
             children: [
               const SizedBox(height: 8),
@@ -668,7 +669,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
                   _actionButton(
                     icon: Icons.phone_rounded,
                     label: 'Call',
-                    color: const Color(0xFF00E676),
+                    color: LauncherColors.green,
                     onTap: () {
                       Navigator.pop(context);
                       if (phone.isNotEmpty) {
@@ -679,7 +680,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
                   _actionButton(
                     icon: Icons.chat_rounded,
                     label: 'Message',
-                    color: const Color(0xFF06B6D4),
+                    color: LauncherColors.cyan,
                     onTap: () {
                       Navigator.pop(context);
                       if (phone.isNotEmpty) {
@@ -693,7 +694,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
                   _actionButton(
                     icon: Icons.delete_outline_rounded,
                     label: 'Remove',
-                    color: const Color(0xFFFF2D6F),
+                    color: LauncherColors.accent,
                     onTap: () {
                       Navigator.pop(context);
                       final sp = context.read<SettingsProvider>();

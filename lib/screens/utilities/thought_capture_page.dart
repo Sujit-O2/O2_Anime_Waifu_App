@@ -352,7 +352,7 @@ class _ThoughtCapturePageState extends State<ThoughtCapturePage>
                                   color: V2Theme.surfaceLight,
                                   borderRadius: BorderRadius.vertical(
                                       top: Radius.circular(30))),
-                              child: Column(
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Center(

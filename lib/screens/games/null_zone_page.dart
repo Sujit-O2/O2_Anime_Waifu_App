@@ -152,7 +152,7 @@ class _NullZonePageState extends State<NullZonePage>
               color: _zoneActive ? _ccColor.withAlpha(200) : Colors.white12),
         ),
         child: Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
             // Concentric rings
             Stack(alignment: Alignment.center, children: [
               Container(
@@ -327,7 +327,7 @@ class _NullZonePageState extends State<NullZonePage>
   }
 
   Widget _stat(String label, String value, IconData icon) {
-    return Column(children: [
+    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
       Icon(icon, color: _ccColor, size: 20),
       const SizedBox(height: 4),
       Text(value,

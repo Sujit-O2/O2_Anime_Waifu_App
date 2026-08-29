@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// 3D Card Tilt — cards subtly tilt in 3D when touched.
 /// Wrap any widget to give it a premium interactive look.
@@ -239,7 +240,7 @@ class _GlowingBorderCardState extends State<GlowingBorderCard>
             margin: EdgeInsets.all(widget.borderWidth),
             decoration: BoxDecoration(
               borderRadius: widget.borderRadius,
-              color: const Color(0xFF0D0D1A),
+              color: LauncherColors.surfaceDark,
             ),
             child: child,
           ),
@@ -616,4 +617,3 @@ class _SlideInWidgetState extends State<SlideInWidget>
     );
   }
 }
-

@@ -83,7 +83,7 @@ class _MeditationGuidePageState extends State<MeditationGuidePage> {
                     child: GlassCard(
                       margin: EdgeInsets.zero,
                       glow: true,
-                      child: Column(children: [
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                         Text(_emoji(active.type), style: const TextStyle(fontSize: 44)),
                         const SizedBox(height: 8),
                         Text('${active.type} — ${active.durationMinutes} min', style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontWeight: FontWeight.w800, fontSize: 18)),
@@ -91,10 +91,11 @@ class _MeditationGuidePageState extends State<MeditationGuidePage> {
                         Text('Session in progress…', style: GoogleFonts.outfit(color: primary, fontSize: 13)),
                         const SizedBox(height: 16),
                         Row(children: [
-                          Expanded(child: Column(children: [
+                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                             Text('Focus ${(_focus * 100).round()}%', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
                             Slider(value: _focus, onChanged: (v) => setState(() => _focus = v)),
                           ])),
+                          const SizedBox(width: 8),
                           Expanded(child: Column(children: [
                             Text('Calm ${(_calm * 100).round()}%', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
                             Slider(value: _calm, onChanged: (v) => setState(() => _calm = v)),
@@ -149,8 +150,10 @@ class _MeditationGuidePageState extends State<MeditationGuidePage> {
                   index: 2,
                   child: Row(children: [
                     Expanded(child: StatCard(title: 'Sessions', value: '${sessions.length}', icon: Icons.history_rounded, color: primary)),
-                    Expanded(child: StatCard(title: 'Completed', value: '$completedCount', icon: Icons.check_circle_rounded, color: Colors.lightGreenAccent)),
-                    Expanded(child: StatCard(title: 'Duration', value: '${_duration.round()}m', icon: Icons.timer_rounded, color: Colors.amberAccent)),
+                          const SizedBox(width: 8),
+                          Expanded(child: StatCard(title: 'Completed', value: '$completedCount', icon: Icons.check_circle_rounded, color: Colors.lightGreenAccent)),
+                          const SizedBox(width: 8),
+                          Expanded(child: StatCard(title: 'Duration', value: '${_duration.round()}m', icon: Icons.timer_rounded, color: Colors.amberAccent)),
                   ]),
                 ),
                 const SizedBox(height: 12),
@@ -198,7 +201,7 @@ class _MeditationGuidePageState extends State<MeditationGuidePage> {
                                 borderRadius: BorderRadius.circular(16),
                                 border: Border.all(color: sel ? primary.withValues(alpha: 0.5) : tokens.outline, width: sel ? 1.5 : 1),
                               ),
-                              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                                 Text(_emoji(t), style: const TextStyle(fontSize: 22)),
                                 const SizedBox(height: 4),
                                 Text(t.split(' ').first, style: GoogleFonts.outfit(color: sel ? primary : tokens.textMuted, fontSize: 10, fontWeight: sel ? FontWeight.w700 : FontWeight.normal)),
@@ -220,7 +223,7 @@ class _MeditationGuidePageState extends State<MeditationGuidePage> {
                     const SizedBox(height: 10),
                     GlassCard(
                       margin: EdgeInsets.zero,
-                      child: Column(children: [
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                         Row(children: [
                           Text('${_duration.round()} minutes', style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontWeight: FontWeight.w600)),
                           const Spacer(),

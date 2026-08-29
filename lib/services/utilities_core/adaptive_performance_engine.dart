@@ -1,3 +1,6 @@
+// TODO(#133): Widget code in services — AdaptiveWidget/BatteryAwareParticles
+// are StatelessWidgets and belong in lib/widgets/. Keep service pure; move
+// widgets to lib/widgets/adaptive_widgets.dart. See ALL_ISSUES.md #133.
 // ignore_for_file: deprecated_member_use
 import 'dart:async';
 import 'package:flutter/foundation.dart';
@@ -299,6 +302,7 @@ class AdaptivePerformanceEngine extends ChangeNotifier {
 
 // ─── AdaptiveWidget ──────────────────────────────────────────────────────────
 /// Wraps a widget and rebuilds when the performance tier changes.
+// TODO(#133): Move to lib/widgets/ — see file header.
 class AdaptiveWidget extends StatelessWidget {
   final Widget Function(BuildContext context, PerformanceProfile profile) builder;
 
@@ -316,6 +320,7 @@ class AdaptiveWidget extends StatelessWidget {
 
 // ─── BatteryAwareParticles ────────────────────────────────────────────────────
 /// Renders particles only when performance tier allows it.
+// TODO(#133): Move to lib/widgets/ — see file header.
 class BatteryAwareParticles extends StatelessWidget {
   final Widget Function(int count) builder;
   final Widget? fallback;

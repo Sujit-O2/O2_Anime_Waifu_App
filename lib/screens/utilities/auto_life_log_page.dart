@@ -133,7 +133,7 @@ class _AutoLifeLogPageState extends State<AutoLifeLogPage>
                           color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
                 ]),
                 const Spacer(),
-                Column(children: [
+                Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                   Text('${_logs.length}',
                       style: GoogleFonts.outfit(
                           color: Colors.tealAccent,

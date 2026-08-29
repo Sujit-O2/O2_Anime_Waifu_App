@@ -340,7 +340,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
                               color: isSelected ? const Color(0xFF00BCD4) : Colors.white12,
                             ),
                           ),
-                          child: Column(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                             children: [
                               Icon(
                                 _getSoundIcon(entry.key),
@@ -431,10 +431,10 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: Colors.white12),
             ),
-            child: Column(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
               children: [
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  
                   children: [
                     _buildStatItem('Elapsed', _formatDuration(_elapsedSeconds)),
                     _buildStatItem('Goal', _goal),
@@ -804,7 +804,7 @@ class _FocusModeCoachPageState extends State<FocusModeCoachPage> with SingleTick
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: Colors.white12),
             ),
-            child: Column(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
               children: [
                 _buildStatsRow('Total Focus Time', _formatDuration(allTimeStats['totalTime'] ?? 0)),
                 const SizedBox(height: 12),

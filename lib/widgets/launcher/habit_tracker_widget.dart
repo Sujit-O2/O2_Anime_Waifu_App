@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
 
 /// HabitTrackerWidget — Daily checkmarks with streak counters.
@@ -27,11 +28,11 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
   };
   final Map<String, int> _streaks = {};
   final Map<String, Color> _habitColors = {
-    'Exercise': const Color(0xFFFF2D6F),
-    'Reading': const Color(0xFF8B5CF6),
-    'Meditate': const Color(0xFF06B6D4),
+    'Exercise': LauncherColors.accent,
+    'Reading': LauncherColors.secondary,
+    'Meditate': LauncherColors.cyan,
     'Hydrate': const Color(0xFF10B981),
-    'Code': const Color(0xFFF59E0B),
+    'Code': LauncherColors.gold,
   };
   final Map<String, IconData> _habitIcons = {
     'Exercise': Icons.fitness_center_rounded,

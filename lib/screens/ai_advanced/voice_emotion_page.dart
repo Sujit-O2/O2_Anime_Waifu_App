@@ -96,7 +96,7 @@ class _VoiceEmotionPageState extends State<VoiceEmotionPage>
             child: GlassCard(
               margin: EdgeInsets.zero,
               glow: _listening,
-              child: Column(children: [
+              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                 RepaintBoundary(
                   child: AnimatedBuilder(
                     animation: _pulseCtrl,
@@ -108,7 +108,7 @@ class _VoiceEmotionPageState extends State<VoiceEmotionPage>
                         border: Border.all(color: color.withValues(alpha: _listening ? 0.4 + _pulseCtrl.value * 0.4 : 0.4), width: 2),
                         boxShadow: [BoxShadow(color: color.withValues(alpha: _listening ? 0.2 + _pulseCtrl.value * 0.2 : 0.12), blurRadius: _listening ? 30 + _pulseCtrl.value * 20 : 20, spreadRadius: 4)],
                       ),
-                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                         Text(_emotion.emoji, style: const TextStyle(fontSize: 44)),
                         const SizedBox(height: 4),
                         Text(_emotion.label, style: GoogleFonts.outfit(color: color, fontWeight: FontWeight.w800, fontSize: 16)),
@@ -143,8 +143,10 @@ class _VoiceEmotionPageState extends State<VoiceEmotionPage>
             index: 1,
             child: Row(children: [
               Expanded(child: StatCard(title: 'Pitch', value: _pitch > 0 ? '${_pitch.toStringAsFixed(0)}Hz' : '--', icon: Icons.graphic_eq_rounded, color: Colors.lightBlueAccent)),
-              Expanded(child: StatCard(title: 'Tempo', value: _tempo > 0 ? '${_tempo.toStringAsFixed(0)}wpm' : '--', icon: Icons.speed_rounded, color: Colors.amberAccent)),
-              Expanded(child: StatCard(title: 'Volume', value: _volume > 0 ? '${(_volume * 100).toStringAsFixed(0)}%' : '--', icon: Icons.volume_up_rounded, color: Colors.greenAccent)),
+                          const SizedBox(width: 8),
+                          Expanded(child: StatCard(title: 'Tempo', value: _tempo > 0 ? '${_tempo.toStringAsFixed(0)}wpm' : '--', icon: Icons.speed_rounded, color: Colors.amberAccent)),
+                          const SizedBox(width: 8),
+                          Expanded(child: StatCard(title: 'Volume', value: _volume > 0 ? '${(_volume * 100).toStringAsFixed(0)}%' : '--', icon: Icons.volume_up_rounded, color: Colors.greenAccent)),
             ]),
           ),
           const SizedBox(height: 12),
@@ -204,7 +206,7 @@ class _VoiceEmotionPageState extends State<VoiceEmotionPage>
                     margin: const EdgeInsets.only(right: 8),
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(color: c.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12), border: Border.all(color: c.withValues(alpha: 0.3))),
-                    child: Column(children: [
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                       Text(e.emoji, style: const TextStyle(fontSize: 20)),
                       const SizedBox(height: 2),
                       Text(e.label, style: GoogleFonts.outfit(color: c, fontSize: 9)),

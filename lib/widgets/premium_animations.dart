@@ -39,22 +39,36 @@ double calculateParallax(BuildContext context, GlobalKey key) {
 /// Call `HeartBurstOverlay.show(context)` to trigger.
 class HeartBurstOverlay {
   static OverlayEntry? _entry;
+  static DateTime? _lastShown;
+
+  /// Minimum gap between bursts — #236: the overlay entry is static, so rapid
+  /// taps used to remove/insert entries faster than the animation could finish.
+  static const Duration debounce = Duration(milliseconds: 350);
 
   static void show(BuildContext context, {Offset? position}) {
-    _entry?.remove();
+    final now = DateTime.now();
+    if (_lastShown != null && now.difference(_lastShown!) < debounce) return;
+    _lastShown = now;
+
+    _removeCurrent();
     final pos = position ?? Offset(
       MediaQuery.sizeOf(context).width / 2,
       MediaQuery.sizeOf(context).height / 2,
     );
 
-    _entry = OverlayEntry(builder: (_) => _HeartBurstWidget(
+    final entry = OverlayEntry(builder: (_) => _HeartBurstWidget(
       position: pos,
-      onDone: () {
-        _entry?.remove();
-        _entry = null;
-      },
+      onDone: _removeCurrent,
     ));
-    Overlay.of(context).insert(_entry!);
+    _entry = entry;
+    Overlay.of(context).insert(entry);
+  }
+
+  /// Safely detach the current burst (idempotent).
+  static void _removeCurrent() {
+    final entry = _entry;
+    _entry = null;
+    if (entry != null && entry.mounted) entry.remove();
   }
 }
 

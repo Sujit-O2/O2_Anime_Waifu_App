@@ -190,7 +190,7 @@ class _WordPuzzlePageState extends State<WordPuzzlePage> with SingleTickerProvid
           opacity: _ctrl,
           child: Padding(
             padding: const EdgeInsets.all(20),
-            child: Column(children: [
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
               // Hint
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -336,18 +336,24 @@ class _WordPuzzlePageState extends State<WordPuzzlePage> with SingleTickerProvid
   }
 
   Widget _statCard(String label, String value, Color color) => Container(
-        padding: const EdgeInsets.symmetric(vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
           color: color.withValues(alpha: 0.08),
           border: Border.all(color: color.withValues(alpha: 0.2)),
         ),
-        child: Column(children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
           Text(value,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: GoogleFonts.outfit(
                   color: color, fontSize: 15, fontWeight: FontWeight.w800)),
           const SizedBox(height: 4),
           Text(label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
         ]),
       );

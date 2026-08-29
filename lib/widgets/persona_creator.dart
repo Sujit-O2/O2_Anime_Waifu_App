@@ -58,6 +58,10 @@ class PersonaCreator extends StatefulWidget {
 }
 
 class _PersonaCreatorState extends State<PersonaCreator> {
+  static const int _maxNameLength = 40;
+  static const int _maxDescriptionLength = 240;
+
+  final _formKey = GlobalKey<FormState>();
   late TextEditingController _nameController;
   late TextEditingController _descriptionController;
   String _selectedAvatar = 'assets/img/default_avatar.png';
@@ -91,13 +95,29 @@ class _PersonaCreatorState extends State<PersonaCreator> {
     super.dispose();
   }
 
-  void _savePersona() {
-    if (_nameController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Name cannot be empty')),
-      );
-      return;
+  String? _validateName(String? value) {
+    final name = value?.trim() ?? '';
+    if (name.isEmpty) return 'Name cannot be empty';
+    if (name.length > _maxNameLength) {
+      return 'Name must be $_maxNameLength characters or fewer';
     }
+    return null;
+  }
+
+  String? _validateDescription(String? value) {
+    final description = value?.trim() ?? '';
+    if (description.isEmpty) return 'Description cannot be empty';
+    if (description.length > _maxDescriptionLength) {
+      return 'Description must be $_maxDescriptionLength characters or fewer';
+    }
+    return null;
+  }
+
+  void _savePersona() {
+    // #187: both name AND description are required — validate through the form
+    // so errors are shown inline instead of silently saving an empty persona.
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
     final persona = Persona(
       id: widget.initialPersona?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
       name: _nameController.text.trim(),
@@ -111,19 +131,52 @@ class _PersonaCreatorState extends State<PersonaCreator> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(widget.initialPersona == null ? 'Create Persona' : 'Edit Persona')),
+      appBar: AppBar(
+        // #228: title follows the app's text theme instead of AppBar defaults.
+        title: Text(
+          widget.initialPersona == null ? 'Create Persona' : 'Edit Persona',
+          style: theme.textTheme.titleLarge,
+        ),
+      ),
       body: Padding(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            TextField(controller: _nameController, decoration: const InputDecoration(labelText: 'Name')),
-            TextField(controller: _descriptionController, decoration: const InputDecoration(labelText: 'Description'), maxLines: 3),
-            const SizedBox(height: 16),
-            DropdownButton<String>(value: _selectedVoice, items: _availableVoices.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(), onChanged: (v) => setState(() => _selectedVoice = v ?? 'neutral')),
-            const SizedBox(height: 24),
-            ElevatedButton(onPressed: _savePersona, child: const Text('Save Persona')),
-          ],
+        child: Form(
+          key: _formKey,
+          child: Column(
+            children: [
+              TextFormField(
+                controller: _nameController,
+                decoration: const InputDecoration(labelText: 'Name'),
+                maxLength: _maxNameLength,
+                textInputAction: TextInputAction.next,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                validator: _validateName,
+              ),
+              TextFormField(
+                controller: _descriptionController,
+                decoration: const InputDecoration(labelText: 'Description'),
+                maxLines: 3,
+                maxLength: _maxDescriptionLength,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                validator: _validateDescription,
+              ),
+              const SizedBox(height: 16),
+              DropdownButton<String>(
+                value: _selectedVoice,
+                items: _availableVoices
+                    .map((v) => DropdownMenuItem(value: v, child: Text(v)))
+                    .toList(),
+                onChanged: (v) => setState(() => _selectedVoice = v ?? 'neutral'),
+              ),
+              const SizedBox(height: 24),
+              ElevatedButton(
+                onPressed: _savePersona,
+                child: const Text('Save Persona'),
+              ),
+            ],
+          ),
         ),
       ),
     );

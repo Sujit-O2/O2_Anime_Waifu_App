@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// A global error boundary that catches widget build errors and renders
 /// a recovery screen instead of crashing the entire app.
@@ -106,14 +107,14 @@ class _ErrorRecoveryScreen extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF08000F), Color(0xFF1A0030)],
+            colors: [LauncherColors.surfaceDark, Color(0xFF1A0030)],
           ),
         ),
         child: SafeArea(
           child: Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
-              child: Column(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Semantics(

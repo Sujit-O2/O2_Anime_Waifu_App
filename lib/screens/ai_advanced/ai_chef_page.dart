@@ -7,6 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 class AiChefPage extends StatefulWidget {
   const AiChefPage({super.key});
@@ -61,13 +63,13 @@ class _AiChefPageState extends State<AiChefPage> with TickerProviderStateMixin {
 
     try {
       final resp = await http.post(
-        Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
+        Uri.parse(ApiConfig.groqChatUrl),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer ${dotenv.env['GROQ_API_KEY'] ?? ''}'
         },
         body: jsonEncode({
-          'model': 'llama-3.3-70b-versatile',
+          'model': 'openai/gpt-oss-120b',
           'messages': [
             {'role': 'system', 'content': 'You are a professional chef. Generate detailed recipes with clear steps, ingredients list, cooking times, and tips. Format with emojis and clear sections.'},
             {'role': 'user', 'content': 'Create a $_selectedCuisine recipe ${_selectedDiet != 'None' ? '($_selectedDiet)' : ''} using these ingredients: ${_ingredientsCtrl.text.trim()}'}
@@ -285,7 +287,7 @@ class _AiChefPageState extends State<AiChefPage> with TickerProviderStateMixin {
       },
       child: GlassCard(
         glow: true,
-        glowColor: const Color(0xFFFF8C00),
+        glowColor: LauncherColors.orange,
         child: Container(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
@@ -293,7 +295,7 @@ class _AiChefPageState extends State<AiChefPage> with TickerProviderStateMixin {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                const Color(0xFFFF8C00).withValues(alpha: 0.04),
+                LauncherColors.orange.withValues(alpha: 0.04),
                 const Color(0xFFFF6B35).withValues(alpha: 0.02),
                 Colors.transparent,
               ],

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:anime_waifu/services/utilities_core/quote_service.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
 
 /// DailyQuoteWidget — Shows a random inspirational quote with premium glass UI.
@@ -47,12 +48,12 @@ class _DailyQuoteWidgetState extends State<DailyQuoteWidget> {
                 width: 22,
                 height: 22,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.12),
+                  color: LauncherColors.secondary.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Icon(
                   Icons.format_quote_rounded,
-                  color: const Color(0xFF8B5CF6).withValues(alpha: 0.8),
+                  color: LauncherColors.secondary.withValues(alpha: 0.8),
                   size: 13,
                 ),
               ),
@@ -109,5 +110,4 @@ class _DailyQuoteWidgetState extends State<DailyQuoteWidget> {
     );
   }
 }
-
 

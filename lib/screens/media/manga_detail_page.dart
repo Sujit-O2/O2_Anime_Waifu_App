@@ -264,7 +264,8 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
                     Icons.menu_book_rounded,
                   ),
                 ),
-                Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                   child: _metaStat(
                     'Status',
                     _statusLabel(manga.status)
@@ -273,7 +274,8 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
                     Icons.bolt_rounded,
                   ),
                 ),
-                Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                   child: _metaStat(
                     'Rating',
                     manga.contentRating.toUpperCase(),

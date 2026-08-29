@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/main.dart';
+import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/services/games_gamification/game_progress_db.dart';
 import 'package:anime_waifu/widgets/premium_page_route.dart';
 import 'package:anime_waifu/screens/games/game_common.dart';
@@ -12,6 +12,7 @@ import 'package:anime_waifu/screens/games/anime_quiz_page.dart';
 import 'package:anime_waifu/screens/games/block_blast_page.dart';
 import 'package:anime_waifu/screens/games/block_breaker_page.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class GamesHubPage extends StatefulWidget {
   const GamesHubPage({super.key});
@@ -69,10 +70,8 @@ class _GamesHubPageState extends State<GamesHubPage> {
         if (!didPop) {
           Navigator.canPop(context)
               ? Navigator.pop(context)
-              : Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (_) => const ChatHomePage()),
-                  (r) => false);
+              : Navigator.pushNamedAndRemoveUntil(
+                  context, AppRouter.chat, (r) => false);
         }
       },
       child: Scaffold(
@@ -102,10 +101,8 @@ class _GamesHubPageState extends State<GamesHubPage> {
                     size: 22),
                 onPressed: () => Navigator.canPop(context)
                     ? Navigator.pop(context)
-                    : Navigator.pushAndRemoveUntil(
-                        context,
-                        MaterialPageRoute(builder: (_) => const ChatHomePage()),
-                        (r) => false),
+                    : Navigator.pushNamedAndRemoveUntil(
+                        context, AppRouter.chat, (r) => false),
               ),
               flexibleSpace: FlexibleSpaceBar(
                 centerTitle: false,
@@ -396,7 +393,7 @@ class _GamesHubPageState extends State<GamesHubPage> {
                               subtitle: 'Classic snake — eat, grow, survive',
                               icon: Icons.shuffle_rounded,
                               gradient: const [
-                                Color(0xFF00E676),
+                                LauncherColors.green,
                                 Color(0xFF00897B)
                               ],
                               level: _level('snake'),

@@ -7,6 +7,9 @@ class MoodService {
   factory MoodService() => _instance;
   MoodService._();
 
+  /// Explicit singleton accessor for #19
+  static MoodService get instance => _instance;
+
   final ValueNotifier<WaifuMood> currentMood = ValueNotifier(WaifuMood.happy);
 
   void updateMoodFromMessage(String message) {

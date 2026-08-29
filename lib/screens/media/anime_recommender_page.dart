@@ -273,10 +273,10 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
         ),
         child: SafeArea(
           child: SingleChildScrollView(
-            child: Column(children: [
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-                child: Column(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                   children: [
                     // Premium mode display card
                     Container(

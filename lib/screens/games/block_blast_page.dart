@@ -377,7 +377,7 @@ class _BlockBlastState extends State<BlockBlastPage> {
                     border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
                   ),
                   child: Stack(children: [
-                    Column(
+                    Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                         mainAxisSize: MainAxisSize.min,
                         children: List.generate(
                           _rows,

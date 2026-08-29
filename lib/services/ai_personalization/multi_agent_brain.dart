@@ -34,9 +34,10 @@ class MultiAgentBrainService {
   late final void Function() _removeProactiveListener;
 
   static const _planKey = 'mab_next_plan_v1';
-  static DateTime? _lastCallTime;
+  // #151: instance fields instead of static mutable state
+  DateTime? _lastCallTime;
   static const Duration _minCallInterval = Duration(seconds: 10);
-  static int _callCount = 0;
+  int _callCount = 0;
   static const int _maxCallsPerHour = 30;
 
   String _nextPlan = 'respond_normally';
@@ -73,13 +74,13 @@ class MultiAgentBrainService {
 
     _lastCallTime = DateTime.now();
 
-    // Run all 4 agents in parallel
+    // Run all 4 agents in parallel with per-agent timeouts to avoid blocking caller (#143)
     await Future.wait([
-      _runPlanner(userMessage, aiReply, personaName),
-      _runMemoryCurator(userMessage, aiReply, topic),
-      _runCriticAgent(aiReply, personaName),
-      _runMoodManager(userMessage, aiReply),
-    ]);
+      _runPlanner(userMessage, aiReply, personaName).timeout(const Duration(seconds: 10)),
+      _runMemoryCurator(userMessage, aiReply, topic).timeout(const Duration(seconds: 10)),
+      _runCriticAgent(aiReply, personaName).timeout(const Duration(seconds: 12)),
+      _runMoodManager(userMessage, aiReply).timeout(const Duration(seconds: 8)),
+    ]).timeout(const Duration(seconds: 15), onTimeout: () => <void>[]);
   }
 
   // ── 1. Planner Agent ──────────────────────────────────────────────────────

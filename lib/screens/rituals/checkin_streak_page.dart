@@ -202,7 +202,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
                             width: 2),
                       ),
                     ),
-                    Column(children: [
+                    Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                       const Text('🔥', style: TextStyle(fontSize: 44)),
                       Text('$_currentStreak',
                           style: GoogleFonts.outfit(
@@ -299,7 +299,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
   Widget _stat(String label, String val, Color color) => GlassCard(
         margin: EdgeInsets.zero,
         padding: const EdgeInsets.all(14),
-        child: Column(children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
           Text(val,
               style: GoogleFonts.outfit(
                   color: color, fontSize: 16, fontWeight: FontWeight.w800)),
@@ -327,7 +327,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: milestones.map((m) {
             final reached = _currentStreak >= m;
-            return Column(children: [
+            return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
               Container(
                 width: 40,
                 height: 40,

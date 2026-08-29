@@ -35,7 +35,7 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
     'Every cycle is helping your body settle down.',
   ];
 
-  String get _waifuMsg => _messages[DateTime.now().second % _messages.length];
+  String get _waifuMsg => _messages[_cyclesLeft % _messages.length];
 
   @override
   void initState() {
@@ -260,9 +260,7 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                         width: 2,
                       ),
                     ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                         Icon(Icons.spa_rounded, color: _phaseColor, size: 24),
                         const SizedBox(height: 4),
                         Text(

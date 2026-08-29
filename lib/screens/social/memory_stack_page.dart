@@ -252,7 +252,7 @@ class _MemoryStackPageState extends State<MemoryStackPage>
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: layers.map((l) {
                       final c = l['color'] as Color;
-                      return Column(children: [
+                      return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                         Text('${l['emoji']}',
                             style: const TextStyle(fontSize: 20)),
                         const SizedBox(height: 4),

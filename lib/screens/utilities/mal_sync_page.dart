@@ -268,7 +268,8 @@ class _MalSyncPageState extends State<MalSyncPage> {
                             color: Colors.greenAccent,
                           ),
                         ),
-                        Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                           child: StatCard(
                             title: 'Entries',
                             value: '${_malList.length}',

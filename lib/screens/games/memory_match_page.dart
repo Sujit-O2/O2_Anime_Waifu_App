@@ -169,7 +169,7 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               Padding(
                 padding: const EdgeInsets.all(16),

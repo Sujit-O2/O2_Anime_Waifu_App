@@ -34,13 +34,13 @@ class _ExportChatPageState extends State<ExportChatPage> {
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               _buildHeader(tokens, theme),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(16),
-                  child: Column(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                     children: [
                       _buildFormatSelector(tokens, theme),
                       const SizedBox(height: 12),
@@ -128,7 +128,7 @@ class _ExportChatPageState extends State<ExportChatPage> {
 
   Widget _buildOptions(AppDesignTokens tokens, ThemeData theme) {
     return GlassCard(
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           _optionRow('Include timestamps', _includeTimestamps, (v) => setState(() => _includeTimestamps = v), tokens, theme),
           Divider(color: tokens.outline),

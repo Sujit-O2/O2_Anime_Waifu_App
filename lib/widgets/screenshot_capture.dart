@@ -72,16 +72,17 @@ class ScreenshotButton extends StatelessWidget {
       right: 16,
       child: GestureDetector(
         onTap: () async {
+          // #224: capture the messenger *before* awaiting so we never touch a
+          // possibly-defunct BuildContext afterwards.
+          final messenger = ScaffoldMessenger.maybeOf(context);
           await ScreenshotCapture.captureAndShare(captureKey, filename);
-          if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('📸 Screenshot shared!'),
-                backgroundColor: Colors.deepPurple,
-                duration: Duration(seconds: 2),
-              ),
-            );
-          }
+          messenger?.showSnackBar(
+            const SnackBar(
+              content: Text('📸 Screenshot shared!'),
+              backgroundColor: Colors.deepPurple,
+              duration: Duration(seconds: 2),
+            ),
+          );
         },
         child: Container(
           padding: const EdgeInsets.all(12),

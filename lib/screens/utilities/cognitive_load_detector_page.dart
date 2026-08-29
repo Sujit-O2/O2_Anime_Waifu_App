@@ -151,7 +151,7 @@ class _CognitiveLoadDetectorPageState extends State<CognitiveLoadDetectorPage>
         gradient: RadialGradient(colors: [_stateColor.withAlpha((30 * _pulseAnim.value).toInt()), const Color(0xFF0C0E14)]),
       ),
       child: Center(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
           Icon(_stateIcon, color: _stateColor, size: 52 * _pulseAnim.value),
           const SizedBox(height: 8),
           Text(_state, style: GoogleFonts.orbitron(color: _stateColor, fontSize: 20, fontWeight: FontWeight.bold)),

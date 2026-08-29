@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class LoginScreen extends StatefulWidget {
   final VoidCallback? onDone;
@@ -142,7 +143,7 @@ class _LoginScreenState extends State<LoginScreen>
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-        backgroundColor: const Color(0xFF08000F),
+        backgroundColor: LauncherColors.surfaceDark,
         resizeToAvoidBottomInset: true,
         body: SafeArea(
           top: false,
@@ -164,7 +165,7 @@ class _LoginScreenState extends State<LoginScreen>
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
-                            colors: [Color(0xFF2A0030), Color(0xFF08000F)],
+                            colors: [Color(0xFF2A0030), LauncherColors.surfaceDark],
                           ),
                         ),
                       ),
@@ -183,7 +184,7 @@ class _LoginScreenState extends State<LoginScreen>
                         Color(0x00000000),
                         Color(0x22000000),
                         Color(0xCC08000F),
-                        Color(0xFF08000F),
+                        LauncherColors.surfaceDark,
                       ],
                     ),
                   ),

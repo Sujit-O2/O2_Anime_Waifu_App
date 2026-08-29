@@ -254,7 +254,8 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
                     color: V2Theme.primaryColor,
                   ),
                 ),
-                Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                   child: StatCard(
                     title: 'Active',
                     value: active['name']?.toString() ?? '',
@@ -274,7 +275,8 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
                     color: Colors.amberAccent,
                   ),
                 ),
-                Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                   child: StatCard(
                     title: 'Style',
                     value: _activeMode == 'waifu' ? 'Soft' : 'Focused',

@@ -367,8 +367,8 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
                               ),
                             ),
                           ),
-                          Column(
-                            mainAxisAlignment: MainAxisAlignment.end,
+                          Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                            
                             children: [
                               Text(
                                 '$_todayGlasses/$_goalGlasses',
@@ -528,14 +528,20 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
   Widget _statCard(String label, String value, Color color) {
     return Expanded(
       child: GlassCard(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Column(
-          children: [
+        margin: const EdgeInsets.all(4),
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
             Text(value,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.outfit(
                     color: color, fontSize: 16, fontWeight: FontWeight.w800)),
             const SizedBox(height: 2),
             Text(label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
                 style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
           ],
         ),

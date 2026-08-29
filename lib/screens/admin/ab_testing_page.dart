@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/utilities_core/ab_testing_framework.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class ABTestingPage extends StatefulWidget {
   const ABTestingPage({super.key});
@@ -179,9 +180,10 @@ class _ABTestingPageState extends State<ABTestingPage> {
               children: [
                 Expanded(
                   flex: t.participantsA + 1,
-                  child: Container(height: 4, color: const Color(0xFF8B5CF6).withValues(alpha: 0.6)),
+                  child: Container(height: 4, color: LauncherColors.secondary.withValues(alpha: 0.6)),
                 ),
-                Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                   flex: t.participantsB + 1,
                   child: Container(height: 4, color: const Color(0xFF3B82F6).withValues(alpha: 0.6)),
                 ),
@@ -204,7 +206,7 @@ class _ABTestingPageState extends State<ABTestingPage> {
         margin: const EdgeInsets.all(16),
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: const Color(0xFF1A1025),
+          color: LauncherColors.surface,
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
         ),

@@ -9,7 +9,11 @@ import android.content.ClipboardManager
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.app.Activity
 import android.content.pm.PackageManager
+import android.Manifest
+import androidx.core.content.ContextCompat
+import androidx.core.app.ActivityCompat
 import android.net.NetworkCapabilities
 import android.net.Uri
 import android.net.wifi.WifiManager
@@ -30,7 +34,9 @@ import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import android.view.KeyEvent
+import java.io.File
 import java.util.*
+import org.json.JSONObject
 
 class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
 
@@ -40,9 +46,50 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         var instance: Bridge? = null
             private set
 
-        fun register(flutterEngine: FlutterEngine, context: Context) {
+        /// Activity reference used to request runtime permissions.
+        var activityRef: Activity? = null
+            private set
+
+        /** Request code for call-monitor permission grant. */
+        const val REQ_CALL_PERMS = 9001
+        /** Request code for auto-answer permission grant. */
+        const val REQ_AA_PERMS = 9002
+
+        private var pendingPermResult: MethodChannel.Result? = null
+        private var pendingPermPerms: List<String>? = null
+        private var pendingAaResult: MethodChannel.Result? = null
+        private var pendingAaPerms: List<String>? = null
+
+        /** Forward permission results from the host Activity to pending calls. */
+        fun onRequestPermissionsResult(requestCode: Int, grantResults: IntArray) {
+            val act = activityRef ?: return
+            if (requestCode == REQ_CALL_PERMS) {
+                val result = pendingPermResult ?: return
+                val perms = pendingPermPerms ?: emptyList()
+                pendingPermResult = null
+                pendingPermPerms = null
+                result.success(
+                    perms.associateWith { p ->
+                        ContextCompat.checkSelfPermission(act, p) == PackageManager.PERMISSION_GRANTED
+                    }
+                )
+            } else if (requestCode == REQ_AA_PERMS) {
+                val result = pendingAaResult ?: return
+                val perms = pendingAaPerms ?: emptyList()
+                pendingAaResult = null
+                pendingAaPerms = null
+                result.success(
+                    perms.associateWith { p ->
+                        ContextCompat.checkSelfPermission(act, p) == PackageManager.PERMISSION_GRANTED
+                    }
+                )
+            }
+        }
+
+        fun register(flutterEngine: FlutterEngine, context: Context, activity: Activity) {
             val bridge = Bridge(context)
             instance = bridge
+            activityRef = activity
             MethodChannel(flutterEngine.dartExecutor.binaryMessenger, METHOD_CHANNEL)
                 .setMethodCallHandler(bridge)
             EventChannel(flutterEngine.dartExecutor.binaryMessenger, EVENT_CHANNEL)
@@ -71,6 +118,22 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
                     bridge.sendEvent("missed_call", mapOf("number" to number, "durationMs" to durationMs))
                 }
                 pendingEvents.clear()
+            }
+        }
+
+        /** Notifies Flutter when an auto-answered call becomes active/ends. */
+        fun sendAutoAnswerEvent(state: String) {
+            val bridge = instance
+            if (bridge != null && bridge.eventSink != null) {
+                bridge.sendEvent("auto_answer", mapOf("state" to state))
+            }
+        }
+
+        /** Forwards the latest Black Box telemetry snapshot to Flutter. */
+        fun sendBlackBoxEvent(snapshot: Map<String, Any>) {
+            val bridge = instance
+            if (bridge != null && bridge.eventSink != null) {
+                bridge.sendEvent("black_box", snapshot)
             }
         }
     }
@@ -114,6 +177,61 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
             "getConnectivityInfo" -> getConnectivityInfo(result)
             "isDndActive" -> isDndActive(result)
             "setCallMonitorEnabled" -> setCallMonitorEnabled(call, result)
+            "requestCallMonitorPermissions" -> requestCallMonitorPermissions(result)
+            "checkCallMonitorPermissions" -> result.success(checkCallMonitorPermissions())
+            "restartCallMonitor" -> restartCallMonitor(result)
+            "openCallMonitorSettings" -> openCallMonitorSettings(result)
+            "isNotificationListenerEnabled" -> result.success(isNotificationListenerEnabled())
+            "openNotificationListenerSettings" -> openNotificationListenerSettings(result)
+            "isAccessibilityServiceEnabled" -> result.success(AutoAnswerAccessibilityService.isAccessibilityEnabled(context))
+            "openAccessibilitySettings" -> openAccessibilitySettings(result)
+            "setAutoAnswerEnabled" -> {
+                val on = call.argument<Boolean>("enabled") ?: false
+                context.getSharedPreferences("assistant_prefs", Context.MODE_PRIVATE)
+                    .edit().putBoolean("auto_answer_enabled", on).apply()
+                result.success(true)
+            }
+            "setAutoAnswerDelayMs" -> {
+                val ms = call.argument<Int>("ms") ?: 1500
+                context.getSharedPreferences("assistant_prefs", Context.MODE_PRIVATE)
+                    .edit().putLong("auto_answer_delay_ms", ms.toLong()).apply()
+                result.success(true)
+            }
+            "setAutoAnswerContactsOnly" -> {
+                val on = call.argument<Boolean>("enabled") ?: false
+                context.getSharedPreferences("assistant_prefs", Context.MODE_PRIVATE)
+                    .edit().putBoolean("auto_answer_contacts_only", on).apply()
+                result.success(true)
+            }
+            "requestAutoAnswerPermissions" -> requestAutoAnswerPermissions(result)
+            "startBlackBox" -> { BlackBoxService.start(context); result.success(true) }
+            "stopBlackBox" -> { BlackBoxService.stop(context); result.success(true) }
+            "isBlackBoxRunning" -> result.success(BlackBoxService.isRunning(context))
+            "getBlackBoxLast" -> result.success(readLastBlackBox())
+            "queryBlackBox" -> {
+                val from = call.argument<Long>("from") ?: 0L
+                val to = call.argument<Long>("to") ?: System.currentTimeMillis()
+                val max = call.argument<Int>("maxPoints") ?: 600
+                result.success(queryBlackBox(from, to, max))
+            }
+            "clearBlackBox" -> { clearBlackBox(); result.success(true) }
+            "getAutoAnswerAnsweredCount" -> {
+                val n = context.getSharedPreferences("assistant_prefs", Context.MODE_PRIVATE)
+                    .getInt("auto_answer_answered_count", 0)
+                result.success(n)
+            }
+            "simulateAutoAnswerMatch" -> {
+                val raw = call.argument<List<Any>>("nodes")
+                val nodes = (raw ?: emptyList()).mapNotNull { it as? Map<*, *> }.map { m ->
+                    mapOf(
+                        "text" to (m["text"] as? String),
+                        "contentDescription" to (m["contentDescription"] as? String),
+                        "viewIdResourceName" to (m["viewIdResourceName"] as? String),
+                        "clickable" to (m["clickable"] as? Boolean ?: false)
+                    )
+                }
+                result.success(simulateAutoAnswerMatch(nodes))
+            }
             "setFocusModeBlockedApps" -> setFocusModeBlockedApps(call, result)
             "isAppBlockedByFocus" -> isAppBlockedByFocus(call, result)
             "getFocusModeBlockedApps" -> getFocusModeBlockedApps(result)
@@ -474,20 +592,43 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
 
     @Suppress("DEPRECATION")
     private fun sendSms(call: MethodCall, result: MethodChannel.Result) {
+        val number = (call.argument<String>("number") ?: "").trim()
+        val body = (call.argument<String>("body") ?: "").trim()
+        if (number.isEmpty() || body.isEmpty()) {
+            result.success(false)
+            return
+        }
+        // Must have SEND_SMS runtime permission — return false so Dart can prompt
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS)
+            != PackageManager.PERMISSION_GRANTED) {
+            android.util.Log.w("Bridge", "sendSms: SEND_SMS not granted")
+            result.success(false)
+            return
+        }
         try {
             val smsManager = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 context.getSystemService(SmsManager::class.java)
             } else {
                 SmsManager.getDefault()
             }
-            smsManager?.sendTextMessage(
-                call.argument<String>("number") ?: "",
-                null,
-                call.argument<String>("body") ?: "",
-                null, null
-            )
+            if (smsManager == null) {
+                result.success(false)
+                return
+            }
+            // Use multipart for messages >160 chars — prevents silent truncation
+            if (body.length > 160) {
+                val parts = smsManager.divideMessage(body)
+                smsManager.sendMultipartTextMessage(number, null, parts, null, null)
+            } else {
+                smsManager.sendTextMessage(number, null, body, null, null)
+            }
+            android.util.Log.i("Bridge", "SMS sent to $number (${body.length} chars)")
             result.success(true)
         } catch (e: SecurityException) {
+            android.util.Log.w("Bridge", "sendSms SecurityException: ${e.message}")
+            result.success(false)
+        } catch (e: Exception) {
+            android.util.Log.e("Bridge", "sendSms failed: ${e.message}", e)
             result.success(false)
         }
     }
@@ -572,6 +713,190 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
         try {
             context.getSharedPreferences("assistant_prefs", Context.MODE_PRIVATE)
                 .edit().putBoolean("call_monitor_enabled", call.argument<Boolean>("enabled") ?: true).apply()
+            result.success(true)
+        } catch (_: Exception) {
+            result.success(false)
+        }
+    }
+
+    /**
+     * Requests the runtime permissions required for call monitoring:
+     * READ_PHONE_STATE, READ_CALL_LOG, SEND_SMS (and POST_NOTIFICATIONS on API 33+).
+     * Returns a map of permission -> granted. If already granted, returns
+     * immediately without prompting.
+     */
+    private fun requestCallMonitorPermissions(result: MethodChannel.Result) {
+        val act = Bridge.activityRef
+        if (act == null) {
+            result.success(emptyMap<String, Boolean>())
+            return
+        }
+        val perms = mutableListOf(
+            Manifest.permission.READ_PHONE_STATE,
+            Manifest.permission.READ_CALL_LOG,
+            Manifest.permission.READ_PHONE_NUMBERS,
+            Manifest.permission.SEND_SMS,
+            Manifest.permission.ANSWER_PHONE_CALLS
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            perms.add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        val needed = perms.filter {
+            ContextCompat.checkSelfPermission(act, it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (needed.isEmpty()) {
+            result.success(perms.associateWith { p ->
+                ContextCompat.checkSelfPermission(act, p) == PackageManager.PERMISSION_GRANTED
+            })
+            return
+        }
+        Bridge.pendingPermResult = result
+        Bridge.pendingPermPerms = perms
+        ActivityCompat.requestPermissions(act, needed.toTypedArray(), Bridge.REQ_CALL_PERMS)
+    }
+
+    /** Requests READ_PHONE_NUMBERS + READ_CONTACTS (+ POST_NOTIFICATIONS) for the
+     *  auto-answer contacts-only filter. Returns a map of permission -> granted. */
+    private fun requestAutoAnswerPermissions(result: MethodChannel.Result) {
+        val act = Bridge.activityRef
+        if (act == null) {
+            result.success(emptyMap<String, Boolean>())
+            return
+        }
+        val perms = mutableListOf(
+            Manifest.permission.READ_PHONE_NUMBERS,
+            Manifest.permission.READ_CONTACTS
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            perms.add(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        val needed = perms.filter {
+            ContextCompat.checkSelfPermission(act, it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (needed.isEmpty()) {
+            result.success(perms.associateWith { p ->
+                ContextCompat.checkSelfPermission(act, p) == PackageManager.PERMISSION_GRANTED
+            })
+            return
+        }
+        Bridge.pendingAaResult = result
+        Bridge.pendingAaPerms = perms
+        ActivityCompat.requestPermissions(act, needed.toTypedArray(), Bridge.REQ_AA_PERMS)
+    }
+
+    /**
+     * Runs the SAME answer-button matching logic used by AutoAnswerAccessibilityService
+     * against a caller-supplied list of nodes. Used by the in-app self-test so the
+     * matching can be validated without a real incoming call.
+     */
+    private fun simulateAutoAnswerMatch(nodes: List<Map<String, Any?>>): Map<String, Any?> {
+        val answerKw = AutoAnswerAccessibilityService.Companion.ANSWER_KEYWORDS
+        val declineKw = AutoAnswerAccessibilityService.Companion.DECLINE_KEYWORDS
+        var hasAnswer = false
+        var hasDecline = false
+        var answerIndex = -1
+        nodes.forEachIndexed { i, n ->
+            val clickable = n["clickable"] as? Boolean ?: false
+            if (!clickable) return@forEachIndexed
+            val text = (n["text"] as? String).orEmpty()
+            val cd = (n["contentDescription"] as? String).orEmpty()
+            val resId = (n["viewIdResourceName"] as? String).orEmpty().lowercase()
+            val label = (text + " " + cd).lowercase()
+            val isAns = answerKw.any { label.contains(it) } ||
+                resId.contains("answer") || resId.contains("accept") || resId.contains("incoming")
+            val isDec = declineKw.any { label.contains(it) } ||
+                resId.contains("decline") || resId.contains("reject") ||
+                resId.contains("disconnect") || resId.contains("hangup") || resId.contains("hang_up")
+            if (isAns) { hasAnswer = true; if (answerIndex == -1) answerIndex = i }
+            if (isDec) hasDecline = true
+        }
+        val incoming = hasAnswer && hasDecline
+        return mapOf(
+            "isIncomingCallScreen" to incoming,
+            "wouldAnswer" to (incoming && answerIndex >= 0),
+            "answerIndex" to answerIndex
+        )
+    }
+
+    /** Returns the current grant state for call-monitor permissions WITHOUT
+     *  prompting the user (used by the Dashboard to show status). */
+    private fun checkCallMonitorPermissions(): Map<String, Boolean> {
+        val act = Bridge.activityRef ?: return emptyMap()
+        val perms = listOf(
+            Manifest.permission.READ_PHONE_STATE,
+            Manifest.permission.READ_CALL_LOG,
+            Manifest.permission.READ_PHONE_NUMBERS,
+            Manifest.permission.SEND_SMS,
+            Manifest.permission.ANSWER_PHONE_CALLS
+        ) + if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            listOf(Manifest.permission.POST_NOTIFICATIONS)
+        } else emptyList()
+        return perms.associateWith { p ->
+            ContextCompat.checkSelfPermission(act, p) == PackageManager.PERMISSION_GRANTED
+        }
+    }
+
+    /** (Re)starts the native CallMonitorService so it re-registers its
+     *  listeners/observers after permissions are granted. */
+    private fun restartCallMonitor(result: MethodChannel.Result) {
+        try {
+            CallMonitorService.start(context)
+            result.success(true)
+        } catch (_: Exception) {
+            result.success(false)
+        }
+    }
+
+    /** Opens the app's system settings screen so the user can manually grant
+     *  restricted permissions (e.g. READ_CALL_LOG on Android 11+). */
+    private fun openCallMonitorSettings(result: MethodChannel.Result) {
+        try {
+            val intent = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = android.net.Uri.parse("package:com.example.anime_waifu")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+            result.success(true)
+        } catch (_: Exception) {
+            result.success(false)
+        }
+    }
+
+    /** True if the user has granted Notification Listener access (needed for the
+     *  missed-call notification fallback). */
+    private fun isNotificationListenerEnabled(): Boolean {
+        return try {
+            val enabled = android.provider.Settings.Secure.getString(
+                context.contentResolver,
+                "enabled_notification_listeners"
+            )
+            enabled != null && enabled.contains(context.packageName)
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    /** Opens the system Notification Access settings screen. */
+    private fun openNotificationListenerSettings(result: MethodChannel.Result) {
+        try {
+            val intent = Intent(android.provider.Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
+            result.success(true)
+        } catch (_: Exception) {
+            result.success(false)
+        }
+    }
+
+    /** Opens the system Accessibility settings screen (needed to enable the
+     *  auto-answer service). */
+    private fun openAccessibilitySettings(result: MethodChannel.Result) {
+        try {
+            val intent = Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(intent)
             result.success(true)
         } catch (_: Exception) {
             result.success(false)
@@ -746,5 +1071,69 @@ class Bridge(private val context: Context) : MethodChannel.MethodCallHandler, Ev
 
     private fun getStepCount(result: MethodChannel.Result) {
         result.success(0)
+    }
+
+    // ---- Phone Black Box: read the local telemetry ring-buffer ----
+
+    private fun jsonToMap(j: JSONObject): Map<String, Any> {
+        val map = mutableMapOf<String, Any>()
+        val it = j.keys()
+        while (it.hasNext()) {
+            val k = it.next()
+            map[k] = j.get(k)
+        }
+        return map
+    }
+
+    private fun readLastBlackBox(): Map<String, Any> {
+        return try {
+            val file = File(context.filesDir, "blackbox/blackbox.jsonl")
+            if (!file.exists()) return emptyMap()
+            val last = file.useLines { seq -> seq.lastOrNull { l -> l.isNotBlank() } }
+            if (last.isNullOrBlank()) emptyMap() else jsonToMap(JSONObject(last))
+        } catch (_: Exception) {
+            emptyMap()
+        }
+    }
+
+    private fun queryBlackBox(from: Long, to: Long, maxPoints: Int): List<Map<String, Any>> {
+        return try {
+            val file = File(context.filesDir, "blackbox/blackbox.jsonl")
+            if (!file.exists()) return emptyList()
+            val all = file.useLines { seq ->
+                seq.mapNotNull { line ->
+                    try {
+                        val j = JSONObject(line)
+                        val t = j.optLong("t", 0L)
+                        if (t in from..to) j else null
+                    } catch (_: Exception) {
+                        null
+                    }
+                }.toList()
+            }
+            val chosen = if (all.size > maxPoints) {
+                val step = (all.size.toDouble() / maxPoints).toInt().coerceAtLeast(1)
+                val list = mutableListOf<JSONObject>()
+                var i = 0
+                while (i < all.size) {
+                    list.add(all[i])
+                    i += step
+                }
+                if (list.last() != all.last()) list.add(all.last())
+                list
+            } else {
+                all
+            }
+            chosen.map { jsonToMap(it) }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun clearBlackBox() {
+        try {
+            File(context.filesDir, "blackbox/blackbox.jsonl").delete()
+        } catch (_: Exception) {
+        }
     }
 }

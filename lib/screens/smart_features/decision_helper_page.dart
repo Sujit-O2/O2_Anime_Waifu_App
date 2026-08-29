@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/smart_features/decision_helper_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class DecisionHelperPage extends StatefulWidget {
   const DecisionHelperPage({super.key});
@@ -29,7 +30,7 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
   bool _analyzing = false;
 
   static const _bg = Color(0xFF0A0B14);
-  static const _accent = Color(0xFF00E676);
+  static const _accent = LauncherColors.green;
   static const _surface = Color(0xFF151620);
 
   @override

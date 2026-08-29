@@ -148,7 +148,8 @@ class _SpinnerWheelPageState extends State<SpinnerWheelPage>
                   color: V2Theme.secondaryColor,
                 ),
               ),
-              Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                 child: StatCard(
                   title: 'Status',
                   value: _spinning ? 'Spinning' : 'Ready',

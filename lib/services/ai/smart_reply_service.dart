@@ -1,11 +1,21 @@
+// TODO(#150) Duplicate SmartReplyService — this lightweight Groq-based
+// static service (lib/services/ai/smart_reply_service.dart) overlaps with
+// lib/services/ai_personalization/smart_reply_service.dart (context-aware,
+// learned, singleton). Consolidate into single service; consider deprecating
+// this file in favor of the ai_personalization variant or merging the Groq
+// fallback into it. Barrel export candidate:
+//   export 'package:anime_waifu/services/ai_personalization/smart_reply_service.dart';
 import 'dart:convert';
 
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:http/http.dart' as http;
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
+import 'package:anime_waifu/core/constants.dart';
 
+// TODO(#150) Duplicate SmartReplyService — see file header; prefer ai_personalization variant for learned replies
+@Deprecated('Use SmartReplyService from package:anime_waifu/services/ai_personalization/smart_reply_service.dart or consolidate')
 class SmartReplyService {
-  static const _defaultUrl = 'https://api.groq.com/openai/v1/chat/completions';
+  static final _defaultUrl = ApiConfig.groqChatUrl;
   static final http.Client _client = CertificatePinningClient();
 
   static Future<List<String>> generateSmartReplies({

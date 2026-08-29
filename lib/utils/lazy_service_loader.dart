@@ -5,6 +5,11 @@ class LazyServiceLoader {
   static final Map<String, Future<void> Function()> _services = {};
   static final Set<String> _initialized = {};
 
+  /// #264: in-flight initialization futures keyed by service name. Without
+  /// this, concurrent `init(name)` calls each ran the loader independently
+  /// (double-init / racing writes). Now callers share one future.
+  static final Map<String, Future<void>> _pending = {};
+
   /// Register a service that should be lazy-loaded
   static void register(String name, Future<void> Function() loader) {
     _services[name] = loader;
@@ -13,14 +18,27 @@ class LazyServiceLoader {
   /// Initialize a specific service
   static Future<void> init(String name) async {
     if (_initialized.contains(name)) return;
+    // Already loading — join the in-flight future instead of starting another.
+    final inFlight = _pending[name];
+    if (inFlight != null) return inFlight;
+
     final loader = _services[name];
-    if (loader != null) {
+    if (loader == null) return;
+
+    final future = (() async {
       try {
         await loader();
         _initialized.add(name);
       } catch (e) {
         AppLogger.error('LazyLoader', 'Failed to load service $name', e);
+        rethrow;
       }
+    })();
+    _pending[name] = future;
+    try {
+      await future;
+    } finally {
+      _pending.remove(name);
     }
   }
 

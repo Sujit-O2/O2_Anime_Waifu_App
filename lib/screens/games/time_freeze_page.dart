@@ -307,7 +307,7 @@ class _TimeFreezePageState extends State<TimeFreezePage>
   }
 
   Widget _stat(String label, String value, IconData icon) {
-    return Column(children: [
+    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
       Icon(icon, color: const Color(0xFF00CCFF), size: 20),
       const SizedBox(height: 4),
       Text(value,

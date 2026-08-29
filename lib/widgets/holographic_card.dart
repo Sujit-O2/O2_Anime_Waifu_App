@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// HOLOGRAPHIC CARD WIDGET
@@ -132,8 +133,8 @@ class _HolographicCardState extends State<HolographicCard>
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      const Color(0xFF0D0D1A).withValues(alpha: 0.95),
-                      const Color(0xFF1A1025).withValues(alpha: 0.98),
+                      LauncherColors.surfaceDark.withValues(alpha: 0.95),
+                      LauncherColors.surface.withValues(alpha: 0.98),
                     ],
                   ),
                 ),

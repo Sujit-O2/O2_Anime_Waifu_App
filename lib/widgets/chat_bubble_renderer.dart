@@ -174,6 +174,7 @@ class ChatBubbleRenderer extends StatelessWidget {
                 chatSearchQuery,
                 baseStyle,
                 Colors.yellowAccent.withValues(alpha: 0.5),
+                context: context,
               ),
             ),
             softWrap: true,
@@ -345,9 +346,7 @@ class ChatBubbleRenderer extends StatelessWidget {
                       color: Colors.white.withValues(alpha: 0.07),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                         Icon(Icons.broken_image_outlined,
                             color: textColor.withValues(alpha: 0.4), size: 32),
                         const SizedBox(height: 6),
@@ -734,7 +733,7 @@ class ChatBubbleRenderer extends StatelessWidget {
             children: [
               Row(
                 mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
+                
                 children: [
                   Container(
                     decoration: BoxDecoration(

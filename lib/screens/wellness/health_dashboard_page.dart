@@ -70,13 +70,13 @@ class _HealthDashboardPageState extends State<HealthDashboardPage>
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               _buildHeader(tokens, theme),
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(16),
-                  child: Column(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                     children: [
                       _buildOverallScore(tokens, theme),
                       const SizedBox(height: 12),
@@ -132,7 +132,7 @@ class _HealthDashboardPageState extends State<HealthDashboardPage>
     return GlassCard(
       glow: true,
       glowColor: scoreColor,
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           Text('Health Score', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12, fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),

@@ -28,43 +28,89 @@ class EmotionalAIService {
     AppLogger.debug('EmotionalAI', 'Service initialized');
   }
 
+  // Locale-aware emotion keyword config (#160)
+  // Default English keywords; callers can override via setEmotionKeywordsForLocale
+  // or inject l10n strings. Locale codes: 'en','ja','hi','ar'.
+  static const Map<String, Map<String, List<String>>> _emotionKeywordsByLocale = {
+    'en': {
+      'sad': ['sad', 'depressed', 'lonely', 'empty', 'worthless', 'cry', 'painful', 'hurt', 'grief', 'miserable'],
+      'happy': ['happy', 'excited', 'joyful', 'blessed', 'grateful', 'amazing', 'wonderful', 'love', 'smile'],
+      'anxious': ['anxious', 'worried', 'scared', 'nervous', 'panic', 'stress', 'overwhelmed', 'unsure'],
+      'angry': ['angry', 'furious', 'hate', 'annoyed', 'irritated', 'frustrated'],
+      'calm': ['relax', 'calm', 'peace', 'serene', 'quiet', 'rest'],
+    },
+    'ja': {
+      'sad': ['sad', 'depressed', 'lonely', '悲しい', '寂しい', '泣く', 'つらい'],
+      'happy': ['happy', 'excited', 'joyful', '嬉しい', '楽しい', '幸せ', '笑顔'],
+      'anxious': ['anxious', 'worried', 'scared', '不安', '心配', '怖い', '緊張'],
+      'angry': ['angry', 'furious', '怒り', 'イライラ', 'むかつく', '嫌い'],
+      'calm': ['relax', 'calm', 'peace', '穏やか', '落ち着く', '静か', '安らぎ'],
+    },
+    'hi': {
+      'sad': ['sad', 'depressed', 'lonely', 'उदास', 'अकेला', 'दुखी', 'रोना'],
+      'happy': ['happy', 'excited', 'joyful', 'खुश', 'प्रसन्न', 'आनंद', 'मुस्कान'],
+      'anxious': ['anxious', 'worried', 'scared', 'चिंतित', 'घबराया', 'डरा', 'तनाव'],
+      'angry': ['angry', 'furious', 'गुस्सा', 'नाराज', 'क्रोध', 'नफरत'],
+      'calm': ['relax', 'calm', 'peace', 'शांत', 'आराम', 'सुकून', 'स्थिर'],
+    },
+    'ar': {
+      'sad': ['sad', 'depressed', 'lonely', 'حزين', 'وحيد', 'يبكي', 'ألم'],
+      'happy': ['happy', 'excited', 'joyful', 'سعيد', 'فرح', 'مبهج', 'حب', 'ابتسامة'],
+      'anxious': ['anxious', 'worried', 'scared', 'قلق', 'خائف', 'توتر', 'ذعر'],
+      'angry': ['angry', 'furious', 'غاضب', 'يكره', 'منزعج', 'محبط'],
+      'calm': ['relax', 'calm', 'peace', 'هادئ', 'سلام', 'استرخاء', 'سكون'],
+    },
+  };
+  static final Map<String, Map<String, List<String>>> _customKeywordsByLocale = {};
+
+  /// Override keywords for a given locale (e.g. from l10n arb or remote config).
+  static void setEmotionKeywordsForLocale(String locale, Map<String, List<String>> keywords) {
+    _customKeywordsByLocale[locale] = keywords;
+  }
+
+  static List<String> _keywordsFor(String emotion, String locale) {
+    final custom = _customKeywordsByLocale[locale]?[emotion];
+    if (custom != null) return custom;
+    return _emotionKeywordsByLocale[locale]?[emotion] ??
+        _emotionKeywordsByLocale['en']![emotion]!;
+  }
+
   // ===== EMOTION DETECTION =====
-  /// Detect emotional state from user input
-  /// TODO: Make emotion keywords locale-aware for i18n support
-  Future<DetectedEmotion> detectEmotion(String userInput) async {
+  /// Detect emotional state from user input. Locale-aware via config/l10n (#160).
+  Future<DetectedEmotion> detectEmotion(String userInput, {String locale = 'en'}) async {
     final cleanInput = userInput.toLowerCase();
     
-    // Analyze text for emotional markers
+    // Analyze text for emotional markers — locale-aware lookup
     double sadness = 0, happiness = 0, anxiety = 0, anger = 0, calm = 0;
 
     // Sad indicators
-    final sadWords = ['sad', 'depressed', 'lonely', 'empty', 'worthless', 'cry', 'painful', 'hurt', 'grief', 'miserable'];
+    final sadWords = _keywordsFor('sad', locale);
     for (final word in sadWords) {
-      if (cleanInput.contains(word)) sadness += 0.3;
+      if (cleanInput.contains(word.toLowerCase())) sadness += 0.3;
     }
 
     // Happy indicators
-    final happyWords = ['happy', 'excited', 'joyful', 'blessed', 'grateful', 'amazing', 'wonderful', 'love', 'smile'];
+    final happyWords = _keywordsFor('happy', locale);
     for (final word in happyWords) {
-      if (cleanInput.contains(word)) happiness += 0.3;
+      if (cleanInput.contains(word.toLowerCase())) happiness += 0.3;
     }
 
     // Anxious indicators
-    final anxiousWords = ['anxious', 'worried', 'scared', 'nervous', 'panic', 'stress', 'overwhelmed', 'unsure'];
+    final anxiousWords = _keywordsFor('anxious', locale);
     for (final word in anxiousWords) {
-      if (cleanInput.contains(word)) anxiety += 0.3;
+      if (cleanInput.contains(word.toLowerCase())) anxiety += 0.3;
     }
 
     // Angry indicators
-    final angryWords = ['angry', 'furious', 'hate', 'annoyed', 'irritated', 'frustrated'];
+    final angryWords = _keywordsFor('angry', locale);
     for (final word in angryWords) {
-      if (cleanInput.contains(word)) anger += 0.3;
+      if (cleanInput.contains(word.toLowerCase())) anger += 0.3;
     }
 
     // Calm indicators
-    final calmWords = ['relax', 'calm', 'peace', 'serene', 'quiet', 'rest'];
+    final calmWords = _keywordsFor('calm', locale);
     for (final word in calmWords) {
-      if (cleanInput.contains(word)) calm += 0.3;
+      if (cleanInput.contains(word.toLowerCase())) calm += 0.3;
     }
 
     // Normalize
@@ -450,6 +496,13 @@ ${trend.emotionalStability > 0.7 ? '✓ Your emotional state is stable and healt
         AppLogger.debug('EmotionalAI', 'Error loading state: $e');
       }
     }
+  }
+
+  /// Dispose resources — clears in-memory caches and releases subscriptions.
+  /// Cancels any pending timers/subscriptions if added in future.
+  void dispose() {
+    _emotionalHistory.clear();
+    _comfortResponses.clear();
   }
 }
 

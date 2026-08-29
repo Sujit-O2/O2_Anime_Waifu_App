@@ -8,6 +8,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 class AiFashionStylistPage extends StatefulWidget {
   const AiFashionStylistPage({super.key});
@@ -54,13 +55,13 @@ class _AiFashionStylistPageState extends State<AiFashionStylistPage>
 
     try {
       final resp = await http.post(
-        Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
+        Uri.parse(ApiConfig.groqChatUrl),
         headers: {
           'Content-Type': 'application/json',
           'Authorization': 'Bearer ${dotenv.env['GROQ_API_KEY'] ?? ''}'
         },
         body: jsonEncode({
-          'model': 'llama-3.3-70b-versatile',
+          'model': 'openai/gpt-oss-120b',
           'messages': [
             {'role': 'system', 'content': 'You are a trendy fashion stylist. Give outfit suggestions with specific pieces, colors, accessories, and style tips. Be creative and specific. Use emojis.'},
             {'role': 'user', 'content': 'Suggest a $_selectedOccasion outfit for $_selectedSeason. Description: ${_descCtrl.text.trim()}'}

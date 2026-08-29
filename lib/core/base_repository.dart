@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:uuid/uuid.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
 import 'error_handler.dart';
@@ -140,9 +141,11 @@ abstract class BaseRepository<T> {
 
       final items = snapshot.docs
           .map((doc) {
-            final data = doc.data();
-            if (data == null) return null;
-            return fromFirestore(data as Map<String, dynamic>);
+            final raw = doc.data();
+            if (raw == null) return null;
+            // Null guard before cast — doc.data() may be null (fix #10)
+            final data = raw as Map<String, dynamic>;
+            return fromFirestore(data);
           })
           .whereType<T>()
           .toList();
@@ -153,13 +156,21 @@ abstract class BaseRepository<T> {
     }
   }
 
-  /// Count documents
+  /// Count documents — robust against null count (e.g. Firestore SDK returns null
+  /// on error or when count aggregation is unavailable). Logs and returns 0 instead
+  /// of propagating null, and surfaces exception via [Result.failure].
   Future<Result<int>> count() async {
     try {
       final snapshot = await firestore.collection(collectionName).count().get();
-      final count = snapshot.count ?? 0;
-      return Result.success(count);
+      final rawCount = snapshot.count;
+      if (rawCount == null) {
+        AppLogger.warn('Repository',
+            'count() returned null for $collectionName — treating as 0 (snapshot: $snapshot)');
+        return Result.success(0);
+      }
+      return Result.success(rawCount);
     } catch (e, stackTrace) {
+      AppLogger.warn('Repository', 'count() failed for $collectionName: $e');
       return Result.failure(ErrorHandler.handleException(e, stackTrace));
     }
   }
@@ -253,85 +264,13 @@ abstract class BaseRepository<T> {
   }
 }
 
-/// User Repository Example Implementation
-class UserRepository extends BaseRepository<Map<String, dynamic>> {
-  UserRepository() : super(collectionName: 'users');
-
-  @override
-  Map<String, dynamic> fromFirestore(Map<String, dynamic> data) {
-    return data;
-  }
-
-  @override
-  Map<String, dynamic> toFirestore(Map<String, dynamic> item) {
-    return item;
-  }
-
-  /// Get user by email
-  Future<Result<Map<String, dynamic>?>> getUserByEmail(String email) async {
-    return where('email', email).then((result) {
-      if (result.isSuccess) {
-        return Result.success(result.data?.firstOrNull);
-      }
-      return Result.failure(result.error!);
-    });
-  }
-}
-
-/// Message Repository Example Implementation
-class MessageRepository extends BaseRepository<Map<String, dynamic>> {
-  MessageRepository() : super(collectionName: 'messages');
-
-  @override
-  Map<String, dynamic> fromFirestore(Map<String, dynamic> data) {
-    return data;
-  }
-
-  @override
-  Map<String, dynamic> toFirestore(Map<String, dynamic> item) {
-    return item;
-  }
-
-  /// Get messages for user
-  Future<Result<List<Map<String, dynamic>>>> getMessagesForUser(
-    String userId,
-  ) async {
-    return where('userId', userId);
-  }
-
-  /// Get messages between users
-  Future<Result<List<Map<String, dynamic>>>> getMessagesBetween(
-    String userId,
-    String characterId,
-  ) async {
-    return query((q) =>
-        q.where('userId', isEqualTo: userId)
-         .where('characterId', isEqualTo: characterId)
-         .orderBy('createdAt', descending: true));
-  }
-
-  /// Stream messages for character
-  Stream<Result<List<Map<String, dynamic>>>> streamCharacterMessages(
-    String characterId,
-  ) {
-    return firestore
-        .collection(collectionName)
-        .where('characterId', isEqualTo: characterId)
-        .orderBy('createdAt', descending: true)
-        .snapshots()
-        .map((snapshot) {
-      try {
-        final items = snapshot.docs.map((doc) => doc.data()).toList();
-        return Result.success(items);
-      } catch (e, stackTrace) {
-        return Result.failure(ErrorHandler.handleException(e, stackTrace));
-      }
-    });
-  }
-}
-
 /// Offline Repository Implementation
 /// Can work with local cache when offline
+///
+/// TODO(#43): [_offlineCache] is currently in-memory only and is lost on
+/// app restart. Persist to SharedPreferences/SQLite (e.g. via
+/// [_persistOfflineCache]/[_restoreOfflineCache] stubs below) so offline
+/// creations survive restarts. Until then, offline writes are best-effort.
 class OfflineCapableRepository<T> extends BaseRepository<T> {
   static const int _maxOfflineCacheSize = 100;
   final Map<String, T> _offlineCache = {};
@@ -371,7 +310,7 @@ class OfflineCapableRepository<T> extends BaseRepository<T> {
         }
       }
       // Create locally with temporary ID
-      final tempId = 'offline_${DateTime.now().millisecondsSinceEpoch}';
+      final tempId = 'offline_${const Uuid().v4()}';
       _offlineCache[tempId] = item;
       AppLogger.debug('Repository', 'Document created offline: $tempId');
       return Result.success(tempId);
@@ -419,6 +358,26 @@ class OfflineCapableRepository<T> extends BaseRepository<T> {
   /// Get offline cache size
   int getOfflineCacheSize() {
     return _offlineCache.length;
+  }
+
+  // ── Persistence stubs (TODO #43) ────────────────────────────────────────
+  /// Persist current [_offlineCache] to local storage.
+  /// Currently a stub — implement with SharedPreferences/SQLite (serialize via
+  /// [toFirestore]) to survive app restarts.
+  // ignore: unused_element
+  Future<void> _persistOfflineCache() async {
+    // TODO(#43): Implement persistence, e.g.:
+    // final prefs = await SharedPreferences.getInstance();
+    // final encoded = _offlineCache.map((k,v) => MapEntry(k, jsonEncode(toFirestore(v))));
+    // await prefs.setString('offline_cache_$collectionName', jsonEncode(encoded));
+    AppLogger.debug('Repository', '_persistOfflineCache stub called (${_offlineCache.length} items) – not yet persisted');
+  }
+
+  /// Restore [_offlineCache] from local storage.
+  // ignore: unused_element
+  Future<void> _restoreOfflineCache() async {
+    // TODO(#43): Implement restoration counterpart to [_persistOfflineCache].
+    AppLogger.debug('Repository', '_restoreOfflineCache stub called – not yet implemented');
   }
 }
 

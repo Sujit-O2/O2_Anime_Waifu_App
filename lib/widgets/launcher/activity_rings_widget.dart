@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/core/constants.dart' show PrefsCache;
+import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
 
 /// Activity rings widget — Apple-Watch-style rings driven by REAL step data
@@ -148,12 +149,12 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
                 width: 22,
                 height: 22,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFF2D6F).withValues(alpha: 0.12),
+                  color: LauncherColors.accent.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Icon(
                   Icons.directions_walk_rounded,
-                  color: const Color(0xFFFF2D6F).withValues(alpha: 0.8),
+                  color: LauncherColors.accent.withValues(alpha: 0.8),
                   size: 13,
                 ),
               ),
@@ -283,13 +284,13 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
         ),
         const SizedBox(height: 10),
         _ringLegend('Steps', '${_fmtInt(_steps)} / ${_fmtInt(_stepGoal)}',
-            const Color(0xFFFF2D6F)),
+            LauncherColors.accent),
         const SizedBox(height: 4),
         _ringLegend('Distance', '${_distanceKm.toStringAsFixed(1)} km',
-            const Color(0xFF00E676)),
+            LauncherColors.green),
         const SizedBox(height: 4),
         _ringLegend('Calories', '${_calories.toInt()} kcal',
-            const Color(0xFF06B6D4)),
+            LauncherColors.cyan),
       ],
     );
   }
@@ -349,9 +350,9 @@ class _ActivityRingsPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     const strokeWidth = 8.0;
 
-    _drawRing(canvas, center, 42, strokeWidth, moveProgress, const Color(0xFFFF2D6F));
-    _drawRing(canvas, center, 32, strokeWidth, exerciseProgress, const Color(0xFF00E676));
-    _drawRing(canvas, center, 22, strokeWidth, standProgress, const Color(0xFF06B6D4));
+    _drawRing(canvas, center, 42, strokeWidth, moveProgress, LauncherColors.accent);
+    _drawRing(canvas, center, 32, strokeWidth, exerciseProgress, LauncherColors.green);
+    _drawRing(canvas, center, 22, strokeWidth, standProgress, LauncherColors.cyan);
   }
 
   void _drawRing(

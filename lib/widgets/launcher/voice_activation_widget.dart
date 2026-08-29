@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 import 'dart:ui';
 
 /// VoiceActivationWidget — Voice command trigger with animated sound visualization.
@@ -85,7 +86,7 @@ class _VoiceActivationWidgetState extends State<VoiceActivationWidget>
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: const Color(0xFFFF2D6F).withValues(alpha: 0.2),
+                        color: LauncherColors.accent.withValues(alpha: 0.2),
                         width: 1,
                       ),
                     ),
@@ -100,18 +101,18 @@ class _VoiceActivationWidgetState extends State<VoiceActivationWidget>
                   gradient: RadialGradient(
                     colors: widget.isListening
                         ? [
-                            const Color(0xFFFF2D6F).withValues(alpha: 0.9),
+                            LauncherColors.accent.withValues(alpha: 0.9),
                             const Color(0xFF9333EA).withValues(alpha: 0.6),
                             const Color(0xFF1E1B4B).withValues(alpha: 0.4),
                           ]
                         : [
-                            const Color(0xFF8B5CF6).withValues(alpha: 0.8),
+                            LauncherColors.secondary.withValues(alpha: 0.8),
                             const Color(0xFF6B46C1).withValues(alpha: 0.5),
                           ],
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFF2D6F)
+                      color: LauncherColors.accent
                           .withValues(alpha: 0.4 + _pulseController.value * 0.2),
                       blurRadius: 20 + _pulseController.value * 10,
                       spreadRadius: -2,
@@ -137,7 +138,7 @@ class _VoiceActivationWidgetState extends State<VoiceActivationWidget>
                       width: waveWidth,
                       height: waveHeight,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFF2D6F).withValues(
+                        color: LauncherColors.accent.withValues(
                           alpha: 0.6 + _waveController.value * 0.4,
                         ),
                         borderRadius: BorderRadius.circular(2),
@@ -257,17 +258,17 @@ class _VoiceCommandPromptState extends State<VoiceCommandPrompt>
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Color(0xFF1A1025),
+                    LauncherColors.surface,
                     Color(0xFF0A0012),
                   ],
                 ),
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(
-                  color: const Color(0xFFFF2D6F).withValues(alpha: 0.2),
+                  color: LauncherColors.accent.withValues(alpha: 0.2),
                   width: 1,
                 ),
               ),
-              child: Column(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const VoiceActivationWidget(isListening: true),
@@ -314,7 +315,7 @@ class _VoiceCommandPromptState extends State<VoiceCommandPrompt>
               color: Colors.white.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: const Color(0xFF8B5CF6).withValues(alpha: 0.2),
+                color: LauncherColors.secondary.withValues(alpha: 0.2),
                 width: 0.5,
               ),
             ),

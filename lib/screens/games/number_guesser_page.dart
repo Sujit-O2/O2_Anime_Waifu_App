@@ -163,7 +163,7 @@ class _NumberGuesserState extends State<NumberGuesserPage> {
                   border: Border.all(
                       color: Colors.purpleAccent.withValues(alpha: 0.3)),
                 ),
-                child: Column(children: [
+                child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                   Text('🎯 Guesses left: $_guessesLeft / $_maxGuesses',
                       style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.7),

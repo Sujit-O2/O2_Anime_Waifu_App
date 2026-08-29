@@ -222,9 +222,7 @@ class _FocusModePageState extends State<FocusModePage>
                     progress: progress,
                     size: 220,
                     strokeWidth: 12,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                         Text(_formatTime(_remainingSeconds),
                             style: const TextStyle(
                                 fontSize: 48,
@@ -418,7 +416,8 @@ class _FocusModePageState extends State<FocusModePage>
                       value: '$_totalMinutes min',
                       icon: Icons.timer,
                       color: V2Theme.primaryColor)),
-              Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                   child: StatCard(
                       title: 'Streak',
                       value: '🔥 $_streak',
@@ -500,7 +499,20 @@ class _FocusModePageState extends State<FocusModePage>
     );
   }
 
-  String _formatDate(DateTime dt) => '${dt.day}/${dt.month}';
+  // #122: Include year for old entries (was day/month only, ambiguous).
+  String _formatDate(DateTime dt) {
+    final now = DateTime.now();
+    // Always include year to avoid ambiguity; for current year we could short-form,
+    // but spec says include year — so show year explicitly.
+    final day = dt.day.toString().padLeft(2, '0');
+    final month = dt.month.toString().padLeft(2, '0');
+    // Include year for clarity, especially for sessions older than current year.
+    // Use full date to avoid ambiguity across years.
+    if (dt.year == now.year) {
+      return '$day/$month/${dt.year}';
+    }
+    return '$day/$month/${dt.year}';
+  }
 }
 
 class FocusSession {

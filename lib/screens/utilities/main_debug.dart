@@ -1,3 +1,5 @@
+// TODO(#306) Migrate from `part of main.dart` anti-pattern to standalone widget.
+// Extract _MainDebugExtension into dedicated DebugPanel widget.
 part of 'package:anime_waifu/main.dart';
 
 extension _MainDebugExtension on _ChatHomePageState {
@@ -5,11 +7,13 @@ extension _MainDebugExtension on _ChatHomePageState {
 
   Widget _buildDebugPage() {
     return SafeArea(
+      top: false,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          SizedBox(height: MediaQuery.paddingOf(context).top + 60),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 6),
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 6),
             child: Text('DEBUG PANEL',
                 style: GoogleFonts.outfit(
                     color: Colors.white,
@@ -81,7 +85,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                         : Colors.redAccent,
                     icon: Icons.cloud_outlined,
                     extra:
-                        'Model: ${_devModelOverride.isNotEmpty ? _devModelOverride : "llama-4-scout"} | Busy: $_isBusy',
+                        'Model: ${_devModelOverride.isNotEmpty ? _devModelOverride : "openai/gpt-oss-120b"} | Busy: $_isBusy',
                   ),
 
                   _debugStatusCard(

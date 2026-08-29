@@ -11,31 +11,37 @@ class MainBottomNav extends StatelessWidget {
   final ValueChanged<int> onTap;
   final Color accentColor;
 
+  /// #232: destinations are configurable — pass a custom list to reorder,
+  /// localize or trim the bar. Defaults to [defaultItems].
+  final List<NavBarItem>? items;
+
   const MainBottomNav({
     super.key,
     required this.currentIndex,
     required this.onTap,
     required this.accentColor,
+    this.items,
   });
 
-  static const _items = [
-    _NavItem(
+  /// The stock Zero Two OS destinations.
+  static const List<NavBarItem> defaultItems = [
+    NavBarItem(
         icon: Icons.chat_bubble_outline_rounded,
         activeIcon: Icons.chat_bubble_rounded,
         label: 'Chat'),
-    _NavItem(
+    NavBarItem(
         icon: Icons.notifications_outlined,
         activeIcon: Icons.notifications_rounded,
         label: 'Alerts'),
-    _NavItem(
+    NavBarItem(
         icon: Icons.explore_outlined,
         activeIcon: Icons.explore_rounded,
         label: 'Explore'),
-    _NavItem(
+    NavBarItem(
         icon: Icons.settings_outlined,
         activeIcon: Icons.settings_rounded,
         label: 'Settings'),
-    _NavItem(
+    NavBarItem(
         icon: Icons.palette_outlined,
         activeIcon: Icons.palette_rounded,
         label: 'Themes'),
@@ -45,46 +51,44 @@ class MainBottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
-    final selectedIndex = currentIndex.clamp(0, _items.length - 1);
+    final navItems = (items == null || items!.isEmpty) ? defaultItems : items!;
+    final selectedIndex = currentIndex.clamp(0, navItems.length - 1);
     final tokens = context.appTokens;
-    final theme = Theme.of(context);
 
     return RepaintBoundary(
       child: Container(
         margin: EdgeInsets.fromLTRB(
-            12, 0, 12, bottomPadding > 0 ? bottomPadding + 6 : 12),
+            12, 0, 12, bottomPadding > 0 ? bottomPadding + 8 : 14),
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+            filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
             child: Container(
-              height: 68,
+              height: 72,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(20),
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    tokens.panel.withValues(alpha: 0.92),
-                    tokens.panelElevated.withValues(alpha: 0.82),
+                    tokens.panel.withValues(alpha: 0.94),
+                    tokens.panelElevated.withValues(alpha: 0.86),
                   ],
                 ),
                 border: Border.all(
-                  color: accentColor.withValues(alpha: 0.22),
-                  width: 1,
+                  color: accentColor.withValues(alpha: 0.16),
+                  width: 0.9,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: accentColor.withValues(alpha: 0.25),
-                    blurRadius: 22,
-                    offset: const Offset(0, -4),
+                    color: accentColor.withValues(alpha: 0.12),
+                    blurRadius: 24,
+                    offset: const Offset(0, -2),
                     spreadRadius: -8,
                   ),
                   BoxShadow(
-                    color: theme.brightness == Brightness.dark
-                        ? Colors.black.withValues(alpha: 0.3)
-                        : tokens.shadowColor.withValues(alpha: 0.5),
-                    blurRadius: 20,
+                    color: Colors.black.withValues(alpha: 0.28),
+                    blurRadius: 22,
                     offset: const Offset(0, 10),
                     spreadRadius: -14,
                   ),
@@ -92,10 +96,10 @@ class MainBottomNav extends StatelessWidget {
               ),
               child: Row(
                 children: List.generate(
-                    _items.length,
+                    navItems.length,
                     (i) => Expanded(
                           child: _NavButton(
-                            item: _items[i],
+                            item: navItems[i],
                             isSelected: selectedIndex == i,
                             accentColor: accentColor,
                             disableAnimations: disableAnimations,
@@ -116,16 +120,17 @@ class MainBottomNav extends StatelessWidget {
   }
 }
 
-class _NavItem {
+/// A single destination in [MainBottomNav].
+class NavBarItem {
   final IconData icon;
   final IconData activeIcon;
   final String label;
-  const _NavItem(
+  const NavBarItem(
       {required this.icon, required this.activeIcon, required this.label});
 }
 
 class _NavButton extends StatefulWidget {
-  final _NavItem item;
+  final NavBarItem item;
   final bool isSelected;
   final Color accentColor;
   final bool disableAnimations;

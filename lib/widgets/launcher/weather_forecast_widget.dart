@@ -191,9 +191,7 @@ class _WeatherForecastWidgetState extends State<WeatherForecastWidget>
           width: 0.5,
         ),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
           Text(
             isToday ? 'Today' : ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][day.date.weekday],
             style: GoogleFonts.outfit(fontSize: 9, fontWeight: FontWeight.w600),

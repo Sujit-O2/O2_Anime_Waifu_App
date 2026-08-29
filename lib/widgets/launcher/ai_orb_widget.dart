@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:anime_waifu/core/providers/voice_provider.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class AiOrbWidget extends StatelessWidget {
   final AnimationController orbSpinController;
@@ -61,8 +62,8 @@ class AiOrbWidget extends StatelessWidget {
                   begin: Alignment.bottomCenter,
                   end: Alignment.topCenter,
                   colors: [
-                    const Color(0xFFFF2D6F).withValues(alpha: 0.6),
-                    const Color(0xFF8B5CF6).withValues(alpha: 0.3),
+                    LauncherColors.accent.withValues(alpha: 0.6),
+                    LauncherColors.secondary.withValues(alpha: 0.3),
                   ],
                 ),
                 borderRadius: BorderRadius.circular(2),
@@ -104,9 +105,9 @@ class AiOrbWidget extends StatelessWidget {
                       shape: BoxShape.circle,
                       gradient: RadialGradient(
                         colors: [
-                          const Color(0xFFFF2D6F)
+                          LauncherColors.accent
                               .withValues(alpha: 0.08 + pulse * 0.06),
-                          const Color(0xFF8B5CF6)
+                          LauncherColors.secondary
                               .withValues(alpha: 0.04 + pulse * 0.03),
                           Colors.transparent,
                         ],
@@ -124,7 +125,7 @@ class AiOrbWidget extends StatelessWidget {
                         shape: BoxShape.circle,
                         border: Border.all(
                           color:
-                              const Color(0xFFFF2D6F).withValues(alpha: 0.12),
+                              LauncherColors.accent.withValues(alpha: 0.12),
                           width: 1,
                         ),
                       ),
@@ -140,7 +141,7 @@ class AiOrbWidget extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: const Color(0xFF8B5CF6).withValues(alpha: 0.1),
+                          color: LauncherColors.secondary.withValues(alpha: 0.1),
                           width: 0.8,
                         ),
                       ),
@@ -155,7 +156,7 @@ class AiOrbWidget extends StatelessWidget {
                       shape: BoxShape.circle,
                       gradient: RadialGradient(
                         colors: [
-                          const Color(0xFFFF2D6F)
+                          LauncherColors.accent
                               .withValues(alpha: 0.7 + pulse * 0.15),
                           const Color(0xFF9333EA).withValues(alpha: 0.5),
                           const Color(0xFF1E0030).withValues(alpha: 0.9),
@@ -164,13 +165,13 @@ class AiOrbWidget extends StatelessWidget {
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFFF2D6F)
+                          color: LauncherColors.accent
                               .withValues(alpha: 0.35 + pulse * 0.15),
                           blurRadius: 50 + pulse * 20,
                           spreadRadius: -5,
                         ),
                         BoxShadow(
-                          color: const Color(0xFF8B5CF6)
+                          color: LauncherColors.secondary
                               .withValues(alpha: 0.25 + pulse * 0.1),
                           blurRadius: 70 + pulse * 25,
                           spreadRadius: -10,
@@ -186,7 +187,7 @@ class AiOrbWidget extends StatelessWidget {
                           gradient: RadialGradient(
                             colors: [
                               Colors.white.withValues(alpha: 0.9),
-                              const Color(0xFFFF6B9D).withValues(alpha: 0.6),
+                              LauncherColors.accentSoft.withValues(alpha: 0.6),
                             ],
                           ),
                           boxShadow: [
@@ -231,18 +232,18 @@ class AiOrbWidget extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              const Color(0xFF1A1025).withValues(alpha: 0.95),
+              LauncherColors.surface.withValues(alpha: 0.95),
               const Color(0xFF0A0012).withValues(alpha: 0.98),
             ],
           ),
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
-            color: const Color(0xFF8B5CF6).withValues(alpha: 0.15),
+            color: LauncherColors.secondary.withValues(alpha: 0.15),
             width: 0.5,
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             mainAxisSize: MainAxisSize.min,
             children: [
               const SizedBox(height: 8),
@@ -259,7 +260,7 @@ class AiOrbWidget extends StatelessWidget {
                 context: context,
                 icon: Icons.mic_rounded,
                 label: 'Voice Command',
-                color: const Color(0xFFFF2D6F),
+                color: LauncherColors.accent,
                 onTap: () {
                   Navigator.pop(context);
                   context.read<VoiceProvider>().startManualMicCallback?.call();
@@ -269,7 +270,7 @@ class AiOrbWidget extends StatelessWidget {
                 context: context,
                 icon: Icons.chat_rounded,
                 label: 'Quick Chat',
-                color: const Color(0xFF8B5CF6),
+                color: LauncherColors.secondary,
                 onTap: () {
                   Navigator.pop(context);
                   onOpenChat?.call();
@@ -279,7 +280,7 @@ class AiOrbWidget extends StatelessWidget {
                 context: context,
                 icon: Icons.camera_alt_rounded,
                 label: 'Open Camera',
-                color: const Color(0xFF06B6D4),
+                color: LauncherColors.cyan,
                 onTap: () {
                   Navigator.pop(context);
                   AndroidBridge.instance.openApp('com.android.camera');
@@ -289,7 +290,7 @@ class AiOrbWidget extends StatelessWidget {
                 context: context,
                 icon: Icons.dark_mode_rounded,
                 label: 'Night Mode',
-                color: const Color(0xFFF59E0B),
+                color: LauncherColors.gold,
                 onTap: () {
                   Navigator.pop(context);
                   onCommand?.call('toggle night mode');

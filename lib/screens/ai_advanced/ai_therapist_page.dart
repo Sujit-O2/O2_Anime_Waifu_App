@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 class AiTherapistPage extends StatefulWidget {
   const AiTherapistPage({super.key});
@@ -71,13 +72,13 @@ class _AiTherapistPageState extends State<AiTherapistPage>
           _selectedMood >= 0 ? '\nCurrent mood: ${_moodEmojis[_selectedMood]}' : '';
       final resp = await http
           .post(
-            Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
+            Uri.parse(ApiConfig.groqChatUrl),
             headers: {
               'Content-Type': 'application/json',
               'Authorization': 'Bearer ${dotenv.env['GROQ_API_KEY'] ?? ''}',
             },
             body: jsonEncode({
-              'model': 'llama-3.3-70b-versatile',
+              'model': 'openai/gpt-oss-120b',
               'messages': [
                 {
                   'role': 'system',
@@ -140,7 +141,7 @@ class _AiTherapistPageState extends State<AiTherapistPage>
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               _buildHeader(tokens, theme),
               _buildMoodSelector(tokens, theme),

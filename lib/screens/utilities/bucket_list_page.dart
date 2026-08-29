@@ -360,7 +360,8 @@ class _BucketListPageState extends State<BucketListPage>
                                     color: Colors.amberAccent,
                                   ),
                                 ),
-                                Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                                   child: StatCard(
                                     title: 'Done',
                                     value: '$_done',
@@ -380,7 +381,8 @@ class _BucketListPageState extends State<BucketListPage>
                                     color: V2Theme.secondaryColor,
                                   ),
                                 ),
-                                Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                                   child: StatCard(
                                     title: 'Visible',
                                     value: '${visibleItems.length}',

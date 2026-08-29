@@ -224,7 +224,7 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               // Header
               Padding(
@@ -305,9 +305,7 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
                         margin: const EdgeInsets.symmetric(horizontal: 16),
                         glow: true,
                         glowColor: _timer < 60 ? const Color(0xFFFF0057) : const Color(0xFFFFD700),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                             Text(
                               _currentRiddle < _riddles.length ? _riddles[_currentRiddle]['emoji'] as String : '🎉',
                               style: const TextStyle(fontSize: 64),

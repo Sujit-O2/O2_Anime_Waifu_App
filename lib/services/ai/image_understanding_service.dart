@@ -12,6 +12,9 @@ class ImageUnderstandingService {
   factory ImageUnderstandingService() => _instance;
   ImageUnderstandingService._();
 
+  /// Explicit singleton accessor for #19
+  static ImageUnderstandingService get instance => _instance;
+
   static const String _visionApiUrl = 'https://api.openai.com/v1/chat/completions';
   
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
@@ -52,9 +55,15 @@ class ImageUnderstandingService {
       
       if (response.statusCode == 200) {
         final data = await response.stream.bytesToString();
-        final json = jsonDecode(data) as Map<String, dynamic>;
-        final content = json['choices']?[0]?['message']?['content'] as String?;
-        if (content != null) {
+        final decoded = jsonDecode(data) as Map<String, dynamic>?;
+        // Null-safe extraction with ?. and ?? fallback (#142)
+        final choices = decoded?['choices'] as List<dynamic>?;
+        final content = (choices != null && choices.isNotEmpty
+                ? (choices[0] as Map<String, dynamic>?)?['message']?['content'] as String?
+                : null) ??
+            decoded?['choices']?[0]?['message']?['content'] as String? ??
+            '';
+        if (content.isNotEmpty) {
           return ImageAnalysis(description: content, timestamp: DateTime.now());
         }
       }

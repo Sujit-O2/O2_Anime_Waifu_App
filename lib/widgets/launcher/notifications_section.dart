@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_card.dart';
 import 'package:anime_waifu/widgets/launcher/section_header.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class NotificationsSection extends StatelessWidget {
   final List<NotificationInfo> notifications;
@@ -60,13 +61,13 @@ class NotificationsSection extends StatelessWidget {
                     style:
                         GoogleFonts.outfit(color: Colors.white, fontSize: 12),
                   ),
-                  backgroundColor: const Color(0xFF1A1025),
+                  backgroundColor: LauncherColors.surface,
                   behavior: SnackBarBehavior.floating,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12)),
                   action: SnackBarAction(
                     label: 'Undo',
-                    textColor: const Color(0xFFFF2D6F),
+                    textColor: LauncherColors.accent,
                     onPressed: () {
                       onUndoDismiss?.call(index);
                     },
@@ -80,8 +81,8 @@ class NotificationsSection extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    const Color(0xFFEF4444).withValues(alpha: 0.3),
-                    const Color(0xFFEF4444).withValues(alpha: 0.1),
+                    LauncherColors.red.withValues(alpha: 0.3),
+                    LauncherColors.red.withValues(alpha: 0.1),
                   ],
                 ),
                 borderRadius: BorderRadius.circular(18),
@@ -90,7 +91,7 @@ class NotificationsSection extends StatelessWidget {
               padding: const EdgeInsets.only(right: 20),
               child: Icon(
                 Icons.delete_rounded,
-                color: const Color(0xFFEF4444).withValues(alpha: 0.8),
+                color: LauncherColors.red.withValues(alpha: 0.8),
                 size: 20,
               ),
             ),
@@ -104,15 +105,15 @@ class NotificationsSection extends StatelessWidget {
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
-                          const Color(0xFFFF2D6F).withValues(alpha: 0.15),
-                          const Color(0xFF8B5CF6).withValues(alpha: 0.15),
+                          LauncherColors.accent.withValues(alpha: 0.15),
+                          LauncherColors.secondary.withValues(alpha: 0.15),
                         ],
                       ),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Icon(
                       Icons.notifications_active_rounded,
-                      color: const Color(0xFFFF6B9D).withValues(alpha: 0.8),
+                      color: LauncherColors.accentSoft.withValues(alpha: 0.8),
                       size: 16,
                     ),
                   ),

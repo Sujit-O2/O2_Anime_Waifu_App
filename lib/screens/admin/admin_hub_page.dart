@@ -107,7 +107,7 @@ class _AdminHubPageState extends State<AdminHubPage> {
           ),
         ),
       ],
-      content: Column(
+      content: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),

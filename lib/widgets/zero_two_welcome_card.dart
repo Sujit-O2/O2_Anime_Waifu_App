@@ -1,6 +1,9 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'dart:math';
+
+import 'package:anime_waifu/core/constants.dart' show AppAssets;
 
 /// A vibrant Zero Two welcome card with floating hearts animation.
 /// Drop this anywhere in the app to add life and personality.
@@ -140,7 +143,8 @@ class _ZeroTwoWelcomeCardState extends State<ZeroTwoWelcomeCard>
                         ),
                         child: ClipOval(
                           child: Image.asset(
-                            'assets/img/bg.jpg',
+                            // #221: verified, centrally declared asset path.
+                            AppAssets.waifuPortrait,
                             fit: BoxFit.cover,
                             errorBuilder: (_, __, ___) => const Icon(
                               Icons.favorite_rounded,

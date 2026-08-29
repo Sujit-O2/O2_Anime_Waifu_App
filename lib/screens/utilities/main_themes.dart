@@ -67,14 +67,16 @@ class _ThemesPageState extends State<ThemesPage> {
     final tokens = context.appTokens;
 
     return SafeArea(
+      top: false,
       child: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         cacheExtent: 250,
         slivers: [
+          SliverToBoxAdapter(child: SizedBox(height: MediaQuery.paddingOf(context).top + 60)),
           // ── Header ────────────────────────────────────────────────────
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
               child: Column(
                 children: [
                   Text('ATMOSPHERE',
@@ -493,8 +495,8 @@ class _ThemesPageState extends State<ThemesPage> {
         border: Border.all(color: Colors.white.withValues(alpha: 0.24)),
         color: Colors.white.withValues(alpha: 0.03),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+        
         children: [
           Text(theme.name,
               maxLines: 1,

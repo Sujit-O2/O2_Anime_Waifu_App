@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -26,6 +27,9 @@ class _DiscordIntegrationPanelPageState
   bool _streamMilestones = true;
   bool _loading = true;
   bool _hadLoadError = false;
+
+  /// Current signed-in user id (falls back to `anon` when not authenticated).
+  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? 'anon';
 
   @override
   void initState() {
@@ -65,7 +69,7 @@ class _DiscordIntegrationPanelPageState
       return;
     }
 
-    final success = await _discord.setWebhookUrl('user123', _webhookCtrl.text);
+    final success = await _discord.setWebhookUrl(_uid, _webhookCtrl.text);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

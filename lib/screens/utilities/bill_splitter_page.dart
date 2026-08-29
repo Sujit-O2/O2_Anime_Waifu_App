@@ -366,7 +366,8 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
                       color: Colors.amberAccent,
                     ),
                   ),
-                  Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                     child: StatCard(
                       title: 'Tip',
                       value: '${_tipPct.round()}%',
@@ -386,7 +387,8 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
                       color: V2Theme.secondaryColor,
                     ),
                   ),
-                  Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                     child: StatCard(
                       title: 'People',
                       value: '${_people.length}',
@@ -720,7 +722,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
                 GlassCard(
                   margin: EdgeInsets.zero,
                   glow: true,
-                  child: Column(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                     children: [
                       _summaryRow(
                         'Subtotal',

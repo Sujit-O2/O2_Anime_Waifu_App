@@ -1,4 +1,4 @@
-import 'dart:async' show unawaited;
+import 'dart:async' show unawaited, TimeoutException;
 import 'dart:convert';
 import 'dart:math';
 
@@ -88,6 +88,26 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
     {'title': 'Jujutsu Kaisen', 'cover': ''},
   ];
 
+  // #84: Helper for parallel fetch with per-request timeout
+  Future<Map<String, dynamic>?> _fetchSingleAnime() async {
+    try {
+      final http.Response resp = await http
+          .get(
+            Uri.parse('https://api.jikan.moe/v4/random/anime'),
+            headers: <String, String>{'User-Agent': 'AnimeWaifuApp/3.0'},
+          )
+          .timeout(const Duration(seconds: 8));
+      if (resp.statusCode == 200) {
+        final Map<String, dynamic> data =
+            jsonDecode(resp.body)['data'] as Map<String, dynamic>;
+        return data;
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Quiz] _fetchSingleAnime failed: $e');
+    }
+    return null;
+  }
+
   Future<void> _loadQuestion() async {
     setState(() {
       _loading = true;
@@ -97,22 +117,29 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
 
     try {
       final List<Map<String, dynamic>> animeList = <Map<String, dynamic>>[];
-      for (int i = 0; i < 6; i++) {
-        try {
-          final http.Response resp = await http.get(
-            Uri.parse('https://api.jikan.moe/v4/random/anime'),
-            headers: <String, String>{'User-Agent': 'AnimeWaifuApp/3.0'},
-          ).timeout(const Duration(seconds: 8));
-          if (resp.statusCode == 200) {
-            final Map<String, dynamic> data =
-                jsonDecode(resp.body)['data'] as Map<String, dynamic>;
-            animeList.add(data);
-          }
-        } catch (e) {
-          if (kDebugMode) debugPrint('[Quiz] loadQuestion fetch failed: $e');
+
+      // #84: Parallelize with Future.wait + per-request timeout + overall timeout
+      // Staggered delays respect Jikan rate-limit (429) while still parallelizing.
+      Future<Map<String, dynamic>?> fetchWithStagger(int index) async {
+        if (index > 0) {
+          await Future<void>.delayed(Duration(milliseconds: 800 * index));
         }
-        await Future<void>.delayed(const Duration(milliseconds: 800));
-        if (animeList.length >= 4) break;
+        return _fetchSingleAnime();
+      }
+
+      try {
+        final List<Map<String, dynamic>?> results = await Future.wait(
+          List<Future<Map<String, dynamic>?>>.generate(
+            6,
+            (i) => fetchWithStagger(i).timeout(const Duration(seconds: 9)),
+          ),
+        ).timeout(const Duration(seconds: 24));
+        for (final Map<String, dynamic>? item in results) {
+          if (item != null) animeList.add(item);
+          if (animeList.length >= 4) break;
+        }
+      } on TimeoutException {
+        if (kDebugMode) debugPrint('[Quiz] overall fetch timeout (24s)');
       }
 
       if (animeList.length >= 4) {
@@ -307,7 +334,7 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: tokens.outline, width: 1),
                     ),
-                    child: Column(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         CircularProgressIndicator(
@@ -331,7 +358,7 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(color: tokens.outline, width: 1),
                       ),
-                      child: Column(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(Icons.quiz_rounded,

@@ -288,7 +288,7 @@ class _PoemGeneratorPageState extends State<PoemGeneratorPage> with SingleTicker
                       blurRadius: 30)
                 ],
               ),
-              child: Column(children: [
+              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                 Row(children: [
                   Text(_style.split(' ').first,
                       style: const TextStyle(fontSize: 20)),

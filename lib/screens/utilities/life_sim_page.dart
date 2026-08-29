@@ -101,7 +101,7 @@ class _LifeSimPageState extends State<LifeSimPage> {
               ),
               border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.3)),
             ),
-            child: Column(children: [
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
               Text(_avatarEmoji, style: const TextStyle(fontSize: 64)),
               const SizedBox(height: 12),
               Text('Zero Two', style: GoogleFonts.outfit(
@@ -185,7 +185,7 @@ class _LifeSimPageState extends State<LifeSimPage> {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
-      child: Column(children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
         Text(label, style: GoogleFonts.outfit(
             color: Colors.white.withValues(alpha: 0.38), fontSize: 9, fontWeight: FontWeight.w600)),
         Text(value, style: GoogleFonts.outfit(
