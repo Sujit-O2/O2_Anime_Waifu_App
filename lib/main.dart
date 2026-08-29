@@ -3819,33 +3819,14 @@ class _ChatHomePageState extends State<ChatHomePage>
       transcript: text,
     ));
 
-    // Manual mic is voice typing: put recognized speech in the input field and
-    // let the user review it before tapping send.
-    if (_isManualMicSession) {
-      if (text.isNotEmpty) {
-        final cleaned = text.replaceAll(RegExp(r'\s+'), ' ').trim();
-        setState(() {
-          if (_textController.text != cleaned) {
-            _textController.text = cleaned;
-            _textController.selection = TextSelection.collapsed(
-              offset: cleaned.length,
-            );
-          }
-          _currentVoiceText = cleaned;
-        });
-      } else if (isFinal) {
-        setState(() => _currentVoiceText = '');
+    // Clear text controller so it doesn't pile up
+    if (_isManualMicSession && isFinal) {
+      _textController.clear();
+      _isManualMicSession = false;
+      _suspendWakeWord = false;
+      if (!_isAutoListening) {
+        unawaited(_ensureWakeWordActive());
       }
-      if (isFinal) {
-        _isManualMicSession = false;
-        _suspendWakeWord = false;
-        unawaited(_setBackgroundIdleNotification());
-        if (!_isAutoListening) {
-          unawaited(_ensureWakeWordActive());
-        }
-      }
-      _scrollToBottom();
-      return;
     }
 
     setState(() {

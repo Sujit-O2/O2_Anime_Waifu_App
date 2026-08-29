@@ -1020,6 +1020,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
                     ),
                   ),
                 ),
+                const SizedBox(width: 8),
               ],
             ),
           ),
