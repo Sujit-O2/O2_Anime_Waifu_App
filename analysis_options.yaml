@@ -4,6 +4,7 @@
 analyzer:
   errors:
     deprecated_member_use: ignore
+    todo: ignore
   exclude:
     - build/**
     - android/**
