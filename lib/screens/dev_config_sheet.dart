@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/constants.dart';
 import 'package:flutter/material.dart';
 
 class DevConfigSheet extends StatefulWidget {
@@ -280,7 +281,7 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
               style: const TextStyle(color: Colors.white),
               decoration: _dec(
                 'Chat URL',
-                'https://api.groq.com/openai/v1/chat/completions',
+                ApiConfig.groqChatUrl,
               ),
             ),
             const SizedBox(height: 10),

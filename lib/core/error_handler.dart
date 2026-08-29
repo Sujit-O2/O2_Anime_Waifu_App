@@ -142,6 +142,15 @@ class ErrorHandler {
     );
   }
 
+  /// #301: one-call entry point to standardize error handling. Normalizes any
+  /// thrown value into an [AppException], logs it, and returns a user-safe
+  /// message so screens don't each re-implement catch/print/snackbar logic.
+  static String report(Object error, [StackTrace? stackTrace]) {
+    final exception = handleException(error, stackTrace);
+    logError(exception);
+    return getUserMessage(exception);
+  }
+
   /// Determine user-friendly message from exception
   static String getUserMessage(AppException exception) {
     return switch (exception) {

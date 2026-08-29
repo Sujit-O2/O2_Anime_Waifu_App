@@ -13,6 +13,20 @@ class SmoothAnimations {
   static const Curve smoothCurve = Curves.easeInOutCubic;
   static const Curve bounceCurve = Curves.easeOutBack;
   static const Curve snapCurve = Curves.easeOutExpo;
+
+  /// #268: animations for long lists shouldn't use the full `slow` duration —
+  /// a 500ms tween per item across dozens of rows makes the whole list feel
+  /// sluggish. Scale the duration down as the item count grows and clamp it so
+  /// very long lists stay snappy. Callers animating list rows should use this
+  /// instead of a constant duration.
+  static Duration scaledDuration(int itemCount, {Duration? base}) {
+    final b = base ?? normal;
+    if (itemCount <= 1) return b;
+    // Halve the duration at ~20 items, floor at 120ms.
+    final factor = (1.0 - (itemCount / 40).clamp(0.0, 0.7)).clamp(0.25, 1.0);
+    final micros = (b.inMicroseconds * factor).round();
+    return Duration(microseconds: micros.clamp(120000, b.inMicroseconds));
+  }
   
   /// Smooth fade-in animation
   static Widget fadeIn({

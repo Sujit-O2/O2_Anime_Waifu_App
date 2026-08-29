@@ -116,8 +116,17 @@ class ApiConfig {
 
   // TODO(#31): Move API URLs to .env / remote config — getters read dotenv.env with hardcoded fallback.
   // Allows overriding per-environment via .env: GROQ_API_URL, GROQ_MODEL, BREVO_API_URL, etc.
-  static String get defaultApiUrl =>
-      dotenv.env['GROQ_API_URL'] ?? 'https://api.groq.com/openai/v1/chat/completions';
+  static String get defaultApiUrl => groqChatUrl;
+
+  // #305: single source of truth for Groq endpoints so the host isn't
+  // copy-pasted across 15+ files.
+  static String get groqBaseUrl =>
+      (dotenv.env['GROQ_API_URL'] ?? 'https://api.groq.com/openai/v1')
+          .replaceFirst(RegExp(r'/chat/completions\$'), '');
+  static String get groqChatUrl => '$groqBaseUrl/chat/completions';
+  static String get groqSpeechUrl => '$groqBaseUrl/audio/speech';
+  static String get groqTranscriptionUrl => '$groqBaseUrl/audio/transcriptions';
+
   static String get defaultModel =>
       dotenv.env['GROQ_MODEL'] ?? 'openai/gpt-oss-120b';
   static String get brevoApiUrl =>

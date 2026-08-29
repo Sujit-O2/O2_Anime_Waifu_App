@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/constants.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 /// Centralized runtime configuration.
@@ -24,7 +25,7 @@ class AppConfig {
   String get aiModel => _read('MODEL', fallback: 'openai/gpt-oss-120b');
   String get aiApiUrl => _read(
         'API_URL',
-        fallback: 'https://api.groq.com/openai/v1/chat/completions',
+        fallback: ApiConfig.groqChatUrl,
       );
 
   List<String> get aiApiKeys => primaryAiApiKey

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/ai_personalization/offline_ai_service.dart';
@@ -48,6 +49,12 @@ class _HttpClientManager {
 
 final _HttpClientManager _clientManager = _HttpClientManager();
 
+/// #267: release the shared HTTP client (and its pinned-certificate engine)
+/// when the app is torn down, so sockets aren't leaked. Call from the app's
+/// lifecycle `dispose()`.
+void disposeHttpClient() => _clientManager._refresh('app dispose');
+
+
 class _CachedResponse {
   final String content;
   final DateTime time;
@@ -61,7 +68,7 @@ class ApiService {
   factory ApiService() => _instance;
   ApiService._internal();
 
-  final _defaultUrl = 'https://api.groq.com/openai/v1/chat/completions';
+  final _defaultUrl = ApiConfig.groqChatUrl;
   static const Duration _chatTimeout = Duration(seconds: 15);
 
   /// Simple response cache — prevents duplicate API calls for identical
@@ -211,8 +218,10 @@ class ApiService {
 
     List<Exception> errors = [];
 
-    // Start rotation from a random index for better distribution
-    final startIdx = (DateTime.now().millisecondsSinceEpoch) % keys.length;
+    // #284: pick a uniform random start index. The previous
+    // `(millisSinceEpoch % keys.length)` modulo was biased because the range
+    // (1000ms) isn't divisible by the key count, favouring earlier keys.
+    final startIdx = Random.secure().nextInt(keys.length);
     for (int attempt = 0; attempt < keys.length; attempt++) {
       final idx = (startIdx + attempt) % keys.length;
       final apiKey = keys[idx];
@@ -239,7 +248,11 @@ class ApiService {
         }
 
         if (res.statusCode != 200) {
-          throw Exception('API error: ${res.statusCode}. Body: ${res.body}');
+          // #266: do not leak the raw response body into a user-facing
+          // exception (it can contain provider messages / PII). Log it
+          // internally and surface only the status code.
+          AppLogger.error('API', 'Request failed ${res.statusCode}', res.body);
+          throw Exception('API error: ${res.statusCode}');
         }
 
         final data = jsonDecode(res.body) as Map<String, dynamic>;
@@ -331,7 +344,7 @@ class ApiService {
         fallbackPayload['messages'] = fallbackMessages;
 
         final apiKey =
-            keys[(DateTime.now().millisecondsSinceEpoch) % keys.length];
+            keys[Random.secure().nextInt(keys.length)];
         final res = await _clientManager.client
             .post(
               Uri.parse(_effectiveUrl),

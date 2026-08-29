@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/constants.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -52,8 +53,7 @@ class SpeechService {
 
   // ── Best free / reliable Whisper model on Groq ─────────────────────────────
   static const String _defaultModel = 'whisper-large-v3-turbo';
-  static const String _defaultUrl =
-      'https://api.groq.com/openai/v1/audio/transcriptions';
+  static final String _defaultUrl = ApiConfig.groqTranscriptionUrl;
 
   // ── Key resolution: picks a random key from all comma-separated keys ───────
   List<String> get _allKeys {
@@ -332,7 +332,7 @@ class SpeechService {
 
     if (skipTranscription) {
       if (onResult != null) onResult!('', true);
-      _deleteFile(targetPath);
+      unawaited(_deleteFile(targetPath));
       return;
     }
 
@@ -348,7 +348,7 @@ class SpeechService {
       }
     }
     if (onResult != null) onResult!(text, true);
-    _deleteFile(targetPath);
+    unawaited(_deleteFile(targetPath));
   }
 
   Future<void> cancel() async {
@@ -385,7 +385,7 @@ class SpeechService {
     _lastVoiceAt = null;
     _hadVoiceSignal = false;
 
-    if (pendingPath != null) _deleteFile(pendingPath);
+    if (pendingPath != null) unawaited(_deleteFile(pendingPath));
     if (onStatus != null) onStatus!('notListening');
   }
 
@@ -474,15 +474,16 @@ class SpeechService {
     return '';
   }
 
-  void _deleteFile(String path) {
-    Future<void>.microtask(() async {
-      try {
-        final f = File(path);
-        if (await f.exists()) await f.delete();
-      } catch (e) {
-        AppLogger.error('STT', '_deleteFile failed', e);
-      }
-    });
+  // #280: return the future instead of fire-and-forgetting a microtask, so
+  // callers (and dispose()) can await cleanup rather than risk deleting after
+  // the isolate has torn down.
+  Future<void> _deleteFile(String path) async {
+    try {
+      final f = File(path);
+      if (await f.exists()) await f.delete();
+    } catch (e) {
+      AppLogger.error('STT', '_deleteFile failed', e);
+    }
   }
 
   /// Release all resources — call when the speech service is no longer needed
