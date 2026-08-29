@@ -164,7 +164,7 @@ class _FocusTimerPageState extends State<FocusTimerPage>
           gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFF0D0018), tokens.panel, const Color(0xFF0D0018)]),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               _buildHeader(tokens, theme),
               const Spacer(),
@@ -247,9 +247,7 @@ class _FocusTimerPageState extends State<FocusTimerPage>
                     color: color.withValues(alpha: 0.05 + _pulseCtrl.value * 0.05),
                     boxShadow: [BoxShadow(color: color.withValues(alpha: 0.1 * _pulseCtrl.value), blurRadius: 40, spreadRadius: 10)],
                   ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                       Text('${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 48, fontWeight: FontWeight.w800)),
                       Text(_paused ? 'PAUSED' : 'ACTIVE', style: GoogleFonts.outfit(color: _paused ? const Color(0xFFFFEB3B) : color, fontSize: 12, fontWeight: FontWeight.w700)),
                     ],
@@ -321,7 +319,7 @@ class _FocusTimerPageState extends State<FocusTimerPage>
   Widget _buildConfig(AppDesignTokens tokens, ThemeData theme) {
     return GlassCard(
       margin: const EdgeInsets.symmetric(horizontal: 32),
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           _configRow('Focus Duration', '${_focusMinutes}min', tokens, () => setState(() { _focusMinutes = (_focusMinutes + 5).clamp(5, 60); _currentSeconds = _focusMinutes * 60; }), () => setState(() { _focusMinutes = (_focusMinutes - 5).clamp(5, 60); _currentSeconds = _focusMinutes * 60; })),
           const Divider(color: Colors.white12),

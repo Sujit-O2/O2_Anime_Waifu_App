@@ -317,7 +317,8 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
                       color: Colors.lightGreenAccent,
                     ),
                   ),
-                  Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                     child: StatCard(
                       title: 'Today',
                       value: '$_completedToday',
@@ -337,7 +338,8 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
                       color: Colors.orangeAccent,
                     ),
                   ),
-                  Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                     child: StatCard(
                       title: 'Storage',
                       value: _uid == null ? 'Local' : 'Cloud',

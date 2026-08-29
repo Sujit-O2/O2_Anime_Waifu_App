@@ -94,7 +94,7 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
       ],
       content: _loading
           ? const PremiumLoadingState(label: 'Loading health data…', icon: Icons.water_drop_rounded)
-          : Column(children: [
+          : Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
               // ── Tab bar ──────────────────────────────────────────────────
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -285,7 +285,7 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
             const SizedBox(height: 10),
             GlassCard(
               margin: EdgeInsets.zero,
-              child: Column(children: [
+              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                 TextField(
                   controller: _mealCtrl,
                   style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontSize: 13),
@@ -382,7 +382,7 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(color: color.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(12), border: Border.all(color: color.withValues(alpha: 0.25))),
-          child: Column(children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
             Text(emoji, style: const TextStyle(fontSize: 20)),
             const SizedBox(height: 2),
             Text(label, style: GoogleFonts.outfit(color: color, fontSize: 10, fontWeight: FontWeight.w700)),

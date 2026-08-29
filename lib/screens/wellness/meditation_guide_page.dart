@@ -97,7 +97,7 @@ class _MeditationGuidePageState extends State<MeditationGuidePage> {
                     child: GlassCard(
                       margin: EdgeInsets.zero,
                       glow: true,
-                      child: Column(children: [
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                         Text(_emoji(active.type), style: const TextStyle(fontSize: 44)),
                         const SizedBox(height: 8),
                         Text('${active.type} — ${active.durationMinutes} min', style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontWeight: FontWeight.w800, fontSize: 18)),
@@ -105,7 +105,7 @@ class _MeditationGuidePageState extends State<MeditationGuidePage> {
                         Text('Session in progress…', style: GoogleFonts.outfit(color: primary, fontSize: 13)),
                         const SizedBox(height: 16),
                         Row(children: [
-                          Expanded(child: Column(children: [
+                          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                             Text('Focus ${(_focus * 100).round()}%', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
                             Semantics(
                               label: 'Focus level',
@@ -114,6 +114,7 @@ class _MeditationGuidePageState extends State<MeditationGuidePage> {
                               child: Slider(value: _focus.clamp(0.0, 1.0), min: 0.0, max: 1.0, divisions: 10, label: '${(_focus * 100).round()}%', onChanged: (v) => setState(() => _focus = v.clamp(0.0, 1.0))),
                             ),
                           ])),
+                          const SizedBox(width: 8),
                           Expanded(child: Column(children: [
                             Text('Calm ${(_calm * 100).round()}%', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
                             Semantics(
@@ -177,8 +178,10 @@ class _MeditationGuidePageState extends State<MeditationGuidePage> {
                   index: 2,
                   child: Row(children: [
                     Expanded(child: StatCard(title: 'Sessions', value: '${sessions.length}', icon: Icons.history_rounded, color: primary)),
-                    Expanded(child: StatCard(title: 'Completed', value: '$completedCount', icon: Icons.check_circle_rounded, color: theme.colorScheme.tertiary)),
-                    Expanded(child: StatCard(title: 'Duration', value: '${_duration.round()}m', icon: Icons.timer_rounded, color: theme.colorScheme.secondary)),
+                          const SizedBox(width: 8),
+                          Expanded(child: StatCard(title: 'Completed', value: '$completedCount', icon: Icons.check_circle_rounded, color: theme.colorScheme.tertiary)),
+                          const SizedBox(width: 8),
+                          Expanded(child: StatCard(title: 'Duration', value: '${_duration.round()}m', icon: Icons.timer_rounded, color: theme.colorScheme.secondary)),
                   ]),
                 ),
                 const SizedBox(height: 12),
@@ -230,7 +233,7 @@ class _MeditationGuidePageState extends State<MeditationGuidePage> {
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(color: sel ? primary.withValues(alpha: 0.5) : tokens.outline, width: sel ? 1.5 : 1),
                                 ),
-                                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                                   Text(_emoji(t), style: const TextStyle(fontSize: 22)),
                                   const SizedBox(height: 4),
                                   Text(t.split(' ').first, style: GoogleFonts.outfit(color: sel ? primary : tokens.textMuted, fontSize: 10, fontWeight: sel ? FontWeight.w700 : FontWeight.normal)),
@@ -273,7 +276,7 @@ class _MeditationGuidePageState extends State<MeditationGuidePage> {
                                   borderRadius: BorderRadius.circular(12),
                                   border: Border.all(color: sel ? primary.withValues(alpha: 0.5) : tokens.outline, width: sel ? 1.5 : 1),
                                 ),
-                                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                                child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
                                   Icon(_difficultyIcons[d], color: sel ? primary : tokens.textMuted, size: 18),
                                   const SizedBox(height: 4),
                                   Text(_difficultyLabels[d]!, style: GoogleFonts.outfit(color: sel ? primary : tokens.textMuted, fontSize: 11, fontWeight: sel ? FontWeight.w700 : FontWeight.w500)),
@@ -296,7 +299,7 @@ class _MeditationGuidePageState extends State<MeditationGuidePage> {
                     const SizedBox(height: 10),
                     GlassCard(
                       margin: EdgeInsets.zero,
-                      child: Column(children: [
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                         Row(children: [
                           Text('${_duration.round()} minutes', style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontWeight: FontWeight.w600)),
                           const Spacer(),

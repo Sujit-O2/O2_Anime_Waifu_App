@@ -80,9 +80,7 @@ class _AIInsightsWidgetState extends State<AIInsightsWidget>
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 0.5),
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
           Icon(icon, color: color, size: 18),
           const SizedBox(height: 6),
           Text(value, style: GoogleFonts.orbitron(fontSize: 14, fontWeight: FontWeight.w700)),

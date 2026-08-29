@@ -153,7 +153,7 @@ class _SleepStoryPageState extends State<SleepStoryPage>
     return Stack(
       children: [
         _buildStarBackground(tokens),
-        Column(
+        Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
           children: [
             Padding(
               padding: const EdgeInsets.all(16),

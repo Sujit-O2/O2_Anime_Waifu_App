@@ -114,7 +114,7 @@ class _ErrorRecoveryScreen extends StatelessWidget {
           child: Center(
             child: Padding(
               padding: const EdgeInsets.all(24),
-              child: Column(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Semantics(

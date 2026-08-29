@@ -118,7 +118,7 @@ class _WorkoutTimerPageState extends State<WorkoutTimerPage>
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               _buildHeader(tokens, theme),
               if (_running) ...[
@@ -305,7 +305,7 @@ class _WorkoutTimerPageState extends State<WorkoutTimerPage>
   Widget _buildWorkoutConfig(AppDesignTokens tokens, ThemeData theme) {
     return GlassCard(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           _configRow('Work Duration', '$_workSeconds s', tokens, (v) => setState(() { _workSeconds = v; _currentSeconds = v; })),
           const Divider(color: Colors.white12),
