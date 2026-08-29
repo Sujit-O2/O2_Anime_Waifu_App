@@ -130,8 +130,10 @@ class _SleepTrackingPageState extends State<SleepTrackingPage> {
                   index: 1,
                   child: Row(children: [
                     Expanded(child: StatCard(title: 'Sessions', value: '${sessions.length}', icon: Icons.history_rounded, color: primary)),
-                    Expanded(child: StatCard(title: 'Avg Hours', value: sessions.isEmpty ? '--' : '${avgHours.toStringAsFixed(1)}h', icon: Icons.access_time_rounded, color: Colors.indigoAccent)),
-                    Expanded(child: StatCard(title: 'Avg Quality', value: sessions.isEmpty ? '--' : '${avgQuality.toStringAsFixed(1)}/10', icon: Icons.star_rounded, color: Colors.amberAccent)),
+                          const SizedBox(width: 8),
+                          Expanded(child: StatCard(title: 'Avg Hours', value: sessions.isEmpty ? '--' : '${avgHours.toStringAsFixed(1)}h', icon: Icons.access_time_rounded, color: Colors.indigoAccent)),
+                          const SizedBox(width: 8),
+                          Expanded(child: StatCard(title: 'Avg Quality', value: sessions.isEmpty ? '--' : '${avgQuality.toStringAsFixed(1)}/10', icon: Icons.star_rounded, color: Colors.amberAccent)),
                   ]),
                 ),
                 const SizedBox(height: 12),
@@ -160,7 +162,7 @@ class _SleepTrackingPageState extends State<SleepTrackingPage> {
                     index: 4,
                     child: GlassCard(
                       margin: EdgeInsets.zero,
-                      child: Column(children: [
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                         Row(children: [
                           Text('Sleep quality: ${_quality.toStringAsFixed(0)}/10', style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontWeight: FontWeight.w600)),
                           const Spacer(),

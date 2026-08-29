@@ -336,7 +336,8 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
                         color: V2Theme.primaryColor,
                       ),
                     ),
-                    Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                       child: StatCard(
                         title: 'This Week',
                         value: '$_weeklyEntries',
@@ -356,7 +357,8 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
                         color: Colors.amberAccent,
                       ),
                     ),
-                    Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                       child: StatCard(
                         title: 'Storage',
                         value: _uid == null ? 'Local' : 'Cloud',

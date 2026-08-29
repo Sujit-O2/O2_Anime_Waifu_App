@@ -243,7 +243,7 @@ class AiOrbWidget extends StatelessWidget {
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             mainAxisSize: MainAxisSize.min,
             children: [
               const SizedBox(height: 8),

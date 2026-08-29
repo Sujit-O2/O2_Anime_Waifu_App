@@ -207,7 +207,7 @@ class _MoodTrackingPageState extends State<MoodTrackingPage> {
                       width: 2,
                     ),
                   ),
-                  child: Column(children: [
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                     Text(mood['emoji']?.toString() ?? '', style: const TextStyle(fontSize: 28)),
                     const SizedBox(height: 4),
                     Text(mood['label']?.toString() ?? '',

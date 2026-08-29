@@ -162,9 +162,7 @@ class AchievementBadge extends StatelessWidget {
             width: unlocked ? 1.5 : 1,
           ),
         ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
             Text(def.emoji, style: const TextStyle(fontSize: 30)),
             const SizedBox(height: 6),
             Text(

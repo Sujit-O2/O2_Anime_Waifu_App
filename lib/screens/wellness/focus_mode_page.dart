@@ -222,9 +222,7 @@ class _FocusModePageState extends State<FocusModePage>
                     progress: progress,
                     size: 220,
                     strokeWidth: 12,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                         Text(_formatTime(_remainingSeconds),
                             style: const TextStyle(
                                 fontSize: 48,
@@ -418,7 +416,8 @@ class _FocusModePageState extends State<FocusModePage>
                       value: '$_totalMinutes min',
                       icon: Icons.timer,
                       color: V2Theme.primaryColor)),
-              Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                   child: StatCard(
                       title: 'Streak',
                       value: '🔥 $_streak',
