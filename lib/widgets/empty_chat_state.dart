@@ -90,25 +90,47 @@ class EmptyChatState extends StatelessWidget {
   }
 
   Widget _suggestedChip(BuildContext context, String text, Color accent) {
-    final onSurface = Theme.of(context).colorScheme.onSurface;
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final onSurface = theme.colorScheme.onSurface;
+    final textTheme = theme.textTheme;
+    // #197: prefer the app's ChipTheme so starters match every other chip.
+    final chipTheme = theme.chipTheme;
+    final chipBase = chipTheme.backgroundColor ?? onSurface.withValues(alpha: 0.08);
+    final chipShape = chipTheme.shape;
+    final chipLabelStyle = chipTheme.labelStyle;
     return Semantics(
       label: 'Suggested prompt: $text',
       button: true,
       child: GestureDetector(
         onTap: onStartChat,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(colors: [onSurface.withValues(alpha: 0.08), onSurface.withValues(alpha: 0.04)]),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: accent.withValues(alpha: 0.16), width: 0.9),
-            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.14), blurRadius: 10, spreadRadius: -6)],
+          padding: chipTheme.padding ??
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          decoration: ShapeDecoration(
+            gradient: LinearGradient(colors: [
+              chipBase,
+              chipBase.withValues(alpha: (chipBase.a * 0.5).clamp(0.0, 1.0)),
+            ]),
+            shadows: [
+              BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.14),
+                  blurRadius: 10,
+                  spreadRadius: -6),
+            ],
+            shape: chipShape ??
+                RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  side: BorderSide(
+                      color: accent.withValues(alpha: 0.16), width: 0.9),
+                ),
           ),
           child: Text(text,
-              style: (textTheme.labelLarge ?? GoogleFonts.outfit()).copyWith(
+              style: (chipLabelStyle ?? textTheme.labelLarge ?? GoogleFonts.outfit())
+                  .copyWith(
                 color: onSurface.withValues(alpha: 0.88),
-                fontSize: textTheme.labelLarge?.fontSize ?? 12.5,
+                fontSize: chipLabelStyle?.fontSize ??
+                    textTheme.labelLarge?.fontSize ??
+                    12.5,
                 fontWeight: FontWeight.w600,
               )),
         ),

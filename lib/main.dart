@@ -5634,7 +5634,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                             const SizedBox(width: 8),
                             // Streak — hide text label on very narrow, keep pill
                             if (AffectionService.instance.streakDays >= 2) ...[
-                              StreakBadge(streak: AffectionService.instance.streakDays),
+                              AnimatedStreakBadge(streak: AffectionService.instance.streakDays),
                               const SizedBox(width: 6),
                             ],
                             // Notif bell — 42px glass, never clipped

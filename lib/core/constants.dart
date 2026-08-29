@@ -272,6 +272,35 @@ class RegexPatterns {
   static const String urlRegex = r'^https?:\/\/[\w\-]+(\.[\w\-]+)+[/#?]?.*$';
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// ASSET PATHS
+// ═══════════════════════════════════════════════════════════════════════════
+
+/// Bundled asset paths.
+///
+/// #221: use these constants instead of repeating string literals — a typo in
+/// a literal only shows up at runtime (as a silent `errorBuilder` fallback).
+/// Every path here is registered under `assets/img/` in `pubspec.yaml`.
+class AppAssets {
+  const AppAssets._();
+
+  /// Zero Two portrait — used for avatars and hero images.
+  static const String waifuPortrait = 'assets/img/z2s.jpg';
+
+  /// Alternate portrait.
+  static const String waifuPortraitAlt = 'assets/img/z12.jpg';
+
+  /// App logo / icon source.
+  static const String appLogo = 'assets/img/logi.jpg';
+
+  /// Default chat/scene backgrounds.
+  static const String background = 'assets/img/bg.jpg';
+  static const String backgroundAlt = 'assets/img/bg2.jpg';
+
+  /// Notification large icon.
+  static const String notificationIcon = 'assets/img/front.png';
+}
+
 /// Cached SharedPreferences singleton — avoids repeated disk reads.
 /// Call [PrefsCache.instance] once, then reuse everywhere.
 class PrefsCache {

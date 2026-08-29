@@ -253,7 +253,7 @@ class _BouncingWidgetState extends State<BouncingWidget>
     return AnimatedBuilder(
       animation: _animation,
       builder: (context, child) {
-        final offset = sin(_animation.value * 3.14) * widget.bounceHeight;
+        final offset = sin(_animation.value * pi) * widget.bounceHeight;
         return Transform.translate(
           offset: Offset(0, -offset),
           child: widget.child,
@@ -308,7 +308,7 @@ class _SpinningWidgetState extends State<SpinningWidget>
       animation: _animation,
       builder: (context, child) {
         return Transform.rotate(
-          angle: (_animation.value * 3.14159) / 180,
+          angle: _animation.value * pi / 180,
           child: widget.child,
         );
       },

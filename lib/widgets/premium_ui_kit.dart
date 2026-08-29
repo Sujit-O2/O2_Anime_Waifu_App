@@ -19,6 +19,14 @@ class GlassCard extends StatelessWidget {
   final double? width;
   final double? height;
 
+  /// #226: the backdrop blur is barely visible at the default sigma but costs a
+  /// full-screen render pass, so it is opt-out. Set to `false` in long lists or
+  /// on low-end devices; tune the strength with [blurSigma].
+  final bool blur;
+
+  /// Blur strength used when [blur] is `true`.
+  final double blurSigma;
+
   const GlassCard({
     super.key,
     required this.child,
@@ -30,7 +38,18 @@ class GlassCard extends StatelessWidget {
     this.onTap,
     this.width,
     this.height,
+    this.blur = true,
+    this.blurSigma = 4,
   });
+
+  /// Wraps [content] in a [BackdropFilter] only when blurring is enabled.
+  Widget _maybeBlur(Widget content) {
+    if (!blur || blurSigma <= 0) return content;
+    return BackdropFilter(
+      filter: ImageFilter.blur(sigmaX: blurSigma, sigmaY: blurSigma),
+      child: content,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,9 +87,8 @@ class GlassCard extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(borderRadius),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-          child: Container(
+        child: _maybeBlur(
+          Container(
             padding: effectivePadding,
             decoration: BoxDecoration(
               color: tokens.panel.withValues(alpha: 0.65),
