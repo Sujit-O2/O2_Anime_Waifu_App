@@ -68,7 +68,7 @@ class _GodModePageState extends State<GodModePage> with TickerProviderStateMixin
           Positioned.fill(child: Container(decoration: BoxDecoration(gradient: RadialGradient(center: Alignment.topCenter, radius: 1.2, colors: [accent.withValues(alpha: 0.10), Colors.transparent])))),
           SafeArea(
             top: false,
-            child: Column(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
               children: [
                 SizedBox(height: MediaQuery.paddingOf(context).top + 12),
                 // Header god pill
@@ -122,7 +122,7 @@ class _GodModePageState extends State<GodModePage> with TickerProviderStateMixin
                         // God score hero
                         PremiumGlassCard(
                           accentColor: scoreColor,
-                          child: Column(
+                          child: Column( mainAxisAlignment: MainAxisAlignment.center, 
                             children: [
                               Row(children: [
                                 Icon(Icons.auto_awesome_rounded, color: scoreColor, size: 16),
@@ -143,7 +143,7 @@ class _GodModePageState extends State<GodModePage> with TickerProviderStateMixin
                                       builder: (_, __) => Transform.rotate(angle: _rotateCtrl.value * 2 * 3.14159, child: Container(width: 92, height: 92, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: scoreColor.withValues(alpha: 0.14), width: 1)))),
                                     ),
                                     SizedBox(width: 88, height: 88, child: CircularProgressIndicator(value: (score/100).clamp(0, 1), strokeWidth: 6, backgroundColor: Colors.white.withValues(alpha: 0.06), valueColor: AlwaysStoppedAnimation(scoreColor), strokeCap: StrokeCap.round)),
-                                    Column(mainAxisSize: MainAxisSize.min, children: [
+                                    Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
                                       Text('${score.toStringAsFixed(0)}', style: GoogleFonts.orbitron(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
                                       Text(_godOn ? 'GOD' : 'MORTAL', style: GoogleFonts.outfit(color: scoreColor, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.5)),
                                     ]),

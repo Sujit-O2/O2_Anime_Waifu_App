@@ -210,7 +210,8 @@ class _FortuneCookiePageState extends State<FortuneCookiePage>
                             color: Colors.amberAccent,
                           ),
                         ),
-                        Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                           child: StatCard(
                             title: 'History',
                             value: '${_history.length}',
@@ -230,7 +231,8 @@ class _FortuneCookiePageState extends State<FortuneCookiePage>
                             color: V2Theme.secondaryColor,
                           ),
                         ),
-                        Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                           child: StatCard(
                             title: 'Copy',
                             value: _fortune == null ? 'Locked' : 'Ready',

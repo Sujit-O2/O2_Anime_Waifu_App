@@ -153,7 +153,8 @@ class _EpisodeAlertsPageState extends State<EpisodeAlertsPage>
                           color: V2Theme.primaryColor,
                         ),
                       ),
-                      Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                         child: StatCard(
                           title: 'Pending Alerts',
                           value: '${_alerts.length}',
@@ -177,7 +178,8 @@ class _EpisodeAlertsPageState extends State<EpisodeAlertsPage>
                           color: V2Theme.secondaryColor,
                         ),
                       ),
-                      Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                         child: StatCard(
                           title: 'Last Check',
                           value: _formatCheckTime(_lastCheckTime),

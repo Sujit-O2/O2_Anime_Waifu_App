@@ -320,7 +320,7 @@ class _BookmarkCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              
               children: [
                 Icon(Icons.format_quote_rounded,
                     color: cs.primary, size: 20),

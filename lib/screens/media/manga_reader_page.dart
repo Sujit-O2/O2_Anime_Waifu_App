@@ -324,7 +324,7 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
             ),
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: Column(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                 children: <Widget>[
                   Row(
                     children: <Widget>[
@@ -449,7 +449,7 @@ class _MangaReaderPageState extends State<MangaReaderPage> {
             ),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-              child: Column(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                 children: <Widget>[
                   Row(
                     children: <Widget>[

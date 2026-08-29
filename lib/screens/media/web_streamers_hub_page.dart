@@ -183,7 +183,8 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
                                 color: V2Theme.primaryColor,
                               ),
                             ),
-                            Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                               child: StatCard(
                                 title: 'Anime',
                                 value:
@@ -205,7 +206,8 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
                                 color: Colors.orangeAccent,
                               ),
                             ),
-                            Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                               child: StatCard(
                                 title: 'Visible',
                                 value: '${visible.length}',

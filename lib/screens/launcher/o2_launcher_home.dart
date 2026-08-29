@@ -1151,7 +1151,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
           border: Border.all(color: LauncherColors.secondary.withValues(alpha: 0.15), width: 0.5),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             mainAxisSize: MainAxisSize.min,
             children: [
               const SizedBox(height: 8),
@@ -1361,7 +1361,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
             ),
-            child: Column(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
               children: [
                 Container(
                   width: 44,
@@ -1523,7 +1523,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
               ),
               child: GestureDetector(
                 onTap: _openCustomizeSheet,
-                child: Column(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                   children: [
                     Container(
                       width: 48,
@@ -2461,7 +2461,7 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
     return Container(
       height: screenH * 0.9,
       decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF241032), Color(0xFF12071E)]), borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           const SizedBox(height: 10),
           Container(width: 42, height: 4, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(4))),

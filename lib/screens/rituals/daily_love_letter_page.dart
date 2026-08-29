@@ -324,7 +324,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
                     width: 1,
                   ),
                 ),
-                child: Column(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                   children: [
                     Text('A new letter awaits you every day~ 🌸',
                         textAlign: TextAlign.center,
@@ -480,7 +480,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
           width: 1,
         ),
       ),
-      child: Column(children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
         Container(
           width: 48,
           height: 48,
