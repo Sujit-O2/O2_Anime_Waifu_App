@@ -377,7 +377,7 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
           ),
         ),
       ],
-      content: Column(
+      content: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         children: [
           // Mode selector
           SizedBox(
@@ -952,7 +952,7 @@ Keep suggestions and strengths to 2-4 items each. Be specific and actionable.'''
         color: color.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(label, style: GoogleFonts.outfit(color: color, fontSize: 11, fontWeight: FontWeight.w600)),

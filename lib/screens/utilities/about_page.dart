@@ -52,7 +52,7 @@ extension _AboutPageExtension on _ChatHomePageState {
         const Positioned.fill(child: _AboutFireflyLayer()),
         SafeArea(
           top: false,
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               SizedBox(height: MediaQuery.paddingOf(context).top + 60),
               _AboutAnimatedItem(index: 0, child: _buildAboutHeader()),
@@ -295,7 +295,7 @@ extension _AboutPageExtension on _ChatHomePageState {
   }
 
   Widget _buildSubNavigationDashboard() {
-    return Column(
+    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
       children: [
         Row(
           children: [
@@ -904,7 +904,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                 color: Colors.pinkAccent.withValues(alpha: 0.2),
               ),
             ),
-            child: Column(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
               children: [
                 Text(
                   '💕 Our Mission',
@@ -1291,7 +1291,7 @@ class _FeatureGuideDialog extends StatelessWidget {
             ),
           ],
         ),
-        child: Column(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),

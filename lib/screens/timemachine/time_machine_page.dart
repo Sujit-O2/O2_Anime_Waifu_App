@@ -63,7 +63,7 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
       backgroundColor: const Color(0xFF05000A),
       body: SafeArea(
         top: false,
-        child: Column(children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
           SizedBox(height: MediaQuery.paddingOf(context).top + 12),
           Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12), decoration: BoxDecoration(gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0.08), Colors.white.withValues(alpha: 0.04)]), borderRadius: BorderRadius.circular(18), border: Border.all(color: accent.withValues(alpha: 0.14), width: 0.9)), child: Row(children: [
             Container(width: 42, height: 42, decoration: BoxDecoration(color: accent.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(12), border: Border.all(color: accent.withValues(alpha: 0.18), width: 0.8)), child: Icon(Icons.history_rounded, color: accent, size: 20)),
@@ -91,7 +91,7 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
                 ),
               ),
             ),
-          Expanded(child: _loading ? const Center(child: CircularProgressIndicator(color: accent)) : _snaps.isEmpty ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [Icon(Icons.history_toggle_off_rounded, color: Colors.white.withValues(alpha: 0.2), size: 48), const SizedBox(height: 12), Text('No snapshots yet', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.5), fontSize: 13)), Text('Tap Snapshot Now', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.3), fontSize: 11))])) : ListView.builder(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), physics: const BouncingScrollPhysics(), itemCount: _snaps.length, itemBuilder: (_, i) {
+          Expanded(child: _loading ? const Center(child: CircularProgressIndicator(color: accent)) : _snaps.isEmpty ? Center(child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [Icon(Icons.history_toggle_off_rounded, color: Colors.white.withValues(alpha: 0.2), size: 48), const SizedBox(height: 12), Text('No snapshots yet', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.5), fontSize: 13)), Text('Tap Snapshot Now', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.3), fontSize: 11))])) : ListView.builder(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), physics: const BouncingScrollPhysics(), itemCount: _snaps.length, itemBuilder: (_, i) {
             final s = _snaps[i];
             final ts = s is Map ? s['timestamp'] ?? s['ts'] ?? s['id'] : s.toString();
             final title = s is Map ? (s['id'] ?? 'Snapshot ${i+1}').toString() : 'Snapshot ${i+1}';

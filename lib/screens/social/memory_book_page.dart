@@ -139,9 +139,7 @@ class _MemoryBookPageState extends State<MemoryBookPage> {
                         borderRadius: BorderRadius.circular(12),
                         child: Image.file(File(_tempImagePath!),
                             fit: BoxFit.cover))
-                    : Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
+                    : Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                           Icon(Icons.add_photo_alternate_outlined,
                               color: Colors.white.withValues(alpha: 0.38), size: 28),
                           const SizedBox(height: 4),

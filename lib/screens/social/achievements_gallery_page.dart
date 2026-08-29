@@ -209,6 +209,7 @@ class _AchievementsGalleryPageState extends State<AchievementsGalleryPage> {
                               color: V2Theme.primaryColor,
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: StatCard(
                               title: 'Locked',
@@ -229,6 +230,7 @@ class _AchievementsGalleryPageState extends State<AchievementsGalleryPage> {
                               color: Colors.amberAccent,
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: StatCard(
                               title: 'Bond XP',
@@ -338,9 +340,7 @@ class _AchievementCard extends StatelessWidget {
       margin: EdgeInsets.zero,
       padding: const EdgeInsets.all(16),
       glow: unlocked,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
           Stack(
             alignment: Alignment.topRight,
             children: [

@@ -120,7 +120,7 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               _buildHeader(tokens, theme),
               _buildThemeBar(tokens),

@@ -190,6 +190,7 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
                               color: V2Theme.primaryColor,
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: StatCard(
                               title: 'Pinned',
@@ -215,6 +216,7 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
                               color: Colors.pinkAccent,
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: StatCard(
                               title: 'Latest',

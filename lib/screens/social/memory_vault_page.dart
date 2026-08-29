@@ -381,7 +381,8 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
                       value: '$total',
                       icon: Icons.photo_library,
                       color: V2Theme.primaryColor)),
-              Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                   child: StatCard(
                       title: 'This Month',
                       value: '$thisMonth',
@@ -450,7 +451,7 @@ class _MemoryVaultPageState extends State<MemoryVaultPage>
               color: V2Theme.surfaceLight,
               borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
             ),
-            child: Column(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(memory.emoji, style: const TextStyle(fontSize: 64)),

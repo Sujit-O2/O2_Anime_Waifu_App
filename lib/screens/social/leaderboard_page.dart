@@ -212,6 +212,7 @@ class _LeaderboardPageState extends State<LeaderboardPage>
                               color: V2Theme.primaryColor,
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: StatCard(
                               title: 'Affection',
@@ -232,6 +233,7 @@ class _LeaderboardPageState extends State<LeaderboardPage>
                               color: Colors.orangeAccent,
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: StatCard(
                               title: 'My Rank',

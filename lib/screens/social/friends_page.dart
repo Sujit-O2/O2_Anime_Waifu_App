@@ -303,7 +303,7 @@ class _FriendsPageState extends State<FriendsPage>
           ? const Center(
               child: CircularProgressIndicator(color: V2Theme.primaryColor),
             )
-          : Column(
+          : Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
               children: [
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
@@ -397,6 +397,7 @@ class _FriendsPageState extends State<FriendsPage>
                               color: V2Theme.primaryColor,
                             ),
                           ),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: StatCard(
                               title: 'Requests',
