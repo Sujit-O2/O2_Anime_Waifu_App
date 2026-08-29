@@ -158,7 +158,8 @@ class _WaifuTierListPageState extends State<WaifuTierListPage> with SingleTicker
                             color: Colors.black87, fontSize: 24, fontWeight: FontWeight.bold)),
                         ),
                       ),
-                      Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                         child: Container(
                           constraints: const BoxConstraints(minHeight: 66),
                           decoration: BoxDecoration(
@@ -288,7 +289,7 @@ class _WaifuTierListPageState extends State<WaifuTierListPage> with SingleTicker
       child: Center(
         child: Padding(
           padding: const EdgeInsets.all(2.0),
-          child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
             Text(item.name,
               textAlign: TextAlign.center,
               style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold)),
