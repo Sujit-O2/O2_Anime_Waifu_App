@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 import 'package:anime_waifu/services/ai_personalization/context_awareness_service.dart';
@@ -20,13 +21,14 @@ import 'package:anime_waifu/services/prefs_cache.dart';
 /// 1. Is injected into every system prompt via getPresenceContextBlock()
 /// 2. Can trigger autonomous AI reactions via checkForAutonomousReaction()
 /// ─────────────────────────────────────────────────────────────────────────────
-class RealWorldPresenceEngine {
+class RealWorldPresenceEngine with WidgetsBindingObserver {
   static final RealWorldPresenceEngine instance = RealWorldPresenceEngine._();
   RealWorldPresenceEngine._();
 
   static const _usageChannel = MethodChannel('com.animewaifu/usage_stats');
   static const _mediaChannel  = MethodChannel('com.animewaifu/media_info');
   static const _motionChannel = MethodChannel('com.animewaifu/motion');
+  bool _isObserving = false;
 
   // ── State ──────────────────────────────────────────────────────────────────
   DeviceContext _context = DeviceContext.empty();
@@ -63,16 +65,46 @@ class RealWorldPresenceEngine {
     _pollTimer?.cancel();
     _pollTimer = Timer.periodic(const Duration(minutes: 3), (_) => _poll());
     _poll(); // immediate first poll
+    // Register for app lifecycle so dispose is eventually triggered (#145)
+    if (!_isObserving) {
+      WidgetsBinding.instance.addObserver(this);
+      _isObserving = true;
+    }
   }
 
   void stopPolling() {
     _pollTimer?.cancel();
     _pollTimer = null;
+    if (_isObserving) {
+      try {
+        WidgetsBinding.instance.removeObserver(this);
+      } catch (_) {}
+      _isObserving = false;
+    }
   }
 
   void dispose() {
     stopPolling();
-    _contextStream.close();
+    if (!_contextStream.isClosed) {
+      _contextStream.close();
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.paused:
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.hidden:
+        // Keep polling timer but avoid expensive _poll while backgrounded
+        break;
+      case AppLifecycleState.resumed:
+        _poll();
+        break;
+      case AppLifecycleState.detached:
+        dispose();
+        break;
+    }
   }
 
   Future<void> _poll() async {

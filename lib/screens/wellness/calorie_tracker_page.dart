@@ -340,7 +340,7 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Row(
               children: [
-                Text(food['meal']?.toString().substring(0, 2) ?? '🍽', style: const TextStyle(fontSize: 20)),
+                Text(((food['meal']?.toString() ?? '🍽').length >= 2 ? (food['meal']?.toString() ?? '🍽').substring(0, 2) : (food['meal']?.toString() ?? '🍽')), style: const TextStyle(fontSize: 20)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

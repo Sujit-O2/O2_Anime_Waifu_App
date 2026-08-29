@@ -43,7 +43,8 @@ class AccessibleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveBg = backgroundColor ?? Theme.of(context).primaryColor;
-    
+    // Use ensureAccessibleColor so text remains readable on any background (#157)
+    final accessibleFg = AccessibilityService.ensureAccessibleColor(Colors.white, effectiveBg);
     return Semantics(
       button: true,
       label: text,
@@ -52,7 +53,7 @@ class AccessibleButton extends StatelessWidget {
           onPressed: onPressed,
           style: ElevatedButton.styleFrom(
             backgroundColor: effectiveBg,
-            foregroundColor: Colors.white,
+            foregroundColor: accessibleFg,
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           ),

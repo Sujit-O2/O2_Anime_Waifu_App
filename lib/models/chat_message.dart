@@ -15,10 +15,10 @@ class ChatMessage {
   final DateTime timestamp;
 
   /// Whether this message has been pinned/starred by the user
-  bool isPinned;
+  final bool isPinned;
 
   /// Emoji reaction on this message (e.g. '❤️', '😂', '🔥')
-  String? reaction;
+  final String? reaction;
 
   /// Optional local image path (for image-in-chat feature — user gallery photos)
   final String? imagePath;
@@ -73,7 +73,11 @@ class ChatMessage {
     );
   }
 
+  // Sentinel for distinguishing "not passed" vs "explicitly null" for nullable fields
+  static const Object _unset = Object();
+
   /// Create a copy with optional field overrides
+  /// Use [reaction] = null to clear reaction, omit to keep existing.
   ChatMessage copyWith({
     String? id,
     String? role,
@@ -81,7 +85,7 @@ class ChatMessage {
     String? internalThought,
     bool? isPinned,
     bool? isGhost,
-    String? reaction,
+    Object? reaction = _unset,
     String? imagePath,
     String? imageUrl,
     String? audioUrl,
@@ -95,7 +99,7 @@ class ChatMessage {
         internalThought: internalThought ?? this.internalThought,
         isPinned: isPinned ?? this.isPinned,
         isGhost: isGhost ?? this.isGhost,
-        reaction: reaction ?? this.reaction,
+        reaction: reaction == _unset ? this.reaction : reaction as String?,
         imagePath: imagePath ?? this.imagePath,
         imageUrl: imageUrl ?? this.imageUrl,
         audioUrl: audioUrl ?? this.audioUrl,

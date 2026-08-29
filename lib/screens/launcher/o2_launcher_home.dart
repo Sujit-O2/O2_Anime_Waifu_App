@@ -138,6 +138,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   final Set<int> _dismissedNotifs = {};
   bool _showScrollToTop = false;
   double _scrollOffset = 0;
+  bool _isLoadingData = false;
+  Timer? _loadDataDebounce;
 
   // ── Widget Order for Drag-to-Reorder ──────────────────────────────
   static const List<String> _defaultWidgetOrder = [
@@ -280,6 +282,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   }
 
   Future<void> _loadData() async {
+    if (_isLoadingData) return;
+    _isLoadingData = true;
     try {
       final bridge = AndroidBridge.instance;
       final results = await Future.wait([
@@ -309,13 +313,21 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       }
     } catch (e) {
       debugPrint('O2LauncherHome._loadData failed: $e');
+    } finally {
+      _isLoadingData = false;
     }
+  }
+
+  void _debouncedLoadData() {
+    _loadDataDebounce?.cancel();
+    _loadDataDebounce = Timer(const Duration(milliseconds: 300), _loadData);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _clockTimer?.cancel();
+    _loadDataDebounce?.cancel();
     _fadeController.dispose();
     _staggerController.dispose();
     _orbPulseController.dispose();

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -24,6 +25,7 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
   int _countdown = 5;
   String _confirmText = '';
   bool _countdownDone = false;
+  Timer? _countdownTimer;
 
   @override
   void initState() {
@@ -35,22 +37,31 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
   }
 
   void _startCountdown() {
+    _countdownTimer?.cancel();
     _countdown = 5;
     _countdownDone = false;
-    Future.doWhile(() async {
-      await Future.delayed(const Duration(seconds: 1));
-      if (!mounted) return false;
-      setState(() => _countdown--);
-      if (_countdown <= 0) {
-        setState(() => _countdownDone = true);
-        return false;
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) {
+        timer.cancel();
+        return;
       }
-      return true;
+      if (_countdown <= 1) {
+        timer.cancel();
+        if (mounted) {
+          setState(() {
+            _countdown = 0;
+            _countdownDone = true;
+          });
+        }
+      } else {
+        if (mounted) setState(() => _countdown--);
+      }
     });
   }
 
   @override
   void dispose() {
+    _countdownTimer?.cancel();
     _animCtrl.dispose();
     super.dispose();
   }

@@ -141,9 +141,11 @@ abstract class BaseRepository<T> {
 
       final items = snapshot.docs
           .map((doc) {
-            final data = doc.data();
-            if (data == null) return null;
-            return fromFirestore(data as Map<String, dynamic>);
+            final raw = doc.data();
+            if (raw == null) return null;
+            // Null guard before cast — doc.data() may be null (fix #10)
+            final data = raw as Map<String, dynamic>;
+            return fromFirestore(data);
           })
           .whereType<T>()
           .toList();

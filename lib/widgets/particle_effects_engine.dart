@@ -255,46 +255,50 @@ class _ParticleEffectsState extends State<ParticleEffects>
 
         final color = widget.colorOverride ?? _configs[widget.preset]!.defaultColor;
 
-        return GestureDetector(
-          onPanUpdate: widget.interactive
-              ? (d) => setState(() => _touchPoint = d.localPosition)
-              : null,
-          onPanEnd: widget.interactive
-              ? (_) => setState(() => _touchPoint = null)
-              : null,
-          onTapUp: widget.interactive
-              ? (d) => setState(() => _touchPoint = d.localPosition)
-              : null,
-          onTapCancel: widget.interactive
-              ? () => setState(() => _touchPoint = null)
-              : null,
-          child: Stack(
-            children: [
-              widget.child,
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: Opacity(
-                    opacity: widget.opacity,
-                    child: RepaintBoundary(
-                      child: AnimatedBuilder(
-                        animation: _ctrl,
-                        builder: (_, __) => CustomPaint(
-                          painter: _ParticleEffectsPainter(
-                            particles: _particles,
-                            color: color,
-                            preset: widget.preset,
-                            animValue: _ctrl.value,
+        return Semantics(
+          label: 'Particle effects: ${widget.preset.name}',
+          container: true,
+          child: GestureDetector(
+            onPanUpdate: widget.interactive
+                ? (d) => setState(() => _touchPoint = d.localPosition)
+                : null,
+            onPanEnd: widget.interactive
+                ? (_) => setState(() => _touchPoint = null)
+                : null,
+            onTapUp: widget.interactive
+                ? (d) => setState(() => _touchPoint = d.localPosition)
+                : null,
+            onTapCancel: widget.interactive
+                ? () => setState(() => _touchPoint = null)
+                : null,
+            child: Stack(
+              children: [
+                widget.child,
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: Opacity(
+                      opacity: widget.opacity,
+                      child: RepaintBoundary(
+                        child: AnimatedBuilder(
+                          animation: _ctrl,
+                          builder: (_, __) => CustomPaint(
+                            painter: _ParticleEffectsPainter(
+                              particles: _particles,
+                              color: color,
+                              preset: widget.preset,
+                              animValue: _ctrl.value,
+                            ),
+                            size: Size.infinite,
+                            isComplex: true,
+                            willChange: true,
                           ),
-                          size: Size.infinite,
-                          isComplex: true,
-                          willChange: true,
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

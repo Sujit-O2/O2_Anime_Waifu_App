@@ -1,3 +1,5 @@
+// TODO(#304): Duplicate file — canonical is lib/screens/social/gratitude_journal_page.dart
+// This copy in screens/utilities is deprecated; use the social version.
 import 'dart:async' show unawaited;
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';

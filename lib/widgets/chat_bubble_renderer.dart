@@ -174,6 +174,7 @@ class ChatBubbleRenderer extends StatelessWidget {
                 chatSearchQuery,
                 baseStyle,
                 Colors.yellowAccent.withValues(alpha: 0.5),
+                context: context,
               ),
             ),
             softWrap: true,

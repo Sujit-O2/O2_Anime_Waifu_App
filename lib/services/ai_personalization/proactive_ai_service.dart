@@ -122,6 +122,15 @@ class ProactiveAIService {
     return dreams[math.Random().nextInt(dreams.length)];
   }
 
+  /// Dispose resources — cancels any active timers/subscriptions.
+  /// Safe to call multiple times; currently no active timer but retained
+  /// for #134 lifecycle compliance and future-proofing.
+  void dispose() {
+    // No persistent Timer/StreamSubscription in current implementation.
+    // Placeholder ensures callers (e.g. ServiceLocator, WidgetsBindingObserver)
+    // can release references and future timers will be cancelled here.
+  }
+
   // ── Message pools ──────────────────────────────────────────────────────────
   static final Map<WaifuMood, List<String>> _idleByMood = {
     WaifuMood.happy: [

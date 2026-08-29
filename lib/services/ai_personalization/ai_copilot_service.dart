@@ -507,6 +507,13 @@ $summary
       'average_mood': await _getAverageMoodScore(),
     };
   }
+
+  /// Dispose resources — cancels timers/subscriptions and clears caches.
+  void dispose() {
+    _conversationMemory.clear();
+    _userPreferences.clear();
+    _topicFrequency.clear();
+  }
 }
 
 // ===== DATA MODELS =====

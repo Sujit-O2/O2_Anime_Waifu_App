@@ -44,41 +44,60 @@ class EpisodeAlertService {
     if (followed.isEmpty) return [];
 
     final prefs = PrefsCache.instance;
-    final alerts = <EpisodeAlert>[];
 
-    // Fetch all anime in parallel with staggered delays
-    final futures = followed.asMap().entries.map((entry) async {
-      final i = entry.key;
-      final anime = entry.value;
-      await Future.delayed(Duration(milliseconds: i * 400));
-      try {
-        final resp = await http.get(
-          Uri.parse('https://api.jikan.moe/v4/anime/${anime.malId}'),
-          headers: {'User-Agent': 'AnimeWaifuApp/3.0'},
-        ).timeout(const Duration(seconds: 10));
+    // Fetch all anime in parallel with staggered delays — use local variables
+    // per-task and batch-apply after to avoid race on shared mutable state (#144)
+    final results = await Future.wait(
+      followed.asMap().entries.map((entry) async {
+        final i = entry.key;
+        final anime = entry.value;
+        await Future.delayed(Duration(milliseconds: i * 400));
+        // Local snapshot — never mutate shared list inside parallel task
+        int localEpisode = anime.lastKnownEpisode;
+        bool localIsAiring = anime.isAiring;
+        EpisodeAlert? localAlert;
+        try {
+          final resp = await http.get(
+            Uri.parse('https://api.jikan.moe/v4/anime/${anime.malId}'),
+            headers: {'User-Agent': 'AnimeWaifuApp/3.0'},
+          ).timeout(const Duration(seconds: 10));
 
-        if (resp.statusCode == 200) {
-          final data = jsonDecode(resp.body)['data'] as Map<String, dynamic>? ?? {};
-          final currentEps = data['episodes'] as int? ?? 0;
-          final status = data['status'] as String? ?? '';
+          if (resp.statusCode == 200) {
+            final data = jsonDecode(resp.body)['data'] as Map<String, dynamic>? ?? {};
+            final currentEps = data['episodes'] as int? ?? 0;
+            final status = data['status'] as String? ?? '';
 
-          if (currentEps > anime.lastKnownEpisode) {
-            alerts.add(EpisodeAlert(
-              malId: anime.malId,
-              title: anime.title,
-              coverUrl: anime.coverUrl,
-              newEpisode: currentEps,
-              previousEpisode: anime.lastKnownEpisode,
-            ));
-            anime.lastKnownEpisode = currentEps;
+            if (currentEps > localEpisode) {
+              localAlert = EpisodeAlert(
+                malId: anime.malId,
+                title: anime.title,
+                coverUrl: anime.coverUrl,
+                newEpisode: currentEps,
+                previousEpisode: localEpisode,
+              );
+              localEpisode = currentEps;
+            }
+            localIsAiring = status == 'Currently Airing';
           }
-          anime.isAiring = status == 'Currently Airing';
+        } catch (e) {
+          if (kDebugMode) debugPrint('Alert check failed for ${anime.title}: $e');
         }
-      } catch (e) {
-        if (kDebugMode) debugPrint('Alert check failed for ${anime.title}: $e');
-      }
-    });
-    await Future.wait(futures);
+        return (
+          index: i,
+          episode: localEpisode,
+          isAiring: localIsAiring,
+          alert: localAlert,
+        );
+      }),
+    );
+
+    // Batch-apply local results to shared state after all futures complete
+    final alerts = <EpisodeAlert>[];
+    for (final r in results) {
+      followed[r.index].lastKnownEpisode = r.episode;
+      followed[r.index].isAiring = r.isAiring;
+      if (r.alert != null) alerts.add(r.alert!);
+    }
 
     await _saveFollowed(followed);
     if (alerts.isNotEmpty) {

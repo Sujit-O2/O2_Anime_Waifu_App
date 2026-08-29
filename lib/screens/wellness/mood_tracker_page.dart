@@ -479,7 +479,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
                           itemBuilder: (ctx, i) {
                             final e = _entries[i];
                             return Dismissible(
-                              key: ValueKey(e['time']),
+                              key: ValueKey(e['id'] ?? '${e['time']}_$i'),
                               direction: DismissDirection.endToStart,
                               background: Container(
                                 alignment: Alignment.centerRight,

@@ -1,3 +1,7 @@
+// TODO(#304): Duplicate file — canonical is lib/screens/wellness/mood_tracker_page.dart
+// This file (mood_tracking_page.dart) is kept for backward compatibility only.
+// New code should use MoodTrackerPage from mood_tracker_page.dart. This file
+// will be removed in a future cleanup. See also: mood_tracker_page.dart.
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
