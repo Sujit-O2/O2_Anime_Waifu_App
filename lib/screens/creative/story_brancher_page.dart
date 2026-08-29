@@ -6,6 +6,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 class StoryBrancherPage extends StatefulWidget {
   const StoryBrancherPage({super.key});
@@ -58,7 +59,7 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
 
     try {
       final resp = await http.post(
-        Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
+        Uri.parse(ApiConfig.groqChatUrl),
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ${dotenv.env['GROQ_API_KEY'] ?? ''}' },
         body: jsonEncode({
           'model': 'openai/gpt-oss-120b',
@@ -116,7 +117,7 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
     try {
       final storySoFar = _storyNodes.map((n) => n['text'] as String).join('\n');
       final resp = await http.post(
-        Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
+        Uri.parse(ApiConfig.groqChatUrl),
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ${dotenv.env['GROQ_API_KEY'] ?? ''}' },
         body: jsonEncode({
           'model': 'openai/gpt-oss-120b',

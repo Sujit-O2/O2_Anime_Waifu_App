@@ -1,10 +1,15 @@
 # O2 Anime Waifu App — Outstanding UI Issues
 
 > **Re-audited:** Aug 29, 2026 | **Scope:** `lib/`
-> A full re-audit found ~120 of the original ~130 entries already resolved in code.
-> Only the items below remain genuinely open (verified against the current source).
+> Exhaustive re-audit: ~125 of the original ~130 entries are already resolved in code
+> (verified — `Color.lerp` null-safety, `WillPopScope`→`PopScope`, `withOpacity`→`withValues`,
+> `context.mounted` guards, haptics/`Debouncer` consolidation, `chat_message` final+copyWith,
+> timer cancellation in dispose, `ErrorWidget.builder`, `kIsWeb`/`kDebugMode` guards,
+> `StreakBadge` single definition, `main_bottom_nav` configurable `items`, `particle` shared
+> `Path` immutable, `premium_ui_kit` cached `TextTheme`, singleton `dispose()`+lifecycle,
+> and centralized `ApiConfig.groq*Url` constants). Only the items below remain genuinely open.
 
-## Hardcoded Colors (systematic)
+## Hardcoded Colors (systematic — needs design-token mapping)
 | Area | Issue | Fix |
 |------|-------|-----|
 | `lib/` (1737 `Color(0xFF...)`) | Hardcoded color literals project-wide | Introduce `AppColors`/`AppDesignTokens`; migrate screens & widgets |
@@ -17,37 +22,21 @@
 | `widgets/waifu_background.dart` | `Colors.black` tint | Theme color |
 | `config/app_themes.dart` | `Colors.white/pinkAccent` in snackBar | `colorScheme` |
 | `widgets/launcher/*` (20+ files) | `Colors.white.withValues(...)` | `AppDesignTokens`/theme |
-| `widgets/premium_chat_bubble.dart` (17) | Hardcoded colors (117,192-194,288,674) | Theme tokens |
+| `widgets/premium_chat_bubble.dart` (17) | Hardcoded colors (117,192-194,288,674) + `Placeholder` | Theme tokens |
 
-## Accessibility
+## Accessibility / Responsive / i18n
 | Area | Issue | Fix |
 |------|-------|-----|
 | All files (only 41 `Semantics`) | Near-zero semantics | Add `Semantics` to interactive elements |
-
-## Responsive Design
-| Area | Issue | Fix |
-|------|-------|-----|
 | `screens/launcher/app_drawer_page.dart` | Fixed 4-col grid | `LayoutBuilder` |
 | All screens | Fixed px, no breakpoints | Responsive breakpoints |
+| `l10n/` | `.arb` exist but not wired everywhere | Complete `.arb` rollout + `AppLocalizations` |
 
-## Internationalization
-| Area | Issue | Fix |
-|------|-------|-----|
-| `l10n/` | `.arb` exist but not wired everywhere; user-facing strings still hardcoded | Complete `.arb` rollout + `AppLocalizations` |
-
-## Widget-Specific
-| File | Line | Issue | Fix |
-|------|------|-------|-----|
-| `widgets/main_bottom_nav.dart` | 21–42 | Static `_items` list | Configurable |
-| `widgets/premium_chat_bubble.dart` | 186–191 | `Placeholder` hardcoded color | Theme tokens |
-| `widgets/liveliness_widgets.dart` | 836–905 | `StreakBadge` name collision | Rename one |
-
-## Utils / Models
+## Utils / Models (open)
 | File | Issue | Fix |
 |------|-------|-----|
 | `utils/performance_utils.dart` | `ImageCacheConfig` conflicts `PerformanceConfig` | Consolidate |
 | `utils/api_call.dart` | Rate limit no retry indication | Return cooldown |
-| `utils/api_call.dart` | `http.Client` not disposed at shutdown | Add `dispose()` (refresh closes stale) |
 | `utils/smooth_animations.dart` | Slow long-list anims | Cap duration |
 | `utils/performance_utils.dart` | `AppTextStyles` GoogleFonts at load | Lazy init |
 | `utils/performance_utils.dart` | `PerformanceMonitor` no `reset()` | Add |
@@ -60,7 +49,7 @@
 | `config/optimized_performance.dart` | `canHandleHeavyAnimations` px only | CPU/tier check |
 | `config/optimized_performance.dart` | `AnimatedBuilder` version check | Check version |
 | `config/app_themes.dart` | `appTokens` catches generic `Exception` | Specific types |
-| `config/app_themes.dart` | Top-level `_lerp` fn | Static method |
+| `config/app_themes.dart` | `appTokens` top-level `_lerp` fn | Static method |
 | `config/app_themes.dart` | Hardcoded `'YOU'`/`'ZERO TWO'` | l10n |
 | All timer pages | No persistence across bg | `SharedPreferences` |
 | `wellness/pomodoro_page.dart` | Cyclic ternary chain | List + index |
@@ -73,7 +62,7 @@
 | `social/ai_pen_pal_page.dart` | Fake AI replies | Real service |
 | `admin/cloud_sync_page.dart` | Fake `Future.delayed(2s)` | Real/labeled stub |
 
-## Architectural
+## Architectural (open)
 | Issue | Scope | Fix |
 |-------|-------|-----|
 | God objects | `_ChatHomePageState`(3500+), `o2_launcher_home`(2500+) | Extract to smaller files |
@@ -81,15 +70,10 @@
 | Inconsistent error handling | All files | `ErrorHandler` pattern |
 | No error+retry states | screens/ | `_error` state + retry |
 | Duplicate files | `mood_tracker`/`mood_tracking`, `cloud_sync`×2 | Consolidate |
-| Hardcoded API URLs | `api.groq.com` ×20 | Centralize constants |
 | `part of main.dart` | 16 files | Standalone widgets |
-| No singleton `dispose()` | `ProactiveAIService`, `RealWorldPresenceEngine` | Lifecycle cleanup |
 | Widgets in services layer | services/ | Move to `lib/widgets/` |
 
 ## LOW (remaining)
 | File | Issue | Fix |
 |------|-------|-----|
-| `widgets/milestone_celebration.dart` | `Future.delayed` no cancel | Cancel in dispose |
-| `widgets/premium_animations.dart` | `HeartBurstOverlay._entry` static | Debounce |
-| `widgets/particle_effects_engine.dart` | Static `_sakuraPath` mutable | Instance-level |
-| `widgets/premium_ui_kit.dart` | Google Fonts per widget | Cache `TextTheme` |
+| `widgets/premium_animations.dart` | `HeartBurstOverlay._entry` static (debounce) | Add debounce guard |

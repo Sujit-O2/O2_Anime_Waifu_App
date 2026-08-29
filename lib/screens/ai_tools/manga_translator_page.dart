@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 /// AI Manga Translator — Pick or capture manga panels, OCR + GPT translates.
 class MangaTranslatorPage extends StatefulWidget {
@@ -62,7 +62,7 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
       final apiUrl = prefs.getString('dev_api_url_override')?.trim() ?? '';
       final endpoint = apiUrl.isNotEmpty
           ? apiUrl
-          : 'https://api.groq.com/openai/v1/chat/completions';
+          : ApiConfig.groqChatUrl;
 
       final resp = await http.post(
         Uri.parse(endpoint),

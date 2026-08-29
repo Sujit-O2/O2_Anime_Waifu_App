@@ -242,7 +242,7 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
             _exampleBox(
               'API Key: gsk_xxx...\n'
               'Model: meta-llama/llama-4-maverick-17b-128e-instruct\n'
-              'URL: https://api.groq.com/openai/v1/chat/completions',
+              'URL: ${ApiConfig.groqChatUrl}',
             ),
             const SizedBox(height: 8),
             TextField(
