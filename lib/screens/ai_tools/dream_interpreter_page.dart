@@ -110,7 +110,7 @@ class _DreamInterpreterPageState extends State<DreamInterpreterPage> {
           ),
         ),
         child: SafeArea(
-          child: Column(children: [
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
               child: Row(children: [
@@ -165,7 +165,8 @@ class _DreamInterpreterPageState extends State<DreamInterpreterPage> {
                       color: Colors.deepPurpleAccent,
                     ),
                   ),
-                  Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                     child: StatCard(
                       title: 'Status',
                       value: _loading ? 'Reading' : 'Ready',

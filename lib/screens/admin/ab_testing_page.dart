@@ -182,7 +182,8 @@ class _ABTestingPageState extends State<ABTestingPage> {
                   flex: t.participantsA + 1,
                   child: Container(height: 4, color: LauncherColors.secondary.withValues(alpha: 0.6)),
                 ),
-                Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                   flex: t.participantsB + 1,
                   child: Container(height: 4, color: const Color(0xFF3B82F6).withValues(alpha: 0.6)),
                 ),

@@ -93,7 +93,7 @@ class _PerformanceMonitoringPageState extends State<PerformanceMonitoringPage> {
   }
 
   Widget _stat(IconData icon, String value, String label) {
-    return Column(
+    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
       children: [
         Icon(icon, color: LauncherColors.secondary.withValues(alpha: 0.7), size: 20),
         const SizedBox(height: 4),

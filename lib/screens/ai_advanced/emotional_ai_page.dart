@@ -154,8 +154,10 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
                   index: 1,
                   child: Row(children: [
                     Expanded(child: StatCard(title: 'Dominant', value: _trend?.dominantEmotion ?? '--', icon: Icons.psychology_rounded, color: primary)),
-                    Expanded(child: StatCard(title: 'Stability', value: _trend == null ? '--' : '${(_trend!.emotionalStability * 100).toStringAsFixed(0)}%', icon: Icons.balance_rounded, color: Colors.lightGreenAccent)),
-                    Expanded(child: StatCard(title: 'Trend', value: _trend?.trend ?? '--', icon: Icons.trending_up_rounded, color: Colors.amberAccent)),
+                          const SizedBox(width: 8),
+                          Expanded(child: StatCard(title: 'Stability', value: _trend == null ? '--' : '${(_trend!.emotionalStability * 100).toStringAsFixed(0)}%', icon: Icons.balance_rounded, color: Colors.lightGreenAccent)),
+                          const SizedBox(width: 8),
+                          Expanded(child: StatCard(title: 'Trend', value: _trend?.trend ?? '--', icon: Icons.trending_up_rounded, color: Colors.amberAccent)),
                   ]),
                 ),
                 const SizedBox(height: 12),
@@ -210,7 +212,7 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
                       const SizedBox(height: 10),
                       GlassCard(
                         margin: EdgeInsets.zero,
-                        child: Column(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                           children: _detected!.emotionScores.entries.map((e) {
                             final c = _colorFor(e.key);
                             return Padding(
@@ -287,7 +289,7 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
                       const SizedBox(height: 10),
                       GlassCard(
                         margin: EdgeInsets.zero,
-                        child: Column(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                           children: _animeRecs.toList().asMap().entries.map((e) => Padding(
                             padding: const EdgeInsets.only(bottom: 8),
                             child: Row(children: [
@@ -316,7 +318,7 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
                       const SizedBox(height: 10),
                       GlassCard(
                         margin: EdgeInsets.zero,
-                        child: Column(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                           children: _breakdown.entries.map((e) {
                             final c = _colorFor(e.key);
                             return Padding(

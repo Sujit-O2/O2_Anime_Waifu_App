@@ -759,7 +759,7 @@ class PremiumLoadingState extends StatelessWidget {
         margin: const EdgeInsets.all(24),
         padding: const EdgeInsets.all(22),
         glow: true,
-        child: Column(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Stack(
@@ -844,7 +844,7 @@ class PremiumErrorState extends StatelessWidget {
       child: GlassCard(
         margin: const EdgeInsets.all(24),
         padding: const EdgeInsets.all(22),
-        child: Column(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Container(
@@ -973,10 +973,11 @@ class _StatCardState extends State<StatCard> with SingleTickerProviderStateMixin
       child: FadeTransition(
         opacity: CurvedAnimation(parent: _controller, curve: Curves.easeOut),
         child: GlassCard(
-          margin: EdgeInsets.zero,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          margin: const EdgeInsets.all(4),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: <Widget>[
               Container(
                 width: 36,
@@ -990,9 +991,10 @@ class _StatCardState extends State<StatCard> with SingleTickerProviderStateMixin
               const SizedBox(height: 8),
               Text(
                 widget.value,
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   color: theme.colorScheme.onSurface,
-                  fontSize: 17,
+                  fontSize: 16,
                   fontWeight: FontWeight.w800,
                 ),
                 maxLines: 1,
@@ -1001,6 +1003,7 @@ class _StatCardState extends State<StatCard> with SingleTickerProviderStateMixin
               const SizedBox(height: 2),
               Text(
                 widget.title,
+                textAlign: TextAlign.center,
                 style: TextStyle(
                   color: tokens.textMuted,
                   fontSize: 11,

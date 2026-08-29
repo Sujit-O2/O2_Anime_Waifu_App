@@ -2452,7 +2452,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           margin: EdgeInsets.zero,
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
           glow: true,
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             mainAxisSize: MainAxisSize.min,
             children: [
               Text('React to this message',
@@ -2603,7 +2603,6 @@ class _ChatHomePageState extends State<ChatHomePage>
               if (mounted) {
                 _appendMessage(
                     ChatMessage(role: 'assistant', content: message));
-                unawaited(_ttsService.speak(message));
 
                 // Show a quick visual indicator
                 setState(() {
@@ -5508,7 +5507,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           child: Scaffold(
             backgroundColor: theme.scaffoldBackgroundColor,
             extendBody: true,
-            extendBodyBehindAppBar: true,
+            extendBodyBehindAppBar: _navIndex == 2 ? false : true,
             drawerEnableOpenDragGesture: true,
             onDrawerChanged: (open) => setState(() => _drawerOpen = open),
             drawer: _buildNavDrawer(themeMode),
@@ -5519,7 +5518,9 @@ class _ChatHomePageState extends State<ChatHomePage>
                     onTap: (i) => setState(() => _navIndex = i),
                     accentColor: theme.colorScheme.primary,
                   ),
-            appBar: PreferredSize(
+            appBar: _navIndex == 2
+                ? null
+                : PreferredSize(
               preferredSize: const Size.fromHeight(64),
               child: SafeArea(
                 bottom: false,

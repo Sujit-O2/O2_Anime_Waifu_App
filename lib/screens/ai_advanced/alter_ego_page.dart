@@ -87,8 +87,10 @@ class _AlterEgoPageState extends State<AlterEgoPage> {
             index: 1,
             child: Row(children: [
               Expanded(child: StatCard(title: 'Personas', value: '${AlterEgoMode.values.length}', icon: Icons.theater_comedy_rounded, color: primary)),
-              Expanded(child: StatCard(title: 'Auto Mode', value: _autoMode ? 'On' : 'Off', icon: Icons.auto_awesome_rounded, color: Colors.amberAccent)),
-              Expanded(child: StatCard(title: 'Active', value: _current.emoji, icon: Icons.person_rounded, color: activeColor)),
+                          const SizedBox(width: 8),
+                          Expanded(child: StatCard(title: 'Auto Mode', value: _autoMode ? 'On' : 'Off', icon: Icons.auto_awesome_rounded, color: Colors.amberAccent)),
+                          const SizedBox(width: 8),
+                          Expanded(child: StatCard(title: 'Active', value: _current.emoji, icon: Icons.person_rounded, color: activeColor)),
             ]),
           ),
           const SizedBox(height: 12),

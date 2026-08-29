@@ -637,7 +637,7 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
                 borderRadius: BorderRadius.circular(16),
                 border:
                     Border.all(color: Colors.purple.withValues(alpha: 0.3))),
-            child: Column(children: [
+            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
               Row(children: [
                 const Icon(Icons.rocket_launch, color: Colors.purple),
                 const SizedBox(width: 12),

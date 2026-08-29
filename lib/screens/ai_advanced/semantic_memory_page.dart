@@ -124,8 +124,10 @@ class _SemanticMemoryPageState extends State<SemanticMemoryPage> {
                   index: 1,
                   child: Row(children: [
                     Expanded(child: StatCard(title: 'Memories', value: '$_memoryCount', icon: Icons.memory_rounded, color: primary)),
-                    Expanded(child: StatCard(title: 'Topics', value: '${_topicFreq.length}', icon: Icons.label_rounded, color: Colors.purpleAccent)),
-                    Expanded(child: StatCard(title: 'Top Topic', value: _topicFreq.isEmpty ? '--' : _topicFreq.entries.reduce((a, b) => a.value > b.value ? a : b).key, icon: Icons.star_rounded, color: Colors.amberAccent)),
+                          const SizedBox(width: 8),
+                          Expanded(child: StatCard(title: 'Topics', value: '${_topicFreq.length}', icon: Icons.label_rounded, color: Colors.purpleAccent)),
+                          const SizedBox(width: 8),
+                          Expanded(child: StatCard(title: 'Top Topic', value: _topicFreq.isEmpty ? '--' : _topicFreq.entries.reduce((a, b) => a.value > b.value ? a : b).key, icon: Icons.star_rounded, color: Colors.amberAccent)),
                   ]),
                 ),
                 const SizedBox(height: 16),
@@ -138,7 +140,7 @@ class _SemanticMemoryPageState extends State<SemanticMemoryPage> {
                     const SizedBox(height: 10),
                     GlassCard(
                       margin: EdgeInsets.zero,
-                      child: Column(children: [
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                         TextField(
                           controller: _ctrl,
                           style: GoogleFonts.outfit(color: theme.colorScheme.onSurface, fontSize: 13),
@@ -182,7 +184,7 @@ class _SemanticMemoryPageState extends State<SemanticMemoryPage> {
                       const SizedBox(height: 10),
                       GlassCard(
                         margin: EdgeInsets.zero,
-                        child: Column(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                           children: _topicFreq.entries.take(8).toList().asMap().entries.map((entry) {
                             final e = entry.value;
                             final ratio = maxFreq > 0 ? e.value / maxFreq : 0.0;

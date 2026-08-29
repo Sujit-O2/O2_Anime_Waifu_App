@@ -131,7 +131,7 @@ class _CrashReportingPageState extends State<CrashReportingPage> {
   }
 
   Widget _stat(IconData icon, String value, String label) {
-    return Column(
+    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
       children: [
         Icon(icon, color: LauncherColors.red.withValues(alpha: 0.7), size: 20),
         const SizedBox(height: 4),
