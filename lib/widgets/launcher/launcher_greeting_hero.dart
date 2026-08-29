@@ -157,7 +157,7 @@ class LauncherGreetingHero extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+                      
                       children: [
                         Container(
                           width: 56,

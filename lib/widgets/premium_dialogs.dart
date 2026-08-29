@@ -270,7 +270,7 @@ class PremiumDialogs {
         margin: const EdgeInsets.all(16),
         child: GlassCard(
           margin: EdgeInsets.zero,
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
@@ -326,12 +326,12 @@ class PremiumDialogs {
           children: [
             GlassCard(
               margin: EdgeInsets.zero,
-              child: Column(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Padding(
                     padding: const EdgeInsets.all(20),
-                    child: Column(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                       children: [
                         Text(
                           title,
@@ -458,7 +458,7 @@ class PremiumBottomSheet extends StatelessWidget {
       child: GlassCard(
         margin: EdgeInsets.zero,
         padding: EdgeInsets.zero,
-        child: Column(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
           mainAxisSize: MainAxisSize.min,
           children: [
             Padding(

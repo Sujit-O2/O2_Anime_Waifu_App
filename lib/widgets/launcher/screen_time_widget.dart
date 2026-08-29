@@ -629,7 +629,7 @@ class _GoalPickerSheetState extends State<_GoalPickerSheet> {
           width: 0.5,
         ),
       ),
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(

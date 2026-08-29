@@ -460,7 +460,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             mainAxisSize: MainAxisSize.min,
             children: [
               const SizedBox(height: 8),
@@ -605,7 +605,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             mainAxisSize: MainAxisSize.min,
             children: [
               const SizedBox(height: 8),

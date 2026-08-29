@@ -66,7 +66,7 @@ class _QuickSettingsPanelState extends State<QuickSettingsPanel> {
         color: Color(0xFF0D0020),
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
@@ -285,7 +285,7 @@ class _ToggleTile extends StatelessWidget {
                 : Colors.white.withValues(alpha: 0.08),
           ),
         ),
-        child: Column(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
           children: [
             Icon(
               icon,

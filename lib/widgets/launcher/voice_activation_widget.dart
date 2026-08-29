@@ -268,7 +268,7 @@ class _VoiceCommandPromptState extends State<VoiceCommandPrompt>
                   width: 1,
                 ),
               ),
-              child: Column(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const VoiceActivationWidget(isListening: true),
