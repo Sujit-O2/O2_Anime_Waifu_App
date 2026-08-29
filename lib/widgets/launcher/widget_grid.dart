@@ -40,6 +40,7 @@ import 'package:anime_waifu/widgets/launcher/expense_tracker_widget.dart';
 import 'package:anime_waifu/widgets/launcher/system_monitor_widget.dart';
 import 'package:anime_waifu/widgets/launcher/notes_widget.dart';
 import 'package:anime_waifu/widgets/launcher/smart_search_widget.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class WidgetGrid extends StatelessWidget {
   final bool isCustomizing;
@@ -238,7 +239,7 @@ class WidgetGrid extends StatelessWidget {
     final sp = context.read<SettingsProvider>();
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A1025),
+      backgroundColor: LauncherColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -286,12 +287,12 @@ class WidgetGrid extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: selected
-              ? const Color(0xFFFF2D6F).withValues(alpha: 0.1)
+              ? LauncherColors.accent.withValues(alpha: 0.1)
               : Colors.white.withValues(alpha: 0.03),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: selected
-                ? const Color(0xFFFF2D6F).withValues(alpha: 0.3)
+                ? LauncherColors.accent.withValues(alpha: 0.3)
                 : Colors.white.withValues(alpha: 0.06),
           ),
         ),
@@ -314,7 +315,7 @@ class WidgetGrid extends StatelessWidget {
             ),
             if (selected)
               const Icon(Icons.check_circle_rounded,
-                  color: Color(0xFFFF2D6F), size: 22),
+                  color: LauncherColors.accent, size: 22),
           ],
         ),
       ),

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// Animated aurora background with floating gradient blobs
 /// and scroll-reactive ambient particles.
@@ -103,7 +104,7 @@ class _AuroraPainter extends CustomPainter {
         h * 0.15 + math.cos(progress * 2 * math.pi) * h * 0.05,
       ),
       radius: w * 0.38,
-      color: const Color(0xFFFF2D6F),
+      color: LauncherColors.accent,
       opacity: 0.13,
     );
 
@@ -115,7 +116,7 @@ class _AuroraPainter extends CustomPainter {
         h * 0.25 + math.sin(progress * 1.5 * math.pi) * h * 0.08,
       ),
       radius: w * 0.33,
-      color: const Color(0xFF8B5CF6),
+      color: LauncherColors.secondary,
       opacity: 0.10,
     );
 
@@ -127,7 +128,7 @@ class _AuroraPainter extends CustomPainter {
         h * 0.2 + math.cos(progress * 2.5 * math.pi) * h * 0.06,
       ),
       radius: w * 0.27,
-      color: const Color(0xFF06B6D4),
+      color: LauncherColors.cyan,
       opacity: 0.08,
     );
 
@@ -139,7 +140,7 @@ class _AuroraPainter extends CustomPainter {
         h * 0.1 + math.sin(progress * 0.8 * math.pi) * h * 0.04,
       ),
       radius: w * 0.42,
-      color: const Color(0xFF6B21A8),
+      color: LauncherColors.secondaryDeep,
       opacity: 0.10,
     );
 
@@ -166,11 +167,11 @@ class _AuroraPainter extends CustomPainter {
     final driftX = velocity * 0.15; // horizontal drift from vertical scroll
 
     final particleColors = [
-      const Color(0xFFFF2D6F),
-      const Color(0xFF8B5CF6),
-      const Color(0xFF06B6D4),
+      LauncherColors.accent,
+      LauncherColors.secondary,
+      LauncherColors.cyan,
       const Color(0xFFEC4899),
-      const Color(0xFFF59E0B),
+      LauncherColors.gold,
     ];
 
     for (int i = 0; i < 20; i++) {

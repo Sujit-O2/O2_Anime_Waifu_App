@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/search/life_search_service.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class LifeSearchPage extends StatefulWidget {
   const LifeSearchPage({super.key});
@@ -49,7 +50,7 @@ class _LifeSearchPageState extends State<LifeSearchPage> {
 
   @override
   Widget build(BuildContext context) {
-    const accent = Color(0xFF06B6D4);
+    const accent = LauncherColors.cyan;
     return Scaffold(
       backgroundColor: const Color(0xFF05000A),
       body: SafeArea(
@@ -83,7 +84,7 @@ class _LifeSearchPageState extends State<LifeSearchPage> {
                   Icon(Icons.search_rounded, color: Colors.white.withValues(alpha: 0.4), size: 18),
                   const SizedBox(width: 8),
                   Expanded(child: TextField(controller: _ctrl, onSubmitted: (_) => _search(), style: GoogleFonts.outfit(color: Colors.white, fontSize: 14), decoration: InputDecoration(hintText: 'Search photos, files, calendar…', hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.35), fontSize: 13), border: InputBorder.none, isDense: true))),
-                  GestureDetector(onTap: _search, child: Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF06B6D4), Color(0xFF8B5CF6)]), borderRadius: BorderRadius.circular(12)), child: Text('Search', style: GoogleFonts.outfit(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)))),
+                  GestureDetector(onTap: _search, child: Container(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7), decoration: BoxDecoration(gradient: const LinearGradient(colors: [LauncherColors.cyan, LauncherColors.secondary]), borderRadius: BorderRadius.circular(12)), child: Text('Search', style: GoogleFonts.outfit(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)))),
                 ]),
               ),
             ),

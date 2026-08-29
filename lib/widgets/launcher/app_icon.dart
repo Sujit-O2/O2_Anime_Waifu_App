@@ -2,6 +2,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// AppIcon — renders a real Android app launcher icon for [packageName],
 /// with a colored letter-tile fallback while loading / when unavailable.
@@ -77,8 +78,8 @@ class _AppIconState extends State<AppIcon> {
   Color get _fallbackColor {
     final hash = widget.name.hashCode;
     const colors = [
-      Color(0xFFFF2D6F), Color(0xFF8B5CF6), Color(0xFF06B6D4),
-      Color(0xFFF59E0B), Color(0xFF00E676), Color(0xFFE11D48),
+      LauncherColors.accent, LauncherColors.secondary, LauncherColors.cyan,
+      LauncherColors.gold, LauncherColors.green, Color(0xFFE11D48),
     ];
     return colors[hash.abs() % colors.length];
   }

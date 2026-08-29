@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/diagnostics/why_engine.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class WhyEnginePage extends StatefulWidget {
   const WhyEnginePage({super.key});
@@ -37,7 +38,7 @@ class _WhyEnginePageState extends State<WhyEnginePage> {
 
   @override
   Widget build(BuildContext context) {
-    final accent = const Color(0xFF8B5CF6);
+    final accent = LauncherColors.secondary;
     return Scaffold(
       backgroundColor: const Color(0xFF05000A),
       body: SafeArea(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// Empty Chat State Widget
 /// Shows when there are no messages in chat
@@ -25,18 +26,18 @@ class EmptyChatState extends StatelessWidget {
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(colors: [accent, const Color(0xFFFF6B9D), const Color(0xFF8B5CF6)]),
+                gradient: LinearGradient(colors: [accent, LauncherColors.accentSoft, LauncherColors.secondary]),
                 boxShadow: [BoxShadow(color: accent.withValues(alpha: 0.28), blurRadius: 28, spreadRadius: -4)],
               ),
               child: Container(
-                decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFF160B22)),
+                decoration: const BoxDecoration(shape: BoxShape.circle, color: LauncherColors.darkSurface),
                 clipBehavior: Clip.antiAlias,
                 child: Image.asset('assets/img/z2s.jpg', fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.favorite_rounded, size: 56, color: Colors.pinkAccent)),
               ),
             ),
             const SizedBox(height: 20),
             ShaderMask(
-              shaderCallback: (b) => LinearGradient(colors: [accent, const Color(0xFFFF6B9D)]).createShader(b),
+              shaderCallback: (b) => LinearGradient(colors: [accent, LauncherColors.accentSoft]).createShader(b),
               child: Text(
                 'Start a Conversation',
                 style: GoogleFonts.outfit(fontSize: 22, fontWeight: FontWeight.w800, color: Colors.white, letterSpacing: 0.2),

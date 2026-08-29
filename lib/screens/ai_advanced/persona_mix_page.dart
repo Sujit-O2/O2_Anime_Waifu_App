@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:anime_waifu/core/providers/persona_provider.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class PersonaMixPage extends StatefulWidget {
   const PersonaMixPage({super.key});
@@ -15,7 +16,7 @@ class _PersonaMixPageState extends State<PersonaMixPage> {
 
   static const _archetypeMeta = {
     'tsundere': _ArchetypeMeta('Tsundere', 'Harsh outside, soft inside', Icons.whatshot, Color(0xFFFF6B6B)),
-    'yandere': _ArchetypeMeta('Yandere', 'Obsessive love', Icons.favorite, Color(0xFFFF2D6F)),
+    'yandere': _ArchetypeMeta('Yandere', 'Obsessive love', Icons.favorite, LauncherColors.accent),
     'shy': _ArchetypeMeta('Shy', 'Timid and blushing', Icons.face, Color(0xFFFF9FF3)),
     'genki': _ArchetypeMeta('Genki', 'Energetic and cheerful', Icons.auto_awesome, Color(0xFFFFD93D)),
     'kuudere': _ArchetypeMeta('Kuudere', 'Cool and collected', Icons.ac_unit, Color(0xFF74B9FF)),

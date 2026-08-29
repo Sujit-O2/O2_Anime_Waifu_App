@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
 
 class NotesWidget extends StatefulWidget {
@@ -78,7 +79,7 @@ class _NotesWidgetState extends State<NotesWidget>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1025),
+        backgroundColor: LauncherColors.surface,
         title: const Text('New Note', style: TextStyle(color: Colors.white)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -99,7 +100,7 @@ class _NotesWidgetState extends State<NotesWidget>
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel', style: TextStyle(color: Colors.white54))),
-          TextButton(onPressed: () { _addNote(_titleController.text, _contentController.text); Navigator.pop(ctx); }, child: const Text('Add', style: TextStyle(color: Color(0xFFFF2D6F)))),
+          TextButton(onPressed: () { _addNote(_titleController.text, _contentController.text); Navigator.pop(ctx); }, child: const Text('Add', style: TextStyle(color: LauncherColors.accent))),
         ],
       ),
     );
@@ -116,7 +117,7 @@ class _NotesWidgetState extends State<NotesWidget>
       gradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFF8B5CF6), Color(0xFF7C3AED)],
+        colors: [LauncherColors.secondary, Color(0xFF7C3AED)],
       ),
       accentColor: GlassAccents.purple,
       child: Column(

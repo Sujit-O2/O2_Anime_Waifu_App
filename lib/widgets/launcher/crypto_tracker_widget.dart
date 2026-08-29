@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
+import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
 
 class CryptoTrackerWidget extends StatefulWidget {
@@ -93,7 +94,7 @@ class _CryptoTrackerWidgetState extends State<CryptoTrackerWidget>
       gradient: const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFFF59E0B), Color(0xFFD97706)],
+        colors: [LauncherColors.gold, Color(0xFFD97706)],
       ),
       accentColor: GlassAccents.gold,
       child: Column(
@@ -145,7 +146,7 @@ class _CryptoTrackerWidgetState extends State<CryptoTrackerWidget>
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text('\$${coin.price.toStringAsFixed(2)}', style: GoogleFonts.orbitron(fontSize: 12, fontWeight: FontWeight.w700)),
             Text('${isUp ? '+' : ''}${coin.change24h.toStringAsFixed(2)}%',
-              style: GoogleFonts.outfit(color: isUp ? const Color(0xFF00E676) : const Color(0xFFFF3B30), fontSize: 9, fontWeight: FontWeight.w600)),
+              style: GoogleFonts.outfit(color: isUp ? LauncherColors.green : const Color(0xFFFF3B30), fontSize: 9, fontWeight: FontWeight.w600)),
           ]),
         ],
       ),

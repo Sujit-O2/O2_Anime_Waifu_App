@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
 
 class HourlyWeatherDetail extends StatefulWidget {
@@ -53,7 +54,7 @@ class _HourlyWeatherDetailState extends State<HourlyWeatherDetail>
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF06B6D4), Color(0xFF0891B2)],
+          colors: [LauncherColors.cyan, Color(0xFF0891B2)],
         ),
         accentColor: GlassAccents.cyan,
         padding: const EdgeInsets.all(20),
@@ -120,8 +121,8 @@ class _HourlyWeatherDetailState extends State<HourlyWeatherDetail>
                 begin: Alignment.bottomCenter,
                 end: Alignment.topCenter,
                 colors: [
-                  const Color(0xFFFF2D6F).withValues(alpha: 0.8),
-                  const Color(0xFF8B5CF6).withValues(alpha: 0.5),
+                  LauncherColors.accent.withValues(alpha: 0.8),
+                  LauncherColors.secondary.withValues(alpha: 0.5),
                 ],
               ),
               borderRadius: BorderRadius.circular(4),

@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/god_mode/god_engine.dart';
 import 'package:anime_waifu/services/network/internet_doctor_service.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class GodModePage extends StatefulWidget {
   const GodModePage({super.key});
@@ -102,7 +103,7 @@ class _GodModePageState extends State<GodModePage> with TickerProviderStateMixin
                         ),
                         const SizedBox(width: 12),
                         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          ShaderMask(shaderCallback: (b) => LinearGradient(colors: [accent, const Color(0xFFFF6B9D)]).createShader(b), child: Text('GOD MODE', style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 1.6))),
+                          ShaderMask(shaderCallback: (b) => LinearGradient(colors: [accent, LauncherColors.accentSoft]).createShader(b), child: Text('GOD MODE', style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 1.6))),
                           Text(_godOn ? 'Omniscient • All 6 engines' : 'Tap to become god, Darling', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.55), fontSize: 11)),
                         ])),
                         Switch(value: _godOn, onChanged: (_) => _toggleGod(), activeColor: accent),
@@ -181,7 +182,7 @@ class _GodModePageState extends State<GodModePage> with TickerProviderStateMixin
                             children: [
                               Text('GOD ACTIONS', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.5), fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 2)),
                               const SizedBox(height: 10),
-                              _godAction('Prepare My Day', 'Zero Two prepares all files/notes/calendar', Icons.rocket_launch_rounded, accent, () async { final r = await GodEngine.instance.handleGodCommand('prepare my day'); if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(r, style: GoogleFonts.outfit(color: Colors.white)), backgroundColor: const Color(0xFF1A1025))); }),
+                              _godAction('Prepare My Day', 'Zero Two prepares all files/notes/calendar', Icons.rocket_launch_rounded, accent, () async { final r = await GodEngine.instance.handleGodCommand('prepare my day'); if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(r, style: GoogleFonts.outfit(color: Colors.white)), backgroundColor: LauncherColors.surface)); }),
                               const SizedBox(height: 8),
                               _godAction('Diagnose All', 'Run 6 engines in parallel', Icons.healing_rounded, accent, _refresh),
                               const SizedBox(height: 8),

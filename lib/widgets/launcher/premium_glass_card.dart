@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// PremiumGlassCard — Shared reusable frosted glass card for all launcher widgets.
 ///
@@ -142,9 +143,9 @@ class GlassCardHeader extends StatelessWidget {
 
 /// Accent palettes for consistent theming across widgets.
 class GlassAccents {
-  static const Color cyan = Color(0xFF06B6D4);
-  static const Color purple = Color(0xFF8B5CF6);
-  static const Color pink = Color(0xFFFF2D6F);
+  static const Color cyan = LauncherColors.cyan;
+  static const Color purple = LauncherColors.secondary;
+  static const Color pink = LauncherColors.accent;
   static const Color amber = Color(0xFFFFC107);
   static const Color green = Color(0xFF10B981);
   static const Color gold = Color(0xFFFFD700);

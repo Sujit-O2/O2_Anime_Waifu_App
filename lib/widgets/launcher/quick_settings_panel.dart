@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// QuickSettingsPanel — Slide-up panel with toggles for WiFi, Bluetooth,
 /// flashlight, brightness, and volume. Jarvis/Nothing OS inspired.
@@ -131,7 +132,7 @@ class _QuickSettingsPanelState extends State<QuickSettingsPanel> {
                       icon: Icons.wifi_rounded,
                       label: 'WiFi',
                       isActive: _wifiEnabled,
-                      activeColor: const Color(0xFF06B6D4),
+                      activeColor: LauncherColors.cyan,
                       onTap: () async {
                         HapticFeedback.lightImpact();
                         final result = await AndroidBridge.instance.toggleWifi();
@@ -159,7 +160,7 @@ class _QuickSettingsPanelState extends State<QuickSettingsPanel> {
                       icon: Icons.flashlight_on_rounded,
                       label: 'Flashlight',
                       isActive: _flashlightOn,
-                      activeColor: const Color(0xFFF59E0B),
+                      activeColor: LauncherColors.gold,
                       onTap: () async {
                         HapticFeedback.lightImpact();
                         final newState = await AndroidBridge.instance.toggleFlashlight();
@@ -216,14 +217,14 @@ class _QuickSettingsPanelState extends State<QuickSettingsPanel> {
         children: [
           Icon(
             icon,
-            color: const Color(0xFFFF2D6F).withValues(alpha: 0.7),
+            color: LauncherColors.accent.withValues(alpha: 0.7),
             size: 20,
           ),
           const SizedBox(width: 12),
           Expanded(
             child: SliderTheme(
               data: SliderTheme.of(context).copyWith(
-                activeTrackColor: const Color(0xFFFF2D6F),
+                activeTrackColor: LauncherColors.accent,
                 inactiveTrackColor: Colors.white.withValues(alpha: 0.1),
                 thumbColor: Colors.white,
                 thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),

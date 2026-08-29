@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/security/personal_dlp_service.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class PersonalDlpPage extends StatefulWidget {
   const PersonalDlpPage({super.key});
@@ -41,7 +42,7 @@ class _PersonalDlpPageState extends State<PersonalDlpPage> {
 
   @override
   Widget build(BuildContext context) {
-    const accent = Color(0xFFEF4444);
+    const accent = LauncherColors.red;
     return Scaffold(
       backgroundColor: const Color(0xFF05000A),
       body: SafeArea(
@@ -66,7 +67,7 @@ class _PersonalDlpPageState extends State<PersonalDlpPage> {
               Text('Never logs raw secrets — only type + hash', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.35), fontSize: 10)),
             ]))),
             const SizedBox(width: 10),
-            GestureDetector(onTap: _scanNow, child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFEF4444), Color(0xFF8B5CF6)]), borderRadius: BorderRadius.circular(14)), child: Icon(Icons.search_rounded, color: Colors.white, size: 20))),
+            GestureDetector(onTap: _scanNow, child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14), decoration: BoxDecoration(gradient: const LinearGradient(colors: [LauncherColors.red, LauncherColors.secondary]), borderRadius: BorderRadius.circular(14)), child: Icon(Icons.search_rounded, color: Colors.white, size: 20))),
           ])),
           if (_findings.isNotEmpty)
             Padding(

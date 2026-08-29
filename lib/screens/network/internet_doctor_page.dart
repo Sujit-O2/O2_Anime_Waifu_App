@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/network/internet_doctor_service.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class InternetDoctorPage extends StatefulWidget {
   const InternetDoctorPage({super.key});
@@ -28,7 +29,7 @@ class _InternetDoctorPageState extends State<InternetDoctorPage> {
 
   @override
   Widget build(BuildContext context) {
-    const accent = Color(0xFF06B6D4);
+    const accent = LauncherColors.cyan;
     return Scaffold(
       backgroundColor: const Color(0xFF05000A),
       body: SafeArea(

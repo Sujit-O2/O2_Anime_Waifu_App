@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class BatteryPainter extends CustomPainter {
   final double level;
@@ -38,7 +39,7 @@ class BatteryPainter extends CustomPainter {
 
     // Fill
     final fillColor = level > 0.2
-        ? (isCharging ? const Color(0xFF00E676) : Colors.greenAccent)
+        ? (isCharging ? LauncherColors.green : Colors.greenAccent)
         : Colors.redAccent;
     final fillPaint = Paint()..color = fillColor;
     final fillWidth = (size.width * 0.82) * level.clamp(0.0, 1.0);

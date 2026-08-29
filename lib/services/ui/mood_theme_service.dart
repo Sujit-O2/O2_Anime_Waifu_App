@@ -4,6 +4,7 @@
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 import 'package:anime_waifu/services/ai_personalization/mood_service.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class MoodThemeService {
   static final MoodThemeService _instance = MoodThemeService._();
@@ -25,7 +26,7 @@ class MoodThemeService {
     },
     WaifuMood.jealous: {
       'primary': const Color(0xFFFF4500),
-      'secondary': const Color(0xFFFF8C00),
+      'secondary': LauncherColors.orange,
       'accent': const Color(0xFFFF0000),
       'background': const Color(0xFF1a0000),
     },

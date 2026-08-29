@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 
 /// ═══════════════════════════════════════════════════════════════════════════
@@ -582,7 +583,7 @@ class _StatsRow extends StatelessWidget {
               value: _formatNumber(affectionPoints),
               color: Colors.pinkAccent,
               gradient: const LinearGradient(
-                colors: [Color(0xFFFF6B9D), Color(0xFFFF4081)],
+                colors: [LauncherColors.accentSoft, Color(0xFFFF4081)],
               ),
             ),
           ),

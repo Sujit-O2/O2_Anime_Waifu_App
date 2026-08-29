@@ -4,6 +4,7 @@ import 'package:anime_waifu/widgets/reactive_pulse.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 import '../config/app_themes.dart';
 
@@ -77,7 +78,7 @@ class ChatHeaderArea extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: LinearGradient(
-          colors: [primary, const Color(0xFFFF2D6F), const Color(0xFF00D1FF)],
+          colors: [primary, LauncherColors.accent, const Color(0xFF00D1FF)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -88,7 +89,7 @@ class ChatHeaderArea extends StatelessWidget {
             spreadRadius: isListening || isSpeaking ? 3 : 1,
           ),
           BoxShadow(
-            color: const Color(0xFFFF2D6F).withValues(alpha: 0.14),
+            color: LauncherColors.accent.withValues(alpha: 0.14),
             blurRadius: 32,
             spreadRadius: -4,
           ),

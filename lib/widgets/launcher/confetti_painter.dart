@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class ConfettiPainter extends CustomPainter {
   final double progress;
@@ -10,12 +11,12 @@ class ConfettiPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final random = math.Random(42);
     final colors = [
-      const Color(0xFFFF2D6F),
-      const Color(0xFF8B5CF6),
-      const Color(0xFF06B6D4),
-      const Color(0xFFF59E0B),
-      const Color(0xFF00E676),
-      const Color(0xFFFF6B9D),
+      LauncherColors.accent,
+      LauncherColors.secondary,
+      LauncherColors.cyan,
+      LauncherColors.gold,
+      LauncherColors.green,
+      LauncherColors.accentSoft,
       const Color(0xFFA855F7),
     ];
 

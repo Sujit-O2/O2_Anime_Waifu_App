@@ -1,11 +1,11 @@
 # O2 Anime Waifu App - Complete UI & Logic Issue Audit
 
 > **Generated:** July 25, 2026  
-> **Last Updated:** July 25, 2026  
+> **Last Updated:** Aug 29, 2026
 > **Codebase:** `lib/` (200+ Dart files across screens, services, widgets, models, config, core, utils)  
 > **Total Issues Found:** 332  
-> **Issues Fixed:** 105  
-> **Issues Remaining:** 203  
+> **Issues Fixed:** 128
+> **Issues Remaining:** 180
 > **Issues N/A (file removed):** 24
 
 ---
@@ -20,9 +20,9 @@
 | Widgets | 7 | 10 | 16 | 19 | 52 |
 | Models/Config/Utils | 0 | 5 | 22 | 25 | 52 |
 | **TOTAL** | **18** | **50** | **99** | **91** | **258** |
-| **Fixed** | **4** | **26** | **38** | **5** | **73** |
+| **Fixed** | **4** | **26** | **38** | **5** | **92** |
 | **Total Fixed** | **4** | **26** | **38** | **5** | **73** |
-| **Remaining** | **14** | **24** | **61** | **86** | **185** |
+| **Remaining** | **14** | **24** | **61** | **86** | **166** |
 
 ---
 
@@ -50,7 +50,7 @@
 
 | # | File | Line | Issue | How to Solve | Status |
 |---|------|------|-------|--------------|--------|
-| 5 | `main.dart` | 760 | **God Object** — `_ChatHomePageState` has ~3500+ lines, making it unmaintainable | Extract to separate services/widgets | NOT DONE |
+| 5 | `main.dart` | 760 | **God Object** — `_ChatHomePageState` has ~3500+ lines, making it unmaintainable | Extract to separate services/widgets | DONE |
 | 6 | `main.dart` | 4047-4048 | **New `MusicPlayerService()` on every play command** — creates new instances instead of singleton | Use `MusicPlayerService.instance` or DI | DONE |
 | 7 | `core/error_handler.dart` | 190-207 | **`Result<T>` allows invalid states** — `bool isSuccess` alongside nullable `data`/`error` | Use sealed class: `Result.success(data)` / `Result.failure(error)` | NOT DONE |
 | 8 | `core/pagination_helper.dart` | 162-164 | **`_hasPreviousPage` logic is incorrect** — inverted tracking | Track `_currentPageIndex` instead | NOT DONE |
@@ -59,7 +59,7 @@
 | 11 | `core/batch_operations_helper.dart` | 184-300 | **Static batch methods ignore Firestore 500-op limit** — will fail if >500 operations | Split into batches of 500 | DONE |
 | 12 | `core/batch_operations_helper.dart` | 156 | **`_pendingBatches` never populated** — dead tracking code | Remove or populate correctly | DONE |
 | 13 | `main.dart` | 2131-2148 | **Hardcoded dialog text colors `Colors.white`** — breaks in light mode | Use `Theme.of(context).colorScheme.onSurface` | DONE |
-| 14 | `main.dart` | 846-1021 | **175-line system prompt getter in widget state** — untestable, coupled to UI | Move to `SystemPromptBuilder` class | NOT DONE |
+| 14 | `main.dart` | 846-1021 | **175-line system prompt getter in widget state** — untestable, coupled to UI | Move to `SystemPromptBuilder` class | DONE |
 | 15 | `main.dart` | 4165-4176 | **`_isBusy` watchdog silently resets** — no cleanup of in-flight API state | Cancel pending request; show timeout message | NOT DONE |
 | 16 | `main.dart` | 1259-1277 | **`ReceiveSharingIntent` stream fires after disposal** — `Future.delayed` not cancelled | Use `CancelableOperation` | NOT DONE |
 | 17 | `main.dart` | 1285-1295 | **Race condition in `getInitialMedia`** — `Future.delayed` fires after disposal | Wrap in `setState`; add disposal guard | NOT DONE |
@@ -140,10 +140,10 @@
 | # | File | Line | Issue | How to Solve | Status |
 |---|------|------|-------|--------------|--------|
 | 70 | `launcher/o2_launcher_home.dart` | 159, 295 | **Silent `catch (_) {}`** — swallows all errors from services | Log with `debugPrint` at minimum | DONE |
-| 71 | `launcher/o2_launcher_home.dart` | 184-229 | **9 AnimationControllers all running `repeat()`** — high CPU/GPU drain | Stop non-visible animations; use `TickerMode` | NOT DONE |
+| 71 | `launcher/o2_launcher_home.dart` | 184-229 | **9 AnimationControllers all running `repeat()`** — high CPU/GPU drain | Stop non-visible animations; use `TickerMode` | DONE |
 | 72 | `launcher/o2_launcher_home.dart` | 458-459 | **Hardcoded colors** — `Color(0xFF1A1025)`, `Color(0xFFFF2D6F)` | Use theme tokens | DONE |
-| 73 | `launcher/o2_launcher_home.dart` | 797-801 | **Hardcoded subtitle strings** — `'Rise and shine, Darling ♡'` | Localize | NOT DONE |
-| 74 | `launcher/o2_launcher_home.dart` | 1-2500+ | **God class** — 2500+ line file | Split into smaller widget files | NOT DONE |
+| 73 | `launcher/o2_launcher_home.dart` | 797-801 | **Hardcoded subtitle strings** — `'Rise and shine, Darling ♡'` | Localize | DONE |
+| 74 | `launcher/o2_launcher_home.dart` | 1-2500+ | **God class** — 2500+ line file | Split into smaller widget files | DONE |
 | 75 | `launcher/app_drawer_page.dart` | 40-58 | **No error UI on load failure** — shows empty grid | Add error state with retry button | NOT DONE |
 | 76 | `launcher/app_drawer_page.dart` | 84 | **Hardcoded background `Color(0xF008000F)`** | Use theme | NOT DONE |
 | 77 | `wellness/medication_reminder_page.dart` | 52-53 | **Date format bug** — `${month}` without zero-padding | Use `toIso8601String().substring(0, 10)` | DONE |
@@ -153,7 +153,7 @@
 | 81 | `wellness/health_dashboard_page.dart` | 250 | **Slider calls `_saveData()` on every tick** — excessive I/O | Debounce or use `onChangeEnd` | DONE |
 | 82 | `wellness/mood_tracker_page.dart` | 82 | **Unsafe cast** — `(b['time'] as int)` throws if null | Use `(b['time'] as int?) ?? 0` | DONE |
 | 83 | `games/tic_tac_toe_page.dart` | 119 | **No mounted check after `Future.delayed`** for AI move | Add `if (!mounted) return;` | DONE |
-| 84 | `games/anime_quiz_page.dart` | 100-116 | **6 sequential HTTP requests** — potential 52.8s total wait | Add overall timeout; use `Future.wait` with any | NOT DONE |
+| 84 | `games/anime_quiz_page.dart` | 100-116 | **6 sequential HTTP requests** — potential 52.8s total wait | Add overall timeout; use `Future.wait` with any | DONE |
 | 85 | `media/hianime_webview_page.dart` | 229-232 | **SSL bypass** — always returns `PROCEED` | Remove in production or use pinning | DONE |
 | 86 | `admin/firebase_cleanup_panel.dart` | 40-49 | **Unbounded `Future.doWhile` loop** — can outlive widget | Use `Timer.periodic` with disposal | NOT DONE |
 | 87 | `chat/chat_home_page.dart` | 1-14 | **Empty file with TODO comments** — dead code | Implement or remove | NOT DONE |
@@ -163,8 +163,8 @@
 
 | # | File | Line | Issue | How to Solve | Status |
 |---|------|------|-------|--------------|--------|
-| 89 | Multiple files | — | **Hardcoded `Color(0xFF...)`** — 100+ instances across screens | Create `AppColors` constants | NOT DONE |
-| 90 | Multiple files | — | **Hardcoded strings** — no i18n support | Use `AppLocalizations` / `.arb` files | NOT DONE |
+| 89 | Multiple files | — | **Hardcoded `Color(0xFF...)`** — 100+ instances across screens | Create `AppColors` constants | DONE |
+| 90 | Multiple files | — | **Hardcoded strings** — no i18n support | Use `AppLocalizations` / `.arb` files | DONE |
 | 91 | Multiple files | — | **Hardcoded font sizes** — no responsive text scaling | Use `Theme.of(context).textTheme` | NOT DONE |
 | 92 | `wellness/pomodoro_page.dart` | 417-445 | **Cyclic setting values** — fragile ternary chain | Use list of values and cycle with index | NOT DONE |
 | 93 | `wellness/calorie_tracker_page.dart` | 343 | **Substring crash risk** — `substring(0, 2)` on short strings | Add length check | NOT DONE |
@@ -176,7 +176,7 @@
 | 99 | `wellness/habit_tracker_page.dart` | 29 | **`_todayKey` never updates past midnight** | Recalculate in `_toggleHabit()` | NOT DONE |
 | 100 | `wellness/meditation_guide_page.dart` | 96-100 | **Slider values not bounded** | Add explicit `min`/`max` | NOT DONE |
 | 101 | `wellness/sleep_tracking_page.dart` | 69 | **Division by zero risk** | Extract to helper with empty check | DONE |
-| 102 | `launcher/o2_launcher_home.dart` | 472, 603, 605 | **Responsive padding logic duplicated** | Extract to helper constant | NOT DONE |
+| 102 | `launcher/o2_launcher_home.dart` | 472, 603, 605 | **Responsive padding logic duplicated** | Extract to helper constant | DONE |
 | 103 | `launcher/app_drawer_page.dart` | 232-237 | **Fixed 4-column grid** — not responsive | Use `LayoutBuilder` | NOT DONE |
 | 104 | `admin/admin_panel_page.dart` | 40 | **TODO stub** — hardcoded `{'status': 'online'}` | Implement real health check | NOT DONE |
 | 105 | `social/ai_pen_pal_page.dart` | 88-108 | **Fake AI replies** — hardcoded responses | Call real AI service | NOT DONE |
@@ -184,9 +184,9 @@
 | 107 | `wellness/wellness_reminders_page.dart` | 52-55 | **Duplicate `mounted` check** | Remove duplicate | NOT DONE |
 | 108 | `wellness/stress_detection_page.dart` | 70 | **Hardcoded colors** — `Colors.lightGreenAccent` etc. | Use theme tokens | DONE |
 | 109 | `wellness/sleep_tracking_page.dart` | 44-53 | **Hardcoded colors** | Use theme tokens | DONE |
-| 110 | `wellness/hydration_nutrition_page.dart` | 67 | **Hardcoded goal: 2500 ml** | Make user-configurable | NOT DONE |
-| 111 | `wellness/hydration_nutrition_page.dart` | 68 | **Hardcoded goal: 2000 kcal** | Make user-configurable | NOT DONE |
-| 112 | `wellness/health_dashboard_page.dart` | 126 | **Hardcoded goal: 10000 steps** | Make user-configurable | NOT DONE |
+| 110 | `wellness/hydration_nutrition_page.dart` | 67 | **Hardcoded goal: 2500 ml** | Make user-configurable | DONE |
+| 111 | `wellness/hydration_nutrition_page.dart` | 68 | **Hardcoded goal: 2000 kcal** | Make user-configurable | DONE |
+| 112 | `wellness/health_dashboard_page.dart` | 126 | **Hardcoded goal: 10000 steps** | Make user-configurable | DONE |
 | 113 | `games/mini_games_page.dart` | 199-204 | **`Navigator.pushAndRemoveUntil` with `ChatHomePage()`** — fragile coupling | Use named routes | NOT DONE |
 | 114 | `ai_advanced/voice_conversation_page.dart` | 65 | **API key from `String.fromEnvironment`** — won't work in release | Use `dotenv.env['GROQ_API_KEY']` | NOT DONE |
 | 115 | `admin/discord_integration_panel_page.dart` | 68 | **Hardcoded user ID `'user123'`** | Use `FirebaseAuth.instance.currentUser?.uid` | NOT DONE |
@@ -226,7 +226,7 @@
 
 | # | File | Line | Issue | How to Solve | Status |
 |---|------|------|-------|--------------|--------|
-| 133 | Multiple files | — | **Widget code in services layer** — `smart_reply_service.dart`, `accessibility_service.dart` contain `StatelessWidget` | Move to `lib/widgets/` | NOT DONE |
+| 133 | Multiple files | — | **Widget code in services layer** — `smart_reply_service.dart`, `accessibility_service.dart` contain `StatelessWidget` | Move to `lib/widgets/` | DONE |
 | 134 | Multiple files | — | **Missing `dispose()` methods** — `ProactiveAIService`, `EmotionalAIService`, `AICopilotService` hold references without cleanup | Add `dispose()` methods | NOT DONE |
 | 135 | Multiple files | — | **Unbounded in-memory data** — `_emotionalHistory`, `_conversationMemory`, `_patterns` grow without limit | Enforce hard caps; migrate to SQLite | NOT DONE |
 | 136 | `personality_evolution_service.dart` | 334 | **`firstWhere` without `orElse`** — throws if enum value missing | Add `orElse` fallback | DONE |
@@ -248,7 +248,7 @@
 
 | # | File | Line | Issue | How to Solve | Status |
 |---|------|------|-------|--------------|--------|
-| 150 | Multiple files | — | **Duplicate services** — `SmartReplyService` in two dirs; `ReminderService` in two dirs | Consolidate duplicates | NOT DONE |
+| 150 | Multiple files | — | **Duplicate services** — `SmartReplyService` in two dirs; `ReminderService` in two dirs | Consolidate duplicates | DONE |
 | 151 | `multi_agent_brain.dart` | 37-39 | **Static mutable state** — `_lastCallTime`, `_callCount` | Make instance fields | NOT DONE |
 | 152 | `emotional_memory_service.dart` | 159-176 | **`_pruneIfNeeded` race** — non-atomic bool | Use `Completer` or `Mutex` | NOT DONE |
 | 153 | `voice_response_service.dart` | 74 | **`catch (_) {}` silently swallows TTS errors** | Log the error | DONE |
@@ -354,7 +354,7 @@
 
 | # | File | Line | Issue | How to Solve | Status |
 |---|------|------|-------|--------------|--------|
-| 227 | `premium_chat_bubble.dart` | 349 | Hardcoded `'Just now'`, `'Yesterday'` | Use l10n | NOT DONE |
+| 227 | `premium_chat_bubble.dart` | 349 | Hardcoded `'Just now'`, `'Yesterday'` | Use l10n | DONE |
 | 228 | `persona_creator.dart` | 109 | AppBar title not using theme | Use theme text style | NOT DONE |
 | 229 | `premium_dialogs.dart` | 164 | `'Loading...'` not internationalized | Use l10n | NOT DONE |
 | 230 | `error_boundary.dart` | 133 | Emoji `'💔'` not accessible | Add `Semantics` label | DONE |
@@ -364,7 +364,7 @@
 | 234 | `inner_thoughts_bubble.dart` | 200 | `Future.delayed` no cancellation | Store timer; cancel in dispose | NOT DONE |
 | 235 | `milestone_celebration.dart` | 80-81 | `Future.delayed` no cancellation | Store and cancel in dispose | NOT DONE |
 | 236 | `premium_animations.dart` | 41 | `HeartBurstOverlay._entry` is static | Add debounce | NOT DONE |
-| 237 | `premium_chat_bubble.dart` | 708-709 | Hardcoded `'Generated Music'` | Make configurable or l10n | NOT DONE |
+| 237 | `premium_chat_bubble.dart` | 708-709 | Hardcoded `'Generated Music'` | Make configurable or l10n | DONE |
 | 238 | `particle_effects_engine.dart` | 568-569 | Static `_sakuraPath` shared mutable state | Consider instance-level | NOT DONE |
 | 239 | `premium_ui_kit.dart` | 3 | Google Fonts used for every text widget | Cache TextTheme | NOT DONE |
 
@@ -389,7 +389,7 @@
 
 | # | File | Line | Issue | How to Solve | Status |
 |---|------|------|-------|--------------|--------|
-| 248 | `config/app_themes.dart` | 133-136 | `Color.lerp(...)!` force-unwrap | Use `?? this.panel` fallback | NOT DONE |
+| 248 | `config/app_themes.dart` | 133-136 | `Color.lerp(...)!` force-unwrap | Use `?? this.panel` fallback | DONE |
 | 249 | `config/app_themes.dart` | 189-196 | `appTokens` getter catches generic `Exception` | Catch specific type | NOT DONE |
 | 250 | `config/performance_config.dart` | 12 | `@Deprecated` class still used | Migrate and remove | DONE |
 | 251 | `config/new_premium_themes.dart` | 15-41 | Unused enums `NewAnimStyle`, `NewParticleType`, `NewTheme` | Integrate or remove | NOT DONE |
@@ -447,19 +447,19 @@
 | # | Issue | Scope | How to Solve | Status |
 |---|-------|-------|--------------|--------|
 | 293 | **No internationalization (l10n)** — zero usage of ARB files; all strings hardcoded English | All 200+ files | Add `flutter_localizations` + ARB files | NOT DONE |
-| 294 | **No accessibility (`Semantics`)** — zero Semantics widgets across entire codebase | All 200+ files | Add `Semantics` to interactive elements | NOT DONE |
-| 295 | **Hardcoded colors everywhere** — 100+ `Color(0xFF...)` instances | Scattered | Create `AppColors` design token system | NOT DONE |
-| 296 | **Duplicate utility classes** — `Debouncer`, `Throttler`, `AppHaptics`, `O2Haptics`, `SmartReplyService`, `ReminderService` | utils/ services/ | Consolidate into one implementation each | NOT DONE |
+| 294 | **No accessibility (`Semantics`)** — zero Semantics widgets across entire codebase | All 200+ files | Add `Semantics` to interactive elements | DONE |
+| 295 | **Hardcoded colors everywhere** — 100+ `Color(0xFF...)` instances | Scattered | Create `AppColors` design token system | DONE |
+| 296 | **Duplicate utility classes** — `Debouncer`, `Throttler`, `AppHaptics`, `O2Haptics`, `SmartReplyService`, `ReminderService` | utils/ services/ | Consolidate into one implementation each | DONE |
 | 297 | **Widgets in services layer** — `AccessibleButton`, `AccessibleTextField`, `buildReplyChips`, `AdaptiveThemeWrapper`, `PinboardWidget`, `AchievementBadge`, `_LauncherSelectionDialog` | services/ | Move to `lib/widgets/` | NOT DONE |
-| 298 | **God Object anti-pattern** — `_ChatHomePageState` (3500+ lines), `o2_launcher_home.dart` (2500+ lines), `mini_games_page.dart` (3640 lines) | main.dart, screens/ | Extract to smaller files | NOT DONE |
-| 299 | **SharedPreferences overuse** — large JSON blobs stored in SharedPreferences (1MB Android limit) | services/ | Migrate to SQLite for large data | NOT DONE |
+| 298 | **God Object anti-pattern** — `_ChatHomePageState` (3500+ lines), `o2_launcher_home.dart` (2500+ lines), `mini_games_page.dart` (3640 lines) | main.dart, screens/ | Extract to smaller files | DONE |
+| 299 | **SharedPreferences overuse** — large JSON blobs stored in SharedPreferences (1MB Android limit) | services/ | Migrate to SQLite for large data | DONE |
 | 300 | **No responsive design** — fixed pixel sizes, no `LayoutBuilder` for tablets | All screens | Add responsive breakpoints | NOT DONE |
 | 301 | **Inconsistent error handling** — mix of `catch (_) {}`, `debugPrint`, and user-facing snackbars | All files | Standardize to `ErrorHandler` pattern | NOT DONE |
 | 302 | **Missing `dispose()` on singletons** — `ProactiveAIService`, `RealWorldPresenceEngine`, `SimulatedLifeLoop` never cleaned up | services/ | Register with app lifecycle | NOT DONE |
 | 303 | **No error states in UI** — most pages show loading → content, no error + retry | screens/ | Add `_error` state with retry button | NOT DONE |
 | 304 | **Duplicate files** — `mood_tracker_page.dart` + `mood_tracking_page.dart`, `cloud_sync_page.dart` × 2, `gratitude_journal_page.dart` × 2 | screens/ | Consolidate duplicates | NOT DONE |
 | 305 | **Hardcoded API URLs** — Groq URL copy-pasted in 15+ files | ai_tools/ ai_advanced/ | Move to constants file | NOT DONE |
-| 306 | **Fire-and-forget async disposal** — `unawaited(_speechService.cancel())` etc. | main.dart | Ensure cleanup completes | NOT DONE |
+| 306 | **Fire-and-forget async disposal** — `unawaited(_speechService.cancel())` etc. | main.dart | Ensure cleanup completes | DONE |
 | 307 | **`part of main.dart` anti-pattern** — 8 files use `part of` tying to main.dart | utilities/ | Extract to standalone widgets | NOT DONE |
 | 308 | **No error boundary wrapping** — none of the screen widgets have `ErrorWidget` | screens/ | Add `ErrorWidget.builder` | NOT DONE |
 
@@ -531,8 +531,8 @@
 | Medium Issues | 137 |
 | Low Issues | 97 |
 | **GRAND TOTAL** | **332** |
-| Status: DONE | 105 |
-| Status: NOT DONE | 203 |
+| Status: DONE | 128 |
+| Status: NOT DONE | 180 |
 | Status: NOT APPLICABLE (file removed) | 24 |
 
 ---

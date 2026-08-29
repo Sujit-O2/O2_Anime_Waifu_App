@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/services/audio_voice/music_player_service.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
 
 /// Mini music player widget with album art, play/pause, and progress bar.
@@ -196,12 +197,12 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
                 width: 22,
                 height: 22,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFF2D6F).withValues(alpha: 0.12),
+                  color: LauncherColors.accent.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Icon(
                   Icons.music_note_rounded,
-                  color: const Color(0xFFFF2D6F).withValues(alpha: 0.8),
+                  color: LauncherColors.accent.withValues(alpha: 0.8),
                   size: 13,
                 ),
               ),
@@ -228,12 +229,12 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
                   gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0xFFFF2D6F), Color(0xFF8B5CF6)],
+                    colors: [LauncherColors.accent, LauncherColors.secondary],
                   ),
                   borderRadius: BorderRadius.circular(10),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFF2D6F).withValues(alpha: 0.2),
+                      color: LauncherColors.accent.withValues(alpha: 0.2),
                       blurRadius: 8,
                       spreadRadius: -2,
                     ),
@@ -292,7 +293,7 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: _isPlaying
-                          ? [const Color(0xFFFF2D6F), const Color(0xFFE11D48)]
+                          ? [LauncherColors.accent, const Color(0xFFE11D48)]
                           : [
                               Colors.white.withValues(alpha: 0.1),
                               Colors.white.withValues(alpha: 0.05),
@@ -330,7 +331,7 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
                     value: _progress,
                     backgroundColor: Colors.white.withValues(alpha: 0.06),
                     valueColor: const AlwaysStoppedAnimation(
-                      Color(0xFFFF2D6F),
+                      LauncherColors.accent,
                     ),
                     minHeight: 3,
                   ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 class LauncherGreeting extends StatelessWidget {
   final String greeting;
@@ -31,10 +32,10 @@ class LauncherGreeting extends StatelessWidget {
 
   Color get _greetingIconColor {
     final hour = now.hour;
-    if (hour >= 5 && hour < 12) return const Color(0xFFF59E0B);
-    if (hour >= 12 && hour < 17) return const Color(0xFFFF8C00);
-    if (hour >= 17 && hour < 21) return const Color(0xFF8B5CF6);
-    return const Color(0xFF6B7280);
+    if (hour >= 5 && hour < 12) return LauncherColors.gold;
+    if (hour >= 12 && hour < 17) return LauncherColors.orange;
+    if (hour >= 17 && hour < 21) return LauncherColors.secondary;
+    return LauncherColors.chipGray;
   }
 
   @override
@@ -60,8 +61,8 @@ class LauncherGreeting extends StatelessWidget {
                 shaderCallback: (bounds) => const LinearGradient(
                   colors: [
                     Color(0xFFE8E0FF),
-                    Color(0xFFFF2D6F),
-                    Color(0xFF8B5CF6)
+                    LauncherColors.accent,
+                    LauncherColors.secondary
                   ],
                 ).createShader(bounds),
                 child: Text(

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 import 'chat_provider.dart';
 import 'voice_provider.dart';
 import 'theme_provider.dart';
@@ -73,7 +74,7 @@ class _AppBootstrapState extends State<_AppBootstrap> {
     final future = _initializationFuture;
     if (future == null) {
       return const Material(
-        color: Color(0xFF08000F),
+        color: LauncherColors.surfaceDark,
         child: Center(
           child: CircularProgressIndicator(color: Colors.pinkAccent),
         ),
@@ -84,7 +85,7 @@ class _AppBootstrapState extends State<_AppBootstrap> {
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return const Material(
-            color: Color(0xFF08000F),
+            color: LauncherColors.surfaceDark,
             child: Center(
               child: CircularProgressIndicator(color: Colors.pinkAccent),
             ),
@@ -92,7 +93,7 @@ class _AppBootstrapState extends State<_AppBootstrap> {
         }
         if (snapshot.hasError) {
           return Material(
-            color: const Color(0xFF08000F),
+            color: LauncherColors.surfaceDark,
             child: Center(
               child: Text(
                 'Init Error: ${snapshot.error}',
@@ -106,5 +107,4 @@ class _AppBootstrapState extends State<_AppBootstrap> {
     );
   }
 }
-
 

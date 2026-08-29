@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/constants.dart' show PrefsCache;
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// ZeroTwoCompanionWidget — the launcher's waifu personality.
 ///
@@ -23,7 +24,7 @@ class _ZeroTwoCompanionWidgetState extends State<ZeroTwoCompanionWidget>
   static const _kLastDay = 'z2_last_day';
   static const _kLineIdx = 'z2_line_idx';
 
-  static const _pink = Color(0xFFFF2D6F);
+  static const _pink = LauncherColors.accent;
 
   static const List<String> _lines = [
     'Took you long enough, Darling ♡',
@@ -293,7 +294,7 @@ class _MiniHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const pink = Color(0xFFFF2D6F);
+    const pink = LauncherColors.accent;
     return Row(
       children: [
         Container(
