@@ -156,10 +156,13 @@ class _ConnectivityBannerState extends State<ConnectivityBanner>
                           final online = results.any((r) => r != ConnectivityResult.none);
                           _setOffline(!online);
                         }),
-                        child: Icon(
-                          Icons.refresh_rounded,
-                          color: colors.onSurfaceVariant,
-                          size: 18,
+                        child: Semantics(
+                          label: 'Retry connection',
+                          child: Icon(
+                            Icons.refresh_rounded,
+                            color: colors.onSurfaceVariant,
+                            size: 18,
+                          ),
                         ),
                       ),
                   ],
