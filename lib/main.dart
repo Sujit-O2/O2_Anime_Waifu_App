@@ -191,6 +191,9 @@ const Set<AppThemeMode> _activeThemeModes = {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+  ]);
   AppLog.instance.init();
   unawaited(AiReceptionistService.instance.initialize());
   if (kDebugMode) {
