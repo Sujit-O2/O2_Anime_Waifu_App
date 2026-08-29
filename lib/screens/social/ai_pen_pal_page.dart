@@ -173,7 +173,7 @@ class _AiPenPalPageState extends State<AiPenPalPage>
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
             children: [
               _buildHeader(tokens, theme),
               _buildCharacterSelector(tokens, theme),
@@ -381,7 +381,7 @@ class _AiPenPalPageState extends State<AiPenPalPage>
         color: tokens.panelElevated,
         border: Border(top: BorderSide(color: tokens.outline)),
       ),
-      child: Column(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(

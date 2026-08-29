@@ -105,7 +105,7 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
                   child: child,
                 ),
               ),
-              child: Column(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                 children: [
                   // Header
                   Padding(
@@ -520,7 +520,7 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: SafeArea(
-                            child: Column(
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 ListTile(

@@ -142,7 +142,8 @@ class RelationshipLevelMapPage extends StatelessWidget {
                         color: current.color,
                       ),
                     ),
-                    Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                       child: StatCard(
                         title: 'Reached Levels',
                         value: '${safeIndex + 1}/${_levels.length}',
@@ -162,7 +163,8 @@ class RelationshipLevelMapPage extends StatelessWidget {
                         color: V2Theme.primaryColor,
                       ),
                     ),
-                    Expanded(
+                          const SizedBox(width: 8),
+                          Expanded(
                       child: StatCard(
                         title: 'Next Goal',
                         value: next == null ? 'Done' : '${next.minPoints}',

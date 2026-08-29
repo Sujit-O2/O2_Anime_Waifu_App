@@ -100,8 +100,8 @@ class _LifeEventsPageState extends State<LifeEventsPage>
             ),
           ],
         ),
-        child: Column(children: [
-          Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
+          Row( children: [
             _StatItem(value: '$days', label: 'Days Together', emoji: '📅'),
             _divider(),
             _StatItem(
