@@ -13,9 +13,16 @@ import 'package:anime_waifu/services/prefs_cache.dart';
 /// ─────────────────────────────────────────────────────────────────────────────
 class AlterEgoService {
   static final AlterEgoService instance = AlterEgoService._();
+
+  /// Private constructor starts async load without awaiting (Dart constructors
+  /// cannot be async). Callers that need guaranteed state must `await
+  /// AlterEgoService.instance.ready` before reading [currentMode]/[isAutoMode].
+  /// The [ready] future completes once [_load] finishes (#162).
   AlterEgoService._() { _ready = _load(); }
 
   /// Awaits until the mode has finished loading from SharedPreferences.
+  /// Documented ready-pattern: constructor is sync, so async init is exposed
+  /// via this getter (see also [PersonalityEngine.ready]).
   late final Future<void> _ready;
   Future<void> get ready => _ready;
 

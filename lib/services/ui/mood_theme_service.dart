@@ -11,6 +11,9 @@ class MoodThemeService {
   factory MoodThemeService() => _instance;
   MoodThemeService._();
 
+  /// Explicit singleton accessor for #19
+  static MoodThemeService get instance => _instance;
+
   static final Map<WaifuMood, Map<String, Color>> _moodColors = {
     WaifuMood.happy: {
       'primary': const Color(0xFFFF69B4),

@@ -5,6 +5,9 @@ class HapticFeedbackService {
   factory HapticFeedbackService() => _instance;
   HapticFeedbackService._();
 
+  /// Explicit singleton accessor for #19 — use via locator or .instance
+  static HapticFeedbackService get instance => _instance;
+
   static final Map<String, HapticImpact> _hapticPatterns = {
     'affection': HapticImpact.light,
     'excitement': HapticImpact.medium,

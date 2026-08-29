@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/core/storage_migration.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
@@ -83,13 +84,18 @@ class EmotionalMemoryService {
 
   // ── Load memories ──────────────────────────────────────────────────────────
   /// Returns all memories sorted by timestamp (for timeline UI).
+  /// #135 enforces hard cap via [StorageMigration.capList] and is staged for
+  /// SQLite migration (see [StorageMigration.migrateIfNeeded]) to avoid
+  /// unbounded SharedPreferences / in-memory growth.
   Future<List<EmotionalMemory>> getAllMemories() async {
     try {
       final snap = await _col
           ?.orderBy('timestamp', descending: true)
           .limit(100)
           .get();
-      return snap?.docs.map((d) => EmotionalMemory.fromDoc(d)).toList() ?? [];
+      final list = snap?.docs.map((d) => EmotionalMemory.fromDoc(d)).toList() ?? [];
+      // Enforce hard cap; future: migrate paginated history to SQLite (#135/#299).
+      return StorageMigration.capList(list, cap: _maxMemories);
     } catch (e) {
       if (kDebugMode) debugPrint('[EmotionalMem] getAllMemories failed: $e');
       return [];

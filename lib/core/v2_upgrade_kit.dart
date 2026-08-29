@@ -5,6 +5,8 @@ import 'dart:ui';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
+// ignore: unnecessary_import — RenderBox needed for visibility check
+import 'package:flutter/rendering.dart' show RenderBox;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -71,6 +73,10 @@ class V2Storage {
 class V2Theme {
   V2Theme._();
 
+  // TODO(#37): Hardcoded legacy colors — prefer AppDesignTokens via BuildContext.
+  // Keep consts for backward compat (used in const contexts), but expose
+  // themed getters that delegate to AppDesignTokens when BuildContext is available.
+  // New code should use primaryColorOf(context) / surfaceDarkOf(context) etc.
   static const Color primaryColor = Color(0xFFFF5B7F);
   static const Color secondaryColor = Color(0xFF5FE2FF);
   static const Color accentColor = Color(0xFFFFC857);
@@ -78,6 +84,16 @@ class V2Theme {
   static const Color surfaceLight = Color(0xFF141E2D);
   static const Color darkGlass = Color(0x66202A3D);
   static const Color borderGlow = Color(0x33FFFFFF);
+
+  /// Themed accessors — prefer over hardcoded consts when BuildContext is available.
+  /// These delegate to [AppDesignTokens] (via context.appTokens) or Theme.
+  static Color primaryColorOf(BuildContext context) => context.appTokens.tertiary;
+  static Color secondaryColorOf(BuildContext context) => context.appTokens.tertiary.withValues(alpha: 0.85);
+  static Color accentColorOf(BuildContext context) => Theme.of(context).colorScheme.tertiary;
+  static Color surfaceDarkOf(BuildContext context) => Theme.of(context).scaffoldBackgroundColor;
+  static Color surfaceLightOf(BuildContext context) => context.appTokens.panelElevated;
+  static Color darkGlassOf(BuildContext context) => context.appTokens.panel.withValues(alpha: 0.40);
+  static Color borderGlowOf(BuildContext context) => context.appTokens.outline;
 
   static const LinearGradient primaryGradient = LinearGradient(
     begin: Alignment.topLeft,
@@ -170,12 +186,12 @@ class _AnimatedEntryState extends State<AnimatedEntry> {
   @override
   void initState() {
     super.initState();
+    // #56: Guard timer callback with mounted check to avoid setState after disposal.
     _timer = Timer(
       Duration(milliseconds: 70 * widget.index),
       () {
-        if (mounted) {
-          setState(() => _visible = true);
-        }
+        if (!mounted) return;
+        setState(() => _visible = true);
       },
     );
   }
@@ -183,6 +199,7 @@ class _AnimatedEntryState extends State<AnimatedEntry> {
   @override
   void dispose() {
     _timer?.cancel();
+    _timer = null;
     super.dispose();
   }
 
@@ -903,6 +920,7 @@ class StatCard extends StatefulWidget {
 
 class _StatCardState extends State<StatCard> with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  bool _hasAnimated = false;
 
   @override
   void initState() {
@@ -911,7 +929,30 @@ class _StatCardState extends State<StatCard> with SingleTickerProviderStateMixin
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
-    _controller.forward();
+    // #47: Defer animation until widget is actually visible (post-frame + route check).
+    // Previously animation started unconditionally in initState even when off-screen.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeStartAnimation());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_hasAnimated) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _maybeStartAnimation());
+    }
+  }
+
+  void _maybeStartAnimation() {
+    if (!mounted || _hasAnimated) return;
+    // Only animate when route is current / widget is in visible tree.
+    // ModalRoute check covers tab/page visibility; fallback to mounted check.
+    final route = ModalRoute.of(context);
+    if (route != null && !route.isCurrent) return;
+    // Ensure render object is attached and has size (visible in viewport).
+    final obj = context.findRenderObject();
+    if (obj is RenderBox && (!obj.hasSize || obj.size.isEmpty)) return;
+    _hasAnimated = true;
+    if (mounted) _controller.forward();
   }
 
   @override

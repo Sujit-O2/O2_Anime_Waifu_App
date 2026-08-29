@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:anime_waifu/services/conversation/voice_conversation_service.dart';
@@ -63,8 +64,9 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
   }
 
   Future<String> _callGroqApi(String transcript) async {
-    const apiKey = String.fromEnvironment('API_KEY');
-    if (apiKey.isEmpty) return 'API key not configured. Set API_KEY in environment.';
+    final rawKey = dotenv.env['GROQ_API_KEY'] ?? dotenv.env['API_KEY'] ?? '';
+    final apiKey = rawKey.split(',').first.trim();
+    if (apiKey.isEmpty) return 'API key not configured. Set GROQ_API_KEY in .env.';
     try {
       final uri = Uri.parse('https://api.groq.com/openai/v1/chat/completions');
       final response = await http.post(

@@ -165,6 +165,14 @@ class ErrorHandler {
     if (exception.code != null) {
       AppLogger.error('ErrorHandler', 'Code: ${exception.code}');
     }
+    // TODO(#32): Integrate FirebaseCrashlytics.instance.recordError when firebase_crashlytics is added.
+    // Example (uncomment after adding dependency):
+    // unawaited(FirebaseCrashlytics.instance.recordError(
+    //   exception.originalError ?? exception,
+    //   exception.stackTrace,
+    //   reason: exception.message,
+    //   fatal: false,
+    // ));
   }
 
   /// Log error with context
@@ -173,6 +181,13 @@ class ErrorHandler {
     String context,
   ) {
     AppLogger.error(context, exception.message, exception.originalError, exception.stackTrace);
+    // TODO(#32): Integrate FirebaseCrashlytics.instance.recordError with context.
+    // unawaited(FirebaseCrashlytics.instance.recordError(
+    //   exception.originalError ?? exception,
+    //   exception.stackTrace,
+    //   reason: '[$context] ${exception.message}',
+    //   fatal: false,
+    // ));
   }
 }
 
