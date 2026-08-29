@@ -1,3 +1,5 @@
+// TODO(#133): Widget code in services — _LauncherSelectionDialog is a
+// StatelessWidget. Move to lib/widgets/launcher_selection_dialog.dart.
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -63,6 +65,7 @@ class LauncherSelectionHelper {
   }
 }
 
+// TODO(#133): Move to lib/widgets/ — see file header.
 class _LauncherSelectionDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {

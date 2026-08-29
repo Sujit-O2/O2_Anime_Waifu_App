@@ -1,3 +1,5 @@
+// TODO(#306) Migrate from `part of main.dart` anti-pattern to standalone widget.
+// Extract _MainSettingsExtension into dedicated SettingsPage widget.
 part of 'package:anime_waifu/main.dart';
 
 extension _MainSettingsExtension on _ChatHomePageState {

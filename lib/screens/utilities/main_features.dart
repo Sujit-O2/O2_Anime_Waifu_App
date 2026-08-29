@@ -1,3 +1,5 @@
+// TODO(#306) Migrate from `part of main.dart` anti-pattern to standalone widget.
+// Extract _MainFeaturesExtension into dedicated FeaturesPanel widget.
 part of 'package:anime_waifu/main.dart';
 
 extension _MainFeaturesExtension on _ChatHomePageState {

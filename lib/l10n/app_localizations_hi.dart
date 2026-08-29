@@ -264,4 +264,28 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tryAgain => 'फिर से प्रयास करें';
+
+  @override
+  String get greetingGoodMorning => 'सुप्रभात';
+
+  @override
+  String get greetingGoodAfternoon => 'नमस्ते';
+
+  @override
+  String get greetingGoodEvening => 'शुभ संध्या';
+
+  @override
+  String get greetingGoodNight => 'शुभ रात्रि';
+
+  @override
+  String get waifuSubtitleMorning => 'उठो और चमको, डार्लिंग ♡';
+
+  @override
+  String get waifuSubtitleAfternoon => 'मेरी याद आई, डार्लिंग?';
+
+  @override
+  String get waifuSubtitleEvening => 'घर में स्वागत है, डार्लिंग ♡';
+
+  @override
+  String get waifuSubtitleNight => 'अभी भी जाग रहे हो, डार्लिंग?';
 }

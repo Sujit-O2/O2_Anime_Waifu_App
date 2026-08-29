@@ -70,8 +70,7 @@ abstract class AppLocalizations {
   final String localeName;
 
   static AppLocalizations of(BuildContext context) {
-    return Localizations.of<AppLocalizations>(context, AppLocalizations) ??
-        AppLocalizationsEn();
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
   }
 
   static const LocalizationsDelegate<AppLocalizations> delegate =
@@ -612,6 +611,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try Again'**
   String get tryAgain;
+
+  /// No description provided for @greetingGoodMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Morning'**
+  String get greetingGoodMorning;
+
+  /// No description provided for @greetingGoodAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Afternoon'**
+  String get greetingGoodAfternoon;
+
+  /// No description provided for @greetingGoodEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Evening'**
+  String get greetingGoodEvening;
+
+  /// No description provided for @greetingGoodNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Night'**
+  String get greetingGoodNight;
+
+  /// No description provided for @waifuSubtitleMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Rise and shine, Darling ♡'**
+  String get waifuSubtitleMorning;
+
+  /// No description provided for @waifuSubtitleAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Missed me, Darling?'**
+  String get waifuSubtitleAfternoon;
+
+  /// No description provided for @waifuSubtitleEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome home, Darling ♡'**
+  String get waifuSubtitleEvening;
+
+  /// No description provided for @waifuSubtitleNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Still awake, Darling?'**
+  String get waifuSubtitleNight;
 }
 
 class _AppLocalizationsDelegate

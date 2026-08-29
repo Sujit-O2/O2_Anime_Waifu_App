@@ -262,4 +262,28 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get tryAgain => '再試行';
+
+  @override
+  String get greetingGoodMorning => 'おはよう';
+
+  @override
+  String get greetingGoodAfternoon => 'こんにちは';
+
+  @override
+  String get greetingGoodEvening => 'こんばんは';
+
+  @override
+  String get greetingGoodNight => 'おやすみ';
+
+  @override
+  String get waifuSubtitleMorning => 'おはよう、ダーリン ♡';
+
+  @override
+  String get waifuSubtitleAfternoon => '会いたかった？ダーリン';
+
+  @override
+  String get waifuSubtitleEvening => 'おかえり、ダーリン ♡';
+
+  @override
+  String get waifuSubtitleNight => 'まだ起きてるの、ダーリン？';
 }

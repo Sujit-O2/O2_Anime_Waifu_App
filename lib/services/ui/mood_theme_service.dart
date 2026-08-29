@@ -1,3 +1,6 @@
+// TODO(#133): Widget code in services — AdaptiveThemeWrapper is a StatelessWidget.
+// Move to lib/widgets/adaptive_theme_wrapper.dart and re-export. Keep service
+// pure per architecture boundary.
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 import 'package:anime_waifu/services/ai_personalization/mood_service.dart';
@@ -82,6 +85,7 @@ class MoodThemeService {
   }
 }
 
+// TODO(#133): Move to lib/widgets/ — see file header.
 class AdaptiveThemeWrapper extends StatelessWidget {
   final Widget child;
   const AdaptiveThemeWrapper({super.key, required this.child});

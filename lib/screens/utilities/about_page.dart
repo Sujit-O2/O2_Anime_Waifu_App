@@ -1,3 +1,12 @@
+// TODO(#306) Migrate from `part of main.dart` anti-pattern to standalone widget.
+// This file currently extends _ChatHomePageState via `part of` to share state
+// (AffectionService, SettingsProvider, etc.). Extract into dedicated
+// StatelessWidget/StatefulWidget with explicit imports and Provider wiring.
+// Example standalone header:
+//   import 'package:flutter/material.dart';
+//   import 'package:provider/provider.dart';
+//   import 'package:anime_waifu/config/app_themes.dart';
+//   class AboutPage extends StatelessWidget { ... }
 part of 'package:anime_waifu/main.dart';
 
 /// Tracks taps on the About "Version" chip. After 5 taps the in-app log viewer

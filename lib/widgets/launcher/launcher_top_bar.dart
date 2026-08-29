@@ -20,19 +20,23 @@ class LauncherTopBar extends StatelessWidget {
     this.onOpenNotifications,
   });
 
+  // TODO(#102) Consolidate responsive padding — extracted to helper.
+  // Previously duplicated as `MediaQuery.sizeOf(context).width < 380 ? 16 : 20`.
+  static const double _narrowBreakpoint = 380.0;
+  static const double _padNarrow = 16.0;
+  static const double _padWide = 20.0;
+  static double _getHPad(BuildContext c) =>
+      MediaQuery.sizeOf(c).width < _narrowBreakpoint ? _padNarrow : _padWide;
+
   @override
   Widget build(BuildContext context) {
     final hourStr = now.hour.toString().padLeft(2, '0');
     final minStr = now.minute.toString().padLeft(2, '0');
     final dateStr = '${now.day}/${now.month}/${now.year}';
+    final hPad = _getHPad(context);
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        MediaQuery.sizeOf(context).width < 380 ? 16 : 20,
-        8,
-        MediaQuery.sizeOf(context).width < 380 ? 16 : 20,
-        0,
-      ),
+      padding: EdgeInsets.fromLTRB(hPad, 8, hPad, 0),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(

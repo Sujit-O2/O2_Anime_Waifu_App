@@ -1,3 +1,5 @@
+// TODO(#133): Widget code in services — AchievementBadge is a StatelessWidget.
+// Move to lib/widgets/achievement_badge.dart. Keep service pure.
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
@@ -130,6 +132,7 @@ class AchievementsService extends ChangeNotifier {
 }
 
 /// Widget to display achievement badges on the achievements page
+// TODO(#133): Move to lib/widgets/ — see file header.
 class AchievementBadge extends StatelessWidget {
   final AchievementDef def;
   final bool unlocked;

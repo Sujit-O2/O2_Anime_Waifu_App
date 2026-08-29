@@ -129,16 +129,19 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
     if (other is! AppDesignTokens) {
       return this;
     }
+    // TODO(#248) Fix Color.lerp force unwrap — lerp can return null if both
+    // colors are null (or in some edge cases). Use fallback to `this` color
+    // to avoid runtime exception from `!`.
     return AppDesignTokens(
-      panel: Color.lerp(panel, other.panel, t)!,
-      panelElevated: Color.lerp(panelElevated, other.panelElevated, t)!,
-      panelMuted: Color.lerp(panelMuted, other.panelMuted, t)!,
-      outline: Color.lerp(outline, other.outline, t)!,
-      outlineStrong: Color.lerp(outlineStrong, other.outlineStrong, t)!,
-      textMuted: Color.lerp(textMuted, other.textMuted, t)!,
-      textSoft: Color.lerp(textSoft, other.textSoft, t)!,
-      onSurface: Color.lerp(onSurface, other.onSurface, t)!,
-      tertiary: Color.lerp(tertiary, other.tertiary, t)!,
+      panel: Color.lerp(panel, other.panel, t) ?? panel,
+      panelElevated: Color.lerp(panelElevated, other.panelElevated, t) ?? panelElevated,
+      panelMuted: Color.lerp(panelMuted, other.panelMuted, t) ?? panelMuted,
+      outline: Color.lerp(outline, other.outline, t) ?? outline,
+      outlineStrong: Color.lerp(outlineStrong, other.outlineStrong, t) ?? outlineStrong,
+      textMuted: Color.lerp(textMuted, other.textMuted, t) ?? textMuted,
+      textSoft: Color.lerp(textSoft, other.textSoft, t) ?? textSoft,
+      onSurface: Color.lerp(onSurface, other.onSurface, t) ?? onSurface,
+      tertiary: Color.lerp(tertiary, other.tertiary, t) ?? tertiary,
       heroGradient: LinearGradient(
         begin: heroGradient.begin,
         end: heroGradient.end,
@@ -150,7 +153,7 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
                 ? index
                 : other.heroGradient.colors.length - 1],
             t,
-          )!,
+          ) ?? heroGradient.colors[index],
         ),
       ),
       glassGradient: LinearGradient(
@@ -164,11 +167,11 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
                 ? index
                 : other.glassGradient.colors.length - 1],
             t,
-          )!,
+          ) ?? glassGradient.colors[index],
         ),
       ),
-      shadowColor: Color.lerp(shadowColor, other.shadowColor, t)!,
-      glowColor: Color.lerp(glowColor, other.glowColor, t)!,
+      shadowColor: Color.lerp(shadowColor, other.shadowColor, t) ?? shadowColor,
+      glowColor: Color.lerp(glowColor, other.glowColor, t) ?? glowColor,
       radiusCard: _lerp(radiusCard, other.radiusCard, t),
       radiusButton: _lerp(radiusButton, other.radiusButton, t),
       radiusTile: _lerp(radiusTile, other.radiusTile, t),

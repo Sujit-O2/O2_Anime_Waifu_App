@@ -84,5 +84,13 @@
   "show": "Show",
   "pageLoadFailed": "Failed to load page",
   "pageLoadErrorDesc": "We couldn't load this page. Check your internet and try again.",
-  "tryAgain": "Try Again"
+  "tryAgain": "Try Again",
+  "greetingGoodMorning": "Good Morning",
+  "greetingGoodAfternoon": "Good Afternoon",
+  "greetingGoodEvening": "Good Evening",
+  "greetingGoodNight": "Good Night",
+  "waifuSubtitleMorning": "Rise and shine, Darling ♡",
+  "waifuSubtitleAfternoon": "Missed me, Darling?",
+  "waifuSubtitleEvening": "Welcome home, Darling ♡",
+  "waifuSubtitleNight": "Still awake, Darling?"
 }

@@ -84,5 +84,13 @@
   "show": "表示",
   "pageLoadFailed": "ページの読み込みに失敗しました",
   "pageLoadErrorDesc": "このページを読み込めませんでした。インターネットを確認して再試行してください。",
-  "tryAgain": "再試行"
+  "tryAgain": "再試行",
+  "greetingGoodMorning": "おはよう",
+  "greetingGoodAfternoon": "こんにちは",
+  "greetingGoodEvening": "こんばんは",
+  "greetingGoodNight": "おやすみ",
+  "waifuSubtitleMorning": "おはよう、ダーリン ♡",
+  "waifuSubtitleAfternoon": "会いたかった？ダーリン",
+  "waifuSubtitleEvening": "おかえり、ダーリン ♡",
+  "waifuSubtitleNight": "まだ起きてるの、ダーリン？"
 }
