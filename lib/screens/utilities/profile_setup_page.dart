@@ -58,6 +58,9 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> with SingleTickerPr
       await UserProfileService.instance.update(
         name: _nameCtrl.text.trim(),
         gender: _gender,
+        dob: _dob,
+        location: _locationCtrl.text.trim(),
+        email: _emailCtrl.text.trim(),
       );
       // Profile done, move to Companion phase
       setState(() => _mainPhase = 1);
@@ -91,7 +94,10 @@ class _ProfileSetupPageState extends State<ProfileSetupPage> with SingleTickerPr
                       opacity: _fade,
                       child: _mainPhase == 0 
                         ? _buildProfilePhase(accent) 
-                        : CompanionSelectionPage(isStandalone: false),
+                        : CompanionSelectionPage(
+                            isStandalone: false,
+                            onComplete: widget.onComplete,
+                          ),
                     ),
                   ),
                 ],

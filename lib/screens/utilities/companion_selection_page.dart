@@ -1,3 +1,5 @@
+import 'package:provider/provider.dart';
+import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/models/companion_presets.dart';
@@ -9,7 +11,8 @@ import 'dart:convert';
 
 class CompanionSelectionPage extends StatefulWidget {
   final bool isStandalone;
-  const CompanionSelectionPage({super.key, this.isStandalone = true});
+  final VoidCallback? onComplete;
+  const CompanionSelectionPage({super.key, this.isStandalone = true, this.onComplete});
 
   @override
   State<CompanionSelectionPage> createState() => _CompanionSelectionPageState();
@@ -49,8 +52,17 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
   void _save() async {
     setState(() => _saving = true);
     await PrefsCache.instance.setString(PrefsKeys.selectedPersona, _selectedId);
-    if (mounted && widget.isStandalone) {
-      Navigator.pop(context, _selectedId);
+    
+    if (mounted) {
+      try {
+        context.read<ChatProvider>().selectedPersona = _selectedId;
+      } catch (_) {} // Handle if provider not in tree
+      
+      if (widget.isStandalone) {
+        Navigator.pop(context, _selectedId);
+      } else if (widget.onComplete != null) {
+        widget.onComplete!();
+      }
     }
   }
 
