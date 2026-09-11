@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
 import 'launcher_widget_spacing.dart';
+import 'premium_glass_card.dart';
 
 /// MagicEightBall — Interactive fortune/magic 8-ball with premium glass UI.
 class MagicEightBall extends StatefulWidget {
@@ -82,67 +83,14 @@ class _MagicEightBallState extends State<MagicEightBall>
             child: child,
           );
         },
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: LauncherWidgetSpacing.cardPaddingHorizontal,
-            vertical: LauncherWidgetSpacing.cardPaddingVertical,
-          ),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                _responseColor.withValues(alpha: 0.04),
-                Colors.white.withValues(alpha: 0.02),
-              ],
-            ),
-            borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusXLarge),
-            border: Border.all(
-              color: _responseColor.withValues(alpha: 0.10),
-              width: 0.8,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: _responseColor.withValues(alpha: 0.04),
-                blurRadius: 12,
-                spreadRadius: -4,
-              ),
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.15),
-                blurRadius: 10,
-                spreadRadius: -4,
-              ),
-            ],
-          ),
+        child: PremiumGlassCard(
+          accentColor: _responseColor,
           child: Column(
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: LauncherWidgetSpacing.iconContainerSmall,
-                    height: LauncherWidgetSpacing.iconContainerSmall,
-                    decoration: BoxDecoration(
-                      color: _responseColor.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusTiny),
-                    ),
-                    child: const Center(
-                      child: Text(
-                        '🎱',
-                        style: TextStyle(fontSize: LauncherWidgetSpacing.iconSmall),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: LauncherWidgetSpacing.small),
-                  Text(
-                    'MAGIC 8-BALL',
-                    style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.4),
-                      fontSize: LauncherWidgetSpacing.fontTiny,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 2,
-                    ),
-                  ),
-                ],
+              GlassCardHeader(
+                title: 'MAGIC 8-BALL',
+                icon: Icons.auto_awesome_rounded,
+                accentColor: _responseColor,
               ),
               const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
               AnimatedDefaultTextStyle(

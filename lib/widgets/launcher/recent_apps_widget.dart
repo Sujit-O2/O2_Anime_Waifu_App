@@ -5,6 +5,7 @@ import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
 import 'package:anime_waifu/widgets/launcher/app_icon.dart';
 import 'launcher_widget_spacing.dart';
+import 'premium_glass_card.dart';
 
 class RecentAppsWidget extends StatefulWidget {
   const RecentAppsWidget({super.key});
@@ -80,14 +81,9 @@ class _RecentAppsWidgetState extends State<RecentAppsWidget>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'RECENT APPS',
-          style: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.3),
-            fontSize: LauncherWidgetSpacing.fontSmall,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 2.5,
-          ),
+        const GlassCardHeader(
+          title: 'Recent Apps',
+          icon: Icons.apps_rounded,
         ),
         const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
         if (!_loaded)
@@ -146,10 +142,10 @@ class _RecentAppIcon extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AppIcon(name: name, packageName: packageName, size: 48),
-          const SizedBox(height: LauncherWidgetSpacing.small),
+          AppIcon(name: name, packageName: packageName, size: 40),
+          const SizedBox(height: LauncherWidgetSpacing.tiny),
           SizedBox(
-            width: 56,
+            width: 52,
             child: Text(
               name,
               style: GoogleFonts.outfit(

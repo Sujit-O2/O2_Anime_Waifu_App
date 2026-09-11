@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart' show PrefsCache;
+import 'launcher_widget_spacing.dart';
+import 'premium_glass_card.dart';
 
 class WellnessDashboardWidget extends StatefulWidget {
   const WellnessDashboardWidget({super.key});
 
   @override
-  State<WellnessDashboardWidget> createState() => _WellnessDashboardWidgetState();
+  State<WellnessDashboardWidget> createState() =>
+      _WellnessDashboardWidgetState();
 }
 
 class _WellnessDashboardWidgetState extends State<WellnessDashboardWidget> {
@@ -18,6 +21,8 @@ class _WellnessDashboardWidgetState extends State<WellnessDashboardWidget> {
   static const _focusKey = 'wellness_focus_minutes';
   static const _streakKey = 'wellness_streak_days';
   static const _lastDateKey = 'wellness_last_date';
+
+  static const _green = Color(0xFF22C55E);
 
   @override
   void didChangeDependencies() {
@@ -68,115 +73,102 @@ class _WellnessDashboardWidgetState extends State<WellnessDashboardWidget> {
             : 'Evening wind-down';
     final wellnessScore = (80 + (hour % 20)).clamp(0, 100);
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            const Color(0xFF22C55E).withValues(alpha: 0.06),
-            const Color(0xFF22C55E).withValues(alpha: 0.02),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: const Color(0xFF22C55E).withValues(alpha: 0.1),
-          width: 0.8,
-        ),
+    return PremiumGlassCard(
+      accentColor: _green,
+      gradient: LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          _green.withValues(alpha: 0.10),
+          _green.withValues(alpha: 0.03),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // ── Header ──────────────────────────────────────────────────
           Row(
             children: [
+              const Expanded(
+                child: GlassCardHeader(
+                  title: 'Wellness',
+                  icon: Icons.favorite_rounded,
+                  accentColor: _green,
+                ),
+              ),
               Container(
-                width: 26,
-                height: 26,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    colors: [Color(0xFF22C55E), Color(0xFF4ADE80)],
+                padding: const EdgeInsets.symmetric(
+                  horizontal: LauncherWidgetSpacing.small,
+                  vertical: LauncherWidgetSpacing.tiny,
+                ),
+                decoration: BoxDecoration(
+                  color: _green.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(
+                      LauncherWidgetSpacing.radiusMedium),
+                ),
+                child: Text(
+                  '$wellnessScore%',
+                  style: GoogleFonts.outfit(
+                    color: _green,
+                    fontSize: LauncherWidgetSpacing.fontMedium,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                child: const Center(
-                  child: Icon(Icons.favorite_rounded,
-                      size: 14, color: Colors.white),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Text('Wellness',
-                  style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600)),
-              const Spacer(),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF22C55E).withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text('$wellnessScore%',
-                    style: GoogleFonts.outfit(
-                        color: const Color(0xFF22C55E),
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700)),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
+
+          // ── Stats row ────────────────────────────────────────────────
           Row(
             children: [
-              _statItem(Icons.timer_rounded, 'Focus', '${_focusMinutes}m'),
-              const SizedBox(width: 16),
-              _statItem(Icons.local_fire_department_rounded, 'Streak', '${_streakDays}d'),
-              const SizedBox(width: 16),
-              _statItem(Icons.self_improvement_rounded, 'Mood', _moodEmoji(hour)),
+              _StatItem(
+                icon: Icons.timer_rounded,
+                label: 'Focus',
+                value: '${_focusMinutes}m',
+                color: _green,
+              ),
+              _StatItem(
+                icon: Icons.local_fire_department_rounded,
+                label: 'Streak',
+                value: '${_streakDays}d',
+                color: _green,
+              ),
+              _StatItem(
+                icon: Icons.self_improvement_rounded,
+                label: 'Mood',
+                value: _moodEmoji(hour),
+                color: _green,
+              ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: LauncherWidgetSpacing.small),
+
+          // ── Tip row ──────────────────────────────────────────────────
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(LauncherWidgetSpacing.small),
             decoration: BoxDecoration(
-              color: const Color(0xFF22C55E).withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(10),
+              color: _green.withValues(alpha: 0.06),
+              borderRadius:
+                  BorderRadius.circular(LauncherWidgetSpacing.radiusMedium),
             ),
             child: Row(
               children: [
                 const Icon(Icons.lightbulb_outline,
-                    size: 14, color: Color(0xFF22C55E)),
-                const SizedBox(width: 8),
+                    size: LauncherWidgetSpacing.iconSmall, color: _green),
+                const SizedBox(width: LauncherWidgetSpacing.small),
                 Expanded(
-                  child: Text(focusTip,
-                      style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.7),
-                          fontSize: 11)),
+                  child: Text(
+                    focusTip,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.7),
+                      fontSize: LauncherWidgetSpacing.fontMedium,
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _statItem(IconData icon, String label, String value) {
-    return Expanded(
-      child: Column(
-        children: [
-          Icon(icon, size: 18, color: const Color(0xFF22C55E)),
-          const SizedBox(height: 4),
-          Text(value,
-              style: GoogleFonts.outfit(
-                  color: Colors.white,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700)),
-          Text(label,
-              style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.4),
-                  fontSize: 9)),
         ],
       ),
     );
@@ -188,5 +180,47 @@ class _WellnessDashboardWidgetState extends State<WellnessDashboardWidget> {
     if (hour < 17) return '\u{26C5}';
     if (hour < 21) return '\u{1F31F}';
     return '\u{1F319}';
+  }
+}
+
+class _StatItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color color;
+
+  const _StatItem({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Column(
+        children: [
+          Icon(icon,
+              size: LauncherWidgetSpacing.iconMedium, color: color),
+          const SizedBox(height: LauncherWidgetSpacing.tiny),
+          Text(
+            value,
+            style: GoogleFonts.outfit(
+              color: Colors.white,
+              fontSize: LauncherWidgetSpacing.fontSubtitle,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          Text(
+            label,
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.4),
+              fontSize: LauncherWidgetSpacing.fontTiny,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

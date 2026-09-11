@@ -158,7 +158,7 @@ class _PomodoroTimerWidgetState extends State<PomodoroTimerWidget>
             ],
           ),
 
-          const SizedBox(height: LauncherWidgetSpacing.headerSpacing + LauncherWidgetSpacing.tiny),
+          const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
 
           // Timer Ring
           SizedBox(
@@ -212,7 +212,7 @@ class _PomodoroTimerWidgetState extends State<PomodoroTimerWidget>
                       _timeDisplay,
                       style: GoogleFonts.orbitron(
                         color: Colors.white.withValues(alpha: 0.9),
-                        fontSize: LauncherWidgetSpacing.fontLarge + 1,
+                        fontSize: LauncherWidgetSpacing.fontLarge,
                         fontWeight: FontWeight.w700,
                       ),
                     ),

@@ -194,7 +194,8 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
         const SizedBox(height: LauncherWidgetSpacing.large),
         Center(
           child: Icon(Icons.cloud_off_rounded,
-              color: Colors.white.withValues(alpha: 0.35), size: 28),
+              color: Colors.white.withValues(alpha: 0.35),
+              size: LauncherWidgetSpacing.iconContainerLarge),
         ),
         const SizedBox(height: LauncherWidgetSpacing.small),
         Center(
@@ -230,7 +231,7 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
 
   Widget _buildLoading() {
     return SizedBox(
-      height: 110,
+      height: 100,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -238,8 +239,8 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
           const Spacer(),
           Center(
             child: SizedBox(
-              width: 22,
-              height: 22,
+              width: LauncherWidgetSpacing.iconContainerMedium,
+              height: LauncherWidgetSpacing.iconContainerMedium,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
                 valueColor: AlwaysStoppedAnimation(
@@ -264,7 +265,7 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
           child: Icon(
             Icons.bar_chart_rounded,
             color: const Color(0xFFEC4899).withValues(alpha: 0.50),
-            size: 34,
+            size: LauncherWidgetSpacing.iconContainerLarge,
           ),
         ),
         const SizedBox(height: LauncherWidgetSpacing.medium),
@@ -346,7 +347,7 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
             '${_fmtDuration(_data.todayMs)} today',
             style: GoogleFonts.orbitron(
               color: Colors.white.withValues(alpha: 0.85),
-              fontSize: 22,
+              fontSize: LauncherWidgetSpacing.fontLarge,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -466,7 +467,7 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
                     AppIcon(
                       name: app.name,
                       packageName: app.packageName,
-                      size: 18,
+                      size: LauncherWidgetSpacing.iconMedium,
                       borderRadius: 5,
                     ),
                     const SizedBox(width: LauncherWidgetSpacing.small),
@@ -692,7 +693,7 @@ class _GoalPickerSheetState extends State<_GoalPickerSheet> {
             label,
             style: GoogleFonts.orbitron(
               color: const Color(0xFFEC4899),
-              fontSize: 36,
+              fontSize: LauncherWidgetSpacing.fontLarge * 2.25,
               fontWeight: FontWeight.w300,
             ),
           ),
@@ -731,7 +732,8 @@ class _GoalPickerSheetState extends State<_GoalPickerSheet> {
                 child: GestureDetector(
                   onTap: () => Navigator.pop(context),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                        vertical: LauncherWidgetSpacing.medium),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(
                           LauncherWidgetSpacing.radiusLarge),
@@ -759,7 +761,8 @@ class _GoalPickerSheetState extends State<_GoalPickerSheet> {
                     Navigator.pop(context);
                   },
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                        vertical: LauncherWidgetSpacing.medium),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         colors: [

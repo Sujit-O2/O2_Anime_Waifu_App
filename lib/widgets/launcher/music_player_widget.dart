@@ -197,8 +197,8 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
             children: [
               // Album art placeholder
               Container(
-                width: 44,
-                height: 44,
+                width: LauncherWidgetSpacing.iconContainerLarge,
+                height: LauncherWidgetSpacing.iconContainerLarge,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     begin: Alignment.topLeft,
@@ -217,7 +217,7 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
                 child: const Icon(
                   Icons.headphones_rounded,
                   color: Colors.white,
-                  size: 22,
+                  size: LauncherWidgetSpacing.iconLarge,
                 ),
               ),
               const SizedBox(width: LauncherWidgetSpacing.medium),
@@ -254,7 +254,7 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
                 child: Icon(
                   Icons.skip_previous_rounded,
                   color: Colors.white.withValues(alpha: 0.7),
-                  size: 22,
+                  size: LauncherWidgetSpacing.iconLarge,
                 ),
               ),
               const SizedBox(width: LauncherWidgetSpacing.small),
@@ -262,8 +262,8 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
               GestureDetector(
                 onTap: _togglePlay,
                 child: Container(
-                  width: 36,
-                  height: 36,
+                  width: LauncherWidgetSpacing.iconContainerLarge,
+                  height: LauncherWidgetSpacing.iconContainerLarge,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: _isPlaying
@@ -278,7 +278,7 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
                   child: Icon(
                     _isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
                     color: Colors.white,
-                    size: 20,
+                    size: LauncherWidgetSpacing.iconLarge,
                   ),
                 ),
               ),
@@ -289,7 +289,7 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
                 child: Icon(
                   Icons.skip_next_rounded,
                   color: Colors.white.withValues(alpha: 0.7),
-                  size: 22,
+                  size: LauncherWidgetSpacing.iconLarge,
                 ),
               ),
             ],

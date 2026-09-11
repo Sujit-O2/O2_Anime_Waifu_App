@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
 import 'package:anime_waifu/services/utilities_core/weather_service.dart';
-import 'package:anime_waifu/widgets/launcher/launcher_card.dart';
+import 'launcher_widget_spacing.dart';
+import 'premium_glass_card.dart';
 
 class WeatherForecastWidget extends StatefulWidget {
   const WeatherForecastWidget({super.key});
@@ -51,90 +52,82 @@ class _WeatherForecastWidgetState extends State<WeatherForecastWidget>
           return;
         }
         setState(() {
-          _forecast = data.map((d) => WeatherDay(
-            date: DateTime.tryParse(d['date'] as String? ?? '') ?? DateTime.now(),
-            highTemp: d['highTemp'] as int? ?? 25,
-            lowTemp: d['lowTemp'] as int? ?? 15,
-            condition: d['condition'] as String? ?? 'Clear',
-            iconCode: d['iconCode'] as String? ?? '☀️',
-          )).toList();
-          _city = data.isNotEmpty ? (data.first['city'] as String? ?? '') : '';
+          _forecast = data
+              .map((d) => WeatherDay(
+                    date: DateTime.tryParse(d['date'] as String? ?? '') ??
+                        DateTime.now(),
+                    highTemp: d['highTemp'] as int? ?? 25,
+                    lowTemp: d['lowTemp'] as int? ?? 15,
+                    condition: d['condition'] as String? ?? 'Clear',
+                    iconCode: d['iconCode'] as String? ?? '☀️',
+                  ))
+              .toList();
+          _city =
+              data.isNotEmpty ? (data.first['city'] as String? ?? '') : '';
           _isLoading = false;
         });
         _slideController.forward();
       }
     } catch (_) {
-      if (mounted) setState(() {
-        _hasError = true;
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _hasError = true;
+          _isLoading = false;
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return LauncherCard(
-      accentColor: LauncherColors.cyan,
+    return PremiumGlassCard(
+      accentColor: GlassAccents.cyan,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // ── Header ──────────────────────────────────────────────────
           Row(
             children: [
-              Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: LauncherColors.cyan.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Icon(
-                  Icons.wb_sunny_rounded,
-                  color: LauncherColors.cyan.withValues(alpha: 0.8),
-                  size: 13,
+              const Expanded(
+                child: GlassCardHeader(
+                  title: 'Weather',
+                  icon: Icons.wb_sunny_rounded,
+                  accentColor: GlassAccents.cyan,
                 ),
               ),
-              const SizedBox(width: 8),
-              Text(
-                'WEATHER',
-                style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.4),
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2,
-                ),
-              ),
-              if (_city.isNotEmpty) ...[
-                const SizedBox(width: 6),
+              if (_city.isNotEmpty)
                 Text(
                   _city,
                   style: GoogleFonts.outfit(
-                    color: LauncherColors.cyan.withValues(alpha: 0.5),
-                    fontSize: 9,
+                    color: LauncherColors.cyan.withValues(alpha: 0.55),
+                    fontSize: LauncherWidgetSpacing.fontTiny,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-              ],
-              const Spacer(),
-              if (_hasError)
+              if (_hasError) ...[
+                const SizedBox(width: LauncherWidgetSpacing.small),
                 GestureDetector(
                   onTap: _loadWeather,
                   child: Icon(
                     Icons.refresh_rounded,
-                    color: LauncherColors.cyan.withValues(alpha: 0.5),
-                    size: 14,
+                    color: LauncherColors.cyan.withValues(alpha: 0.55),
+                    size: LauncherWidgetSpacing.iconSmall,
                   ),
                 ),
+              ],
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
+
+          // ── Body ─────────────────────────────────────────────────────
           if (_isLoading)
             const SizedBox(
-              height: 80,
+              height: 72,
               child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
             )
           else if (_hasError)
             SizedBox(
-              height: 80,
+              height: 72,
               child: Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -142,14 +135,14 @@ class _WeatherForecastWidgetState extends State<WeatherForecastWidget>
                     Icon(
                       Icons.cloud_off_rounded,
                       color: Colors.white.withValues(alpha: 0.25),
-                      size: 24,
+                      size: LauncherWidgetSpacing.iconLarge,
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: LauncherWidgetSpacing.tiny),
                     Text(
                       'Could not load forecast',
                       style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.35),
-                        fontSize: 10,
+                        fontSize: LauncherWidgetSpacing.fontSmall,
                       ),
                     ),
                   ],
@@ -177,37 +170,57 @@ class _WeatherForecastWidgetState extends State<WeatherForecastWidget>
     );
   }
 
+  static const _weekdays = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
   Widget _buildDayCard(WeatherDay day, int index) {
     final isToday = index == 0;
     return Container(
-      width: 56,
-      margin: const EdgeInsets.only(right: 8),
-      padding: const EdgeInsets.all(8),
+      width: 52,
+      margin: const EdgeInsets.only(right: LauncherWidgetSpacing.small),
+      padding: const EdgeInsets.all(LauncherWidgetSpacing.small),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: isToday ? 0.25 : 0.1),
-        borderRadius: BorderRadius.circular(12),
+        color: Colors.white.withValues(alpha: isToday ? 0.20 : 0.07),
+        borderRadius:
+            BorderRadius.circular(LauncherWidgetSpacing.radiusLarge),
         border: Border.all(
-          color: Colors.white.withValues(alpha: isToday ? 0.4 : 0.2),
+          color: Colors.white.withValues(alpha: isToday ? 0.35 : 0.12),
           width: 0.5,
         ),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
           Text(
-            isToday ? 'Today' : ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'][day.date.weekday],
-            style: GoogleFonts.outfit(fontSize: 9, fontWeight: FontWeight.w600),
+            isToday ? 'Today' : _weekdays[day.date.weekday],
+            style: GoogleFonts.outfit(
+              fontSize: LauncherWidgetSpacing.fontTiny,
+              fontWeight: FontWeight.w600,
+              color: Colors.white.withValues(alpha: isToday ? 0.9 : 0.6),
+            ),
           ),
-          const SizedBox(height: 4),
-          Text(day.iconCode, style: const TextStyle(fontSize: 20, height: 1.2)),
-          const SizedBox(height: 4),
+          const SizedBox(height: LauncherWidgetSpacing.tiny),
+          Text(
+            day.iconCode,
+            style: const TextStyle(
+              fontSize: LauncherWidgetSpacing.fontLarge,
+              height: 1.2,
+            ),
+          ),
+          const SizedBox(height: LauncherWidgetSpacing.tiny),
           Text(
             '${day.highTemp}°',
-            style: GoogleFonts.orbitron(fontSize: 12, fontWeight: FontWeight.w700),
+            style: GoogleFonts.orbitron(
+              fontSize: LauncherWidgetSpacing.fontBody,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+            ),
           ),
           Text(
             '${day.lowTemp}°',
             style: GoogleFonts.orbitron(
-              fontSize: 10,
-              color: Colors.white.withValues(alpha: 0.5),
+              fontSize: LauncherWidgetSpacing.fontSmall,
+              color: Colors.white.withValues(alpha: 0.45),
             ),
           ),
         ],
@@ -222,6 +235,7 @@ class WeatherDay {
   final int lowTemp;
   final String condition;
   final String iconCode;
+
   const WeatherDay({
     required this.date,
     required this.highTemp,
