@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
+import 'launcher_widget_spacing.dart';
 
 /// AnalyticsDashboard — shows widget interaction analytics.
 ///
@@ -100,7 +101,6 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
   }
 
   String _friendlyName(String id) {
-    // Handle suggestion:<text> format
     if (id.startsWith('suggestion:')) return 'Suggestions';
     return _widgetNames[id] ?? id.replaceAll('_', ' ').toUpperCase();
   }
@@ -114,7 +114,13 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
   Widget build(BuildContext context) {
     return PremiumGlassCard(
       accentColor: GlassAccents.pink,
-      child: _isLoading ? _buildLoading() : _buildContent(),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: LauncherWidgetSpacing.cardPaddingHorizontal,
+          vertical: LauncherWidgetSpacing.cardPaddingVertical,
+        ),
+        child: _isLoading ? _buildLoading() : _buildContent(),
+      ),
     );
   }
 
@@ -147,25 +153,26 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Header with total count
+        // Header row with expand toggle
         Row(
           children: [
             Container(
-              width: 28,
-              height: 28,
+              width: LauncherWidgetSpacing.iconContainerMedium,
+              height: LauncherWidgetSpacing.iconContainerMedium,
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
                   colors: [LauncherColors.accent, LauncherColors.secondary],
                 ),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius:
+                    BorderRadius.circular(LauncherWidgetSpacing.radiusSmall),
               ),
               child: const Icon(
                 Icons.analytics_rounded,
                 color: Colors.white,
-                size: 14,
+                size: LauncherWidgetSpacing.iconMedium,
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: LauncherWidgetSpacing.small),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,23 +181,22 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
                     'WIDGET ANALYTICS',
                     style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.3),
-                      fontSize: 10,
+                      fontSize: LauncherWidgetSpacing.fontTiny,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 2,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: LauncherWidgetSpacing.tiny / 2),
                   Text(
                     '${_tapSummary.values.fold(0, (a, b) => a + b)} total interactions',
                     style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.4),
-                      fontSize: 10,
+                      fontSize: LauncherWidgetSpacing.fontSmall,
                     ),
                   ),
                 ],
               ),
             ),
-            // Expand/collapse toggle
             if (_tapSummary.length > 4)
               GestureDetector(
                 onTap: () {
@@ -202,12 +208,12 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
                       ? Icons.keyboard_arrow_up_rounded
                       : Icons.keyboard_arrow_down_rounded,
                   color: Colors.white.withValues(alpha: 0.4),
-                  size: 18,
+                  size: LauncherWidgetSpacing.iconMedium + 2,
                 ),
               ),
           ],
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
 
         // Top widgets bar chart
         ...topWidgets.asMap().entries.map((entry) {
@@ -220,31 +226,31 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
           return AnimatedBuilder(
             animation: _animController,
             builder: (context, _) {
-              // Stagger each bar
               final delay = (idx * 0.15).clamp(0.0, 0.6);
               final progress = Curves.easeOutCubic.transform(
                 ((_animController.value - delay) / (1.0 - delay))
                     .clamp(0.0, 1.0),
               );
               return Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding:
+                    const EdgeInsets.only(bottom: LauncherWidgetSpacing.small),
                 child: Row(
                   children: [
-                    // Widget name
+                    // Widget name label
                     SizedBox(
                       width: 72,
                       child: Text(
                         name,
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.6),
-                          fontSize: 10,
+                          fontSize: LauncherWidgetSpacing.fontSmall,
                           fontWeight: FontWeight.w500,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: LauncherWidgetSpacing.small),
                     // Progress bar
                     Expanded(
                       child: LayoutBuilder(
@@ -253,19 +259,19 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
                             children: [
                               // Background track
                               Container(
-                                height: 16,
+                                height: 14,
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.04),
-                                  borderRadius: BorderRadius.circular(4),
+                                  color:
+                                      Colors.white.withValues(alpha: 0.04),
+                                  borderRadius: BorderRadius.circular(
+                                      LauncherWidgetSpacing.radiusTiny),
                                 ),
                               ),
                               // Filled bar
                               AnimatedContainer(
                                 duration: const Duration(milliseconds: 300),
-                                height: 16,
-                                width: constraints.maxWidth *
-                                    fraction *
-                                    progress,
+                                height: 14,
+                                width: constraints.maxWidth * fraction * progress,
                                 decoration: BoxDecoration(
                                   gradient: LinearGradient(
                                     colors: [
@@ -273,7 +279,8 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
                                       color.withValues(alpha: 0.15),
                                     ],
                                   ),
-                                  borderRadius: BorderRadius.circular(4),
+                                  borderRadius: BorderRadius.circular(
+                                      LauncherWidgetSpacing.radiusTiny),
                                   boxShadow: [
                                     BoxShadow(
                                       color: color.withValues(alpha: 0.2),
@@ -285,15 +292,16 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
                               ),
                               // Count label
                               Positioned(
-                                right: 6,
+                                right: LauncherWidgetSpacing.small - 2,
                                 top: 0,
                                 bottom: 0,
                                 child: Center(
                                   child: Text(
                                     '${item.value}',
                                     style: GoogleFonts.orbitron(
-                                      color: Colors.white.withValues(alpha: 0.6),
-                                      fontSize: 8,
+                                      color:
+                                          Colors.white.withValues(alpha: 0.6),
+                                      fontSize: LauncherWidgetSpacing.fontTiny,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),
@@ -313,7 +321,7 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
 
         // Trend indicator
         if (_recentAnalytics.isNotEmpty) ...[
-          const SizedBox(height: 6),
+          const SizedBox(height: LauncherWidgetSpacing.small - 2),
           _buildTrendIndicator(),
         ],
       ],
@@ -321,7 +329,6 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
   }
 
   Widget _buildTrendIndicator() {
-    // Calculate if usage is trending up or down
     final now = DateTime.now();
     final todayStart = DateTime(now.year, now.month, now.day);
     int todayCount = 0;
@@ -345,11 +352,15 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
         : 0;
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(
+        horizontal: LauncherWidgetSpacing.small + 2,
+        vertical: LauncherWidgetSpacing.tiny + 2,
+      ),
       decoration: BoxDecoration(
         color: (isUp ? LauncherColors.green : LauncherColors.red)
             .withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius:
+            BorderRadius.circular(LauncherWidgetSpacing.radiusSmall),
         border: Border.all(
           color: (isUp ? LauncherColors.green : LauncherColors.red)
               .withValues(alpha: 0.15),
@@ -363,15 +374,15 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
             isUp ? Icons.trending_up_rounded : Icons.trending_down_rounded,
             color: (isUp ? LauncherColors.green : LauncherColors.red)
                 .withValues(alpha: 0.7),
-            size: 12,
+            size: LauncherWidgetSpacing.iconSmall - 1,
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: LauncherWidgetSpacing.tiny),
           Text(
             isUp ? '+$percent% from yesterday' : '$percent% from yesterday',
             style: GoogleFonts.outfit(
               color: (isUp ? LauncherColors.green : LauncherColors.red)
                   .withValues(alpha: 0.7),
-              fontSize: 9,
+              fontSize: LauncherWidgetSpacing.fontTiny,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -390,14 +401,14 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
             Icon(
               Icons.touch_app_rounded,
               color: Colors.white.withValues(alpha: 0.15),
-              size: 24,
+              size: LauncherWidgetSpacing.iconLarge + 4,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: LauncherWidgetSpacing.small),
             Text(
               'Start interacting to see analytics',
               style: GoogleFonts.outfit(
                 color: Colors.white.withValues(alpha: 0.3),
-                fontSize: 11,
+                fontSize: LauncherWidgetSpacing.fontMedium,
               ),
             ),
           ],

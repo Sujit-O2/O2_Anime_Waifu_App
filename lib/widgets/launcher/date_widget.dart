@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'launcher_widget_spacing.dart';
 
 /// Date & time widget — elegant calendar-style date display.
 class DateWidget extends StatelessWidget {
@@ -14,7 +15,10 @@ class DateWidget extends StatelessWidget {
     final suffix = _getDaySuffix(now.day);
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(
+        horizontal: LauncherWidgetSpacing.cardPaddingHorizontal,
+        vertical: LauncherWidgetSpacing.cardPaddingVertical,
+      ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -24,7 +28,8 @@ class DateWidget extends StatelessWidget {
             Colors.white.withValues(alpha: 0.02),
           ],
         ),
-        borderRadius: BorderRadius.circular(18),
+        borderRadius:
+            BorderRadius.circular(LauncherWidgetSpacing.radiusXLarge),
         border: Border.all(
           color: LauncherColors.secondary.withValues(alpha: 0.1),
           width: 0.8,
@@ -44,10 +49,10 @@ class DateWidget extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // Calendar icon with day number
+          // Calendar icon block with abbreviated day + numeric date
           Container(
-            width: 48,
-            height: 48,
+            width: LauncherWidgetSpacing.iconContainerLarge + 12,
+            height: LauncherWidgetSpacing.iconContainerLarge + 12,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
@@ -57,30 +62,37 @@ class DateWidget extends StatelessWidget {
                   LauncherColors.secondaryDeep.withValues(alpha: 0.1),
                 ],
               ),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius:
+                  BorderRadius.circular(LauncherWidgetSpacing.radiusLarge),
             ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
                 Text(
                   dayName.substring(0, 3).toUpperCase(),
                   style: GoogleFonts.outfit(
-                    color: LauncherColors.secondary.withValues(alpha: 0.7),
-                    fontSize: 8,
+                    color:
+                        LauncherColors.secondary.withValues(alpha: 0.7),
+                    fontSize: LauncherWidgetSpacing.fontTiny,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1,
                   ),
                 ),
+                const SizedBox(height: LauncherWidgetSpacing.tiny / 2),
                 Text(
                   '${now.day}',
                   style: GoogleFonts.orbitron(
                     color: Colors.white.withValues(alpha: 0.9),
-                    fontSize: 18,
+                    fontSize: LauncherWidgetSpacing.fontLarge + 2,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: LauncherWidgetSpacing.medium),
+          // Full day name + long-form date
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -88,16 +100,16 @@ class DateWidget extends StatelessWidget {
                 dayName,
                 style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.8),
-                  fontSize: 14,
+                  fontSize: LauncherWidgetSpacing.fontTitle,
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: LauncherWidgetSpacing.tiny),
               Text(
                 '$monthName ${now.day}$suffix, ${now.year}',
                 style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.4),
-                  fontSize: 12,
+                  fontSize: LauncherWidgetSpacing.fontBody,
                 ),
               ),
             ],
@@ -109,16 +121,33 @@ class DateWidget extends StatelessWidget {
 
   String _getDayName(int day) {
     const days = [
-      '', 'Monday', 'Tuesday', 'Wednesday', 'Thursday',
-      'Friday', 'Saturday', 'Sunday',
+      '',
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
     ];
     return days[day];
   }
 
   String _getMonthName(int month) {
     const months = [
-      '', 'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December',
+      '',
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     return months[month];
   }
@@ -126,10 +155,14 @@ class DateWidget extends StatelessWidget {
   String _getDaySuffix(int day) {
     if (day >= 11 && day <= 13) return 'th';
     switch (day % 10) {
-      case 1: return 'st';
-      case 2: return 'nd';
-      case 3: return 'rd';
-      default: return 'th';
+      case 1:
+        return 'st';
+      case 2:
+        return 'nd';
+      case 3:
+        return 'rd';
+      default:
+        return 'th';
     }
   }
 }

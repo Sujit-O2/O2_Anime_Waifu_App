@@ -99,7 +99,7 @@ class _O2MapWidgetState extends State<O2MapWidget>
                 },
                 child: AnimatedBuilder(
                   animation: Listenable.merge([_pulse, _pathProgress]),
-                  builder: (_, __) {
+                  builder: (_, _) {
                     return CustomPaint(
                       painter: _MapPainter(
                         heatmap: widget.showHeatmap

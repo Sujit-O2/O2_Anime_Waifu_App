@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:anime_waifu/services/utilities_core/quote_service.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
+import 'launcher_widget_spacing.dart';
 
 /// DailyQuoteWidget — Shows a random inspirational quote with premium glass UI.
 class DailyQuoteWidget extends StatefulWidget {
@@ -42,30 +43,13 @@ class _DailyQuoteWidgetState extends State<DailyQuoteWidget> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // ── Header ──────────────────────────────────────────────────────
           Row(
             children: [
-              Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: LauncherColors.secondary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Icon(
-                  Icons.format_quote_rounded,
-                  color: LauncherColors.secondary.withValues(alpha: 0.8),
-                  size: 13,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'QUOTE',
-                style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.4),
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2,
-                ),
+              const GlassCardHeader(
+                title: 'Quote',
+                icon: Icons.format_quote_rounded,
+                accentColor: LauncherColors.secondary,
               ),
               const Spacer(),
               GestureDetector(
@@ -74,22 +58,27 @@ class _DailyQuoteWidgetState extends State<DailyQuoteWidget> {
                   Share.share(_currentQuoteText);
                 },
                 child: Container(
-                  width: 24,
-                  height: 24,
+                  width: LauncherWidgetSpacing.iconContainerSmall,
+                  height: LauncherWidgetSpacing.iconContainerSmall,
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.06),
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(
+                      LauncherWidgetSpacing.radiusTiny,
+                    ),
                   ),
                   child: Icon(
                     Icons.share_rounded,
                     color: Colors.white.withValues(alpha: 0.4),
-                    size: 13,
+                    size: LauncherWidgetSpacing.iconSmall,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+
+          const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
+
+          // ── Quote text ───────────────────────────────────────────────────
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 400),
             child: Text(
@@ -97,17 +86,17 @@ class _DailyQuoteWidgetState extends State<DailyQuoteWidget> {
               key: ValueKey(_currentQuoteText),
               style: GoogleFonts.outfit(
                 color: Colors.white.withValues(alpha: 0.8),
-                fontSize: 13,
+                fontSize: LauncherWidgetSpacing.fontSubtitle,
                 fontWeight: FontWeight.w500,
                 height: 1.5,
                 fontStyle: FontStyle.italic,
               ),
             ),
           ),
-          const SizedBox(height: 6),
+
+          const SizedBox(height: LauncherWidgetSpacing.tiny),
         ],
       ),
     );
   }
 }
-

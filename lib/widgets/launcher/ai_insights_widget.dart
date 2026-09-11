@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
+import 'launcher_widget_spacing.dart';
 
 class AIInsightsWidget extends StatefulWidget {
   const AIInsightsWidget({super.key});
@@ -47,8 +48,12 @@ class _AIInsightsWidgetState extends State<AIInsightsWidget>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const GlassCardHeader(title: 'AI INSIGHTS', icon: Icons.psychology_rounded),
-          const SizedBox(height: 12),
+          const GlassCardHeader(
+            title: 'AI INSIGHTS',
+            icon: Icons.psychology_rounded,
+            accentColor: GlassAccents.green,
+          ),
+          const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
           _buildInsightsGrid(),
         ],
       ),
@@ -60,31 +65,74 @@ class _AIInsightsWidgetState extends State<AIInsightsWidget>
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       crossAxisCount: 2,
-      mainAxisSpacing: 8,
-      crossAxisSpacing: 8,
+      mainAxisSpacing: LauncherWidgetSpacing.small,
+      crossAxisSpacing: LauncherWidgetSpacing.small,
       childAspectRatio: 1.3,
       children: [
-        _buildInsightTile(icon: Icons.schedule_rounded, value: '4.2h', label: 'Focus Time', color: LauncherColors.green),
-        _buildInsightTile(icon: Icons.trending_up_rounded, value: '+23%', label: 'Productivity', color: LauncherColors.accent),
-        _buildInsightTile(icon: Icons.notifications_rounded, value: '12', label: 'Smart Filtered', color: LauncherColors.secondary),
-        _buildInsightTile(icon: Icons.chat_rounded, value: '89', label: 'Messages', color: LauncherColors.cyan),
+        _buildInsightTile(
+          icon: Icons.schedule_rounded,
+          value: '4.2h',
+          label: 'Focus Time',
+          color: LauncherColors.green,
+        ),
+        _buildInsightTile(
+          icon: Icons.trending_up_rounded,
+          value: '+23%',
+          label: 'Productivity',
+          color: LauncherColors.accent,
+        ),
+        _buildInsightTile(
+          icon: Icons.notifications_rounded,
+          value: '12',
+          label: 'Smart Filtered',
+          color: LauncherColors.secondary,
+        ),
+        _buildInsightTile(
+          icon: Icons.chat_rounded,
+          value: '89',
+          label: 'Messages',
+          color: LauncherColors.cyan,
+        ),
       ],
     );
   }
 
-  Widget _buildInsightTile({required IconData icon, required String value, required String label, required Color color}) {
+  Widget _buildInsightTile({
+    required IconData icon,
+    required String value,
+    required String label,
+    required Color color,
+  }) {
     return Container(
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(LauncherWidgetSpacing.medium),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 0.5),
+        color: Colors.white.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusLarge),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.12),
+          width: 0.5,
+        ),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-          Icon(icon, color: color, size: 18),
-          const SizedBox(height: 6),
-          Text(value, style: GoogleFonts.orbitron(fontSize: 14, fontWeight: FontWeight.w700)),
-          Text(label, style: GoogleFonts.outfit(fontSize: 9, color: Colors.white.withValues(alpha: 0.5))),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, color: color, size: LauncherWidgetSpacing.iconLarge),
+          const SizedBox(height: LauncherWidgetSpacing.small),
+          Text(
+            value,
+            style: GoogleFonts.orbitron(
+              fontSize: LauncherWidgetSpacing.fontTitle,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          Text(
+            label,
+            style: GoogleFonts.outfit(
+              fontSize: LauncherWidgetSpacing.fontTiny,
+              color: Colors.white.withValues(alpha: 0.5),
+            ),
+          ),
         ],
       ),
     );

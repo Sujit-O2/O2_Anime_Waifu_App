@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'launcher_widget_spacing.dart';
 
 /// MagicEightBall — Interactive fortune/magic 8-ball with premium glass UI.
 class MagicEightBall extends StatefulWidget {
@@ -82,7 +83,10 @@ class _MagicEightBallState extends State<MagicEightBall>
           );
         },
         child: Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.symmetric(
+            horizontal: LauncherWidgetSpacing.cardPaddingHorizontal,
+            vertical: LauncherWidgetSpacing.cardPaddingVertical,
+          ),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
@@ -92,9 +96,9 @@ class _MagicEightBallState extends State<MagicEightBall>
                 Colors.white.withValues(alpha: 0.02),
               ],
             ),
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusXLarge),
             border: Border.all(
-              color: _responseColor.withValues(alpha: 0.1),
+              color: _responseColor.withValues(alpha: 0.10),
               width: 0.8,
             ),
             boxShadow: [
@@ -115,35 +119,37 @@ class _MagicEightBallState extends State<MagicEightBall>
               Row(
                 children: [
                   Container(
-                    width: 22,
-                    height: 22,
+                    width: LauncherWidgetSpacing.iconContainerSmall,
+                    height: LauncherWidgetSpacing.iconContainerSmall,
                     decoration: BoxDecoration(
                       color: _responseColor.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(6),
+                      borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusTiny),
                     ),
-                    child: const Text(
-                      '🎱',
-                      style: TextStyle(fontSize: 13),
+                    child: const Center(
+                      child: Text(
+                        '🎱',
+                        style: TextStyle(fontSize: LauncherWidgetSpacing.iconSmall),
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: LauncherWidgetSpacing.small),
                   Text(
                     'MAGIC 8-BALL',
                     style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.4),
-                      fontSize: 9,
+                      fontSize: LauncherWidgetSpacing.fontTiny,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 2,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
               AnimatedDefaultTextStyle(
                 duration: const Duration(milliseconds: 300),
                 style: GoogleFonts.outfit(
                   color: _responseColor,
-                  fontSize: 13,
+                  fontSize: LauncherWidgetSpacing.fontSubtitle,
                   fontWeight: FontWeight.w600,
                 ),
                 textAlign: TextAlign.center,

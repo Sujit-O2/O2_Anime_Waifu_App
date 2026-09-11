@@ -785,7 +785,7 @@ class _EnhancedTypingIndicatorState extends State<EnhancedTypingIndicator>
           // Animated blush circle with glow
           AnimatedBuilder(
             animation: _blushAnim,
-            builder: (_, __) => Container(
+            builder: (_, _) => Container(
               width: 10,
               height: 10,
               decoration: BoxDecoration(
@@ -806,7 +806,7 @@ class _EnhancedTypingIndicatorState extends State<EnhancedTypingIndicator>
               3,
               (i) => AnimatedBuilder(
                     animation: _dotAnims[i],
-                    builder: (_, __) => Transform.translate(
+                    builder: (_, _) => Transform.translate(
                       offset: Offset(0, _dotAnims[i].value),
                       child: Container(
                         width: 7,
@@ -947,7 +947,7 @@ class _MessageReactionBarState extends State<MessageReactionBar>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _ctrl,
-      builder: (_, __) => Container(
+      builder: (_, _) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         decoration: BoxDecoration(
           color: const Color(0xFF1E1E2E),
@@ -1035,7 +1035,7 @@ class _SurpriseMeButtonState extends State<SurpriseMeButton>
       },
       child: AnimatedBuilder(
         animation: _glowAnim,
-        builder: (_, __) => Container(
+        builder: (_, _) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
@@ -1133,7 +1133,7 @@ class _EmotionStickerBarState extends State<EmotionStickerBar>
     final stickers = EmotionStickerBar.stickersFor(widget.emotion);
     return AnimatedBuilder(
       animation: _ctrl,
-      builder: (_, __) => SingleChildScrollView(
+      builder: (_, _) => SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
           children: List.generate(stickers.length, (i) {

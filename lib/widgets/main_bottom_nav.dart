@@ -219,7 +219,7 @@ class _NavButtonState extends State<_NavButton>
           splashColor: widget.accentColor.withValues(alpha: 0.15),
           child: AnimatedBuilder(
             animation: _ctrl,
-            builder: (_, __) => Column(
+            builder: (_, _) => Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Stack(

@@ -147,7 +147,7 @@ class _HolographicCardState extends State<HolographicCard>
                         child: IgnorePointer(
                           child: AnimatedBuilder(
                             animation: _holoCtrl,
-                            builder: (_, Widget? __) => CustomPaint(
+                            builder: (_, Widget? _) => CustomPaint(
                               painter: _HoloShimmerPainter(
                                 progress: _holoCtrl.value,
                                 colors: widget.holoColors,

@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:anime_waifu/services/utilities_core/news_service.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
+import 'launcher_widget_spacing.dart';
 
 /// NewsHeadlinesWidget — Live news headlines with refresh and open-on-tap.
 ///
@@ -111,7 +112,7 @@ class _NewsHeadlinesWidgetState extends State<NewsHeadlinesWidget>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildHeader(),
-          const SizedBox(height: 12),
+          const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
           if (_isLoading)
             _buildLoadingState()
           else if (_headlines.isEmpty)
@@ -126,38 +127,22 @@ class _NewsHeadlinesWidgetState extends State<NewsHeadlinesWidget>
   Widget _buildHeader() {
     return Row(
       children: [
-        Container(
-          width: 22,
-          height: 22,
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(6),
-          ),
-          child: Icon(
-            Icons.newspaper_rounded,
-            color: Colors.white.withValues(alpha: 0.9),
-            size: 13,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          'HEADLINES',
-          style: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.4),
-            fontSize: 9,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 2,
-          ),
+        const GlassCardHeader(
+          title: 'Headlines',
+          icon: Icons.newspaper_rounded,
+          accentColor: Colors.white,
         ),
         const Spacer(),
         GestureDetector(
           onTap: _loadNews,
           child: AnimatedBuilder(
             animation: _pulseController,
-            builder: (_, __) => Icon(
+            builder: (_, _) => Icon(
               Icons.refresh_rounded,
-              color: Colors.white.withValues(alpha: 0.4 + _pulseController.value * 0.3),
-              size: 16,
+              color: Colors.white.withValues(
+                alpha: 0.4 + _pulseController.value * 0.3,
+              ),
+              size: LauncherWidgetSpacing.iconMedium,
             ),
           ),
         ),
@@ -170,10 +155,12 @@ class _NewsHeadlinesWidgetState extends State<NewsHeadlinesWidget>
       children: List.generate(3, (i) {
         return Container(
           height: 16,
-          margin: const EdgeInsets.only(bottom: 8),
+          margin: const EdgeInsets.only(
+            bottom: LauncherWidgetSpacing.itemSpacing,
+          ),
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.1 + (i / 10)),
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusTiny),
           ),
         );
       }),
@@ -182,21 +169,23 @@ class _NewsHeadlinesWidgetState extends State<NewsHeadlinesWidget>
 
   Widget _buildEmptyState() {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.symmetric(
+        vertical: LauncherWidgetSpacing.small,
+      ),
       child: Row(
         children: [
           Icon(
             Icons.cloud_off_rounded,
             color: Colors.white.withValues(alpha: 0.4),
-            size: 16,
+            size: LauncherWidgetSpacing.iconMedium,
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: LauncherWidgetSpacing.small),
           Expanded(
             child: Text(
               "Couldn't load headlines. Tap refresh to try again.",
               style: GoogleFonts.outfit(
                 color: Colors.white.withValues(alpha: 0.5),
-                fontSize: 11,
+                fontSize: LauncherWidgetSpacing.fontMedium,
               ),
             ),
           ),
@@ -219,24 +208,24 @@ class _NewsHeadlinesWidgetState extends State<NewsHeadlinesWidget>
         );
       },
       child: Column(
-        children: _headlines.map((item) {
-          return _buildHeadlineItem(item);
-        }).toList(),
+        children: _headlines.map(_buildHeadlineItem).toList(),
       ),
     );
   }
 
   Widget _buildHeadlineItem(NewsItem item) {
     final timeAgo = _getTimeAgo(item.publishedAt);
-    
+
     return GestureDetector(
       onTap: () => _openArticle(item),
       child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.all(10),
+        margin: const EdgeInsets.only(
+          bottom: LauncherWidgetSpacing.itemSpacing,
+        ),
+        padding: const EdgeInsets.all(LauncherWidgetSpacing.small + 2),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.08),
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusMedium),
           border: Border.all(
             color: Colors.white.withValues(alpha: 0.12),
             width: 0.5,
@@ -245,16 +234,18 @@ class _NewsHeadlinesWidgetState extends State<NewsHeadlinesWidget>
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Dot indicator
             Container(
               width: 6,
               height: 6,
-              margin: const EdgeInsets.only(top: 6),
+              margin: const EdgeInsets.only(top: 5),
               decoration: const BoxDecoration(
                 color: LauncherColors.accent,
                 shape: BoxShape.circle,
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: LauncherWidgetSpacing.small),
+            // Title + meta
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -263,21 +254,21 @@ class _NewsHeadlinesWidgetState extends State<NewsHeadlinesWidget>
                     item.title,
                     style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.85),
-                      fontSize: 11,
+                      fontSize: LauncherWidgetSpacing.fontMedium,
                       fontWeight: FontWeight.w500,
                       height: 1.3,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: LauncherWidgetSpacing.tiny),
                   Row(
                     children: [
                       Text(
                         item.source,
                         style: GoogleFonts.outfit(
                           color: LauncherColors.accent.withValues(alpha: 0.7),
-                          fontSize: 9,
+                          fontSize: LauncherWidgetSpacing.fontTiny,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -286,7 +277,7 @@ class _NewsHeadlinesWidgetState extends State<NewsHeadlinesWidget>
                         '· $timeAgo',
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.3),
-                          fontSize: 9,
+                          fontSize: LauncherWidgetSpacing.fontTiny,
                         ),
                       ),
                     ],

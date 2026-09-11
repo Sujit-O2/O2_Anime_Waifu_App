@@ -37,7 +37,7 @@ class EmptyChatState extends StatelessWidget {
                 child: Container(
                   decoration: const BoxDecoration(shape: BoxShape.circle, color: LauncherColors.darkSurface),
                   clipBehavior: Clip.antiAlias,
-                  child: Image.asset('assets/img/z2s.jpg', fit: BoxFit.cover, errorBuilder: (_, __, ___) => const Icon(Icons.favorite_rounded, size: 56, color: Colors.pinkAccent)),
+                  child: Image.asset('assets/img/z2s.jpg', fit: BoxFit.cover, errorBuilder: (_, _, _) => const Icon(Icons.favorite_rounded, size: 56, color: Colors.pinkAccent)),
                 ),
               ),
             ),

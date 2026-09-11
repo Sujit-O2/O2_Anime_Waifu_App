@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
 import 'package:anime_waifu/widgets/launcher/app_icon.dart';
+import 'launcher_widget_spacing.dart';
 
 class RecentAppsWidget extends StatefulWidget {
   const RecentAppsWidget({super.key});
@@ -41,7 +42,8 @@ class _RecentAppsWidgetState extends State<RecentAppsWidget>
       final real = await AndroidBridge.instance.getRecentApps(limit: 4);
       if (real.isNotEmpty) {
         _setApps(real
-            .map((a) => _RecentApp(name: a.name, packageName: a.packageName)).toList());
+            .map((a) => _RecentApp(name: a.name, packageName: a.packageName))
+            .toList());
         return;
       }
     } catch (_) {}
@@ -50,10 +52,12 @@ class _RecentAppsWidgetState extends State<RecentAppsWidget>
       final tracked =
           await LauncherMemoryService.instance.getRecentApps(limit: 4);
       if (tracked.isNotEmpty) {
-        _setApps(tracked.map((a) => _RecentApp(
-              name: a['app_name'] ?? a['name'] ?? 'App',
-              packageName: a['package_name'] ?? a['packageName'] ?? '',
-            )).toList());
+        _setApps(tracked
+            .map((a) => _RecentApp(
+                  name: a['app_name'] ?? a['name'] ?? 'App',
+                  packageName: a['package_name'] ?? a['packageName'] ?? '',
+                ))
+            .toList());
         return;
       }
     } catch (_) {}
@@ -80,12 +84,12 @@ class _RecentAppsWidgetState extends State<RecentAppsWidget>
           'RECENT APPS',
           style: GoogleFonts.outfit(
             color: Colors.white.withValues(alpha: 0.3),
-            fontSize: 10,
+            fontSize: LauncherWidgetSpacing.fontSmall,
             fontWeight: FontWeight.w700,
             letterSpacing: 2.5,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
         if (!_loaded)
           const SizedBox(
             height: 64,
@@ -99,7 +103,7 @@ class _RecentAppsWidgetState extends State<RecentAppsWidget>
                 'No recent apps yet',
                 style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.25),
-                  fontSize: 11,
+                  fontSize: LauncherWidgetSpacing.fontMedium,
                 ),
               ),
             ),
@@ -108,7 +112,10 @@ class _RecentAppsWidgetState extends State<RecentAppsWidget>
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: _recentApps.take(4).map((app) {
-              return _RecentAppIcon(name: app.name, packageName: app.packageName);
+              return _RecentAppIcon(
+                name: app.name,
+                packageName: app.packageName,
+              );
             }).toList(),
           ),
       ],
@@ -140,14 +147,14 @@ class _RecentAppIcon extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           AppIcon(name: name, packageName: packageName, size: 48),
-          const SizedBox(height: 6),
+          const SizedBox(height: LauncherWidgetSpacing.small),
           SizedBox(
             width: 56,
             child: Text(
               name,
               style: GoogleFonts.outfit(
                 color: Colors.white.withValues(alpha: 0.5),
-                fontSize: 10,
+                fontSize: LauncherWidgetSpacing.fontSmall,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

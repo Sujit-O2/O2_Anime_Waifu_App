@@ -354,7 +354,7 @@ class _StaticBackgroundLayer extends StatelessWidget {
                     filterQuality: FilterQuality.low,
                     cacheWidth: cacheW,
                     cacheHeight: cacheH,
-                    errorBuilder: (_, __, ___) => Container(
+                    errorBuilder: (_, _, _) => Container(
                       color: const Color(0xFF0A0A1A),
                       child: const Center(
                         child: Icon(Icons.broken_image_outlined,
@@ -373,7 +373,7 @@ class _StaticBackgroundLayer extends StatelessWidget {
                           'assets/gif/background_of_about_section_blurry.gif',
                           fit: BoxFit.cover,
                           filterQuality: FilterQuality.low,
-                          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
                         ),
                       ),
           );

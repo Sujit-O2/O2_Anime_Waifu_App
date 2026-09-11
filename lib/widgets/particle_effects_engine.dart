@@ -281,7 +281,7 @@ class _ParticleEffectsState extends State<ParticleEffects>
                       child: RepaintBoundary(
                         child: AnimatedBuilder(
                           animation: _ctrl,
-                          builder: (_, __) => CustomPaint(
+                          builder: (_, _) => CustomPaint(
                             painter: _ParticleEffectsPainter(
                               particles: _particles,
                               color: color,

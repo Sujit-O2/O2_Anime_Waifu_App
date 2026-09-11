@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/widgets/launcher/launcher_widget_spacing.dart';
 
 /// QuickNotesWidget — Sticky-note style widget with premium glass UI.
 class QuickNotesWidget extends StatefulWidget {
@@ -33,8 +34,8 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
 
   Future<void> _loadNote() async {
     try {
-      final note =
-          await LauncherMemoryService.instance.getPreference('launcher_quick_note');
+      final note = await LauncherMemoryService.instance
+          .getPreference('launcher_quick_note');
       if (note != null && mounted) {
         setState(() {
           _savedNote = note;
@@ -47,7 +48,8 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
   Future<void> _saveNote() async {
     final text = _controller.text.trim();
     if (text.isEmpty) {
-      await LauncherMemoryService.instance.removePreference('launcher_quick_note');
+      await LauncherMemoryService.instance
+          .removePreference('launcher_quick_note');
       setState(() {
         _savedNote = '';
         _hasNote = false;
@@ -55,7 +57,8 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
       });
       return;
     }
-    await LauncherMemoryService.instance.setPreference('launcher_quick_note', text);
+    await LauncherMemoryService.instance
+        .setPreference('launcher_quick_note', text);
     setState(() {
       _savedNote = text;
       _hasNote = true;
@@ -80,30 +83,13 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // ── Header ─────────────────────────────────────────────────────
             Row(
               children: [
-                Container(
-                  width: 22,
-                  height: 22,
-                  decoration: BoxDecoration(
-                    color: LauncherColors.gold.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Icon(
-                    Icons.sticky_note_2_rounded,
-                    color: LauncherColors.gold.withValues(alpha: 0.8),
-                    size: 13,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'QUICK NOTE',
-                  style: GoogleFonts.outfit(
-                    color: Colors.white.withValues(alpha: 0.4),
-                    fontSize: 9,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 2,
-                  ),
+                const GlassCardHeader(
+                  title: 'Quick Note',
+                  icon: Icons.sticky_note_2_rounded,
+                  accentColor: LauncherColors.gold,
                 ),
                 const Spacer(),
                 if (_isEditing || _hasNote)
@@ -118,22 +104,27 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
                       }
                     },
                     child: Container(
-                      width: 24,
-                      height: 24,
+                      width: LauncherWidgetSpacing.iconContainerSmall,
+                      height: LauncherWidgetSpacing.iconContainerSmall,
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.06),
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(
+                          LauncherWidgetSpacing.radiusTiny,
+                        ),
                       ),
                       child: Icon(
                         _isEditing ? Icons.check_rounded : Icons.edit_rounded,
                         color: LauncherColors.gold.withValues(alpha: 0.7),
-                        size: 13,
+                        size: LauncherWidgetSpacing.iconSmall,
                       ),
                     ),
                   ),
               ],
             ),
-            const SizedBox(height: 10),
+
+            const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
+
+            // ── Content area ────────────────────────────────────────────────
             if (_isEditing)
               TextField(
                 controller: _controller,
@@ -141,13 +132,14 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
                 maxLines: null,
                 style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.8),
-                  fontSize: 13,
+                  fontSize: LauncherWidgetSpacing.fontSubtitle,
+                  height: 1.45,
                 ),
                 decoration: InputDecoration(
                   hintText: 'Type a quick note...',
                   hintStyle: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.3),
-                    fontSize: 13,
+                    fontSize: LauncherWidgetSpacing.fontSubtitle,
                   ),
                   border: InputBorder.none,
                   contentPadding: EdgeInsets.zero,
@@ -160,8 +152,8 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
                 _savedNote,
                 style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.7),
-                  fontSize: 13,
-                  height: 1.4,
+                  fontSize: LauncherWidgetSpacing.fontSubtitle,
+                  height: 1.45,
                 ),
               )
             else
@@ -169,7 +161,7 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
                 'Tap to add a note...',
                 style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.25),
-                  fontSize: 13,
+                  fontSize: LauncherWidgetSpacing.fontSubtitle,
                   fontStyle: FontStyle.italic,
                 ),
               ),

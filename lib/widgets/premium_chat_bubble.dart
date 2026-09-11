@@ -208,7 +208,7 @@ class _PremiumChatBubbleState extends State<PremiumChatBubble>
                 ? Image.asset(
                     imagePath,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
+                    errorBuilder: (_, _, _) => Container(
                       height: 200,
                       color: Theme.of(context).cardColor,
                       child: Icon(

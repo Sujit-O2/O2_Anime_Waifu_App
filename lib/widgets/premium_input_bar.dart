@@ -284,6 +284,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
   Widget _buildActionButton(Color accent) {
     final bool showSend = _hasText && !widget.isListening;
     return GestureDetector(
+      key: const ValueKey('chat_input_action_button'),
       behavior: HitTestBehavior.opaque,
       onTap: () {
         HapticFeedback.mediumImpact();
