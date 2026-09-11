@@ -144,7 +144,7 @@ class _RelationshipCoachPageState extends State<RelationshipCoachPage> with Sing
                     ),
                     child: AnimatedBuilder(
                       animation: _pulseCtrl,
-                      builder: (_, __) => Row(mainAxisSize: MainAxisSize.min, children: List.generate(3, (j) => Container(
+                      builder: (_, _) => Row(mainAxisSize: MainAxisSize.min, children: List.generate(3, (j) => Container(
                         width: 6, height: 6,
                         margin: const EdgeInsets.symmetric(horizontal: 2),
                         decoration: BoxDecoration(

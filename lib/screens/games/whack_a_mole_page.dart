@@ -349,7 +349,7 @@ class _WhackAMolePageState extends State<WhackAMolePage>
               if (child.key == const ValueKey('mole')) {
                 return AnimatedBuilder(
                   animation: _moleSpring,
-                  builder: (_, __) => Transform(
+                  builder: (_, _) => Transform(
                     alignment: Alignment.bottomCenter,
                     transform: Matrix4.identity()
                       ..translate(0.0, (1.0 - _moleSpring.value) * 30)

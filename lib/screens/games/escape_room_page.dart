@@ -283,7 +283,7 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
                     if (_timer < 60)
                       AnimatedBuilder(
                         animation: _particleAnim,
-                        builder: (_, __) => CustomPaint(
+                        builder: (_, _) => CustomPaint(
                           painter: _ParticlePainter(progress: _particleAnim.value),
                           size: Size.infinite,
                         ),

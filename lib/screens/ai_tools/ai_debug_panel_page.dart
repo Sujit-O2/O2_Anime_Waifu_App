@@ -293,7 +293,7 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
                 'assets/gif/debug_area.gif',
                 fit: BoxFit.cover,
                 filterQuality: FilterQuality.low,
-                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
               ),
             ),
           ),

@@ -299,7 +299,7 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
                 Image.file(
                   File(memory.imagePath),
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
+                  errorBuilder: (_, _, _) => Container(
                     color: theme.colorScheme.surfaceContainerHighest,
                     child: const Icon(Icons.broken_image, size: 48),
                   ),
@@ -545,7 +545,7 @@ class _MemoryDetailSheetState extends State<_MemoryDetailSheet> {
                 child: Image.file(
                   File(widget.memory.imagePath),
                   fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const Icon(Icons.broken_image, size: 64),
+                  errorBuilder: (_, _, _) => const Icon(Icons.broken_image, size: 64),
                 ),
               ),
             ),

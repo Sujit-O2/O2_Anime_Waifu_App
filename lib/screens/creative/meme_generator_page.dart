@@ -297,7 +297,7 @@ class _MemeGeneratorPageState extends State<MemeGeneratorPage>
                 if (_shareAnimating)
                   AnimatedBuilder(
                     animation: _shareAnimCtrl,
-                    builder: (_, __) {
+                    builder: (_, _) {
                       return CustomPaint(
                         size: const Size(200, 50),
                         painter: _ShareRipplePainter(

@@ -141,7 +141,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
   Widget _buildSwordDisplay() {
     return AnimatedBuilder(
       animation: _swordAnim,
-      builder: (_, __) => Container(
+      builder: (_, _) => Container(
         height: 160,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
@@ -159,7 +159,7 @@ class _FinalJudgmentPageState extends State<FinalJudgmentPage>
           child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
             AnimatedBuilder(
               animation: _executeAnim,
-              builder: (_, __) => Transform.rotate(
+              builder: (_, _) => Transform.rotate(
                 angle: _executing ? _executeAnim.value * -0.5 : 0,
                 child: Icon(
                   Icons.gavel,

@@ -152,7 +152,7 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
               TweenAnimationBuilder<int>(
                 tween: Tween(begin: 0, end: _totalMonthly),
                 duration: const Duration(milliseconds: 600),
-                builder: (_, v, __) => Text('\$$v', style: GoogleFonts.outfit(color: theme.colorScheme.primary, fontSize: 28, fontWeight: FontWeight.w800)),
+                builder: (_, v, _) => Text('\$$v', style: GoogleFonts.outfit(color: theme.colorScheme.primary, fontSize: 28, fontWeight: FontWeight.w800)),
               ),
               Text('Monthly', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
             ],
@@ -164,7 +164,7 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
               TweenAnimationBuilder<int>(
                 tween: Tween(begin: 0, end: _totalYearly),
                 duration: const Duration(milliseconds: 600),
-                builder: (_, v, __) => Text('\$$v', style: GoogleFonts.outfit(color: const Color(0xFFFF0057), fontSize: 28, fontWeight: FontWeight.w800)),
+                builder: (_, v, _) => Text('\$$v', style: GoogleFonts.outfit(color: const Color(0xFFFF0057), fontSize: 28, fontWeight: FontWeight.w800)),
               ),
               Text('Yearly', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
             ],

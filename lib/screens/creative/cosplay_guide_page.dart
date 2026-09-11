@@ -123,10 +123,11 @@ class _CosplayGuidePageState extends State<CosplayGuidePage> {
             ],
           ),
           const SizedBox(height: 12),
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
             children: [
               _infoChip('⚡ ${char['difficulty']}', color, tokens),
-              const SizedBox(width: 8),
               _infoChip('💰 ${char['cost']}', color, tokens),
             ],
           ),
@@ -138,13 +139,16 @@ class _CosplayGuidePageState extends State<CosplayGuidePage> {
             runSpacing: 4,
             children: (char['parts'] as List).map((p) {
               return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
                   color: color.withValues(alpha: 0.1),
                   border: Border.all(color: color.withValues(alpha: 0.2)),
                 ),
-                child: Text(p as String, style: GoogleFonts.outfit(color: color, fontSize: 11)),
+                child: Text(p as String,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.outfit(color: color, fontSize: 10.5, fontWeight: FontWeight.w500)),
               );
             }).toList(),
           ),

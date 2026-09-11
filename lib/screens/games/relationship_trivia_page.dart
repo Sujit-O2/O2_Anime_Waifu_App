@@ -387,10 +387,13 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
                 color: bgColor,
                 border: Border.all(color: borderColor),
               ),
-              child: Row(children: [
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                 Container(
                   width: 28,
                   height: 28,
+                  margin: const EdgeInsets.only(top: 2), // Align with first line of text
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(color: borderColor),

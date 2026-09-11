@@ -166,7 +166,7 @@ class _BerserkerFuryPageState extends State<BerserkerFuryPage>
   Widget _buildCharacterDisplay() {
     return AnimatedBuilder(
       animation: _rageAnim,
-      builder: (_, __) => Container(
+      builder: (_, _) => Container(
         height: 200,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),

@@ -35,7 +35,7 @@ class GameBackdrop extends StatelessWidget {
           Image.asset(asset,
               fit: BoxFit.cover,
               opacity: const AlwaysStoppedAnimation(0.24),
-              errorBuilder: (_, __, ___) => Image.asset(o2GameFallbackAsset,
+              errorBuilder: (_, _, _) => Image.asset(o2GameFallbackAsset,
                   fit: BoxFit.cover,
                   opacity: const AlwaysStoppedAnimation(0.24))),
           DecoratedBox(

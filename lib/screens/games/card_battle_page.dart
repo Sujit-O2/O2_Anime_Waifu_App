@@ -240,7 +240,7 @@ class _CardBattlePageState extends State<CardBattlePage>
           children: [
             AnimatedBuilder(
               animation: _orbCtrl,
-              builder: (_, __) => Transform.scale(
+              builder: (_, _) => Transform.scale(
                 scale: _orbScale.value,
                 child: Container(
                   width: 160,
@@ -259,7 +259,7 @@ class _CardBattlePageState extends State<CardBattlePage>
             ),
             AnimatedBuilder(
               animation: _glowAnim,
-              builder: (_, __) => Container(
+              builder: (_, _) => Container(
                 width: 120,
                 height: 120,
                 decoration: BoxDecoration(

@@ -130,7 +130,7 @@ class _MassResurgencePageState extends State<MassResurgencePage>
   Widget _buildResurgenceDisplay() {
     return AnimatedBuilder(
       animation: _lightAnim,
-      builder: (_, __) => Container(
+      builder: (_, _) => Container(
         height: 180,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),

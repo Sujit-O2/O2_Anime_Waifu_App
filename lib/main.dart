@@ -1,3 +1,4 @@
+import 'package:anime_waifu/services/notifications/fcm_service.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -144,7 +145,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 import 'package:workmanager/workmanager.dart';
 import 'package:anime_waifu/screens/utilities/login_screen.dart';
-import 'package:anime_waifu/screens/utilities/memory_explorer_page.dart';
+
 import 'package:anime_waifu/screens/utilities/profile_setup_page.dart';
 import 'package:anime_waifu/services/launcher/launcher_selection_helper.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
@@ -203,6 +204,12 @@ Future<void> main() async {
   try {
     await Firebase.initializeApp();
     if (kDebugMode) debugPrint('O2TRACE: firebase ok');
+    try {
+      await NotificationService().initialize();
+      if (kDebugMode) debugPrint('O2TRACE: FCM initialized');
+    } catch (fcmError) {
+      if (kDebugMode) debugPrint('O2TRACE: FCM init failed: $fcmError');
+    }
   } catch (e) {
     _firebaseInitFailed = true;
     if (kDebugMode) debugPrint('O2TRACE: firebase failed: $e');
@@ -1530,6 +1537,20 @@ class _ChatHomePageState extends State<ChatHomePage>
           content: Text(forChatImage
               ? 'Chat image updated from gallery.'
               : 'Logo image updated from gallery.'),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
+  Future<void> _pickImageFromFiles({required bool forChatImage}) async {
+    await _sp.pickImageFromFiles(forChatImage: forChatImage);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(forChatImage
+              ? 'Chat image updated from files.'
+              : 'Logo image updated from files.'),
           duration: const Duration(seconds: 2),
         ),
       );
@@ -6661,7 +6682,7 @@ class _AnimatedHeartState extends State<_AnimatedHeart>
     final primary = Theme.of(context).primaryColor;
     return AnimatedBuilder(
       animation: Listenable.merge([_pulseCtrl, _glowCtrl]),
-      builder: (_, __) => Transform.scale(
+      builder: (_, _) => Transform.scale(
         scale: _scaleAnim.value,
         child: Container(
           width: 90,
@@ -6757,7 +6778,7 @@ class _TypingIndicatorState extends State<_TypingIndicator>
         children: List.generate(3, (i) {
           return AnimatedBuilder(
             animation: _anims[i],
-            builder: (_, __) => Transform.translate(
+            builder: (_, _) => Transform.translate(
               offset: Offset(0, _anims[i].value),
               child: Container(
                 width: 7,

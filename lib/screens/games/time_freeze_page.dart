@@ -148,7 +148,7 @@ class _TimeFreezePageState extends State<TimeFreezePage>
         // Clock face
         AnimatedBuilder(
           animation: _clockAnim,
-          builder: (_, __) => Transform.rotate(
+          builder: (_, _) => Transform.rotate(
             angle: _frozen ? 0 : _clockAnim.value * 2 * 3.14159,
             child: Icon(Icons.schedule,
                 size: 80,
@@ -161,7 +161,7 @@ class _TimeFreezePageState extends State<TimeFreezePage>
         if (_frozen)
           AnimatedBuilder(
             animation: _frozenAnim,
-            builder: (_, __) => Container(
+            builder: (_, _) => Container(
               width: 160 * _frozenAnim.value,
               height: 160 * _frozenAnim.value,
               decoration: BoxDecoration(

@@ -180,7 +180,7 @@ class _SnakeGameState extends State<SnakeGamePage> {
         title: TweenAnimationBuilder<int>(
             tween: IntTween(begin: 0, end: _score),
             duration: const Duration(milliseconds: 300),
-            builder: (_, v, __) => Text('Snake — $v pts',
+            builder: (_, v, _) => Text('Snake — $v pts',
                 style: GoogleFonts.outfit(
                     color: Colors.greenAccent, fontWeight: FontWeight.w800))),
         leading: IconButton(

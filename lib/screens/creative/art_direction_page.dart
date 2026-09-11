@@ -167,26 +167,79 @@ class _ArtDirectionPageState extends State<ArtDirectionPage> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text('Projects',
-                    style: Theme.of(context).textTheme.titleMedium),
+                const Text('Projects',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.black87)),
+                const SizedBox(height: 8),
                 ...projects.map((project) => Card(
-                      child: ListTile(
-                        title: Text(project.title),
-                        subtitle:
-                            Text('${project.type.label} • ${project.mood}'),
+                      margin: const EdgeInsets.only(bottom: 8),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 36,
+                              height: 36,
+                              decoration: BoxDecoration(
+                                color: Colors.pink.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Icon(Icons.design_services_rounded, color: Colors.pink, size: 18),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(project.title,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                                  const SizedBox(height: 2),
+                                  Text('${project.type.label} • ${project.mood}',
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(fontSize: 11, color: Colors.black.withValues(alpha: 0.6))),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     )),
                 const SizedBox(height: 16),
-                Text('Palettes',
-                    style: Theme.of(context).textTheme.titleMedium),
+                const Text('Palettes',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Colors.black87)),
+                const SizedBox(height: 8),
                 ...palettes.map((palette) => Card(
-                      child: ListTile(
-                        title: Text(palette.name),
-                        subtitle: Wrap(
-                          spacing: 6,
-                          children: palette.colors
-                              .map((color) => Chip(label: Text(color)))
-                              .toList(),
+                      margin: const EdgeInsets.only(bottom: 8),
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(palette.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 6,
+                              runSpacing: 6,
+                              children: palette.colors
+                                  .map((color) => Chip(
+                                        label: Text(color,
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(fontSize: 11)),
+                                        padding: EdgeInsets.zero,
+                                        visualDensity: VisualDensity.compact,
+                                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                        labelPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+                                      ))
+                                  .toList(),
+                            ),
+                          ],
                         ),
                       ),
                     )),

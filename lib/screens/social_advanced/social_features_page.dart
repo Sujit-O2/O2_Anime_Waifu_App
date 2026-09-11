@@ -133,7 +133,7 @@ class _ScoreCard extends StatelessWidget {
           children: [
             AnimatedBuilder(
               animation: anim,
-              builder: (_, __) => SizedBox(
+              builder: (_, _) => SizedBox(
                 width: 100,
                 height: 100,
                 child: CustomPaint(

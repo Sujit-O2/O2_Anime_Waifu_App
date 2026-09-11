@@ -87,13 +87,18 @@ class _CollaborativeStorytellingPageState
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
       body: NestedScrollView(
-        headerSliverBuilder: (_, __) => [
+        headerSliverBuilder: (_, _) => [
           SliverAppBar(
-            expandedHeight: 140,
+            expandedHeight: 150,
             pinned: true,
+            titleSpacing: 16,
             flexibleSpace: FlexibleSpaceBar(
+              titlePadding: const EdgeInsets.only(left: 16, bottom: 54, right: 16),
+              centerTitle: false,
               title: Text('Collaborative Storytelling',
-                  style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 18)),
               background: Container(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
@@ -104,11 +109,20 @@ class _CollaborativeStorytellingPageState
                 ),
               ),
             ),
-            bottom: TabBar(
-              controller: _tabs,
-              indicatorColor: Colors.white,
-              labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w600),
-              tabs: const [Tab(text: 'Stories'), Tab(text: 'Prompts')],
+            bottom: PreferredSize(
+              preferredSize: const Size.fromHeight(48),
+              child: Container(
+                color: const Color(0xFF4527A0),
+                child: TabBar(
+                  controller: _tabs,
+                  indicatorColor: Colors.white,
+                  indicatorWeight: 3,
+                  labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13),
+                  unselectedLabelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w500, fontSize: 13),
+                  labelPadding: const EdgeInsets.symmetric(horizontal: 12),
+                  tabs: const [Tab(text: 'Stories'), Tab(text: 'Prompts')],
+                ),
+              ),
             ),
           ),
         ],
