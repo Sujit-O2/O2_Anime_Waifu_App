@@ -146,7 +146,7 @@ class VoiceResponseService {
     try {
       await _flutterTts.stop();
       // Detach handlers so a released engine can't call back into us.
-      _flutterTts.setProgressHandler((_, __, ___, ____) {});
+      _flutterTts.setProgressHandler((_, _, _, _) {});
       _flutterTts.setCompletionHandler(() {});
       _flutterTts.setErrorHandler((_) {});
     } catch (e) {

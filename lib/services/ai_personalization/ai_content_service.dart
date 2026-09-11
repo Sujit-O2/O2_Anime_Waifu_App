@@ -1,3 +1,4 @@
+import 'dart:async' show unawaited;
 import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -23,27 +24,45 @@ class AiContentService {
     return _fs.collection('ai_content').doc(uid).collection(collection).doc(_today);
   }
 
+  // In-memory cache to avoid repeated Firestore hits within session
+  static final Map<String, List<dynamic>> _memCache = {};
+
   /// Try to load today's cache. If missing, generate via AI and store.
+  /// Fast path: 1.2s Firestore timeout + 1.8s AI timeout — caller shows local fallback instantly
   static Future<List<dynamic>> _getOrGenerate(
       String collection, String prompt, int count) async {
+    final todayKey = '${collection}_$_today';
+    if (_memCache.containsKey(todayKey) && _memCache[todayKey]!.isNotEmpty) {
+      return _memCache[todayKey]!;
+    }
     final ref = _ref(collection);
     if (ref != null) {
       try {
-        final snap = await ref.get();
+        final snap = await ref.get().timeout(const Duration(milliseconds: 800));
         if (snap.exists) {
           final data = snap.data();
           if (data == null) return [];
           final map = data as Map<String, dynamic>;
           final items = map['items'] as List<dynamic>?;
-          if (items != null && items.isNotEmpty) return items;
+          if (items != null && items.isNotEmpty) {
+            _memCache[todayKey] = items;
+            return items;
+          }
         }
-      } catch (e) { if (kDebugMode) debugPrint('AIContent: $e'); }
+      } catch (e) { if (kDebugMode) debugPrint('AIContent cache miss/timeout: $e'); }
     }
 
-    // Generate via AI
-    final raw = await _api.sendConversation([
-      {'role': 'user', 'content': prompt}
-    ]);
+    // Generate via AI — bounded so UI never waits >2s (page shows local deck)
+    String raw = '';
+    try {
+      raw = await _api.sendConversation([
+        {'role': 'user', 'content': prompt}
+      ]).timeout(const Duration(milliseconds: 1800), onTimeout: () => '[]');
+    } catch (e) {
+      if (kDebugMode) debugPrint('AIContent AI timeout/error: $e');
+      return [];
+    }
+    if (raw.trim().isEmpty || raw.trim() == '[]') return [];
 
     // Strip markdown fences if any
     final cleaned = raw
@@ -70,12 +89,13 @@ class AiContentService {
           .toList();
     }
 
-    // Store to Firestore
-    if (ref != null && items.isNotEmpty) {
-      try {
-        await ref.set({'items': items, 'generatedDate': _today,
-          'createdAt': FieldValue.serverTimestamp()});
-      } catch (e) { if (kDebugMode) debugPrint('AIContent: $e'); }
+    // Store to Firestore & mem cache (fire-and-forget, don't block return)
+    if (items.isNotEmpty) {
+      _memCache[todayKey] = items;
+      if (ref != null) {
+        unawaited(ref.set({'items': items, 'generatedDate': _today,
+          'createdAt': FieldValue.serverTimestamp()}).catchError((e) { if (kDebugMode) debugPrint('AIContent store: $e'); return null; }));
+      }
     }
 
     return items;
