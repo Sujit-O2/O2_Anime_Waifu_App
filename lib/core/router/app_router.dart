@@ -80,9 +80,7 @@ import 'package:anime_waifu/screens/utilities/life_countdown_page.dart';
 import 'package:anime_waifu/screens/games/escape_room_page.dart';
 import 'package:anime_waifu/screens/games/memory_match_page.dart';
 import 'package:anime_waifu/screens/games/whack_a_mole_page.dart';
-import 'package:anime_waifu/screens/ai_advanced/ai_therapist_page.dart';
-import 'package:anime_waifu/screens/ai_advanced/ai_chef_page.dart';
-import 'package:anime_waifu/screens/ai_advanced/ai_fashion_stylist_page.dart';
+
 
 import 'package:anime_waifu/screens/utilities/future_simulation_page.dart';
 import 'package:anime_waifu/screens/utilities/multi_agent_brain_page.dart';
@@ -127,14 +125,7 @@ import 'package:anime_waifu/screens/financial/quick_pay_page.dart';
 import 'package:anime_waifu/screens/wellness_advanced/stress_detection_page.dart';
 import 'package:anime_waifu/screens/wellness_advanced/meditation_guide_page.dart';
 import 'package:anime_waifu/screens/wellness_advanced/sleep_tracking_page.dart';
-import 'package:anime_waifu/screens/memory_ai/enhanced_dream_journal_page.dart';
-import 'package:anime_waifu/screens/memory_ai/emotion_memory_timeline_page.dart';
-import 'package:anime_waifu/screens/ai_advanced/personality_evolution_page.dart';
-import 'package:anime_waifu/screens/ai_advanced/semantic_memory_page.dart';
-import 'package:anime_waifu/screens/ai_advanced/smart_reply_page.dart';
-import 'package:anime_waifu/screens/ai_advanced/ai_copilot_page.dart';
-import 'package:anime_waifu/screens/ai_advanced/voice_emotion_page.dart';
-import 'package:anime_waifu/screens/ai_advanced/self_reflection_page.dart';
+
 import 'package:anime_waifu/screens/utilities/advanced_settings_page.dart';
 import 'package:anime_waifu/screens/utilities/anime_section_page.dart';
 
@@ -677,15 +668,7 @@ class AppRouter {
         AppRouter.stressDetection: (_) => const StressDetectionPage(),
         AppRouter.meditationGuide: (_) => const MeditationGuidePage(),
         AppRouter.sleepTracking: (_) => const SleepTrackingPage(),
-        AppRouter.enhancedDreamJournal: (_) => const EnhancedDreamJournalPage(),
-        AppRouter.emotionMemoryTimeline: (_) =>
-            const EmotionMemoryTimelinePage(),
-        AppRouter.personalityEvolution: (_) => const PersonalityEvolutionPage(),
-        AppRouter.semanticMemory: (_) => const SemanticMemoryPage(),
-        AppRouter.smartReply: (_) => const SmartReplyPage(),
-        AppRouter.aiCopilot: (_) => const AiCopilotPage(),
-        AppRouter.voiceEmotion: (_) => const VoiceEmotionPage(),
-        AppRouter.selfReflection: (_) => const SelfReflectionPage(),
+
         AppRouter.orbitalStrike: (_) => const OrbitalStrikePage(),
         AppRouter.battleCry: (_) => const BattleCryPage(),
         AppRouter.guardianSummon: (_) => const GuardianSummonPage(),
@@ -745,9 +728,7 @@ class AppRouter {
         AppRouter.escapeRoom: (_) => const EscapeRoomPage(),
         AppRouter.memoryMatch: (_) => const MemoryMatchPage(),
         AppRouter.whackAMole: (_) => const WhackAMolePage(),
-        AppRouter.aiTherapist: (_) => const AiTherapistPage(),
-        AppRouter.aiChef: (_) => const AiChefPage(),
-        AppRouter.aiFashionStylist: (_) => const AiFashionStylistPage(),
+
 
         // ── Admin Route Mappings ─────────────────────────────────────────
         AppRouter.crashReporting: (_) => const CrashReportingPage(),
@@ -770,7 +751,7 @@ class AppRouter {
       settings: settings,
       transitionDuration: const Duration(milliseconds: 350),
       reverseTransitionDuration: const Duration(milliseconds: 280),
-      pageBuilder: (context, _, __) => builder(context),
+      pageBuilder: (context, _, _) => builder(context),
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
         // Primary: slide up + fade in
         final curvedAnimation = CurvedAnimation(
