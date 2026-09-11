@@ -58,7 +58,7 @@ class LauncherTopBar extends StatelessWidget {
             // Clock
             AnimatedBuilder(
               animation: colonController,
-              builder: (_, __) {
+              builder: (_, _) {
                 final colonOpacity = 0.4 + colonController.value * 0.6;
                 return RichText(
                   text: TextSpan(

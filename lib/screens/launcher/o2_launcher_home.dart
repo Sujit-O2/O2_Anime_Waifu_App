@@ -168,6 +168,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Hide system navigation bar for true launcher immersion
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _widgetOrder = List.from(_defaultWidgetOrder);
     _scrollController.addListener(_onScrollUpdate);
     _initAnimations();
@@ -383,7 +385,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                   // Moody darken so foreground text stays legible.
                   color: Colors.black.withValues(alpha: 0.32),
                   colorBlendMode: BlendMode.darken,
-                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
                 ),
               ),
             ),
@@ -567,7 +569,6 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     final hourStr = _now.hour.toString().padLeft(2, '0');
     final minStr = _now.minute.toString().padLeft(2, '0');
     final dateStr = '${_now.day}/${_now.month}/${_now.year}';
-    final isNarrow = isNarrowScreen(context);
     final hPad = getHorizontalPadding(context);
 
     return Padding(
@@ -600,10 +601,40 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
             ),
             child: Row(
               children: [
+                // Customize icon — LEFT side, icon only
+                Tooltip(
+                  message: 'Hold & drag any section to rearrange. Tap to customize.',
+                  waitDuration: const Duration(milliseconds: 600),
+                  child: GestureDetector(
+                    onTap: _openCustomizeSheet,
+                    child: Container(
+                      padding: const EdgeInsets.all(7),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            LauncherColors.secondary.withValues(alpha: 0.14),
+                            LauncherColors.accent.withValues(alpha: 0.08),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.08),
+                          width: 0.5,
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.tune_rounded,
+                        color: LauncherColors.secondary,
+                        size: 15,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
                 // Orbitron time with blinking colon
                 AnimatedBuilder(
                   animation: _colonController,
-                  builder: (_, __) {
+                  builder: (_, _) {
                     final colonOpacity = 0.35 + _colonController.value * 0.65;
                     return Row(
                       mainAxisSize: MainAxisSize.min,
@@ -653,6 +684,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                   ),
                 ),
                 const Spacer(),
+                // Battery — RIGHT side
                 if (_batteryInfo.level >= 0) ...[
                   _FrostedPill(
                     child: Row(
@@ -682,6 +714,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                   ),
                   const SizedBox(width: 8),
                 ],
+                // Notification badge
                 if (_notificationCount > 0) ...[
                   GestureDetector(
                     onTap: _openNotifications,
@@ -713,52 +746,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
                 ],
-                Tooltip(
-                  message: 'Hold & drag any section to rearrange. Tap to customize.',
-                  waitDuration: const Duration(milliseconds: 600),
-                  child: GestureDetector(
-                    onTap: _openCustomizeSheet,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            LauncherColors.secondary.withValues(alpha: 0.14),
-                            LauncherColors.accent.withValues(alpha: 0.08),
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.08),
-                          width: 0.5,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.tune_rounded,
-                            color: LauncherColors.secondary,
-                            size: 13,
-                          ),
-                          if (!isNarrow) ...[
-                            const SizedBox(width: 5),
-                            Text(
-                              'Customize',
-                              style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.78),
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
               ],
             ),
           ),
@@ -861,7 +849,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
               // Mic with listening pulse
               AnimatedBuilder(
                 animation: _orbPulseController,
-                builder: (_, __) {
+                builder: (_, _) {
                   final pulse = (math.sin(_orbPulseController.value * 2 * math.pi) + 1) / 2;
                   return Container(
                     width: 32,
@@ -2061,7 +2049,7 @@ class _BentoTileState extends State<_BentoTile> with SingleTickerProviderStateMi
       onTapCancel: () => _pressController.reverse(),
       child: AnimatedBuilder(
         animation: _pressController,
-        builder: (_, __) {
+        builder: (_, _) {
           final t = _pressController.value;
           final scale = 1 - t * 0.04;
           return Transform.scale(
@@ -2197,7 +2185,7 @@ class _BeastConfettiOverlayState extends State<_BeastConfettiOverlay> with Singl
   @override
   void dispose() { _c.dispose(); super.dispose(); }
   @override
-  Widget build(BuildContext context) { return AnimatedBuilder(animation: _c, builder: (_, __) => CustomPaint(painter: _ConfettiPainter(progress: _c.value), size: Size.infinite)); }
+  Widget build(BuildContext context) { return AnimatedBuilder(animation: _c, builder: (_, _) => CustomPaint(painter: _ConfettiPainter(progress: _c.value), size: Size.infinite)); }
 }
 
 class _ConfettiPainter extends CustomPainter {

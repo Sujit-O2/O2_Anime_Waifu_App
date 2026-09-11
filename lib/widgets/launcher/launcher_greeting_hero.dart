@@ -185,7 +185,7 @@ class LauncherGreetingHero extends StatelessWidget {
                             child: Image.asset(
                               'assets/img/z2s.jpg',
                               fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => Container(
+                              errorBuilder: (_, _, _) => Container(
                                 color: LauncherColors.avatarFallback,
                                 child: Icon(
                                   Icons.favorite_rounded,
