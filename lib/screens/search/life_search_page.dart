@@ -89,7 +89,7 @@ class _LifeSearchPageState extends State<LifeSearchPage> {
               ),
             ),
             const SizedBox(height: 8),
-            SizedBox(height: 36, child: ListView.separated(padding: const EdgeInsets.symmetric(horizontal: 16), scrollDirection: Axis.horizontal, physics: const BouncingScrollPhysics(), itemCount: _types.length, separatorBuilder: (_, __) => const SizedBox(width: 8), itemBuilder: (_, i) {
+            SizedBox(height: 36, child: ListView.separated(padding: const EdgeInsets.symmetric(horizontal: 16), scrollDirection: Axis.horizontal, physics: const BouncingScrollPhysics(), itemCount: _types.length, separatorBuilder: (_, _) => const SizedBox(width: 8), itemBuilder: (_, i) {
               final t = _types[i];
               final sel = t == _selectedType;
               return GestureDetector(onTap: () { setState(() => _selectedType = t); _search(); }, child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), decoration: BoxDecoration(color: sel ? accent.withValues(alpha: 0.16) : Colors.white.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(20), border: Border.all(color: sel ? accent.withValues(alpha: 0.28) : Colors.white.withValues(alpha: 0.08))), child: Text(t, style: GoogleFonts.outfit(color: sel ? accent : Colors.white.withValues(alpha: 0.7), fontSize: 12, fontWeight: FontWeight.w600))));

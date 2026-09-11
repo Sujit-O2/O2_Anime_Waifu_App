@@ -13,8 +13,70 @@ class DailyTriviaPage extends StatefulWidget {
 
 class _DailyTriviaPageState extends State<DailyTriviaPage>
     with SingleTickerProviderStateMixin {
-  List<Map<String, dynamic>> _questions = [];
-  bool _loading = true;
+  static const List<Map<String, dynamic>> _fallbackTrivia = [
+    {
+      'q': 'What is Zero Two’s true species?',
+      'options': ['Human', 'Klaxosaur-Princess hybrid', 'Parasite', 'Nines member'],
+      'answer': 'B',
+      'explanation': 'Zero Two is a human-Klaxosaur hybrid — the Klaxosaur Princess’s clone — hence her horns.'
+    },
+    {
+      'q': 'What is Hiro’s code number as a child?',
+      'options': ['016', '002', '015', '666'],
+      'answer': 'A',
+      'explanation': 'Hiro was Code:016 before meeting Zero Two and becoming her darling.'
+    },
+    {
+      'q': 'Which Franxx does Zero Two pilot?',
+      'options': ['Strelizia', 'Delphinium', 'Argentea', 'Genista'],
+      'answer': 'A',
+      'explanation': 'Strelizia — the red, horned Franxx that only she can tame with Hiro.'
+    },
+    {
+      'q': 'What does Zero Two always call Hiro?',
+      'options': ['Senpai', 'Darling', 'Honey', 'Master'],
+      'answer': 'B',
+      'explanation': 'Darling~ is her iconic, possessive love call for Hiro.'
+    },
+    {
+      'q': 'Who leads Squad 13?',
+      'options': ['Nana & Hachi', 'Kokoro', 'Ikuno', 'Futoshi'],
+      'answer': 'A',
+      'explanation': 'Nana and Hachi are the adult caretakers of Squad 13.'
+    },
+    {
+      'q': 'What are the Nines?',
+      'options': ['Elite parasites in black Franxx', 'Klaxosaurs', 'Teachers', 'Kids'],
+      'answer': 'A',
+      'explanation': 'The Nines are elite APE specials in black Franxx, Zero Two’s “siblings”.'
+    },
+    {
+      'q': 'What happens when a male parasite rides with Zero Two without Hiro?',
+      'options': ['Gets stronger', 'Becomes statue-like / drained', 'Falls asleep', 'Turns into Klaxosaur'],
+      'answer': 'B',
+      'explanation': 'Most partners wither — only Hiro can endure her.'
+    },
+    {
+      'q': 'What is the Garden?',
+      'options': ['Hiro’s house', 'Parasite training facility', 'Flower shop', 'Battlefield'],
+      'answer': 'B',
+      'explanation': 'The Garden is where parasites are raised and trained.'
+    },
+    {
+      'q': 'What does VIRM represent?',
+      'options': ['Klaxosaur queen', 'Human resistance', 'Alien hive mind behind APE', 'Plantation AI'],
+      'answer': 'C',
+      'explanation': 'VIRM is the alien collective behind APE, fearing Klaxosaur evolution.'
+    },
+    {
+      'q': 'How does DARLING in the FRANXX end for Zero Two & Hiro?',
+      'options': ['Become teachers', 'Sacrifice to protect Earth, reincarnate later', 'Run away', 'Become Klaxosaur king'],
+      'answer': 'B',
+      'explanation': 'They sacrifice as Strelizia True Apus, then reincarnate as kids and meet again.'
+    },
+  ];
+  List<Map<String, dynamic>> _questions = _fallbackTrivia;
+  final bool _loading = false;
   int _idx = 0;
   int _score = 0;
   bool _answered = false;
@@ -25,27 +87,31 @@ class _DailyTriviaPageState extends State<DailyTriviaPage>
   @override
   void initState() {
     super.initState();
-    _fadeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 350));
-    _load();
+    _fadeCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 320));
+    _fadeCtrl.forward();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refreshFromAi());
+  }
+
+  Future<void> _refreshFromAi() async {
+    try {
+      final list = await AiContentService.getTrivia().timeout(
+        const Duration(seconds: 2),
+        onTimeout: () => _fallbackTrivia,
+      );
+      if (!mounted || list.isEmpty) return;
+      // Keep fallback if AI returns empty or same first question
+      if (list.first['q']?.toString() != _questions.first['q']?.toString() && list.length >= 5) {
+        setState(() => _questions = list);
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('[Trivia] bg refresh failed: $e');
+    }
   }
 
   @override
   void dispose() {
     _fadeCtrl.dispose();
     super.dispose();
-  }
-
-  Future<void> _load() async {
-    try {
-      final list = await AiContentService.getTrivia();
-      if (mounted) {
-        setState(() { _questions = list; _loading = false; });
-        _fadeCtrl.forward();
-      }
-    } catch (e) {
-      if (kDebugMode) debugPrint('[Trivia] _load failed: $e');
-      if (mounted) setState(() => _loading = false);
-    }
   }
 
   void _answer(int idx) {

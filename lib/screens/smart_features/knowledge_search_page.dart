@@ -489,7 +489,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: _sourceFilters.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, index) {
           final filter = _sourceFilters[index];
           final isSelected = _selectedSource == filter;

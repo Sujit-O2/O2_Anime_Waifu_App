@@ -417,7 +417,7 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
         : ListView.separated(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             itemCount: _history.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            separatorBuilder: (_, _) => const SizedBox(height: 8),
             itemBuilder: (_, i) {
               final entry = _history[i];
               final color =
@@ -575,7 +575,7 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
                 onTap: _speechReady ? _toggleListening : null,
                 child: AnimatedBuilder(
                   animation: _pulseCtrl,
-                  builder: (_, __) {
+                  builder: (_, _) {
                     final scale =
                         _isListening ? 1.0 + _pulseCtrl.value * 0.12 : 1.0;
                     final pulseOpacity = _isListening

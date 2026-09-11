@@ -303,7 +303,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
                   ? _buildLoadingState()
                   : AnimatedBuilder(
                       animation: _floatAnim,
-                      builder: (_, __) => Transform.translate(
+                      builder: (_, _) => Transform.translate(
                         offset: Offset(0, _floatAnim.value),
                         child: AnimatedEntry(
                           index: 1,
