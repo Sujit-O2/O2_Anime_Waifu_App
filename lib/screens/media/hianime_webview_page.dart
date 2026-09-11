@@ -170,12 +170,12 @@ class _HiAnimeWebviewPageState extends State<HiAnimeWebviewPage> {
                   ),
                   onWebViewCreated: (controller) =>
                       _webViewController = controller,
-                  onLoadStart: (_, __) {
+                  onLoadStart: (_, _) {
                     if (mounted) {
                       setState(() => _progress = 0);
                     }
                   },
-                  onLoadStop: (_, __) async {
+                  onLoadStop: (_, _) async {
                     if (mounted) {
                       setState(() => _progress = 1);
                     }
@@ -227,7 +227,7 @@ class _HiAnimeWebviewPageState extends State<HiAnimeWebviewPage> {
                     }
                     return NavigationActionPolicy.ALLOW;
                   },
-                  onReceivedServerTrustAuthRequest: (_, __) async {
+                  onReceivedServerTrustAuthRequest: (_, _) async {
                     // SECURITY: Only bypass SSL in debug mode for development
                     if (kDebugMode) {
                       return ServerTrustAuthResponse(

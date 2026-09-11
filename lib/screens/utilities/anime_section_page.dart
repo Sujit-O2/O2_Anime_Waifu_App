@@ -920,9 +920,9 @@ class _AnimeTile extends StatelessWidget {
                               imageUrl: anime.coverUrl,
                               fit: BoxFit.cover,
                               memCacheWidth: 200,
-                              placeholder: (_, __) =>
+                              placeholder: (_, _) =>
                                   Container(color: Colors.grey.shade900),
-                              errorWidget: (_, __, ___) => Container(
+                              errorWidget: (_, _, _) => Container(
                                   color: Colors.grey.shade900,
                                   child: const Icon(Icons.broken_image,
                                       color: Colors.grey)))
