@@ -138,7 +138,7 @@ class _HealthDashboardPageState extends State<HealthDashboardPage>
           const SizedBox(height: 8),
           AnimatedBuilder(
             animation: _scoreAnimCtrl,
-            builder: (_, __) {
+            builder: (_, _) {
               final animProgress = Curves.easeOutCubic.transform(_scoreAnimCtrl.value);
               return SizedBox(
                 width: 110,

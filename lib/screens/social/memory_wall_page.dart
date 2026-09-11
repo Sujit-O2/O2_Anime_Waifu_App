@@ -64,6 +64,25 @@ class _MemoryWallPageState extends State<MemoryWallPage>
     super.dispose();
   }
 
+  String _sanitizeCaption(String raw) {
+    var s = raw.trim();
+    // Fix `["caption"]` or `[caption]` JSON-like strings showing as "[" `lib/screens/social/memory_wall_page.dart:66`
+    if (s.startsWith('[') && s.endsWith(']')) {
+      s = s.substring(1, s.length - 1).trim();
+      // Remove surrounding quotes and brackets from list string
+      s = s.replaceAll(RegExp(r'''^["'\[]+|["'\]]+$'''), '').trim();
+      // If still contains `","` split and take first
+      if (s.contains('","') || s.contains("','")) {
+        s = s.split(RegExp(r'","')).first.trim();
+        s = s.split(RegExp(r"','")).first.trim();
+      }
+    }
+    s = s.replaceAll(RegExp(r'^\[|\]$'), '').trim();
+    s = s.replaceAll('"', '').replaceAll("'", '').trim();
+    if (s.isEmpty || s == '[' || s == ']') return _captions[0];
+    return s;
+  }
+
   Future<void> _loadMemories() async {
     final prefs = PrefsCache.instance;
     final paths = prefs.getStringList('shared_image_paths') ?? <String>[];
@@ -72,11 +91,12 @@ class _MemoryWallPageState extends State<MemoryWallPage>
     for (var i = 0; i < paths.length; i++) {
       final path = paths[i];
       if (await File(path).exists()) {
+        final rawCaption = prefs.getString('image_caption_$i') ??
+            _captions[i % _captions.length];
         memories.add(
           _MemoryItem(
             path: path,
-            caption: prefs.getString('image_caption_$i') ??
-                _captions[i % _captions.length],
+            caption: _sanitizeCaption(rawCaption),
             date: prefs.getString('image_date_$i') ?? '',
           ),
         );
@@ -367,7 +387,7 @@ class _MemoryCard extends StatelessWidget {
               Image.file(
                 File(memory.path),
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
+                errorBuilder: (_, _, _) => Container(
                   color: Colors.white.withValues(alpha: 0.05),
                   child: Center(
                     child:
@@ -437,7 +457,7 @@ class _MemoryDetailPage extends StatelessWidget {
               child: Center(
                 child: Image.file(
                   File(memory.path),
-                  errorBuilder: (_, __, ___) => Icon(
+                  errorBuilder: (_, _, _) => Icon(
                     Icons.broken_image_rounded,
                     color: Colors.white.withValues(alpha: 0.24),
                     size: 80,

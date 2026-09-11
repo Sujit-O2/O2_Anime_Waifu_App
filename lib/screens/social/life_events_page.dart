@@ -80,7 +80,7 @@ class _LifeEventsPageState extends State<LifeEventsPage>
     final days = _data?.daysTogetherTotal ?? 0;
     return AnimatedBuilder(
       animation: _sparkCtrl,
-      builder: (_, __) => Container(
+      builder: (_, _) => Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),

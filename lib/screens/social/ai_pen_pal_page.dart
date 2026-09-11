@@ -198,7 +198,7 @@ class _AiPenPalPageState extends State<AiPenPalPage>
           const SizedBox(width: 8),
           AnimatedBuilder(
             animation: _envelopeCtrl,
-            builder: (_, __) {
+            builder: (_, _) {
               return Transform.scale(
                 scale: 1.0 + _envelopeCtrl.value * 0.08,
                 child: Icon(Icons.mail_outline, color: theme.colorScheme.primary, size: 24),

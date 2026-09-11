@@ -294,7 +294,7 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
 
     return AnimatedBuilder(
       animation: _listAnimCtrl,
-      builder: (_, __) {
+      builder: (_, _) {
         return ListView.builder(
           padding: const EdgeInsets.all(12),
           itemCount: _sortedSongs.length,

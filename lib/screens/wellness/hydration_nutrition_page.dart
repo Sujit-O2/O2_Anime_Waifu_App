@@ -214,7 +214,7 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
                   tween: Tween(begin: 0, end: _waterProgress),
                   duration: const Duration(milliseconds: 700),
                   curve: Curves.easeOutCubic,
-                  builder: (_, v, __) => ClipRRect(
+                  builder: (_, v, _) => ClipRRect(
                     borderRadius: BorderRadius.circular(6),
                     child: LinearProgressIndicator(value: v, backgroundColor: tokens.outline, valueColor: AlwaysStoppedAnimation(theme.colorScheme.primary), minHeight: 10),
                   ),
@@ -329,7 +329,7 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
                   tween: Tween(begin: 0, end: _calProgress),
                   duration: const Duration(milliseconds: 700),
                   curve: Curves.easeOutCubic,
-                  builder: (_, v, __) => ClipRRect(
+                  builder: (_, v, _) => ClipRRect(
                     borderRadius: BorderRadius.circular(6),
                     child: LinearProgressIndicator(value: v, backgroundColor: tokens.outline, valueColor: AlwaysStoppedAnimation(theme.colorScheme.secondary), minHeight: 10),
                   ),

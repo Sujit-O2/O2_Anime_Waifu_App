@@ -360,7 +360,7 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                         ...List.generate(3, (i) {
                           return AnimatedBuilder(
                             animation: _expand,
-                            builder: (_, __) => Container(
+                            builder: (_, _) => Container(
                               width: 160 + (i * 30) + (_expand.value * 40),
                               height: 160 + (i * 30) + (_expand.value * 40),
                               decoration: BoxDecoration(
@@ -373,7 +373,7 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
                         }),
                         AnimatedBuilder(
                           animation: _expand,
-                          builder: (_, __) => Container(
+                          builder: (_, _) => Container(
                             width: 150 + (_expand.value * 40),
                             height: 150 + (_expand.value * 40),
                             decoration: BoxDecoration(

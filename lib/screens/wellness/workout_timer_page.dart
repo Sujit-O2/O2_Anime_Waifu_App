@@ -165,7 +165,7 @@ class _WorkoutTimerPageState extends State<WorkoutTimerPage>
       child: Center(
         child: AnimatedBuilder(
           animation: _pulseCtrl,
-          builder: (_, __) {
+          builder: (_, _) {
             final activeColor = isWork ? theme.colorScheme.primary : const Color(0xFF4CAF50);
             return Container(
               width: 200,

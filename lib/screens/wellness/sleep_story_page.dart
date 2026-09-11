@@ -214,7 +214,7 @@ class _SleepStoryPageState extends State<SleepStoryPage>
   Widget _buildStarBackground(AppDesignTokens tokens) {
     return AnimatedBuilder(
       animation: _starCtrl,
-      builder: (_, __) {
+      builder: (_, _) {
         return CustomPaint(
           size: Size.infinite,
           painter: _StarPainter(progress: _starCtrl.value),
@@ -243,7 +243,7 @@ class _SleepStoryPageState extends State<SleepStoryPage>
           child: Center(
             child: AnimatedBuilder(
               animation: _breathCtrl,
-              builder: (_, __) {
+              builder: (_, _) {
                 final scale = 1.0 + sin(_breathCtrl.value * pi * 2) * 0.15;
                 final floatY = sin(_breathCtrl.value * pi * 2) * 8;
                 return Transform.translate(
@@ -282,7 +282,7 @@ class _SleepStoryPageState extends State<SleepStoryPage>
           padding: const EdgeInsets.symmetric(horizontal: 32),
           child: AnimatedBuilder(
             animation: _breathCtrl,
-            builder: (_, __) {
+            builder: (_, _) {
               return Container(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),

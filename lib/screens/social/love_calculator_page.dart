@@ -153,7 +153,7 @@ class _LoveCalculatorPageState extends State<LoveCalculatorPage>
   Widget _buildPulsingEmoji(AppDesignTokens tokens) {
     return AnimatedBuilder(
       animation: _glowCtrl,
-      builder: (_, __) {
+      builder: (_, _) {
         final glowSize = 28.0 + _glowCtrl.value * 8.0;
         return Container(
           width: glowSize + 12,
@@ -200,7 +200,7 @@ class _LoveCalculatorPageState extends State<LoveCalculatorPage>
         if (_particles.isNotEmpty) _buildParticles(color),
         AnimatedBuilder(
           animation: _animCtrl,
-          builder: (_, __) {
+          builder: (_, _) {
             final scale = Curves.easeOutBack.transform(_animCtrl.value);
             return Transform.scale(
               scale: scale,
@@ -216,7 +216,7 @@ class _LoveCalculatorPageState extends State<LoveCalculatorPage>
                         children: [
                           AnimatedBuilder(
                             animation: _glowCtrl,
-                            builder: (_, __) => Container(
+                            builder: (_, _) => Container(
                               width: 140 + _glowCtrl.value * 8,
                               height: 140 + _glowCtrl.value * 8,
                               decoration: BoxDecoration(
@@ -282,7 +282,7 @@ class _LoveCalculatorPageState extends State<LoveCalculatorPage>
   Widget _buildParticles(Color color) {
     return AnimatedBuilder(
       animation: _particleCtrl,
-      builder: (_, __) {
+      builder: (_, _) {
         return SizedBox(
           height: 300,
           child: Stack(

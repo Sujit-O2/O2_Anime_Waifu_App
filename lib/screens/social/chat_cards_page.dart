@@ -182,7 +182,7 @@ class _ChatCardsPageState extends State<ChatCardsPage>
 
           return AnimatedBuilder(
             animation: _staggerCtrl,
-            builder: (_, __) {
+            builder: (_, _) {
               return Transform.translate(
                 offset: Offset(slideOffset, 0),
                 child: Opacity(

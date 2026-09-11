@@ -222,7 +222,7 @@ class _StudyTimerPageState extends State<StudyTimerPage> with TickerProviderStat
               ),
               AnimatedBuilder(
                 animation: _pulseCtrl,
-                builder: (_, __) => Container(
+                builder: (_, _) => Container(
                   width: 170, height: 170,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
