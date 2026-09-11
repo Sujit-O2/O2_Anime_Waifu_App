@@ -1,3 +1,4 @@
+// ignore_for_file: unused_import
 import 'dart:math';
 
 import 'package:anime_waifu/config/app_themes.dart';
@@ -1189,99 +1190,6 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
           ],
         ),
 
-        // ── 🧠 MEMORY & AI ───────────────────────────────────────────────
-        _HubCategory(
-          title: 'Memory & AI',
-          emoji: '🧠',
-          description: 'Enhanced memory features and AI-powered intelligence',
-          color: Colors.deepPurple.shade700,
-          items: [
-            _HubItem(
-                label: 'Voice Clone Training',
-                icon: Icons.record_voice_over_rounded,
-                builder: (_) => const VoiceCloneTrainingPage()),
-            _HubItem(
-                label: 'Dream Journal',
-                icon: Icons.nightlight_round,
-                builder: (_) => const EnhancedDreamJournalPage()),
-            _HubItem(
-                label: 'Smart Photo Memory',
-                icon: Icons.photo_camera_rounded,
-                builder: (_) => const SmartPhotoMemoryPage()),
-            _HubItem(
-                label: 'Conversation Bookmarks',
-                icon: Icons.bookmark_rounded,
-                builder: (_) => const ConversationBookmarksPage()),
-            _HubItem(
-                label: 'Emotion Timeline',
-                icon: Icons.timeline_rounded,
-                builder: (_) => const EmotionMemoryTimelinePage()),
-          ],
-        ),
-
-        // ── 🤖 AI ADVANCED ───────────────────────────────────────────────
-        _HubCategory(
-          title: 'AI Advanced',
-          emoji: '🤖',
-          description:
-              'Cutting-edge AI features for personality, memory, and intelligence',
-          color: Colors.purple.shade700,
-          items: [
-            _HubItem(
-                label: 'Personality Evolution',
-                icon: Icons.trending_up_rounded,
-                builder: (_) => const PersonalityEvolutionPage()),
-            _HubItem(
-                label: 'Semantic Memory',
-                icon: Icons.memory_rounded,
-                builder: (_) => const SemanticMemoryPage()),
-            _HubItem(
-                label: 'Conversation Modes',
-                icon: Icons.chat_rounded,
-                builder: (_) => const ConversationModePage()),
-            _HubItem(
-                label: 'Emotional Memory',
-                icon: Icons.favorite_rounded,
-                builder: (_) => const EmotionalMemoryPage()),
-            _HubItem(
-                label: 'Smart Reply',
-                icon: Icons.smart_button_rounded,
-                builder: (_) => const SmartReplyPage()),
-            _HubItem(
-                label: 'Enhanced Memory',
-                icon: Icons.enhance_photo_translate_rounded,
-                builder: (_) => const EnhancedMemoryPage()),
-            _HubItem(
-                label: 'AI Copilot',
-                icon: Icons.assistant_rounded,
-                builder: (_) => const AiCopilotPage()),
-            _HubItem(
-                label: 'Alter Ego Personas',
-                icon: Icons.person_rounded,
-                builder: (_) => const AlterEgoPage()),
-            _HubItem(
-                label: 'Voice Emotion',
-                icon: Icons.mic_rounded,
-                builder: (_) => const VoiceEmotionPage()),
-            _HubItem(
-                label: 'AI Content Generator',
-                icon: Icons.create_rounded,
-                builder: (_) => const AiContentPage()),
-            _HubItem(
-                label: 'Emotional AI',
-                icon: Icons.psychology_rounded,
-                builder: (_) => const EmotionalAiPage()),
-            _HubItem(
-                label: 'Emotional Recovery',
-                icon: Icons.healing_rounded,
-                builder: (_) => const EmotionalRecoveryPage()),
-            _HubItem(
-                label: 'Self Reflection',
-                icon: Icons.self_improvement_rounded,
-                builder: (_) => const SelfReflectionPage()),
-          ],
-        ),
-
         // ── 👥 SOCIAL ADVANCED ───────────────────────────────────────────
         _HubCategory(
           title: 'Social Advanced',
@@ -1384,7 +1292,7 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
           // Sakura background
           AnimatedBuilder(
             animation: _sakuraCtrl,
-            builder: (_, __) => CustomPaint(
+            builder: (_, _) => CustomPaint(
               painter: _SakuraPainter(_sakuraCtrl.value * 2 * pi, _petals),
               child: const SizedBox.expand(),
             ),
