@@ -396,7 +396,7 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
                     padding: const EdgeInsets.symmetric(
                         horizontal: 20, vertical: 16),
                     itemCount: ambientScenes.length,
-                    separatorBuilder: (_, __) =>
+                    separatorBuilder: (_, _) =>
                         const SizedBox(width: 14),
                     itemBuilder: (_, i) {
                       final s = ambientScenes[i];

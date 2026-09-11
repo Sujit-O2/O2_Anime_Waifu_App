@@ -46,10 +46,10 @@ class _FileIntelligencePageState extends State<FileIntelligencePage> {
 
   void _pickAndAnalyze() async {
     try {
-      final result = await FilePicker.pickFiles(type: FileType.any);
-      if (result == null || result.files.isEmpty) return;
+      final picked = await FilePicker.pickFile(type: FileType.any);
+      if (picked == null || picked.path == null) return;
 
-      final file = File(result.files.single.path!);
+      final file = File(picked.path!);
       final path = file.path;
       final sizeMb = file.lengthSync() / (1024 * 1024);
 

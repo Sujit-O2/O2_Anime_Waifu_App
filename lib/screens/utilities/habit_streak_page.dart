@@ -181,7 +181,7 @@ class _HabitStreakPageState extends State<HabitStreakPage>
     final totalStreak = _habits.fold(0, (sum, h) => sum + (h['streak'] as int));
     return AnimatedBuilder(
       animation: _shimmerCtrl,
-      builder: (_, __) {
+      builder: (_, _) {
         return GlassCard(
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Container(

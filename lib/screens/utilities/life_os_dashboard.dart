@@ -439,7 +439,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
   Widget _buildHeroCard() {
     return AnimatedBuilder(
       animation: _breathAnim,
-      builder: (_, __) => Container(
+      builder: (_, _) => Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
@@ -833,7 +833,7 @@ class _ShimmerTextState extends State<_ShimmerText>
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
         animation: _anim,
-        builder: (_, __) => Column(
+        builder: (_, _) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(height: 12, width: double.infinity,

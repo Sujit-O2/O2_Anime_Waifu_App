@@ -121,6 +121,8 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
     _recentActivityTexts.add('😴 Sleep: ${_sleepHours.toStringAsFixed(1)}h last night');
     if (_recentActivityTexts.isEmpty) _recentActivityTexts.add('📊 Start tracking to see activity here');
 
+    if (mounted) setState(() {});
+
 
   }
 
@@ -299,7 +301,7 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
   Widget _buildLifeScoreRing() {
     return AnimatedBuilder(
       animation: Listenable.merge([_scoreCtrl, _glowCtrl]),
-      builder: (_, __) {
+      builder: (_, _) {
         final score = _scoreCtrl.value * _lifeScore;
         final glowIntensity = 0.3 + _glowCtrl.value * 0.2;
         final scoreColor = _scoreColor(score);
@@ -542,7 +544,7 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: achievements.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (_, i) {
               final a = achievements[i];
               return Container(
@@ -685,7 +687,7 @@ class _StatCardState extends State<_StatCard>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _ctrl,
-      builder: (_, __) {
+      builder: (_, _) {
         final value = widget.stat.value * _progress.value;
 
         return Container(

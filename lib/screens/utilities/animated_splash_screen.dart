@@ -131,7 +131,7 @@ Future<void>.delayed(const Duration(milliseconds: 2800), () {
           ),
           AnimatedBuilder(
             animation: _particleCtrl,
-            builder: (_, __) => CustomPaint(
+            builder: (_, _) => CustomPaint(
               size: MediaQuery.sizeOf(context),
               painter: _SplashParticlePainter(
                 particles: _particles,
@@ -146,7 +146,7 @@ Future<void>.delayed(const Duration(milliseconds: 2800), () {
           Center(
             child: AnimatedBuilder(
               animation: _logoCtrl,
-              builder: (_, __) => Opacity(
+              builder: (_, _) => Opacity(
                 opacity: _logoOpacity.value,
                 child: Transform.scale(
                   scale: _logoScale.value,
@@ -176,7 +176,7 @@ Future<void>.delayed(const Duration(milliseconds: 2800), () {
                             'assets/gif/add_incircular_mode_app_oppening style.gif',
                             fit: BoxFit.cover,
                             filterQuality: FilterQuality.low,
-                            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                            errorBuilder: (_, _, _) => const SizedBox.shrink(),
                           ),
                         ),
                       ),
@@ -223,7 +223,7 @@ Future<void>.delayed(const Duration(milliseconds: 2800), () {
             right: 0,
             child: AnimatedBuilder(
               animation: _logoCtrl,
-              builder: (_, __) => Opacity(
+              builder: (_, _) => Opacity(
                 opacity: (_logoCtrl.value * 1.5).clamp(0.0, 0.7),
                 child: Column(
                   children: [
@@ -234,7 +234,7 @@ Future<void>.delayed(const Duration(milliseconds: 2800), () {
                         'assets/gif/add_incircular_mode_app_oppening style.gif',
                         fit: BoxFit.cover,
                         filterQuality: FilterQuality.low,
-                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
                       ),
                     ),
                     const SizedBox(height: 10),

@@ -232,7 +232,7 @@ extension _MainDevConfigExtension on _ChatHomePageState {
               'assets/img/z12.jpg',
               fit: BoxFit.cover,
               alignment: Alignment.topCenter,
-              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
             ),
             Container(
               decoration: BoxDecoration(

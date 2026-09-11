@@ -364,7 +364,7 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
                           children: [
                           AnimatedBuilder(
                               animation: _floatCtrl,
-                              builder: (_, __) => Transform.translate(
+                              builder: (_, _) => Transform.translate(
                                     offset: Offset(0, -8 * _floatCtrl.value),
                                     child: const Text('📜',
                                         style: TextStyle(fontSize: 64)),

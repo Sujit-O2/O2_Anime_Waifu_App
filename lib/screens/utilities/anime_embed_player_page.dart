@@ -120,17 +120,17 @@ class _AnimeEmbedPlayerPageState extends State<AnimeEmbedPlayerPage> {
             onWebViewCreated: (InAppWebViewController controller) {
               _wvc = controller;
             },
-            onLoadStart: (_, __) {
+            onLoadStart: (_, _) {
               if (mounted) {
                 setState(() => _loading = true);
               }
             },
-            onLoadStop: (_, __) {
+            onLoadStop: (_, _) {
               if (mounted) {
                 setState(() => _loading = false);
               }
             },
-            onReceivedError: (_, __, ___) {
+            onReceivedError: (_, _, _) {
               _tryNextHost();
             },
           ),

@@ -202,7 +202,7 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: AnimatedBuilder(
                 animation: Listenable.merge([_shakeAnim, _glowAnim]),
-                builder: (_, __) {
+                builder: (_, _) {
                   return Transform.translate(
                     offset: Offset(_shakeAnim.value, 0),
                     child: Container(

@@ -102,7 +102,7 @@ class _LifeCountdownPageState extends State<LifeCountdownPage>
                   child: IgnorePointer(
                     child: AnimatedBuilder(
                       animation: _confettiCtrl,
-                      builder: (_, __) => CustomPaint(
+                      builder: (_, _) => CustomPaint(
                         painter: _ConfettiPainter(particles: _particles, progress: _confettiCtrl.value),
                       ),
                     ),
@@ -152,7 +152,7 @@ class _LifeCountdownPageState extends State<LifeCountdownPage>
   Widget _buildTimerDisplay(AppDesignTokens tokens, ThemeData theme, int d, int h, int m, int s) {
     return AnimatedBuilder(
       animation: Listenable.merge([_pulseCtrl, _ringCtrl]),
-      builder: (_, __) {
+      builder: (_, _) {
         final pulseValue = _pulseCtrl.value;
         final ringValue = _ringCtrl.value;
         final totalSeconds = d * 86400 + h * 3600 + m * 60 + s;
@@ -213,7 +213,7 @@ class _LifeCountdownPageState extends State<LifeCountdownPage>
           tween: Tween(begin: 0, end: value),
           duration: const Duration(milliseconds: 600),
           curve: Curves.easeOutCubic,
-          builder: (_, v, __) => Text(
+          builder: (_, v, _) => Text(
             v.toString().padLeft(2, '0'),
             style: GoogleFonts.outfit(color: color, fontSize: 36, fontWeight: FontWeight.w900),
           ),

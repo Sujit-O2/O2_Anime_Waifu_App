@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/screens/media/book_reader_page.dart';
 import 'package:anime_waifu/widgets/app_cached_image.dart';
 
 import 'package:flutter/services.dart';
@@ -55,10 +56,25 @@ class _BookRecommenderPageState extends State<BookRecommenderPage>
     });
     _fadeCtrl.reset();
     try {
-      final results =
-          await FreeApisService.instance.searchBooks(query, limit: 10);
+      // Merge 3 free sources for max free-to-read coverage `lib/services/anime_media/free_apis_service.dart:309`
+      final results = await Future.wait([
+        FreeApisService.instance.searchBooks(query, limit: 8),
+        FreeApisService.instance.searchGutenbergBooks(query, limit: 8),
+        FreeApisService.instance.searchGoogleBooks(query, limit: 8),
+      ]).timeout(const Duration(seconds: 8), onTimeout: () => [<Map<String, dynamic>>[], <Map<String, dynamic>>[], <Map<String, dynamic>>[]]);
+      final merged = <Map<String, dynamic>>[...results[0], ...results[1], ...results[2]];
+      // Deduplicate by title+author, keep first (OpenLibrary preferred for full read)
+      final seen = <String>{};
+      final deduped = <Map<String, dynamic>>[];
+      for (final b in merged) {
+        final key = '${b['title']}_${b['author']}'.toLowerCase();
+        if (!seen.contains(key)) {
+          seen.add(key);
+          deduped.add(b);
+        }
+      }
       if (mounted) {
-        setState(() => _books = results);
+        setState(() => _books = deduped.take(20).toList());
         _fadeCtrl.forward();
         AffectionService.instance.addPoints(1);
       }
@@ -208,6 +224,9 @@ class _BookRecommenderPageState extends State<BookRecommenderPage>
   }
 
   Widget _buildBookCard(Map<String, dynamic> book) {
+    final readUrl = book['readUrl']?.toString();
+    final readLabel = book['readLabel']?.toString() ?? 'Read';
+    final canRead = readUrl != null && readUrl.isNotEmpty;
     return GestureDetector(
       onTap: () => HapticFeedback.selectionClick(),
       child: GlassCard(
@@ -215,22 +234,25 @@ class _BookRecommenderPageState extends State<BookRecommenderPage>
         padding: const EdgeInsets.all(14),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           // Cover
-          Container(
-            width: 64,
-            height: 90,
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
-            clipBehavior: Clip.antiAlias,
-            child: book['cover'] != null
-                ? AppCachedImage(
-                    url: book['cover'],
-                    width: double.infinity,
-                    height: double.infinity,
-                    fit: BoxFit.cover)
-                : Container(
-                    color: Colors.amberAccent.withValues(alpha: 0.1),
-                    child: const Center(
-                        child: Text('📖', style: TextStyle(fontSize: 28))),
-                  ),
+          GestureDetector(
+            onTap: canRead ? () => _openReader(book) : null,
+            child: Container(
+              width: 64,
+              height: 90,
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
+              clipBehavior: Clip.antiAlias,
+              child: book['cover'] != null
+                  ? AppCachedImage(
+                      url: book['cover'],
+                      width: double.infinity,
+                      height: double.infinity,
+                      fit: BoxFit.cover)
+                  : Container(
+                      color: Colors.amberAccent.withValues(alpha: 0.1),
+                      child: const Center(
+                          child: Text('📖', style: TextStyle(fontSize: 28))),
+                    ),
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -281,11 +303,77 @@ class _BookRecommenderPageState extends State<BookRecommenderPage>
                       .toList(),
                 ),
               ],
+              const SizedBox(height: 8),
+              Row(children: [
+                if (canRead)
+                  GestureDetector(
+                    onTap: () => _openReader(book),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.amberAccent.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.amberAccent.withValues(alpha: 0.28)),
+                      ),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        const Icon(Icons.menu_book_rounded, color: Colors.amberAccent, size: 14),
+                        const SizedBox(width: 4),
+                        Text(readLabel, style: GoogleFonts.outfit(color: Colors.amberAccent, fontSize: 11, fontWeight: FontWeight.w800)),
+                      ]),
+                    ),
+                  ),
+                const SizedBox(width: 8),
+                GestureDetector(
+                  onTap: () => _openDetails(book),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.white12)),
+                    child: Text('Details', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 11, fontWeight: FontWeight.w600)),
+                  ),
+                ),
+              ]),
             ]),
           ),
         ]),
       ),
     );
+  }
+
+  void _openReader(Map<String, dynamic> book) {
+    final url = book['readUrl']?.toString();
+    if (url == null || url.isEmpty) {
+      HapticFeedback.lightImpact();
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('No free copy found — try Gutenberg search', style: GoogleFonts.outfit()), backgroundColor: Colors.orangeAccent));
+      return;
+    }
+    HapticFeedback.mediumImpact();
+    Navigator.push(context, MaterialPageRoute(builder: (_) => BookReaderPage(readUrl: url, title: book['title']?.toString() ?? 'Reader', readLabel: book['readLabel']?.toString() ?? 'Reader')));
+  }
+
+  void _openDetails(Map<String, dynamic> book) {
+    showModalBottomSheet(context: context, backgroundColor: Colors.transparent, builder: (ctx) => Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: const Color(0xFF1A0A2E), borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.white.withValues(alpha: 0.08))),
+      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Container(width: 36, height: 4, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(2))),
+        const SizedBox(height: 12),
+        Text(book['title']?.toString() ?? '', style: GoogleFonts.outfit(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
+        Text('by ${book['author']}', style: GoogleFonts.outfit(color: Colors.amberAccent, fontSize: 12)),
+        const SizedBox(height: 10),
+        Text('Free APIs: OpenLibrary (archive.org/stream) streams full books when ia present; Gutenberg (gutendex.com) always free; Google Books preview. Tap Read to stream in-app via BookReader.', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.55), fontSize: 11, height: 1.4)),
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(child: _sheetBtn(icon: Icons.menu_book_rounded, label: 'Read Now', color: Colors.amberAccent, onTap: () { Navigator.pop(ctx); _openReader(book); })),
+          const SizedBox(width: 10),
+          Expanded(child: _sheetBtn(icon: Icons.search_rounded, label: 'Gutenberg', color: Colors.tealAccent, onTap: () async { Navigator.pop(ctx); final q = book['title']?.toString() ?? ''; final res = await FreeApisService.instance.searchGutenbergBooks(q, limit: 5); if (res.isNotEmpty && mounted) _openReader(res.first); })),
+        ]),
+      ]),
+    ));
+  }
+
+  Widget _sheetBtn({required IconData icon, required String label, required Color color, required VoidCallback onTap}) {
+    return InkWell(onTap: onTap, borderRadius: BorderRadius.circular(12), child: Container(padding: const EdgeInsets.symmetric(vertical: 10), decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(12), border: Border.all(color: color.withValues(alpha: 0.22))), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(icon, color: color, size: 16), const SizedBox(width: 6), Text(label, style: GoogleFonts.outfit(color: color, fontSize: 12, fontWeight: FontWeight.w700))])));
   }
 }
 

@@ -165,7 +165,7 @@ class _BatterySaverPageState extends State<BatterySaverPage>
   Widget _buildCircularBatteryIndicator(Color color, AppDesignTokens tokens) {
     return AnimatedBuilder(
       animation: Listenable.merge([_glowPulseCtrl, _ringCtrl]),
-      builder: (_, __) {
+      builder: (_, _) {
         final pulseValue = _glowPulseCtrl.value;
         final glowAlpha = _isLowBattery ? 0.2 + pulseValue * 0.3 : 0.0;
 

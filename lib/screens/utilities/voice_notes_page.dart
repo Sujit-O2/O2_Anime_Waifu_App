@@ -226,7 +226,7 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
                           children: [
                           AnimatedBuilder(
                               animation: _floatCtrl,
-                              builder: (_, __) => Transform.translate(
+                              builder: (_, _) => Transform.translate(
                                     offset: Offset(0, -8 * _floatCtrl.value),
                                     child: const Text('📓',
                                         style: TextStyle(fontSize: 64)),

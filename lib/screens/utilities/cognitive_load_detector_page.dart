@@ -142,7 +142,7 @@ class _CognitiveLoadDetectorPageState extends State<CognitiveLoadDetectorPage>
 
   Widget _gaugeCard() => AnimatedBuilder(
     animation: _pulseAnim,
-    builder: (_, __) => Container(
+    builder: (_, _) => Container(
       height: 200,
       decoration: BoxDecoration(
         color: const Color(0xFF0C0E14),

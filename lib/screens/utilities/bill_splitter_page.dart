@@ -767,7 +767,7 @@ class _BillSplitterPageState extends State<BillSplitterPage> {
                               tween: Tween(begin: 0, end: _perPerson),
                               duration: const Duration(milliseconds: 600),
                               curve: Curves.easeOutCubic,
-                              builder: (_, val, __) => Text(
+                              builder: (_, val, _) => Text(
                                 _currency(val),
                                 style: GoogleFonts.outfit(
                                   color: Colors.amberAccent,

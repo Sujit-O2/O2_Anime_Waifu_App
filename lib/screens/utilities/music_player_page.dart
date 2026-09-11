@@ -74,7 +74,7 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
             Positioned.fill(
               child: ValueListenableBuilder<SongModel?>(
                 valueListenable: _service.currentSong,
-                builder: (_, song, __) {
+                builder: (_, song, _) {
                   return AnimatedContainer(
                     duration: const Duration(milliseconds: 600),
                     decoration: const BoxDecoration(
@@ -181,7 +181,7 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
             // Album art (animated vinyl)
             ValueListenableBuilder<SongModel?>(
               valueListenable: _service.currentSong,
-              builder: (_, song, __) {
+              builder: (_, song, _) {
                 return RotationTransition(
                   turns: _rotateCtrl,
                   child: Container(
@@ -224,7 +224,7 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
             // Title + Artist
             ValueListenableBuilder<SongModel?>(
               valueListenable: _service.currentSong,
-              builder: (_, song, __) {
+              builder: (_, song, _) {
                 return Column(
                   children: [
                     Text(
@@ -251,10 +251,10 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
             // Seek bar
             ValueListenableBuilder<Duration>(
               valueListenable: _service.position,
-              builder: (_, pos, __) {
+              builder: (_, pos, _) {
                 return ValueListenableBuilder<Duration>(
                   valueListenable: _service.duration,
-                  builder: (_, dur, __) {
+                  builder: (_, dur, _) {
                     final total = dur.inMilliseconds.toDouble();
                     final current = pos.inMilliseconds.toDouble().clamp(
                         0.0, (total.isFinite && total > 0) ? total : 1.0);
@@ -304,10 +304,10 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
             // Controls
             ValueListenableBuilder<bool>(
               valueListenable: _service.isShuffle,
-              builder: (_, shuffle, __) {
+              builder: (_, shuffle, _) {
                 return ValueListenableBuilder<bool>(
                   valueListenable: _service.isRepeat,
-                  builder: (_, repeat, __) {
+                  builder: (_, repeat, _) {
                     return Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
@@ -327,7 +327,7 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                             () => _service.skipPrevious()),
                         ValueListenableBuilder<bool>(
                           valueListenable: _service.isPlaying,
-                          builder: (_, playing, __) => GestureDetector(
+                          builder: (_, playing, _) => GestureDetector(
                             onTap: () => _service.playPause(),
                             child: Container(
                               width: 72,
@@ -393,7 +393,7 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
     return Expanded(
       child: ValueListenableBuilder<List<SongModel>>(
         valueListenable: _service.songList,
-        builder: (_, songs, __) {
+        builder: (_, songs, _) {
           if (songs.isEmpty) {
             return Center(
               child: Column(
@@ -420,7 +420,7 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
               final song = songs[i];
               return ValueListenableBuilder<SongModel?>(
                 valueListenable: _service.currentSong,
-                builder: (_, current, __) {
+                builder: (_, current, _) {
                   final isActive = current?.id == song.id;
                   return ListTile(
                     onTap: () {
@@ -465,7 +465,7 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                     trailing: isActive
                         ? ValueListenableBuilder<bool>(
                             valueListenable: _service.isPlaying,
-                            builder: (_, playing, __) => Icon(
+                            builder: (_, playing, _) => Icon(
                               playing
                                   ? Icons.equalizer_rounded
                                   : Icons.pause_rounded,
@@ -547,7 +547,7 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
     return Expanded(
       child: ValueListenableBuilder<Map<String, List<SongModel>>>(
         valueListenable: _service.folders,
-        builder: (_, folders, __) {
+        builder: (_, folders, _) {
           if (folders.isEmpty) {
             return Center(
               child: Text('No folders found',
@@ -624,7 +624,7 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                 final song = _openFolderSongs![i];
                 return ValueListenableBuilder<SongModel?>(
                   valueListenable: _service.currentSong,
-                  builder: (_, current, __) {
+                  builder: (_, current, _) {
                     final isActive = current?.id == song.id;
                     return ListTile(
                       onTap: () {
@@ -665,17 +665,17 @@ class MiniMusicPlayer extends StatelessWidget {
     final service = MusicPlayerService();
     return ValueListenableBuilder<bool>(
       valueListenable: service.isMiniPlayerVisible,
-      builder: (_, isVisible, __) {
+      builder: (_, isVisible, _) {
         if (!isVisible) return const SizedBox.shrink();
 
         return ValueListenableBuilder<SongModel?>(
           valueListenable: service.currentSong,
-          builder: (_, song, __) {
+          builder: (_, song, _) {
             if (song == null) return const SizedBox.shrink();
 
             return ValueListenableBuilder<bool>(
               valueListenable: service.isMiniPlayerMinimized,
-              builder: (_, isMinimized, __) {
+              builder: (_, isMinimized, _) {
                 if (isMinimized) {
                   return Align(
                     alignment: Alignment.centerRight,
@@ -781,7 +781,7 @@ class MiniMusicPlayer extends StatelessWidget {
                           // Controls
                           ValueListenableBuilder<bool>(
                             valueListenable: service.isPlaying,
-                            builder: (_, playing, __) {
+                            builder: (_, playing, _) {
                               return Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
