@@ -142,7 +142,7 @@ class _LifeTimelinePageState extends State<LifeTimelinePage>
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: _filters.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, i) {
           final filter = _filters[i];
           final selected = filter == _selectedFilter;

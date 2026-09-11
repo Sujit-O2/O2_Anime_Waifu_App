@@ -105,17 +105,17 @@ class _SmartStudyPageState extends State<SmartStudyPage>
 
   Future<void> _pickFile() async {
     try {
-      final result = await FilePicker.pickFiles(
+      final picked = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: ['txt', 'pdf', 'md'],
       );
-      if (result != null && result.files.single.path != null) {
-        final file = File(result.files.single.path!);
+      if (picked != null && picked.path != null) {
+        final file = File(picked.path!);
         final content = await file.readAsString();
         if (mounted) {
           setState(() {
             _contentCtrl.text = content;
-            _titleCtrl.text = result.files.single.name;
+            _titleCtrl.text = picked.name;
           });
         }
       }
