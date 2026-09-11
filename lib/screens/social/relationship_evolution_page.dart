@@ -81,7 +81,7 @@ class _RelationshipEvolutionPageState extends State<RelationshipEvolutionPage>
         // Animated stars
         AnimatedBuilder(
           animation: _starCtrl,
-          builder: (_, __) => CustomPaint(
+          builder: (_, _) => CustomPaint(
             painter: _StarPainter(_starCtrl.value),
             child: const SizedBox.expand(),
           ),
@@ -120,7 +120,7 @@ class _RelationshipEvolutionPageState extends State<RelationshipEvolutionPage>
   Widget _buildPointsCard() {
     return AnimatedBuilder(
       animation: AffectionService.instance,
-      builder: (_, __) {
+      builder: (_, _) {
         final srv = AffectionService.instance;
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),

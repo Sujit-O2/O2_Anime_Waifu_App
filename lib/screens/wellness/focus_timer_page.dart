@@ -209,7 +209,7 @@ class _FocusTimerPageState extends State<FocusTimerPage>
 
     return AnimatedBuilder(
       animation: _pulseCtrl,
-      builder: (_, __) => Column(
+      builder: (_, _) => Column(
         children: [
           Text(_isFocus ? '🎯 FOCUS TIME' : '☕ BREAK TIME', style: GoogleFonts.outfit(color: color, fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 2)),
           const SizedBox(height: 16),

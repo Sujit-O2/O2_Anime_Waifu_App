@@ -274,7 +274,7 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
               borderRadius: BorderRadius.circular(4),
               child: AnimatedBuilder(
                   animation: _ringCtrl,
-                  builder: (_, __) => LinearProgressIndicator(
+                  builder: (_, _) => LinearProgressIndicator(
                       value: waterPct * _ringCtrl.value,
                       backgroundColor: Colors.white.withValues(alpha: 0.06),
                       valueColor: AlwaysStoppedAnimation(

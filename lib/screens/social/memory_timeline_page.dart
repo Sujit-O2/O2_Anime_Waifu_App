@@ -231,7 +231,7 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
                   ),
                   SliverList.separated(
                     itemCount: _memories.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 10),
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
                       final memory = _memories[index];
                       return Padding(

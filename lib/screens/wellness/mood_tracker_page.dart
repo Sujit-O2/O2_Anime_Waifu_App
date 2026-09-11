@@ -4,7 +4,7 @@ import 'dart:convert';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -69,18 +69,24 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
 
   Future<void> _loadEntries() async {
     setState(() => _loading = true);
-    // Try Firestore first
+    // Try Firestore first (500ms timeout to keep UI fast offline)
     if (_uid != null) {
       try {
-        final doc = await _db.collection('mood').doc(_uid).get();
+        final doc = await _db.collection('mood').doc(_uid).get().timeout(const Duration(milliseconds: 1200));
         if (doc.exists) {
           final raw = doc.data()?['entries'] as String?;
           if (raw != null && raw.isNotEmpty) {
             final decoded = jsonDecode(raw) as List;
             _entries =
                 decoded.map((e) => Map<String, dynamic>.from(e)).toList();
+            // Backfill missing id for old entries
+            for (final e in _entries) {
+              e['id'] ??= 'mood_${e['time']}_${e['label']}';
+            }
             _entries
                 .sort((a, b) => (b['time'] as int? ?? 0).compareTo(a['time'] as int? ?? 0));
+            // Sync to local for offline
+            await PrefsCache.instance.setString('mood_entries', jsonEncode(_entries));
             if (mounted) {
               setState(() => _loading = false);
               _fadeCtrl.forward();
@@ -90,12 +96,15 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
         }
       } catch (e) { if (kDebugMode) debugPrint('MoodTracker: $e'); }
     }
-    // Fallback: local cache
+    // Fallback: local cache (always works offline)
     final prefs = PrefsCache.instance;
     final raw = prefs.getString('mood_entries') ?? '[]';
     try {
       final decoded = jsonDecode(raw) as List;
       _entries = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
+      for (final e in _entries) {
+        e['id'] ??= 'mood_${e['time']}_${e['label']}';
+      }
       _entries.sort((a, b) => (b['time'] as int? ?? 0).compareTo(a['time'] as int? ?? 0));
     } catch (e) { if (kDebugMode) debugPrint('MoodTracker: $e'); }
     if (mounted) {
@@ -108,11 +117,13 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
     if (_selectedMood < 0 || _saving) return;
     HapticFeedback.mediumImpact();
     final mood = _moods[_selectedMood];
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
     final entry = {
+      'id': 'mood_${nowMs}_$_selectedMood',
       'emoji': mood['emoji'],
       'label': mood['label'],
       'note': _noteCtrl.text.trim(),
-      'time': DateTime.now().millisecondsSinceEpoch,
+      'time': nowMs,
     };
     final previous = _entries;
     final updated = [entry, ..._entries];

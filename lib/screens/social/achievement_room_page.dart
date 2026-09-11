@@ -1,10 +1,13 @@
 import 'dart:async' show unawaited;
+import 'dart:convert';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/services/database_storage/firestore_service.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
 
 class AchievementRoomPage extends StatefulWidget {
   const AchievementRoomPage({super.key});
@@ -261,25 +264,59 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
 
   Future<void> _loadStats() async {
     final prefs = PrefsCache.instance;
-    if (!mounted) {
-      return;
+    if (!mounted) return;
+
+    // FIX: `msg_count` was always 0 because `flutter.total_message_count` is never written `lib/screens/utilities/star_map_page.dart:351`
+    int msgCount = prefs.getInt('flutter.total_message_count') ?? prefs.getInt('total_message_count') ?? 0;
+    try {
+      final hist = await FirestoreService().loadChatHistory().timeout(const Duration(seconds: 2));
+      if (hist.isNotEmpty) msgCount = hist.length;
+      await prefs.setInt('total_message_count', msgCount);
+      await prefs.setInt('flutter.total_message_count', msgCount);
+    } catch (_) {}
+    // Fallback: _countMoodLogs was scanning wrong keys `mood_log_` while real store is `mood_entries` JSON `lib/screens/wellness/mood_tracker_page.dart:127`
+    int moodLogs = 0;
+    try {
+      final raw = prefs.getString('mood_entries');
+      if (raw != null && raw.isNotEmpty) {
+        final decoded = jsonDecode(raw) as List;
+        moodLogs = decoded.length;
+      } else {
+        moodLogs = _countMoodLogs(prefs);
+        if (moodLogs == 0) {
+          // Also try Firestore `mood/{uid}` `lib/services/database_storage/firestore_service.dart:588`
+          try {
+            final entries = await FirestoreService().loadMoodEntries().timeout(const Duration(seconds: 1));
+            moodLogs = entries.length;
+          } catch (_) {}
+        }
+      }
+    } catch (_) {}
+    // Challenges: try AppDB daily quests + fallback key scan
+    int challengesDone = 0;
+    try {
+      final allStats = await AppDB.instance.allFeatureStats();
+      final entry = allStats.firstWhere((e) => e['featureId'] == 'daily_challenge', orElse: () => <String, dynamic>{});
+      final raw = entry['totalPlayed'] ?? (entry['extraJson'] as Map?)?['totalPlayed'];
+      challengesDone = raw is int ? raw : int.tryParse(raw?.toString() ?? '') ?? 0;
+      if (challengesDone == 0) challengesDone = _countChallenges(prefs);
+    } catch (_) {
+      challengesDone = _countChallenges(prefs);
     }
 
     if (!mounted) return;
     setState(() {
       _stats = <String, int>{
-        'msg_count': prefs.getInt('flutter.total_message_count') ??
-            prefs.getInt('total_message_count') ??
-            0,
+        'msg_count': msgCount,
         'affection': prefs.getInt('flutter.affection_points') ??
             prefs.getInt('affection_points') ??
-            0,
-        'heart_reactions': prefs.getInt('heart_reactions_given') ?? 0,
-        'songs_played': prefs.getInt('songs_played_count') ?? 0,
-        'mood_logs': _countMoodLogs(prefs),
-        'challenges_done': _countChallenges(prefs),
-        'tarot_draws': prefs.getInt('tarot_draws') ?? 0,
-        'night_chats': prefs.getInt('night_chats') ?? 0,
+            (AffectionService.instance.points.round()),
+        'heart_reactions': prefs.getInt('heart_reactions_given') ?? prefs.getInt('heart_reactions') ?? 0,
+        'songs_played': prefs.getInt('songs_played_count') ?? prefs.getInt('songs_played') ?? 0,
+        'mood_logs': moodLogs,
+        'challenges_done': challengesDone,
+        'tarot_draws': prefs.getInt('tarot_draws') ?? prefs.getInt('tarot_draw_count') ?? 0,
+        'night_chats': prefs.getInt('night_chats') ?? prefs.getInt('chat_past_midnight') ?? 0,
       };
       _loading = false;
     });
@@ -288,7 +325,9 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
   int _countMoodLogs(SharedPreferences prefs) {
     int count = 0;
     for (final key in prefs.getKeys()) {
-      if (key.startsWith('mood_log_')) {
+      if (key.startsWith('mood_log_') || key == 'mood_entries') {
+        // `mood_entries` is JSON array, count its length elsewhere
+        if (key == 'mood_entries') continue;
         count++;
       }
     }
@@ -298,7 +337,7 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
   int _countChallenges(SharedPreferences prefs) {
     int count = 0;
     for (final key in prefs.getKeys()) {
-      if (key.startsWith('challenge_') && key.endsWith('_done')) {
+      if ((key.startsWith('challenge_') && key.endsWith('_done')) || key.startsWith('daily_challenge')) {
         count++;
       }
     }
@@ -597,7 +636,7 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
 
     return AnimatedBuilder(
       animation: _shimmerController,
-      builder: (_, __) {
+      builder: (_, _) {
         return Container(
           margin: const EdgeInsets.only(bottom: 10),
           decoration: BoxDecoration(

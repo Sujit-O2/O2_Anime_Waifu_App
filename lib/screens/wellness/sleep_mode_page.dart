@@ -302,7 +302,7 @@ class _SleepModePageState extends State<SleepModePage> {
                   style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
             ]),
           ),
-          if (trailing != null) trailing,
+          ?trailing,
           if (onTap != null && trailing == null)
             Icon(Icons.chevron_right_rounded, color: Colors.white.withValues(alpha: 0.30), size: 20),
         ]),
