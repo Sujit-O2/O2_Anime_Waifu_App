@@ -220,7 +220,7 @@ class _TypingIndicatorState extends State<TypingIndicator>
             ? Image.asset(
                 widget.avatarUrl!,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => _buildDefaultAvatar(theme),
+                errorBuilder: (_, _, _) => _buildDefaultAvatar(theme),
               )
             : _buildDefaultAvatar(theme),
       ),

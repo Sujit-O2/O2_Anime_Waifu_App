@@ -6,6 +6,7 @@ import 'package:anime_waifu/services/ai_personalization/ai_copilot_service.dart'
 import 'package:anime_waifu/services/ai_personalization/mood_service.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
+import 'launcher_widget_spacing.dart';
 
 class AiQuickActionsWidget extends StatefulWidget {
   final VoidCallback? onOpenChat;
@@ -116,30 +117,13 @@ class _AiQuickActionsWidgetState extends State<AiQuickActionsWidget> {
         children: [
           Row(
             children: [
-              Container(
-                width: 26,
-                height: 26,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    colors: [
-                      LauncherColors.accent,
-                      LauncherColors.accentSoft,
-                    ],
-                  ),
-                ),
-                child: const Center(
-                  child: Icon(Icons.auto_awesome_rounded,
-                      size: 14, color: Colors.white),
+              const Expanded(
+                child: GlassCardHeader(
+                  title: 'QUICK ACTIONS',
+                  icon: Icons.auto_awesome_rounded,
+                  accentColor: GlassAccents.pink,
                 ),
               ),
-              const SizedBox(width: 10),
-              Text('Quick Actions',
-                  style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600)),
-              const Spacer(),
               if (_loading)
                 const SizedBox(
                   width: 14,
@@ -149,24 +133,32 @@ class _AiQuickActionsWidgetState extends State<AiQuickActionsWidget> {
               else
                 GestureDetector(
                   onTap: _generateSuggestions,
-                  child: Icon(Icons.refresh_rounded,
-                      size: 16, color: Colors.white.withValues(alpha: 0.5)),
+                  child: Icon(
+                    Icons.refresh_rounded,
+                    size: LauncherWidgetSpacing.iconMedium,
+                    color: Colors.white.withValues(alpha: 0.5),
+                  ),
                 ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
           if (_loading)
             const SizedBox(
               height: 30,
               child: Center(
-                child: Text('Generating suggestions...',
-                    style: TextStyle(color: Colors.white54, fontSize: 11)),
+                child: Text(
+                  'Generating suggestions...',
+                  style: TextStyle(
+                    color: Colors.white54,
+                    fontSize: LauncherWidgetSpacing.fontMedium,
+                  ),
+                ),
               ),
             )
           else
             Wrap(
-              spacing: 8,
-              runSpacing: 8,
+              spacing: LauncherWidgetSpacing.small,
+              runSpacing: LauncherWidgetSpacing.small,
               children: _suggestions.map((action) {
                 return _ActionChip(
                   icon: action.icon,
@@ -212,10 +204,13 @@ class _ActionChip extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(
+          horizontal: LauncherWidgetSpacing.medium,
+          vertical: LauncherWidgetSpacing.small,
+        ),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.05),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusXLarge),
           border: Border.all(
             color: Colors.white.withValues(alpha: 0.06),
             width: 0.5,
@@ -224,16 +219,19 @@ class _ActionChip extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 14, color: LauncherColors.accent),
-            const SizedBox(width: 6),
+            Icon(icon, size: LauncherWidgetSpacing.iconMedium, color: LauncherColors.accent),
+            const SizedBox(width: LauncherWidgetSpacing.small),
             Flexible(
-              child: Text(label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.85),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500)),
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.85),
+                  fontSize: LauncherWidgetSpacing.fontMedium,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ),
           ],
         ),

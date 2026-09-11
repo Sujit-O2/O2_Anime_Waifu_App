@@ -349,7 +349,7 @@ class _ProfileHeader extends StatelessWidget {
                   'assets/gif/sidebar_top.gif',
                   fit: BoxFit.cover,
                   filterQuality: FilterQuality.low,
-                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
                 ),
               ),
               Container(
@@ -467,7 +467,7 @@ class _AvatarWidget extends StatelessWidget {
                     child: Image.network(
                       avatarUrl!,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => const Icon(
+                      errorBuilder: (_, _, _) => const Icon(
                         Icons.person_rounded,
                         size: 28,
                         color: Colors.white,

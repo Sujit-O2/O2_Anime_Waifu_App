@@ -55,7 +55,7 @@ class _InnerThoughtsBubbleState extends State<InnerThoughtsBubble>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _fadeScale,
-      builder: (_, __) => Opacity(
+      builder: (_, _) => Opacity(
         opacity: _ctrl.value.clamp(0.0, 1.0),
         child: Transform.scale(
           scale: 0.7 + _ctrl.value * 0.3,
@@ -157,7 +157,7 @@ class _ThoughtDotsState extends State<ThoughtDotsIndicator>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _ctrl,
-      builder: (_, __) => Row(
+      builder: (_, _) => Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: List.generate(3, (i) {
           final phase = ((_ctrl.value * 3) - i).clamp(0.0, 1.0);

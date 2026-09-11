@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
+import 'launcher_widget_spacing.dart';
 
 class CryptoTrackerWidget extends StatefulWidget {
   const CryptoTrackerWidget({super.key});
@@ -52,7 +53,6 @@ class _CryptoTrackerWidgetState extends State<CryptoTrackerWidget>
   Future<void> _loadCrypto() async {
     if (_coins.isEmpty && mounted) setState(() => _isLoading = true);
     try {
-      // CoinGecko free public API — no key required.
       final uri = Uri.parse(
           'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true');
       final res = await http.get(uri).timeout(const Duration(seconds: 10));
@@ -97,57 +97,129 @@ class _CryptoTrackerWidgetState extends State<CryptoTrackerWidget>
         colors: [LauncherColors.gold, Color(0xFFD97706)],
       ),
       accentColor: GlassAccents.gold,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const GlassCardHeader(title: 'CRYPTO', icon: Icons.currency_bitcoin_rounded),
-          const SizedBox(height: 12),
-          if (_isLoading)
-            Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: List.generate(3, (i) => Container(
-              height: 20,
-              margin: const EdgeInsets.only(bottom: 8),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.1 + (i / 10)),
-                borderRadius: BorderRadius.circular(4)),
-            )))
-          else
-            _buildCoinList(),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: LauncherWidgetSpacing.cardPaddingHorizontal,
+          vertical: LauncherWidgetSpacing.cardPaddingVertical,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const GlassCardHeader(
+              title: 'CRYPTO',
+              icon: Icons.currency_bitcoin_rounded,
+            ),
+            const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
+            if (_isLoading)
+              _buildSkeleton()
+            else
+              _buildCoinList(),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildCoinList() => Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
-    children: _coins.map((c) => _buildCoinItem(c)).toList(),
-  );
+  Widget _buildSkeleton() {
+    return Column(
+      children: List.generate(
+        3,
+        (i) => Container(
+          height: 18,
+          margin: const EdgeInsets.only(bottom: LauncherWidgetSpacing.small),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.08 + (i * 0.02)),
+            borderRadius:
+                BorderRadius.circular(LauncherWidgetSpacing.radiusTiny),
+          ),
+        ),
+      ),
+    );
+  }
 
-  Widget _buildCoinItem(CryptoCoin coin) {
+  Widget _buildCoinList() {
+    return Column(
+      children: _coins
+          .asMap()
+          .entries
+          .map((e) => _buildCoinItem(e.value, isLast: e.key == _coins.length - 1))
+          .toList(),
+    );
+  }
+
+  Widget _buildCoinItem(CryptoCoin coin, {bool isLast = false}) {
     final isUp = coin.change24h >= 0;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: EdgeInsets.only(
+        bottom: isLast ? 0 : LauncherWidgetSpacing.itemSpacing,
+      ),
       child: Row(
         children: [
+          // Coin symbol icon
           Container(
-            width: 24, height: 24,
+            width: LauncherWidgetSpacing.iconContainerMedium,
+            height: LauncherWidgetSpacing.iconContainerMedium,
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.15),
-              borderRadius: BorderRadius.circular(6)),
-            child: Center(child: Text(coin.symbol[0],
-              style: GoogleFonts.orbitron(fontSize: 10, fontWeight: FontWeight.w700))),
+              borderRadius:
+                  BorderRadius.circular(LauncherWidgetSpacing.radiusTiny),
+            ),
+            child: Center(
+              child: Text(
+                coin.symbol[0],
+                style: GoogleFonts.orbitron(
+                  fontSize: LauncherWidgetSpacing.fontSmall,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
           ),
-          const SizedBox(width: 8),
-          Expanded(child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          const SizedBox(width: LauncherWidgetSpacing.small),
+          // Name + symbol
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  coin.symbol,
+                  style: GoogleFonts.outfit(
+                    fontSize: LauncherWidgetSpacing.fontMedium,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                Text(
+                  coin.name,
+                  style: GoogleFonts.outfit(
+                    fontSize: LauncherWidgetSpacing.fontTiny,
+                    color: Colors.white.withValues(alpha: 0.4),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // Price + change
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(coin.symbol, style: GoogleFonts.outfit(fontSize: 11, fontWeight: FontWeight.w600)),
-              Text(coin.name, style: GoogleFonts.outfit(fontSize: 9, color: Colors.white.withValues(alpha: 0.4))),
+              Text(
+                '\$${coin.price.toStringAsFixed(2)}',
+                style: GoogleFonts.orbitron(
+                  fontSize: LauncherWidgetSpacing.fontBody,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              Text(
+                '${isUp ? '+' : ''}${coin.change24h.toStringAsFixed(2)}%',
+                style: GoogleFonts.outfit(
+                  color: isUp
+                      ? LauncherColors.green
+                      : const Color(0xFFFF3B30),
+                  fontSize: LauncherWidgetSpacing.fontTiny,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ],
-          )),
-          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Text('\$${coin.price.toStringAsFixed(2)}', style: GoogleFonts.orbitron(fontSize: 12, fontWeight: FontWeight.w700)),
-            Text('${isUp ? '+' : ''}${coin.change24h.toStringAsFixed(2)}%',
-              style: GoogleFonts.outfit(color: isUp ? LauncherColors.green : const Color(0xFFFF3B30), fontSize: 9, fontWeight: FontWeight.w600)),
-          ]),
+          ),
         ],
       ),
     );
@@ -160,5 +232,12 @@ class CryptoCoin {
   final double price;
   final double change24h;
   final List<double> sparkline;
-  CryptoCoin({required this.symbol, required this.name, required this.price, required this.change24h, required this.sparkline});
+
+  const CryptoCoin({
+    required this.symbol,
+    required this.name,
+    required this.price,
+    required this.change24h,
+    required this.sparkline,
+  });
 }

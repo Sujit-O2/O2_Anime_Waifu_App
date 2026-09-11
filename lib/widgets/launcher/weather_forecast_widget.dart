@@ -168,7 +168,7 @@ class _WeatherForecastWidgetState extends State<WeatherForecastWidget>
       height: 80,
       child: AnimatedBuilder(
         animation: _slideController,
-        builder: (_, __) => ListView.builder(
+        builder: (_, _) => ListView.builder(
           scrollDirection: Axis.horizontal,
           itemCount: _forecast.length,
           itemBuilder: (_, i) => _buildDayCard(_forecast[i], i),

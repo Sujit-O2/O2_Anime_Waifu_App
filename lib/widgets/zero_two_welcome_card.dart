@@ -146,7 +146,7 @@ class _ZeroTwoWelcomeCardState extends State<ZeroTwoWelcomeCard>
                             // #221: verified, centrally declared asset path.
                             AppAssets.waifuPortrait,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => const Icon(
+                            errorBuilder: (_, _, _) => const Icon(
                               Icons.favorite_rounded,
                               color: Colors.white,
                               size: 44,
@@ -241,7 +241,7 @@ class _ZeroTwoWelcomeCardState extends State<ZeroTwoWelcomeCard>
   Widget _buildCompact() {
     return AnimatedBuilder(
       animation: _glowCtrl,
-      builder: (_, __) {
+      builder: (_, _) {
         return Container(
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -293,7 +293,7 @@ class _ZeroTwoWelcomeCardState extends State<ZeroTwoWelcomeCard>
               ),
               AnimatedBuilder(
                 animation: _glowCtrl,
-                builder: (_, __) => Container(
+                builder: (_, _) => Container(
                   width: 6 + _glowCtrl.value * 2,
                   height: 6 + _glowCtrl.value * 2,
                   decoration: BoxDecoration(

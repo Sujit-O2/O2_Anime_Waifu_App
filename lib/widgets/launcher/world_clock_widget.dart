@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:anime_waifu/widgets/launcher/launcher_widget_spacing.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// WorldClockWidget — Shows time in multiple time zones with premium glass UI.
@@ -60,34 +61,12 @@ class _WorldClockWidgetState extends State<WorldClockWidget> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF3B82F6).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Icon(
-                  Icons.public_rounded,
-                  color: const Color(0xFF3B82F6).withValues(alpha: 0.8),
-                  size: 13,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'WORLD CLOCK',
-                style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.4),
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2,
-                ),
-              ),
-            ],
+          const GlassCardHeader(
+            title: 'World Clock',
+            icon: Icons.public_rounded,
+            accentColor: Color(0xFF3B82F6),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
           ...(_zones.map((zone) {
             final displayTime = _timeInZone(zone.zoneId);
             final timeStr =
@@ -98,12 +77,12 @@ class _WorldClockWidgetState extends State<WorldClockWidget> {
                 : const Color(0xFF3B82F6);
 
             return Padding(
-              padding: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.only(bottom: LauncherWidgetSpacing.tiny + 2),
               child: Row(
                 children: [
                   Container(
-                    width: 6,
-                    height: 6,
+                    width: LauncherWidgetSpacing.tiny + 2,
+                    height: LauncherWidgetSpacing.tiny + 2,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: dotColor,
@@ -115,13 +94,13 @@ class _WorldClockWidgetState extends State<WorldClockWidget> {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: LauncherWidgetSpacing.small),
                   Expanded(
                     child: Text(
                       '${zone.emoji} ${zone.name}',
                       style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.55),
-                        fontSize: 11,
+                        fontSize: LauncherWidgetSpacing.fontMedium,
                       ),
                     ),
                   ),
@@ -129,7 +108,7 @@ class _WorldClockWidgetState extends State<WorldClockWidget> {
                     timeStr,
                     style: GoogleFonts.orbitron(
                       color: Colors.white.withValues(alpha: 0.8),
-                      fontSize: 12,
+                      fontSize: LauncherWidgetSpacing.fontBody,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

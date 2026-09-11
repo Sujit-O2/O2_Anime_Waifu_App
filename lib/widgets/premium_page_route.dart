@@ -18,7 +18,7 @@ class PremiumPageRoute<T> extends PageRouteBuilder<T> {
   }) : super(
           transitionDuration: animDuration,
           reverseTransitionDuration: animDuration,
-          pageBuilder: (_, __, ___) => child,
+          pageBuilder: (_, _, _) => child,
           transitionsBuilder: (context, animation, secondaryAnimation, child) {
             return _buildTransition(style, animation, secondaryAnimation, child);
           },
@@ -114,8 +114,8 @@ class HeroPageRoute<T> extends PageRouteBuilder<T> {
   }) : super(
           transitionDuration: const Duration(milliseconds: 400),
           reverseTransitionDuration: const Duration(milliseconds: 350),
-          pageBuilder: (_, __, ___) => child,
-          transitionsBuilder: (_, animation, __, child) {
+          pageBuilder: (_, _, _) => child,
+          transitionsBuilder: (_, animation, _, child) {
             final curved = CurvedAnimation(
               parent: animation,
               curve: Curves.easeOutCubic,

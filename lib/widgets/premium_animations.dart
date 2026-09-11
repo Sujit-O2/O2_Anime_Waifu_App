@@ -114,7 +114,7 @@ class _HeartBurstWidgetState extends State<_HeartBurstWidget>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _ctrl,
-      builder: (_, __) {
+      builder: (_, _) {
         return Stack(
           children: _particles.map((p) {
             final t = _ctrl.value;
@@ -219,7 +219,7 @@ class _ConfettiWidgetState extends State<_ConfettiWidget>
     final size = MediaQuery.sizeOf(context);
     return AnimatedBuilder(
       animation: _ctrl,
-      builder: (_, __) {
+      builder: (_, _) {
         return Stack(
           children: _pieces.map((p) {
             final t = _ctrl.value;

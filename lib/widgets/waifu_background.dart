@@ -164,7 +164,7 @@ class _WaifuBackgroundState extends State<WaifuBackground>
                 fit: BoxFit.cover,
                 alignment: const Alignment(0, -0.05),
                 filterQuality: FilterQuality.low,
-                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
               ),
             ),
           ),

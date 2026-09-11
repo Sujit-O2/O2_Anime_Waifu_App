@@ -289,7 +289,7 @@ class _BreathingDotState extends State<BreathingDot>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _ctrl,
-      builder: (_, __) {
+      builder: (_, _) {
         final t = Curves.easeInOutSine.transform(_ctrl.value);
         return Container(
           width: widget.size,
@@ -334,7 +334,7 @@ class AnimatedCounter extends StatelessWidget {
       tween: Tween<double>(begin: 0, end: value.toDouble()),
       duration: duration,
       curve: Curves.easeOutCubic,
-      builder: (_, val, __) {
+      builder: (_, val, _) {
         return Text(
           '$prefix${val.toInt()}$suffix',
           style: style ?? const TextStyle(
@@ -430,7 +430,7 @@ class _RadialPulseState extends State<RadialPulse>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _ctrl,
-      builder: (_, __) {
+      builder: (_, _) {
         final t = _ctrl.value;
         return CustomPaint(
           size: Size(widget.maxRadius * 2, widget.maxRadius * 2),
@@ -529,7 +529,7 @@ class _ShimmerTextState extends State<ShimmerText>
 
     return AnimatedBuilder(
       animation: _ctrl,
-      builder: (_, __) {
+      builder: (_, _) {
         return ShaderMask(
           blendMode: BlendMode.srcIn,
           shaderCallback: (bounds) => LinearGradient(

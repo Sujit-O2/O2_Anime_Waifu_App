@@ -209,7 +209,7 @@ class AppLockWrapperState extends State<AppLockWrapper>
               'assets/img/z12.jpg',
               fit: BoxFit.cover,
               filterQuality: FilterQuality.low,
-              errorBuilder: (_, __, ___) => DecoratedBox(
+              errorBuilder: (_, _, _) => DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [

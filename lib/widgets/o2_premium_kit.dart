@@ -145,7 +145,7 @@ class _NeonGlowBorderState extends State<NeonGlowBorder>
     }
     return AnimatedBuilder(
       animation: _glow,
-      builder: (_, __) => _buildBorder(_glow.value),
+      builder: (_, _) => _buildBorder(_glow.value),
     );
   }
 
@@ -305,7 +305,7 @@ class _PulseRingState extends State<PulseRing> with TickerProviderStateMixin {
           for (int i = 0; i < widget.rings; i++)
             AnimatedBuilder(
               animation: _ctrls[i],
-              builder: (_, __) => Transform.scale(
+              builder: (_, _) => Transform.scale(
                 scale: _scales[i].value,
                 child: Container(
                   width: widget.size,
@@ -534,7 +534,7 @@ class _NeonTextState extends State<NeonText>
     }
     return AnimatedBuilder(
       animation: _intensity,
-      builder: (_, __) => _buildText(_intensity.value),
+      builder: (_, _) => _buildText(_intensity.value),
     );
   }
 
@@ -689,7 +689,7 @@ class _O2StatBadgeState extends State<O2StatBadge>
           const SizedBox(height: 6),
           AnimatedBuilder(
             animation: _count,
-            builder: (_, __) => Text(
+            builder: (_, _) => Text(
               '${_count.value}',
               textAlign: TextAlign.center,
               style: TextStyle(

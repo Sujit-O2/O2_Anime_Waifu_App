@@ -8,6 +8,7 @@ import 'package:anime_waifu/core/launcher_colors.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/widgets/launcher/app_icon.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'launcher_widget_spacing.dart';
 
 class ScreenTimeTrackerWidget extends StatefulWidget {
   const ScreenTimeTrackerWidget({super.key});
@@ -22,10 +23,18 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
   late final AnimationController _controller;
 
   static const List<Color> _appColors = [
-    LauncherColors.red, Color(0xFFE11D48), LauncherColors.gold,
-    Color(0xFF10B981), Color(0xFF3B82F6), LauncherColors.secondary,
-    Color(0xFFEC4899), LauncherColors.cyan, Color(0xFF14B8A6),
-    Color(0xFFF97316), Color(0xFFA855F7), Color(0xFF22C55E),
+    LauncherColors.red,
+    Color(0xFFE11D48),
+    LauncherColors.gold,
+    Color(0xFF10B981),
+    Color(0xFF3B82F6),
+    LauncherColors.secondary,
+    Color(0xFFEC4899),
+    LauncherColors.cyan,
+    Color(0xFF14B8A6),
+    Color(0xFFF97316),
+    Color(0xFFA855F7),
+    Color(0xFF22C55E),
   ];
 
   UsageStatsData _data = UsageStatsData.empty();
@@ -59,7 +68,8 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
 
   Future<void> _saveGoals() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('screen_time_goals', const JsonEncoder().convert(_goals));
+    await prefs.setString(
+        'screen_time_goals', const JsonEncoder().convert(_goals));
   }
 
   @override
@@ -86,10 +96,12 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
         });
       }
     } catch (_) {
-      if (mounted) setState(() {
-        _loading = false;
-        _bridgeFailed = true;
-      });
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _bridgeFailed = true;
+        });
+      }
     }
   }
 
@@ -152,65 +164,21 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
     );
   }
 
-  Widget _buildBridgeError() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildHeader(),
-        const SizedBox(height: 16),
-        Center(
-          child: Icon(Icons.cloud_off_rounded, color: Colors.white.withValues(alpha: 0.35), size: 28),
-        ),
-        const SizedBox(height: 8),
-        Center(
-          child: Text('Usage stats unavailable',
-            style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.5), fontSize: 11)),
-        ),
-        const SizedBox(height: 4),
-        Center(
-          child: GestureDetector(
-            onTap: () { setState(() => _loading = true); _loadData(); },
-            child: Text('Tap to retry',
-              style: GoogleFonts.outfit(color: const Color(0xFFEC4899).withValues(alpha: 0.7), fontSize: 10, fontWeight: FontWeight.w600)),
-          ),
-        ),
-        const SizedBox(height: 4),
-      ],
-    );
-  }
-
+  // ── Header ────────────────────────────────────────────────────────────────
   Widget _buildHeader() {
     return Row(
       children: [
-        Container(
-          width: 22,
-          height: 22,
-          decoration: BoxDecoration(
-            color: const Color(0xFFEC4899).withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(6),
-          ),
-          child: Icon(
-            Icons.screen_lock_portrait_rounded,
-            color: const Color(0xFFEC4899).withValues(alpha: 0.8),
-            size: 13,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          'SCREEN TIME',
-          style: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.4),
-            fontSize: 9,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 2,
-          ),
+        const GlassCardHeader(
+          title: 'SCREEN TIME',
+          icon: Icons.screen_lock_portrait_rounded,
+          accentColor: Color(0xFFEC4899),
         ),
         const Spacer(),
         Text(
           '${_data.weeklyHours.toStringAsFixed(1)}h / wk',
           style: GoogleFonts.orbitron(
-            color: const Color(0xFFEC4899).withValues(alpha: 0.7),
-            fontSize: 10,
+            color: const Color(0xFFEC4899).withValues(alpha: 0.70),
+            fontSize: LauncherWidgetSpacing.fontSmall,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -218,9 +186,51 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
     );
   }
 
+  Widget _buildBridgeError() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildHeader(),
+        const SizedBox(height: LauncherWidgetSpacing.large),
+        Center(
+          child: Icon(Icons.cloud_off_rounded,
+              color: Colors.white.withValues(alpha: 0.35), size: 28),
+        ),
+        const SizedBox(height: LauncherWidgetSpacing.small),
+        Center(
+          child: Text(
+            'Usage stats unavailable',
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.50),
+              fontSize: LauncherWidgetSpacing.fontMedium,
+            ),
+          ),
+        ),
+        const SizedBox(height: LauncherWidgetSpacing.tiny),
+        Center(
+          child: GestureDetector(
+            onTap: () {
+              setState(() => _loading = true);
+              _loadData();
+            },
+            child: Text(
+              'Tap to retry',
+              style: GoogleFonts.outfit(
+                color: const Color(0xFFEC4899).withValues(alpha: 0.70),
+                fontSize: LauncherWidgetSpacing.fontSmall,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: LauncherWidgetSpacing.tiny),
+      ],
+    );
+  }
+
   Widget _buildLoading() {
     return SizedBox(
-      height: 120,
+      height: 110,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -233,7 +243,7 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
               child: CircularProgressIndicator(
                 strokeWidth: 2,
                 valueColor: AlwaysStoppedAnimation(
-                  const Color(0xFFEC4899).withValues(alpha: 0.6),
+                  const Color(0xFFEC4899).withValues(alpha: 0.60),
                 ),
               ),
             ),
@@ -249,34 +259,34 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildHeader(),
-        const SizedBox(height: 16),
+        const SizedBox(height: LauncherWidgetSpacing.large),
         Center(
           child: Icon(
             Icons.bar_chart_rounded,
-            color: const Color(0xFFEC4899).withValues(alpha: 0.5),
+            color: const Color(0xFFEC4899).withValues(alpha: 0.50),
             size: 34,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: LauncherWidgetSpacing.medium),
         Text(
           'See your real screen time',
           textAlign: TextAlign.center,
           style: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.8),
-            fontSize: 13,
+            color: Colors.white.withValues(alpha: 0.80),
+            fontSize: LauncherWidgetSpacing.fontSubtitle,
             fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: LauncherWidgetSpacing.tiny),
         Text(
           'Grant Usage Access to track daily usage and your most-used apps.',
           textAlign: TextAlign.center,
           style: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.4),
-            fontSize: 11,
+            color: Colors.white.withValues(alpha: 0.40),
+            fontSize: LauncherWidgetSpacing.fontMedium,
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: LauncherWidgetSpacing.medium),
         Center(
           child: GestureDetector(
             onTap: () {
@@ -284,15 +294,19 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
               AndroidBridge.instance.openUsageAccessSettings();
             },
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 18,
+                vertical: 9,
+              ),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
                   colors: [Color(0xFFEC4899), LauncherColors.secondary],
                 ),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius:
+                    BorderRadius.circular(LauncherWidgetSpacing.radiusLarge),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFFEC4899).withValues(alpha: 0.3),
+                    color: const Color(0xFFEC4899).withValues(alpha: 0.30),
                     blurRadius: 12,
                     spreadRadius: -2,
                   ),
@@ -302,14 +316,14 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
                 'Grant Access',
                 style: GoogleFonts.outfit(
                   color: Colors.white,
-                  fontSize: 12,
+                  fontSize: LauncherWidgetSpacing.fontBody,
                   fontWeight: FontWeight.w700,
                 ),
               ),
             ),
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: LauncherWidgetSpacing.tiny),
       ],
     );
   }
@@ -324,8 +338,9 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildHeader(),
-        const SizedBox(height: 12),
+        const SizedBox(height: LauncherWidgetSpacing.medium),
 
+        // ── Today's total ─────────────────────────────────────────────────
         Center(
           child: Text(
             '${_fmtDuration(_data.todayMs)} today',
@@ -336,8 +351,9 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
             ),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: LauncherWidgetSpacing.medium),
 
+        // ── Weekly bar chart ──────────────────────────────────────────────
         AnimatedBuilder(
           animation: _controller,
           builder: (context, _) {
@@ -347,7 +363,8 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
               crossAxisAlignment: CrossAxisAlignment.end,
               children: List.generate(7, (i) {
                 final isToday = i == 6;
-                final ratio = maxDaily > 0 ? _data.dailyMs[i] / maxDaily : 0.0;
+                final ratio =
+                    maxDaily > 0 ? _data.dailyMs[i] / maxDaily : 0.0;
                 final height = ratio * 50 * t;
                 return Column(
                   mainAxisSize: MainAxisSize.min,
@@ -374,7 +391,7 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
                             ? [
                                 BoxShadow(
                                   color: const Color(0xFFEC4899)
-                                      .withValues(alpha: 0.3),
+                                      .withValues(alpha: 0.30),
                                   blurRadius: 6,
                                   spreadRadius: -2,
                                 ),
@@ -382,14 +399,14 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
                             : null,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: LauncherWidgetSpacing.tiny),
                     Text(
                       labels[i],
                       style: GoogleFonts.outfit(
                         color: isToday
-                            ? const Color(0xFFEC4899).withValues(alpha: 0.8)
-                            : Colors.white.withValues(alpha: 0.3),
-                        fontSize: 9,
+                            ? const Color(0xFFEC4899).withValues(alpha: 0.80)
+                            : Colors.white.withValues(alpha: 0.30),
+                        fontSize: LauncherWidgetSpacing.fontTiny,
                         fontWeight:
                             isToday ? FontWeight.w700 : FontWeight.w500,
                       ),
@@ -400,15 +417,16 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
             );
           },
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: LauncherWidgetSpacing.medium),
 
+        // ── App list ─────────────────────────────────────────────────────
         if (apps.isEmpty)
           Center(
             child: Text(
               'No app usage recorded today yet',
               style: GoogleFonts.outfit(
                 color: Colors.white.withValues(alpha: 0.35),
-                fontSize: 11,
+                fontSize: LauncherWidgetSpacing.fontMedium,
               ),
             ),
           )
@@ -417,16 +435,21 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
             final idx = entry.key;
             final app = entry.value;
             final color = _appColors[idx % _appColors.length];
-            final fraction = _data.todayMs > 0 ? app.ms / _data.todayMs : 0.0;
+            final fraction =
+                _data.todayMs > 0 ? app.ms / _data.todayMs : 0.0;
             final goalMin = _goals[app.packageName];
-            final exceeded = goalMin != null && app.ms > goalMin * 60000;
-            final nearLimit = goalMin != null && app.ms > goalMin * 60000 * 0.8;
+            final exceeded =
+                goalMin != null && app.ms > goalMin * 60000;
+            final nearLimit =
+                goalMin != null && app.ms > goalMin * 60000 * 0.8;
 
             return GestureDetector(
               behavior: HitTestBehavior.translucent,
-              onTap: () => _showGoalPicker(app.packageName, app.name, app.ms),
+              onTap: () =>
+                  _showGoalPicker(app.packageName, app.name, app.ms),
               child: Padding(
-                padding: const EdgeInsets.only(bottom: 7),
+                padding: const EdgeInsets.only(
+                    bottom: LauncherWidgetSpacing.itemSpacing - 1),
                 child: Row(
                   children: [
                     SizedBox(
@@ -434,8 +457,8 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
                       child: Text(
                         '${idx + 1}',
                         style: GoogleFonts.orbitron(
-                          color: color.withValues(alpha: 0.7),
-                          fontSize: 9,
+                          color: color.withValues(alpha: 0.70),
+                          fontSize: LauncherWidgetSpacing.fontTiny,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -446,28 +469,29 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
                       size: 18,
                       borderRadius: 5,
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: LauncherWidgetSpacing.small),
                     Expanded(
                       child: Text(
                         app.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.7),
-                          fontSize: 11,
+                          color: Colors.white.withValues(alpha: 0.70),
+                          fontSize: LauncherWidgetSpacing.fontMedium,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
                     if (goalMin != null) ...[
-                      const SizedBox(width: 4),
+                      const SizedBox(
+                          width: LauncherWidgetSpacing.tiny),
                       Icon(
                         exceeded
                             ? Icons.warning_amber_rounded
                             : nearLimit
                                 ? Icons.timer_rounded
                                 : Icons.flag_rounded,
-                        size: 11,
+                        size: LauncherWidgetSpacing.fontMedium,
                         color: exceeded
                             ? LauncherColors.red
                             : nearLimit
@@ -475,7 +499,8 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
                                 : Colors.white38,
                       ),
                     ],
-                    const SizedBox(width: 6),
+                    const SizedBox(
+                        width: LauncherWidgetSpacing.small - 2),
                     Container(
                       width: 44,
                       height: 4,
@@ -490,8 +515,13 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
-                                exceeded ? LauncherColors.red : color,
-                                exceeded ? LauncherColors.red.withValues(alpha: 0.5) : color.withValues(alpha: 0.5),
+                                exceeded
+                                    ? LauncherColors.red
+                                    : color,
+                                exceeded
+                                    ? LauncherColors.red
+                                        .withValues(alpha: 0.50)
+                                    : color.withValues(alpha: 0.50),
                               ],
                             ),
                             borderRadius: BorderRadius.circular(2),
@@ -499,17 +529,17 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
                         ),
                       ),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: LauncherWidgetSpacing.small),
                     SizedBox(
-                      width: 48,
+                      width: 46,
                       child: Text(
                         _fmtDuration(app.ms),
                         textAlign: TextAlign.right,
                         style: GoogleFonts.orbitron(
                           color: exceeded
-                              ? LauncherColors.red.withValues(alpha: 0.9)
-                              : color.withValues(alpha: 0.8),
-                          fontSize: 9,
+                              ? LauncherColors.red.withValues(alpha: 0.90)
+                              : color.withValues(alpha: 0.80),
+                          fontSize: LauncherWidgetSpacing.fontTiny,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -528,7 +558,8 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
                   setState(() => _expanded = !_expanded);
                 },
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 4),
+                  padding:
+                      const EdgeInsets.only(top: LauncherWidgetSpacing.tiny),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -537,8 +568,9 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
                             ? 'Show less'
                             : 'Show all ${apps.length} apps',
                         style: GoogleFonts.outfit(
-                          color: const Color(0xFFEC4899).withValues(alpha: 0.7),
-                          fontSize: 10,
+                          color: const Color(0xFFEC4899)
+                              .withValues(alpha: 0.70),
+                          fontSize: LauncherWidgetSpacing.fontSmall,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -546,8 +578,9 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
                         _expanded
                             ? Icons.keyboard_arrow_up_rounded
                             : Icons.keyboard_arrow_down_rounded,
-                        color: const Color(0xFFEC4899).withValues(alpha: 0.7),
-                        size: 16,
+                        color: const Color(0xFFEC4899)
+                            .withValues(alpha: 0.70),
+                        size: LauncherWidgetSpacing.iconMedium,
                       ),
                     ],
                   ),
@@ -556,20 +589,23 @@ class _ScreenTimeTrackerWidgetState extends State<ScreenTimeTrackerWidget>
             ),
 
           Padding(
-            padding: const EdgeInsets.only(top: 8),
+            padding:
+                const EdgeInsets.only(top: LauncherWidgetSpacing.small),
             child: Text(
               'Tap any app to set a daily time limit',
-                style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.25),
-                  fontSize: 9,
-                ),
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.25),
+                fontSize: LauncherWidgetSpacing.fontTiny,
               ),
             ),
+          ),
         ],
       ],
     );
   }
 }
+
+// ── Goal Picker Sheet ──────────────────────────────────────────────────────
 
 class _GoalPickerSheet extends StatefulWidget {
   final String appName;
@@ -596,7 +632,8 @@ class _GoalPickerSheetState extends State<_GoalPickerSheet> {
   void initState() {
     super.initState();
     _value = widget.currentGoalMin.toDouble();
-    _controller = TextEditingController(text: widget.currentGoalMin.toString());
+    _controller =
+        TextEditingController(text: widget.currentGoalMin.toString());
   }
 
   @override
@@ -612,8 +649,8 @@ class _GoalPickerSheetState extends State<_GoalPickerSheet> {
     final label = h > 0 ? '${h}h ${m}m' : '${m}m';
 
     return Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(20),
+      margin: const EdgeInsets.all(LauncherWidgetSpacing.large),
+      padding: const EdgeInsets.all(LauncherWidgetSpacing.xlarge),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -629,26 +666,28 @@ class _GoalPickerSheetState extends State<_GoalPickerSheet> {
           width: 0.5,
         ),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             'Daily limit for ${widget.appName}',
             style: GoogleFonts.outfit(
               color: Colors.white,
-              fontSize: 15,
+              fontSize: LauncherWidgetSpacing.fontSubtitle,
               fontWeight: FontWeight.w600,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: LauncherWidgetSpacing.tiny),
           Text(
             'Currently: ${widget.currentMs > 0 ? '${widget.currentMs ~/ 60000}m used today' : 'No usage yet'}',
             style: GoogleFonts.outfit(
-              color: Colors.white.withValues(alpha: 0.4),
-              fontSize: 11,
+              color: Colors.white.withValues(alpha: 0.40),
+              fontSize: LauncherWidgetSpacing.fontMedium,
             ),
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: LauncherWidgetSpacing.xlarge),
           Text(
             label,
             style: GoogleFonts.orbitron(
@@ -657,14 +696,14 @@ class _GoalPickerSheetState extends State<_GoalPickerSheet> {
               fontWeight: FontWeight.w300,
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: LauncherWidgetSpacing.large),
           Slider(
             value: _value,
             min: 5,
             max: 480,
             divisions: 95,
             activeColor: const Color(0xFFEC4899),
-            inactiveColor: Colors.white.withValues(alpha: 0.1),
+            inactiveColor: Colors.white.withValues(alpha: 0.10),
             onChanged: (v) {
               setState(() {
                 _value = v.roundToDouble();
@@ -675,11 +714,17 @@ class _GoalPickerSheetState extends State<_GoalPickerSheet> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('5m', style: GoogleFonts.outfit(fontSize: 10, color: Colors.white38)),
-              Text('8h', style: GoogleFonts.outfit(fontSize: 10, color: Colors.white38)),
+              Text('5m',
+                  style: GoogleFonts.outfit(
+                      fontSize: LauncherWidgetSpacing.fontSmall,
+                      color: Colors.white38)),
+              Text('8h',
+                  style: GoogleFonts.outfit(
+                      fontSize: LauncherWidgetSpacing.fontSmall,
+                      color: Colors.white38)),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: LauncherWidgetSpacing.large),
           Row(
             children: [
               Expanded(
@@ -688,15 +733,17 @@ class _GoalPickerSheetState extends State<_GoalPickerSheet> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                      borderRadius: BorderRadius.circular(
+                          LauncherWidgetSpacing.radiusLarge),
+                      border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.10)),
                     ),
                     child: Center(
                       child: Text(
                         'Cancel',
                         style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.5),
-                          fontSize: 13,
+                          color: Colors.white.withValues(alpha: 0.50),
+                          fontSize: LauncherWidgetSpacing.fontSubtitle,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -704,7 +751,7 @@ class _GoalPickerSheetState extends State<_GoalPickerSheet> {
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: LauncherWidgetSpacing.medium),
               Expanded(
                 child: GestureDetector(
                   onTap: () {
@@ -715,16 +762,20 @@ class _GoalPickerSheetState extends State<_GoalPickerSheet> {
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFFEC4899), LauncherColors.secondary],
+                        colors: [
+                          Color(0xFFEC4899),
+                          LauncherColors.secondary
+                        ],
                       ),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(
+                          LauncherWidgetSpacing.radiusLarge),
                     ),
                     child: Center(
                       child: Text(
                         'Set limit',
                         style: GoogleFonts.outfit(
                           color: Colors.white,
-                          fontSize: 13,
+                          fontSize: LauncherWidgetSpacing.fontSubtitle,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

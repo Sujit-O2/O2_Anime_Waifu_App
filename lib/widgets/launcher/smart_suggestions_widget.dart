@@ -5,6 +5,7 @@ import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
 import 'package:anime_waifu/widgets/launcher/app_icon.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:anime_waifu/widgets/launcher/launcher_widget_spacing.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// SmartSuggestionsWidget — predicts the apps you're likely to want right now.
@@ -13,9 +14,6 @@ import 'package:anime_waifu/core/launcher_colors.dart';
 ///  1. A time-of-day model the launcher learns from your taps (strongest)
 ///  2. Real device usage stats — most used today (UsageStatsManager)
 ///  3. Recently used apps
-///
-/// Tapping an app launches it and feeds the learning model, so suggestions
-/// get sharper over time.
 class SmartSuggestionsWidget extends StatefulWidget {
   const SmartSuggestionsWidget({super.key});
 
@@ -94,7 +92,8 @@ class _SmartSuggestionsWidgetState extends State<SmartSuggestionsWidget>
       try {
         final recents = await AndroidBridge.instance.getRecentApps(limit: 8);
         for (var i = 0; i < recents.length; i++) {
-          add(recents[i].packageName, recents[i].name, (recents.length - i) * 0.8);
+          add(recents[i].packageName, recents[i].name,
+              (recents.length - i) * 0.8);
         }
       } catch (_) {}
 
@@ -114,9 +113,7 @@ class _SmartSuggestionsWidgetState extends State<SmartSuggestionsWidget>
         });
       }
     } catch (_) {
-      if (mounted) {
-        setState(() => _loaded = true);
-      }
+      if (mounted) setState(() => _loaded = true);
     }
   }
 
@@ -128,51 +125,48 @@ class _SmartSuggestionsWidgetState extends State<SmartSuggestionsWidget>
 
   @override
   Widget build(BuildContext context) {
-    // Hide entirely until we have something to suggest.
     if (_loaded && _suggestions.isEmpty) return const SizedBox.shrink();
 
     return PremiumGlassCard(
       accentColor: GlassAccents.purple,
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+      padding: const EdgeInsets.fromLTRB(
+        LauncherWidgetSpacing.cardPaddingHorizontal,
+        LauncherWidgetSpacing.cardPaddingVertical,
+        LauncherWidgetSpacing.cardPaddingHorizontal,
+        LauncherWidgetSpacing.cardPaddingVertical,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(
-                Icons.auto_awesome_rounded,
-                color: LauncherColors.secondary.withValues(alpha: 0.8),
-                size: 13,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'SUGGESTED FOR YOU',
-                style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.45),
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2,
+              const Expanded(
+                child: GlassCardHeader(
+                  title: 'SUGGESTED FOR YOU',
+                  icon: Icons.auto_awesome_rounded,
+                  accentColor: GlassAccents.purple,
                 ),
               ),
-              const Spacer(),
               Text(
                 _periodLabel,
                 style: GoogleFonts.outfit(
                   color: LauncherColors.secondary.withValues(alpha: 0.7),
-                  fontSize: 10,
+                  fontSize: LauncherWidgetSpacing.fontSmall,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
           _loaded
               ? Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     for (final s in _suggestions)
-                      _SuggestionTile(suggestion: s, onTap: () => _open(s)),
-                    // Pad out so a short list stays left-aligned-ish
+                      _SuggestionTile(
+                        suggestion: s,
+                        onTap: () => _open(s),
+                      ),
                     for (var i = _suggestions.length; i < 5; i++)
                       const SizedBox(width: 56),
                   ],
@@ -185,7 +179,8 @@ class _SmartSuggestionsWidgetState extends State<SmartSuggestionsWidget>
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation(Color(0x998B5CF6)),
+                        valueColor:
+                            AlwaysStoppedAnimation(Color(0x998B5CF6)),
                       ),
                     ),
                   ),
@@ -222,7 +217,7 @@ class _SuggestionTile extends StatelessWidget {
               packageName: suggestion.packageName,
               size: 46,
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: LauncherWidgetSpacing.small),
             Text(
               suggestion.name,
               maxLines: 1,
@@ -230,7 +225,7 @@ class _SuggestionTile extends StatelessWidget {
               textAlign: TextAlign.center,
               style: GoogleFonts.outfit(
                 color: Colors.white.withValues(alpha: 0.55),
-                fontSize: 10,
+                fontSize: LauncherWidgetSpacing.fontSmall,
               ),
             ),
           ],

@@ -6,6 +6,7 @@ import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:anime_waifu/widgets/launcher/launcher_widget_spacing.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// Quick settings grid — WiFi, Bluetooth, Flashlight, Airplane, DND, Auto-rotate.
@@ -81,8 +82,7 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
         break;
       case 'Airplane':
         try {
-          final result = await AndroidBridge.instance.toggleAirplaneMode();
-          newState = result;
+          newState = await AndroidBridge.instance.toggleAirplaneMode();
         } catch (_) {
           newState = !current;
         }
@@ -95,13 +95,12 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
           newState = !current;
         }
         break;
-      case 'Dark Mode': {
+      case 'Dark Mode':
         final sp = context.read<SettingsProvider>();
         sp.darkModeEnabled = !sp.darkModeEnabled;
         sp.toggleThemeMode();
         newState = sp.darkModeEnabled;
         break;
-      }
       case 'Auto-rotate':
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -117,65 +116,39 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
       default:
         newState = !current;
     }
-    if (mounted) {
-      setState(() => _toggles[key] = newState);
-    }
+    if (mounted) setState(() => _toggles[key] = newState);
   }
 
   @override
   Widget build(BuildContext context) {
-    final _sp = context.read<SettingsProvider>();
+    final sp = context.read<SettingsProvider>();
     return PremiumGlassCard(
       accentColor: GlassAccents.cyan,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: LauncherColors.cyan.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Icon(
-                  Icons.tune_rounded,
-                  color: LauncherColors.cyan.withValues(alpha: 0.8),
-                  size: 13,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'QUICK SETTINGS',
-                style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.4),
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2,
-                ),
-              ),
-            ],
+          const GlassCardHeader(
+            title: 'QUICK SETTINGS',
+            icon: Icons.tune_rounded,
+            accentColor: GlassAccents.cyan,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
           GridView.count(
             crossAxisCount: 3,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
+            mainAxisSpacing: LauncherWidgetSpacing.small,
+            crossAxisSpacing: LauncherWidgetSpacing.small,
             childAspectRatio: 1.4,
             children: [
               ..._toggles.entries.map((entry) {
                 final isDarkMode = entry.key == 'Dark Mode';
-                final isOn = isDarkMode ? _sp.darkModeEnabled : entry.value;
+                final isOn = isDarkMode ? sp.darkModeEnabled : entry.value;
                 return _ToggleTile(
                   icon: _icons[entry.key]!,
                   label: entry.key,
                   isOn: isOn,
-                  onTap: _isLoading
-                      ? null
-                      : () => _toggle(entry.key, isOn),
+                  onTap: _isLoading ? null : () => _toggle(entry.key, isOn),
                 );
               }),
               _ToggleTile(
@@ -235,7 +208,7 @@ class _ToggleTile extends StatelessWidget {
           color: isOn
               ? LauncherColors.cyan.withValues(alpha: 0.12)
               : Colors.white.withValues(alpha: 0.04),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusLarge),
           border: Border.all(
             color: isOn
                 ? LauncherColors.cyan.withValues(alpha: 0.2)
@@ -243,14 +216,17 @@ class _ToggleTile extends StatelessWidget {
             width: 0.5,
           ),
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(icon, color: color, size: 18),
-            const SizedBox(height: 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, color: color, size: LauncherWidgetSpacing.iconLarge),
+            const SizedBox(height: LauncherWidgetSpacing.tiny),
             Text(
               label,
               style: GoogleFonts.outfit(
                 color: color.withValues(alpha: 0.8),
-                fontSize: 8,
+                fontSize: LauncherWidgetSpacing.fontTiny,
                 fontWeight: FontWeight.w600,
               ),
               textAlign: TextAlign.center,

@@ -44,8 +44,8 @@ class AppCachedImage extends StatelessWidget {
         memCacheHeight: _decodeDim(height),
         fadeInDuration: const Duration(milliseconds: 250),
         fadeInCurve: Curves.easeOut,
-        placeholder: (_, __) => _loadingPlaceholder(),
-        errorWidget: (_, __, ___) => _placeholder(),
+        placeholder: (_, _) => _loadingPlaceholder(),
+        errorWidget: (_, _, _) => _placeholder(),
       ),
     );
   }

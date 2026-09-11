@@ -141,7 +141,7 @@ class _TypingIndicatorState extends State<TypingIndicator>
   Widget _buildGlassDot(AppDesignTokens tokens, int index) {
     return AnimatedBuilder(
       animation: _controller,
-      builder: (_, __) {
+      builder: (_, _) {
         // Staggered sine-wave bounce per dot
         final raw = _controller.value * 2 * math.pi - index * (math.pi / 2);
         final bounce = math.sin(raw).clamp(0.0, 1.0).toDouble();

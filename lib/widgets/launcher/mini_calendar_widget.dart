@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
+import 'launcher_widget_spacing.dart';
 
 /// MiniCalendarWidget — Compact month view with today highlighted.
 ///
@@ -41,30 +42,13 @@ class _MiniCalendarWidgetState extends State<MiniCalendarWidget> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header
+          // Header row: icon + month label + prev/next buttons
           Row(
             children: [
-              Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFA855F7).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Icon(
-                  Icons.calendar_month_rounded,
-                  color: const Color(0xFFA855F7).withValues(alpha: 0.8),
-                  size: 13,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                '$monthName ${_currentMonth.year}',
-                style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.7),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
+              GlassCardHeader(
+                title: '$monthName ${_currentMonth.year}',
+                icon: Icons.calendar_month_rounded,
+                accentColor: GlassAccents.purple,
               ),
               const Spacer(),
               // Prev month
@@ -77,20 +61,21 @@ class _MiniCalendarWidgetState extends State<MiniCalendarWidget> {
                   });
                 },
                 child: Container(
-                  width: 24,
-                  height: 24,
+                  width: LauncherWidgetSpacing.iconContainerSmall,
+                  height: LauncherWidgetSpacing.iconContainerSmall,
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.06),
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(
+                        LauncherWidgetSpacing.radiusTiny),
                   ),
                   child: Icon(
                     Icons.chevron_left_rounded,
                     color: Colors.white.withValues(alpha: 0.4),
-                    size: 16,
+                    size: LauncherWidgetSpacing.iconMedium,
                   ),
                 ),
               ),
-              const SizedBox(width: 4),
+              const SizedBox(width: LauncherWidgetSpacing.tiny),
               // Next month
               GestureDetector(
                 onTap: () {
@@ -101,23 +86,24 @@ class _MiniCalendarWidgetState extends State<MiniCalendarWidget> {
                   });
                 },
                 child: Container(
-                  width: 24,
-                  height: 24,
+                  width: LauncherWidgetSpacing.iconContainerSmall,
+                  height: LauncherWidgetSpacing.iconContainerSmall,
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.06),
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.circular(
+                        LauncherWidgetSpacing.radiusTiny),
                   ),
                   child: Icon(
                     Icons.chevron_right_rounded,
                     color: Colors.white.withValues(alpha: 0.4),
-                    size: 16,
+                    size: LauncherWidgetSpacing.iconMedium,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          // Day names header
+          const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
+          // Day names header row
           Row(
             children: ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day) {
               return Expanded(
@@ -126,7 +112,7 @@ class _MiniCalendarWidgetState extends State<MiniCalendarWidget> {
                     day,
                     style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.25),
-                      fontSize: 9,
+                      fontSize: LauncherWidgetSpacing.fontTiny,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -134,16 +120,16 @@ class _MiniCalendarWidgetState extends State<MiniCalendarWidget> {
               );
             }).toList(),
           ),
-          const SizedBox(height: 6),
-          // Calendar grid
+          const SizedBox(height: LauncherWidgetSpacing.tiny),
+          // Calendar grid — compact with tight aspect ratio
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 7,
-              mainAxisSpacing: 2,
+              mainAxisSpacing: 1,
               crossAxisSpacing: 0,
-              childAspectRatio: 1.2,
+              childAspectRatio: 1.3,
             ),
             itemCount: startOffset + daysInMonth,
             itemBuilder: (context, index) {
@@ -152,21 +138,27 @@ class _MiniCalendarWidgetState extends State<MiniCalendarWidget> {
               final isToday = _currentMonth.year == _today.year &&
                   _currentMonth.month == _today.month &&
                   day == _today.day;
-              final isPast = _currentMonth.isBefore(DateTime(_today.year, _today.month)) ||
-                  (_currentMonth.year == _today.year &&
-                      _currentMonth.month == _today.month &&
-                      day < _today.day);
+              final isPast =
+                  _currentMonth.isBefore(
+                          DateTime(_today.year, _today.month)) ||
+                      (_currentMonth.year == _today.year &&
+                          _currentMonth.month == _today.month &&
+                          day < _today.day);
 
               return Center(
                 child: isToday
                     ? Container(
-                        width: 26,
-                        height: 26,
+                        width: 24,
+                        height: 24,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [LauncherColors.accent, LauncherColors.secondary],
+                            colors: [
+                              LauncherColors.accent,
+                              LauncherColors.secondary
+                            ],
                           ),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(
+                              LauncherWidgetSpacing.radiusSmall),
                           boxShadow: [
                             BoxShadow(
                               color: LauncherColors.accent
@@ -181,7 +173,7 @@ class _MiniCalendarWidgetState extends State<MiniCalendarWidget> {
                             '$day',
                             style: GoogleFonts.orbitron(
                               color: Colors.white,
-                              fontSize: 11,
+                              fontSize: LauncherWidgetSpacing.fontMedium,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -193,7 +185,7 @@ class _MiniCalendarWidgetState extends State<MiniCalendarWidget> {
                           color: isPast
                               ? Colors.white.withValues(alpha: 0.15)
                               : Colors.white.withValues(alpha: 0.5),
-                          fontSize: 11,
+                          fontSize: LauncherWidgetSpacing.fontMedium,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -207,8 +199,19 @@ class _MiniCalendarWidgetState extends State<MiniCalendarWidget> {
 
   String _getMonthName(int month) {
     const months = [
-      '', 'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December',
+      '',
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     return months[month];
   }

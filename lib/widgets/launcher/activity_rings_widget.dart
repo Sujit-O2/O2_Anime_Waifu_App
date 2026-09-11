@@ -5,6 +5,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/core/constants.dart' show PrefsCache;
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'launcher_widget_spacing.dart';
 import 'premium_glass_card.dart';
 
 /// Activity rings widget — Apple-Watch-style rings driven by REAL step data
@@ -143,34 +144,13 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: LauncherColors.accent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Icon(
-                  Icons.directions_walk_rounded,
-                  color: LauncherColors.accent.withValues(alpha: 0.8),
-                  size: 13,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'ACTIVITY',
-                style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.4),
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2,
-                ),
-              ),
-            ],
+          // ── Header ──────────────────────────────────────────────────────
+          const GlassCardHeader(
+            title: 'ACTIVITY',
+            icon: Icons.directions_walk_rounded,
+            accentColor: LauncherColors.accent,
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: LauncherWidgetSpacing.headerSpacing + 4),
           if (_loading)
             _buildLoading()
           else if (!_available)
@@ -184,7 +164,7 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
 
   Widget _buildLoading() {
     return const SizedBox(
-      height: 150,
+      height: 140,
       child: Center(
         child: SizedBox(
           width: 22,
@@ -200,7 +180,7 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
 
   Widget _buildUnavailable() {
     return SizedBox(
-      height: 150,
+      height: 140,
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -210,22 +190,22 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
               color: Colors.white.withValues(alpha: 0.35),
               size: 28,
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: LauncherWidgetSpacing.small),
             Text(
               'Step tracking unavailable',
               style: GoogleFonts.outfit(
-                color: Colors.white.withValues(alpha: 0.5),
-                fontSize: 11,
+                color: Colors.white.withValues(alpha: 0.50),
+                fontSize: LauncherWidgetSpacing.fontMedium,
                 fontWeight: FontWeight.w600,
               ),
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: LauncherWidgetSpacing.tiny),
             Text(
               'No step sensor or permission denied',
               textAlign: TextAlign.center,
               style: GoogleFonts.outfit(
-                color: Colors.white.withValues(alpha: 0.3),
-                fontSize: 9,
+                color: Colors.white.withValues(alpha: 0.30),
+                fontSize: LauncherWidgetSpacing.fontTiny,
               ),
             ),
           ],
@@ -262,16 +242,16 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
                         Text(
                           _fmtInt(_steps),
                           style: GoogleFonts.orbitron(
-                            color: Colors.white.withValues(alpha: 0.9),
-                            fontSize: 16,
+                            color: Colors.white.withValues(alpha: 0.90),
+                            fontSize: LauncherWidgetSpacing.fontLarge,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                         Text(
                           'steps',
                           style: GoogleFonts.outfit(
-                            color: Colors.white.withValues(alpha: 0.4),
-                            fontSize: 8,
+                            color: Colors.white.withValues(alpha: 0.40),
+                            fontSize: LauncherWidgetSpacing.fontTiny - 1,
                           ),
                         ),
                       ],
@@ -282,15 +262,15 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
             },
           ),
         ),
-        const SizedBox(height: 10),
-        _ringLegend('Steps', '${_fmtInt(_steps)} / ${_fmtInt(_stepGoal)}',
-            LauncherColors.accent),
-        const SizedBox(height: 4),
-        _ringLegend('Distance', '${_distanceKm.toStringAsFixed(1)} km',
-            LauncherColors.green),
-        const SizedBox(height: 4),
-        _ringLegend('Calories', '${_calories.toInt()} kcal',
-            LauncherColors.cyan),
+        const SizedBox(height: LauncherWidgetSpacing.itemSpacing + 2),
+        _ringLegend('Steps',
+            '${_fmtInt(_steps)} / ${_fmtInt(_stepGoal)}', LauncherColors.accent),
+        const SizedBox(height: LauncherWidgetSpacing.itemSpacing - 4),
+        _ringLegend(
+            'Distance', '${_distanceKm.toStringAsFixed(1)} km', LauncherColors.green),
+        const SizedBox(height: LauncherWidgetSpacing.itemSpacing - 4),
+        _ringLegend(
+            'Calories', '${_calories.toInt()} kcal', LauncherColors.cyan),
       ],
     );
   }
@@ -299,33 +279,33 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
     return Row(
       children: [
         Container(
-          width: 8,
-          height: 8,
+          width: LauncherWidgetSpacing.small,
+          height: LauncherWidgetSpacing.small,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: color,
             boxShadow: [
               BoxShadow(
-                color: color.withValues(alpha: 0.4),
+                color: color.withValues(alpha: 0.40),
                 blurRadius: 4,
               ),
             ],
           ),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: LauncherWidgetSpacing.small - 2),
         Text(
           label,
           style: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.5),
-            fontSize: 10,
+            color: Colors.white.withValues(alpha: 0.50),
+            fontSize: LauncherWidgetSpacing.fontSmall,
           ),
         ),
         const Spacer(),
         Text(
           value,
           style: GoogleFonts.orbitron(
-            color: color.withValues(alpha: 0.8),
-            fontSize: 10,
+            color: color.withValues(alpha: 0.80),
+            fontSize: LauncherWidgetSpacing.fontSmall,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -365,7 +345,7 @@ class _ActivityRingsPainter extends CustomPainter {
   ) {
     // Background ring
     final bgPaint = Paint()
-      ..color = color.withValues(alpha: 0.1)
+      ..color = color.withValues(alpha: 0.10)
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;
@@ -394,7 +374,7 @@ class _ActivityRingsPainter extends CustomPainter {
       final glowPaint = Paint()
         ..shader = RadialGradient(
           colors: [
-            color.withValues(alpha: 0.6),
+            color.withValues(alpha: 0.60),
             Colors.transparent,
           ],
         ).createShader(
