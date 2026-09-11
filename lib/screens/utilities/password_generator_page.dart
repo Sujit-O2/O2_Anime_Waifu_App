@@ -392,7 +392,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
               const SizedBox(height: 12),
               AnimatedBuilder(
                 animation: _glowCtrl,
-                builder: (_, __) => GlassCard(
+                builder: (_, _) => GlassCard(
                   margin: EdgeInsets.zero,
                   padding: const EdgeInsets.all(18),
                   glow: true,

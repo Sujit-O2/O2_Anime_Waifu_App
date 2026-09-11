@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 
 class YearInReviewPage extends StatefulWidget {
@@ -28,51 +29,45 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
   }
 
   Future<void> _load() async {
-    final user = FirebaseAuth.instance.currentUser;
     final aff = AffectionService.instance;
     _totalXP = aff.points;
     _currentStreak = aff.streakDays;
     _levelName = aff.levelName;
 
+    try {
+      final year = DateTime.now().year;
+      final start = DateTime(year, 1, 1);
+      // FIX: `chats/{uid}/messages` subcollection never written — real history is `chats/{uid}` doc `messages` array `lib/services/database_storage/firestore_service.dart:153`
+      final hist = await FirestoreService().loadChatHistory().timeout(const Duration(seconds: 3));
+      if (hist.isNotEmpty) {
+        _totalMessages = hist.where((m) => m.timestamp.isAfter(start) || m.timestamp.isAtSameMomentAs(start)).length;
+        if (_totalMessages == 0) _totalMessages = hist.length;
+      } else {
+        _totalMessages = 0;
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('[YearInReview] hist load failed: $e');
+    }
+
+    final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
       try {
-        final year = DateTime.now().year;
-        final start = DateTime(year, 1, 1);
-        final msgSnap = await FirebaseFirestore.instance
-            .collection('chats')
-            .doc(user.uid)
-            .collection('messages')
-            .where('timestamp',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(start))
-            .get();
-        _totalMessages = msgSnap.docs.length;
-
         if (!mounted) return;
-        final achSnap = await FirebaseFirestore.instance
-            .collection('achievements')
-            .doc(user.uid)
-            .get();
+        final achSnap = await FirebaseFirestore.instance.collection('achievements').doc(user.uid).get();
         if (achSnap.exists) {
           final unlocked = (achSnap.data()?['unlocked'] as List?)?.length ?? 0;
           _achievementsUnlocked = unlocked;
         }
-
         if (!mounted) return;
-        final profile = await FirebaseFirestore.instance
-            .collection('profiles')
-            .doc(user.uid)
-            .get();
+        final profile = await FirebaseFirestore.instance.collection('profiles').doc(user.uid).get();
         if (profile.exists && profile.data()?['anniversaryDate'] != null) {
-          _anniversaryDate =
-              DateTime.tryParse(profile['anniversaryDate']?.toString() ?? '');
-          if (_anniversaryDate != null) {
-            _daysTogether = DateTime.now().difference(_anniversaryDate!).inDays;
-          }
-        }      } catch (e) {
+          _anniversaryDate = DateTime.tryParse(profile['anniversaryDate']?.toString() ?? '');
+          if (_anniversaryDate != null) _daysTogether = DateTime.now().difference(_anniversaryDate!).inDays;
+        }
+      } catch (e) {
         if (kDebugMode) debugPrint('[YearInReview] Load failed: $e');
       }
     }
-
 
     if (!mounted) return;
     setState(() => _loading = false);

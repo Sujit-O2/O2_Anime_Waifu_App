@@ -294,7 +294,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
                 onTap: _saving ? null : _saveSpot,
                 child: AnimatedBuilder(
                   animation: _pulseCtrl,
-                  builder: (_, __) => Container(
+                  builder: (_, _) => Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 18),
                     decoration: BoxDecoration(
@@ -478,7 +478,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
                                   height: 120,
                                   width: double.infinity,
                                   fit: BoxFit.cover,
-                                  errorBuilder: (_, __, ___) =>
+                                  errorBuilder: (_, _, _) =>
                                       const SizedBox.shrink(),
                                 ),
                               ),

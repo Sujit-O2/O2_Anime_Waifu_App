@@ -310,7 +310,7 @@ class _DashboardPageState extends State<DashboardPage> {
                           style: TextStyle(color: Colors.grey)))
                   : ListView.separated(
                       itemCount: items.length,
-                      separatorBuilder: (_, __) => const Divider(),
+                      separatorBuilder: (_, _) => const Divider(),
                       itemBuilder: (_, i) => Text(items[i],
                           style: const TextStyle(fontSize: 13, height: 1.4)),
                     ),

@@ -346,7 +346,7 @@ class _DreamModePageState extends State<DreamModePage>
   Widget _buildHeroCard() {
     return AnimatedBuilder(
       animation: _breatheAnim,
-      builder: (_, __) => Transform.scale(
+      builder: (_, _) => Transform.scale(
         scale: _breatheAnim.value,
         child: GlassCard(
           margin: EdgeInsets.zero,

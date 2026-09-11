@@ -359,7 +359,7 @@ class _ThemesPageState extends State<ThemesPage> {
                 const SizedBox(height: 16),
                 ValueListenableBuilder<Color>(
                   valueListenable: primaryColorNotifier,
-                  builder: (_, pc, __) => _colorPickerRow(
+                  builder: (_, pc, _) => _colorPickerRow(
                     'Primary',
                     pc,
                     (c) {
@@ -371,7 +371,7 @@ class _ThemesPageState extends State<ThemesPage> {
                 const SizedBox(height: 8),
                 ValueListenableBuilder<Color>(
                   valueListenable: accentColorNotifier,
-                  builder: (_, ac, __) => _colorPickerRow(
+                  builder: (_, ac, _) => _colorPickerRow(
                     'Accent',
                     ac,
                     (c) {
@@ -383,7 +383,7 @@ class _ThemesPageState extends State<ThemesPage> {
                 const SizedBox(height: 8),
                 ValueListenableBuilder<Color>(
                   valueListenable: backgroundColorNotifier,
-                  builder: (_, bc, __) => _colorPickerRow(
+                  builder: (_, bc, _) => _colorPickerRow(
                     'Background',
                     bc,
                     (c) {
@@ -395,7 +395,7 @@ class _ThemesPageState extends State<ThemesPage> {
                 const SizedBox(height: 8),
                 ValueListenableBuilder<Color>(
                   valueListenable: secondaryColorNotifier,
-                  builder: (_, sc, __) => _colorPickerRow(
+                  builder: (_, sc, _) => _colorPickerRow(
                     'Secondary',
                     sc,
                     (c) {

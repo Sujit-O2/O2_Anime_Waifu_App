@@ -997,7 +997,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                           'assets/gif/sidebar_top.gif',
                           fit: BoxFit.cover,
                           filterQuality: FilterQuality.low,
-                          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
                         ),
 
                         // Deep Vignette + Fade to Black (seamless merge)
@@ -2341,7 +2341,7 @@ class _DrawerStatusFooterState extends State<_DrawerStatusFooter>
     return RepaintBoundary(
       child: AnimatedBuilder(
         animation: _glow,
-        builder: (_, __) {
+        builder: (_, _) {
           final t = _glow.value;
           return Container(
             margin: const EdgeInsets.symmetric(horizontal: 16),

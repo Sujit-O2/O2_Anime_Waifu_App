@@ -197,7 +197,7 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
         // Big emotion display
         AnimatedBuilder(
           animation: _pulseCtrl,
-          builder: (_, __) {
+          builder: (_, _) {
             final scale = _isListening ? 1.0 + _pulseCtrl.value * 0.1 : 1.0;
             return Transform.scale(
               scale: scale,

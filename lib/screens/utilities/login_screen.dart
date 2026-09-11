@@ -160,7 +160,7 @@ class _LoginScreenState extends State<LoginScreen>
                       'assets/img/z2s.jpg',
                       fit: BoxFit.cover,
                       alignment: Alignment.topCenter,
-                      errorBuilder: (_, __, ___) => Container(
+                      errorBuilder: (_, _, _) => Container(
                         decoration: const BoxDecoration(
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
@@ -193,7 +193,7 @@ class _LoginScreenState extends State<LoginScreen>
                 // ── Glow orbs ───────────────────────────────────────
                 AnimatedBuilder(
                   animation: _pulse,
-                  builder: (_, __) => Stack(children: [
+                  builder: (_, _) => Stack(children: [
                     Positioned(
                       top: size.height * 0.28,
                       left: -40,

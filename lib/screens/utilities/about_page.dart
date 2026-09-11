@@ -23,7 +23,7 @@ extension _AboutPageExtension on _ChatHomePageState {
             fit: BoxFit.cover,
             alignment: Alignment.center,
             filterQuality: FilterQuality.low,
-            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
           ),
         ),
         Positioned.fill(
@@ -206,7 +206,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                   customPath: _effectiveChatCustomPath,
                 ),
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
+                errorBuilder: (_, _, _) => Container(
                   color: Colors.white10,
                   child: Icon(
                     Icons.face,
@@ -1183,7 +1183,7 @@ class _AboutFireflyLayerState extends State<_AboutFireflyLayer>
           onPanEnd: (_) => _touchPos = null,
           child: AnimatedBuilder(
             animation: _controller,
-            builder: (_, __) => CustomPaint(
+            builder: (_, _) => CustomPaint(
               painter: _AboutFireflyPainter(
                 t: _controller.value,
                 fireflies: _fireflies,

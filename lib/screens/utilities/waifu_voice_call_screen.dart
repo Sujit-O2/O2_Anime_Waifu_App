@@ -90,7 +90,7 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
             child: Image.asset(
               widget.waifuImageAsset,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
+              errorBuilder: (_, _, _) => Container(
                   decoration: const BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
@@ -184,7 +184,7 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
           // Outer ripple ring
           AnimatedBuilder(
             animation: _rippleAnim,
-            builder: (_, __) => Transform.scale(
+            builder: (_, _) => Transform.scale(
               scale: _rippleAnim.value,
               child: Container(
                 width: 220,
@@ -202,7 +202,7 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
           // Pulse ring
           AnimatedBuilder(
             animation: _pulseAnim,
-            builder: (_, __) => Transform.scale(
+            builder: (_, _) => Transform.scale(
               scale: _pulseAnim.value,
               child: Container(
                 width: 180,
@@ -236,7 +236,7 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
               child: Image.asset(
                 widget.waifuImageAsset,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
+                errorBuilder: (_, _, _) => Container(
                   color: const Color(0xFF2A0040),
                   child: const Icon(Icons.person_rounded, color: Colors.pink, size: 64),
                 ),
@@ -252,7 +252,7 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
     final delay = index * 0.15;
     return AnimatedBuilder(
       animation: _pulseCtrl,
-      builder: (_, __) {
+      builder: (_, _) {
         final t = (_pulseCtrl.value + delay) % 1.0;
         final height = 10.0 + math.sin(t * math.pi) * 22.0;
         return Padding(

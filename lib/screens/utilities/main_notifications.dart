@@ -14,7 +14,7 @@ extension _MainNotificationsExtension on _ChatHomePageState {
               'assets/gif/notification.gif',
               fit: BoxFit.cover,
               filterQuality: FilterQuality.low,
-              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
             ),
           ),
         ),
@@ -119,7 +119,7 @@ extension _MainNotificationsExtension on _ChatHomePageState {
                             width: 72,
                             height: 72,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) =>
+                            errorBuilder: (_, _, _) =>
                                 const SizedBox.shrink(),
                           ),
                         ),
@@ -251,7 +251,7 @@ extension _MainNotificationsExtension on _ChatHomePageState {
               'assets/gif/notification.gif',
               fit: BoxFit.cover,
               filterQuality: FilterQuality.low,
-              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
             ),
             Container(
               decoration: BoxDecoration(
@@ -1341,7 +1341,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
             child: ListView.separated(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
               itemCount: _episodes.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 8),
+              separatorBuilder: (_, _) => const SizedBox(height: 8),
               itemBuilder: (context, index) {
                 final item = _episodes[index];
                 final selected = _selectedIndex == index;

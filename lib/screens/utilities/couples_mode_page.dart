@@ -310,7 +310,7 @@ class _CouplesModePageState extends State<CouplesModePage>
   Widget _buildHeartSection() {
     return AnimatedBuilder(
       animation: _heartCtrl,
-      builder: (_, __) {
+      builder: (_, _) {
         final scale = 1.0 + _heartCtrl.value * 0.08;
         return Transform.scale(
           scale: scale,

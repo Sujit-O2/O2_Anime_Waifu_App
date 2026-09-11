@@ -7,6 +7,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:math';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
 
@@ -348,7 +349,23 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
     setState(() => _loading = true);
 
     final prefs = PrefsCache.instance;
-    _totalMessages = prefs.getInt('total_message_count') ?? 0;
+    // FIX: `total_message_count` was never written `lib/screens/social/achievement_room_page.dart:271` — read real chat history `lib/services/database_storage/firestore_service.dart:153`
+    try {
+      final hist = await FirestoreService().loadChatHistory().timeout(const Duration(seconds: 2));
+      _totalMessages = hist.length;
+      // Keep prefs in sync for legacy readers
+      await prefs.setInt('total_message_count', _totalMessages);
+      await prefs.setInt('flutter.total_message_count', _totalMessages);
+    } catch (_) {
+      _totalMessages = prefs.getInt('total_message_count') ?? prefs.getInt('flutter.total_message_count') ?? 0;
+      // Fallback: try local cache count if Firestore empty
+      if (_totalMessages == 0) {
+        try {
+          final localHist = await FirestoreService().loadChatHistory();
+          _totalMessages = localHist.length;
+        } catch (_) {}
+      }
+    }
 
     // Load unlocked milestones from Firestore
     Set<String> unlocked = {};
@@ -439,7 +456,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
           // ── Nebula effects ───────────────────────────────────────────────
           AnimatedBuilder(
             animation: _bgShiftCtrl,
-            builder: (_, __) {
+            builder: (_, _) {
               final v = _bgShiftCtrl.value;
               return Stack(
                 children: [
@@ -488,7 +505,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
                     onTapDown: (d) => _onTapStar(d.localPosition, size),
                     child: AnimatedBuilder(
                       animation: _twinkleCtrl,
-                      builder: (_, __) => CustomPaint(
+                      builder: (_, _) => CustomPaint(
                         size: size,
                         painter: _StarFieldPainter(
                           stars: _stars,
