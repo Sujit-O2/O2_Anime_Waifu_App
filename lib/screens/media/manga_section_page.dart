@@ -507,71 +507,6 @@ class _MangaSectionPageState extends State<MangaSectionPage>
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_rounded,
-              color: tokens.textSoft, size: 20),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.deepPurpleAccent.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(Icons.menu_book_rounded,
-                  color: Colors.deepPurpleAccent, size: 20),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Manga Library',
-                      style: GoogleFonts.outfit(
-                          color: theme.colorScheme.onSurface,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800)),
-                  Text('${MangaService.sourceName} • Switch sources below',
-                      style: GoogleFonts.outfit(
-                          color: tokens.textSoft,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500)),
-                ],
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Colors.deepPurpleAccent.withValues(alpha: 0.15),
-                  Colors.deepPurpleAccent.withValues(alpha: 0.08),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: Colors.deepPurpleAccent.withValues(alpha: 0.3),
-                width: 1,
-              ),
-            ),
-            child: Text('${_favoriteIds.length}',
-                style: GoogleFonts.outfit(
-                    color: Colors.deepPurpleAccent,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700)),
-          ),
-          const SizedBox(width: 12),
-        ],
-      ),
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -599,6 +534,73 @@ class _MangaSectionPageState extends State<MangaSectionPage>
               child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
+                  SliverAppBar(
+                    backgroundColor: Colors.transparent,
+                    elevation: 0,
+                    scrolledUnderElevation: 0,
+                    floating: true,
+                    snap: true,
+                    leading: IconButton(
+                      icon: Icon(Icons.arrow_back_ios_new_rounded,
+                          color: tokens.textSoft, size: 20),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                    title: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.deepPurpleAccent.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(Icons.menu_book_rounded,
+                              color: Colors.deepPurpleAccent, size: 20),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Manga Library',
+                                  style: GoogleFonts.outfit(
+                                      color: theme.colorScheme.onSurface,
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w800)),
+                              Text('${MangaService.sourceName} • Switch sources below',
+                                  style: GoogleFonts.outfit(
+                                      color: tokens.textSoft,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500)),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    actions: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Colors.deepPurpleAccent.withValues(alpha: 0.15),
+                              Colors.deepPurpleAccent.withValues(alpha: 0.08),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: Colors.deepPurpleAccent.withValues(alpha: 0.3),
+                            width: 1,
+                          ),
+                        ),
+                        child: Text('${_favoriteIds.length}',
+                            style: GoogleFonts.outfit(
+                                color: Colors.deepPurpleAccent,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700)),
+                      ),
+                      const SizedBox(width: 12),
+                    ],
+                  ),
                   SliverPadding(
                     padding: EdgeInsets.fromLTRB(20, 0, 20, compact ? 8 : 12),
                     sliver: SliverToBoxAdapter(
@@ -1250,8 +1252,8 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                             width: double.infinity,
                             height: double.infinity,
                             memCacheWidth: 200,
-                            placeholder: (_, __) => _shimmer(),
-                            errorWidget: (_, __, ___) =>
+                            placeholder: (_, _) => _shimmer(),
+                            errorWidget: (_, _, _) =>
                                 _coverPlaceholder(manga.title),
                           )
                         : _coverPlaceholder(manga.title),

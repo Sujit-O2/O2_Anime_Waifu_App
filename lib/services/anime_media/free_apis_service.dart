@@ -62,27 +62,29 @@ class FreeApisService {
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
         final list = data['data'] as List? ?? [];
-        return list
-            .map<Map<String, dynamic>>((a) {
-              return <String, dynamic>{
-                  'title': a['title'] ?? 'Unknown',
-                  'score': (a['score'] ?? 0.0).toDouble(),
-                  'synopsis': a['synopsis'] ?? '',
-                  'image': a['images']?['jpg']?['image_url'] ?? '',
-                  'episodes': a['episodes'] ?? '?',
-                  'status': a['status'] ?? '',
-                  'genres': (a['genres'] as List?)
-                          ?.map((g) => g['name'] as String)
-                          .toList() ??
-                      [],
-              };
-            })
-            .toList();
+        if (list.isNotEmpty) {
+          return list
+              .map<Map<String, dynamic>>((a) {
+                return <String, dynamic>{
+                    'title': a['title'] ?? 'Unknown',
+                    'score': (a['score'] ?? 0.0).toDouble(),
+                    'synopsis': a['synopsis'] ?? '',
+                    'image': a['images']?['jpg']?['image_url'] ?? '',
+                    'episodes': a['episodes'] ?? '?',
+                    'status': a['status'] ?? '',
+                    'genres': (a['genres'] as List?)
+                            ?.map((g) => g['name'] as String)
+                            .toList() ??
+                        [],
+                };
+              })
+              .toList();
+        }
       }
     } catch (e) {
       if (kDebugMode) debugPrint('[FreeAPIs] getTopAnime failed: $e');
     }
-    return [];
+    return _fallbackAnime();
   }
 
   /// Search anime by query
@@ -97,26 +99,92 @@ class FreeApisService {
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
         final list = data['data'] as List? ?? [];
-        return list
-            .map<Map<String, dynamic>>((a) {
-              return <String, dynamic>{
+        if (list.isNotEmpty) {
+          return list
+              .map<Map<String, dynamic>>((a) {
+                return <String, dynamic>{
                   'title': a['title'] ?? 'Unknown',
                   'score': (a['score'] ?? 0.0).toDouble(),
                   'synopsis': a['synopsis'] ?? '',
                   'image': a['images']?['jpg']?['image_url'] ?? '',
                   'episodes': a['episodes'] ?? '?',
+                  'status': a['status'] ?? '',
                   'genres': (a['genres'] as List?)
                           ?.map((g) => g['name'] as String)
                           .toList() ??
                       [],
-              };
-            })
-            .toList();
+                };
+              })
+              .toList();
+        }
       }
     } catch (e) {
       if (kDebugMode) debugPrint('[FreeAPIs] searchAnime failed: $e');
     }
-    return [];
+    final lower = query.toLowerCase();
+    return _fallbackAnime().where((a) => 
+      (a['title'] as String).toLowerCase().contains(lower) || 
+      (a['genres'] as List).any((g) => (g as String).toLowerCase().contains(lower))
+    ).toList();
+  }
+
+  List<Map<String, dynamic>> _fallbackAnime() {
+    return [
+      {
+        'title': 'Darling in the FranXX',
+        'score': 7.2,
+        'synopsis': 'The story follows a squad of ten pilots, particularly focusing on the partnership between Hiro, a former prodigy, and Zero Two, a hybrid human and elite pilot who aspires to become entirely human.',
+        'image': 'https://cdn.myanimelist.net/images/anime/1614/90408.jpg',
+        'episodes': 24,
+        'status': 'Finished Airing',
+        'genres': ['Action', 'Drama', 'Romance', 'Sci-Fi']
+      },
+      {
+        'title': 'Fullmetal Alchemist: Brotherhood',
+        'score': 9.1,
+        'synopsis': 'In order for something to be obtained, something of equal value must be lost.',
+        'image': 'https://cdn.myanimelist.net/images/anime/1223/96541.jpg',
+        'episodes': 64,
+        'status': 'Finished Airing',
+        'genres': ['Action', 'Adventure', 'Drama', 'Fantasy']
+      },
+      {
+        'title': 'Steins;Gate',
+        'score': 9.0,
+        'synopsis': 'A self-proclaimed mad scientist invents a time machine out of a microwave.',
+        'image': 'https://cdn.myanimelist.net/images/anime/1935/127974.jpg',
+        'episodes': 24,
+        'status': 'Finished Airing',
+        'genres': ['Sci-Fi', 'Suspense']
+      },
+      {
+        'title': 'Attack on Titan',
+        'score': 8.9,
+        'synopsis': 'Humanity lives inside cities surrounded by enormous walls due to the Titans.',
+        'image': 'https://cdn.myanimelist.net/images/anime/10/47347.jpg',
+        'episodes': 25,
+        'status': 'Finished Airing',
+        'genres': ['Action', 'Drama', 'Fantasy']
+      },
+      {
+        'title': 'Your Name.',
+        'score': 8.8,
+        'synopsis': 'Two teenagers share a profound, magical connection upon discovering they are swapping bodies.',
+        'image': 'https://cdn.myanimelist.net/images/anime/5/87048.jpg',
+        'episodes': 1,
+        'status': 'Finished Airing',
+        'genres': ['Drama', 'Romance', 'Supernatural']
+      },
+      {
+        'title': 'Toradora!',
+        'score': 8.1,
+        'synopsis': 'Ryuji Takasu is a gentle high school student with a frightening face. Taiga Aisaka is a tiny, but fierce girl.',
+        'image': 'https://cdn.myanimelist.net/images/anime/13/22128.jpg',
+        'episodes': 25,
+        'status': 'Finished Airing',
+        'genres': ['Drama', 'Romance', 'Comedy']
+      }
+    ];
   }
 
   /// Search anime movies by query (used by MovieRecommenderPage)
@@ -131,25 +199,79 @@ class FreeApisService {
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
         final list = data['data'] as List? ?? [];
-        return list
-            .map<Map<String, dynamic>>((a) {
-              return <String, dynamic>{
-                  'title': a['title'] ?? 'Unknown',
-                  'score': (a['score'] ?? 0.0).toDouble(),
-                  'synopsis': a['synopsis'] ?? '',
-                  'image': a['images']?['jpg']?['image_url'] ?? '',
-                  'genres': (a['genres'] as List?)
-                          ?.map((g) => g['name'] as String)
-                          .toList() ??
-                      [],
-              };
-            })
-            .toList();
+        if (list.isNotEmpty) {
+          return list
+              .map<Map<String, dynamic>>((a) {
+                return <String, dynamic>{
+                    'title': a['title'] ?? 'Unknown',
+                    'score': (a['score'] ?? 0.0).toDouble(),
+                    'synopsis': a['synopsis'] ?? '',
+                    'image': a['images']?['jpg']?['image_url'] ?? '',
+                    'genres': (a['genres'] as List?)
+                            ?.map((g) => g['name'] as String)
+                            .toList() ??
+                        [],
+                };
+              })
+              .toList();
+        }
       }
     } catch (e) {
       if (kDebugMode) debugPrint('[FreeAPIs] searchAnimeMovies failed: $e');
     }
-    return [];
+    final lower = query.toLowerCase();
+    return _fallbackMovies().where((m) =>
+      query.isEmpty ||
+      (m['title'] as String).toLowerCase().contains(lower) ||
+      (m['genres'] as List).any((g) => (g as String).toLowerCase().contains(lower))
+    ).toList();
+  }
+
+  List<Map<String, dynamic>> _fallbackMovies() {
+    return [
+      {
+        'title': 'Your Name. (Kimi no Na wa.)',
+        'score': 8.8,
+        'synopsis': 'Two teenagers share a profound, magical connection upon discovering they are swapping bodies.',
+        'image': 'https://cdn.myanimelist.net/images/anime/5/87048.jpg',
+        'genres': ['Drama', 'Romance', 'Supernatural']
+      },
+      {
+        'title': 'Spirited Away',
+        'score': 8.7,
+        'synopsis': 'During her family\'s move to the suburbs, a sullen 10-year-old girl wanders into a world ruled by gods, witches, and spirits.',
+        'image': 'https://cdn.myanimelist.net/images/anime/6/79597.jpg',
+        'genres': ['Adventure', 'Drama', 'Supernatural']
+      },
+      {
+        'title': 'A Silent Voice',
+        'score': 8.9,
+        'synopsis': 'A young man is ostracized by his classmates after he bullies a deaf girl to the point where she moves away. Years later, he sets off on a path for redemption.',
+        'image': 'https://cdn.myanimelist.net/images/anime/1122/96435.jpg',
+        'genres': ['Drama']
+      },
+      {
+        'title': 'Princess Mononoke',
+        'score': 8.6,
+        'synopsis': 'On a journey to find the cure for a Tatarigami\'s curse, Ashitaka finds himself in the middle of a war between the forest gods and Tatara, a mining colony.',
+        'image': 'https://cdn.myanimelist.net/images/anime/7/75919.jpg',
+        'genres': ['Action', 'Adventure', 'Fantasy']
+      },
+      {
+        'title': 'Weathering with You',
+        'score': 8.3,
+        'synopsis': 'A high-school boy who has run away to Tokyo befriends a girl who appears to be able to manipulate the weather.',
+        'image': 'https://cdn.myanimelist.net/images/anime/1880/101146.jpg',
+        'genres': ['Drama', 'Fantasy', 'Romance']
+      },
+      {
+        'title': 'Howl\'s Moving Castle',
+        'score': 8.6,
+        'synopsis': 'When an unconfident young woman is cursed with an old body by a spiteful witch, her only chance of breaking the spell lies with a self-indulgent yet insecure young wizard.',
+        'image': 'https://cdn.myanimelist.net/images/anime/5/71865.jpg',
+        'genres': ['Adventure', 'Drama', 'Fantasy', 'Romance']
+      }
+    ];
   }
 
   /// Get random DITF trivia facts
@@ -183,20 +305,34 @@ class FreeApisService {
   Future<List<String>> getZeroTwoFacts() async => getDITFFacts();
 
   // ── OpenLibrary API (free, no key) ───────────────────────────────────────
-  /// Search books by subject or title
+  /// Search books by subject or title — now returns read URLs for streaming
   Future<List<Map<String, dynamic>>> searchBooks(String query,
       {int limit = 8}) async {
     try {
       final encoded = Uri.encodeComponent(query);
       final res = await http
           .get(Uri.parse(
-              'https://openlibrary.org/search.json?q=$encoded&limit=$limit'))
+              'https://openlibrary.org/search.json?q=$encoded&limit=$limit&fields=title,author_name,first_publish_year,cover_i,subject,key,ia,ebook_access,ia_collection'))
           .timeout(const Duration(seconds: 8));
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
         final docs = data['docs'] as List? ?? [];
         return docs.map<Map<String, dynamic>>((b) {
           final coverId = b['cover_i'];
+          final key = b['key'] as String? ?? ''; // e.g. /works/OL82563W
+          final ia = (b['ia'] as List?)?.first?.toString();
+          final ebook = b['ebook_access']?.toString() ?? 'no_ebook';
+          String? readUrl;
+          String readLabel = 'No preview';
+          if (ia != null && ia.isNotEmpty) {
+            // Internet Archive BookReader embed — free streaming `https://archive.org/stream/{ia}?ui=embed`
+            readUrl = 'https://archive.org/stream/$ia?ui=embed';
+            readLabel = 'Read Free (Archive)';
+          } else if (key.isNotEmpty) {
+            readUrl = 'https://openlibrary.org$key';
+            readLabel = 'OpenLibrary';
+          }
+          // Fallback: Google Books + Gutendex searched separately if no IA
           return {
             'title': b['title'] ?? 'Unknown',
             'author': (b['author_name'] as List?)?.first ?? 'Unknown',
@@ -205,11 +341,89 @@ class FreeApisService {
                 ? 'https://covers.openlibrary.org/b/id/$coverId-M.jpg'
                 : null,
             'subjects': (b['subject'] as List?)?.take(3).toList() ?? [],
+            'key': key,
+            'ia': ia,
+            'ebook': ebook,
+            'readUrl': readUrl,
+            'readLabel': readLabel,
           };
         }).toList();
       }
     } catch (e) {
       if (kDebugMode) debugPrint('[FreeAPIs] searchBooks failed: $e');
+    }
+    return [];
+  }
+
+  /// Gutendex (Project Gutenberg) — 70k free ebooks, no key `https://gutendex.com/books?search=`
+  Future<List<Map<String, dynamic>>> searchGutenbergBooks(String query,
+      {int limit = 8}) async {
+    try {
+      final encoded = Uri.encodeComponent(query);
+      final res = await http
+          .get(Uri.parse('https://gutendex.com/books?search=$encoded&page_size=$limit'))
+          .timeout(const Duration(seconds: 8));
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        final results = data['results'] as List? ?? [];
+        return results.map<Map<String, dynamic>>((b) {
+          final formats = b['formats'] as Map<String, dynamic>? ?? {};
+          final textUrl = formats['text/html'] ?? formats['text/plain'] ?? formats['application/epub+zip'] ?? '';
+          final cover = formats['image/jpeg'] ?? '';
+          return {
+            'title': b['title'] ?? 'Unknown',
+            'author': (b['authors'] as List?)?.first?['name'] ?? 'Unknown',
+            'year': '?',
+            'cover': cover.isNotEmpty ? cover : null,
+            'subjects': (b['subjects'] as List?)?.take(3).toList() ?? [],
+            'key': '/gutenberg/${b['id']}',
+            'ia': null,
+            'ebook': 'public',
+            'readUrl': textUrl.isNotEmpty ? textUrl : 'https://www.gutenberg.org/ebooks/${b['id']}',
+            'readLabel': 'Read Free (Gutenberg)',
+          };
+        }).toList();
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('[FreeAPIs] Gutendex failed: $e');
+    }
+    return [];
+  }
+
+  /// Google Books preview — `https://www.googleapis.com/books/v1/volumes?q=`
+  Future<List<Map<String, dynamic>>> searchGoogleBooks(String query,
+      {int limit = 8}) async {
+    try {
+      final encoded = Uri.encodeComponent(query);
+      final res = await http
+          .get(Uri.parse('https://www.googleapis.com/books/v1/volumes?q=$encoded&maxResults=$limit&printType=books'))
+          .timeout(const Duration(seconds: 8));
+      if (res.statusCode == 200) {
+        final data = jsonDecode(res.body);
+        final items = data['items'] as List? ?? [];
+        return items.map<Map<String, dynamic>>((item) {
+          final vol = item['volumeInfo'] as Map<String, dynamic>? ?? {};
+          final access = item['accessInfo'] as Map<String, dynamic>? ?? {};
+          final id = item['id']?.toString() ?? '';
+          final thumb = vol['imageLinks']?['thumbnail']?.toString().replaceAll('http://', 'https://');
+          final preview = vol['previewLink']?.toString() ?? 'https://books.google.com/books?id=$id';
+          final viewability = access['viewability']?.toString() ?? 'NO_PAGES';
+          return {
+            'title': vol['title'] ?? 'Unknown',
+            'author': (vol['authors'] as List?)?.first ?? 'Unknown',
+            'year': vol['publishedDate']?.toString().substring(0, 4) ?? '?',
+            'cover': thumb,
+            'subjects': (vol['categories'] as List?)?.take(3).toList() ?? [],
+            'key': '/google/$id',
+            'ia': null,
+            'ebook': viewability,
+            'readUrl': preview.contains('books.google') ? preview : 'https://books.google.com/books?id=$id&lpg=PP1&pg=PP1&output=embed',
+            'readLabel': viewability == 'ALL_PAGES' ? 'Read Free' : viewability == 'PARTIAL' ? 'Preview' : 'Google Books',
+          };
+        }).toList();
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('[FreeAPIs] GoogleBooks failed: $e');
     }
     return [];
   }
