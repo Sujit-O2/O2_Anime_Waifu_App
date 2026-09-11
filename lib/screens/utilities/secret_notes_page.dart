@@ -248,9 +248,51 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
                 child: Text('Unlock',
                     style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
               ),
+              const SizedBox(height: 12),
+              TextButton(
+                onPressed: _showResetDialog,
+                child: Text('Forgot PIN? Reset',
+                    style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
+              ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  void _showResetDialog() {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.95),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text('Reset Secret Notes?',
+            style: GoogleFonts.outfit(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+        content: Text(
+            'Are you sure? This will PERMANENTLY DELETE ALL of your secret notes and remove your PIN lock. You cannot undo this!',
+            style: GoogleFonts.outfit(color: Colors.white)),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text('Cancel',
+                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)))),
+          ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.redAccent,
+                  foregroundColor: Colors.white),
+              onPressed: () async {
+                Navigator.of(ctx).pop();
+                await SecretNotesService.clearAll();
+                await SecretNotesService.clearPin();
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Notes deleted & PIN removed 🗑️')));
+                  await _checkPinRequired();
+                }
+              },
+              child: Text('Reset & Delete', style: GoogleFonts.outfit())),
+        ],
       ),
     );
   }
