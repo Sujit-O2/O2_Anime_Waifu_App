@@ -47,6 +47,7 @@ import 'package:anime_waifu/screens/utilities/image_pack_page.dart';
 import 'package:anime_waifu/screens/utilities/main_themes.dart';
 import 'package:anime_waifu/screens/utilities/onboarding_flow.dart';
 // Additional screen imports for part files
+import 'package:anime_waifu/screens/utilities/companion_selection_page.dart';
 import 'package:anime_waifu/screens/utilities/music_player_page.dart';
 import 'package:anime_waifu/screens/utilities/stats_habits_page.dart';
 import 'package:anime_waifu/screens/utilities/theme_accent_page.dart';

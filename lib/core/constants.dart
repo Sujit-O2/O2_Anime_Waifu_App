@@ -29,6 +29,7 @@ class PrefsKeys {
 
   // Persona & AI
   static const String selectedPersona = 'selected_persona_v1';
+  static const String customPersonasList = 'custom_personas_list_v1';
   static const String sleepModeEnabled = 'sleep_mode_enabled_v1';
   static const String lastSummaryDate = 'last_summary_date_v1';
 

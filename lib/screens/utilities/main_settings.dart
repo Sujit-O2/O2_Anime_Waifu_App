@@ -777,62 +777,40 @@ extension _MainSettingsExtension on _ChatHomePageState {
                   ]),
                   const SizedBox(height: 16),
                   _settingsSectionCard('RELATIONSHIP & PERSONA', [
-                    Container(
-                      margin: const EdgeInsets.only(bottom: 10),
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: Colors.pinkAccent.withValues(alpha: 0.05),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                            color: Colors.pinkAccent.withValues(alpha: 0.2)),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              const Icon(Icons.theater_comedy_rounded,
-                                  color: Colors.pinkAccent, size: 18),
-                              const SizedBox(width: 8),
-                              Text('Persona',
-                                  style: GoogleFonts.outfit(
-                                      color: Colors.white,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600)),
-                              const Spacer(),
-                              Text(_selectedPersona,
-                                  style: GoogleFonts.outfit(
-                                      color: Colors.pinkAccent, fontSize: 11)),
-                            ],
-                          ),
-                          const SizedBox(height: 10),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: ['Default', 'Tsundere', 'Shy', 'Yandere']
-                                .map((p) => ChoiceChip(
-                                      label: Text(p,
-                                          style: GoogleFonts.outfit(
-                                            color: _selectedPersona == p
-                                                ? Colors.white
-                                                : Colors.white.withValues(alpha: 0.7),
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w700,
-                                          )),
-                                      selected: _selectedPersona == p,
-                                      onSelected: (sel) {
-                                        if (sel) _setPersona(p);
-                                      },
-                                    ))
-                                .toList(),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Controls her name, tone, and greeting style in the system prompt.',
-                            style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.38), fontSize: 10.5),
-                          ),
-                        ],
+                    GestureDetector(
+                      onTap: () async {
+                        final newId = await Navigator.push<String>(
+                          context,
+                          MaterialPageRoute(builder: (_) => const CompanionSelectionPage(isStandalone: true)),
+                        );
+                        if (newId != null && mounted) {
+                          _setPersona(newId);
+                        }
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.05),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.2)),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.theater_comedy_rounded, color: Colors.pinkAccent, size: 24),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Manage AI Companion', style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)),
+                                  Text('Currently: $_selectedPersona', style: GoogleFonts.outfit(color: Colors.white70, fontSize: 12)),
+                                ],
+                              ),
+                            ),
+                            const Icon(Icons.chevron_right, color: Colors.white54),
+                          ],
+                        ),
                       ),
                     ),
                     _settingsTile(
