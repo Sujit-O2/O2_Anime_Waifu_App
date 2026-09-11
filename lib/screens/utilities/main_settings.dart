@@ -1016,53 +1016,6 @@ extension _MainSettingsExtension on _ChatHomePageState {
 
                     const SizedBox(height: 12),
 
-                    // Memory Explorer button
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const MemoryExplorerPage(),
-                          ),
-                        );
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: Colors.purpleAccent.withValues(alpha: 0.05),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                              color: Colors.purpleAccent.withValues(alpha: 0.2)),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.explore_rounded,
-                                color: Colors.purpleAccent, size: 20),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text('Browse Memory',
-                                      style: GoogleFonts.outfit(
-                                          color: Colors.white,
-                                          fontSize: 13,
-                                          fontWeight: FontWeight.w600)),
-                                  Text('Search, browse and manage saved facts',
-                                      style: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
-                                ],
-                              ),
-                            ),
-                            Icon(Icons.chevron_right_rounded,
-                                color: Colors.white.withValues(alpha: 0.38)),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 12),
-
                     // Local Backup
                     _buildBackupRestoreRow(),
 
@@ -2739,7 +2692,7 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
                 'assets/img/bg.jpg',
                 fit: BoxFit.cover,
                 alignment: Alignment.center,
-                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
               ),
             ),
             Positioned.fill(
@@ -3020,12 +2973,15 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
   }
 
   Widget _buildOutfitChangerCard() {
-    final List<String> outfits = [
+    // Default presets shipped with the app `lib/core/providers/settings_provider.dart:125`
+    final List<String> defaultOutfits = [
       'assets/img/z2s.jpg',
       'assets/img/logi.jpg',
       'assets/img/z12.jpg',
       'assets/img/bll.jpg',
     ];
+    // User-picked system images (gallery/files) — persisted in `customOutfitPaths` `lib/core/providers/settings_provider.dart:128`
+    final List<String> customOutfits = _sp.customOutfitPaths;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -3047,27 +3003,135 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
               ),
               const Spacer(),
               if (_chatImageFromSystem)
-                Text(
-                  'Custom Active',
-                  style: GoogleFonts.outfit(
-                    color: Colors.orangeAccent,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: Colors.orangeAccent.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: Colors.orangeAccent.withValues(alpha: 0.3)),
+                  ),
+                  child: Text(
+                    'Custom Active',
+                    style: GoogleFonts.outfit(
+                      color: Colors.orangeAccent,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
             ],
           ),
+          const SizedBox(height: 6),
+          // Explainer — what outfit is used for
+          Text(
+            'Changes the waifu image in chat header & launcher companion. Pick a preset or add your own from phone storage (Gallery/Files).',
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.45),
+              fontSize: 11,
+              height: 1.35,
+            ),
+          ),
           const SizedBox(height: 12),
+          // Horizontal chooser: presets + custom system picks
           SizedBox(
-            height: 80,
+            height: 88,
             child: ListView.separated(
               scrollDirection: Axis.horizontal,
-              itemCount: outfits.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 12),
+              itemCount: defaultOutfits.length + customOutfits.length + 1, // +1 for Add tile
+              separatorBuilder: (_, _) => const SizedBox(width: 10),
               itemBuilder: (context, index) {
-                final outfit = outfits[index];
-                final isSelected =
-                    !_chatImageFromSystem && _selectedOutfit == outfit;
+                // Add new outfit tile at the end
+                if (index == defaultOutfits.length + customOutfits.length) {
+                  return GestureDetector(
+                    onTap: () => _showOutfitSystemPickerSheet(),
+                    child: Container(
+                      width: 60,
+                      height: 88,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        color: Colors.white.withValues(alpha: 0.06),
+                        border: Border.all(color: Colors.white.withValues(alpha: 0.10), style: BorderStyle.solid),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.add_photo_alternate_rounded, color: Colors.white.withValues(alpha: 0.7), size: 22),
+                          const SizedBox(height: 4),
+                          Text('Add', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.6), fontSize: 10, fontWeight: FontWeight.w600)),
+                          Text('System', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 9)),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+                // Custom outfits (system files) — after defaults
+                if (index >= defaultOutfits.length) {
+                  final customIndex = index - defaultOutfits.length;
+                  final path = customOutfits[customIndex];
+                  final isSelected = _chatImageFromSystem && _sp.customChatImagePath == path;
+                  final file = File(path);
+                  return GestureDetector(
+                    onTap: () async {
+                      await _sp.selectCustomOutfit(path);
+                      updateState(() {});
+                    },
+                    onLongPress: () => _showCustomOutfitOptions(path),
+                    child: Stack(
+                      children: [
+                        Container(
+                          width: 60,
+                          height: 88,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: isSelected ? Colors.orangeAccent : Colors.white.withValues(alpha: 0.10),
+                              width: isSelected ? 2.2 : 1,
+                            ),
+                            image: DecorationImage(
+                              image: file.existsSync() ? FileImage(file) as ImageProvider : const AssetImage('assets/img/z2s.jpg'),
+                              fit: BoxFit.cover,
+                            ),
+                          ),
+                        ),
+                        // System badge
+                        Positioned(
+                          top: 4,
+                          left: 4,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                            decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.55), borderRadius: BorderRadius.circular(6)),
+                            child: Text('FILE', style: GoogleFonts.outfit(color: Colors.white, fontSize: 7, fontWeight: FontWeight.w800, letterSpacing: 0.5)),
+                          ),
+                        ),
+                        if (isSelected)
+                          Positioned(
+                            bottom: 4,
+                            right: 4,
+                            child: Container(
+                              padding: const EdgeInsets.all(2),
+                              decoration: const BoxDecoration(color: Colors.orangeAccent, shape: BoxShape.circle),
+                              child: const Icon(Icons.check_rounded, color: Colors.white, size: 10),
+                            ),
+                          ),
+                        Positioned(
+                          top: 2,
+                          right: 2,
+                          child: GestureDetector(
+                            onTap: () => _showCustomOutfitOptions(path),
+                            child: Container(
+                              padding: const EdgeInsets.all(3),
+                              decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.55), shape: BoxShape.circle),
+                              child: const Icon(Icons.more_horiz_rounded, color: Colors.white, size: 10),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+                // Default asset outfit
+                final outfit = defaultOutfits[index];
+                final isSelected = !_chatImageFromSystem && _selectedOutfit == outfit;
                 return GestureDetector(
                   onTap: () {
                     if (_chatImageFromSystem) {
@@ -3077,12 +3141,11 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
                   },
                   child: Container(
                     width: 60,
-                    height: 80,
+                    height: 88,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color:
-                            isSelected ? Colors.redAccent : Colors.transparent,
+                        color: isSelected ? Colors.redAccent : Colors.transparent,
                         width: 2,
                       ),
                       image: DecorationImage(
@@ -3090,35 +3153,195 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
                         fit: BoxFit.cover,
                       ),
                     ),
+                    child: isSelected
+                        ? Align(
+                            alignment: Alignment.bottomRight,
+                            child: Container(
+                              margin: const EdgeInsets.all(4),
+                              padding: const EdgeInsets.all(2),
+                              decoration: const BoxDecoration(color: Colors.redAccent, shape: BoxShape.circle),
+                              child: const Icon(Icons.check_rounded, color: Colors.white, size: 10),
+                            ),
+                          )
+                        : null,
                   ),
                 );
               },
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 10),
+          // Hint for custom gallery
+          if (customOutfits.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                'Long-press a FILE outfit to remove it. ${customOutfits.length} custom outfit(s) saved on device.',
+                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 10),
+              ),
+            ),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
               _imageActionBtn(
-                label: 'Custom Outfit',
+                label: 'Gallery',
                 icon: Icons.photo_library_outlined,
                 onTap: () => _pickImageFromGallery(forChatImage: true),
+              ),
+              _imageActionBtn(
+                label: 'Files',
+                icon: Icons.folder_open_rounded,
+                onTap: () => _pickImageFromFiles(forChatImage: true),
               ),
               _imageActionBtn(
                 label: 'Custom Logo',
                 icon: Icons.add_photo_alternate_outlined,
                 onTap: () => _pickImageFromGallery(forChatImage: false),
               ),
-              if (_chatImageFromSystem || _appIconFromCustom)
+              if (_chatImageFromSystem || _appIconFromCustom || customOutfits.isNotEmpty)
                 _imageActionBtn(
-                  label: 'Reset Gallery',
+                  label: 'Reset',
                   icon: Icons.layers_clear_outlined,
-                  onTap: _resetCustomImages,
+                  onTap: () async {
+                    // Clear current selection and also offer to clear gallery
+                    await _resetCustomImages();
+                    if (customOutfits.isNotEmpty && mounted) {
+                      final confirm = await showDialog<bool>(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                          backgroundColor: const Color(0xFF1A0A2E),
+                          title: Text('Clear custom outfits?', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14)),
+                          content: Text('Remove all ${customOutfits.length} saved FILE outfits from this chooser? (files stay on device)', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
+                          actions: [
+                            TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Keep', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.6)))),
+                            FilledButton(onPressed: () => Navigator.pop(ctx, true), style: FilledButton.styleFrom(backgroundColor: Colors.redAccent), child: Text('Clear All', style: GoogleFonts.outfit(color: Colors.white))),
+                          ],
+                        ),
+                      );
+                      if (confirm == true) {
+                        for (final p in List<String>.from(customOutfits)) {
+                          await _sp.removeCustomOutfit(p);
+                        }
+                        updateState(() {});
+                      }
+                    } else {
+                      updateState(() {});
+                    }
+                  },
                 ),
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  void _showOutfitSystemPickerSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        decoration: BoxDecoration(
+          color: const Color(0xFF1A0A2E),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(width: 36, height: 4, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(2))),
+            const SizedBox(height: 14),
+            Text('Add Outfit from System', style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w800)),
+            const SizedBox(height: 6),
+            Text('Choose an image from your phone storage. It will appear as a FILE outfit you can tap anytime.', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.45), fontSize: 11), textAlign: TextAlign.center),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(child: _sheetActionBtn(icon: Icons.photo_library_rounded, label: 'Gallery', subtitle: 'Photos app', color: Colors.pinkAccent, onTap: () { Navigator.pop(ctx); _pickImageFromGallery(forChatImage: true); })),
+                const SizedBox(width: 12),
+                Expanded(child: _sheetActionBtn(icon: Icons.folder_open_rounded, label: 'Files', subtitle: 'Any folder', color: Colors.orangeAccent, onTap: () { Navigator.pop(ctx); _pickImageFromFiles(forChatImage: true); })),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text('Tip: Use Files to pick from Downloads, Telegram, WhatsApp, etc.', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30), fontSize: 10)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _sheetActionBtn({required IconData icon, required String label, required String subtitle, required Color color, required VoidCallback onTap}) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.10), borderRadius: BorderRadius.circular(14), border: Border.all(color: color.withValues(alpha: 0.22))),
+        child: Column(
+          children: [
+            Icon(icon, color: color, size: 22),
+            const SizedBox(height: 6),
+            Text(label, style: GoogleFonts.outfit(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+            Text(subtitle, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.45), fontSize: 10)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showCustomOutfitOptions(String path) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: const Color(0xFF1A0A2E), borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.white.withValues(alpha: 0.08))),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(width: 36, height: 4, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(2))),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    image: DecorationImage(
+                      image: File(path).existsSync() ? FileImage(File(path)) as ImageProvider : const AssetImage('assets/img/z2s.jpg'),
+                      fit: BoxFit.cover,
+                    ),
+                    border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(path.split('/').last, style: GoogleFonts.outfit(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
+                      Text(path, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.35), fontSize: 10), maxLines: 1, overflow: TextOverflow.ellipsis),
+                      const SizedBox(height: 4),
+                      Text('FILE outfit • Tap Use to apply', style: GoogleFonts.outfit(color: Colors.orangeAccent, fontSize: 10, fontWeight: FontWeight.w600)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(child: OutlinedButton.icon(onPressed: () { Navigator.pop(ctx); _sp.removeCustomOutfit(path).then((_) => updateState(() {})); }, icon: const Icon(Icons.delete_outline_rounded, size: 16, color: Colors.redAccent), label: Text('Remove', style: GoogleFonts.outfit(color: Colors.redAccent, fontSize: 12)), style: OutlinedButton.styleFrom(side: BorderSide(color: Colors.redAccent.withValues(alpha: 0.3))))),
+                const SizedBox(width: 12),
+                Expanded(child: FilledButton.icon(onPressed: () { Navigator.pop(ctx); _sp.selectCustomOutfit(path).then((_) => updateState(() {})); }, icon: const Icon(Icons.check_rounded, size: 16), label: Text('Use', style: GoogleFonts.outfit(fontSize: 12)), style: FilledButton.styleFrom(backgroundColor: Colors.orangeAccent))),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -3360,24 +3583,37 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
     }
     return [
       // Toggle
-      Row(
-        children: [
-          Text('Use Custom',
-              style: TextStyle(color: Colors.white.withValues(alpha: 0.7), fontSize: 12)),
-          const Spacer(),
-          SizedBox(
-            height: 24,
-            child: Switch.adaptive(
-              value: _sp.useCustomBackgrounds,
-              onChanged: (v) {
-                _sp.useCustomBackgrounds = v;
-                _sp.saveCustomBackgroundAssets();
-                updateState(() {});
-              },
-              activeColor: Colors.tealAccent,
+      Container(
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 10),
+        decoration: BoxDecoration(
+          color: _sp.useCustomBackgrounds ? Colors.tealAccent.withValues(alpha: 0.06) : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: _sp.useCustomBackgrounds ? Colors.tealAccent.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.06)),
+        ),
+        child: Row(
+          children: [
+            Text('Use Custom',
+                style: TextStyle(color: _sp.useCustomBackgrounds ? Colors.white : Colors.white.withValues(alpha: 0.6), fontSize: 12, fontWeight: _sp.useCustomBackgrounds ? FontWeight.w600 : FontWeight.w400)),
+            const Spacer(),
+            SizedBox(
+              width: 48,
+              height: 28,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Switch.adaptive(
+                  value: _sp.useCustomBackgrounds,
+                  onChanged: (v) {
+                    _sp.useCustomBackgrounds = v;
+                    _sp.saveCustomBackgroundAssets();
+                    updateState(() {});
+                  },
+                  activeColor: Colors.tealAccent,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       const SizedBox(height: 6),
       ...List.generate(_sp.customBackgroundAssets.length, (i) {
@@ -3593,32 +3829,57 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
             final label = w.$2;
             final icon = w.$3;
             final enabled = _sp.launcherWidgetsEnabled[key] ?? true;
-            return InkWell(
-              onTap: () => _sp.toggleLauncherWidget(key),
-              borderRadius: BorderRadius.circular(8),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  children: [
-                    Icon(icon,
-                        color: enabled ? Colors.amberAccent : Colors.white.withValues(alpha: 0.24),
-                        size: 16),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(label,
-                          style: GoogleFonts.outfit(
-                              color: enabled ? Colors.white.withValues(alpha: 0.7) : Colors.white.withValues(alpha: 0.30),
-                              fontSize: 12)),
-                    ),
-                    SizedBox(
-                      height: 22,
-                      child: Switch.adaptive(
-                        value: enabled,
-                        onChanged: (_) => _sp.toggleLauncherWidget(key),
-                        activeColor: Colors.amberAccent,
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: InkWell(
+                onTap: () => _sp.toggleLauncherWidget(key),
+                borderRadius: BorderRadius.circular(10),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: enabled ? Colors.amberAccent.withValues(alpha: 0.06) : Colors.transparent,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: enabled ? Colors.amberAccent.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.06)),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: enabled ? Colors.amberAccent.withValues(alpha: 0.14) : Colors.white.withValues(alpha: 0.06),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Icon(icon,
+                            color: enabled ? Colors.amberAccent : Colors.white.withValues(alpha: 0.32),
+                            size: 16),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.outfit(
+                                color: enabled ? Colors.white : Colors.white.withValues(alpha: 0.45),
+                                fontSize: 12.5,
+                                fontWeight: enabled ? FontWeight.w600 : FontWeight.w400)),
+                      ),
+                      const SizedBox(width: 12),
+                      SizedBox(
+                        width: 48,
+                        height: 28,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Switch.adaptive(
+                            value: enabled,
+                            onChanged: (_) => _sp.toggleLauncherWidget(key),
+                            activeColor: Colors.amberAccent,
+                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );
@@ -3638,35 +3899,61 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
     return InkWell(
       onTap: () => onChanged(!value),
       borderRadius: BorderRadius.circular(10),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+        decoration: BoxDecoration(
+          color: value ? LauncherColors.cyan.withValues(alpha: 0.06) : Colors.transparent,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(color: value ? LauncherColors.cyan.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.06)),
+        ),
         child: Row(
           children: [
-            Icon(icon,
-                color: value
-                    ? LauncherColors.cyan
-                    : Colors.white.withValues(alpha: 0.38),
-                size: 18),
-            const SizedBox(width: 10),
+            Container(
+              width: 28,
+              height: 28,
+              decoration: BoxDecoration(
+                color: value ? LauncherColors.cyan.withValues(alpha: 0.14) : Colors.white.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(icon,
+                  color: value
+                      ? LauncherColors.cyan
+                      : Colors.white.withValues(alpha: 0.32),
+                  size: 16),
+            ),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600)),
+                          color: value ? Colors.white : Colors.white.withValues(alpha: 0.7),
+                          fontSize: 12.5,
+                          fontWeight: value ? FontWeight.w600 : FontWeight.w400)),
                   Text(subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
                 ],
               ),
             ),
-            Switch.adaptive(
-              value: value,
-              onChanged: onChanged,
-              activeColor: LauncherColors.cyan,
+            const SizedBox(width: 12),
+            SizedBox(
+              width: 48,
+              height: 28,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Switch.adaptive(
+                  value: value,
+                  onChanged: onChanged,
+                  activeColor: LauncherColors.cyan,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
             ),
           ],
         ),
@@ -3770,12 +4057,11 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
 
   void _importBackup() async {
     try {
-      final result = await FilePicker.pickFiles(
+      final picked = await FilePicker.pickFile(
         type: FileType.any,
-        allowMultiple: false,
       );
-      if (result == null || result.files.isEmpty) return;
-      final file = File(result.files.single.path!);
+      if (picked == null || picked.path == null) return;
+      final file = File(picked.path!);
       if (!file.existsSync()) return;
       final json = file.readAsStringSync();
       final data = jsonDecode(json) as Map<String, dynamic>;
@@ -3835,32 +4121,53 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            const Icon(Icons.dark_mode_rounded,
-                color: LauncherColors.secondary, size: 20),
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: _sp.darkModeScheduleEnabled ? LauncherColors.secondary.withValues(alpha: 0.14) : Colors.white.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(Icons.dark_mode_rounded,
+                  color: LauncherColors.secondary, size: 18),
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Auto Dark Mode',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.outfit(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600)),
+                          color: _sp.darkModeScheduleEnabled ? Colors.white : Colors.white.withValues(alpha: 0.7),
+                          fontSize: 12.5,
+                          fontWeight: _sp.darkModeScheduleEnabled ? FontWeight.w600 : FontWeight.w400)),
                   Text('Schedule dark theme at night',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.outfit(
-                          color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
+                          color: Colors.white.withValues(alpha: 0.38), fontSize: 10.5)),
                 ],
               ),
             ),
-            Switch.adaptive(
-              value: _sp.darkModeScheduleEnabled,
-              onChanged: (v) {
-                _sp.darkModeScheduleEnabled = v;
-                _sp.saveDarkModeSchedule();
-                updateState(() {});
-              },
-              activeColor: LauncherColors.secondary,
+            const SizedBox(width: 12),
+            SizedBox(
+              width: 48,
+              height: 28,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Switch.adaptive(
+                  value: _sp.darkModeScheduleEnabled,
+                  onChanged: (v) {
+                    _sp.darkModeScheduleEnabled = v;
+                    _sp.saveDarkModeSchedule();
+                    updateState(() {});
+                  },
+                  activeColor: LauncherColors.secondary,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
             ),
           ]),
           if (_sp.darkModeScheduleEnabled) ...[
@@ -4125,11 +4432,19 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
                       ],
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Switch(
-                    value: value,
-                    onChanged: onChanged,
-                    activeColor: activeColor,
+                  const SizedBox(width: 12),
+                  SizedBox(
+                    width: 48,
+                    height: 28,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Switch.adaptive(
+                        value: value,
+                        onChanged: onChanged,
+                        activeColor: activeColor,
+                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                    ),
                   ),
                 ],
               ),
