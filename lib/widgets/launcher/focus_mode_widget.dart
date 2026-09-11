@@ -104,7 +104,7 @@ class _FocusModeWidgetState extends State<FocusModeWidget>
               _timeDisplay,
               style: GoogleFonts.orbitron(
                 color: Colors.white,
-                fontSize: 28,
+                fontSize: LauncherWidgetSpacing.fontLarge * 1.75,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -121,7 +121,7 @@ class _FocusModeWidgetState extends State<FocusModeWidget>
               '$_minutes min',
               style: GoogleFonts.orbitron(
                 color: Colors.white,
-                fontSize: 18,
+                fontSize: LauncherWidgetSpacing.fontLarge,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -169,7 +169,7 @@ class _FocusModeWidgetState extends State<FocusModeWidget>
           borderRadius:
               BorderRadius.circular(LauncherWidgetSpacing.radiusSmall),
         ),
-        child: Icon(icon, color: Colors.white, size: 18),
+        child: Icon(icon, color: Colors.white, size: LauncherWidgetSpacing.iconLarge),
       ),
     );
   }

@@ -206,7 +206,7 @@ class _TasksWidgetState extends State<TasksWidget> {
             ),
             suffixIcon: GestureDetector(
               onTap: () => _add(_controller.text),
-              child: const Icon(Icons.send_rounded, color: _cyan, size: 16),
+              child: const Icon(Icons.send_rounded, color: _cyan, size: LauncherWidgetSpacing.iconMedium),
             ),
           ),
         ),
@@ -269,7 +269,7 @@ class _TasksWidgetState extends State<TasksWidget> {
                 color: task.done
                     ? _green
                     : Colors.white.withValues(alpha: 0.3),
-                size: 17,
+                size: LauncherWidgetSpacing.iconMedium,
               ),
               const SizedBox(width: LauncherWidgetSpacing.small + 2),
               Expanded(

@@ -84,7 +84,7 @@ class _CountdownWidgetState extends State<CountdownWidget> {
               padding: const EdgeInsets.all(LauncherWidgetSpacing.xlarge),
               decoration: BoxDecoration(
                 color: LauncherColors.darkSurface,
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusXLarge),
                 border: Border.all(
                     color: _purple.withValues(alpha: 0.3), width: 0.5),
               ),
@@ -135,7 +135,7 @@ class _CountdownWidgetState extends State<CountdownWidget> {
                         children: [
                           const Icon(Icons.event_rounded,
                               color: _purple, size: LauncherWidgetSpacing.iconLarge - 2),
-                          const SizedBox(width: LauncherWidgetSpacing.small + 2),
+                          const SizedBox(width: LauncherWidgetSpacing.itemSpacing),
                           Text(
                             '${picked.day}/${picked.month}/${picked.year}',
                             style: GoogleFonts.outfit(
@@ -145,7 +145,7 @@ class _CountdownWidgetState extends State<CountdownWidget> {
                       ),
                     ),
                   ),
-                  const SizedBox(height: LauncherWidgetSpacing.large + 2),
+                  const SizedBox(height: LauncherWidgetSpacing.large),
                   Row(
                     children: [
                       Expanded(
@@ -231,12 +231,12 @@ class _CountdownWidgetState extends State<CountdownWidget> {
               _bigLabel,
               style: GoogleFonts.orbitron(
                 color: Colors.white.withValues(alpha: 0.95),
-                fontSize: 38,
+                fontSize: 36,
                 fontWeight: FontWeight.w800,
                 height: 1.0,
               ),
             ),
-            const SizedBox(height: LauncherWidgetSpacing.tiny / 2),
+            const SizedBox(height: LauncherWidgetSpacing.tiny),
             Text(
               _subLabel,
               style: GoogleFonts.outfit(

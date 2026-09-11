@@ -175,7 +175,7 @@ class _NotesWidgetState extends State<NotesWidget>
                   child: Icon(
                     Icons.add_rounded,
                     color: Colors.white.withValues(alpha: 0.7),
-                    size: 14,
+                    size: LauncherWidgetSpacing.iconSmall,
                   ),
                 ),
               ),
@@ -269,7 +269,7 @@ class _NotesWidgetState extends State<NotesWidget>
                 size: LauncherWidgetSpacing.iconSmall,
               ),
             ),
-            const SizedBox(width: LauncherWidgetSpacing.small - 2),
+            const SizedBox(width: LauncherWidgetSpacing.tiny + 2),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -283,7 +283,7 @@ class _NotesWidgetState extends State<NotesWidget>
                     ),
                   ),
                   if (note.content.isNotEmpty) ...[
-                    const SizedBox(height: LauncherWidgetSpacing.tiny - 2),
+                    const SizedBox(height: LauncherWidgetSpacing.tiny),
                     Text(
                       note.content,
                       style: GoogleFonts.outfit(

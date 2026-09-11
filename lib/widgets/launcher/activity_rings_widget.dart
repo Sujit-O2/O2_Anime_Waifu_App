@@ -150,7 +150,7 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
             icon: Icons.directions_walk_rounded,
             accentColor: LauncherColors.accent,
           ),
-          const SizedBox(height: LauncherWidgetSpacing.headerSpacing + 4),
+          const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
           if (_loading)
             _buildLoading()
           else if (!_available)
@@ -164,11 +164,11 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
 
   Widget _buildLoading() {
     return const SizedBox(
-      height: 140,
+      height: 120,
       child: Center(
         child: SizedBox(
-          width: 22,
-          height: 22,
+          width: LauncherWidgetSpacing.iconContainerMedium,
+          height: LauncherWidgetSpacing.iconContainerMedium,
           child: CircularProgressIndicator(
             strokeWidth: 2,
             valueColor: AlwaysStoppedAnimation(Color(0x99FF2D6F)),
@@ -180,7 +180,7 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
 
   Widget _buildUnavailable() {
     return SizedBox(
-      height: 140,
+      height: 120,
       child: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -188,7 +188,7 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
             Icon(
               Icons.do_not_step_rounded,
               color: Colors.white.withValues(alpha: 0.35),
-              size: 28,
+              size: LauncherWidgetSpacing.iconContainerLarge,
             ),
             const SizedBox(height: LauncherWidgetSpacing.small),
             Text(
@@ -262,13 +262,13 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
             },
           ),
         ),
-        const SizedBox(height: LauncherWidgetSpacing.itemSpacing + 2),
+        const SizedBox(height: LauncherWidgetSpacing.itemSpacing),
         _ringLegend('Steps',
             '${_fmtInt(_steps)} / ${_fmtInt(_stepGoal)}', LauncherColors.accent),
-        const SizedBox(height: LauncherWidgetSpacing.itemSpacing - 4),
+        const SizedBox(height: LauncherWidgetSpacing.small - 2),
         _ringLegend(
             'Distance', '${_distanceKm.toStringAsFixed(1)} km', LauncherColors.green),
-        const SizedBox(height: LauncherWidgetSpacing.itemSpacing - 4),
+        const SizedBox(height: LauncherWidgetSpacing.small - 2),
         _ringLegend(
             'Calories', '${_calories.toInt()} kcal', LauncherColors.cyan),
       ],

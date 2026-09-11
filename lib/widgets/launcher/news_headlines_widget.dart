@@ -154,7 +154,7 @@ class _NewsHeadlinesWidgetState extends State<NewsHeadlinesWidget>
     return Column(
       children: List.generate(3, (i) {
         return Container(
-          height: 16,
+          height: LauncherWidgetSpacing.large,
           margin: const EdgeInsets.only(
             bottom: LauncherWidgetSpacing.itemSpacing,
           ),
@@ -236,9 +236,9 @@ class _NewsHeadlinesWidgetState extends State<NewsHeadlinesWidget>
           children: [
             // Dot indicator
             Container(
-              width: 6,
-              height: 6,
-              margin: const EdgeInsets.only(top: 5),
+              width: LauncherWidgetSpacing.tiny + 2,
+              height: LauncherWidgetSpacing.tiny + 2,
+              margin: const EdgeInsets.only(top: LauncherWidgetSpacing.tiny + 1),
               decoration: const BoxDecoration(
                 color: LauncherColors.accent,
                 shape: BoxShape.circle,
@@ -272,7 +272,7 @@ class _NewsHeadlinesWidgetState extends State<NewsHeadlinesWidget>
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: LauncherWidgetSpacing.small - 2),
                       Text(
                         '· $timeAgo',
                         style: GoogleFonts.outfit(
@@ -288,7 +288,7 @@ class _NewsHeadlinesWidgetState extends State<NewsHeadlinesWidget>
             Icon(
               Icons.open_in_new_rounded,
               color: Colors.white.withValues(alpha: 0.2),
-              size: 12,
+              size: LauncherWidgetSpacing.iconSmall - 1,
             ),
           ],
         ),

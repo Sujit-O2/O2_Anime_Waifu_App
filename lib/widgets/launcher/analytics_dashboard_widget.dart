@@ -153,51 +153,25 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Header row with expand toggle
+        // Header row with tap count badge and expand toggle
         Row(
           children: [
-            Container(
-              width: LauncherWidgetSpacing.iconContainerMedium,
-              height: LauncherWidgetSpacing.iconContainerMedium,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [LauncherColors.accent, LauncherColors.secondary],
-                ),
-                borderRadius:
-                    BorderRadius.circular(LauncherWidgetSpacing.radiusSmall),
-              ),
-              child: const Icon(
-                Icons.analytics_rounded,
-                color: Colors.white,
-                size: LauncherWidgetSpacing.iconMedium,
+            const GlassCardHeader(
+              title: 'WIDGET ANALYTICS',
+              icon: Icons.analytics_rounded,
+              accentColor: LauncherColors.accent,
+            ),
+            const Spacer(),
+            // Total taps badge
+            Text(
+              '${_tapSummary.values.fold(0, (a, b) => a + b)} taps',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.35),
+                fontSize: LauncherWidgetSpacing.fontTiny,
               ),
             ),
-            const SizedBox(width: LauncherWidgetSpacing.small),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'WIDGET ANALYTICS',
-                    style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.3),
-                      fontSize: LauncherWidgetSpacing.fontTiny,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 2,
-                    ),
-                  ),
-                  const SizedBox(height: LauncherWidgetSpacing.tiny / 2),
-                  Text(
-                    '${_tapSummary.values.fold(0, (a, b) => a + b)} total interactions',
-                    style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.4),
-                      fontSize: LauncherWidgetSpacing.fontSmall,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (_tapSummary.length > 4)
+            if (_tapSummary.length > 4) ...[
+              const SizedBox(width: LauncherWidgetSpacing.tiny),
               GestureDetector(
                 onTap: () {
                   HapticFeedback.lightImpact();
@@ -211,6 +185,7 @@ class _AnalyticsDashboardWidgetState extends State<AnalyticsDashboardWidget>
                   size: LauncherWidgetSpacing.iconMedium + 2,
                 ),
               ),
+            ],
           ],
         ),
         const SizedBox(height: LauncherWidgetSpacing.headerSpacing),

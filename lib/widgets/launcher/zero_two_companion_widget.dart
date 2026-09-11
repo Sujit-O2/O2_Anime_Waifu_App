@@ -144,8 +144,13 @@ class _ZeroTwoCompanionWidgetState extends State<ZeroTwoCompanionWidget>
         children: [
           Row(
             children: [
-              const _MiniHeader(),
-              const Spacer(),
+              const Expanded(
+                child: GlassCardHeader(
+                  title: 'ZERO TWO',
+                  icon: Icons.favorite_rounded,
+                  accentColor: _pink,
+                ),
+              ),
               _chip('🔥 $_streak d'),
             ],
           ),
@@ -221,7 +226,7 @@ class _ZeroTwoCompanionWidgetState extends State<ZeroTwoCompanionWidget>
               'tap to pet ♡',
               style: GoogleFonts.outfit(
                 color: Colors.white.withValues(alpha: 0.3),
-                fontSize: 9,
+                fontSize: LauncherWidgetSpacing.fontTiny,
                 letterSpacing: 1,
               ),
             ),
@@ -241,8 +246,8 @@ class _ZeroTwoCompanionWidgetState extends State<ZeroTwoCompanionWidget>
         return Transform.scale(scale: scale, child: child);
       },
       child: Container(
-        width: 60,
-        height: 60,
+        width: LauncherWidgetSpacing.iconContainerLarge + 24,
+        height: LauncherWidgetSpacing.iconContainerLarge + 24,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           border: Border.all(color: _pink.withValues(alpha: 0.6), width: 1.5),
@@ -262,7 +267,7 @@ class _ZeroTwoCompanionWidgetState extends State<ZeroTwoCompanionWidget>
             errorBuilder: (_, _, _) => Container(
               color: _pink.withValues(alpha: 0.15),
               child: const Icon(Icons.favorite_rounded,
-                  color: _pink, size: 24),
+                  color: _pink, size: LauncherWidgetSpacing.iconLarge),
             ),
           ),
         ),
@@ -272,17 +277,20 @@ class _ZeroTwoCompanionWidgetState extends State<ZeroTwoCompanionWidget>
 
   Widget _chip(String text) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      padding: const EdgeInsets.symmetric(
+        horizontal: LauncherWidgetSpacing.small,
+        vertical: LauncherWidgetSpacing.tiny,
+      ),
       decoration: BoxDecoration(
         color: _pink.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusSmall),
         border: Border.all(color: _pink.withValues(alpha: 0.2), width: 0.5),
       ),
       child: Text(
         text,
         style: GoogleFonts.orbitron(
           color: _pink.withValues(alpha: 0.85),
-          fontSize: 9,
+          fontSize: LauncherWidgetSpacing.fontTiny,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -290,34 +298,4 @@ class _ZeroTwoCompanionWidgetState extends State<ZeroTwoCompanionWidget>
   }
 }
 
-class _MiniHeader extends StatelessWidget {
-  const _MiniHeader();
 
-  @override
-  Widget build(BuildContext context) {
-    const pink = LauncherColors.accent;
-    return Row(
-      children: [
-        Container(
-          width: LauncherWidgetSpacing.iconContainerSmall,
-          height: LauncherWidgetSpacing.iconContainerSmall,
-          decoration: BoxDecoration(
-            color: pink.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusTiny),
-          ),
-          child: const Icon(Icons.favorite_rounded, color: pink, size: LauncherWidgetSpacing.iconSmall),
-        ),
-        const SizedBox(width: LauncherWidgetSpacing.small),
-        Text(
-          'ZERO TWO',
-          style: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.4),
-            fontSize: LauncherWidgetSpacing.fontTiny,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 2,
-          ),
-        ),
-      ],
-    );
-  }
-}

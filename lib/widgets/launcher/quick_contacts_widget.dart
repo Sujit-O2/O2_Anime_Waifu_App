@@ -60,7 +60,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
                           Icon(Icons.add_rounded,
                               color: GlassAccents.pink.withValues(alpha: 0.8),
                               size: LauncherWidgetSpacing.iconSmall),
-                          const SizedBox(width: 3),
+                          const SizedBox(width: LauncherWidgetSpacing.tiny),
                           Text(
                             'ADD',
                             style: GoogleFonts.outfit(
@@ -133,8 +133,13 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
     SettingsProvider sp,
     List<Map<String, dynamic>> contacts,
   ) {
+    // Avatar size: iconContainerLarge + 12 = 48dp — matches date widget icon block
+    const double avatarSize = LauncherWidgetSpacing.iconContainerLarge + 12;
+    // Label width: avatar + a little breathing room
+    const double labelWidth = avatarSize + 12;
+
     return Wrap(
-      spacing: LauncherWidgetSpacing.large,
+      spacing: LauncherWidgetSpacing.medium,
       runSpacing: LauncherWidgetSpacing.medium,
       alignment: WrapAlignment.center,
       children: List.generate(contacts.length.clamp(0, 8), (i) {
@@ -149,8 +154,8 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 48,
-                height: 48,
+                width: avatarSize,
+                height: avatarSize,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
@@ -168,7 +173,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
                   boxShadow: [
                     BoxShadow(
                       color: color.withValues(alpha: 0.12),
-                      blurRadius: 12,
+                      blurRadius: LauncherWidgetSpacing.large - 4,
                       spreadRadius: -2,
                     ),
                   ],
@@ -178,7 +183,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
                     name.isNotEmpty ? name[0].toUpperCase() : '?',
                     style: GoogleFonts.outfit(
                       color: color,
-                      fontSize: 20,
+                      fontSize: LauncherWidgetSpacing.fontLarge + 4,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -186,7 +191,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
               ),
               const SizedBox(height: LauncherWidgetSpacing.small),
               SizedBox(
-                width: 60,
+                width: labelWidth,
                 child: Text(
                   name.length > 8 ? '${name.substring(0, 8)}…' : name,
                   style: GoogleFonts.outfit(
@@ -715,8 +720,8 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 48,
-            height: 48,
+            width: LauncherWidgetSpacing.iconContainerLarge + 12,
+            height: LauncherWidgetSpacing.iconContainerLarge + 12,
             decoration: BoxDecoration(
               color: color.withValues(alpha: 0.12),
               shape: BoxShape.circle,
@@ -725,14 +730,14 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
                 width: 0.8,
               ),
             ),
-            child: Icon(icon, color: color, size: 22),
+            child: Icon(icon, color: color, size: LauncherWidgetSpacing.iconLarge + 2),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: LauncherWidgetSpacing.small - 2),
           Text(
             label,
             style: GoogleFonts.outfit(
               color: Colors.white.withValues(alpha: 0.6),
-              fontSize: 11,
+              fontSize: LauncherWidgetSpacing.fontSmall,
             ),
           ),
         ],
