@@ -317,7 +317,7 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
                     tween: Tween(begin: 0.0, end: progress.clamp(0, 1)),
                     duration: const Duration(milliseconds: 800),
                     curve: Curves.easeOutCubic,
-                    builder: (_, value, __) => LinearProgressIndicator(
+                    builder: (_, value, _) => LinearProgressIndicator(
                       value: value,
                       minHeight: 8,
                       backgroundColor: tokens.panelMuted,

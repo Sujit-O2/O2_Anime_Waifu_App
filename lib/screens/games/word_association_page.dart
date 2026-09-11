@@ -1,3 +1,4 @@
+import 'package:http/http.dart' as http;
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
@@ -81,21 +82,41 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
     if (word.isEmpty || _waitingAI || _gameOver) return;
     HapticFeedback.lightImpact();
     final lastWord = _chain.last['word']!;
-    // Defensive: lastWord must be non-empty for last-letter check
+    
     if (lastWord.isEmpty) return;
-    // Simple same-last-letter check
+    
     if (word.toLowerCase()[0] != lastWord.toLowerCase()[lastWord.length - 1]) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Must start with "${lastWord[lastWord.length - 1].toUpperCase()}"!',
             style: GoogleFonts.outfit()), backgroundColor: Colors.redAccent, duration: const Duration(seconds: 2)));
       return;
     }
+
+    // Show loading state while checking dictionary
+    setState(() => _waitingAI = true);
+
+    try {
+      // Validate word
+      final resp = await http.get(Uri.parse('https://api.dictionaryapi.dev/api/v2/entries/en/$word'));
+      if (resp.statusCode == 404) {
+        if (mounted) setState(() => _waitingAI = false);
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('"$word" is not a valid English word!',
+              style: GoogleFonts.outfit()), backgroundColor: Colors.orangeAccent, duration: const Duration(seconds: 2)));
+        return;
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('Dictionary check failed: $e');
+    }
+
     setState(() {
       _chain.add({'word': word, 'by': 'You'});
       _ctrl.clear();
-      _waitingAI = true;
+      // Keep waitingAI true for the AI response
     });
     _scrollDown();
+    
     // AI responds
     try {
       final prompt = 'Word association game: give exactly ONE single English word that starts with the last letter of "$word". Only respond with the word itself, nothing else.';
@@ -193,7 +214,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
                         TweenAnimationBuilder<double>(
                           tween: Tween(begin: 0.0, end: 1.0),
                           duration: Duration(milliseconds: 400 + j * 150),
-                          builder: (_, v, __) => Opacity(opacity: v, child: Container(
+                          builder: (_, v, _) => Opacity(opacity: v, child: Container(
                             width: 6, height: 6, margin: const EdgeInsets.symmetric(horizontal: 2),
                             decoration: const BoxDecoration(color: Colors.pinkAccent, shape: BoxShape.circle),
                           )),

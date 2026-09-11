@@ -171,7 +171,7 @@ class _GuardianSummonPageState extends State<GuardianSummonPage>
   Widget _buildSummonDisplay(Map<String, dynamic> guardian, Color color) {
     return AnimatedBuilder(
       animation: _glowAnim,
-      builder: (_, __) => Container(
+      builder: (_, _) => Container(
         height: 200,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),

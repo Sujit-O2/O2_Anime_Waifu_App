@@ -237,7 +237,7 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage> with SingleTi
                       const SizedBox(width: 8),
                       AnimatedBuilder(
                         animation: _pulseCtrl,
-                        builder: (_, __) => Row(children: List.generate(3, (j) => Container(
+                        builder: (_, _) => Row(children: List.generate(3, (j) => Container(
                           width: 7, height: 7,
                           margin: const EdgeInsets.symmetric(horizontal: 2),
                           decoration: BoxDecoration(

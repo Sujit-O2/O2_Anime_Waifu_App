@@ -125,7 +125,7 @@ class _BattleCryPageState extends State<BattleCryPage>
   Widget _buildAuraDisplay() {
     return AnimatedBuilder(
       animation: _auraAnim,
-      builder: (_, __) => Container(
+      builder: (_, _) => Container(
         height: 180,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),

@@ -150,7 +150,7 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
         // Crosshair rings
         ...List.generate(3, (i) => AnimatedBuilder(
           animation: _pulseAnim,
-          builder: (_, __) => Container(
+          builder: (_, _) => Container(
             width: (60.0 + i * 50) * _pulseAnim.value,
             height: (60.0 + i * 50) * _pulseAnim.value,
             decoration: BoxDecoration(
@@ -165,7 +165,7 @@ class _OrbitalStrikePageState extends State<OrbitalStrikePage>
         if (_striking)
           AnimatedBuilder(
             animation: _strikeAnim,
-            builder: (_, __) => Container(
+            builder: (_, _) => Container(
               width: _strikeRadius * 2 * _strikeAnim.value,
               height: _strikeRadius * 2 * _strikeAnim.value,
               decoration: BoxDecoration(

@@ -130,7 +130,7 @@ class _EmotionalRecoveryPageState extends State<EmotionalRecoveryPage> {
                               tween: Tween(begin: 0, end: progress.clamp(0.0, 1.0)),
                               duration: const Duration(milliseconds: 700),
                               curve: Curves.easeOutCubic,
-                              builder: (_, v, __) => ClipRRect(
+                              builder: (_, v, _) => ClipRRect(
                                 borderRadius: BorderRadius.circular(4),
                                 child: LinearProgressIndicator(value: v, backgroundColor: tokens.outline, valueColor: AlwaysStoppedAnimation(color), minHeight: 7),
                               ),

@@ -151,7 +151,7 @@ class _GamesHubPageState extends State<GamesHubPage> {
                   Image.asset(_bannerAsset,
                       fit: BoxFit.cover,
                       alignment: Alignment.topCenter,
-                      errorBuilder: (_, __, ___) => Image.asset(
+                      errorBuilder: (_, _, _) => Image.asset(
                           o2GameFallbackAsset,
                           fit: BoxFit.cover,
                           alignment: Alignment.topCenter)),

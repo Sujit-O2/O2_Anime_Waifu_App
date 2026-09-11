@@ -142,7 +142,7 @@ class _QuantumLeapPageState extends State<QuantumLeapPage>
           if (_teleporting)
             AnimatedBuilder(
               animation: _portalAnim,
-              builder: (_, __) => Positioned(
+              builder: (_, _) => Positioned(
                 left: _targetX * (MediaQuery.of(context).size.width - 32) - 16,
                 top: _targetY * 220 - 16,
                 child: Container(

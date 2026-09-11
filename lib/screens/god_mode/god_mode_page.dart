@@ -86,7 +86,7 @@ class _GodModePageState extends State<GodModePage> with TickerProviderStateMixin
                       children: [
                         AnimatedBuilder(
                           animation: _pulseCtrl,
-                          builder: (_, __) {
+                          builder: (_, _) {
                             final p = _pulseCtrl.value;
                             return Container(
                               width: 42,
@@ -140,7 +140,7 @@ class _GodModePageState extends State<GodModePage> with TickerProviderStateMixin
                                   children: [
                                     AnimatedBuilder(
                                       animation: _rotateCtrl,
-                                      builder: (_, __) => Transform.rotate(angle: _rotateCtrl.value * 2 * 3.14159, child: Container(width: 92, height: 92, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: scoreColor.withValues(alpha: 0.14), width: 1)))),
+                                      builder: (_, _) => Transform.rotate(angle: _rotateCtrl.value * 2 * 3.14159, child: Container(width: 92, height: 92, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: scoreColor.withValues(alpha: 0.14), width: 1)))),
                                     ),
                                     SizedBox(width: 88, height: 88, child: CircularProgressIndicator(value: (score/100).clamp(0, 1), strokeWidth: 6, backgroundColor: Colors.white.withValues(alpha: 0.06), valueColor: AlwaysStoppedAnimation(scoreColor), strokeCap: StrokeCap.round)),
                                     Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [

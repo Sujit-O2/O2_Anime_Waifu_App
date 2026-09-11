@@ -241,7 +241,7 @@ class _RhythmGamePageState extends State<RhythmGamePage>
                   top: y,
                   child: AnimatedBuilder(
                     animation: _noteCtrl,
-                    builder: (_, __) {
+                    builder: (_, _) {
                       note.progress += note.speed * 0.02;
                       if (note.progress > 1.0) {
                         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -316,7 +316,7 @@ class _RhythmGamePageState extends State<RhythmGamePage>
   Widget _buildHitZone(AppDesignTokens tokens, ThemeData theme) {
     return AnimatedBuilder(
       animation: _hitPulse,
-      builder: (_, __) => Row(
+      builder: (_, _) => Row(
         children: List.generate(_lanes, (i) {
           return Expanded(
             child: GestureDetector(

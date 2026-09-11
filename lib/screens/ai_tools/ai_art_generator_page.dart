@@ -391,7 +391,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                           onTap: _generating ? null : _generate,
                           child: AnimatedBuilder(
                             animation: _pulseCtrl,
-                            builder: (_, __) => Container(
+                            builder: (_, _) => Container(
                               width: 52,
                               height: 52,
                               decoration: BoxDecoration(
@@ -500,7 +500,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
                                     Image.memory(
                                       art.bytes,
                                       fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) => Container(
+                                      errorBuilder: (_, _, _) => Container(
                                         color: Colors.black45,
                                         child: Center(
                                           child: Icon(

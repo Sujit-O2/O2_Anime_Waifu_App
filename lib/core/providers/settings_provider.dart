@@ -9,6 +9,7 @@ import 'package:anime_waifu/services/utilities_core/weather_service.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -42,6 +43,7 @@ class SettingsProvider extends ChangeNotifier {
   static const String _chatImageFromSystemPrefKey = 'chat_image_from_system_v1';
   static const String _customAppIconPathPrefKey = 'custom_app_icon_path_v1';
   static const String _appIconFromCustomPrefKey = 'app_icon_from_custom_v1';
+  static const String _customOutfitPathsPrefKey = 'custom_outfit_paths_v1';
   static const String _customFavoritesPrefKey = 'custom_favorites_v1';
   static const String _customContactsPrefKey = 'custom_quick_contacts_v1';
   static const String _customBackgroundAssetsPrefKey =
@@ -127,6 +129,8 @@ class SettingsProvider extends ChangeNotifier {
   bool appIconFromCustom = false;
   String? customChatImagePath;
   String? customAppIconPath;
+  /// Gallery of user-picked system outfits (file paths) — shown in outfit chooser `lib/screens/utilities/main_settings.dart:3022`
+  List<String> customOutfitPaths = [];
 
   // ── Custom Favorites ────────────────────────────────────────────────────
   List<Map<String, dynamic>> customFavorites = [];
@@ -452,6 +456,18 @@ class SettingsProvider extends ChangeNotifier {
     chatImageFromSystem = prefs.getBool(_chatImageFromSystemPrefKey) ?? false;
     customAppIconPath = prefs.getString(_customAppIconPathPrefKey);
     appIconFromCustom = prefs.getBool(_appIconFromCustomPrefKey) ?? false;
+    final outfitJson = prefs.getString(_customOutfitPathsPrefKey);
+    if (outfitJson != null) {
+      try {
+        customOutfitPaths = List<String>.from(jsonDecode(outfitJson) as List);
+      } catch (_) {
+        customOutfitPaths = [];
+      }
+    }
+    // Migrate single custom path into gallery if not already present
+    if (customChatImagePath != null && customChatImagePath!.isNotEmpty && !customOutfitPaths.contains(customChatImagePath)) {
+      customOutfitPaths.add(customChatImagePath!);
+    }
   }
 
   Future<void> loadDevConfig() async {
@@ -989,6 +1005,11 @@ class SettingsProvider extends ChangeNotifier {
         chatImageFromSystem = true;
         await prefs.setString(_customChatImagePathPrefKey, path);
         await prefs.setBool(_chatImageFromSystemPrefKey, true);
+        // Add to gallery for outfit chooser
+        if (!customOutfitPaths.contains(path)) {
+          customOutfitPaths.add(path);
+          await prefs.setString(_customOutfitPathsPrefKey, jsonEncode(customOutfitPaths));
+        }
       } else {
         // Evict OLD cached icon before replacing
         final oldPath = customAppIconPath;
@@ -1004,6 +1025,69 @@ class SettingsProvider extends ChangeNotifier {
       notifyListeners();
     } catch (e) {
       if (kDebugMode) debugPrint('Gallery image pick failed: $e');
+    }
+  }
+
+  /// Pick any image file from system storage (Downloads, Files, etc.) via file_picker `lib/core/providers/settings_provider.dart:970`
+  Future<void> pickImageFromFiles({required bool forChatImage}) async {
+    try {
+      // file_picker v12: use pickFile for single image (returns PlatformFile?); works across gallery + file manager + downloads
+      final picked = await FilePicker.pickFile(
+        type: FileType.image,
+      );
+      if (picked == null) return;
+      final path = picked.path?.trim() ?? '';
+      if (path.isEmpty) return;
+      final prefs = await _prefs();
+      if (forChatImage) {
+        final oldPath = customChatImagePath;
+        if (oldPath != null) PaintingBinding.instance.imageCache.evict(FileImage(File(oldPath)));
+        customChatImagePath = path;
+        chatImageFromSystem = true;
+        await prefs.setString(_customChatImagePathPrefKey, path);
+        await prefs.setBool(_chatImageFromSystemPrefKey, true);
+        if (!customOutfitPaths.contains(path)) {
+          customOutfitPaths.add(path);
+          await prefs.setString(_customOutfitPathsPrefKey, jsonEncode(customOutfitPaths));
+        }
+      } else {
+        final oldPath = customAppIconPath;
+        if (oldPath != null) PaintingBinding.instance.imageCache.evict(FileImage(File(oldPath)));
+        customAppIconPath = path;
+        appIconFromCustom = true;
+        await prefs.setString(_customAppIconPathPrefKey, path);
+        await prefs.setBool(_appIconFromCustomPrefKey, true);
+      }
+      evictImageCaches();
+      notifyListeners();
+    } catch (e) {
+      if (kDebugMode) debugPrint('File picker image pick failed: $e');
+    }
+  }
+
+  /// Select an existing custom outfit from gallery `lib/core/providers/settings_provider.dart:3022`
+  Future<void> selectCustomOutfit(String path) async {
+    if (!customOutfitPaths.contains(path)) return;
+    if (customChatImagePath == path && chatImageFromSystem) return;
+    final oldPath = customChatImagePath;
+    if (oldPath != null) PaintingBinding.instance.imageCache.evict(FileImage(File(oldPath)));
+    customChatImagePath = path;
+    chatImageFromSystem = true;
+    final prefs = await _prefs();
+    await prefs.setString(_customChatImagePathPrefKey, path);
+    await prefs.setBool(_chatImageFromSystemPrefKey, true);
+    evictImageCaches();
+    notifyListeners();
+  }
+
+  Future<void> removeCustomOutfit(String path) async {
+    customOutfitPaths.remove(path);
+    final prefs = await _prefs();
+    await prefs.setString(_customOutfitPathsPrefKey, jsonEncode(customOutfitPaths));
+    if (customChatImagePath == path) {
+      await resetCustomImages();
+    } else {
+      notifyListeners();
     }
   }
 

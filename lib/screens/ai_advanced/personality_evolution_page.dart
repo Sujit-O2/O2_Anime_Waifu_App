@@ -157,7 +157,7 @@ class _PersonalityEvolutionPageState extends State<PersonalityEvolutionPage> {
                                   tween: Tween(begin: 0, end: val.clamp(0.0, 1.0)),
                                   duration: Duration(milliseconds: 500 + entry.key * 60),
                                   curve: Curves.easeOutCubic,
-                                  builder: (_, v, __) => ClipRRect(
+                                  builder: (_, v, _) => ClipRRect(
                                     borderRadius: BorderRadius.circular(4),
                                     child: LinearProgressIndicator(value: v, backgroundColor: tokens.outline, valueColor: AlwaysStoppedAnimation(color), minHeight: 8),
                                   ),

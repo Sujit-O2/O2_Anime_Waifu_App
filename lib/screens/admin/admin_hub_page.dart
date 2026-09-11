@@ -169,7 +169,7 @@ class _AdminHubPageState extends State<AdminHubPage> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               scrollDirection: Axis.horizontal,
               itemCount: _categories.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, idx) {
                 final cat = _categories[idx];
                 final isSelected = idx == _selectedCategory;
@@ -238,7 +238,7 @@ class _AdminHubPageState extends State<AdminHubPage> {
             child: ListView.separated(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
               itemCount: selectedItems.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, idx) => _buildAdminTile(selectedItems[idx]),
             ),
           ),

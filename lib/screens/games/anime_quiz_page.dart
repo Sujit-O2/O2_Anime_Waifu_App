@@ -76,16 +76,16 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
   }
 
   static const _fallbackQuizData = [
-    {'title': 'Naruto', 'cover': ''},
-    {'title': 'One Piece', 'cover': ''},
-    {'title': 'Attack on Titan', 'cover': ''},
-    {'title': 'Demon Slayer', 'cover': ''},
-    {'title': 'Death Note', 'cover': ''},
-    {'title': 'Dragon Ball Z', 'cover': ''},
-    {'title': 'My Hero Academia', 'cover': ''},
-    {'title': 'Sword Art Online', 'cover': ''},
-    {'title': 'Fullmetal Alchemist', 'cover': ''},
-    {'title': 'Jujutsu Kaisen', 'cover': ''},
+    {'title': 'Naruto', 'cover': 'https://cdn.myanimelist.net/images/anime/13/17405.jpg'},
+    {'title': 'One Piece', 'cover': 'https://cdn.myanimelist.net/images/anime/6/73245.jpg'},
+    {'title': 'Attack on Titan', 'cover': 'https://cdn.myanimelist.net/images/anime/10/47347.jpg'},
+    {'title': 'Demon Slayer', 'cover': 'https://cdn.myanimelist.net/images/anime/1286/99889.jpg'},
+    {'title': 'Death Note', 'cover': 'https://cdn.myanimelist.net/images/anime/9/9453.jpg'},
+    {'title': 'Dragon Ball Z', 'cover': 'https://cdn.myanimelist.net/images/anime/1607/117394.jpg'},
+    {'title': 'My Hero Academia', 'cover': 'https://cdn.myanimelist.net/images/anime/10/78745.jpg'},
+    {'title': 'Sword Art Online', 'cover': 'https://cdn.myanimelist.net/images/anime/11/39717.jpg'},
+    {'title': 'Fullmetal Alchemist', 'cover': 'https://cdn.myanimelist.net/images/anime/1223/96541.jpg'},
+    {'title': 'Jujutsu Kaisen', 'cover': 'https://cdn.myanimelist.net/images/anime/1171/109222.jpg'},
   ];
 
   // #84: Helper for parallel fetch with per-request timeout
@@ -195,7 +195,7 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
       ..shuffle(rng);
     final selected = shuffled.take(4).toList();
     _correctIndex = rng.nextInt(4);
-    _coverUrl = '';
+    _coverUrl = selected[_correctIndex]['cover'] as String;
     _options = selected.map((a) => a['title'] as String).toList();
   }
 

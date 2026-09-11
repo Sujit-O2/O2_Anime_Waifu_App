@@ -134,7 +134,7 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
               child: _pulling
                   ? AnimatedBuilder(
                       animation: _spinAnim,
-                      builder: (_, __) => Transform.rotate(
+                      builder: (_, _) => Transform.rotate(
                         angle: _spinAnim.value * 6 * pi,
                         child: Container(
                           width: 120,
@@ -180,7 +180,7 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
               padding: const EdgeInsets.fromLTRB(40, 0, 40, 16),
               child: AnimatedBuilder(
                 animation: _glowCtrl,
-                builder: (_, __) => Container(
+                builder: (_, _) => Container(
                   height: 56,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(28),

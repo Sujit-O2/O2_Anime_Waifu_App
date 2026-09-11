@@ -139,7 +139,7 @@ class _NullZonePageState extends State<NullZonePage>
   Widget _buildZoneDisplay() {
     return AnimatedBuilder(
       animation: _zoneAnim,
-      builder: (_, __) => Container(
+      builder: (_, _) => Container(
         height: 180,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),

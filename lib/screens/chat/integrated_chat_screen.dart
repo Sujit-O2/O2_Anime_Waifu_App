@@ -637,7 +637,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
           height: 60,
           child: AnimatedBuilder(
             animation: _scrollFadeAnim,
-            builder: (_, __) => IgnorePointer(
+            builder: (_, _) => IgnorePointer(
               ignoring: !_showScrollToBottom,
               child: ClipRect(
                 child: BackdropFilter(
@@ -670,7 +670,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
           bottom: 16,
           child: AnimatedBuilder(
             animation: _scrollFadeAnim,
-            builder: (_, __) => Transform.scale(
+            builder: (_, _) => Transform.scale(
               scale: 0.5 + 0.5 * _scrollFadeAnim.value,
               child: Opacity(
                 opacity: _scrollFadeAnim.value,
@@ -736,7 +736,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
             // Avatar with pulsing glow ring
             AnimatedBuilder(
               animation: _glassShimmerAnim,
-              builder: (_, __) {
+              builder: (_, _) {
                 final v = _glassShimmerAnim.value;
                 return Stack(
                   alignment: Alignment.center,
