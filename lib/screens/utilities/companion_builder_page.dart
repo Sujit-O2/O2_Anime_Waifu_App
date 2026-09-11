@@ -1,3 +1,4 @@
+import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -44,7 +45,13 @@ class _CompanionBuilderPageState extends State<CompanionBuilderPage> {
       } catch (_) {}
     }
     list.add(persona.toMap());
-    await prefs.setString(PrefsKeys.customPersonasList, json.encode(list));
+    final encoded = json.encode(list);
+    await prefs.setString(PrefsKeys.customPersonasList, encoded);
+    
+    // Sync to Firestore
+    try {
+      await FirestoreService().saveSetting('customPersonasList', encoded);
+    } catch (_) {}
 
     if (mounted) {
       Navigator.pop(context, id);

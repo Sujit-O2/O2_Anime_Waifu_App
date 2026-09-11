@@ -1,3 +1,5 @@
+import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/core/constants.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:anime_waifu/models/chat_message.dart';
@@ -406,7 +408,8 @@ class CallMonitorService {
         content: '📞 Missed call from $displayName — auto-replied:\n"$sentMessage"',
         timestamp: DateTime.now(),
       );
-      await FirestoreService().addMessage(msg);
+      final personaId = PrefsCache.instance.getString(PrefsKeys.selectedPersona) ?? 'zero_two';
+      await FirestoreService().addMessage(msg, personaId: personaId);
     } catch (e) {
       debugPrint('CallMonitor: chat log failed: $e');
     }

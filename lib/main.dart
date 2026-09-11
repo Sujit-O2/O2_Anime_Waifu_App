@@ -1449,6 +1449,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     } else {
       _selectedPersona = persona;
     }
+    unawaited(_loadMemory()); // Reload chat history for new persona
   }
 
   Future<void> _setSleepMode(bool enabled) async {
@@ -2101,6 +2102,18 @@ class _ChatHomePageState extends State<ChatHomePage>
         } catch (e) {
           if (kDebugMode)
             AppLogger.debug('Startup', 'UserProfileService load failed: $e');
+        }
+
+        // Sync custom personas from Firestore
+        try {
+          final settings = await FirestoreService().loadSettings();
+          if (settings.containsKey('customPersonasList')) {
+            await PrefsCache.instance.setString(
+                PrefsKeys.customPersonasList, settings['customPersonasList']);
+          }
+        } catch (e) {
+          if (kDebugMode)
+            AppLogger.debug('Startup', 'Failed to load custom personas from Firestore: $e');
         }
 
         await _loadMemory(); // Load history early so it's ready when services start
@@ -3536,7 +3549,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     final start = all.length > 500 ? all.length - 500 : 0;
     final messagesToSave = all.skip(start).toList();
     try {
-      await FirestoreService().saveChatHistory(messagesToSave);
+      await FirestoreService().saveChatHistory(messagesToSave, personaId: _selectedPersona);
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Chat', 'Failed to save chat history: $e');
@@ -3550,12 +3563,12 @@ class _ChatHomePageState extends State<ChatHomePage>
 
     List<ChatMessage> saved;
     try {
-      saved = await FirestoreService().loadChatHistory();
+      saved = await FirestoreService().loadChatHistory(personaId: _selectedPersona);
       // Persist to local cache for offline fallback
-      unawaited(LocalCacheService.saveMessages(saved));
+      unawaited(LocalCacheService.saveMessages(saved, personaId: _selectedPersona));
     } catch (e) {
       AppLogger.info('Firestore', 'load failed, using local cache: $e');
-      saved = await LocalCacheService.loadMessages();
+      saved = await LocalCacheService.loadMessages(personaId: _selectedPersona);
     }
     final now = DateTime.now();
 
@@ -3813,7 +3826,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       ),
     );
     if (confirmed != true) return;
-    await FirestoreService().clearChatHistory();
+    await FirestoreService().clearChatHistory(personaId: _selectedPersona);
     _userMessageCount = 0;
     _idleConsumedAtUserMessageCount = 0;
     _idleBlockedUntilUserMessage = false;
@@ -6150,7 +6163,7 @@ class _ChatHomePageState extends State<ChatHomePage>
 
     // 3. Sync remaining to Firebase so AI prompt context is clean
     final remaining = [..._cp.pastMessages, ..._cp.messages];
-    await FirestoreService().saveChatHistory(remaining);
+    await FirestoreService().saveChatHistory(remaining, personaId: _selectedPersona);
   }
 
   /// Downloads a network image to the device's Pictures/AnimeWaifu folder

@@ -111,24 +111,23 @@ class FirestoreService {
 
   DateTime _lastSaveAt = DateTime(2000);
   
-  Future<void> saveChatHistory(List<ChatMessage> messages) async {
+  Future<void> saveChatHistory(List<ChatMessage> messages, {String? personaId}) async {
     // Rate-limit writes: max once per 3 seconds to reduce Firestore costs
     final now = DateTime.now();
     if (now.difference(_lastSaveAt).inSeconds < 3) return;
     await init();
     _lastSaveAt = now;
     try {
-      // Chunk messages to avoid 1 MiB Firestore document limit
+      final docName = personaId != null ? 'chats_$personaId' : 'chats';
       const chunkSize = 500;
       final jsonMessages = messages.map((m) => m.toJson()).toList();
-      // Save only the most recent chunk as the main document
       if (jsonMessages.length > chunkSize) {
         AppLogger.debug('General', '⚠️ Chat history truncated: keeping last $chunkSize of ${jsonMessages.length} messages');
       }
       final recentChunk = jsonMessages.length > chunkSize
           ? jsonMessages.sublist(jsonMessages.length - chunkSize)
           : jsonMessages;
-      await _doc('chats').set({
+      await _doc(docName).set({
         'updatedAt': FieldValue.serverTimestamp(),
         'messages': recentChunk,
         'totalMessages': jsonMessages.length,
@@ -138,10 +137,11 @@ class FirestoreService {
     }
   }
 
-  Future<void> addMessage(ChatMessage message) async {
+  Future<void> addMessage(ChatMessage message, {String? personaId}) async {
     await init();
     try {
-      await _doc('chats').set({
+      final docName = personaId != null ? 'chats_$personaId' : 'chats';
+      await _doc(docName).set({
         'updatedAt': FieldValue.serverTimestamp(),
         'messages': FieldValue.arrayUnion([message.toJson()]),
       }, SetOptions(merge: true));
@@ -150,10 +150,11 @@ class FirestoreService {
     }
   }
 
-  Future<List<ChatMessage>> loadChatHistory() async {
+  Future<List<ChatMessage>> loadChatHistory({String? personaId}) async {
     await init();
     try {
-      final snap = await _doc('chats').get();
+      final docName = personaId != null ? 'chats_$personaId' : 'chats';
+      final snap = await _doc(docName).get();
       if (snap.exists) {
         final data = snap.data() as Map<String, dynamic>?;
         final msgs = data?['messages'] as List<dynamic>?;
@@ -170,10 +171,11 @@ class FirestoreService {
     return [];
   }
 
-  Future<void> clearChatHistory() async {
+  Future<void> clearChatHistory({String? personaId}) async {
     await init();
     try {
-      await _doc('chats').delete();
+      final docName = personaId != null ? 'chats_$personaId' : 'chats';
+      await _doc(docName).delete();
     } catch (e) {
       AppLogger.debug('General', 'clearChatHistory: $e');
     }
@@ -181,12 +183,12 @@ class FirestoreService {
 
   /// Delete specific messages by their IDs, then re-save remaining to cloud.
   Future<void> deleteMessages(
-      List<ChatMessage> allMessages, Set<String> idsToDelete) async {
+      List<ChatMessage> allMessages, Set<String> idsToDelete, {String? personaId}) async {
     await init();
     try {
       final remaining =
           allMessages.where((m) => !idsToDelete.contains(m.id)).toList();
-      await saveChatHistory(remaining);
+      await saveChatHistory(remaining, personaId: personaId);
     } catch (e) {
       AppLogger.debug('General', 'deleteMessages: $e');
     }
