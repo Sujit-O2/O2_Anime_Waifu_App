@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/games_gamification/game_progress_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
@@ -177,6 +178,7 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
 
   @override
   Widget build(BuildContext context) {
+    final primary = V2Theme.primaryColorOf(context);
     return FeaturePageV2(
       title: 'ROCK PAPER SCISSORS',
       onBack: () => Navigator.pop(context),
@@ -205,16 +207,16 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          _result == null ? 'Choose your move' : _resultText(_result!),
+                          _result == null ? 'Choose your move' : _resultText(_result!, primary),
                           style: GoogleFonts.outfit(
-                            color: _result == 'win' ? Colors.greenAccent : _result == 'lose' ? V2Theme.primaryColor : Colors.amberAccent,
+                            color: _result == 'win' ? Colors.greenAccent : _result == 'lose' ? primary : Colors.amberAccent,
                             fontSize: 20,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Select an element to challenge Zero Two.',
+                          'Select an element to challenge ${WaifuProfiles.current.name}.',
                           style: GoogleFonts.outfit(
                             color: Colors.white.withValues(alpha: 0.60),
                             fontSize: 12,
@@ -227,10 +229,10 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                   const SizedBox(width: 16),
                   ProgressRing(
                     progress: (_playerWins + _zeroWins + _draws) / 12, // arbitrary display scaling
-                    foreground: V2Theme.primaryColor,
-                    child: const Icon(
+                    foreground: primary,
+                    child: Icon(
                       Icons.sports_esports_rounded,
-                      color: V2Theme.primaryColor,
+                      color: primary,
                       size: 28,
                     ),
                   ),
@@ -246,7 +248,7 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
           const SizedBox(height: 12),
           AnimatedEntry(
             index: 3,
-            child: _buildArena(),
+            child: _buildArena(primary),
           ),
           const SizedBox(height: 12),
           AnimatedEntry(
@@ -266,10 +268,10 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                           const SizedBox(width: 8),
                           Expanded(
                             child: StatCard(
-                              title: 'Zero Two',
+                              title: WaifuProfiles.current.name,
                               value: '$_zeroWins',
                               icon: Icons.favorite_rounded,
-                              color: V2Theme.primaryColor,
+                              color: primary,
                             ),
                           ),
                         ],
@@ -337,16 +339,16 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: _playerChoice == i
-                          ? V2Theme.primaryColor.withValues(alpha: 0.2)
+                          ? primary.withValues(alpha: 0.2)
                           : Colors.white.withValues(alpha: 0.06),
                       border: Border.all(
                         color: _playerChoice == i
-                            ? V2Theme.primaryColor
+                            ? primary
                             : Colors.white.withValues(alpha: 0.24),
                       ),
                       boxShadow: _playerChoice == i ? [
                           BoxShadow(
-                              color: V2Theme.primaryColor.withValues(alpha: 0.3),
+                              color: primary.withValues(alpha: 0.3),
                               blurRadius: 12,
                               spreadRadius: 2,
                           )
@@ -368,7 +370,7 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
     );
   }
 
-  Widget _buildArena() {
+  Widget _buildArena(Color primary) {
       return GlassCard(
           margin: EdgeInsets.zero,
           child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
@@ -393,12 +395,12 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                                   
                               ]
                           ),
-                          Text('VS', style: GoogleFonts.outfit(color: V2Theme.primaryColor, fontSize: 24, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic)),
+                          Text('VS', style: GoogleFonts.outfit(color: primary, fontSize: 24, fontWeight: FontWeight.w900, fontStyle: FontStyle.italic)),
                           
                           // 02 Choice
                           Column(
                               children: [
-                                  Text('Zero Two', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
+                                  Text(WaifuProfiles.current.name, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
                                   const SizedBox(height: 12),
                                   if (_zeroChoice != null)
                                       ScaleTransition(
@@ -408,7 +410,7 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
                                   else if (_revealing)
                                       FadeTransition(
                                           opacity: _pulseCtrl,
-                                          child: const Icon(Icons.sync_rounded, color: V2Theme.primaryColor, size: 48)
+                                          child: Icon(Icons.sync_rounded, color: primary, size: 48)
                                       )
                                   else 
                                       Icon(Icons.help_outline, color: Colors.white.withValues(alpha: 0.24), size: 48),
@@ -422,12 +424,12 @@ class _RockPaperScissorsPageState extends State<RockPaperScissorsPage>
       );
   }
 
-  String _resultText(String result) {
+  String _resultText(String result, Color primary) {
     switch (result) {
       case 'win':
         return 'You win';
       case 'lose':
-        return 'Zero Two wins';
+        return '${WaifuProfiles.current.name} wins';
       default:
         return 'Draw';
     }

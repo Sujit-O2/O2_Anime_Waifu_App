@@ -130,7 +130,7 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
             if (_activeStarter != null)
               GestureDetector(
                 onTap: () => setState(() { _activeStarter = null; _chapters = []; }),
-                child: Text('New', style: GoogleFonts.outfit(color: Colors.pinkAccent, fontSize: 13, fontWeight: FontWeight.w600)),
+                child: Text('New', style: GoogleFonts.outfit(color: Theme.of(context).colorScheme.primary, fontSize: 13, fontWeight: FontWeight.w600)),
               )
             else const SizedBox(width: 44),
           ]),
@@ -150,9 +150,9 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
                   margin: const EdgeInsets.only(bottom: 14),
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(colors: [Colors.deepPurple.withValues(alpha: 0.3), Colors.indigo.withValues(alpha: 0.2)]),
+                    gradient: LinearGradient(colors: [Theme.of(context).colorScheme.secondary.withValues(alpha: 0.3), Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)]),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.deepPurpleAccent.withValues(alpha: 0.4)),
+                    border: Border.all(color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.4)),
                   ),
                   child: Row(children: [
                     Text(s['icon']!, style: const TextStyle(fontSize: 36)),
@@ -184,7 +184,7 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
               itemCount: _chapters.length + (_loading ? 1 : 0),
               itemBuilder: (_, i) {
                 if (i == _chapters.length) {
-                  return const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator(color: Colors.pinkAccent)));
+                  return Padding(padding: const EdgeInsets.all(24), child: Center(child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary)));
                 }
                 final chapter = _chapters[i];
                 return TweenAnimationBuilder<double>(
@@ -200,7 +200,7 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
                       border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
                     ),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Chapter ${chapter['idx']}', style: GoogleFonts.outfit(color: Colors.pinkAccent, fontSize: 11, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
+                      Text('Chapter ${chapter['idx']}', style: GoogleFonts.outfit(color: Theme.of(context).colorScheme.primary, fontSize: 11, letterSpacing: 1.5, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 8),
                       Text(chapter['text']?.toString() ?? '', style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, height: 1.7)),
                     ]),
@@ -219,7 +219,7 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(colors: [Color(0xFF7C3AED), Color(0xFFDB2777)]),
                     borderRadius: BorderRadius.circular(18),
-                    boxShadow: [BoxShadow(color: Colors.deepPurpleAccent.withValues(alpha: 0.4), blurRadius: 20)],
+                    boxShadow: [BoxShadow(color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.4), blurRadius: 20)],
                   ),
                   child: Text('Continue the Story ✨', textAlign: TextAlign.center,
                       style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),

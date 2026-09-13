@@ -1,15 +1,14 @@
 import 'dart:math';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
-const List<String> o2GameBackgroundAssets = [
-  'assets/img/z12.jpg',
-  'assets/img/z2s.jpg',
-  'assets/img/bg2.jpg',
-  'assets/img/bg.jpg',
-  'assets/img/bll.jpg',
-];
-const String o2GameFallbackAsset = 'assets/img/z12.jpg';
+List<String> get o2GameBackgroundAssets {
+  final p = WaifuProfiles.current;
+  return [p.outfit, ...p.backgrounds];
+}
+
+String get o2GameFallbackAsset => WaifuProfiles.current.avatar;
 
 String randomO2GameBackground([Random? rng]) {
   final random = rng ?? Random();

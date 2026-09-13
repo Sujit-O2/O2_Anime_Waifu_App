@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 
 class CardBattlePage extends StatefulWidget {
@@ -32,7 +33,7 @@ class _CardBattlePageState extends State<CardBattlePage>
   final _rng = Random();
 
   static const _allCards = [
-    _CardData('Slash', 15, Icons.content_cut, Color(0xFFFF0057), 'Quick strike'),
+    _CardData('Slash', 15, Icons.content_cut, Color(0xFFE53935), 'Quick strike'),
     _CardData('Fireball', 25, Icons.local_fire_department, Color(0xFFFF6D00), 'Burns enemy'),
     _CardData('Shield', 0, Icons.shield, Color(0xFF2196F3), '+20 HP restore'),
     _CardData('Lightning', 30, Icons.bolt, Color(0xFFFFEB3B), 'High damage'),
@@ -102,7 +103,7 @@ class _CardBattlePageState extends State<CardBattlePage>
       _playerTurn = false;
       if (_enemyHP <= 0) {
         _gameOver = true;
-        _battleLog = 'Victory! You defeated Zero Two!';
+        _battleLog = 'Victory! You defeated ${WaifuProfiles.current.name}!';
         return;
       }
     });
@@ -119,15 +120,15 @@ class _CardBattlePageState extends State<CardBattlePage>
     setState(() {
       if (card.damage > 0) {
         _playerHP = (_playerHP - card.damage).clamp(0, 100);
-        _battleLog = 'Zero Two used ${card.name} for ${card.damage}!';
+        _battleLog = '${WaifuProfiles.current.name} used ${card.name} for ${card.damage}!';
       } else {
         _enemyHP = (_enemyHP + 20).clamp(0, 100);
-        _battleLog = 'Zero Two used ${card.name} to heal!';
+        _battleLog = '${WaifuProfiles.current.name} used ${card.name} to heal!';
       }
       _turn++;
       if (_playerHP <= 0) {
         _gameOver = true;
-        _battleLog = 'Defeated! Zero Two wins this round.';
+        _battleLog = 'Defeated! ${WaifuProfiles.current.name} wins this round.';
         return;
       }
       _playerEnergy = 3;
@@ -197,7 +198,7 @@ class _CardBattlePageState extends State<CardBattlePage>
               ),
             ),
           ),
-          _buildHPBar('Zero Two', _enemyHP, const Color(0xFFFF0057), tokens),
+          _buildHPBar(WaifuProfiles.current.name, _enemyHP, tokens.glowColor, tokens),
         ],
       ),
     );
@@ -209,7 +210,7 @@ class _CardBattlePageState extends State<CardBattlePage>
         ? [color, Color.lerp(color, const Color(0xFF4CAF50), 0.4)!]
         : hpRatio > 0.25
             ? [color, Color.lerp(color, const Color(0xFFFFEB3B), 0.3)!]
-            : [color, const Color(0xFFFF0057)];
+            : [color, const Color(0xFFE53935)];
     return Column(
       children: [
         Text(label, style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 12, fontWeight: FontWeight.w600)),
@@ -322,7 +323,7 @@ class _CardBattlePageState extends State<CardBattlePage>
               child: Text(
                 '⚡ $_playerEnergy',
                 style: GoogleFonts.outfit(
-                  color: _playerEnergy <= 1 ? const Color(0xFFFF0057) : const Color(0xFFFFEB3B),
+                  color: _playerEnergy <= 1 ? theme.colorScheme.error : const Color(0xFFFFEB3B),
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
                 ),

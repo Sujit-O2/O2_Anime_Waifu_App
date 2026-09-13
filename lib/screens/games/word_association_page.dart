@@ -3,11 +3,13 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/utils/api_call.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
@@ -72,7 +74,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
   void _startGame() {
     final starter = _starterWords[Random().nextInt(_starterWords.length)];
     setState(() {
-      _chain = [{'word': starter, 'by': 'Zero Two'}];
+      _chain = [{'word': starter, 'by': WaifuProfiles.current.name}];
       _gameOver = false;
     });
   }
@@ -123,7 +125,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
       final aiWord = (await ApiService().sendConversation([{'role': 'user', 'content': prompt}])).trim().split(' ').first;
       if (mounted) {
         setState(() {
-          _chain.add({'word': aiWord, 'by': 'Zero Two'});
+          _chain.add({'word': aiWord, 'by': WaifuProfiles.current.name});
           _waitingAI = false;
         });
         _scrollDown();
@@ -143,8 +145,10 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.appTokens;
+    final primary = V2Theme.primaryColorOf(context);
     return Scaffold(
-      backgroundColor: V2Theme.surfaceDark,
+      backgroundColor: V2Theme.surfaceDarkOf(context),
       resizeToAvoidBottomInset: true,
       body: SafeArea(child: Column(children: [
         Padding(
@@ -174,7 +178,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
                 title: 'Chain',
                 value: '${_chain.length}',
                 icon: Icons.link_rounded,
-                color: V2Theme.primaryColor,
+                color: primary,
               ),
             ),
                           const SizedBox(width: 8),
@@ -208,7 +212,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
                   child: Container(
                     margin: const EdgeInsets.symmetric(vertical: 6),
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                    decoration: BoxDecoration(color: Colors.pinkAccent.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(20)),
+                    decoration: BoxDecoration(color: primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(20)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       for (var j = 0; j < 3; j++) ...[
                         TweenAnimationBuilder<double>(
@@ -216,7 +220,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
                           duration: Duration(milliseconds: 400 + j * 150),
                           builder: (_, v, _) => Opacity(opacity: v, child: Container(
                             width: 6, height: 6, margin: const EdgeInsets.symmetric(horizontal: 2),
-                            decoration: const BoxDecoration(color: Colors.pinkAccent, shape: BoxShape.circle),
+                            decoration: BoxDecoration(color: primary, shape: BoxShape.circle),
                           )),
                         ),
                       ],
@@ -225,7 +229,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
                 );
               }
               final entry = _chain[i];
-              final isAI = entry['by'] == 'Zero Two';
+              final isAI = entry['by'] == WaifuProfiles.current.name;
               return TweenAnimationBuilder(
                 duration: const Duration(milliseconds: 350),
                 tween: Tween<double>(begin: 0, end: 1),
@@ -238,11 +242,11 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: isAI
-                            ? [Colors.pinkAccent.withValues(alpha: 0.2), Colors.deepPurple.withValues(alpha: 0.2)]
+                            ? [primary.withValues(alpha: 0.2), tokens.tertiary.withValues(alpha: 0.2)]
                             : [Colors.cyanAccent.withValues(alpha: 0.2), Colors.blue.withValues(alpha: 0.1)],
                       ),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: (isAI ? Colors.pinkAccent : Colors.cyanAccent).withValues(alpha: 0.3)),
+                      border: Border.all(color: (isAI ? primary : Colors.cyanAccent).withValues(alpha: 0.3)),
                     ),
                     child: Column(crossAxisAlignment: isAI ? CrossAxisAlignment.start : CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
                       Text(entry['word']!, style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
@@ -283,7 +287,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
                 onTap: _startGame,
                 child: Container(
                   padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFDB2777), Color(0xFF7C3AED)]), borderRadius: BorderRadius.circular(16)),
+                  decoration: BoxDecoration(gradient: tokens.heroGradient, borderRadius: BorderRadius.circular(16)),
                   child: const Icon(Icons.refresh_rounded, color: Colors.white),
                 ),
               )

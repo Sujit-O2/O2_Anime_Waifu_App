@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 class BattleCryPage extends StatefulWidget {
@@ -26,7 +27,7 @@ class _BattleCryPageState extends State<BattleCryPage>
   static const int _cooldownDuration = 45;
 
   final List<Map<String, dynamic>> _allies = [
-    {'name': 'Zero Two', 'role': 'Striker', 'buffed': false, 'icon': Icons.favorite},
+    {'name': WaifuProfiles.current.name, 'role': 'Striker', 'buffed': false, 'icon': Icons.favorite},
     {'name': 'Ichigo', 'role': 'Support', 'buffed': false, 'icon': Icons.shield},
     {'name': 'Hiro', 'role': 'Pilot', 'buffed': false, 'icon': Icons.flight},
     {'name': 'Miku', 'role': 'Ranger', 'buffed': false, 'icon': Icons.arrow_upward},

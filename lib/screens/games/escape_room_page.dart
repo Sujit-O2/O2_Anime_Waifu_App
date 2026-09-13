@@ -181,7 +181,7 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
       barrierDismissible: false,
       builder: (_) => AlertDialog(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        title: Text('⏰ Time\'s Up!', style: GoogleFonts.outfit(color: const Color(0xFFFF0057), fontSize: 24)),
+        title: Text('⏰ Time\'s Up!', style: GoogleFonts.outfit(color: context.appTokens.glowColor, fontSize: 24)),
         content: Text('Score: $_score', style: GoogleFonts.outfit(color: Colors.white)),
         actions: [
           TextButton(
@@ -189,7 +189,7 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
               Navigator.pop(context);
               _resetGame();
             },
-            child: const Text('Try Again', style: TextStyle(color: Color(0xFFFF0057))),
+            child: Text('Try Again', style: TextStyle(color: context.appTokens.glowColor)),
           ),
         ],
       ),
@@ -220,7 +220,7 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [const Color(0xFF0D0018), tokens.panel, const Color(0xFF1A0030)],
+            colors: [Theme.of(context).scaffoldBackgroundColor, tokens.panel, Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.5)],
           ),
         ),
         child: SafeArea(
@@ -249,7 +249,7 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
                           child: child,
                         );
                       },
-                      child: _badge('⏱ $mins:${secs.toString().padLeft(2, '0')}', _timer < 60 ? const Color(0xFFFF0057) : tokens.onSurface, tokens),
+                      child: _badge('⏱ $mins:${secs.toString().padLeft(2, '0')}', _timer < 60 ? tokens.glowColor : tokens.onSurface, tokens),
                     ),
                     const SizedBox(width: 8),
                     _badge('💡 $_hints', const Color(0xFFFFEB3B), tokens),
@@ -284,7 +284,7 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
                       AnimatedBuilder(
                         animation: _particleAnim,
                         builder: (_, _) => CustomPaint(
-                          painter: _ParticlePainter(progress: _particleAnim.value),
+                          painter: _ParticlePainter(progress: _particleAnim.value, color: Theme.of(context).colorScheme.primary),
                           size: Size.infinite,
                         ),
                       ),
@@ -304,7 +304,7 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
                       child: GlassCard(
                         margin: const EdgeInsets.symmetric(horizontal: 16),
                         glow: true,
-                        glowColor: _timer < 60 ? const Color(0xFFFF0057) : const Color(0xFFFFD700),
+                        glowColor: _timer < 60 ? tokens.glowColor : const Color(0xFFFFD700),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                             Text(
                               _currentRiddle < _riddles.length ? _riddles[_currentRiddle]['emoji'] as String : '🎉',
@@ -387,7 +387,8 @@ class _EscapeRoomPageState extends State<EscapeRoomPage>
 
 class _ParticlePainter extends CustomPainter {
   final double progress;
-  _ParticlePainter({required this.progress});
+  final Color color;
+  _ParticlePainter({required this.progress, this.color = const Color(0xFF7C4DFF)});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -399,11 +400,11 @@ class _ParticlePainter extends CustomPainter {
       final y = (baseY + progress * 100 + i * 30) % size.height;
       final radius = 1.5 + rng.nextDouble() * 2;
       final alpha = (0.2 + rng.nextDouble() * 0.3);
-      paint.color = const Color(0xFFFF0057).withValues(alpha: alpha);
+      paint.color = color.withValues(alpha: alpha);
       canvas.drawCircle(Offset(x, y), radius, paint);
     }
   }
 
   @override
-  bool shouldRepaint(covariant _ParticlePainter old) => old.progress != progress;
+  bool shouldRepaint(covariant _ParticlePainter old) => old.progress != progress || old.color != color;
 }

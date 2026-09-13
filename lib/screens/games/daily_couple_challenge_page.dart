@@ -223,7 +223,7 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
                       icon: _completed
                           ? Icons.check_circle_rounded
                           : Icons.schedule_rounded,
-                      color: _completed ? Colors.greenAccent : Colors.pinkAccent,
+                      color: _completed ? Colors.greenAccent : Theme.of(context).colorScheme.primary,
                     ),
                   ),
                 ],
@@ -247,8 +247,8 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
                   margin: EdgeInsets.zero,
                   glow: _completed,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-                    const Icon(Icons.favorite_rounded,
-                        color: Colors.pinkAccent, size: 54),
+                    Icon(Icons.favorite_rounded,
+                        color: Theme.of(context).colorScheme.primary, size: 54),
                     const SizedBox(height: 12),
                     Text(_todayChallenge['title']!,
                         textAlign: TextAlign.center,
@@ -267,11 +267,11 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
                         padding:
                             const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
-                            color: Colors.pinkAccent.withValues(alpha: 0.2),
+                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(20)),
                         child: Text('Completed today',
                             style: GoogleFonts.outfit(
-                                color: Colors.pinkAccent,
+                                color: Theme.of(context).colorScheme.primary,
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700)),
                       ),
@@ -295,7 +295,7 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
-                            color: Colors.pinkAccent.withValues(alpha: 0.4),
+                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.4),
                             blurRadius: 20)
                       ],
                     ),

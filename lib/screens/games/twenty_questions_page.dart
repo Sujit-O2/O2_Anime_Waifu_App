@@ -5,8 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:anime_waifu/utils/api_call.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 class TwentyQuestionsPage extends StatefulWidget {
@@ -78,7 +80,7 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage> with SingleTi
     try {
       final ctx = _history.map((e) => '${e['q']}: ${e['a']}').join('\n');
       final prompt = _history.isEmpty
-          ? 'You are Zero Two playing 20 questions. The human is thinking of: "$_topic". Ask a clever yes/no question to narrow it down. Respond with ONLY the question itself, nothing else.'
+          ? 'You are ${WaifuProfiles.current.name} playing 20 questions. The human is thinking of: "$_topic". Ask a clever yes/no question to narrow it down. Respond with ONLY the question itself, nothing else.'
           : 'You are playing 20 questions. Hidden word: "$_topic". Previous Q&A:\n$ctx\n\nAsk ONE more yes/no question (${_questionsLeft - 1} left). If you\'re very confident, say "Is it $_topic?" Only respond with the question.';
       final q = (await ApiService().sendConversation([{'role': 'user', 'content': prompt}])).trim();
       if (mounted) {
@@ -127,8 +129,10 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage> with SingleTi
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.appTokens;
+    final primary = V2Theme.primaryColorOf(context);
     return Scaffold(
-      backgroundColor: V2Theme.surfaceDark,
+      backgroundColor: V2Theme.surfaceDarkOf(context),
       body: SafeArea(child: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -141,7 +145,7 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage> with SingleTi
             Row(children: [
               Text('You: $_wins', style: GoogleFonts.outfit(color: Colors.cyanAccent, fontSize: 12)),
               const SizedBox(width: 8),
-              Text('ZT: $_zerotwoWins', style: GoogleFonts.outfit(color: Colors.pinkAccent, fontSize: 12)),
+              Text('${WaifuProfiles.current.name}: $_zerotwoWins', style: GoogleFonts.outfit(color: primary, fontSize: 12)),
             ]),
           ]),
         ),
@@ -159,7 +163,7 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage> with SingleTi
                 title: 'Questions',
                 value: '$_questionsLeft',
                 icon: Icons.help_rounded,
-                color: V2Theme.primaryColor,
+                color: primary,
               ),
             ),
                           const SizedBox(width: 8),
@@ -199,9 +203,9 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage> with SingleTi
                 child: Container(
                   width: double.infinity, padding: const EdgeInsets.symmetric(vertical: 16),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: [Color(0xFFDB2777), Color(0xFF7C3AED)]),
+                    gradient: tokens.heroGradient,
                     borderRadius: BorderRadius.circular(18),
-                    boxShadow: [BoxShadow(color: Colors.pinkAccent.withValues(alpha: 0.4), blurRadius: 20)],
+                    boxShadow: [BoxShadow(color: primary.withValues(alpha: 0.4), blurRadius: 20)],
                   ),
                   child: Text("Let's Play!", textAlign: TextAlign.center,
                       style: GoogleFonts.outfit(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
@@ -214,9 +218,9 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage> with SingleTi
             margin: const EdgeInsets.symmetric(horizontal: 16),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
-              color: Colors.deepPurple.withValues(alpha: 0.2),
+              color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.deepPurpleAccent.withValues(alpha: 0.4)),
+              border: Border.all(color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.4)),
             ),
             child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               Text('Questions left: $_questionsLeft', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 13)),
@@ -242,7 +246,7 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage> with SingleTi
                           margin: const EdgeInsets.symmetric(horizontal: 2),
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Colors.pinkAccent.withValues(alpha: 0.4 + 0.6 * ((j == 0 ? _pulseCtrl.value : j == 1 ? 1 - _pulseCtrl.value : _pulseCtrl.value)))),
+                            color: primary.withValues(alpha: 0.4 + 0.6 * ((j == 0 ? _pulseCtrl.value : j == 1 ? 1 - _pulseCtrl.value : _pulseCtrl.value)))),
                         ))),
                       ),
                     ]),
@@ -258,9 +262,9 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage> with SingleTi
                       Expanded(child: Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.pinkAccent.withValues(alpha: 0.08),
+                          color: primary.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.2)),
+                          border: Border.all(color: primary.withValues(alpha: 0.2)),
                         ),
                         child: Text(entry['q']!, style: GoogleFonts.outfit(color: Colors.white, fontSize: 14)),
                       )),
@@ -289,9 +293,9 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage> with SingleTi
               margin: const EdgeInsets.all(16),
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [Colors.pinkAccent.withValues(alpha: 0.2), Colors.deepPurple.withValues(alpha: 0.2)]),
+                gradient: LinearGradient(colors: [primary.withValues(alpha: 0.2), tokens.tertiary.withValues(alpha: 0.2)]),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.4)),
+                border: Border.all(color: primary.withValues(alpha: 0.4)),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                 Text(_zerotwoWins > _wins ? 'Fufu~ I guessed it! 🎉' : 'You win! I couldn\'t guess it~ 😤',
@@ -301,7 +305,7 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage> with SingleTi
                   onTap: () { _topicCtrl.clear(); setState(() { _topic = ''; _history = []; _questionsLeft = 20; _gameOver = false; }); },
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                    decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFDB2777), Color(0xFF7C3AED)]), borderRadius: BorderRadius.circular(20)),
+                    decoration: BoxDecoration(gradient: tokens.heroGradient, borderRadius: BorderRadius.circular(20)),
                     child: Text('Play Again 🔄', style: GoogleFonts.outfit(color: Colors.white, fontWeight: FontWeight.w700)),
                   ),
                 ),

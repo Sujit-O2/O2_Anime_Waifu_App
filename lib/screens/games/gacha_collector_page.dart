@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 /// Gacha Waifu Collector — Daily card pulls with rarity tiers + animations.
@@ -22,9 +23,9 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
   _WaifuCard? _lastPull;
   final List<_WaifuCard> _collection = [];
 
-  static const List<_WaifuCard> _pool = [
+  static final List<_WaifuCard> _pool = [
     // SSR (3% chance)
-    _WaifuCard('Zero Two', '02', _Rarity.ssr, '💗', Color(0xFFE91E63),
+    _WaifuCard(WaifuProfiles.current.name, '02', _Rarity.ssr, '💗', Color(0xFFE91E63),
         'Darling in the FRANXX'),
     _WaifuCard('Rem', 'レム', _Rarity.ssr, '💙', Color(0xFF2196F3), 'Re:Zero'),
     _WaifuCard('Miku', '初音', _Rarity.ssr, '🩵', Color(0xFF00BCD4), 'Vocaloid'),
@@ -141,10 +142,10 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
                           height: 120,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            gradient: const LinearGradient(colors: [
+                            gradient: LinearGradient(colors: [
                               Colors.amber,
-                              Colors.deepPurple,
-                              Colors.pinkAccent
+                              Theme.of(context).colorScheme.secondary,
+                              Theme.of(context).colorScheme.primary
                             ]),
                             boxShadow: [
                               BoxShadow(
@@ -185,7 +186,7 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(28),
                     gradient: LinearGradient(
-                        colors: [Colors.amber.shade700, Colors.deepPurple]),
+                        colors: [Colors.amber.shade700, Theme.of(context).colorScheme.secondary]),
                     boxShadow: [
                       BoxShadow(
                           color: Colors.amber

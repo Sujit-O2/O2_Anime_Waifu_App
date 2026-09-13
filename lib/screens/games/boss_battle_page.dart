@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 /// Boss Battles — Anime trivia boss fights with HP bars and power-ups.
@@ -119,8 +120,8 @@ class _BossBattlePageState extends State<BossBattlePage> with TickerProviderStat
 
   void _loadOfflineQuestion() {
     final questions = [
-      {'q': 'What is Zero Two from?', 'a': 'Darling in the Franxx', 'opts': ['Darling in the Franxx', 'Evangelion', 'Kill la Kill', 'Code Geass']},
-      {'q': 'Who is the main character?', 'a': 'Zero Two', 'opts': ['Zero Two', 'Rem', 'Emilia', 'Asuna']},
+      {'q': 'What is ${WaifuProfiles.current.name} from?', 'a': 'Darling in the Franxx', 'opts': ['Darling in the Franxx', 'Evangelion', 'Kill la Kill', 'Code Geass']},
+      {'q': 'Who is the main character?', 'a': WaifuProfiles.current.name, 'opts': [WaifuProfiles.current.name, 'Rem', 'Emilia', 'Asuna']},
       {'q': 'What year started anime?', 'a': '1917', 'opts': ['1917', '1956', '1970', '1980']},
       {'q': 'Anime is from which country?', 'a': 'Japan', 'opts': ['Japan', 'China', 'Korea', 'USA']},
     ];

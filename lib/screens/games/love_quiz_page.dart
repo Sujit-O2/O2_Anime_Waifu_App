@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/ai_personalization/ai_content_service.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/games_gamification/game_progress_db.dart';
 
 class LoveQuizPage extends StatefulWidget {
@@ -203,6 +204,7 @@ class _LoveQuizPageState extends State<LoveQuizPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return FeaturePageV2(
       title: 'LOVE QUIZ',
       subtitle: 'Test your bond with Zero Two',
@@ -212,13 +214,13 @@ class _LoveQuizPageState extends State<LoveQuizPage>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-                color: Colors.pinkAccent.withValues(alpha: 0.12),
+                color: tokens.glowColor.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                    color: Colors.pinkAccent.withValues(alpha: 0.3))),
+                    color: tokens.glowColor.withValues(alpha: 0.3))),
             child: Text('${_currentQ + 1}/${_questions.length}',
                 style: GoogleFonts.outfit(
-                    color: Colors.pinkAccent,
+                    color: tokens.glowColor,
                     fontSize: 12,
                     fontWeight: FontWeight.w700)),
           ),
@@ -226,7 +228,7 @@ class _LoveQuizPageState extends State<LoveQuizPage>
       content: _loading
           ? Center(
               child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-              const CircularProgressIndicator(color: Colors.pinkAccent),
+              CircularProgressIndicator(color: tokens.glowColor),
               const SizedBox(height: 16),
               Text('Generating love quiz with AI…',
                   style: TextStyle(color: Colors.white.withValues(alpha: 0.54))),
@@ -242,6 +244,7 @@ class _LoveQuizPageState extends State<LoveQuizPage>
   }
 
   Widget _buildQuestion() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final q = _questions[_currentQ];
     final options =
         (q['options'] as List?)?.map((e) => e.toString()).toList() ?? [];
@@ -276,7 +279,7 @@ class _LoveQuizPageState extends State<LoveQuizPage>
               RepaintBoundary(
                 child: ProgressRing(
                   progress: _questions.isEmpty ? 0 : (_currentQ + 1) / _questions.length,
-                  foreground: Colors.pinkAccent,
+                  foreground: tokens.glowColor,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -297,7 +300,7 @@ class _LoveQuizPageState extends State<LoveQuizPage>
         const SizedBox(height: 12),
         Row(
           children: [
-            Expanded(child: StatCard(title: 'Score', value: '$_score', icon: Icons.favorite_rounded, color: Colors.pinkAccent)),
+            Expanded(child: StatCard(title: 'Score', value: '$_score', icon: Icons.favorite_rounded, color: tokens.glowColor)),
             const SizedBox(width: 8),
             Expanded(child: StatCard(title: 'Level', value: '$_level', icon: Icons.auto_awesome_rounded, color: Colors.amberAccent)),
           ],
@@ -316,7 +319,7 @@ class _LoveQuizPageState extends State<LoveQuizPage>
             child: LinearProgressIndicator(
                 value: (_currentQ + 1) / _questions.length,
                 backgroundColor: Colors.white.withValues(alpha: 0.07),
-                valueColor: const AlwaysStoppedAnimation(Colors.pinkAccent),
+                valueColor: AlwaysStoppedAnimation(tokens.glowColor),
                 minHeight: 3)),
         const SizedBox(height: 16),
         // ── Question card — now with illustration + gradient + WaifuBackground accent ──
@@ -329,10 +332,10 @@ class _LoveQuizPageState extends State<LoveQuizPage>
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Colors.pinkAccent.withValues(alpha: 0.10), Colors.purpleAccent.withValues(alpha: 0.06), Colors.white.withValues(alpha: 0.03)],
+                colors: [tokens.glowColor.withValues(alpha: 0.10), tokens.tertiary.withValues(alpha: 0.06), Colors.white.withValues(alpha: 0.03)],
               ),
-              border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.18)),
-              boxShadow: [BoxShadow(color: Colors.pinkAccent.withValues(alpha: 0.08), blurRadius: 18, spreadRadius: -6)],
+              border: Border.all(color: tokens.glowColor.withValues(alpha: 0.18)),
+              boxShadow: [BoxShadow(color: tokens.glowColor.withValues(alpha: 0.08), blurRadius: 18, spreadRadius: -6)],
             ),
             child: Column(
               children: [
@@ -341,8 +344,8 @@ class _LoveQuizPageState extends State<LoveQuizPage>
                   height: 56,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: const LinearGradient(colors: [Colors.pinkAccent, Colors.purpleAccent]),
-                    boxShadow: [BoxShadow(color: Colors.pinkAccent.withValues(alpha: 0.35), blurRadius: 14)],
+                    gradient: LinearGradient(colors: [tokens.glowColor, tokens.tertiary]),
+                    boxShadow: [BoxShadow(color: tokens.glowColor.withValues(alpha: 0.35), blurRadius: 14)],
                   ),
                   child: const Center(child: Text('💌', style: TextStyle(fontSize: 26))),
                 ),
@@ -446,7 +449,7 @@ class _LoveQuizPageState extends State<LoveQuizPage>
               label: Text(_currentQ < _questions.length - 1 ? 'Next Question →' : 'See Results ✨',
                   style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 14)),
               style: FilledButton.styleFrom(
-                backgroundColor: Colors.pinkAccent,
+                backgroundColor: tokens.glowColor,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
@@ -460,6 +463,7 @@ class _LoveQuizPageState extends State<LoveQuizPage>
   }
 
   Widget _buildResult() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Center(
         child: Padding(
       padding: const EdgeInsets.all(20),
@@ -470,8 +474,8 @@ class _LoveQuizPageState extends State<LoveQuizPage>
             height: 96,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: LinearGradient(colors: [_score >= _questions.length * 0.7 ? Colors.pinkAccent : Colors.orangeAccent, Colors.purpleAccent]),
-              boxShadow: [BoxShadow(color: Colors.pinkAccent.withValues(alpha: 0.35), blurRadius: 22)],
+              gradient: LinearGradient(colors: [_score >= _questions.length * 0.7 ? tokens.glowColor : Colors.orangeAccent, tokens.tertiary]),
+              boxShadow: [BoxShadow(color: tokens.glowColor.withValues(alpha: 0.35), blurRadius: 22)],
             ),
             child: Center(child: Text(_score >= _questions.length * 0.7 ? '💖' : '💪', style: const TextStyle(fontSize: 44))),
           ),
@@ -486,7 +490,7 @@ class _LoveQuizPageState extends State<LoveQuizPage>
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _resultStat('Score', '$_score/${_questions.length}', Colors.pinkAccent),
+              _resultStat('Score', '$_score/${_questions.length}', tokens.glowColor),
               Container(width: 1, height: 36, color: Colors.white.withValues(alpha: 0.08), margin: const EdgeInsets.symmetric(horizontal: 16)),
               _resultStat('Hearts', '$_score 💕', Colors.greenAccent),
               Container(width: 1, height: 36, color: Colors.white.withValues(alpha: 0.08), margin: const EdgeInsets.symmetric(horizontal: 16)),
@@ -517,7 +521,7 @@ class _LoveQuizPageState extends State<LoveQuizPage>
               child: FilledButton(
                 onPressed: _reset,
                 style: FilledButton.styleFrom(
-                    backgroundColor: Colors.pinkAccent,
+                    backgroundColor: tokens.glowColor,
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                     elevation: 0,
