@@ -481,8 +481,8 @@ class _VoiceAutomationPageState extends State<VoiceAutomationPage>
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            const Color(0xFF0A0B14).withValues(alpha: 0),
-            const Color(0xFF0A0B14).withValues(alpha: 0.95),
+            Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0),
+            Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.95),
           ],
         ),
       ),

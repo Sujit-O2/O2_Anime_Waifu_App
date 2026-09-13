@@ -9,6 +9,7 @@ import 'package:glassmorphism/glassmorphism.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:intl/intl.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class QuickPayPage extends StatefulWidget {
   const QuickPayPage({super.key});
@@ -502,9 +503,9 @@ class _QuickPayPageState extends State<QuickPayPage>
     );
   }
 
-  Color _avatarColor(String name) {
+  Color _avatarColor(String name, AppDesignTokens tokens) {
     final colors = [
-      Colors.pinkAccent,
+      tokens.glowColor,
       Colors.cyanAccent,
       Colors.amberAccent,
       Colors.greenAccent,
@@ -781,7 +782,8 @@ class _QuickPayPageState extends State<QuickPayPage>
   }
 
   Widget _buildPayeeCard(SavedPayee payee) {
-    final color = _avatarColor(payee.name);
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final color = _avatarColor(payee.name, tokens);
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(

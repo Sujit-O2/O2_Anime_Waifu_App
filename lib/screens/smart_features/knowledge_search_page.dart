@@ -28,7 +28,6 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
   String _selectedSource = 'All';
   Timer? _debounce;
 
-  static const _bg = Color(0xFF0A0B14);
   static const _accent = Color(0xFF00BCD4);
 
   final List<String> _sourceFilters = [
@@ -382,7 +381,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,

@@ -20,7 +20,6 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
   late AnimationController _animCtrl;
   late Animation<double> _fadeAnim;
 
-  static const _bg = Color(0xFF0A0B14);
   static const _accent = Color(0xFF00BCD4);
 
   @override
@@ -129,7 +128,7 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
   Widget build(BuildContext context) {
     final now = DateTime.now();
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
