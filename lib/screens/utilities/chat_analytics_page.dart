@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
@@ -245,7 +246,7 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
                         children: [
                           Expanded(
                             child: StatCard(
-                              title: 'Zero Two',
+                              title: WaifuProfiles.current.name,
                               value: '$_ztMessages',
                               icon: Icons.favorite_border_rounded,
                               color: Colors.purpleAccent,

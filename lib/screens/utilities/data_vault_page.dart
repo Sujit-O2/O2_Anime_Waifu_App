@@ -73,7 +73,7 @@ class _DataVaultPageState extends State<DataVaultPage>
       label: '?? Secret Notes',
       subtitle: 'PIN-protected private notes',
       icon: Icons.lock_outline,
-      color: Colors.pinkAccent,
+      color: Color(0xFFFF0057),
       collection: 'vault',
       isSingleDoc: true,
       countField: 'notes',
@@ -92,7 +92,7 @@ class _DataVaultPageState extends State<DataVaultPage>
       label: '?? Affection / XP',
       subtitle: 'Relationship XP, streak, level',
       icon: Icons.favorite_outline,
-      color: Colors.pinkAccent,
+      color: Color(0xFFFF0057),
       collection: 'affection',
       isSingleDoc: true,
       isXp: true,
@@ -319,7 +319,7 @@ class _DataVaultPageState extends State<DataVaultPage>
           if (kDebugMode) debugPrint('[DataVault] deleteAll $col failed: $e');
         }
       }
-      _snack('? All data deleted from cloud', Colors.pinkAccent);
+      _snack('? All data deleted from cloud', const Color(0xFFFF0057));
       await _loadStats();
     } catch (e) {
       _snack('? Error: $e', Colors.redAccent);

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// Second Brain — Personal knowledge database with notes, ideas, code snippets,
 /// and semantic search. Never lose an idea again.
@@ -18,8 +19,14 @@ class _SecondBrainPageState extends State<SecondBrainPage> {
   String _filter = 'all';
 
   static const _tags = ['all', 'idea', 'code', 'note', 'thought', 'error', 'project'];
-  static const _tagColors = {'idea': Colors.amberAccent, 'code': Colors.cyanAccent, 'note': Colors.greenAccent, 'thought': Colors.pinkAccent, 'error': Colors.redAccent, 'project': Colors.orangeAccent};
+  static const _tagColorsDefault = {'idea': Colors.amberAccent, 'code': Colors.cyanAccent, 'note': Colors.greenAccent, 'thought': Color(0xFFFF0057), 'error': Colors.redAccent, 'project': Colors.orangeAccent};
   static const _tagEmojis = {'idea': '💡', 'code': '💻', 'note': '📝', 'thought': '💭', 'error': '🐛', 'project': '📂'};
+
+  Color _tagColor(String tag, AppDesignTokens tokens) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    if (tag == 'thought') return tokens.glowColor;
+    return _tagColorsDefault[tag] ?? Colors.white;
+  }
 
   @override
   void initState() { super.initState(); _load(); }
@@ -55,6 +62,7 @@ class _SecondBrainPageState extends State<SecondBrainPage> {
   void _addNote() {
     final titleCtrl = TextEditingController();
     final contentCtrl = TextEditingController();
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     String tag = 'note';
     showDialog(context: context, builder: (ctx) => StatefulBuilder(builder: (ctx, setS) => AlertDialog(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.95), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -66,8 +74,8 @@ class _SecondBrainPageState extends State<SecondBrainPage> {
         const SizedBox(height: 10),
         Wrap(spacing: 6, children: _tags.where((t) => t != 'all').map((t) => GestureDetector(
           onTap: () => setS(() => tag = t),
-          child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: (tag == t ? (_tagColors[t] ?? Colors.white) : Colors.white12).withValues(alpha: tag == t ? 0.2 : 0.05), borderRadius: BorderRadius.circular(8), border: Border.all(color: (tag == t ? (_tagColors[t] ?? Colors.white) : Colors.white.withValues(alpha: 0.24)).withValues(alpha: 0.5))),
-            child: Text('${_tagEmojis[t]} $t', style: GoogleFonts.outfit(color: tag == t ? (_tagColors[t] ?? Colors.white) : Colors.white.withValues(alpha: 0.54), fontSize: 11, fontWeight: FontWeight.w600))),
+          child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5), decoration: BoxDecoration(color: (tag == t ? (_tagColor(t, tokens)) : Colors.white12).withValues(alpha: tag == t ? 0.2 : 0.05), borderRadius: BorderRadius.circular(8), border: Border.all(color: (tag == t ? (_tagColor(t, tokens)) : Colors.white.withValues(alpha: 0.24)).withValues(alpha: 0.5))),
+            child: Text('${_tagEmojis[t]} $t', style: GoogleFonts.outfit(color: tag == t ? (_tagColor(t, tokens)) : Colors.white.withValues(alpha: 0.54), fontSize: 11, fontWeight: FontWeight.w600))),
         )).toList()),
       ])),
       actions: [
@@ -84,6 +92,7 @@ class _SecondBrainPageState extends State<SecondBrainPage> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final items = _filtered;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -106,7 +115,7 @@ class _SecondBrainPageState extends State<SecondBrainPage> {
           ? Center(child: Text('Your brain is empty. Start adding! 🧠', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.30))))
           : ListView.builder(padding: const EdgeInsets.all(12), itemCount: items.length, itemBuilder: (_, i) {
             final n = items[i];
-            final c = _tagColors[n['tag']] ?? Colors.white.withValues(alpha: 0.54);
+            final c = _tagColor(n['tag'] ?? '', tokens);
             return Dismissible(key: Key(n['time']?.toString() ?? '$i'), onDismissed: (_) { setState(() => _notes.remove(n)); _save(); }, background: Container(color: Colors.redAccent.withValues(alpha: 0.2), alignment: Alignment.centerRight, padding: const EdgeInsets.only(right: 20), child: const Icon(Icons.delete, color: Colors.redAccent)),
               child: Container(margin: const EdgeInsets.only(bottom: 8), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: c.withValues(alpha: 0.05), borderRadius: BorderRadius.circular(14), border: Border.all(color: c.withValues(alpha: 0.2))),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

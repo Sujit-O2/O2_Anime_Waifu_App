@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/ai_personalization/ai_content_service.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class ZeroTwoFactsPage extends StatefulWidget {
   const ZeroTwoFactsPage({super.key});
@@ -117,6 +118,7 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final fact = _facts.isEmpty ? null : _facts[_currentIdx];
     final isFav = _favorites.contains(_currentIdx);
     final isLocked = _isFactLocked(_currentIdx);
@@ -174,7 +176,7 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
                               ? 'Fact ${_currentIdx + 1} of ${_facts.length}'
                               : 'No facts available',
                           style: GoogleFonts.outfit(
-                            color: Colors.pinkAccent.withValues(alpha: 0.6),
+                            color: tokens.glowColor.withValues(alpha: 0.6),
                             fontSize: 10,
                           ),
                         ),
@@ -186,7 +188,7 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
                       onTap: _toggleFavorite,
                       child: Icon(
                         isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                        color: isFav ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.38),
+                        color: isFav ? tokens.glowColor : Colors.white.withValues(alpha: 0.38),
                         size: 24,
                       ),
                     ),
@@ -200,7 +202,7 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
                     child: LinearProgressIndicator(
                       value: progress,
                       backgroundColor: Colors.white.withValues(alpha: 0.07),
-                      valueColor: const AlwaysStoppedAnimation(Colors.pinkAccent),
+                      valueColor: AlwaysStoppedAnimation(tokens.glowColor),
                       minHeight: 3,
                     ),
                   ),
@@ -217,7 +219,7 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
                             opacity: _bgOpacity.value,
                             child: Text('02',
                               style: GoogleFonts.outfit(
-                                color: Colors.pinkAccent,
+                                color: tokens.glowColor,
                                 fontSize: 250,
                                 fontWeight: FontWeight.w900,
                               ),
@@ -230,7 +232,7 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
                   _loading
                     ? Center(
                       child: Column(mainAxisSize: MainAxisSize.min, children: [
-                        const CircularProgressIndicator(strokeWidth: 2, color: Colors.pinkAccent),
+                        CircularProgressIndicator(strokeWidth: 2, color: tokens.glowColor),
                         const SizedBox(height: 16),
                         Text('Generating lore with AI...', style: TextStyle(color: Colors.white.withValues(alpha: 0.54))),
                       ]),
@@ -309,19 +311,19 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
                                     borderRadius: BorderRadius.circular(24),
                                     color: Colors.white.withValues(alpha: 0.04),
                                     border: Border.all(
-                                      color: Colors.pinkAccent.withValues(alpha: 0.25),
+                                      color: tokens.glowColor.withValues(alpha: 0.25),
                                     ),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: Colors.pinkAccent.withValues(alpha: 0.08),
+                                        color: tokens.glowColor.withValues(alpha: 0.08),
                                         blurRadius: 24,
                                         spreadRadius: -4,
                                       )
                                     ],
                                   ),
                                   child: Column(children: [
-                                    const Text('✦',
-                                      style: TextStyle(fontSize: 36, color: Colors.pinkAccent),
+                                    Text('✦',
+                                      style: TextStyle(fontSize: 36, color: tokens.glowColor),
                                     ),
                                     const SizedBox(height: 16),
                                     Text(fact!,
@@ -350,7 +352,7 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
                                           ScaffoldMessenger.of(context).showSnackBar(
                                             SnackBar(
                                               content: Text('Copied to clipboard~', style: GoogleFonts.outfit()),
-                                              backgroundColor: Colors.pinkAccent,
+                                              backgroundColor: tokens.glowColor,
                                               behavior: SnackBarBehavior.floating,
                                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                               duration: const Duration(seconds: 2),
@@ -362,18 +364,18 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
                                         height: 44,
                                         padding: const EdgeInsets.symmetric(horizontal: 20),
                                         decoration: BoxDecoration(
-                                          color: Colors.pinkAccent.withValues(alpha: 0.12),
+                                          color: tokens.glowColor.withValues(alpha: 0.12),
                                           borderRadius: BorderRadius.circular(14),
-                                          border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.3)),
+                                          border: Border.all(color: tokens.glowColor.withValues(alpha: 0.3)),
                                         ),
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            const Icon(Icons.copy_outlined, color: Colors.pinkAccent, size: 16),
+                                            Icon(Icons.copy_outlined, color: tokens.glowColor, size: 16),
                                             const SizedBox(width: 8),
                                             Text('Copy',
                                               style: GoogleFonts.outfit(
-                                                color: Colors.pinkAccent,
+                                                color: tokens.glowColor,
                                                 fontSize: 13,
                                                 fontWeight: FontWeight.w700,
                                               ),

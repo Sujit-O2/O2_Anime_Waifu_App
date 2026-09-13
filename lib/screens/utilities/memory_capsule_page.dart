@@ -79,7 +79,7 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
                 end: Alignment.bottomRight,
                 colors: [
                   LauncherColors.surface.withValues(alpha: 0.98),
-                  const Color(0xFF0A0012).withValues(alpha: 1.0),
+                  Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 1.0),
                 ],
               ),
               borderRadius: BorderRadius.circular(24),
@@ -270,7 +270,7 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
             end: Alignment.bottomRight,
             colors: [
               const Color(0xFF7C4DFF).withValues(alpha: 0.15),
-              const Color(0xFF0A0012).withValues(alpha: 0.98),
+              Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.98),
             ],
           ),
           borderRadius: BorderRadius.circular(24),

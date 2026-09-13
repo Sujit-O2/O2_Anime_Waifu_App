@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:convert';
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
@@ -248,14 +249,16 @@ class _AutoLifeManagerPageState extends State<AutoLifeManagerPage> {
     ]),
   );
 
-  Widget _scheduleCard() => _card(
+  Widget _scheduleCard() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    return _card(
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       _label('TODAY\'S SCHEDULE'),
       const SizedBox(height: 12),
       ...List.generate(_schedule.length, (i) {
         final t = _schedule[i];
         final done = t['done'] as bool;
-        final typeColor = _typeColors[t['type']] ?? Colors.white.withValues(alpha: 0.38);
+        final typeColor = (_typeColors[t['type']] == const Color(0xFFFF4FA8) ? tokens.glowColor : _typeColors[t['type']]) ?? Colors.white.withValues(alpha: 0.38);
         final priorityColor = _priorityColors[t['priority']] ?? Colors.white.withValues(alpha: 0.38);
         return GestureDetector(
           behavior: HitTestBehavior.translucent,
@@ -294,6 +297,7 @@ class _AutoLifeManagerPageState extends State<AutoLifeManagerPage> {
       }),
     ]),
   );
+  }
 
   Widget _card({required Widget child}) => Container(
     width: double.infinity, padding: const EdgeInsets.all(16),

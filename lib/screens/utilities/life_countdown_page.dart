@@ -51,12 +51,13 @@ class _LifeCountdownPageState extends State<LifeCountdownPage>
   }
 
   Future<void> _pickDate() async {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final picked = await showDatePicker(
       context: context,
       initialDate: _targetDate,
       firstDate: DateTime.now(),
       lastDate: DateTime.now().add(const Duration(days: 3650)),
-      builder: (context, child) => Theme(data: Theme.of(context).copyWith(colorScheme: Theme.of(context).colorScheme.copyWith(primary: const Color(0xFFFF0057))), child: child!),
+      builder: (context, child) => Theme(data: Theme.of(context).copyWith(colorScheme: Theme.of(context).colorScheme.copyWith(primary: tokens.glowColor)), child: child!),
     );
     if (picked != null) setState(() => _targetDate = picked);
   }
@@ -116,6 +117,7 @@ class _LifeCountdownPageState extends State<LifeCountdownPage>
   }
 
   void _launchCelebration() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     _particles.clear();
     for (int i = 0; i < 60; i++) {
       _particles.add(_ConfettiParticle(
@@ -125,7 +127,7 @@ class _LifeCountdownPageState extends State<LifeCountdownPage>
         velocityY: 0.005 + _rng.nextDouble() * 0.01,
         rotation: _rng.nextDouble() * 2 * pi,
         rotationSpeed: (_rng.nextDouble() - 0.5) * 0.1,
-        color: [const Color(0xFFFF0057), const Color(0xFFFFD700), const Color(0xFF4CAF50), const Color(0xFF2196F3), const Color(0xFFAA00FF)][_rng.nextInt(5)],
+        color: [tokens.glowColor, const Color(0xFFFFD700), const Color(0xFF4CAF50), const Color(0xFF2196F3), tokens.tertiary][_rng.nextInt(5)],
         size: 4.0 + _rng.nextDouble() * 6.0,
       ));
     }
@@ -260,7 +262,7 @@ class _LifeCountdownPageState extends State<LifeCountdownPage>
           crossAxisSpacing: 10,
           childAspectRatio: 1.4,
           children: [
-            _card('Days Left', '$d', const Color(0xFFFF0057), Icons.calendar_today, tokens),
+            _card('Days Left', '$d', tokens.glowColor, Icons.calendar_today, tokens),
             _card('Hours Left', '${d * 24 + h}', const Color(0xFFFFD700), Icons.access_time, tokens),
             _card('Minutes', '${d * 1440 + h * 60 + m}', const Color(0xFF4CAF50), Icons.timer, tokens),
             _card('Seconds', '${d * 86400 + h * 3600 + m * 60 + s}', const Color(0xFF2196F3), Icons.speed, tokens),
