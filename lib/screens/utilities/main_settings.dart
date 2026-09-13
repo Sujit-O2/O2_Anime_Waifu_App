@@ -2451,8 +2451,8 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
   Future<void> _triggerTestNotification() async {
     try {
       await _assistantModeService.showListeningNotification(
-        status: '💕 Zero Two',
-        transcript: 'I am always watching over you, Darling~ 💕',
+        status: '💕 ${WaifuProfiles.current.name}',
+        transcript: 'I am always watching over you, ${WaifuProfiles.current.name}~ 💕',
         pulse: true,
       );
       if (mounted) {
