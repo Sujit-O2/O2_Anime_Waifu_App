@@ -167,7 +167,7 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
             animation: _progressCtrl,
             builder: (_, _) {
               final animProgress = Curves.easeOutCubic.transform(_progressCtrl.value) * progress;
-              final ringColor = progress > 1.0 ? const Color(0xFFFF0057) : theme.colorScheme.primary;
+              final ringColor = progress > 1.0 ? tokens.glowColor : theme.colorScheme.primary;
               return SizedBox(
                 width: 120,
                 height: 120,
