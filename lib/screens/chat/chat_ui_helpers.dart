@@ -234,16 +234,19 @@ class ChatUiHelpers {
         child: AnimatedOpacity(
           opacity: visible ? 1.0 : 0.0,
           duration: const Duration(milliseconds: 200),
-          child: FloatingActionButton.small(
-            heroTag: 'scroll_to_bottom',
-            backgroundColor: theme.colorScheme.onSurface.withValues(alpha: 0.15),
-            onPressed: () {
-              HapticFeedback.selectionClick();
-              onPressed();
-            },
-            child: Icon(
-              Icons.arrow_downward_rounded,
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.70),
+          child: IgnorePointer(
+            ignoring: !visible,
+            child: FloatingActionButton.small(
+              heroTag: 'scroll_to_bottom',
+              backgroundColor: theme.colorScheme.onSurface.withValues(alpha: 0.15),
+              onPressed: () {
+                HapticFeedback.selectionClick();
+                onPressed();
+              },
+              child: Icon(
+                Icons.arrow_downward_rounded,
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.70),
+              ),
             ),
           ),
         ),
