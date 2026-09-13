@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// Watchlist v2 — Tabbed anime/manga favorites with search, grid/list toggle,
 /// animated cards, empty states, swipe-to-remove with undo, and stats overview.
@@ -111,11 +112,12 @@ class _WatchlistPageState extends State<WatchlistPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: WaifuBackground(
         opacity: 0.07,
-        tint: const Color(0xFF0A0612),
+        tint: Theme.of(context).scaffoldBackgroundColor,
         child: SafeArea(
           child: FadeTransition(
             opacity: _fadeCtrl,
@@ -149,7 +151,7 @@ class _WatchlistPageState extends State<WatchlistPage>
                                 letterSpacing: 1.5)),
                         Text('${_anime.length} anime • ${_manga.length} manga',
                             style: GoogleFonts.outfit(
-                                color: Colors.pinkAccent.withValues(alpha: 0.7),
+                                color: tokens.glowColor.withValues(alpha: 0.7),
                                 fontSize: 10)),
                       ])),
                   // View toggle
@@ -181,12 +183,12 @@ class _WatchlistPageState extends State<WatchlistPage>
                       color: Colors.white.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                          color: Colors.pinkAccent.withValues(alpha: 0.15))),
+                          color: tokens.glowColor.withValues(alpha: 0.15))),
                   child: TextField(
                     controller: _searchCtrl,
                     style:
                         GoogleFonts.outfit(color: Colors.white, fontSize: 13),
-                    cursorColor: Colors.pinkAccent,
+                    cursorColor: tokens.glowColor,
                     decoration: InputDecoration(
                         hintText: 'Search watchlist...',
                         hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24)),
@@ -206,9 +208,9 @@ class _WatchlistPageState extends State<WatchlistPage>
                 ),
                 child: TabBar(
                   controller: _tabCtrl,
-                  indicatorColor: Colors.pinkAccent,
+                  indicatorColor: tokens.glowColor,
                   indicatorSize: TabBarIndicatorSize.label,
-                  labelColor: Colors.pinkAccent,
+                  labelColor: tokens.glowColor,
                   unselectedLabelColor: Colors.white.withValues(alpha: 0.38),
                   labelStyle: GoogleFonts.outfit(
                       fontSize: 12, fontWeight: FontWeight.w700),
@@ -230,9 +232,9 @@ class _WatchlistPageState extends State<WatchlistPage>
               // ── Content ──
               Expanded(
                 child: _loading
-                    ? const Center(
+                    ? Center(
                         child:
-                            CircularProgressIndicator(color: Colors.pinkAccent))
+                            CircularProgressIndicator(color: tokens.glowColor))
                     : TabBarView(
                         controller: _tabCtrl,
                         children: [
@@ -284,6 +286,7 @@ class _WatchlistPageState extends State<WatchlistPage>
   }
 
   Widget _buildGridCard(WatchlistItem item, int index) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: Duration(milliseconds: 300 + index * 50),
@@ -334,11 +337,11 @@ class _WatchlistPageState extends State<WatchlistPage>
                       child: Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: Colors.pinkAccent.withValues(alpha: 0.8),
+                          color: tokens.glowColor.withValues(alpha: 0.8),
                           borderRadius: BorderRadius.circular(8),
                           boxShadow: [
                             BoxShadow(
-                                color: Colors.pinkAccent.withValues(alpha: 0.3),
+                                color: tokens.glowColor.withValues(alpha: 0.3),
                                 blurRadius: 8)
                           ],
                         ),
@@ -365,6 +368,7 @@ class _WatchlistPageState extends State<WatchlistPage>
   }
 
   Widget _buildListCard(WatchlistItem item, int index) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
       duration: Duration(milliseconds: 300 + index * 50),
@@ -393,10 +397,10 @@ class _WatchlistPageState extends State<WatchlistPage>
           margin: const EdgeInsets.only(bottom: 8),
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: Colors.pinkAccent.withValues(alpha: 0.04),
+            color: tokens.glowColor.withValues(alpha: 0.04),
             borderRadius: BorderRadius.circular(14),
             border:
-                Border.all(color: Colors.pinkAccent.withValues(alpha: 0.15)),
+                Border.all(color: tokens.glowColor.withValues(alpha: 0.15)),
           ),
           child: Row(children: [
             ClipRRect(
@@ -428,7 +432,7 @@ class _WatchlistPageState extends State<WatchlistPage>
                       style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.38), fontSize: 10)),
                 ])),
-            const Icon(Icons.favorite, color: Colors.pinkAccent, size: 20),
+            Icon(Icons.favorite, color: tokens.glowColor, size: 20),
           ]),
         ),
       ),
@@ -436,6 +440,7 @@ class _WatchlistPageState extends State<WatchlistPage>
   }
 
   void _showRemoveDialog(WatchlistItem item) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     showDialog(
         context: context,
         builder: (_) => AlertDialog(
@@ -460,7 +465,7 @@ class _WatchlistPageState extends State<WatchlistPage>
                   },
                   child: Text('Remove',
                       style: GoogleFonts.outfit(
-                          color: Colors.pinkAccent,
+                          color: tokens.glowColor,
                           fontWeight: FontWeight.w700)),
                 ),
               ],

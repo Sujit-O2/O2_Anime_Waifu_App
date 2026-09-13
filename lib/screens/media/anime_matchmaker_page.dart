@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class AnimeMatchmakerPage extends StatefulWidget {
   const AnimeMatchmakerPage({super.key});
@@ -125,6 +126,7 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final filtered = _filteredMatches;
     final averageSimilarity = _matches.isEmpty
         ? 0
@@ -171,7 +173,7 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
                             Text(
                               'Find your next binge soulmate',
                               style: GoogleFonts.outfit(
-                                color: Colors.pinkAccent.withValues(alpha: 0.7),
+                                color: tokens.glowColor.withValues(alpha: 0.7),
                                 fontSize: 11,
                               ),
                             ),
@@ -199,7 +201,7 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
                         child: _statCard(
                           'Profiles',
                           '${_matches.length}',
-                          Colors.pinkAccent,
+                          tokens.glowColor,
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -238,7 +240,7 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
                         )
                       : RefreshIndicator(
                           onRefresh: _refresh,
-                          color: Colors.pinkAccent,
+                          color: tokens.glowColor,
                           child: ListView.builder(
                             physics: const AlwaysScrollableScrollPhysics(),
                             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -294,6 +296,7 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
   }
 
   Widget _matchCard(Map<String, dynamic> match) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final name = match['name'].toString();
     final requested = _requested.contains(name);
     final common = (match['common'] as List<String>? ?? []).cast<String>();
@@ -364,13 +367,13 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                     decoration: BoxDecoration(
-                      color: Colors.pinkAccent.withValues(alpha: 0.12),
+                      color: tokens.glowColor.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Text(
                       anime,
                       style: GoogleFonts.outfit(
-                        color: Colors.pinkAccent,
+                        color: tokens.glowColor,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                       ),
@@ -399,7 +402,7 @@ class _AnimeMatchmakerPageState extends State<AnimeMatchmakerPage>
                 label: Text(requested ? 'Sent' : 'Match & Chat'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor:
-                      requested ? Colors.white12 : Colors.pinkAccent,
+                      requested ? Colors.white12 : tokens.glowColor,
                   foregroundColor: Colors.white,
                 ),
               ),

@@ -63,6 +63,7 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -81,7 +82,7 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
           IconButton(
             icon: Icon(
               _showFavoritesOnly ? Icons.favorite : Icons.favorite_border,
-              color: _showFavoritesOnly ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.54),
+              color: _showFavoritesOnly ? tokens.glowColor : Colors.white.withValues(alpha: 0.54),
             ),
             onPressed: () {
               setState(() => _showFavoritesOnly = !_showFavoritesOnly);
@@ -273,6 +274,7 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
   }
 
   Widget _buildMemoryCard(PhotoMemory memory) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final theme = Theme.of(context);
     
     return GestureDetector(
@@ -366,11 +368,11 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
                     child: Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: Colors.pinkAccent.withValues(alpha: 0.9),
+                        color: tokens.glowColor.withValues(alpha: 0.9),
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.pinkAccent.withValues(alpha: 0.4),
+                            color: tokens.glowColor.withValues(alpha: 0.4),
                             blurRadius: 8,
                             spreadRadius: 2,
                           ),
@@ -515,6 +517,7 @@ class _MemoryDetailSheetState extends State<_MemoryDetailSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final theme = Theme.of(context);
     final size = MediaQuery.sizeOf(context);
 
@@ -575,7 +578,7 @@ class _MemoryDetailSheetState extends State<_MemoryDetailSheet> {
                     IconButton(
                       icon: Icon(
                         _isFavorite ? Icons.favorite : Icons.favorite_border,
-                        color: _isFavorite ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.54),
+                        color: _isFavorite ? tokens.glowColor : Colors.white.withValues(alpha: 0.54),
                       ),
                       onPressed: () async {
                         await _service.toggleFavorite(widget.memory.id);
