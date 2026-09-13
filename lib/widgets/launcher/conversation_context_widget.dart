@@ -6,6 +6,7 @@ import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/user_profile/relationship_progression_service.dart';
 import 'package:anime_waifu/services/ai_personalization/mood_service.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 class ConversationContextWidget extends StatefulWidget {
   const ConversationContextWidget({super.key});
@@ -65,7 +66,7 @@ class _ConversationContextWidgetState
           _contextRow(
             Icons.person_outline_rounded,
             'Persona',
-            'Zero Two',
+            WaifuProfiles.current.name,
           ),
           const SizedBox(height: LauncherWidgetSpacing.itemSpacing),
           _contextRow(

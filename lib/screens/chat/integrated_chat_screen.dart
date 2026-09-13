@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/models/chat_message.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/ai/voice_response_service.dart';
 import 'package:anime_waifu/services/ai/wake_word_service.dart';
 import 'package:anime_waifu/services/audio_voice/voice_command_normalizer.dart';
@@ -554,7 +555,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Zero Two',
+                      WaifuProfiles.current.name,
                       style: GoogleFonts.inter(
                         color: theme.colorScheme.onSurface,
                         fontSize: 16,
@@ -613,9 +614,9 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
             itemBuilder: (_, index) {
               if (index == _messages.length) {
                 return _isTyping
-                    ? const Padding(
-                        padding: EdgeInsets.only(top: 4, bottom: 8),
-                        child: TypingIndicator(sender: 'Zero Two'),
+                    ? Padding(
+                        padding: const EdgeInsets.only(top: 4, bottom: 8),
+                        child: TypingIndicator(sender: WaifuProfiles.current.name),
                       )
                     : const SizedBox.shrink();
               }
@@ -776,8 +777,8 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
               },
             ),
             const SizedBox(height: 28),
-            Text(
-              'Zero Two',
+              Text(
+              WaifuProfiles.current.name,
               style: GoogleFonts.inter(
                 color: theme.colorScheme.onSurface,
                 fontSize: 26,
@@ -1271,7 +1272,7 @@ class _VoiceCallDialogState extends State<_VoiceCallDialog>
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  'Zero Two',
+                  WaifuProfiles.current.name,
                   style: GoogleFonts.inter(
                     color: theme.colorScheme.onSurface,
                     fontSize: 22,

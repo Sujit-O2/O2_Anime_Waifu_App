@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/liveliness_widgets.dart';
 
 /// ChatController — pure business-logic helpers extracted from `lib/main.dart`
@@ -126,8 +127,8 @@ class ChatController {
   /// [text], or `null` if the text is emotionally neutral (no particles).
   /// The impure side-effect (`_particleKey.currentState?.trigger(...)`)
   /// stays in `main.dart`; this method is the pure decision.
-  static String? resolveParticleEmotion(String text) {
-    final emotion = EmotionBubbleTheme.detect(text);
+  static String? resolveParticleEmotion(String text, AppDesignTokens tokens) {
+    final emotion = EmotionBubbleTheme.detect(text, tokens);
     if (emotion.glowColor.alpha == 0) return null; // neutral — no particles
     return emotionName(emotion);
   }
