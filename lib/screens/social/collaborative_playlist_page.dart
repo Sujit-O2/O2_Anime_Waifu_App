@@ -314,8 +314,8 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
                   background: Container(
                     alignment: Alignment.centerRight,
                     padding: const EdgeInsets.only(right: 20),
-                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: const Color(0xFFFF0057).withValues(alpha: 0.2)),
-                    child: const Icon(Icons.delete, color: Color(0xFFFF0057)),
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)),
+                    child: Icon(Icons.delete, color: Theme.of(context).colorScheme.primary),
                   ),
                   child: GlassCard(
                     margin: const EdgeInsets.only(bottom: 6),
@@ -350,7 +350,7 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
                             children: [
                               Icon(
                                 (song['liked'] as bool) ? Icons.favorite : Icons.favorite_border,
-                                color: (song['liked'] as bool) ? const Color(0xFFFF0057) : tokens.textMuted,
+                                color: (song['liked'] as bool) ? Theme.of(context).colorScheme.primary : tokens.textMuted,
                                 size: 18,
                               ),
                               const SizedBox(width: 4),

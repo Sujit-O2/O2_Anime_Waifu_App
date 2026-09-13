@@ -340,7 +340,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.3)),
+          border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
@@ -348,14 +348,14 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
             const SizedBox(width: 10),
             Text('Writing our story...',
                 style: GoogleFonts.outfit(
-                    color: Colors.pinkAccent,
+                    color: Theme.of(context).colorScheme.primary,
                     fontSize: 14,
                     fontWeight: FontWeight.w700)),
           ]),
           const SizedBox(height: 16),
-          const LinearProgressIndicator(
+          LinearProgressIndicator(
             backgroundColor: Colors.white12,
-            valueColor: AlwaysStoppedAnimation(Colors.pinkAccent),
+            valueColor: AlwaysStoppedAnimation(Theme.of(context).colorScheme.primary),
           ),
         ]),
       );
@@ -372,10 +372,10 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.4)),
+        border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.4)),
         boxShadow: [
           BoxShadow(
-            color: Colors.pinkAccent.withValues(alpha: 0.15),
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
             blurRadius: 24,
             spreadRadius: -4,
           ),
@@ -388,7 +388,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
           Expanded(
             child: Text('OUR STORY',
                 style: GoogleFonts.outfit(
-                    color: Colors.pinkAccent,
+                    color: Theme.of(context).colorScheme.primary,
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.5)),
@@ -396,7 +396,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
           GestureDetector(
             onTap: _storyLoading ? null : _regenerateStory,
             child: Icon(Icons.refresh_rounded,
-                color: Colors.pinkAccent.withValues(alpha: 0.6), size: 20),
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6), size: 20),
           ),
         ]),
         const SizedBox(height: 4),
@@ -404,7 +404,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
           height: 2,
           decoration: BoxDecoration(
             gradient: LinearGradient(colors: [
-              Colors.pinkAccent.withValues(alpha: 0.6),
+              Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
               Colors.transparent,
             ]),
           ),
@@ -464,11 +464,11 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
                               color: _emojiCtrl.text == e
-                                  ? Colors.pinkAccent.withValues(alpha: 0.2)
+                                  ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)
                                   : Colors.white.withValues(alpha: 0.05),
                               border: Border.all(
                                   color: _emojiCtrl.text == e
-                                      ? Colors.pinkAccent
+                                      ? Theme.of(context).colorScheme.primary
                                       : Colors.white12),
                             ),
                             child: Center(
@@ -492,8 +492,8 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
                     lastDate: DateTime.now(),
                     builder: (c, child) => Theme(
                       data: ThemeData.dark().copyWith(
-                        colorScheme: const ColorScheme.dark(
-                            primary: Colors.pinkAccent,
+                        colorScheme: ColorScheme.dark(
+                            primary: Theme.of(context).colorScheme.primary,
                             onPrimary: Colors.white),
                       ),
                       child: child!,
@@ -505,18 +505,18 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
-                    color: Colors.pinkAccent.withValues(alpha: 0.1),
+                    color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
                     border: Border.all(
-                        color: Colors.pinkAccent.withValues(alpha: 0.3)),
+                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)),
                   ),
                   child: Row(children: [
-                    const Icon(Icons.calendar_today_outlined,
-                        color: Colors.pinkAccent, size: 16),
+                    Icon(Icons.calendar_today_outlined,
+                        color: Theme.of(context).colorScheme.primary, size: 16),
                     const SizedBox(width: 8),
                     Text(
                       '${_pickedDate.day}/${_pickedDate.month}/${_pickedDate.year}',
                       style: GoogleFonts.outfit(
-                          color: Colors.pinkAccent, fontSize: 13),
+                          color: Theme.of(context).colorScheme.primary, fontSize: 13),
                     ),
                   ]),
                 ),
@@ -548,7 +548,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
                 Navigator.pop(ctx);
               },
               style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.pinkAccent,
+                  backgroundColor: Theme.of(context).colorScheme.primary,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10))),
               child:
@@ -572,7 +572,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
           controller: ctrl,
           maxLines: lines,
           style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
-          cursorColor: Colors.pinkAccent,
+          cursorColor: Theme.of(context).colorScheme.primary,
           decoration: InputDecoration(
               border: InputBorder.none,
               contentPadding: const EdgeInsets.all(12),
@@ -601,7 +601,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
         actions: [
           IconButton(
             icon:
-                const Icon(Icons.add_circle_outline, color: Colors.pinkAccent),
+                Icon(Icons.add_circle_outline, color: Theme.of(context).colorScheme.primary),
             onPressed: _showAddDialog,
           ),
         ],
@@ -620,7 +620,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
                   TextButton(
                     onPressed: _showAddDialog,
                     child: Text('Add first memory →',
-                        style: GoogleFonts.outfit(color: Colors.pinkAccent)),
+                        style: GoogleFonts.outfit(color: Theme.of(context).colorScheme.primary)),
                   ),
                 ]))
           : ListView.builder(
@@ -656,11 +656,11 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: ev.isAuto
-                              ? Colors.pinkAccent.withValues(alpha: 0.2)
+                              ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)
                               : Colors.deepPurpleAccent.withValues(alpha: 0.2),
                           border: Border.all(
                               color: ev.isAuto
-                                  ? Colors.pinkAccent.withValues(alpha: 0.5)
+                                  ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.5)
                                   : Colors.deepPurpleAccent
                                       .withValues(alpha: 0.5)),
                         ),

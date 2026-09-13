@@ -134,7 +134,7 @@ class _LoveCalculatorPageState extends State<LoveCalculatorPage>
   Widget _buildInputFields(AppDesignTokens tokens, ThemeData theme) {
     return Row(
       children: [
-        Expanded(child: _nameField('Name 1', _name1Ctrl, const Color(0xFFFF0057), tokens)),
+        Expanded(child: _nameField('Name 1', _name1Ctrl, theme.colorScheme.primary, tokens)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Column(
@@ -145,7 +145,7 @@ class _LoveCalculatorPageState extends State<LoveCalculatorPage>
             ],
           ),
         ),
-        Expanded(child: _nameField('Name 2', _name2Ctrl, const Color(0xFFAA00FF), tokens)),
+        Expanded(child: _nameField('Name 2', _name2Ctrl, theme.colorScheme.secondary, tokens)),
       ],
     );
   }
@@ -162,7 +162,7 @@ class _LoveCalculatorPageState extends State<LoveCalculatorPage>
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFFF0057).withValues(alpha: 0.2 + _glowCtrl.value * 0.15),
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2 + _glowCtrl.value * 0.15),
                 blurRadius: 16 + _glowCtrl.value * 8,
                 spreadRadius: 4 + _glowCtrl.value * 3,
               ),
@@ -192,7 +192,7 @@ class _LoveCalculatorPageState extends State<LoveCalculatorPage>
   }
 
   Widget _buildResult(AppDesignTokens tokens, ThemeData theme) {
-    final color = _percentage! > 70 ? const Color(0xFFFF0057) : _percentage! > 40 ? const Color(0xFFFFEB3B) : const Color(0xFF2196F3);
+    final color = _percentage! > 70 ? theme.colorScheme.primary : _percentage! > 40 ? const Color(0xFFFFEB3B) : const Color(0xFF2196F3);
 
     return Stack(
       clipBehavior: Clip.none,
