@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/utils/api_call.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
 class KnowledgeSearchService {
@@ -154,7 +155,7 @@ class KnowledgeSearchService {
     try {
       final sources = index.map((e) => '${e['title']} (${e['source']})').take(20).join('\n');
 
-      final prompt = '''You are Zero Two, a smart knowledge search assistant.
+      final prompt = '''You are ${WaifuProfiles.current.name}, a smart knowledge search assistant.
 Given the search query and available content sources, identify which sources are most relevant.
 Return ONLY a JSON array of objects with: title, source, relevance_score (0.0 to 1.0), summary.
 Do not include any text outside the JSON array.

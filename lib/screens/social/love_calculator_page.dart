@@ -134,7 +134,7 @@ class _LoveCalculatorPageState extends State<LoveCalculatorPage>
   Widget _buildInputFields(AppDesignTokens tokens, ThemeData theme) {
     return Row(
       children: [
-        Expanded(child: _nameField('Name 1', _name1Ctrl, const Color(0xFFFF0057), tokens)),
+        Expanded(child: _nameField('Name 1', _name1Ctrl, theme.colorScheme.primary, tokens)),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Column(
@@ -145,7 +145,7 @@ class _LoveCalculatorPageState extends State<LoveCalculatorPage>
             ],
           ),
         ),
-        Expanded(child: _nameField('Name 2', _name2Ctrl, const Color(0xFFAA00FF), tokens)),
+        Expanded(child: _nameField('Name 2', _name2Ctrl, theme.colorScheme.secondary, tokens)),
       ],
     );
   }
@@ -153,7 +153,7 @@ class _LoveCalculatorPageState extends State<LoveCalculatorPage>
   Widget _buildPulsingEmoji(AppDesignTokens tokens) {
     return AnimatedBuilder(
       animation: _glowCtrl,
-      builder: (_, __) {
+      builder: (_, _) {
         final glowSize = 28.0 + _glowCtrl.value * 8.0;
         return Container(
           width: glowSize + 12,
@@ -162,7 +162,7 @@ class _LoveCalculatorPageState extends State<LoveCalculatorPage>
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFFF0057).withValues(alpha: 0.2 + _glowCtrl.value * 0.15),
+                color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2 + _glowCtrl.value * 0.15),
                 blurRadius: 16 + _glowCtrl.value * 8,
                 spreadRadius: 4 + _glowCtrl.value * 3,
               ),
@@ -192,7 +192,7 @@ class _LoveCalculatorPageState extends State<LoveCalculatorPage>
   }
 
   Widget _buildResult(AppDesignTokens tokens, ThemeData theme) {
-    final color = _percentage! > 70 ? const Color(0xFFFF0057) : _percentage! > 40 ? const Color(0xFFFFEB3B) : const Color(0xFF2196F3);
+    final color = _percentage! > 70 ? theme.colorScheme.primary : _percentage! > 40 ? const Color(0xFFFFEB3B) : const Color(0xFF2196F3);
 
     return Stack(
       clipBehavior: Clip.none,
@@ -200,7 +200,7 @@ class _LoveCalculatorPageState extends State<LoveCalculatorPage>
         if (_particles.isNotEmpty) _buildParticles(color),
         AnimatedBuilder(
           animation: _animCtrl,
-          builder: (_, __) {
+          builder: (_, _) {
             final scale = Curves.easeOutBack.transform(_animCtrl.value);
             return Transform.scale(
               scale: scale,
@@ -216,7 +216,7 @@ class _LoveCalculatorPageState extends State<LoveCalculatorPage>
                         children: [
                           AnimatedBuilder(
                             animation: _glowCtrl,
-                            builder: (_, __) => Container(
+                            builder: (_, _) => Container(
                               width: 140 + _glowCtrl.value * 8,
                               height: 140 + _glowCtrl.value * 8,
                               decoration: BoxDecoration(
@@ -282,7 +282,7 @@ class _LoveCalculatorPageState extends State<LoveCalculatorPage>
   Widget _buildParticles(Color color) {
     return AnimatedBuilder(
       animation: _particleCtrl,
-      builder: (_, __) {
+      builder: (_, _) {
         return SizedBox(
           height: 300,
           child: Stack(

@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:anime_waifu/services/memory_context/emotion_memory_timeline_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -66,7 +67,7 @@ class _EmotionMemoryTimelinePageState extends State<EmotionMemoryTimelinePage> {
         backgroundColor: Colors.purple.shade700,
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const ListSkeleton()
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [

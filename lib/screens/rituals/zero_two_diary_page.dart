@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
@@ -9,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class ZeroTwoDiaryPage extends StatefulWidget {
   const ZeroTwoDiaryPage({super.key});
@@ -115,7 +117,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
           'Use emojis occasionally. Do NOT include any Action tags or special formatting.';
       final prompt =
           'Write today\'s diary entry (${today.day} ${_monthName(today.month)} ${today.year}) '
-          'about your day with your Darling. You are at ${aff.levelName} level (${aff.points} affection). '
+          'about your day with your ${WaifuProfiles.currentPetName}. You are at ${aff.levelName} level (${aff.points} affection). '
           '3-4 sentences. Start with "Dear Diary,"';
 
       final reply = await ApiService().sendConversation([
@@ -186,7 +188,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
           'Use emojis occasionally. Do NOT include any Action tags or special formatting.';
       final prompt =
           'Write today\'s diary entry (${today.day} ${_monthName(today.month)} ${today.year}) '
-          'about your day with your Darling. You are at ${aff.levelName} level (${aff.points} affection). '
+          'about your day with your ${WaifuProfiles.currentPetName}. You are at ${aff.levelName} level (${aff.points} affection). '
           '3-4 sentences. Start with "Dear Diary,"';
 
       final reply = await ApiService().sendConversation([
@@ -266,6 +268,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
@@ -283,7 +286,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.edit_outlined, color: Colors.pinkAccent),
+            icon: Icon(Icons.edit_outlined, color: tokens.glowColor),
             tooltip: 'Write today\'s entry',
             onPressed: _generating ? null : _manualGenerate,
           ),
@@ -293,8 +296,8 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
         opacity: 0.08,
         tint: const Color(0xFF0A0814),
         child: _loading
-            ? const Center(
-                child: CircularProgressIndicator(color: Colors.pinkAccent))
+            ? Center(
+                child: CircularProgressIndicator(color: tokens.glowColor))
             : _error != null
                 ? _buildErrorState()
                 : _entries.isEmpty && !_generating
@@ -317,6 +320,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
   }
 
   Widget _buildEmptyState() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Center(
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         const Text('📓', style: TextStyle(fontSize: 64)),
@@ -331,7 +335,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
             style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
         const SizedBox(height: 24),
         if (_generating)
-          const CircularProgressIndicator(color: Colors.pinkAccent)
+          CircularProgressIndicator(color: tokens.glowColor)
         else
           ElevatedButton.icon(
             onPressed: _manualGenerate,
@@ -340,7 +344,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
                 style: GoogleFonts.outfit(
                     color: Colors.white, fontWeight: FontWeight.bold)),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.pinkAccent,
+              backgroundColor: tokens.glowColor,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14)),
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
@@ -363,30 +367,32 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
   }
 
   Widget _buildGeneratingCard() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
-        color: Colors.pinkAccent.withValues(alpha: 0.07),
-        border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.3)),
+        color: tokens.glowColor.withValues(alpha: 0.07),
+        border: Border.all(color: tokens.glowColor.withValues(alpha: 0.3)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('Zero Two is writing today\'s entry… 🌸',
             style: GoogleFonts.outfit(
-                color: Colors.pinkAccent,
+                color: tokens.glowColor,
                 fontSize: 13,
                 fontWeight: FontWeight.bold)),
         const SizedBox(height: 12),
-        const LinearProgressIndicator(
+        LinearProgressIndicator(
           backgroundColor: Colors.white12,
-          valueColor: AlwaysStoppedAnimation(Colors.pinkAccent),
+          valueColor: AlwaysStoppedAnimation(tokens.glowColor),
         ),
       ]),
     );
   }
 
   Widget _buildEntryCard(_DiaryEntry entry, bool isToday) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(20),
@@ -401,7 +407,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
         color: isToday ? Colors.transparent : Colors.white.withValues(alpha: 0.04),
         border: Border.all(
             color: isToday
-                ? Colors.pinkAccent.withValues(alpha: 0.4)
+                ? tokens.glowColor.withValues(alpha: 0.4)
                 : Colors.white.withValues(alpha: 0.07)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -411,7 +417,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
           const SizedBox(width: 8),
           Text(_formatDate(entry.date),
               style: GoogleFonts.outfit(
-                  color: isToday ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.54),
+                  color: isToday ? tokens.glowColor : Colors.white.withValues(alpha: 0.54),
                   fontSize: 12,
                   fontWeight: FontWeight.bold)),
           if (isToday) ...[
@@ -420,11 +426,11 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
-                color: Colors.pinkAccent.withValues(alpha: 0.2),
+                color: tokens.glowColor.withValues(alpha: 0.2),
               ),
               child: Text('NEW',
                   style: GoogleFonts.outfit(
-                      color: Colors.pinkAccent,
+                      color: tokens.glowColor,
                       fontSize: 10,
                       fontWeight: FontWeight.w800)),
             ),

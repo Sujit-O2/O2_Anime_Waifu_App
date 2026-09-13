@@ -174,7 +174,7 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage>
   Widget _buildStreakCard(AppDesignTokens tokens, ThemeData theme) {
     return AnimatedBuilder(
       animation: _streakPulseCtrl,
-      builder: (_, __) => GlassCard(
+      builder: (_, _) => GlassCard(
         glow: true,
         glowColor: _currentStreak > 0 ? const Color(0xFFFF6D00) : theme.colorScheme.primary,
         child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
@@ -183,7 +183,7 @@ class _DailyStreakRewardsPageState extends State<DailyStreakRewardsPage>
               tween: Tween(begin: 0, end: _currentStreak),
               duration: const Duration(milliseconds: 800),
               curve: Curves.easeOutCubic,
-              builder: (_, value, __) => Text(
+              builder: (_, value, _) => Text(
                 '🔥 $value',
                 style: GoogleFonts.outfit(
                   color: tokens.onSurface,

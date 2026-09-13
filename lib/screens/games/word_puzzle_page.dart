@@ -209,7 +209,7 @@ class _WordPuzzlePageState extends State<WordPuzzlePage> with SingleTickerProvid
             Expanded(
                 child: _statCard('Best', '$_bestStreak', Colors.orangeAccent)),
             const SizedBox(width: 8),
-            Expanded(child: _statCard('Tries', '$attemptsLeft', Colors.pinkAccent)),
+            Expanded(child: _statCard('Tries', '$attemptsLeft', Theme.of(context).colorScheme.primary)),
           ]),
           const SizedBox(height: 16),
           WaifuCommentary(mood: _commentaryMood),
@@ -276,7 +276,7 @@ class _WordPuzzlePageState extends State<WordPuzzlePage> with SingleTickerProvid
             ElevatedButton(
               onPressed: _newWord,
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.pinkAccent,
+                backgroundColor: Theme.of(context).colorScheme.primary,
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12)),
               ),

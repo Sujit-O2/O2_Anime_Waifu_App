@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 
 /// Daily Challenge from Zero Two — a playful task each morning with affection reward.
@@ -68,6 +69,7 @@ class _DailyChallengePageState extends State<DailyChallengePage> with SingleTick
   }
 
   Future<void> _completeChallenge() async {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final prefs = PrefsCache.instance;
     final key = 'challenge_${DateTime.now().year}_${DateTime.now().dayOfYear}_done';
     await prefs.setBool(key, true);
@@ -92,7 +94,7 @@ class _DailyChallengePageState extends State<DailyChallengePage> with SingleTick
           ]),
           actions: [
             ElevatedButton(
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.pinkAccent),
+              style: ElevatedButton.styleFrom(backgroundColor: tokens.glowColor),
               onPressed: () => Navigator.pop(context),
               child: Text('Yay! 💕', style: GoogleFonts.outfit(color: Colors.white)),
             ),
@@ -104,6 +106,7 @@ class _DailyChallengePageState extends State<DailyChallengePage> with SingleTick
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final challenge = _todayChallenge;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -120,7 +123,7 @@ class _DailyChallengePageState extends State<DailyChallengePage> with SingleTick
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: challenge == null
-            ? const Center(child: CircularProgressIndicator(color: Colors.pinkAccent))
+            ? Center(child: CircularProgressIndicator(color: tokens.glowColor))
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -128,9 +131,9 @@ class _DailyChallengePageState extends State<DailyChallengePage> with SingleTick
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.pinkAccent.withValues(alpha: 0.10),
+                      color: tokens.glowColor.withValues(alpha: 0.10),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.3)),
+                      border: Border.all(color: tokens.glowColor.withValues(alpha: 0.3)),
                     ),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       const Text('💕', style: TextStyle(fontSize: 28)),
@@ -152,8 +155,8 @@ class _DailyChallengePageState extends State<DailyChallengePage> with SingleTick
                       borderRadius: BorderRadius.circular(24),
                       gradient: LinearGradient(
                         colors: _completed
-                            ? [Colors.green.shade900, const Color(0xFF1A0D2E)]
-                            : [const Color(0xFF6C1B7A), const Color(0xFF2D0050)],
+                            ? [Colors.green.shade900, Theme.of(context).scaffoldBackgroundColor]
+                            : [Theme.of(context).scaffoldBackgroundColor, Theme.of(context).scaffoldBackgroundColor],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -173,7 +176,7 @@ class _DailyChallengePageState extends State<DailyChallengePage> with SingleTick
                           ),
                           const Spacer(),
                           Text('+${challenge.xpReward} XP 💖',
-                              style: GoogleFonts.outfit(color: Colors.pinkAccent, fontSize: 12, fontWeight: FontWeight.w700)),
+                              style: GoogleFonts.outfit(color: tokens.glowColor, fontSize: 12, fontWeight: FontWeight.w700)),
                         ]),
                         const SizedBox(height: 16),
                         Text(challenge.title,
@@ -194,7 +197,7 @@ class _DailyChallengePageState extends State<DailyChallengePage> with SingleTick
                             width: double.infinity,
                             child: ElevatedButton(
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.pinkAccent,
+                                backgroundColor: tokens.glowColor,
                                 padding: const EdgeInsets.symmetric(vertical: 14),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                               ),

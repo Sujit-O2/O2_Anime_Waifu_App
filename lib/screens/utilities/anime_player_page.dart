@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// Full-screen anime video player with:
 ///  - Real sub/dub source switching via Consumet API
@@ -487,6 +488,7 @@ class _AnimePlayerPageState extends State<AnimePlayerPage> {
   }
 
   void _showWebviewSelector() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.grey.shade900,
@@ -505,7 +507,7 @@ class _AnimePlayerPageState extends State<AnimePlayerPage> {
               Wrap(
                 spacing: 12, runSpacing: 12, alignment: WrapAlignment.center,
                 children: [
-                  _buildProviderBtn('HiAnime', AnimeWebSource.hianime, Colors.pinkAccent),
+                  _buildProviderBtn('HiAnime', AnimeWebSource.hianime, tokens.glowColor),
                   _buildProviderBtn('AnimePahe', AnimeWebSource.animepahe, Colors.lightBlueAccent),
                   _buildProviderBtn('9AnimeTV', AnimeWebSource.nineAnime, Colors.purpleAccent),
                   _buildProviderBtn('AniWatchTV', AnimeWebSource.aniWatch, Colors.orangeAccent),

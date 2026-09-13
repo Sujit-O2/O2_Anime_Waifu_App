@@ -8,6 +8,7 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/security_privacy/secure_encryption_service.dart';
+import 'package:anime_waifu/services/database_storage/local_cache_service.dart';
 
 /// Single cloud-storage service. All per-user data lives here.
 /// Collections:
@@ -109,39 +110,54 @@ class FirestoreService {
   // CHAT HISTORY
   // ─────────────────────────────────────────────────────────────────────────
 
-  DateTime _lastSaveAt = DateTime(2000);
+  bool _isSaving = false;
   
-  Future<void> saveChatHistory(List<ChatMessage> messages) async {
-    // Rate-limit writes: max once per 3 seconds to reduce Firestore costs
-    final now = DateTime.now();
-    if (now.difference(_lastSaveAt).inSeconds < 3) return;
-    await init();
-    _lastSaveAt = now;
+  Future<void> saveChatHistory(List<ChatMessage> messages, {String? personaId}) async {
+    if (_isSaving) return;
+    _isSaving = true;
     try {
-      // Chunk messages to avoid 1 MiB Firestore document limit
+      await init();
+      
+      // Auto-authenticate if user is not signed in
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        AppLogger.debug('Firestore', 'No user signed in for save, attempting anonymous auth...');
+        try {
+          await FirebaseAuth.instance.signInAnonymously();
+          AppLogger.debug('Firestore', 'Anonymous sign-in successful for save');
+        } catch (authError) {
+          AppLogger.debug('Firestore', 'Anonymous auth failed on save: $authError');
+          return; // Don't save if auth fails
+        }
+      }
+      
+      final docName = personaId != null ? 'chats_$personaId' : 'chats';
       const chunkSize = 500;
       final jsonMessages = messages.map((m) => m.toJson()).toList();
-      // Save only the most recent chunk as the main document
       if (jsonMessages.length > chunkSize) {
-        AppLogger.debug('General', '⚠️ Chat history truncated: keeping last $chunkSize of ${jsonMessages.length} messages');
+        AppLogger.debug('General', '⚠️ Chat history truncated');
       }
       final recentChunk = jsonMessages.length > chunkSize
           ? jsonMessages.sublist(jsonMessages.length - chunkSize)
           : jsonMessages;
-      await _doc('chats').set({
+      await _doc(docName).set({
         'updatedAt': FieldValue.serverTimestamp(),
         'messages': recentChunk,
         'totalMessages': jsonMessages.length,
       });
+      AppLogger.debug('Firestore', 'Saved ${recentChunk.length} messages to $docName');
     } catch (e) {
       AppLogger.debug('General', 'saveChatHistory: $e');
+    } finally {
+      _isSaving = false;
     }
   }
 
-  Future<void> addMessage(ChatMessage message) async {
+  Future<void> addMessage(ChatMessage message, {String? personaId}) async {
     await init();
     try {
-      await _doc('chats').set({
+      final docName = personaId != null ? 'chats_$personaId' : 'chats';
+      await _doc(docName).set({
         'updatedAt': FieldValue.serverTimestamp(),
         'messages': FieldValue.arrayUnion([message.toJson()]),
       }, SetOptions(merge: true));
@@ -150,43 +166,190 @@ class FirestoreService {
     }
   }
 
-  Future<List<ChatMessage>> loadChatHistory() async {
+  Future<List<ChatMessage>> loadChatHistory({String? personaId}) async {
     await init();
     try {
-      final snap = await _doc('chats').get();
+      // Auto-authenticate if user is not signed in
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        AppLogger.debug('Firestore', 'No user signed in, attempting anonymous auth...');
+        try {
+          await FirebaseAuth.instance.signInAnonymously();
+          AppLogger.debug('Firestore', 'Anonymous sign-in successful');
+        } catch (authError) {
+          AppLogger.debug('Firestore', 'Anonymous auth failed: $authError');
+          return []; // Return empty if auth fails
+        }
+      }
+      
+      final docName = personaId != null ? 'chats_$personaId' : 'chats';
+      final snap = await _doc(docName).get();
       if (snap.exists) {
         final data = snap.data() as Map<String, dynamic>?;
         final msgs = data?['messages'] as List<dynamic>?;
         if (msgs != null) {
+          AppLogger.debug('Firestore', 'Loaded ${msgs.length} messages from $docName');
           return msgs
               .map((e) => Map<String, dynamic>.from(e as Map))
               .map(ChatMessage.fromJson)
               .toList();
         }
       }
+      AppLogger.debug('Firestore', 'No data found in $docName');
     } catch (e) {
       AppLogger.debug('General', 'loadChatHistory: $e');
     }
     return [];
   }
 
-  Future<void> clearChatHistory() async {
+  Future<void> clearChatHistory({String? personaId}) async {
     await init();
     try {
-      await _doc('chats').delete();
+      final docName = personaId != null ? 'chats_$personaId' : 'chats';
+      await _doc(docName).delete();
+      // Also clear local cache to stay in sync
+      await LocalCacheService.clear(personaId: personaId);
+      AppLogger.debug('Firestore', 'Cleared chat history and local cache for $docName');
     } catch (e) {
       AppLogger.debug('General', 'clearChatHistory: $e');
     }
   }
 
+  // ─────────────────────────────────────────────────────────────────────────
+  // PERSONA DATA MANAGEMENT
+  // ─────────────────────────────────────────────────────────────────────────
+
+  /// Delete ALL data for a specific persona (chat history + local cache).
+  Future<void> deletePersonaData(String personaId) async {
+    await init();
+    try {
+      // Delete cloud chat history for this persona
+      await _doc('chats_$personaId').delete();
+      // Delete local cache for this persona
+      try {
+        final prefs = PrefsCache.instance;
+        await prefs.remove('local_chat_cache_v1_$personaId');
+      } catch (_) {}
+      AppLogger.debug('General', 'Deleted persona data: $personaId');
+    } catch (e) {
+      AppLogger.debug('General', 'deletePersonaData: $e');
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // CUSTOM PERSONA CLOUD SYNC
+  // ─────────────────────────────────────────────────────────────────────────
+
+  /// Save a custom persona to Firestore under `custom_personas/{uid}`.
+  Future<void> saveCustomPersona(Map<String, dynamic> persona) async {
+    await init();
+    try {
+      await _doc('custom_personas').set({
+        'personas': FieldValue.arrayUnion([persona]),
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    } catch (e) {
+      AppLogger.debug('General', 'saveCustomPersona: $e');
+    }
+  }
+
+  /// Load all custom personas from Firestore.
+  Future<List<Map<String, dynamic>>> loadCustomPersonas() async {
+    await init();
+    try {
+      final snap = await _doc('custom_personas').get();
+      if (snap.exists) {
+        final data = snap.data() as Map<String, dynamic>?;
+        final list = data?['personas'] as List<dynamic>?;
+        if (list != null) {
+          return list
+              .map((e) => Map<String, dynamic>.from(e as Map))
+              .toList();
+        }
+      }
+    } catch (e) {
+      AppLogger.debug('General', 'loadCustomPersonas: $e');
+    }
+    return [];
+  }
+
+  /// Delete a custom persona from Firestore by id.
+  Future<void> deleteCustomPersona(String personaId) async {
+    await init();
+    try {
+      final current = await loadCustomPersonas();
+      final updated = current.where((p) => p['id'] != personaId).toList();
+      await _doc('custom_personas').set({
+        'personas': updated,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      // Also delete persona-specific data (chat history)
+      await deletePersonaData(personaId);
+    } catch (e) {
+      AppLogger.debug('General', 'deleteCustomPersona: $e');
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // LEGACY CHAT MIGRATION
+  // ─────────────────────────────────────────────────────────────────────────
+
+  /// Migrate legacy `chats/{uid}` (no personaId) to `chats_{personaId}/{uid}`.
+  /// Called once on app startup. Safe to call multiple times (idempotent).
+  Future<void> migrateLegacyChats(String defaultPersonaId) async {
+    await init();
+    try {
+      // Check if legacy doc exists
+      final legacySnap = await _db
+          .collection('chats')
+          .doc(FirebaseAuth.instance.currentUser?.uid ?? '')
+          .get();
+      if (!legacySnap.exists) return;
+
+      final data = legacySnap.data();
+      final messages = data?['messages'] as List<dynamic>?;
+      if (messages == null || messages.isEmpty) return;
+
+      // Check if already migrated (target doc exists)
+      final targetSnap = await _doc('chats_$defaultPersonaId').get();
+      if (targetSnap.exists) {
+        // Already migrated — delete legacy
+        await _db
+            .collection('chats')
+            .doc(FirebaseAuth.instance.currentUser?.uid ?? '')
+            .delete();
+        return;
+      }
+
+      // Copy legacy messages to persona-specific doc
+      await _doc('chats_$defaultPersonaId').set({
+        'updatedAt': FieldValue.serverTimestamp(),
+        'messages': messages,
+        'totalMessages': messages.length,
+        'migratedFrom': 'legacy',
+      });
+
+      // Delete legacy doc
+      await _db
+          .collection('chats')
+          .doc(FirebaseAuth.instance.currentUser?.uid ?? '')
+          .delete();
+
+      AppLogger.debug('General',
+          'Migrated legacy chats to chats_$defaultPersonaId (${messages.length} messages)');
+    } catch (e) {
+      AppLogger.debug('General', 'migrateLegacyChats: $e');
+    }
+  }
+
   /// Delete specific messages by their IDs, then re-save remaining to cloud.
   Future<void> deleteMessages(
-      List<ChatMessage> allMessages, Set<String> idsToDelete) async {
+      List<ChatMessage> allMessages, Set<String> idsToDelete, {String? personaId}) async {
     await init();
     try {
       final remaining =
           allMessages.where((m) => !idsToDelete.contains(m.id)).toList();
-      await saveChatHistory(remaining);
+      await saveChatHistory(remaining, personaId: personaId);
     } catch (e) {
       AppLogger.debug('General', 'deleteMessages: $e');
     }

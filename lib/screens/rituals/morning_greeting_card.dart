@@ -157,7 +157,7 @@ class _MorningGreetingCardState extends State<MorningGreetingCard>
 
     return AnimatedBuilder(
       animation: _ctrl,
-      builder: (_, __) {
+      builder: (_, _) {
         return FadeTransition(
           opacity: _fadeAnim,
           child: Transform.translate(

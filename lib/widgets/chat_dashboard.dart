@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:anime_waifu/models/chat_message.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 class DashboardService {
   static List<FlSpot> generateMessageTrend(List<ChatMessage> messages) {
@@ -30,14 +31,18 @@ class DashboardService {
   }
 
   /// Stable, readable colour per sender role.
-  static const Map<String, Color> roleColors = {
-    'user': Color(0xFFFF4081),
-    'assistant': Color(0xFF00D1FF),
-    'system': Color(0xFFAA00FF),
-  };
-
-  static Color colorForRole(String role) =>
-      roleColors[role] ?? Colors.orange;
+  static Color colorForRole(String role, {Color? primary, Color? secondary}) {
+    switch (role) {
+      case 'user':
+        return primary ?? const Color(0xFFFF4081);
+      case 'assistant':
+        return secondary ?? const Color(0xFF00D1FF);
+      case 'system':
+        return const Color(0xFFAA00FF);
+      default:
+        return Colors.orange;
+    }
+  }
 }
 
 class ChatDashboard extends StatelessWidget {
@@ -237,7 +242,7 @@ class ChatDashboard extends StatelessWidget {
     final total = distribution.values.fold(0, (a, b) => a + b);
     final labelMap = {
       'user': 'You',
-      'assistant': 'Zero Two',
+      'assistant': WaifuProfiles.current.name,
       'system': 'System',
     };
     return distribution.entries.map((e) {

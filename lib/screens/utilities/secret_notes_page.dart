@@ -1,6 +1,8 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:anime_waifu/services/utilities_core/secret_notes_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 // ─── Public widget (replaces the old _buildSecretNotesPage extension) ────────
 class SecretNotesPage extends StatelessWidget {
@@ -78,6 +80,7 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
   }
 
   void _showAddDialog() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -125,7 +128,7 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
                   style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)))),
           ElevatedButton(
               style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.pinkAccent,
+                  backgroundColor: tokens.glowColor,
                   foregroundColor: Colors.white),
               onPressed: _addNote,
               child: Text('Save', style: GoogleFonts.outfit())),
@@ -135,6 +138,7 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
   }
 
   Future<void> _setPin() async {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final ctlr = TextEditingController();
     await showDialog(
       context: context,
@@ -165,7 +169,7 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
                   style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)))),
           ElevatedButton(
               style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.pinkAccent,
+                  backgroundColor: tokens.glowColor,
                   foregroundColor: Colors.white),
               onPressed: () async {
                 if (ctlr.text.trim().length >= 4) {
@@ -188,7 +192,7 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
   @override
   Widget build(BuildContext context) {
     if (_checkingPin) {
-      return const Center(child: CircularProgressIndicator());
+      return const ListSkeleton();
     }
     if (!_unlocked) {
       return _buildPinScreen();
@@ -197,6 +201,7 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
   }
 
   Widget _buildPinScreen() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return SafeArea(
       child: Center(
         child: Padding(
@@ -204,8 +209,8 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.lock_rounded,
-                  color: Colors.pinkAccent, size: 64),
+              Icon(Icons.lock_rounded,
+                  color: tokens.glowColor, size: 64),
               const SizedBox(height: 16),
               Text('Secret Notes',
                   style: GoogleFonts.outfit(
@@ -241,12 +246,18 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
               const SizedBox(height: 16),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.pinkAccent,
+                    backgroundColor: tokens.glowColor,
                     foregroundColor: Colors.white,
                     minimumSize: const Size(double.infinity, 48)),
                 onPressed: _unlock,
                 child: Text('Unlock',
                     style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+              ),
+              const SizedBox(height: 12),
+              TextButton(
+                onPressed: _showResetDialog,
+                child: Text('Forgot PIN? Reset',
+                    style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
               ),
             ],
           ),
@@ -255,7 +266,44 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
     );
   }
 
+  void _showResetDialog() {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.95),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text('Reset Secret Notes?',
+            style: GoogleFonts.outfit(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+        content: Text(
+            'Are you sure? This will PERMANENTLY DELETE ALL of your secret notes and remove your PIN lock. You cannot undo this!',
+            style: GoogleFonts.outfit(color: Colors.white)),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: Text('Cancel',
+                  style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)))),
+          ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.redAccent,
+                  foregroundColor: Colors.white),
+              onPressed: () async {
+                Navigator.of(ctx).pop();
+                await SecretNotesService.clearAll();
+                await SecretNotesService.clearPin();
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Notes deleted & PIN removed 🗑️')));
+                  await _checkPinRequired();
+                }
+              },
+              child: Text('Reset & Delete', style: GoogleFonts.outfit())),
+        ],
+      ),
+    );
+  }
+
   Widget _buildNotesScreen() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return SafeArea(
       child: Column(
         children: [
@@ -278,8 +326,8 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
                   onPressed: _setPin,
                 ),
                 IconButton(
-                  icon: const Icon(Icons.add_rounded,
-                      color: Colors.pinkAccent, size: 26),
+                  icon: Icon(Icons.add_rounded,
+                      color: tokens.glowColor, size: 26),
                   onPressed: _showAddDialog,
                 ),
               ],
@@ -336,7 +384,7 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(
                                 color:
-                                    Colors.pinkAccent.withValues(alpha: 0.2)),
+                                    tokens.glowColor.withValues(alpha: 0.2)),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,

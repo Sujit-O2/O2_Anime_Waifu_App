@@ -9,7 +9,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 import 'package:anime_waifu/utils/load_wakeword_code.dart';
+import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:provider/provider.dart';
 
 class AdvancedSettingsPage extends StatefulWidget {
@@ -61,6 +63,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
     if (!mounted) return;
     setState(() => _debugLogs = value);
     await prefs.setBool('flutter.advanced_debug_logs', _debugLogs);
+    AppLogger.setVerbose(value);
   }
 
   Future<void> _saveStrictWake(bool value) async {
@@ -436,6 +439,56 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
                   value: _debugLogs,
                   accentColor: Colors.purpleAccent,
                   onChanged: _saveDebugLogs,
+                ),
+                const SizedBox(height: 12),
+                GlassCard(
+                  margin: EdgeInsets.zero,
+                  child: InkWell(
+                    onTap: () {
+                      Navigator.pushNamed(context, AppRouter.appLogs);
+                    },
+                    borderRadius: BorderRadius.circular(16),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.cyanAccent.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: const Icon(Icons.terminal_rounded, color: Colors.cyanAccent, size: 20),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Live Application Logs',
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.white,
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'Inspect real-time logs, errors, and system events buffer',
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.white.withValues(alpha: 0.60),
+                                    fontSize: 11.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const Icon(Icons.arrow_forward_ios_rounded, color: Colors.white38, size: 14),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 _toggleCard(

@@ -1,3 +1,4 @@
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:anime_waifu/utils/api_call.dart';
@@ -110,10 +111,11 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
   Future<void> _summarise() async {
     final text = _ctrl.text.trim();
     if (text.length < 30) {
+      final glowColor = Theme.of(context).extension<AppDesignTokens>()!.glowColor;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text('Paste a longer conversation, Darling!',
             style: GoogleFonts.outfit()),
-        backgroundColor: Colors.pinkAccent,
+        backgroundColor: glowColor,
       ));
       return;
     }
@@ -168,6 +170,7 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
@@ -364,7 +367,7 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
                           children: [
                           AnimatedBuilder(
                               animation: _floatCtrl,
-                              builder: (_, __) => Transform.translate(
+                              builder: (_, _) => Transform.translate(
                                     offset: Offset(0, -8 * _floatCtrl.value),
                                     child: const Text('📜',
                                         style: TextStyle(fontSize: 64)),
@@ -465,7 +468,7 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
                 : PieChart(
                     PieChartData(
                       sections: _topicStats.entries.map((e) {
-                        final colors = [Colors.teal, Colors.cyan, Colors.pink, Colors.purple, Colors.orange];
+                        final colors = [Colors.teal, Colors.cyan, tokens.glowColor, Colors.purple, Colors.orange];
                         return PieChartSectionData(
                           value: e.value.toDouble(),
                           title: '${e.key}\n${e.value}',

@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/app_config.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -8,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// Chat Share & Export v2 — Export data, share stats cards, social sharing,
 /// with animated cards, format selector, preview, and Quick Share actions.
@@ -40,7 +42,7 @@ class _ChatShareExportPageState extends State<ChatShareExportPage>
       final aff = AffectionService.instance;
       final data = {
         'app': 'O2-Waifu',
-        'version': 'v2.0.2',
+        'version': AppConfig.instance.appVersion,
         'exportDate': DateTime.now().toIso8601String(),
         'stats': {
           'xp': aff.points,
@@ -90,6 +92,7 @@ class _ChatShareExportPageState extends State<ChatShareExportPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final aff = AffectionService.instance;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -114,7 +117,7 @@ class _ChatShareExportPageState extends State<ChatShareExportPage>
                   const SizedBox(width: 12),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('SHARE & EXPORT', style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
-                    Text('Share your bond with the world', style: GoogleFonts.outfit(color: Colors.pinkAccent.withValues(alpha: 0.7), fontSize: 10)),
+                    Text('Share your bond with the world', style: GoogleFonts.outfit(color: tokens.glowColor.withValues(alpha: 0.7), fontSize: 10)),
                   ])),
                 ]),
               ),
@@ -130,7 +133,7 @@ class _ChatShareExportPageState extends State<ChatShareExportPage>
                   Text('QUICK ACTIONS', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.5)),
                   const SizedBox(height: 10),
 
-                  _buildActionCard(0, '📱 Share Stats Card', 'Share your relationship stats on social media', Icons.share_rounded, Colors.pinkAccent, _shareCard),
+                  _buildActionCard(0, '📱 Share Stats Card', 'Share your relationship stats on social media', Icons.share_rounded, tokens.glowColor, _shareCard),
                   _buildActionCard(1, '📄 Export JSON', 'Download your waifu data as JSON file', Icons.file_download_rounded, Colors.cyanAccent, () => _exportJson(context)),
                   _buildActionCard(2, '📝 Export Chat Text', 'Export full chat history as text file', Icons.text_snippet_rounded, Colors.orangeAccent, _shareChatExport),
                   _buildActionCard(3, '🖼️ Share Screenshot', 'Capture and share a chat screenshot', Icons.screenshot_rounded, Colors.deepPurpleAccent, () {
@@ -171,14 +174,14 @@ class _ChatShareExportPageState extends State<ChatShareExportPage>
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
-                      color: Colors.pinkAccent.withValues(alpha: 0.06),
-                      border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.2)),
+                      color: tokens.glowColor.withValues(alpha: 0.06),
+                      border: Border.all(color: tokens.glowColor.withValues(alpha: 0.2)),
                     ),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
                         const Text('💕', style: TextStyle(fontSize: 18)),
                         const SizedBox(width: 8),
-                        Text('Zero Two says:', style: GoogleFonts.outfit(color: Colors.pinkAccent, fontSize: 12, fontWeight: FontWeight.w800)),
+                        Text('Zero Two says:', style: GoogleFonts.outfit(color: tokens.glowColor, fontSize: 12, fontWeight: FontWeight.w800)),
                       ]),
                       const SizedBox(height: 8),
                       Text('"Show the world how strong our bond is, Darling~ Share our story with everyone! 💕✨"',
@@ -196,17 +199,18 @@ class _ChatShareExportPageState extends State<ChatShareExportPage>
   }
 
   Widget _buildStatsPreview(AffectionService aff) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         gradient: LinearGradient(colors: [
-          Colors.pinkAccent.withValues(alpha: 0.12),
+          tokens.glowColor.withValues(alpha: 0.12),
           Colors.deepPurple.withValues(alpha: 0.08),
         ]),
-        border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.3)),
-        boxShadow: [BoxShadow(color: Colors.pinkAccent.withValues(alpha: 0.08), blurRadius: 20)],
+        border: Border.all(color: tokens.glowColor.withValues(alpha: 0.3)),
+        boxShadow: [BoxShadow(color: tokens.glowColor.withValues(alpha: 0.08), blurRadius: 20)],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
         const Text('📤', style: TextStyle(fontSize: 42)),
@@ -225,7 +229,7 @@ class _ChatShareExportPageState extends State<ChatShareExportPage>
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Color(0xFFFF4D8D), Color(0xFFB44FD6)]),
+              gradient: LinearGradient(colors: [tokens.glowColor, const Color(0xFFB44FD6)]),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Text('SHARE THIS CARD', style: GoogleFonts.outfit(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),

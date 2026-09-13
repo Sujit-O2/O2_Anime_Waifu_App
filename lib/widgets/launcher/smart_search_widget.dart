@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
+import 'launcher_widget_spacing.dart';
 
 class SmartSearchWidget extends StatefulWidget {
   const SmartSearchWidget({super.key});
@@ -22,10 +23,11 @@ class _SmartSearchWidgetState extends State<SmartSearchWidget> {
       return;
     }
     final lower = query.toLowerCase();
-    final installed = <String>[];
     AndroidBridge.instance.getInstalledApps().then((apps) {
+      final installed = <String>[];
       for (final app in apps) {
-        if (app.name.toLowerCase().contains(lower) || app.packageName.toLowerCase().contains(lower)) {
+        if (app.name.toLowerCase().contains(lower) ||
+            app.packageName.toLowerCase().contains(lower)) {
           installed.add(app.name);
           if (installed.length >= 5) break;
         }
@@ -57,48 +59,77 @@ class _SmartSearchWidgetState extends State<SmartSearchWidget> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Icon(Icons.search_rounded, color: GlassAccents.cyan, size: 16),
-              const SizedBox(width: 8),
-              Text('SMART SEARCH', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.4), fontSize: 10, fontWeight: FontWeight.w700)),
-            ],
+          const GlassCardHeader(
+            title: 'SMART SEARCH',
+            icon: Icons.search_rounded,
+            accentColor: GlassAccents.cyan,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
           TextField(
             controller: _controller,
             onChanged: _search,
-            style: GoogleFonts.outfit(color: Colors.white, fontSize: 12),
+            style: GoogleFonts.outfit(
+              color: Colors.white,
+              fontSize: LauncherWidgetSpacing.fontBody,
+            ),
             decoration: InputDecoration(
               hintText: 'Search apps...',
-              hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.4), fontSize: 12),
-              prefixIcon: Icon(Icons.search, color: Colors.white.withValues(alpha: 0.3), size: 18),
+              hintStyle: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.4),
+                fontSize: LauncherWidgetSpacing.fontBody,
+              ),
+              prefixIcon: Icon(
+                Icons.search,
+                color: Colors.white.withValues(alpha: 0.3),
+                size: LauncherWidgetSpacing.iconLarge,
+              ),
               filled: true,
               fillColor: Colors.white.withValues(alpha: 0.05),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1))),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusMedium),
+                borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: LauncherWidgetSpacing.medium,
+                vertical: LauncherWidgetSpacing.small,
+              ),
             ),
           ),
           if (_results.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            ..._results.map((r) => GestureDetector(
-              onTap: () => _openApp(r),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                child: Row(
-                  children: [
-                    Icon(Icons.apps_rounded, color: Colors.white.withValues(alpha: 0.5), size: 14),
-                    const SizedBox(width: 8),
-                    Text(r, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 11)),
-                  ],
+            const SizedBox(height: LauncherWidgetSpacing.small),
+            ..._results.map(
+              (r) => GestureDetector(
+                onTap: () => _openApp(r),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: LauncherWidgetSpacing.medium,
+                    vertical: LauncherWidgetSpacing.small,
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        Icons.apps_rounded,
+                        color: Colors.white.withValues(alpha: 0.5),
+                        size: LauncherWidgetSpacing.iconMedium,
+                      ),
+                      const SizedBox(width: LauncherWidgetSpacing.small),
+                      Text(
+                        r,
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.7),
+                          fontSize: LauncherWidgetSpacing.fontMedium,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            )),
+            ),
           ],
-          const SizedBox(height: 8),
+          const SizedBox(height: LauncherWidgetSpacing.small),
           Wrap(
-            spacing: 6,
-            runSpacing: 6,
+            spacing: LauncherWidgetSpacing.small,
+            runSpacing: LauncherWidgetSpacing.small,
             children: [
               _buildSuggestion('Weather'),
               _buildSuggestion('News'),
@@ -118,13 +149,25 @@ class _SmartSearchWidgetState extends State<SmartSearchWidget> {
         _search(label);
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        padding: const EdgeInsets.symmetric(
+          horizontal: LauncherWidgetSpacing.medium,
+          vertical: LauncherWidgetSpacing.tiny,
+        ),
         decoration: BoxDecoration(
           color: LauncherColors.cyan.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: LauncherColors.cyan.withValues(alpha: 0.3), width: 0.5),
+          borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusSmall),
+          border: Border.all(
+            color: LauncherColors.cyan.withValues(alpha: 0.3),
+            width: 0.5,
+          ),
         ),
-        child: Text(label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.8), fontSize: 10)),
+        child: Text(
+          label,
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.8),
+            fontSize: LauncherWidgetSpacing.fontSmall,
+          ),
+        ),
       ),
     );
   }

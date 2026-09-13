@@ -1,3 +1,4 @@
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:flutter/material.dart';
@@ -8,14 +9,16 @@ class RelationshipLevelMapPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final points = AffectionService.instance.points;
-    final currentIndex = _levels.lastIndexWhere(
+    final levels = _buildLevels(tokens);
+    final currentIndex = levels.lastIndexWhere(
       (level) => points >= level.minPoints,
     );
     final safeIndex = currentIndex < 0 ? 0 : currentIndex;
-    final current = _levels[safeIndex];
+    final current = levels[safeIndex];
     final next =
-        safeIndex >= _levels.length - 1 ? null : _levels[safeIndex + 1];
+        safeIndex >= levels.length - 1 ? null : levels[safeIndex + 1];
     final progress = next == null
         ? 1.0
         : (points - current.minPoints) / (next.minPoints - current.minPoints);
@@ -146,7 +149,7 @@ class RelationshipLevelMapPage extends StatelessWidget {
                           Expanded(
                       child: StatCard(
                         title: 'Reached Levels',
-                        value: '${safeIndex + 1}/${_levels.length}',
+                        value: '${safeIndex + 1}/${levels.length}',
                         icon: Icons.route_rounded,
                         color: V2Theme.secondaryColor,
                       ),
@@ -189,8 +192,8 @@ class RelationshipLevelMapPage extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 14),
-                      ...List<Widget>.generate(_levels.length, (index) {
-                        final level = _levels[index];
+                       ...List<Widget>.generate(levels.length, (index) {
+                        final level = levels[index];
                         final reached = points >= level.minPoints;
                         final isCurrent = level == current;
                         return Padding(
@@ -224,7 +227,7 @@ class RelationshipLevelMapPage extends StatelessWidget {
                                           : Colors.white.withValues(alpha: 0.38),
                                     ),
                                   ),
-                                  if (index < _levels.length - 1)
+                                  if (index < levels.length - 1)
                                     Container(
                                       width: 3,
                                       height: 42,
@@ -351,7 +354,7 @@ class _RelationshipLevel {
   final Color color;
 }
 
-List<_RelationshipLevel> _levels = <_RelationshipLevel>[
+List<_RelationshipLevel> _buildLevels(AppDesignTokens tokens) => <_RelationshipLevel>[
   _RelationshipLevel(
     title: 'Stranger',
     description: 'A new connection is forming and the story has barely begun.',
@@ -402,20 +405,20 @@ List<_RelationshipLevel> _levels = <_RelationshipLevel>[
     icon: Icons.lock_open_rounded,
     color: Colors.deepOrangeAccent,
   ),
-  const _RelationshipLevel(
+  _RelationshipLevel(
     title: 'Crush',
     description:
         'The energy is playful, brighter, and definitely more personal.',
     minPoints: 1500,
     icon: Icons.local_florist_rounded,
-    color: Colors.pinkAccent,
+    color: tokens.glowColor,
   ),
-  const _RelationshipLevel(
+  _RelationshipLevel(
     title: 'Sweetheart',
     description: 'Affection is strong and the relationship feels intentional.',
     minPoints: 2000,
     icon: Icons.favorite_rounded,
-    color: Colors.pinkAccent,
+    color: tokens.glowColor,
   ),
   const _RelationshipLevel(
     title: 'Partner Pilot',

@@ -24,7 +24,6 @@ class _AcademicResearchPageState extends State<AcademicResearchPage>
   bool _loading = true;
   bool _saving = false;
 
-  static const _bg = Color(0xFF0A0B14);
   static const _accent = Color(0xFF7C4DFF);
 
   @override
@@ -99,7 +98,7 @@ class _AcademicResearchPageState extends State<AcademicResearchPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,

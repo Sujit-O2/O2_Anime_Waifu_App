@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
@@ -112,10 +113,10 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
         'December'
       ];
       final dateStr = '${months[now.month - 1]} ${now.day}, ${now.year}';
-      final prompt = 'You are Zero Two from DARLING in the FRANXX. '
-          'Write a heartfelt, poetic love letter to your Darling for today, $dateStr. '
-          'The letter should be warm, a little vulnerable, romantic, and uniquely Zero Two. '
-          'Start with "My Darling," and end with "Forever yours, Zero Two 💕". '
+      final prompt = 'You are ${WaifuProfiles.current.name} from DARLING in the FRANXX. '
+          'Write a heartfelt, poetic love letter to your ${WaifuProfiles.currentPetName} for today, $dateStr. '
+          'The letter should be warm, a little vulnerable, romantic, and uniquely ${WaifuProfiles.current.name}. '
+          'Start with "My ${WaifuProfiles.currentPetName}," and end with "Forever yours, ${WaifuProfiles.current.name} 💕". '
           'Include something about today — maybe the season, or a small daily moment. '
           'Keep it 4-6 paragraphs, poetic but sincere.';
       final letter = await ApiService().sendConversation([
@@ -130,7 +131,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
     } catch (e) {
       if (!mounted) return;
       setState(() => _letter =
-          'My Darling,\n\nSomething went wrong today, but know that I\'m always thinking of you... Try again in a moment.\n\nForever yours, Zero Two 💕');
+          'My ${WaifuProfiles.currentPetName},\n\nSomething went wrong today, but know that I\'m always thinking of you... Try again in a moment.\n\nForever yours, ${WaifuProfiles.current.name} 💕');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -172,6 +173,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final now = DateTime.now();
     const months = [
       'January',
@@ -201,7 +203,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  Colors.pinkAccent.withValues(alpha: 0.08),
+                  tokens.glowColor.withValues(alpha: 0.08),
                   Colors.redAccent.withValues(alpha: 0.04),
                 ],
                 begin: Alignment.topLeft,
@@ -209,7 +211,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
               ),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: Colors.pinkAccent.withValues(alpha: 0.2),
+                color: tokens.glowColor.withValues(alpha: 0.2),
                 width: 1,
               ),
             ),
@@ -220,22 +222,22 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
                   child: InkWell(
                     borderRadius: BorderRadius.circular(12),
                     onTap: _copyLetter,
-                    splashColor: Colors.pinkAccent.withValues(alpha: 0.1),
-                    highlightColor: Colors.pinkAccent.withValues(alpha: 0.05),
+                    splashColor: tokens.glowColor.withValues(alpha: 0.1),
+                    highlightColor: tokens.glowColor.withValues(alpha: 0.05),
                     child: Container(
                       width: 40,
                       height: 40,
                       margin: const EdgeInsets.only(right: 12),
                       decoration: BoxDecoration(
-                        color: Colors.pinkAccent.withValues(alpha: 0.1),
+                        color: tokens.glowColor.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: Colors.pinkAccent.withValues(alpha: 0.3),
+                          color: tokens.glowColor.withValues(alpha: 0.3),
                           width: 1.5,
                         ),
                       ),
-                      child: const Icon(Icons.copy_rounded,
-                          color: Colors.pinkAccent, size: 18),
+                      child: Icon(Icons.copy_rounded,
+                          color: tokens.glowColor, size: 18),
                     ),
                   ),
                 ),
@@ -262,29 +264,29 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
                 child: InkWell(
                   borderRadius: BorderRadius.circular(12),
                   onTap: _loading ? null : _generateLetter,
-                  splashColor: Colors.pinkAccent.withValues(alpha: 0.1),
-                  highlightColor: Colors.pinkAccent.withValues(alpha: 0.05),
+                  splashColor: tokens.glowColor.withValues(alpha: 0.1),
+                  highlightColor: tokens.glowColor.withValues(alpha: 0.05),
                   child: Container(
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
                       color: _loading
-                          ? Colors.pinkAccent.withValues(alpha: 0.1)
+                          ? tokens.glowColor.withValues(alpha: 0.1)
                           : context.appTokens.panelElevated,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: _loading
-                            ? Colors.pinkAccent.withValues(alpha: 0.3)
+                            ? tokens.glowColor.withValues(alpha: 0.3)
                             : context.appTokens.outline,
                         width: 1,
                       ),
                     ),
                     child: _loading
-                        ? const Padding(
-                            padding: EdgeInsets.all(8),
+                        ? Padding(
+                            padding: const EdgeInsets.all(8),
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.pinkAccent,
+                              color: tokens.glowColor,
                             ),
                           )
                         : Icon(Icons.refresh_rounded,
@@ -303,7 +305,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
                   ? _buildLoadingState()
                   : AnimatedBuilder(
                       animation: _floatAnim,
-                      builder: (_, __) => Transform.translate(
+                      builder: (_, _) => Transform.translate(
                         offset: Offset(0, _floatAnim.value),
                         child: AnimatedEntry(
                           index: 1,
@@ -337,12 +339,12 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: Colors.pinkAccent.withValues(alpha: 0.1),
+                        color: tokens.glowColor.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text('+3 XP 💕',
                           style: GoogleFonts.outfit(
-                              color: Colors.pinkAccent,
+                              color: tokens.glowColor,
                               fontSize: 11,
                               fontWeight: FontWeight.w700)),
                     ),
@@ -400,7 +402,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: Colors.pinkAccent.withValues(alpha: 0.1),
+                            color: tokens.glowColor.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child:
@@ -416,13 +418,13 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
                                     horizontal: 8, vertical: 4),
                                 decoration: BoxDecoration(
                                   color:
-                                      Colors.pinkAccent.withValues(alpha: 0.1),
+                                      tokens.glowColor.withValues(alpha: 0.1),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: Text(
                                     _formatDate(h['date']?.toString() ?? ''),
                                     style: GoogleFonts.outfit(
-                                        color: Colors.pinkAccent,
+                                        color: tokens.glowColor,
                                         fontSize: 11,
                                         fontWeight: FontWeight.w700)),
                               ),
@@ -460,6 +462,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
   }
 
   Widget _buildLoadingState() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final theme = Theme.of(context);
 
     return Container(
@@ -468,7 +471,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            Colors.pinkAccent.withValues(alpha: 0.06),
+            tokens.glowColor.withValues(alpha: 0.06),
             Colors.redAccent.withValues(alpha: 0.03),
           ],
           begin: Alignment.topLeft,
@@ -476,7 +479,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
         ),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: Colors.pinkAccent.withValues(alpha: 0.15),
+          color: tokens.glowColor.withValues(alpha: 0.15),
           width: 1,
         ),
       ),
@@ -485,12 +488,12 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
           width: 48,
           height: 48,
           decoration: BoxDecoration(
-            color: Colors.pinkAccent.withValues(alpha: 0.1),
+            color: tokens.glowColor.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(24),
           ),
-          child: const CircularProgressIndicator(
+          child: CircularProgressIndicator(
             strokeWidth: 3,
-            color: Colors.pinkAccent,
+            color: tokens.glowColor,
           ),
         ),
         const SizedBox(height: 20),
@@ -504,7 +507,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: Colors.pinkAccent.withValues(alpha: 0.1),
+            color: tokens.glowColor.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(16),
           ),
           child: const Text('💕', style: TextStyle(fontSize: 20)),
@@ -514,6 +517,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
   }
 
   Widget _buildLetterCard(String dateStr) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final theme = Theme.of(context);
 
     return Container(
@@ -522,7 +526,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            Colors.pinkAccent.withValues(alpha: 0.08),
+            tokens.glowColor.withValues(alpha: 0.08),
             Colors.redAccent.withValues(alpha: 0.04),
             Colors.purpleAccent.withValues(alpha: 0.06),
           ],
@@ -531,12 +535,12 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
         ),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: Colors.pinkAccent.withValues(alpha: 0.2),
+          color: tokens.glowColor.withValues(alpha: 0.2),
           width: 1.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.pinkAccent.withValues(alpha: 0.15),
+            color: tokens.glowColor.withValues(alpha: 0.15),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -553,7 +557,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Colors.pinkAccent.withValues(alpha: 0.1),
+              color: tokens.glowColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Text('💌', style: TextStyle(fontSize: 20)),
@@ -570,16 +574,16 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.pinkAccent.withValues(alpha: 0.1),
+              color: tokens.glowColor.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: Colors.pinkAccent.withValues(alpha: 0.3),
+                color: tokens.glowColor.withValues(alpha: 0.3),
                 width: 1,
               ),
             ),
             child: Text(dateStr,
                 style: GoogleFonts.outfit(
-                    color: Colors.pinkAccent,
+                    color: tokens.glowColor,
                     fontSize: 12,
                     fontWeight: FontWeight.w600)),
           ),
@@ -594,7 +598,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
             gradient: LinearGradient(
               colors: [
                 Colors.transparent,
-                Colors.pinkAccent.withValues(alpha: 0.3),
+                tokens.glowColor.withValues(alpha: 0.3),
                 Colors.transparent,
               ],
             ),
@@ -619,7 +623,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
           alignment: Alignment.centerRight,
           child: Text('With all my love, 💕',
               style: GoogleFonts.outfit(
-                  color: Colors.pinkAccent,
+                  color: tokens.glowColor,
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   fontStyle: FontStyle.italic)),

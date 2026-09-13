@@ -172,7 +172,7 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
                         scrollDirection: Axis.horizontal,
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         itemCount: _styles.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 10),
+                        separatorBuilder: (_, _) => const SizedBox(width: 10),
                         itemBuilder: (_, i) {
                           final s = _styles[i];
                           final selected = _selectedStyle == i;
@@ -409,7 +409,7 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
                 if (_isTransforming)
                   AnimatedBuilder(
                     animation: _transformCtrl,
-                    builder: (_, __) {
+                    builder: (_, _) {
                       final t2 = _transformCtrl.value;
                       return Container(
                         decoration: BoxDecoration(
@@ -458,7 +458,7 @@ class _AiPhotoAnimeifierPageState extends State<AiPhotoAnimeifierPage>
                 if (!_isTransforming && t >= 0.99)
                   AnimatedBuilder(
                     animation: _transformCtrl,
-                    builder: (_, __) {
+                    builder: (_, _) {
                       final t2 = _transformCtrl.value;
                       return Opacity(
                         opacity: t2 < 0.5 ? t2 * 2 : 2 * (1 - t2),

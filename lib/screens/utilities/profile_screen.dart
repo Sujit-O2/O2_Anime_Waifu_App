@@ -137,13 +137,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ),
                             ],
                           ),
-                          child: CircleAvatar(
-                            radius: 52,
-                            backgroundImage: (user?.photoURL != null)
-                                ? NetworkImage(user!.photoURL!)
-                                : const AssetImage('assets/img/logi.jpg')
-                                    as ImageProvider,
-                          ),
+                          child: user?.photoURL != null
+                              ? CircleAvatar(
+                                  radius: 52,
+                                  backgroundImage:
+                                      NetworkImage(user!.photoURL!),
+                                )
+                              : CircleAvatar(
+                                  radius: 52,
+                                  backgroundColor:
+                                      accent.withValues(alpha: 0.18),
+                                  child: Text(
+                                    displayName.isNotEmpty
+                                        ? displayName[0].toUpperCase()
+                                        : '?',
+                                    style: GoogleFonts.outfit(
+                                      color: accent,
+                                      fontSize: 42,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ),
                         ),
                         // Online status dot
                         Positioned(
@@ -196,7 +210,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         tween: Tween(begin: 0, end: affection.levelProgress),
                         duration: const Duration(milliseconds: 800),
                         curve: Curves.easeOutCubic,
-                        builder: (_, val, __) => ClipRRect(
+                        builder: (_, val, _) => ClipRRect(
                           borderRadius: BorderRadius.circular(4),
                           child: LinearProgressIndicator(
                             value: val,

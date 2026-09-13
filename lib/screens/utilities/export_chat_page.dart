@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 
@@ -195,7 +196,7 @@ class _ExportChatPageState extends State<ExportChatPage> {
       final buffer = StringBuffer();
       for (final m in preview) {
         if (_includeTimestamps) buffer.write('[${m.timestamp}] ');
-        if (_includeUserLabels) buffer.write('${m.role == "user" ? "You" : "Zero Two"}: ');
+          if (_includeUserLabels) buffer.write('${m.role == "user" ? "You" : WaifuProfiles.current.name}: ');
         buffer.writeln(m.content);
       }
       return buffer.toString().isEmpty ? 'No messages to export.' : buffer.toString();
@@ -205,6 +206,7 @@ class _ExportChatPageState extends State<ExportChatPage> {
   }
 
   void _exportChat() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     try {
       final messages = context.read<ChatProvider>().messages;
       final buffer = StringBuffer();
@@ -225,7 +227,7 @@ class _ExportChatPageState extends State<ExportChatPage> {
       } else {
         for (final m in messages) {
           if (_includeTimestamps) buffer.write('[${m.timestamp}] ');
-          if (_includeUserLabels) buffer.write('${m.role == "user" ? "You" : "Zero Two"}: ');
+        if (_includeUserLabels) buffer.write('${m.role == "user" ? "You" : WaifuProfiles.current.name}: ');
           buffer.writeln(m.content);
           buffer.writeln();
         }
@@ -237,7 +239,7 @@ class _ExportChatPageState extends State<ExportChatPage> {
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e', style: GoogleFonts.outfit()), backgroundColor: const Color(0xFFFF0057)),
+        SnackBar(content: Text('Error: $e', style: GoogleFonts.outfit()), backgroundColor: tokens.glowColor),
       );
     }
   }

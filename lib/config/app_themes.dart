@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 @immutable
 class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
@@ -1600,7 +1601,7 @@ class AppThemes {
           borderColor: (p) => Colors.white.withValues(alpha: 0.12),
           hintText: 'drift into the cosmos...',
           labelUser: '✦',
-          labelAI: 'Zero Two ✧',
+          labelAI: '${WaifuProfiles.current.name} ✧',
         );
 
       // ── 6. INFERNO CORE — Volcanic Fury ────────────────────────────────
@@ -1644,7 +1645,7 @@ class AppThemes {
           borderColor: (p) => Colors.white.withValues(alpha: 0.10),
           hintText: 'whisper to the ice...',
           labelUser: '❄',
-          labelAI: 'Zero Two ~',
+          labelAI: '${WaifuProfiles.current.name} ~',
         );
 
       // ── 8. GOLDEN EMPEROR — Royal Opulence ─────────────────────────────
@@ -1710,7 +1711,7 @@ class AppThemes {
           borderColor: (p) => p.withValues(alpha: 0.3),
           hintText: 'echo through the deep...',
           labelUser: '🫧',
-          labelAI: 'Zero Two 🌊',
+          labelAI: '${WaifuProfiles.current.name} 🌊',
         );
 
       default:

@@ -1,3 +1,4 @@
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -44,9 +45,9 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
     await prefs.setString(_filterKey, _filter);
   }
 
-  List<_StreamerSite> get _visibleSites {
+  List<_StreamerSite> _visibleSites(AppDesignTokens tokens) {
     final query = _query.trim().toLowerCase();
-    return _sites.where((site) {
+    return _sites(tokens).where((site) {
       final filterMatches = _filter == 'All' || site.group == _filter;
       final queryMatches = query.isEmpty ||
           site.name.toLowerCase().contains(query) ||
@@ -57,7 +58,8 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
 
   @override
   Widget build(BuildContext context) {
-    final visible = _visibleSites;
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final visible = _visibleSites(tokens);
 
     return Scaffold(
       backgroundColor: V2Theme.surfaceDark,
@@ -178,7 +180,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
                             Expanded(
                               child: StatCard(
                                 title: 'All Sources',
-                                value: '${_sites.length}',
+                                value: '${_sites(tokens).length}',
                                 icon: Icons.hub_rounded,
                                 color: V2Theme.primaryColor,
                               ),
@@ -188,7 +190,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
                               child: StatCard(
                                 title: 'Anime',
                                 value:
-                                    '${_sites.where((site) => site.group == 'Anime').length}',
+                                    '${_sites(tokens).where((site) => site.group == 'Anime').length}',
                                 icon: Icons.movie_filter_rounded,
                                 color: V2Theme.secondaryColor,
                               ),
@@ -201,7 +203,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
                               child: StatCard(
                                 title: 'Adult',
                                 value:
-                                    '${_sites.where((site) => site.group == 'Adult').length}',
+                                    '${_sites(tokens).where((site) => site.group == 'Adult').length}',
                                 icon: Icons.lock_rounded,
                                 color: Colors.orangeAccent,
                               ),
@@ -389,99 +391,99 @@ class _StreamerSite {
   final String group;
 }
 
-const List<_StreamerSite> _sites = <_StreamerSite>[
-  _StreamerSite(
+List<_StreamerSite> _sites(AppDesignTokens tokens) => <_StreamerSite>[
+  const _StreamerSite(
     name: 'AnimoTV Slash',
     source: AnimeWebSource.animotvslash,
     color: Color(0xFF00E5FF),
     description: 'Fast, clean anime streaming. Sub & dub with a modern interface.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'AniKoto',
     source: AnimeWebSource.anikoto,
     color: Color(0xFF7C4DFF),
     description: 'Free anime streaming with sub & dub in a sleek player.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'AniKoto.to',
     source: AnimeWebSource.anikotoTo,
     color: Color(0xFF7C4DFF),
     description: 'AniKoto mirror — sub & dub streaming.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'AnimePahe',
     source: AnimeWebSource.animepahe,
     color: Colors.lightBlueAccent,
     description: 'Compressed streams with a fast browsing flow.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: '9AnimeTV',
     source: AnimeWebSource.nineAnime,
     color: Colors.purpleAccent,
     description: 'Classic catalog with a familiar series search flow.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'AniWatchTV',
     source: AnimeWebSource.aniWatch,
     color: Colors.orangeAccent,
     description: 'Modern interface and quick streaming handoff.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'AniKai',
     source: AnimeWebSource.aniKai,
     color: Colors.tealAccent,
     description: 'Clean browsing experience for anime searches.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'AniZone',
     source: AnimeWebSource.aniZone,
     color: Colors.cyanAccent,
     description: 'Sub and dub discovery with simple navigation.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'AniWorld',
     source: AnimeWebSource.aniWorld,
     color: Colors.redAccent,
     description: 'Large regional catalog with browser access.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'KickAssAnime',
     source: AnimeWebSource.kickAssAnime,
     color: Colors.greenAccent,
     description: 'Alternative anime source with a backup-friendly flow.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'GogoAnime',
     source: AnimeWebSource.gogoAnime,
     color: Colors.yellowAccent,
     description: 'Long-running anime index for manual browsing.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'ZoroTV',
     source: AnimeWebSource.zoroTv,
     color: Colors.green,
     description: 'Anime library with search-forward discovery.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'AnimeSuge',
     source: AnimeWebSource.animeSuge,
     color: Colors.blueAccent,
     description: 'Broad anime source with multi-server routing.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'Crunchyroll',
     source: AnimeWebSource.crunchyroll,
     color: Colors.orange,
@@ -491,46 +493,46 @@ const List<_StreamerSite> _sites = <_StreamerSite>[
   _StreamerSite(
     name: 'Hanime',
     source: AnimeWebSource.hanime,
-    color: Colors.pinkAccent,
+    color: tokens.glowColor,
     description: 'Adult browser shortcut inside the same shell.',
     group: 'Adult',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'HentaiHaven',
     source: AnimeWebSource.hentaiHaven,
     color: Colors.deepOrangeAccent,
     description: 'Adult source with search access through the web shell.',
     group: 'Adult',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'nHentai',
     source: AnimeWebSource.nhentai,
     color: Colors.redAccent,
     description: 'Direct adult search source inside the browser view.',
     group: 'Adult',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'Rule34Video',
     source: AnimeWebSource.rule34video,
     color: Colors.greenAccent,
     description: 'Animated adult catalog wrapper.',
     group: 'Adult',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'HentaiFox',
     source: AnimeWebSource.hentaiFox,
     color: Colors.orangeAccent,
     description: 'Adult search endpoint with in-app navigation.',
     group: 'Adult',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'HentaiWorld',
     source: AnimeWebSource.hentaiWorld,
     color: Colors.indigoAccent,
     description: 'Another adult source option inside the web shell.',
     group: 'Adult',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: '69Anime',
     source: AnimeWebSource.sixtyNineAnime,
     color: Colors.redAccent,

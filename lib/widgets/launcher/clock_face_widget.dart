@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
+import 'launcher_widget_spacing.dart';
 
 /// ClockFaceWidget — Analog clock with animated second hand and dual timezone.
 ///
@@ -48,33 +49,12 @@ class _ClockFaceWidgetState extends State<ClockFaceWidget> with SingleTickerProv
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 22, height: 22,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF3B82F6).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Icon(
-                  Icons.watch_rounded,
-                  color: const Color(0xFF3B82F6).withValues(alpha: 0.8),
-                  size: 13,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'CLOCK',
-                style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.4),
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2,
-                ),
-              ),
-            ],
+          const GlassCardHeader(
+            title: 'Clock',
+            icon: Icons.watch_rounded,
+            accentColor: Color(0xFF3B82F6),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
           // Analog clock face
           Center(
             child: AnimatedBuilder(
@@ -91,7 +71,7 @@ class _ClockFaceWidgetState extends State<ClockFaceWidget> with SingleTickerProv
               },
             ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: LauncherWidgetSpacing.small),
           // Dual timezone display
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -122,10 +102,13 @@ class _ClockFaceWidgetState extends State<ClockFaceWidget> with SingleTickerProv
     required bool active,
   }) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      padding: const EdgeInsets.symmetric(
+        horizontal: LauncherWidgetSpacing.medium,
+        vertical: LauncherWidgetSpacing.tiny + 2,
+      ),
       decoration: BoxDecoration(
         color: active ? color.withValues(alpha: 0.1) : Colors.white.withValues(alpha: 0.04),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusMedium),
         border: Border.all(
           color: active ? color.withValues(alpha: 0.2) : Colors.white.withValues(alpha: 0.06),
           width: 0.5,
@@ -138,17 +121,17 @@ class _ClockFaceWidgetState extends State<ClockFaceWidget> with SingleTickerProv
             label,
             style: GoogleFonts.outfit(
               color: color.withValues(alpha: 0.6),
-              fontSize: 8,
+              fontSize: LauncherWidgetSpacing.fontTiny - 1,
               fontWeight: FontWeight.w700,
               letterSpacing: 1,
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: LauncherWidgetSpacing.tiny / 2),
           Text(
             time,
             style: GoogleFonts.orbitron(
               color: active ? color.withValues(alpha: 0.9) : Colors.white.withValues(alpha: 0.5),
-              fontSize: 12,
+              fontSize: LauncherWidgetSpacing.fontBody,
               fontWeight: FontWeight.w600,
             ),
           ),

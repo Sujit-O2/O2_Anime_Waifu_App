@@ -1,3 +1,4 @@
+import 'package:anime_waifu/services/notifications/fcm_service.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -46,6 +47,7 @@ import 'package:anime_waifu/screens/utilities/image_pack_page.dart';
 import 'package:anime_waifu/screens/utilities/main_themes.dart';
 import 'package:anime_waifu/screens/utilities/onboarding_flow.dart';
 // Additional screen imports for part files
+import 'package:anime_waifu/screens/utilities/companion_selection_page.dart';
 import 'package:anime_waifu/screens/utilities/music_player_page.dart';
 import 'package:anime_waifu/screens/utilities/stats_habits_page.dart';
 import 'package:anime_waifu/screens/utilities/theme_accent_page.dart';
@@ -119,6 +121,8 @@ import 'package:anime_waifu/services/utilities_core/geo_intelligence_service.dar
 import 'package:anime_waifu/widgets/app_lock_wrapper.dart';
 import 'package:anime_waifu/widgets/gesture_control_overlay.dart';
 import 'package:anime_waifu/widgets/main_bottom_nav.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/services/waifu_profile_applier.dart';
 import 'package:anime_waifu/widgets/o2_background_engine.dart';
 import 'package:anime_waifu/widgets/premium_input_bar.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -126,6 +130,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:anime_waifu/core/app_config.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -144,7 +150,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 import 'package:workmanager/workmanager.dart';
 import 'package:anime_waifu/screens/utilities/login_screen.dart';
-import 'package:anime_waifu/screens/utilities/memory_explorer_page.dart';
+
 import 'package:anime_waifu/screens/utilities/profile_setup_page.dart';
 import 'package:anime_waifu/services/launcher/launcher_selection_helper.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
@@ -203,6 +209,12 @@ Future<void> main() async {
   try {
     await Firebase.initializeApp();
     if (kDebugMode) debugPrint('O2TRACE: firebase ok');
+    try {
+      await NotificationService().initialize();
+      if (kDebugMode) debugPrint('O2TRACE: FCM initialized');
+    } catch (fcmError) {
+      if (kDebugMode) debugPrint('O2TRACE: FCM init failed: $fcmError');
+    }
   } catch (e) {
     _firebaseInitFailed = true;
     if (kDebugMode) debugPrint('O2TRACE: firebase failed: $e');
@@ -220,6 +232,12 @@ Future<void> main() async {
   // ⚡ CACHE SharedPreferences once — avoids repeated disk reads across all services
   await PrefsCache.ensureInitialized();
   if (kDebugMode) debugPrint('O2TRACE: prefs cached');
+
+  try {
+    final packageInfo = await PackageInfo.fromPlatform();
+    AppConfig.instance.appVersion = 'v${packageInfo.version}';
+  } catch (_) {}
+
 
   // Timezone DB — needed for the World Clock to show correct DST-aware times.
   try {
@@ -392,14 +410,14 @@ void _disableRuntimeLogs() {
   // release mode where we want the app to keep running gracefully.
   if (!kDebugMode) {
     FlutterError.onError = (details) {
-      AppLogger.debug('FlutterError', details.exceptionAsString());
+      AppLogger.error('FlutterError', details.exceptionAsString(), details.exception, details.stack);
     };
     PlatformDispatcher.instance.onError = (error, stack) {
-      AppLogger.debug('PlatformError', '$error');
+      AppLogger.error('PlatformError', '$error', error, stack);
       return true;
     };
     ErrorWidget.builder = (details) {
-      AppLogger.debug('ErrorWidget', '${details.exception}');
+      AppLogger.error('ErrorWidget', '${details.exception}', details.exception, details.stack);
       return Container(
         padding: const EdgeInsets.all(12),
         margin: const EdgeInsets.symmetric(vertical: 4),
@@ -723,6 +741,8 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
   bool _profileSetupNeeded = false;
   bool _onboardingChecked = false;
   bool _onboardingNeeded = false;
+  bool _personaChecked = false;
+  bool _needsPersona = false;
   StreamSubscription<User?>? _authSub;
   bool _checkingAuth = false;
 
@@ -757,6 +777,8 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
             _profileSetupNeeded = false;
             _onboardingChecked = true;
             _onboardingNeeded = false;
+            _personaChecked = true;
+            _needsPersona = false;
           });
         return;
       }
@@ -767,6 +789,9 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
       AppLogger.info('Profile',
           'Profile setup complete: $setupComplete, name: "${UserProfileService.instance.name}"');
       final onboardingDone = settingsProv.onboardingCompleted;
+      // Check if a persona/companion has been selected
+      final selectedPersona =
+          PrefsCache.instance.getString(PrefsKeys.selectedPersona) ?? '';
       if (!mounted) return;
       setState(() {
         _ready = true;
@@ -774,6 +799,8 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
         _profileSetupChecked = true;
         _onboardingNeeded = !onboardingDone;
         _onboardingChecked = true;
+        _personaChecked = true;
+        _needsPersona = selectedPersona.isEmpty;
       });
     } catch (e) {
       AppLogger.info('Auth', 'Auth check error: $e');
@@ -782,6 +809,7 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
           _ready = true;
           _profileSetupChecked = true;
           _onboardingChecked = true;
+          _personaChecked = true;
         });
     } finally {
       _checkingAuth = false;
@@ -791,6 +819,10 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
   void _onLoginDone() {
     if (!mounted) return;
     setState(() {});
+  }
+
+  void _onPersonaComplete() {
+    if (mounted) setState(() => _needsPersona = false);
   }
 
   void _onOnboardingComplete() {
@@ -810,7 +842,7 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
       return Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body:
-            const Center(child: CircularProgressIndicator(color: Colors.pinkAccent)),
+            Center(child: CircularProgressIndicator(color: WaifuProfiles.current.accentColor)),
       );
     }
     final user = FirebaseAuth.instance.currentUser;
@@ -829,6 +861,13 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
         },
       );
     }
+    // Show companion/persona selection if no persona chosen yet
+    if (_personaChecked && _needsPersona) {
+      return CompanionSelectionPage(
+        isStandalone: false,
+        onComplete: _onPersonaComplete,
+      );
+    }
     try {
       return widget.child;
     } catch (e, st) {
@@ -840,8 +879,8 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline,
-                  color: Colors.pinkAccent, size: 48),
+              Icon(Icons.error_outline,
+                  color: WaifuProfiles.current.accentColor, size: 48),
               const SizedBox(height: 16),
               const Text('Something went wrong',
                   style: TextStyle(color: Colors.white)),
@@ -1228,7 +1267,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           if (_isDisposed || !mounted) return;
           _messages.add(ChatMessage(
               role: 'user',
-              content: 'Darling, read this screen for me! What do you see?',
+              content: '${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}, read this screen for me! What do you see?',
               imagePath: filePath));
           _listKey.currentState?.insertItem(_messages.length - 1);
           _userMessageCount++;
@@ -1249,7 +1288,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           if (_isDisposed || !mounted) return;
           _messages.add(ChatMessage(
               role: 'user',
-              content: 'Darling, read this screen for me! What do you see?',
+              content: '${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}, read this screen for me! What do you see?',
               imagePath: filePath));
           _listKey.currentState?.insertItem(_messages.length - 1);
           _userMessageCount++;
@@ -1434,13 +1473,22 @@ class _ChatHomePageState extends State<ChatHomePage>
   // ── Persona, Sleep Mode & Memory ─────────────────────────────────────────
 
   Future<void> _setPersona(String persona) async {
-    final prefs = PrefsCache.instance;
-    await prefs.setString(_personaPrefKey, persona);
-    if (mounted) {
-      setState(() => _selectedPersona = persona);
-    } else {
-      _selectedPersona = persona;
+    // Full re-skin on persona change: theme + outfit + assets + prompt.
+    // WaifuProfileApplier handles Theme/Settings/Persona/Chat providers;
+    // this legacy path keeps _ChatHomePageState._selectedPersona in sync.
+    final normalized = WaifuProfiles.normalize(persona);
+    try {
+      await WaifuProfileApplier.apply(context, normalized);
+    } catch (_) {
+      final prefs = PrefsCache.instance;
+      await prefs.setString(_personaPrefKey, normalized);
     }
+    if (mounted) {
+      setState(() => _selectedPersona = WaifuProfiles.getById(normalized).personaKey);
+    } else {
+      _selectedPersona = WaifuProfiles.getById(normalized).personaKey;
+    }
+    unawaited(_loadMemory()); // Reload chat history for new persona
   }
 
   Future<void> _setSleepMode(bool enabled) async {
@@ -1462,7 +1510,8 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   Future<void> _loadPersonaAndSmartSettings() async {
     final prefs = PrefsCache.instance;
-    final persona = prefs.getString(_personaPrefKey) ?? 'Default';
+    final personaRaw = prefs.getString(_personaPrefKey) ?? 'Default';
+    final persona = WaifuProfiles.getById(personaRaw).personaKey;
     final sleep = prefs.getBool(_sleepModePrefKey) ?? false;
     final memoryBlock = await MemoryService.buildMemoryPromptBlock();
     if (!mounted) return;
@@ -1471,6 +1520,20 @@ class _ChatHomePageState extends State<ChatHomePage>
     _cp.cachedMemoryBlock = memoryBlock;
     setState(() {});
     unawaited(_checkDailySummaryTrigger());
+    // One-time migration: move legacy chats/{uid} → chats_{personaId}/{uid}
+    unawaited(_migrateLegacyChats());
+  }
+
+  bool _legacyMigrationDone = false;
+  Future<void> _migrateLegacyChats() async {
+    if (_legacyMigrationDone) return;
+    _legacyMigrationDone = true;
+    try {
+      final waifuId = WaifuProfiles.current.id;
+      await FirestoreService().migrateLegacyChats(waifuId);
+    } catch (e) {
+      AppLogger.debug('Migration', 'Legacy chat migration skipped: $e');
+    }
   }
 
   Future<void> _checkDailySummaryTrigger() async {
@@ -1530,6 +1593,20 @@ class _ChatHomePageState extends State<ChatHomePage>
           content: Text(forChatImage
               ? 'Chat image updated from gallery.'
               : 'Logo image updated from gallery.'),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+    }
+  }
+
+  Future<void> _pickImageFromFiles({required bool forChatImage}) async {
+    await _sp.pickImageFromFiles(forChatImage: forChatImage);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(forChatImage
+              ? 'Chat image updated from files.'
+              : 'Logo image updated from files.'),
           duration: const Duration(seconds: 2),
         ),
       );
@@ -1608,7 +1685,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         {
           'role': 'system',
           'content':
-              "$_zeroTwoSystemPrompt\nI've been quiet for a while. Send me a short, reactionary check-up message (max 15 words) because you're bored or miss me. Use 'Honey' or 'Darling'."
+              "$_zeroTwoSystemPrompt\nI've been quiet for a while. Send me a short, reactionary check-up message (max 15 words) because you're bored or miss me. Use '${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}' or '${WaifuProfiles.currentPetName}'."
         },
         {'role': 'user', 'content': '...'}
       ];
@@ -1618,7 +1695,8 @@ class _ChatHomePageState extends State<ChatHomePage>
 
       _appendMessage(ChatMessage(role: 'assistant', content: aiMessage));
       _scrollToBottom();
-      unawaited(_speakAssistantText(aiMessage));
+      // Idle check-ins stay silent: Android posts its notification sound, but
+      // must never read a full unsolicited message aloud.
     } catch (e) {
       if (kDebugMode) AppLogger.debug('Chat', 'Idle AI generation error: $e');
     }
@@ -1638,8 +1716,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       await LifeEventsService.instance.initializeIfNeeded();
 
       // Check for jealousy message on return (show if absent 2h+)
-      final personaName =
-          _selectedPersona == 'Default' ? 'Zero Two' : _selectedPersona;
+      final personaName = WaifuProfiles.current.name;
       final jealousyMsg =
           await JealousyService.instance.getJealousyMessage(personaName);
       if (jealousyMsg != null && mounted) {
@@ -1797,9 +1874,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           EmotionalMemoryService.detectEmotion(assistantText);
       if (importance >= 0.5) {
         // Only save emotionally significant moments
-        final waifuId = _selectedPersona == 'Default'
-            ? 'zero_two'
-            : _selectedPersona.toLowerCase();
+        final waifuId = WaifuProfiles.normalize(_selectedPersona);
         await EmotionalMemoryService.instance.saveMemory(
           text: assistantText.length > 200
               ? assistantText.substring(0, 200)
@@ -1876,7 +1951,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         final success = await AlterEgoService.instance.setModeByName(modeName);
         if (success) {
           final newMode = AlterEgoService.instance.currentMode;
-          final greeting = newMode.wakeGreeting.replaceAll('{name}', 'darling');
+          final greeting = newMode.wakeGreeting.replaceAll('{name}', WaifuProfiles.currentPetName);
           _appendMessage(ChatMessage(role: 'assistant', content: greeting));
         } else {
           _appendMessage(ChatMessage(
@@ -1994,13 +2069,8 @@ class _ChatHomePageState extends State<ChatHomePage>
       if (_navIndex != 0) {
         _showInAppNotificationPopup(msg);
       }
-      try {
-        if (!isChatScreenVisible) {
-          await _speakAssistantText(msg).timeout(const Duration(seconds: 15), onTimeout: () {});
-        }
-      } catch (e) {
-        if (kDebugMode) AppLogger.debug('ProactiveEngine', 'TTS failed: $e');
-      }
+      // A proactive check-in should only use the notification alert. Reading
+      // its full text aloud is disruptive when the user is using another app.
       if (kDebugMode) AppLogger.debug('ProactiveEngine', '$trigger → $msg');
     });
     // Start the proactive engine so random time messages and notifications work
@@ -2018,7 +2088,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         {
           'role': 'system',
           'content':
-              "$_zeroTwoSystemPrompt\nGenerate a very short, playful, and loving check-up message (max 10 words) because I haven't talked to you in a while. Use 'Honey' or 'Darling'."
+              "$_zeroTwoSystemPrompt\nGenerate a very short, playful, and loving check-up message (max 10 words) because I haven't talked to you in a while. Use '${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}' or '${WaifuProfiles.currentPetName}'."
         },
         {'role': 'user', 'content': '...'}
       ];
@@ -2034,7 +2104,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       // Native service handles the real background notifications separately.
       if (_isInForeground && _navIndex != 0) {
         await _assistantModeService.showListeningNotification(
-          status: 'Zero Two',
+          status: WaifuProfiles.current.name,
           transcript: aiMessage,
           pulse: true,
         ).timeout(const Duration(seconds: 5), onTimeout: () {});
@@ -2081,6 +2151,25 @@ class _ChatHomePageState extends State<ChatHomePage>
             AppLogger.debug('Startup', 'UserProfileService load failed: $e');
         }
 
+        // Sync custom personas from Firestore
+        try {
+          final settings = await FirestoreService().loadSettings();
+          if (settings.containsKey('customPersonasList')) {
+            await PrefsCache.instance.setString(
+                PrefsKeys.customPersonasList, settings['customPersonasList']);
+          }
+        } catch (e) {
+          if (kDebugMode)
+            AppLogger.debug('Startup', 'Failed to load custom personas from Firestore: $e');
+        }
+
+        // CRITICAL: Load persona BEFORE loading memory so we load the correct profile's chat history
+        final prefs = PrefsCache.instance;
+        final personaRaw = prefs.getString(_personaPrefKey) ?? 'Default';
+        final persona = WaifuProfiles.getById(personaRaw).personaKey;
+        _cp.selectedPersona = persona;
+        if (kDebugMode) AppLogger.debug('Startup', 'Loaded persona: $persona');
+
         await _loadMemory(); // Load history early so it's ready when services start
 
         // Keep startup deterministic: config first, then wake engine.
@@ -2125,9 +2214,10 @@ class _ChatHomePageState extends State<ChatHomePage>
         unawaited(_initPhase2());
 
         if (mounted) {
-          const startupImages = [
-            'assets/img/z2s.jpg',
-            'assets/img/bg2.jpg',
+          final startupImages = [
+            WaifuProfiles.current.avatar,
+            WaifuProfiles.current.outfit,
+            ...WaifuProfiles.current.backgrounds,
           ];
           for (final asset in startupImages) {
             unawaited(precacheImage(AssetImage(asset), context));
@@ -3168,19 +3258,9 @@ class _ChatHomePageState extends State<ChatHomePage>
       if (useSmartVerification) {
         final audioData = _wakeWordService.getRecentAudio();
         if (audioData.isNotEmpty) {
-          if (Platform.isAndroid && _wakePopupEnabled) {
-            await _assistantModeService.showOverlay(
-              status: 'Verifying...',
-              transcript: 'Checking wake word...',
-            );
-          }
-
           final isValid = await _verifyWakeWordWithGroq(audioData);
           if (!isValid) {
-            if (Platform.isAndroid && _wakePopupEnabled) {
-              await _assistantModeService.hideOverlay();
-            }
-            return; // False alarm rejected by STT!
+            return; // False alarm rejected by STT, silently ignore!
           }
         }
       }
@@ -3251,7 +3331,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       request.headers['Authorization'] = 'Bearer $apiKey';
       request.fields['model'] = 'whisper-large-v3-turbo';
       request.fields['language'] = 'en';
-      request.fields['prompt'] = 'zero two darling';
+      request.fields['prompt'] = '${WaifuProfiles.current.name.toLowerCase()} ${WaifuProfiles.currentPetName}';
       request.files.add(
           http.MultipartFile.fromBytes('file', wavBytes, filename: 'wake.wav'));
 
@@ -3270,7 +3350,7 @@ class _ChatHomePageState extends State<ChatHomePage>
             cleanText.contains('zero2') ||
             cleanText.contains('0two') ||
             (cleanText.contains('zero') && cleanText.contains('two')) ||
-            cleanText.contains('darling')) {
+            cleanText.contains(WaifuProfiles.currentPetName.toLowerCase())) {
           return true; // Confirmed!
         }
         AppLogger.info('WakeGuard', 'False trigger REJECTED: "$cleanText"');
@@ -3513,8 +3593,18 @@ class _ChatHomePageState extends State<ChatHomePage>
     final all = [..._pastMessages, ..._messages];
     final start = all.length > 500 ? all.length - 500 : 0;
     final messagesToSave = all.skip(start).toList();
+    
+    if (kDebugMode) {
+      AppLogger.debug('Memory', '=== SAVING CHAT HISTORY ===');
+      AppLogger.debug('Memory', 'Selected Persona: $_selectedPersona');
+      AppLogger.debug('Memory', 'Saving ${messagesToSave.length} messages to: chats_$_selectedPersona');
+    }
+    
+    // Always persist to local cache immediately
+    unawaited(LocalCacheService.saveMessages(messagesToSave, personaId: _selectedPersona));
+    
     try {
-      await FirestoreService().saveChatHistory(messagesToSave);
+      await FirestoreService().saveChatHistory(messagesToSave, personaId: _selectedPersona);
     } catch (e) {
       if (kDebugMode)
         AppLogger.debug('Chat', 'Failed to save chat history: $e');
@@ -3526,28 +3616,57 @@ class _ChatHomePageState extends State<ChatHomePage>
     _messages.clear();
     _pastMessages.clear();
 
-    List<ChatMessage> saved;
+    if (kDebugMode) {
+      AppLogger.debug('Memory', '=== LOADING CHAT HISTORY ===');
+      AppLogger.debug('Memory', 'Selected Persona: $_selectedPersona');
+      AppLogger.debug('Memory', 'Firestore collection will be: chats_$_selectedPersona');
+    }
+
+    List<ChatMessage> saved = [];
     try {
-      saved = await FirestoreService().loadChatHistory();
-      // Persist to local cache for offline fallback
-      unawaited(LocalCacheService.saveMessages(saved));
+      saved = await FirestoreService().loadChatHistory(personaId: _selectedPersona);
+      
+      if (kDebugMode) {
+        AppLogger.debug('Memory', 'Loaded ${saved.length} messages from Firestore');
+      }
+      
+      // If Firestore is empty (e.g. app was closed before debounce timer finished syncing to cloud),
+      // fallback to our robust local cache.
+      if (saved.isEmpty) {
+        final local = await LocalCacheService.loadMessages(personaId: _selectedPersona);
+        if (kDebugMode) {
+          AppLogger.debug('Memory', 'Firestore empty, loaded ${local.length} from local cache');
+        }
+        if (local.isNotEmpty) {
+           saved = local;
+           // Push the local cache up to Firestore so they sync
+           unawaited(FirestoreService().saveChatHistory(saved, personaId: _selectedPersona));
+        }
+      } else {
+        // Persist to local cache for offline fallback
+        unawaited(LocalCacheService.saveMessages(saved, personaId: _selectedPersona));
+      }
     } catch (e) {
       AppLogger.info('Firestore', 'load failed, using local cache: $e');
-      saved = await LocalCacheService.loadMessages();
+      saved = await LocalCacheService.loadMessages(personaId: _selectedPersona);
+      if (kDebugMode) {
+        AppLogger.debug('Memory', 'Exception occurred, loaded ${saved.length} from local cache');
+      }
     }
     final now = DateTime.now();
 
-    for (var m in saved) {
-      if (m.timestamp.year == now.year &&
-          m.timestamp.month == now.month &&
-          m.timestamp.day == now.day) {
-        _messages.add(m);
-      } else {
-        _pastMessages.add(m);
-      }
+    // Keep the most recent 40 messages visible immediately to prevent the
+    // "blank screen" effect on a new day. Older messages go to _pastMessages.
+    const recentLimit = 40;
+    if (saved.length > recentLimit) {
+      _pastMessages.addAll(saved.sublist(0, saved.length - recentLimit));
+      _messages.addAll(saved.sublist(saved.length - recentLimit));
+    } else {
+      _messages.addAll(saved);
     }
+
     AppLogger.debug('Memory',
-        'LOADED MEMORY: today=${_messages.length}, past=${_pastMessages.length}');
+        'LOADED MEMORY: active=${_messages.length}, past=${_pastMessages.length}');
 
     _userMessageCount = _messages
         .where((m) => m.role == 'user' && m.content.trim().isNotEmpty)
@@ -3559,11 +3678,15 @@ class _ChatHomePageState extends State<ChatHomePage>
 
     // ── Daily morning greeting ────────────────────────────────────────────────
     // If today has no messages yet (fresh day OR brand new user), greet automatically.
-    // TODO(#24): Extract hardcoded greeting strings to l10n (ARB) — use AppLocalizations.
-    // Currently falls back to hardcoded English; when BuildContext is available, prefer:
-    //   AppLocalizations.of(context).greetingGoodMorning / waifuSubtitleMorning etc.
-    // Keeping Darling-specific phrasing until ARB keys are added (see l10n/app_en.arb).
-    if (_messages.isEmpty) {
+    bool needsGreeting = true;
+    if (_messages.isNotEmpty) {
+      final lastMsgDate = _messages.last.timestamp;
+      if (lastMsgDate.year == now.year && lastMsgDate.month == now.month && lastMsgDate.day == now.day) {
+        needsGreeting = false;
+      }
+    }
+
+    if (needsGreeting) {
       final hour = DateTime.now().hour;
       // Attempt to use l10n when context is available (State has context), fallback to hardcoded.
       String l10nGreeting(String fallback, String Function(AppLocalizations) l10nGetter) {
@@ -3580,16 +3703,16 @@ class _ChatHomePageState extends State<ChatHomePage>
         return fallback;
       }
 
-      final greeting = hour < 12
+      final greeting = hour >= 6 && hour < 12
           ? l10nGreeting(
-              "Good morning, Darling~ ☀️ A new day with you... I couldn't be happier. How are you feeling today? 💕",
+              "Good morning, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~ ☀️ A new day with you... I couldn't be happier. How are you feeling today? 💕",
               (l) => l.greetingGoodMorning)
           : hour < 17
               ? l10nGreeting(
-                  "Hey Darling~ 🌸 Welcome back! New day, new memories for us. What's on your mind?",
+                  "Hey ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~ 🌸 Welcome back! New day, new memories for us. What's on your mind?",
                   (l) => l.greetingGoodAfternoon)
               : l10nGreeting(
-                  "Good evening, Darling~ 🌙 I've been waiting all day. Want to talk?",
+                  "Good evening, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~ 🌙 I've been waiting all day. Want to talk?",
                   (l) => l.greetingGoodEvening);
       await Future.delayed(const Duration(seconds: 2));
       if (mounted && _messages.isEmpty) {
@@ -3791,7 +3914,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       ),
     );
     if (confirmed != true) return;
-    await FirestoreService().clearChatHistory();
+    await FirestoreService().clearChatHistory(personaId: _selectedPersona);
     _userMessageCount = 0;
     _idleConsumedAtUserMessageCount = 0;
     _idleBlockedUntilUserMessage = false;
@@ -3945,13 +4068,13 @@ class _ChatHomePageState extends State<ChatHomePage>
         result = OpenAppActionResult(
           launched: true,
           assistantMessage: userMsgs.isEmpty
-              ? "We haven't chatted much yet, Darling 💕. Start talking!"
+              ? "We haven't chatted much yet, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)} 💕. Start talking!"
               : "Here's a recap of what we talked about:\n\n• $userMsgs",
         );
       }
 
       final responseText = result?.assistantMessage ??
-          "I couldn't do that right now, Darling~ 🥺";
+          "I couldn't do that right now, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~ 🥺";
 
       _appendMessage(ChatMessage(role: 'assistant', content: responseText));
 
@@ -3981,7 +4104,7 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   String _buildFastGreetingReply(String text) {
     final normalized = text.trim().toLowerCase();
-    if (normalized.isEmpty) return 'Hey darling~ I’m here 💕';
+    if (normalized.isEmpty) return 'Hey ${WaifuProfiles.currentPetName}~ I’m here 💕';
 
     final base = normalized.replaceAll(RegExp(r'[^a-z0-9\s]'), '').trim();
     if (base.startsWith('hi') ||
@@ -3989,10 +4112,10 @@ class _ChatHomePageState extends State<ChatHomePage>
         base.startsWith('hey') ||
         base.startsWith('hii') ||
         base.startsWith('yo')) {
-      return 'Hey darling~ I’m here and ready to chat 💕';
+      return 'Hey ${WaifuProfiles.currentPetName}~ I’m here and ready to chat 💕';
     }
 
-    return 'Hey darling~ I’m here 💕';
+    return 'Hey ${WaifuProfiles.currentPetName}~ I’m here 💕';
   }
 
   void _resetInputLock() {
@@ -4175,7 +4298,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           lowerText.contains('generate picture')) {
         _appendMessage(ChatMessage(
             role: 'assistant',
-            content: '🎨 Generating image, please wait darling...'));
+            content: '🎨 Generating image, please wait ${WaifuProfiles.currentPetName}...'));
         if (mounted) setState(() {});
         final cleaned = lowerText
             .replaceAll(
@@ -4191,7 +4314,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           final lastIndex = _messages.length - 1;
           final updated = ChatMessage(
             role: 'assistant',
-            content: '🖼️ Here you go, darling!',
+            content: '🖼️ Here you go, ${WaifuProfiles.currentPetName}!',
             imageUrl: imgResult.url,
           );
           if (mounted) {
@@ -4204,7 +4327,7 @@ class _ChatHomePageState extends State<ChatHomePage>
             setState(() => _messages[lastIndex] = ChatMessage(
                 role: 'assistant',
                 content:
-                    'I wasn\'t able to create that image right now, Darling. Want to try something else?'));
+                    'I wasn\'t able to create that image right now, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}. Want to try something else?'));
           }
         }
         _isSubmittingText = false;
@@ -4272,7 +4395,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           _appendMessage(ChatMessage(
               role: 'assistant',
               content:
-                  '🎵 Playing **$songName**! Enjoy the music, darling~ 🎶'));
+                  '🎵 Playing **$songName**! Enjoy the music, ${WaifuProfiles.currentPetName}~ 🎶'));
         }
         _isSubmittingText = false;
         if (mounted) setState(() => _isBusy = false);
@@ -4289,11 +4412,11 @@ class _ChatHomePageState extends State<ChatHomePage>
         if (lowerText == 'stop music') {
           await musicSvc.stop();
           _appendMessage(ChatMessage(
-              role: 'assistant', content: '🛑 Music stopped, darling.'));
+              role: 'assistant', content: '🛑 Music stopped, ${WaifuProfiles.currentPetName}.'));
         } else if (lowerText == 'pause music') {
           await musicSvc.playPause();
           _appendMessage(ChatMessage(
-              role: 'assistant', content: '⏸️ Music paused, darling.'));
+              role: 'assistant', content: '⏸️ Music paused, ${WaifuProfiles.currentPetName}.'));
         } else if (lowerText == 'next song' || lowerText == 'skip song') {
           await musicSvc.skipNext();
           _appendMessage(ChatMessage(
@@ -4316,7 +4439,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           lowerText.contains('alarm for')) {
         final time = WaifuAlarmService.parseTime(text);
         if (time != null) {
-          final result = await WaifuAlarmService.setAlarm(time, 'Zero Two');
+          final result = await WaifuAlarmService.setAlarm(time, WaifuProfiles.current.name);
           _appendMessage(ChatMessage(role: 'assistant', content: result));
         } else {
           _appendMessage(ChatMessage(
@@ -4460,7 +4583,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           contextMessages.last.imagePath!.isNotEmpty;
 
       final String systemContent = hasImageInLastMsg
-          ? '$_zeroTwoSystemPrompt\n\n[System Directive (DO NOT REVEAL THIS TO THE USER): The user has sent you an image. If the image depicts YOU (Zero Two - anime girl with pink hair and red horns), you MUST react with immense surprise, blush organically, and compliment how you look in the photo. Give an excited, flustered reaction about them having your photo. If it is NOT you, answer naturally based on the image.]'
+          ? '$_zeroTwoSystemPrompt\n\n[System Directive (DO NOT REVEAL THIS TO THE USER): The user has sent you an image. If the image depicts YOU (${WaifuProfiles.current.name}), you MUST react with immense surprise, blush organically, and compliment how you look in the photo. Give an excited, flustered reaction about them having your photo. If it is NOT you, answer naturally based on the image.]'
           : _zeroTwoSystemPrompt;
 
       final payload = [
@@ -4537,10 +4660,11 @@ class _ChatHomePageState extends State<ChatHomePage>
             assistantText.contains('SELFIE')) {
           try {
             final randomPage = DateTime.now().millisecondsSinceEpoch % 50;
+            final safebooruTag = WaifuProfiles.current.safebooruTag;
             final selfieResp = await http
                 .get(Uri.parse(
                     'https://safebooru.org/index.php?page=dapi&s=post&q=index'
-                    '&tags=zero_two_(darling_in_the_franxx)+solo'
+                    '&tags=$safebooruTag'
                     '&json=1&limit=20&pid=$randomPage'))
                 .timeout(const Duration(seconds: 10));
             if (selfieResp.statusCode == 200) {
@@ -4551,22 +4675,22 @@ class _ChatHomePageState extends State<ChatHomePage>
                 final selfieUrl = randomPost['file_url'] as String? ?? '';
                 if (selfieUrl.isNotEmpty) {
                   // Generate dynamic flirty message using AI
-                  const flirtyPrompt =
-                      'Generate a short, flirty 5-10 word message as Zero Two sending a selfie to her darling. Be playful and use 1-2 emojis.';
+                  final flirtyPrompt =
+                      'Generate a short, flirty 5-10 word message as ${WaifuProfiles.current.name} sending a selfie to her ${WaifuProfiles.currentPetName}. Be playful and use 1-2 emojis.';
                   try {
                     assistantText = await _apiService.sendConversation(
                       [
                         {
                           'role': 'system',
                           'content':
-                              'You are Zero Two. Respond with ONLY the flirty message, nothing else.'
+                              'You are ${WaifuProfiles.current.name}. Respond with ONLY the flirty message, nothing else.'
                         },
                         {'role': 'user', 'content': flirtyPrompt},
                       ],
                     );
                   } catch (e) {
                     // Fallback if AI fails
-                    assistantText = 'Here you go, Darling~ 💕';
+                    assistantText = 'Here you go, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~ 💕';
                   }
                   _appendMessage(ChatMessage(
                     role: 'assistant',
@@ -4584,7 +4708,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           }
           // If Safebooru fails, show text-only response
           assistantText =
-              'Ahh, my camera is acting up right now, Darling~ 📸💔 Try again!';
+              'Ahh, my camera is acting up right now, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~ 📸💔 Try again!';
         }
 
         _appendMessage(ChatMessage(role: 'assistant', content: assistantText));
@@ -4603,7 +4727,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         final shouldSpeak = readOutReply;
         if (!_isInForeground) {
           await _showBackgroundListeningNotification(
-            status: 'Zero Two replied',
+            status: '${WaifuProfiles.current.name} replied',
             transcript: assistantText,
             pulse: true,
           ).timeout(const Duration(seconds: 5), onTimeout: () {});
@@ -4617,12 +4741,12 @@ class _ChatHomePageState extends State<ChatHomePage>
       if (kDebugMode) AppLogger.debug('API', 'Error: $e');
       final raw = e.toString().toLowerCase();
       final errorMsg = raw.contains('401')
-          ? 'Darling, I\'m unable to authenticate right now. Could you check the API key in settings?'
+          ? '${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}, I\'m unable to authenticate right now. Could you check the API key in settings?'
           : raw.contains('429')
               ? 'I\'m a bit overwhelmed with requests right now. Can we try again in a moment?'
               : raw.contains('timeout')
                   ? 'I\'m having trouble connecting... The response is taking too long. Mind checking your internet?'
-                  : "I'm unable to process this right now, Darling. There seems to be a connection issue. Could you try again?";
+                  : "I'm unable to process this right now, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}. There seems to be a connection issue. Could you try again?";
       _appendMessage(ChatMessage(role: 'assistant', content: errorMsg));
     } finally {
       _busyTimer?.cancel();
@@ -5312,6 +5436,12 @@ class _ChatHomePageState extends State<ChatHomePage>
       _logoTapCount = 0;
     });
 
+    if (_logoTapCount == 1) {
+      if (mounted) {
+        Navigator.of(context).pushNamed('/editable-profile');
+      }
+    }
+
     if (_logoTapCount >= 5) {
       _logoTapCount = 0;
       _logoTapResetTimer?.cancel();
@@ -5613,7 +5743,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                                         const SizedBox(width: 7),
                                         Flexible(
                                           child: Text(
-                                            'ZERO TWO',
+                                            WaifuProfiles.current.aiLabel,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: GoogleFonts.outfit(
@@ -5950,7 +6080,8 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   /// Triggers floating particle animation based on message emotion
   void _triggerParticles(String text) {
-    final emotion = EmotionBubbleTheme.detect(text);
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final emotion = EmotionBubbleTheme.detect(text, tokens);
     if (emotion.glowColor.alpha == 0) return; // neutral — no particles
     final emotionName = _emotionName(emotion);
     _particleKey.currentState?.trigger(emotionName);
@@ -6128,7 +6259,7 @@ class _ChatHomePageState extends State<ChatHomePage>
 
     // 3. Sync remaining to Firebase so AI prompt context is clean
     final remaining = [..._cp.pastMessages, ..._cp.messages];
-    await FirestoreService().saveChatHistory(remaining);
+    await FirestoreService().saveChatHistory(remaining, personaId: _selectedPersona);
   }
 
   /// Downloads a network image to the device's Pictures/AnimeWaifu folder
@@ -6355,7 +6486,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                 ],
               ),
               content: Text(
-                'Zero Two needs "Display over other apps" permission to show the assistant popup while you use other apps.\n\nTap "Allow" to open Settings and enable it.',
+                '${WaifuProfiles.current.name} needs "Display over other apps" permission to show the assistant popup while you use other apps.\n\nTap "Allow" to open Settings and enable it.',
                 style: TextStyle(
                     color: Theme.of(context)
                         .colorScheme
@@ -6563,15 +6694,18 @@ class _ChatHomePageState extends State<ChatHomePage>
                       child: AnimatedOpacity(
                         opacity: _showScrollToBottom ? 1.0 : 0.0,
                         duration: const Duration(milliseconds: 200),
-                        child: FloatingActionButton.small(
-                          heroTag: 'scroll_to_bottom',
-                          backgroundColor: Colors.white.withValues(alpha: 0.15),
-                          onPressed: () {
-                            HapticFeedback.selectionClick();
-                            _scrollToBottom();
-                          },
-                          child: const Icon(Icons.arrow_downward_rounded,
-                              color: Colors.white70),
+                        child: IgnorePointer(
+                          ignoring: !_showScrollToBottom,
+                          child: FloatingActionButton.small(
+                            heroTag: 'scroll_to_bottom',
+                            backgroundColor: Colors.white.withValues(alpha: 0.15),
+                            onPressed: () {
+                              HapticFeedback.selectionClick();
+                              _scrollToBottom();
+                            },
+                            child: const Icon(Icons.arrow_downward_rounded,
+                                color: Colors.white70),
+                          ),
                         ),
                       ),
                     ),
@@ -6661,7 +6795,7 @@ class _AnimatedHeartState extends State<_AnimatedHeart>
     final primary = Theme.of(context).primaryColor;
     return AnimatedBuilder(
       animation: Listenable.merge([_pulseCtrl, _glowCtrl]),
-      builder: (_, __) => Transform.scale(
+      builder: (_, _) => Transform.scale(
         scale: _scaleAnim.value,
         child: Container(
           width: 90,
@@ -6757,7 +6891,7 @@ class _TypingIndicatorState extends State<_TypingIndicator>
         children: List.generate(3, (i) {
           return AnimatedBuilder(
             animation: _anims[i],
-            builder: (_, __) => Transform.translate(
+            builder: (_, _) => Transform.translate(
               offset: Offset(0, _anims[i].value),
               child: Container(
                 width: 7,

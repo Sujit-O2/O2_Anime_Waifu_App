@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:path_provider/path_provider.dart';
 import 'dart:io';
 
@@ -67,6 +68,7 @@ class ScreenshotButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Positioned(
       bottom: 16,
       right: 16,
@@ -87,8 +89,8 @@ class ScreenshotButton extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-                colors: [Colors.deepPurple, Colors.pinkAccent]),
+            gradient: LinearGradient(
+                colors: [Colors.deepPurple, tokens.glowColor]),
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(

@@ -25,7 +25,6 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
   bool _saving = false;
 
   static const _accent = Color(0xFF00D1FF);
-  static const _bg = Color(0xFF0A0B14);
 
   @override
   void initState() {
@@ -92,7 +91,7 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,

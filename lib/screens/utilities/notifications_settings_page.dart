@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class NotificationsSettingsPage extends StatefulWidget {
   const NotificationsSettingsPage({super.key});
@@ -52,13 +53,14 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
 
   @override
   void initState() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     super.initState();
     _items = <_NotifItem>[
       _NotifItem(
         title: '🌸 Daily Love Letter',
         subtitle: 'Zero Two sends you a soft love letter every morning.',
         icon: Icons.mail_outline_rounded,
-        color: Colors.pinkAccent,
+        color: tokens.glowColor,
         enabled: true,
       ),
       _NotifItem(
@@ -72,7 +74,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
         title: '💖 Affection Milestones',
         subtitle: 'Celebrate XP milestones and relationship progress.',
         icon: Icons.favorite_outline_rounded,
-        color: Colors.pinkAccent,
+        color: tokens.glowColor,
         enabled: true,
       ),
       _NotifItem(

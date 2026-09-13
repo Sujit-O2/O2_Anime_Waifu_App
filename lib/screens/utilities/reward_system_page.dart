@@ -1,6 +1,7 @@
 import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
@@ -43,7 +44,6 @@ class _RewardSystemPageState extends State<RewardSystemPage>
     await V2Storage.init();
     if (!mounted) return;
     setState(() {
-      _rewards = _generateRewards();
       _userPoints = V2Storage.prefs.getInt('user_points') ?? 500;
       _totalEarned = V2Storage.prefs.getInt('total_points_earned') ?? 850;
       _redeemedRewards.addAll(V2Storage.getList('redeemed_rewards'));
@@ -51,7 +51,7 @@ class _RewardSystemPageState extends State<RewardSystemPage>
     });
   }
 
-  List<Reward> _generateRewards() {
+  List<Reward> _generateRewards(Color glowColor) {
     return [
       Reward(
           id: '1',
@@ -59,7 +59,7 @@ class _RewardSystemPageState extends State<RewardSystemPage>
           description: '+50 XP for your waifu',
           points: 100,
           icon: Icons.favorite,
-          color: Colors.pink),
+          color: glowColor),
       Reward(
           id: '2',
           title: 'Theme Unlock',
@@ -162,6 +162,10 @@ class _RewardSystemPageState extends State<RewardSystemPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    if (_rewards.isEmpty && !_isLoading) {
+      _rewards = _generateRewards(tokens.glowColor);
+    }
     return Scaffold(
       backgroundColor: V2Theme.surfaceDark,
       body: CustomScrollView(

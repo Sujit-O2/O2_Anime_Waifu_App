@@ -6,6 +6,7 @@ import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/services/audio_voice/music_player_service.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
+import 'launcher_widget_spacing.dart';
 
 /// Mini music player widget with album art, play/pause, and progress bar.
 class MusicPlayerWidget extends StatefulWidget {
@@ -36,8 +37,8 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
     svc.isPlaying.addListener(_onPlayStateChanged);
     svc.position.addListener(_onPositionChanged);
     svc.currentSong.addListener(_onSongChanged);
-    // If already playing in remote mode, start ticker
-    final isRemoteInit = svc.currentSong.value == null || svc.duration.value == Duration.zero;
+    final isRemoteInit =
+        svc.currentSong.value == null || svc.duration.value == Duration.zero;
     if (_isPlaying && isRemoteInit) _startRemoteTicker();
   }
 
@@ -55,9 +56,9 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
     _remoteTicker?.cancel();
     _remoteTicker = Timer.periodic(const Duration(seconds: 1), (_) {
       if (!mounted || !_isPlaying) return;
-      // Only tick when in remote mode (no in-app song) or duration unknown
       final svc = MusicPlayerService.instance;
-      final isRemote = svc.currentSong.value == null || svc.duration.value == Duration.zero;
+      final isRemote =
+          svc.currentSong.value == null || svc.duration.value == Duration.zero;
       if (!isRemote) {
         _stopRemoteTicker();
         return;
@@ -80,7 +81,8 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
     final playing = MusicPlayerService.instance.isPlaying.value;
     if (mounted) setState(() => _isPlaying = playing);
     final svc = MusicPlayerService.instance;
-    final isRemote = svc.currentSong.value == null || svc.duration.value == Duration.zero;
+    final isRemote =
+        svc.currentSong.value == null || svc.duration.value == Duration.zero;
     if (isRemote) {
       if (playing) {
         _startRemoteTicker();
@@ -101,12 +103,9 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
       setState(() {
         if (!isRemote && dur.inMilliseconds > 0) {
           _progress = pos.inMilliseconds / dur.inMilliseconds;
-          // Synced to real player — stop remote ticker
           _stopRemoteTicker();
         } else if (isRemote && _isPlaying) {
-          // Remote: animate progress loop 60s
           _progress = (_remoteElapsed.inSeconds % 60) / 60.0;
-          // ensure ticker running
           if (_remoteTicker == null) _startRemoteTicker();
         } else {
           _progress = 0.0;
@@ -123,11 +122,9 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
         _songArtist = song?.artist ?? 'Controls your music app';
       });
     }
-    // Reset remote timer on song change
     if (song != null) {
       _resetRemote();
     } else {
-      // No song — remote mode, keep elapsed but ensure ticker state matches playing
       if (_isPlaying) _startRemoteTicker();
     }
   }
@@ -168,7 +165,6 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
   Future<void> _next() async {
     HapticFeedback.lightImpact();
     await AndroidBridge.instance.mediaNext();
-    // Reset remote timer for next track
     if (MusicPlayerService.instance.currentSong.value == null) {
       setState(() => _remoteElapsed = Duration.zero);
       if (_isPlaying) _startRemoteTicker();
@@ -191,47 +187,25 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: LauncherColors.accent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Icon(
-                  Icons.music_note_rounded,
-                  color: LauncherColors.accent.withValues(alpha: 0.8),
-                  size: 13,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'NOW PLAYING',
-                style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.4),
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2,
-                ),
-              ),
-            ],
+          const GlassCardHeader(
+            title: 'NOW PLAYING',
+            icon: Icons.music_note_rounded,
+            accentColor: GlassAccents.pink,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
           Row(
             children: [
               // Album art placeholder
               Container(
-                width: 44,
-                height: 44,
+                width: LauncherWidgetSpacing.iconContainerLarge,
+                height: LauncherWidgetSpacing.iconContainerLarge,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [LauncherColors.accent, LauncherColors.secondary],
                   ),
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusMedium),
                   boxShadow: [
                     BoxShadow(
                       color: LauncherColors.accent.withValues(alpha: 0.2),
@@ -243,10 +217,10 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
                 child: const Icon(
                   Icons.headphones_rounded,
                   color: Colors.white,
-                  size: 22,
+                  size: LauncherWidgetSpacing.iconLarge,
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: LauncherWidgetSpacing.medium),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -255,18 +229,18 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
                       _songTitle,
                       style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.9),
-                        fontSize: 13,
+                        fontSize: LauncherWidgetSpacing.fontSubtitle,
                         fontWeight: FontWeight.w600,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: LauncherWidgetSpacing.tiny),
                     Text(
                       _songArtist,
                       style: GoogleFonts.outfit(
                         color: Colors.white.withValues(alpha: 0.4),
-                        fontSize: 11,
+                        fontSize: LauncherWidgetSpacing.fontMedium,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -280,16 +254,16 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
                 child: Icon(
                   Icons.skip_previous_rounded,
                   color: Colors.white.withValues(alpha: 0.7),
-                  size: 22,
+                  size: LauncherWidgetSpacing.iconLarge,
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: LauncherWidgetSpacing.small),
               // Play/Pause
               GestureDetector(
                 onTap: _togglePlay,
                 child: Container(
-                  width: 36,
-                  height: 36,
+                  width: LauncherWidgetSpacing.iconContainerLarge,
+                  height: LauncherWidgetSpacing.iconContainerLarge,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: _isPlaying
@@ -304,45 +278,38 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
                   child: Icon(
                     _isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
                     color: Colors.white,
-                    size: 20,
+                    size: LauncherWidgetSpacing.iconLarge,
                   ),
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: LauncherWidgetSpacing.small),
               // Next
               GestureDetector(
                 onTap: _next,
                 child: Icon(
                   Icons.skip_next_rounded,
                   color: Colors.white.withValues(alpha: 0.7),
-                  size: 22,
+                  size: LauncherWidgetSpacing.iconLarge,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: LauncherWidgetSpacing.small),
           // Progress bar
-          Row(
-            children: [
-              Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(2),
-                  child: LinearProgressIndicator(
-                    value: _progress,
-                    backgroundColor: Colors.white.withValues(alpha: 0.06),
-                    valueColor: const AlwaysStoppedAnimation(
-                      LauncherColors.accent,
-                    ),
-                    minHeight: 3,
-                  ),
-                ),
-              ),
-            ],
+          ClipRRect(
+            borderRadius: BorderRadius.circular(2),
+            child: LinearProgressIndicator(
+              value: _progress,
+              backgroundColor: Colors.white.withValues(alpha: 0.06),
+              valueColor: const AlwaysStoppedAnimation(LauncherColors.accent),
+              minHeight: 3,
+            ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: LauncherWidgetSpacing.tiny),
           Builder(builder: (context) {
             final svc = MusicPlayerService.instance;
-            final isRemote = svc.currentSong.value == null || svc.duration.value == Duration.zero;
+            final isRemote =
+                svc.currentSong.value == null || svc.duration.value == Duration.zero;
             final displayPos = isRemote ? _remoteElapsed : svc.position.value;
             final displayDur = isRemote ? null : svc.duration.value;
             return Row(
@@ -352,7 +319,7 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
                   _formatDuration(displayPos),
                   style: GoogleFonts.orbitron(
                     color: Colors.white.withValues(alpha: 0.45),
-                    fontSize: 8,
+                    fontSize: LauncherWidgetSpacing.fontTiny,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -360,7 +327,7 @@ class _MusicPlayerWidgetState extends State<MusicPlayerWidget> {
                   displayDur == null ? '--:--' : _formatDuration(displayDur),
                   style: GoogleFonts.orbitron(
                     color: Colors.white.withValues(alpha: 0.3),
-                    fontSize: 8,
+                    fontSize: LauncherWidgetSpacing.fontTiny,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

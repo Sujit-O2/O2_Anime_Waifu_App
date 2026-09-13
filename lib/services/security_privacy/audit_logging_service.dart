@@ -54,7 +54,7 @@ class AuditLoggingService {
         'userAgent': 'flutter_android',
         'timestamp': FieldValue.serverTimestamp(),
         'unixTimestamp': DateTime.now().millisecondsSinceEpoch,
-        if (metadata != null) 'metadata': metadata,
+        'metadata': ?metadata,
       };
 
       await _db.collection('audit_logs').add(log);

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 /// Smart Notification Scheduler.
 /// Uses SharedPreferences to track when notifications should fire.
@@ -147,7 +148,7 @@ class SmartNotificationService {
   /// The calling code (e.g. MainActivity or alarm manager) uses this.
   Map<String, dynamic> buildDailyCheckInPayload(String persona) {
     return {
-      'title': '💋 Zero Two',
+      'title': '💋 ${WaifuProfiles.current.name}',
       'body': getDailyCheckInMessage(persona),
       'type': 'daily_checkin',
     };

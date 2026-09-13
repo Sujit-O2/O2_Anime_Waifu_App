@@ -79,7 +79,7 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
                 end: Alignment.bottomRight,
                 colors: [
                   LauncherColors.surface.withValues(alpha: 0.98),
-                  const Color(0xFF0A0012).withValues(alpha: 1.0),
+                  Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 1.0),
                 ],
               ),
               borderRadius: BorderRadius.circular(24),
@@ -270,7 +270,7 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
             end: Alignment.bottomRight,
             colors: [
               const Color(0xFF7C4DFF).withValues(alpha: 0.15),
-              const Color(0xFF0A0012).withValues(alpha: 0.98),
+              Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.98),
             ],
           ),
           borderRadius: BorderRadius.circular(24),
@@ -458,7 +458,7 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         sliver: SliverList.separated(
                           itemCount: sealed.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 10),
+                          separatorBuilder: (_, _) => const SizedBox(height: 10),
                           itemBuilder: (_, i) => _SealedCapsuleCard(
                             capsule: sealed[i],
                             format: _formatDate,
@@ -485,7 +485,7 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
                         padding: const EdgeInsets.symmetric(horizontal: 16),
                         sliver: SliverList.separated(
                           itemCount: unlocked.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 10),
+                          separatorBuilder: (_, _) => const SizedBox(height: 10),
                           itemBuilder: (_, i) => GestureDetector(
                             onTap: () => _revealCapsule(unlocked[i]),
                             child: _UnlockedCapsuleCard(
@@ -564,7 +564,7 @@ class _SealedCapsuleCardState extends State<_SealedCapsuleCard>
 
     return AnimatedBuilder(
       animation: _pulseCtrl,
-      builder: (_, __) {
+      builder: (_, _) {
         final glow = 0.06 + _pulseCtrl.value * 0.04;
         return Container(
           padding: const EdgeInsets.all(18),

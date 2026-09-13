@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'dart:math' as math;
 
 /// 💬 Typing Indicator Widget
@@ -220,7 +221,7 @@ class _TypingIndicatorState extends State<TypingIndicator>
             ? Image.asset(
                 widget.avatarUrl!,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => _buildDefaultAvatar(theme),
+                errorBuilder: (_, _, _) => _buildDefaultAvatar(theme),
               )
             : _buildDefaultAvatar(theme),
       ),
@@ -331,7 +332,7 @@ class MoodAwareTypingIndicator extends StatelessWidget {
         return 'Choosing my words carefully...';
       case 'loving':
       case 'affectionate':
-        return 'Thinking about you, darling~';
+        return 'Thinking about you, ${WaifuProfiles.currentPetName}~';
       case 'playful':
       case 'teasing':
         return 'Hmm, what should I say...';
@@ -342,7 +343,7 @@ class MoodAwareTypingIndicator extends StatelessWidget {
       case 'tired':
         return 'Thinking... *yawn*';
       default:
-        return 'Zero Two is thinking...';
+        return '${WaifuProfiles.current.name} is thinking...';
     }
   }
 

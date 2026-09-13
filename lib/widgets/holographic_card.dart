@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// HOLOGRAPHIC CARD WIDGET
@@ -19,7 +20,7 @@ class HolographicCard extends StatefulWidget {
   final Widget child;
   final double borderRadius;
   final EdgeInsets padding;
-  final List<Color> holoColors;
+  final List<Color>? holoColors;
   final bool interactive; // 3D tilt on touch
 
   const HolographicCard({
@@ -27,12 +28,7 @@ class HolographicCard extends StatefulWidget {
     required this.child,
     this.borderRadius = 20,
     this.padding = const EdgeInsets.all(20),
-    this.holoColors = const [
-      Color(0xFFFF0080),
-      Color(0xFF00FFFF),
-      Color(0xFF8000FF),
-      Color(0xFFFF0080),
-    ],
+    this.holoColors,
     this.interactive = true,
   });
 
@@ -87,6 +83,13 @@ class _HolographicCardState extends State<HolographicCard>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>();
+    final colors = widget.holoColors ?? [
+      tokens?.glowColor ?? const Color(0xFFFF0080),
+      tokens?.tertiary ?? const Color(0xFF00FFFF),
+      const Color(0xFF8000FF),
+      tokens?.glowColor ?? const Color(0xFFFF0080),
+    ];
     return GestureDetector(
       onPanUpdate: _onPanUpdate,
       onPanEnd: _onPanEnd,
@@ -115,11 +118,11 @@ class _HolographicCardState extends State<HolographicCard>
                     math.cos((_holoCtrl.value + 0.5) * 2 * math.pi),
                     math.sin((_holoCtrl.value + 0.5) * 2 * math.pi),
                   ),
-                  colors: widget.holoColors,
+                  colors: colors,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: widget.holoColors.first.withValues(alpha: 0.15 + _holoCtrl.value * 0.1),
+                    color: colors.first.withValues(alpha: 0.15 + _holoCtrl.value * 0.1),
                     blurRadius: 24,
                     spreadRadius: -6,
                   ),
@@ -147,10 +150,10 @@ class _HolographicCardState extends State<HolographicCard>
                         child: IgnorePointer(
                           child: AnimatedBuilder(
                             animation: _holoCtrl,
-                            builder: (_, Widget? __) => CustomPaint(
+                            builder: (_, Widget? _) => CustomPaint(
                               painter: _HoloShimmerPainter(
                                 progress: _holoCtrl.value,
-                                colors: widget.holoColors,
+                                colors: colors,
                               ),
                             ),
                           ),

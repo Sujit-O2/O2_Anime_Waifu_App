@@ -82,7 +82,7 @@ class _SpinnerWheelPageState extends State<SpinnerWheelPage>
   }
 
   static const _segColors = [
-    Colors.pinkAccent,
+    Colors.redAccent,
     Colors.cyanAccent,
     Colors.amberAccent,
     Colors.greenAccent,
@@ -207,9 +207,9 @@ class _SpinnerWheelPageState extends State<SpinnerWheelPage>
                     const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
-                  color: Colors.pinkAccent.withValues(alpha: 0.1),
+                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
                   border: Border.all(
-                      color: Colors.pinkAccent.withValues(alpha: 0.3)),
+                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)),
                 ),
                 child:
                     Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -235,10 +235,10 @@ class _SpinnerWheelPageState extends State<SpinnerWheelPage>
                 child: ElevatedButton(
                   onPressed: _spinning ? null : _spin,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.pinkAccent,
+                    backgroundColor: Theme.of(context).colorScheme.primary,
                     foregroundColor: Colors.white,
                     disabledBackgroundColor:
-                        Colors.pinkAccent.withValues(alpha: 0.3),
+                        Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14)),
@@ -264,7 +264,7 @@ class _SpinnerWheelPageState extends State<SpinnerWheelPage>
                       controller: _textCtrl,
                       style:
                           GoogleFonts.outfit(color: Colors.white, fontSize: 13),
-                      cursorColor: Colors.pinkAccent,
+                      cursorColor: Theme.of(context).colorScheme.primary,
                       decoration: InputDecoration(
                         hintText: 'Add option...',
                         hintStyle: GoogleFonts.outfit(
@@ -288,13 +288,13 @@ class _SpinnerWheelPageState extends State<SpinnerWheelPage>
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(
-                        color: Colors.pinkAccent.withValues(alpha: 0.15),
+                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                            color: Colors.pinkAccent.withValues(alpha: 0.4)),
+                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.4)),
                       ),
-                      child: const Icon(Icons.add_rounded,
-                          color: Colors.pinkAccent, size: 20),
+                      child: Icon(Icons.add_rounded,
+                          color: Theme.of(context).colorScheme.primary, size: 20),
                     ),
                   ),
                 ]),

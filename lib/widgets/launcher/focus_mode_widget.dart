@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'launcher_widget_spacing.dart';
 
 class FocusModeWidget extends StatefulWidget {
   const FocusModeWidget({super.key});
@@ -12,7 +13,8 @@ class FocusModeWidget extends StatefulWidget {
   State<FocusModeWidget> createState() => _FocusModeWidgetState();
 }
 
-class _FocusModeWidgetState extends State<FocusModeWidget> with TickerProviderStateMixin {
+class _FocusModeWidgetState extends State<FocusModeWidget>
+    with TickerProviderStateMixin {
   bool _isActive = false;
   int _minutes = 25;
   int _remainingSeconds = 0;
@@ -22,7 +24,10 @@ class _FocusModeWidgetState extends State<FocusModeWidget> with TickerProviderSt
   @override
   void initState() {
     super.initState();
-    _pulseController = AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat(reverse: true);
+    _pulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    )..repeat(reverse: true);
   }
 
   @override
@@ -75,37 +80,78 @@ class _FocusModeWidgetState extends State<FocusModeWidget> with TickerProviderSt
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // ── Header ────────────────────────────────────────────────────
           Row(
             children: [
-              Container(
-                width: 22, height: 22,
-                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(6)),
-                child: Icon(Icons.timer_outlined, color: Colors.white.withValues(alpha: 0.9), size: 13),
+              const GlassCardHeader(
+                title: 'FOCUS MODE',
+                icon: Icons.timer_outlined,
+                accentColor: GlassAccents.purple,
               ),
-              const SizedBox(width: 8),
-              Text('FOCUS MODE', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.4), fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 2)),
               const Spacer(),
-              Switch(value: _isActive, onChanged: _toggleFocus, activeColor: GlassAccents.purple),
+              Switch(
+                value: _isActive,
+                onChanged: _toggleFocus,
+                activeColor: GlassAccents.purple,
+              ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: LauncherWidgetSpacing.medium),
+
+          // ── Active / Idle state ────────────────────────────────────────
           if (_isActive) ...[
-            Text(_timeDisplay, style: GoogleFonts.orbitron(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 4),
-            Text('$_minutes min session', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.5), fontSize: 11)),
+            Text(
+              _timeDisplay,
+              style: GoogleFonts.orbitron(
+                color: Colors.white,
+                fontSize: LauncherWidgetSpacing.fontLarge * 1.75,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: LauncherWidgetSpacing.tiny),
+            Text(
+              '$_minutes min session',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.50),
+                fontSize: LauncherWidgetSpacing.fontMedium,
+              ),
+            ),
           ] else ...[
-            Text('$_minutes min', style: GoogleFonts.orbitron(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 8),
+            Text(
+              '$_minutes min',
+              style: GoogleFonts.orbitron(
+                color: Colors.white,
+                fontSize: LauncherWidgetSpacing.fontLarge,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: LauncherWidgetSpacing.small),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _buildControlButton(Icons.remove, () => setState(() => _minutes = (_minutes - 5).clamp(5, 120))),
-                const SizedBox(width: 20),
-                _buildControlButton(Icons.add, () => setState(() => _minutes = (_minutes + 5).clamp(5, 120))),
+                _buildControlButton(
+                  Icons.remove,
+                  () => setState(
+                    () => _minutes = (_minutes - 5).clamp(5, 120),
+                  ),
+                ),
+                const SizedBox(width: LauncherWidgetSpacing.xlarge),
+                _buildControlButton(
+                  Icons.add,
+                  () => setState(
+                    () => _minutes = (_minutes + 5).clamp(5, 120),
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 4),
-            Text('Tap switch to start', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.5), fontSize: 11)),
+            const SizedBox(height: LauncherWidgetSpacing.tiny),
+            Text(
+              'Tap switch to start',
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.50),
+                fontSize: LauncherWidgetSpacing.fontMedium,
+              ),
+            ),
           ],
         ],
       ),
@@ -116,9 +162,14 @@ class _FocusModeWidgetState extends State<FocusModeWidget> with TickerProviderSt
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 32, height: 32,
-        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
-        child: Icon(icon, color: Colors.white, size: 18),
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.10),
+          borderRadius:
+              BorderRadius.circular(LauncherWidgetSpacing.radiusSmall),
+        ),
+        child: Icon(icon, color: Colors.white, size: LauncherWidgetSpacing.iconLarge),
       ),
     );
   }

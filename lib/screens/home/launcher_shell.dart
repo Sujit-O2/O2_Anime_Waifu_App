@@ -36,13 +36,25 @@ class _LauncherShellState extends State<LauncherShell> {
 
   static void _applySystemUi(int index) {
     if (index == 0) {
-      // Launcher: hide the status bar (notification bar), keep bottom bar.
-      SystemChrome.setEnabledSystemUIMode(
-        SystemUiMode.manual,
-        overlays: [SystemUiOverlay.bottom],
-      );
+      // Launcher: full immersive — hide BOTH status + navigation bars.
+      // Uses immersiveSticky so bars reappear on swipe but auto-hide again.
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+      SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarIconBrightness: Brightness.light,
+        systemStatusBarContrastEnforced: false,
+        systemNavigationBarContrastEnforced: false,
+      ));
     } else {
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+      SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: Colors.transparent,
+        systemStatusBarContrastEnforced: false,
+        systemNavigationBarContrastEnforced: false,
+      ));
     }
   }
 
@@ -103,7 +115,7 @@ class _LauncherShellState extends State<LauncherShell> {
           // Main content — Offstage keeps hidden tabs mounted (for wake word)
           // but does NOT lay them out, preventing layout cascade errors.
           Scaffold(
-            backgroundColor: const Color(0xFF05000A),
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             body: Stack(
               children: [
                 Offstage(

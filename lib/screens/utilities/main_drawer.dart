@@ -49,6 +49,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: () {
+      HapticFeedback.lightImpact();
         HapticFeedback.lightImpact();
         updateState(() => _navIndex = navIdx);
         Navigator.pop(context);
@@ -169,6 +170,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: () {
+      HapticFeedback.lightImpact();
         Navigator.pop(context);
         onTap();
       },
@@ -374,7 +376,6 @@ extension _MainDrawerExtension on _ChatHomePageState {
   }
 
 
-
   // ═══ STAT ITEM ═══
   Widget _statItem(IconData icon, String value, String label, Color color) {
     return Column(
@@ -403,7 +404,6 @@ extension _MainDrawerExtension on _ChatHomePageState {
       ],
     );
   }
-
 
 
   // ═══ HELPER METHODS FOR CUSTOM FAVORITES ═══
@@ -623,6 +623,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
       required void Function() onChanged}) {
     return GestureDetector(
       onTap: () {
+      HapticFeedback.lightImpact();
         final currentFavs = List<Map<String, dynamic>>.from(_customFavorites);
         if (isAdded) {
           currentFavs.removeWhere((f) => f['action'] == action);
@@ -677,7 +678,6 @@ extension _MainDrawerExtension on _ChatHomePageState {
     );
   }
 
-
   void _showFavoritesCustomizationDialog(BuildContext context) {
     final availableFeatures = [
       {
@@ -722,12 +722,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
         'color': '0xFF8BC34A',
         'action': 'explore'
       },
-      {
-        'name': 'Movies',
-        'icon': 'movie_rounded',
-        'color': '0xFFFF9800',
-        'action': 'web_streamers'
-      },
+
       {
         'name': 'Games',
         'icon': 'sports_esports_rounded',
@@ -913,6 +908,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
   Widget seeAllFeaturesButton() {
     return GestureDetector(
       onTap: () {
+      HapticFeedback.lightImpact();
         Navigator.pop(context);
         updateState(() => _navIndex = 2);
       },
@@ -994,10 +990,10 @@ extension _MainDrawerExtension on _ChatHomePageState {
                       children: [
                         // Static cover image to keep drawer motion smooth
                         Image.asset(
-                          'assets/gif/sidebar_top.gif',
+                          WaifuProfiles.current.sidebarTop,
                           fit: BoxFit.cover,
                           filterQuality: FilterQuality.low,
-                          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                          errorBuilder: (_, _, _) => const SizedBox.shrink(),
                         ),
 
                         // Deep Vignette + Fade to Black (seamless merge)
@@ -1073,13 +1069,13 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                             shaderCallback: (bounds) =>
                                                 LinearGradient(
                                               colors: [
-                                                Colors.white,
-                                                Colors.pink.shade200
+                                                 Colors.white,
+                                                 tokens.glowColor.withValues(alpha: 0.7)
                                               ],
                                               begin: Alignment.topLeft,
                                               end: Alignment.bottomRight,
                                             ).createShader(bounds),
-                                            child: Text('ZERO TWO',
+                                            child: Text(WaifuProfiles.current.aiLabel,
                                                 style: GoogleFonts.outfit(
                                                     color: Colors.white,
                                                     fontSize: 22,
@@ -1150,7 +1146,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                     return AnimatedContainer(
                       duration: const Duration(milliseconds: 600),
                       curve: Curves.easeOutCubic,
-                      margin: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                      margin: const EdgeInsets.fromLTRB(16, 24, 16, 0),
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(16),
@@ -1361,51 +1357,83 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                   ],
                                 ),
                               ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 6),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(20),
-                                  color: primary.withValues(alpha: 0.2),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      'v2.0.2',
+                              Row(
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 6),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(20),
+                                      color: primary.withValues(alpha: 0.2),
+                                    ),
+                                    child: Text(
+                                      AppConfig.instance.appVersion,
                                       style: GoogleFonts.jetBrainsMono(
                                         color: primary,
                                         fontSize: 10,
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
-                                    const SizedBox(width: 6),
-                                    GestureDetector(
-                                      onTap: () {
-                                        _sp.liteModeEnabled = !_liteModeEnabled;
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          SnackBar(
-                                            content: Text(_sp.liteModeEnabled
-                                                ? 'Performance Mode: ON'
-                                                : 'Performance Mode: OFF'),
-                                            duration:
-                                                const Duration(seconds: 1),
-                                          ),
-                                        );
-                                      },
-                                      child: Icon(
-                                        _liteModeEnabled
-                                            ? Icons.flash_on_rounded
-                                            : Icons.flash_off_rounded,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  GestureDetector(
+                                    onTap: () {
+      HapticFeedback.lightImpact();
+                                      _sp.liteModeEnabled = !_liteModeEnabled;
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(_sp.liteModeEnabled
+                                              ? 'Performance Mode: ON'
+                                              : 'Performance Mode: OFF'),
+                                          duration:
+                                              const Duration(seconds: 1),
+                                        ),
+                                      );
+                                    },
+                                    child: AnimatedContainer(
+                                      duration: const Duration(milliseconds: 300),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 8, vertical: 6),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(20),
                                         color: _liteModeEnabled
-                                            ? Colors.amber
-                                            : tokens.textMuted,
-                                        size: 14,
+                                            ? Colors.amber.withValues(alpha: 0.15)
+                                            : tokens.panelElevated,
+                                        border: Border.all(
+                                          color: _liteModeEnabled
+                                              ? Colors.amber.withValues(alpha: 0.3)
+                                              : Colors.transparent,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            _liteModeEnabled
+                                                ? Icons.flash_on_rounded
+                                                : Icons.flash_off_rounded,
+                                            color: _liteModeEnabled
+                                                ? Colors.amber
+                                                : tokens.textMuted,
+                                            size: 14,
+                                          ),
+                                          if (_liteModeEnabled) ...[
+                                            const SizedBox(width: 4),
+                                            Text(
+                                              'LITE',
+                                              style: GoogleFonts.jetBrainsMono(
+                                                color: Colors.amber,
+                                                fontSize: 9,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            )
+                                          ]
+                                        ],
                                       ),
                                     ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),
@@ -1434,7 +1462,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                   Icons.favorite_rounded,
                                   '${AffectionService.instance.affection}',
                                   'Love',
-                                  Colors.pinkAccent),
+                                  tokens.glowColor),
                               _statItem(
                                   Icons.local_fire_department_rounded,
                                   '${AffectionService.instance.streakDays}',
@@ -1461,15 +1489,24 @@ extension _MainDrawerExtension on _ChatHomePageState {
 
                         const SizedBox(height: 12),
 
-                        // ═══ MY PROFILE ═══
+                        // ═══ SWITCH COMPANION ═══
                         _DrawerStaggerItem(
                             index: 2,
                             child: drawerTile(
-                                'My Profile',
-                                Icons.person_rounded,
-                                Colors.pinkAccent,
-                                () => Navigator.pushNamed(
-                                    context, '/editable-profile'))),
+                                'Switch Companion',
+                                Icons.theater_comedy_rounded,
+                                Colors.cyanAccent,
+                                () async {
+                                  final newId = await Navigator.push<String>(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: (_) => const CompanionSelectionPage(isStandalone: true)),
+                                  );
+                                  if (newId != null && mounted) {
+                                    _setPersona(newId);
+                                  }
+                                },
+                                badge: WaifuProfiles.current.name)),
 
                         const SizedBox(height: 4),
                         Divider(
@@ -1493,671 +1530,6 @@ extension _MainDrawerExtension on _ChatHomePageState {
                           ),
                         ),
 
-                        // ── 💕 DAILY RITUALS ────────────────────────────────────
-                        _DrawerStaggerItem(
-                            index: 3,
-                            child: hubAccordion(
-                                'Daily Rituals',
-                                Icons.wb_sunny_rounded,
-                                Colors.pinkAccent,
-                                [
-                                  drawerTile(
-                                      'ZT Diary',
-                                      Icons.book_outlined,
-                                      Colors.pinkAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/zero-two-diary'),
-                                      badge: 'Daily'),
-                                  drawerTile(
-                                      'Love Letter',
-                                      Icons.mail_outline_rounded,
-                                      Colors.pinkAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/daily-love-letter')),
-                                  drawerTile(
-                                      'Affirmations',
-                                      Icons.self_improvement_outlined,
-                                      Colors.purpleAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/daily-affirmations')),
-                                  drawerTile(
-                                      'Quote of Day',
-                                      Icons.format_quote_outlined,
-                                      Colors.cyanAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/quote-of-day')),
-                                  drawerTile(
-                                      'Fortune Cookie',
-                                      Icons.cookie_outlined,
-                                      Colors.amberAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/fortune-cookie'),
-                                      badge: 'LUCK'),
-                                  drawerTile(
-                                      'Check-In',
-                                      Icons.check_circle_outlined,
-                                      Colors.greenAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/checkin-streak'),
-                                      badge: 'FIRE'),
-                                ],
-                                badge: 'Heart')),
-
-                        // ── 🎮 FUN & GAMES ──────────────────────────────────────
-                        _DrawerStaggerItem(
-                            index: 4,
-                            child: hubAccordion(
-                                'Fun & Games',
-                                Icons.sports_esports_rounded,
-                                Colors.greenAccent,
-                                [
-                                  drawerTile(
-                                      'Boss Battles',
-                                      Icons.security_rounded,
-                                      Colors.redAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/boss-battle'),
-                                      badge: 'NEW'),
-                                  drawerTile(
-                                      'Anime Wordle',
-                                      Icons.grid_view_rounded,
-                                      Colors.orangeAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/anime-wordle'),
-                                      badge: 'NEW'),
-                                  drawerTile(
-                                      'Gacha Cards',
-                                      Icons.card_giftcard_rounded,
-                                      Colors.purpleAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/gacha-collector'),
-                                      badge: 'NEW'),
-                                  drawerTile(
-                                      'Mini Games',
-                                      Icons.sports_esports_rounded,
-                                      Colors.greenAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/mini-games'),
-                                      badge: '8+'),
-                                  drawerTile(
-                                      'Story Mode',
-                                      Icons.book_rounded,
-                                      Colors.purpleAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/story-mode')),
-                                  drawerTile(
-                                      'Virtual Date',
-                                      Icons.favorite_outline_rounded,
-                                      Colors.redAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/virtual-date')),
-                                  drawerTile(
-                                      'Spin Wheel',
-                                      Icons.radio_button_checked_outlined,
-                                      Colors.amberAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/spinner-wheel')),
-                                  drawerTile(
-                                      'Card Battle',
-                                      Icons.style_rounded,
-                                      Colors.purpleAccent,
-                                      () => Navigator.pushNamed(
-                                          context, AppRouter.cardBattle),
-                                      badge: 'NEW'),
-                                  drawerTile(
-                                      'Rhythm Game',
-                                      Icons.music_note_rounded,
-                                      Colors.cyanAccent,
-                                      () => Navigator.pushNamed(
-                                          context, AppRouter.rhythmGame),
-                                      badge: 'NEW'),
-                                  drawerTile(
-                                      'Drawing Duel',
-                                      Icons.brush_rounded,
-                                      Colors.orangeAccent,
-                                      () => Navigator.pushNamed(
-                                          context, AppRouter.drawingDuel),
-                                      badge: 'NEW'),
-                                  drawerTile(
-                                      'Escape Room',
-                                      Icons.meeting_room_rounded,
-                                      Colors.redAccent,
-                                      () => Navigator.pushNamed(
-                                          context, AppRouter.escapeRoom),
-                                      badge: 'NEW'),
-                                  drawerTile(
-                                      'Memory Match',
-                                      Icons.grid_view_rounded,
-                                      Colors.greenAccent,
-                                      () => Navigator.pushNamed(
-                                          context, AppRouter.memoryMatch),
-                                      badge: 'NEW'),
-                                  drawerTile(
-                                      'Whack-a-Mole',
-                                      Icons.adb_rounded,
-                                      Colors.amberAccent,
-                                      () => Navigator.pushNamed(
-                                          context, AppRouter.whackAMole),
-                                      badge: 'NEW'),
-                                ],
-                                badge: 'Play')),
-
-                        // ── 🤖 AI TOOLS ──────────────────────────────────────
-                        _DrawerStaggerItem(
-                            index: 5,
-                            child: hubAccordion(
-                                'AI Tools',
-                                Icons.auto_awesome_rounded,
-                                Colors.purpleAccent,
-                                [
-                                  drawerTile(
-                                      'AI Art',
-                                      Icons.brush_rounded,
-                                      Colors.deepPurpleAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/ai-art-generator'),
-                                       badge: 'NEW'),
-                                   drawerTile(
-                                       'Writing Helper',
-                                      Icons.edit_note_rounded,
-                                      Colors.lightBlueAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/writing-helper')),
-                                  drawerTile(
-                                      'Translator',
-                                      Icons.translate_rounded,
-                                      Colors.tealAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/language-translator')),
-                                  drawerTile(
-                                      'Recipe AI',
-                                      Icons.restaurant_menu_rounded,
-                                      Colors.orangeAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/recipe-recommender')),
-                                  drawerTile(
-                                      'Life Advice',
-                                      Icons.psychology_rounded,
-                                      Colors.pinkAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/life-advice')),
-                                  drawerTile(
-                                      'Smart Reply',
-                                      Icons.quickreply_rounded,
-                                      Colors.cyanAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/smart-reply'),
-                                      badge: 'AI'),
-                                   drawerTile(
-                                       'AI Copilot',
-                                       Icons.assistant_rounded,
-                                       Colors.amberAccent,
-                                       () => Navigator.pushNamed(
-                                           context, '/ai-copilot'),
-                                       badge: 'GPT'),
-                                   drawerTile(
-                                       'Future Sim',
-                                       Icons.timeline_rounded,
-                                       Colors.purpleAccent,
-                                       () => Navigator.pushNamed(
-                                           context, '/future-simulation'),
-                                       badge: 'SIM'),
-                                   drawerTile(
-                                       'Code Generator',
-                                       Icons.code_rounded,
-                                       Colors.greenAccent,
-                                       () => Navigator.pushNamed(
-                                           context, AppRouter.codeGenerator),
-                                       badge: 'NEW'),
-                                   drawerTile(
-                                       'AI Journal',
-                                       Icons.book_rounded,
-                                       Colors.tealAccent,
-                                       () => Navigator.pushNamed(
-                                           context, AppRouter.journalingAssistant),
-                                       badge: 'NEW'),
-                                   drawerTile(
-                                       'AI Therapist',
-                                       Icons.health_and_safety_rounded,
-                                       Colors.pinkAccent,
-                                       () => Navigator.pushNamed(
-                                           context, AppRouter.aiTherapist),
-                                       badge: 'NEW'),
-                                   drawerTile(
-                                       'AI Chef',
-                                       Icons.restaurant_rounded,
-                                       Colors.orangeAccent,
-                                       () => Navigator.pushNamed(
-                                           context, AppRouter.aiChef),
-                                       badge: 'NEW'),
-                                   drawerTile(
-                                       'AI Fashion',
-                                       Icons.checkroom_rounded,
-                                       Colors.purpleAccent,
-                                       () => Navigator.pushNamed(
-                                           context, AppRouter.aiFashionStylist),
-                                       badge: 'NEW'),
-                                   drawerTile(
-                                       'Story Brancher',
-                                       Icons.account_tree_rounded,
-                                       Colors.cyanAccent,
-                                       () => Navigator.pushNamed(
-                                           context, AppRouter.storyBrancher),
-                                       badge: 'NEW'),
-                                   drawerTile(
-                                       'Meme Generator',
-                                       Icons.emoji_emotions_rounded,
-                                       Colors.yellowAccent,
-                                       () => Navigator.pushNamed(
-                                           context, AppRouter.memeGenerator),
-                                       badge: 'NEW'),
-                                   drawerTile(
-                                       'Cosplay Guide',
-                                       Icons.checkroom_rounded,
-                                       Colors.redAccent,
-                                       () => Navigator.pushNamed(
-                                           context, AppRouter.cosplayGuide),
-                                       badge: 'NEW'),
-                                   drawerTile(
-                                       'Voice Scripts',
-                                       Icons.mic_rounded,
-                                       Colors.indigoAccent,
-                                       () => Navigator.pushNamed(
-                                           context, AppRouter.voiceActingScript),
-                                       badge: 'NEW'),
-                                   drawerTile(
-                                       'Reasoning',
-                                       Icons.psychology_rounded,
-                                       Colors.deepPurpleAccent,
-                                       () => Navigator.pushNamed(
-                                           context, AppRouter.multiTurnReasoning),
-                                       badge: 'AI'),
-                                ],
-                                badge: 'AI')),
-
-                        // ── 🎬 ANIME & MEDIA ───────────────────────────────
-                        _DrawerStaggerItem(
-                            index: 6,
-                            child: hubAccordion(
-                                'Anime & Media',
-                                Icons.movie_filter_rounded,
-                                Colors.pinkAccent,
-                                [
-                                  drawerTile(
-                                      'Anime Section',
-                                      Icons.live_tv_rounded,
-                                      Colors.pinkAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/anime-section'),
-                                      badge: 'HOT'),
-                                  drawerTile(
-                                      'Manga Reader',
-                                      Icons.menu_book_rounded,
-                                      const Color(0xFFBB52FF),
-                                      () => Navigator.pushNamed(
-                                          context, '/manga-section')),
-                                  drawerTile(
-                                      'My Watchlist',
-                                      Icons.favorite_rounded,
-                                      Colors.redAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/watchlist')),
-                                  drawerTile(
-                                      'Watch History',
-                                      Icons.history_rounded,
-                                      Colors.blueAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/watch-history')),
-                                  drawerTile(
-                                      'Anime Quiz',
-                                      Icons.quiz_rounded,
-                                      Colors.amber,
-                                      () => Navigator.pushNamed(
-                                          context, '/anime-quiz'),
-                                      badge: 'PLAY'),
-                                  drawerTile(
-                                      'Anime OST',
-                                      Icons.music_note_rounded,
-                                      Colors.tealAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/anime-ost')),
-                                  drawerTile(
-                                      'Web Streamers',
-                                      Icons.travel_explore_rounded,
-                                      Colors.lightBlueAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/web-streamers-hub'),
-                                      badge: '26'),
-                                  drawerTile(
-                                      'Cloud Videos',
-                                      Icons.cloud_queue_rounded,
-                                      Colors.cyanAccent,
-                                      () => updateState(() => _navIndex = 12),
-                                      badge: 'HD'),
-                                ],
-                                badge: 'Watch')),
-
-                        // ── 💪 WELLNESS ─────────────────────────────────────────────
-                        _DrawerStaggerItem(
-                            index: 7,
-                            child: hubAccordion(
-                                'Wellness',
-                                Icons.favorite_border_rounded,
-                                Colors.greenAccent,
-                                [
-                                  drawerTile(
-                                      'Mood Tracker',
-                                      Icons.mood_rounded,
-                                      Colors.amberAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/mood-tracking')),
-                                  drawerTile(
-                                      'Habit Tracker',
-                                      Icons.track_changes_rounded,
-                                      Colors.greenAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/habit-tracker'),
-                                      badge: 'STREAK'),
-                                  drawerTile(
-                                      'Meditation',
-                                      Icons.self_improvement_rounded,
-                                      Colors.purpleAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/meditation-guide')),
-                                  drawerTile(
-                                      'Pomodoro',
-                                      Icons.timer_rounded,
-                                      Colors.redAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/study-timer'),
-                                      badge: 'FOCUS'),
-                                  drawerTile(
-                                      'Sleep Tracker',
-                                      Icons.bedtime_rounded,
-                                      Colors.indigoAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/sleep-tracking')),
-                                  drawerTile(
-                                      'Stress Check',
-                                      Icons.monitor_heart_rounded,
-                                      Colors.orangeAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/stress-detection')),
-                                  drawerTile(
-                                      'Goal Tracker',
-                                      Icons.flag_rounded,
-                                      Colors.tealAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/goal-tracker')),
-                                  drawerTile(
-                                      'Calorie Tracker',
-                                      Icons.restaurant_rounded,
-                                      Colors.orangeAccent,
-                                      () => Navigator.pushNamed(
-                                          context, AppRouter.calorieTracker),
-                                      badge: 'NEW'),
-                                  drawerTile(
-                                      'Workout Timer',
-                                      Icons.timer_rounded,
-                                      Colors.redAccent,
-                                      () => Navigator.pushNamed(
-                                          context, AppRouter.workoutTimer),
-                                      badge: 'NEW'),
-                                  drawerTile(
-                                      'Health Dashboard',
-                                      Icons.dashboard_rounded,
-                                      Colors.cyanAccent,
-                                      () => Navigator.pushNamed(
-                                          context, AppRouter.healthDashboard),
-                                      badge: 'NEW'),
-                                  drawerTile(
-                                      'Sleep Stories',
-                                      Icons.nights_stay_rounded,
-                                      Colors.indigoAccent,
-                                      () => Navigator.pushNamed(
-                                          context, AppRouter.sleepStory),
-                                      badge: 'NEW'),
-                                  drawerTile(
-                                      'Focus Timer',
-                                      Icons.timer_rounded,
-                                      Colors.greenAccent,
-                                      () => Navigator.pushNamed(
-                                          context, AppRouter.focusTimer),
-                                      badge: 'NEW'),
-                                  drawerTile(
-                                      'Habit Streak',
-                                      Icons.local_fire_department_rounded,
-                                      Colors.amberAccent,
-                                      () => Navigator.pushNamed(
-                                          context, AppRouter.habitStreak),
-                                      badge: 'NEW'),
-                                ],
-                                badge: 'Health')),
-
-                        // ── 🧠 MEMORY & AI ─────────────────────────────────────────
-                        _DrawerStaggerItem(
-                            index: 8,
-                            child: hubAccordion(
-                                'Memory & AI',
-                                Icons.psychology_alt_rounded,
-                                Colors.cyanAccent,
-                                [
-                                  drawerTile(
-                                      'Memory Vault',
-                                      Icons.lock_rounded,
-                                      Colors.cyanAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/memory-vault'),
-                                      badge: 'VAULT'),
-                                  drawerTile(
-                                      'Dream Journal',
-                                      Icons.nights_stay_rounded,
-                                      Colors.indigoAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/enhanced-dream-journal')),
-                                  drawerTile(
-                                      'Emotion Timeline',
-                                      Icons.timeline_rounded,
-                                      Colors.pinkAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/emotion-memory-timeline')),
-                                  drawerTile(
-                                      'Relationship Map',
-                                      Icons.favorite_rounded,
-                                      Colors.redAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/relationship-level-map')),
-                                  drawerTile(
-                                      'Semantic Memory',
-                                      Icons.hub_rounded,
-                                      Colors.purpleAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/semantic-memory')),
-                                  drawerTile(
-                                      'Personality',
-                                      Icons.person_pin_rounded,
-                                      Colors.amberAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/personality-evolution')),
-                                  drawerTile(
-                                      'Self Reflection',
-                                      Icons.visibility_rounded,
-                                      Colors.tealAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/self-reflection')),
-                                ],
-                                badge: 'Mind')),
-
-                        // ── 🛠️ UTILITIES ───────────────────────────────────────────
-                        _DrawerStaggerItem(
-                            index: 9,
-                            child: hubAccordion(
-                                'Utilities',
-                                Icons.build_rounded,
-                                Colors.blueAccent,
-                                [
-                                  drawerTile(
-                                      'QR Scanner',
-                                      Icons.qr_code_scanner_rounded,
-                                      Colors.greenAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/qr-scanner')),
-                                  drawerTile(
-                                      'Password Gen',
-                                      Icons.password_rounded,
-                                      Colors.redAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/password-generator'),
-                                      badge: 'SAFE'),
-                                  drawerTile(
-                                      'Bill Splitter',
-                                      Icons.calculate_rounded,
-                                      Colors.amberAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/bill-splitter')),
-                                  drawerTile(
-                                      'Countdown',
-                                      Icons.hourglass_bottom_rounded,
-                                      Colors.cyanAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/life-countdown')),
-                                  drawerTile(
-                                      'Thought Capture',
-                                      Icons.lightbulb_rounded,
-                                      Colors.yellowAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/thought-capture')),
-                                  drawerTile(
-                                      'Secret Notes',
-                                      Icons.note_alt_rounded,
-                                      Colors.purpleAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/secret-notes'),
-                                      badge: 'LOCK'),
-                                  drawerTile(
-                                      'Pinned Msgs',
-                                      Icons.push_pin_rounded,
-                                      Colors.orangeAccent,
-                                      () => Navigator.pushNamed(
-                                          context, '/pinned-messages')),
-                                   drawerTile(
-                                       'Chat Export',
-                                       Icons.ios_share_rounded,
-                                       Colors.blueAccent,
-                                       () => Navigator.pushNamed(
-                                           context, '/export-chat')),
-                                   drawerTile(
-                                       'Chat Search',
-                                       Icons.search_rounded,
-                                       Colors.tealAccent,
-                                       () => Navigator.pushNamed(
-                                           context, AppRouter.chatSearch),
-                                       badge: 'NEW'),
-                                   drawerTile(
-                                       'Export Chat',
-                                       Icons.file_download_rounded,
-                                       Colors.blueAccent,
-                                       () => Navigator.pushNamed(
-                                           context, AppRouter.exportChat),
-                                       badge: 'NEW'),
-                                   drawerTile(
-                                       'Battery Saver',
-                                       Icons.battery_saver_rounded,
-                                       Colors.greenAccent,
-                                       () => Navigator.pushNamed(
-                                           context, AppRouter.batterySaver),
-                                       badge: 'NEW'),
-                                   drawerTile(
-                                       'Streak Rewards',
-                                       Icons.local_fire_department_rounded,
-                                       Colors.amberAccent,
-                                       () => Navigator.pushNamed(
-                                           context, AppRouter.dailyStreakRewards),
-                                       badge: 'NEW'),
-                                   drawerTile(
-                                       'Mood Wallpaper',
-                                       Icons.wallpaper_rounded,
-                                       Colors.purpleAccent,
-                                       () => Navigator.pushNamed(
-                                           context, AppRouter.moodWallpaper),
-                                       badge: 'NEW'),
-                                   drawerTile(
-                                       'Life Countdown',
-                                       Icons.hourglass_bottom_rounded,
-                                       Colors.cyanAccent,
-                                       () => Navigator.pushNamed(
-                                           context, AppRouter.lifeCountdown),
-                                       badge: 'NEW'),
-                                ],
-                                badge: 'Tools')),
-
-                        // ── SOCIAL & CONNECT ───────────────────────────────────────
-                        _DrawerStaggerItem(
-                            index: 14,
-                            child: hubAccordion(
-                                'Social & Connect',
-                                Icons.people_rounded,
-                                Colors.pinkAccent,
-                                [
-                                  drawerTile(
-                                      'Chat Cards',
-                                      Icons.dashboard_rounded,
-                                      Colors.pinkAccent,
-                                      () => Navigator.pushNamed(
-                                          context, AppRouter.chatCards),
-                                      badge: 'NEW'),
-                                  drawerTile(
-                                      'Playlists',
-                                      Icons.queue_music_rounded,
-                                      Colors.purpleAccent,
-                                      () => Navigator.pushNamed(
-                                          context, AppRouter.collaborativePlaylist),
-                                      badge: 'NEW'),
-                                  drawerTile(
-                                      'AI Pen Pal',
-                                      Icons.mail_rounded,
-                                      Colors.cyanAccent,
-                                      () => Navigator.pushNamed(
-                                          context, AppRouter.aiPenPal),
-                                      badge: 'NEW'),
-                                  drawerTile(
-                                      'Love Calculator',
-                                      Icons.favorite_rounded,
-                                      Colors.redAccent,
-                                      () => Navigator.pushNamed(
-                                          context, AppRouter.loveCalculator),
-                                      badge: 'NEW'),
-                                  drawerTile(
-                                      'Subscriptions',
-                                      Icons.subscriptions_rounded,
-                                      Colors.amberAccent,
-                                      () => Navigator.pushNamed(
-                                          context, AppRouter.subscriptionTracker),
-                                      badge: 'NEW'),
-                                  drawerTile(
-                                      'Goal Board',
-                                      Icons.flag_rounded,
-                                      Colors.greenAccent,
-                                      () => Navigator.pushNamed(
-                                          context, AppRouter.goalProgressBoard),
-                                      badge: 'NEW'),
-                                  drawerTile(
-                                      'Smart Invoice',
-                                      Icons.receipt_rounded,
-                                      Colors.blueAccent,
-                                      () => Navigator.pushNamed(
-                                          context, AppRouter.smartInvoice),
-                                      badge: 'NEW'),
-                                  drawerTile(
-                                      'Split Bills',
-                                      Icons.group_rounded,
-                                      Colors.orangeAccent,
-                                      () => Navigator.pushNamed(
-                                          context, AppRouter.expenseSplit),
-                                      badge: 'NEW'),
-                                ],
-                                badge: 'Social')),
-
                         // ── ⚙️ SETTINGS ─────────────────────────────────────────
                         _DrawerStaggerItem(
                             index: 15,
@@ -2174,7 +1546,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                   drawerTile(
                                       'Themes',
                                       Icons.palette_rounded,
-                                      Colors.pinkAccent,
+                                      tokens.glowColor,
                                       () => updateState(() => _navIndex = 4)),
                                   drawerTile(
                                       'Geofence Settings',
@@ -2338,10 +1710,11 @@ class _DrawerStatusFooterState extends State<_DrawerStatusFooter>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return RepaintBoundary(
       child: AnimatedBuilder(
         animation: _glow,
-        builder: (_, __) {
+        builder: (_, _) {
           final t = _glow.value;
           return Container(
             margin: const EdgeInsets.symmetric(horizontal: 16),
@@ -2349,16 +1722,16 @@ class _DrawerStatusFooterState extends State<_DrawerStatusFooter>
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                  color: const Color(0xFFFF4FA8).withValues(alpha: 0.2)),
+                  color: tokens.glowColor.withValues(alpha: 0.2)),
               gradient: LinearGradient(
                 colors: [
-                  const Color(0xFFFF4FA8).withValues(alpha: 0.06 + 0.03 * t),
-                  const Color(0xFF9B59B6).withValues(alpha: 0.04),
+                  tokens.glowColor.withValues(alpha: 0.06 + 0.03 * t),
+                  tokens.tertiary.withValues(alpha: 0.04),
                 ],
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFFFF4FA8)
+                  color: tokens.glowColor
                       .withValues(alpha: 0.08 + 0.06 * t),
                   blurRadius: 20,
                 ),
@@ -2393,7 +1766,7 @@ class _DrawerStatusFooterState extends State<_DrawerStatusFooter>
                               fontSize: 9,
                               fontWeight: FontWeight.bold,
                               letterSpacing: 2)),
-                      Text('ZERO TWO  002',
+                      Text('${WaifuProfiles.current.aiLabel}  002',
                           style: GoogleFonts.jetBrainsMono(
                               color: Colors.white.withValues(alpha: 0.30),
                               fontSize: 8,
@@ -2403,7 +1776,7 @@ class _DrawerStatusFooterState extends State<_DrawerStatusFooter>
                 ),
                 Text('❤️ MY DARLING',
                     style: GoogleFonts.outfit(
-                        color: const Color(0xFFFF4FA8)
+                        color: tokens.glowColor
                             .withValues(alpha: 0.6 + 0.3 * t),
                         fontSize: 10,
                         fontWeight: FontWeight.w700,

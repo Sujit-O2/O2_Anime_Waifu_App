@@ -23,7 +23,6 @@ class _LifeTimelinePageState extends State<LifeTimelinePage>
   bool _loading = false;
   String _selectedFilter = 'All';
 
-  static const _bg = Color(0xFF0A0B14);
   static const _accent = Color(0xFF9C27B0);
   static const _surface = Color(0xFF151620);
 
@@ -96,10 +95,10 @@ class _LifeTimelinePageState extends State<LifeTimelinePage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text('Life Timeline', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
-        backgroundColor: _bg,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         actions: [
           Container(
@@ -142,7 +141,7 @@ class _LifeTimelinePageState extends State<LifeTimelinePage>
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: _filters.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (context, i) {
           final filter = _filters[i];
           final selected = filter == _selectedFilter;

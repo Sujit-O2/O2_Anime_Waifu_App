@@ -120,6 +120,7 @@ class _BatterySaverPageState extends State<BatterySaverPage>
   }
 
   Widget _buildHeader(AppDesignTokens tokens, ThemeData theme) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Row(
@@ -138,7 +139,8 @@ class _BatterySaverPageState extends State<BatterySaverPage>
   }
 
   Widget _buildBatteryEstimate(AppDesignTokens tokens, ThemeData theme) {
-    final color = _isLowBattery ? const Color(0xFFFF0057) : const Color(0xFF4CAF50);
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final color = _isLowBattery ? tokens.glowColor : const Color(0xFF4CAF50);
 
     return GlassCard(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -163,9 +165,10 @@ class _BatterySaverPageState extends State<BatterySaverPage>
   }
 
   Widget _buildCircularBatteryIndicator(Color color, AppDesignTokens tokens) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return AnimatedBuilder(
       animation: Listenable.merge([_glowPulseCtrl, _ringCtrl]),
-      builder: (_, __) {
+      builder: (_, _) {
         final pulseValue = _glowPulseCtrl.value;
         final glowAlpha = _isLowBattery ? 0.2 + pulseValue * 0.3 : 0.0;
 
@@ -236,6 +239,7 @@ class _BatterySaverPageState extends State<BatterySaverPage>
   }
 
   Widget _buildSettingTile(String title, String subtitle, IconData icon, bool value, Function(bool) onChanged, AppDesignTokens tokens, ThemeData theme) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return GlassCard(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -263,6 +267,7 @@ class _BatterySaverPageState extends State<BatterySaverPage>
   }
 
   Widget _buildTipsCard(AppDesignTokens tokens, ThemeData theme) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return GlassCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

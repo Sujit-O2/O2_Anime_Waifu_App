@@ -151,7 +151,7 @@ class _RealityOverlayPageState extends State<RealityOverlayPage>
 
   Widget _cameraView() => AnimatedBuilder(
     animation: _scanAnim,
-    builder: (_, __) => Container(
+    builder: (_, _) => Container(
       height: 220,
       decoration: BoxDecoration(
         color: const Color(0xFF0A0F0A),

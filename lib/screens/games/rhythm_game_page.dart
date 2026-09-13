@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/v2_upgrade_kit.dart' hide GlassCard;
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 
 class RhythmGamePage extends StatefulWidget {
@@ -31,17 +32,18 @@ class _RhythmGamePageState extends State<RhythmGamePage>
   int _level = 1;
 
   static const _lanes = 4;
-  static const _laneColors = [
-    Color(0xFFFF0057),
-    Color(0xFF2196F3),
-    Color(0xFF4CAF50),
-    Color(0xFFFFEB3B),
-  ];
   static const _laneIcons = [
     Icons.favorite,
     Icons.bolt,
     Icons.star,
     Icons.diamond,
+  ];
+
+  List<Color> _laneColors(BuildContext context) => [
+    V2Theme.primaryColorOf(context),
+    const Color(0xFF2196F3),
+    const Color(0xFF4CAF50),
+    const Color(0xFFFFEB3B),
   ];
 
   @override
@@ -137,20 +139,23 @@ class _RhythmGamePageState extends State<RhythmGamePage>
           ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
-            children: [
-              _buildHUD(tokens, theme),
-              Expanded(child: _buildLaneArea(tokens, theme)),
-              _buildHitZone(tokens, theme),
-              const SizedBox(height: 16),
-            ],
-          ),
+          child: Builder(builder: (context) {
+            final laneColors = _laneColors(context);
+            return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+              children: [
+                _buildHUD(tokens, theme, laneColors),
+                Expanded(child: _buildLaneArea(tokens, theme, laneColors)),
+                _buildHitZone(tokens, theme, laneColors),
+                const SizedBox(height: 16),
+              ],
+            );
+          }),
         ),
       ),
     );
   }
 
-  Widget _buildHUD(AppDesignTokens tokens, ThemeData theme) {
+  Widget _buildHUD(AppDesignTokens tokens, ThemeData theme, List<Color> laneColors) {
     return Padding(
       padding: const EdgeInsets.all(12),
       child: Row(
@@ -159,7 +164,7 @@ class _RhythmGamePageState extends State<RhythmGamePage>
           _hudItem('Score', '$_score', theme.colorScheme.primary, tokens),
           _hudItem('Combo', '$_combo', const Color(0xFFFFEB3B), tokens, glow: _combo >= 5),
           _hudItem('Level', '$_level', const Color(0xFF4CAF50), tokens),
-          _hudItem('Lives', '❤️' * _lives, const Color(0xFFFF0057), tokens),
+          _hudItem('Lives', '❤️' * _lives, theme.colorScheme.error, tokens),
         ],
       ),
     );
@@ -193,7 +198,7 @@ class _RhythmGamePageState extends State<RhythmGamePage>
     );
   }
 
-  Widget _buildLaneArea(AppDesignTokens tokens, ThemeData theme) {
+  Widget _buildLaneArea(AppDesignTokens tokens, ThemeData theme, List<Color> laneColors) {
     if (_gameOver) {
       return Center(
         child: GlassCard(
@@ -241,7 +246,7 @@ class _RhythmGamePageState extends State<RhythmGamePage>
                   top: y,
                   child: AnimatedBuilder(
                     animation: _noteCtrl,
-                    builder: (_, __) {
+                    builder: (_, _) {
                       note.progress += note.speed * 0.02;
                       if (note.progress > 1.0) {
                         WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -260,10 +265,10 @@ class _RhythmGamePageState extends State<RhythmGamePage>
                         height: 40,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: _laneColors[note.lane].withValues(alpha: 0.8),
+                          color: laneColors[note.lane].withValues(alpha: 0.8),
                           boxShadow: [
                             BoxShadow(
-                              color: _laneColors[note.lane].withValues(alpha: 0.4),
+                              color: laneColors[note.lane].withValues(alpha: 0.4),
                               blurRadius: 12,
                               spreadRadius: 2,
                             ),
@@ -283,7 +288,7 @@ class _RhythmGamePageState extends State<RhythmGamePage>
                   child: SizedBox(
                     width: laneWidth,
                     child: Center(
-                      child: Icon(_laneIcons[i], color: _laneColors[i].withValues(alpha: 0.4), size: 24),
+                      child: Icon(_laneIcons[i], color: laneColors[i].withValues(alpha: 0.4), size: 24),
                     ),
                   ),
                 );
@@ -313,10 +318,10 @@ class _RhythmGamePageState extends State<RhythmGamePage>
     );
   }
 
-  Widget _buildHitZone(AppDesignTokens tokens, ThemeData theme) {
+  Widget _buildHitZone(AppDesignTokens tokens, ThemeData theme, List<Color> laneColors) {
     return AnimatedBuilder(
       animation: _hitPulse,
-      builder: (_, __) => Row(
+      builder: (_, _) => Row(
         children: List.generate(_lanes, (i) {
           return Expanded(
             child: GestureDetector(
@@ -335,20 +340,20 @@ class _RhythmGamePageState extends State<RhythmGamePage>
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        _laneColors[i].withValues(alpha: 0.3),
-                        _laneColors[i].withValues(alpha: 0.1),
+                        laneColors[i].withValues(alpha: 0.3),
+                        laneColors[i].withValues(alpha: 0.1),
                       ],
                     ),
-                    border: Border.all(color: _laneColors[i].withValues(alpha: 0.5), width: 1.5),
+                    border: Border.all(color: laneColors[i].withValues(alpha: 0.5), width: 1.5),
                     boxShadow: [
                       BoxShadow(
-                        color: _laneColors[i].withValues(alpha: 0.15),
+                        color: laneColors[i].withValues(alpha: 0.15),
                         blurRadius: 8,
                         spreadRadius: 1,
                       ),
                     ],
                   ),
-                  child: Icon(_laneIcons[i], color: _laneColors[i], size: 24),
+                  child: Icon(_laneIcons[i], color: laneColors[i], size: 24),
                 ),
               ),
             ),

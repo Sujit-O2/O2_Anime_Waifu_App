@@ -7,19 +7,30 @@ import android.widget.RemoteViews
 import es.antonborri.home_widget.HomeWidgetProvider
 
 class WaifuDashboardWidgetProvider : HomeWidgetProvider() {
+    companion object {
+        private fun getCurrentWaifuName(context: Context): String {
+            return try {
+                val flutterPrefs = context.getSharedPreferences("FlutterSharedPreferences", Context.MODE_PRIVATE)
+                flutterPrefs.getString("flutter.selected_persona_v1", "Zero Two")?.replace("_", " ")
+                    ?.split(" ")?.joinToString(" ") { it.replaceFirstChar { c -> c.uppercase() } } ?: "Zero Two"
+            } catch (_: Exception) { "Zero Two" }
+        }
+    }
+
     override fun onUpdate(
         context: Context,
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray,
         widgetData: SharedPreferences,
     ) {
+        val waifuName = getCurrentWaifuName(context)
         val affectionLevel =
-            WidgetSupport.readString(widgetData.getString("affection_level", null), "Her Darling")
+            WidgetSupport.readString(widgetData.getString("affection_level", null), "Her ${waifuName}")
         val affectionProgress = widgetData.getInt("affection_progress", 0).coerceIn(0, 100)
         val latestChat =
             WidgetSupport.readString(
                 widgetData.getString("latest_chat", null),
-                "Tap to talk to me, Darling~",
+                "Tap to talk to me, ${waifuName}~",
             )
 
         for (id in appWidgetIds) {

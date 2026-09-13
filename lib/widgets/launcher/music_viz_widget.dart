@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class MusicVizWidget extends StatefulWidget {
   const MusicVizWidget({super.key});
@@ -24,11 +25,12 @@ class _MusicVizWidgetState extends State<MusicVizWidget> with SingleTickerProvid
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
         gradient: LinearGradient(
-          colors: [Colors.purple.withAlpha(50), Colors.pink.withAlpha(30)],
+          colors: [Colors.purple.withAlpha(50), tokens.glowColor.withAlpha(30)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -47,7 +49,7 @@ class _MusicVizWidgetState extends State<MusicVizWidget> with SingleTickerProvid
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
                           colors: [
-                            Colors.pink.withAlpha(100),
+                            tokens.glowColor.withAlpha(100),
                             Colors.purple.withAlpha(50),
                           ],
                         ),

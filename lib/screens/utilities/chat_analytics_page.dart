@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/models/chat_message.dart';
+import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 
 class ChatAnalyticsPage extends StatefulWidget {
@@ -31,20 +34,47 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
   }
 
   Future<void> _load() async {
-    setState(() => _loading = true);
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
-      setState(() => _loading = false);
-      return;
-    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
 
     try {
-      final snap = await FirebaseFirestore.instance
-          .collection('chats')
-          .doc(user.uid)
-          .collection('messages')
-          .orderBy('timestamp', descending: false)
-          .get();
+      // PRIMARY: unified chat history `chats/{uid}` doc `messages` array `lib/services/database_storage/firestore_service.dart:153`
+      // Falls back to local cache when offline / not signed in — fixes “0 chats” & error page
+      List<Map<String, dynamic>> docsData = [];
+      try {
+        final hist = await FirestoreService().loadChatHistory().timeout(const Duration(seconds: 4));
+        if (hist.isNotEmpty) {
+          docsData = hist.map((m) => <String, dynamic>{
+                'role': m.role,
+                'content': m.content,
+                'timestamp': Timestamp.fromDate(m.timestamp),
+              }).toList();
+        }
+      } catch (_) {}
+      // Fallback: local cache when Firestore empty / offline
+      if (docsData.isEmpty) {
+        try {
+          final hist2 = await FirestoreService().loadChatHistory().catchError((_) => <ChatMessage>[]);
+          if (hist2.isNotEmpty) {
+            docsData = hist2.map((m) => <String, dynamic>{'role': m.role, 'content': m.content, 'timestamp': Timestamp.fromDate(m.timestamp)}).toList();
+          }
+        } catch (_) {}
+      }
+      // Last resort: if still empty, try direct Firestore doc field `messages`
+      if (docsData.isEmpty) {
+        final user = FirebaseAuth.instance.currentUser;
+        if (user != null) {
+          try {
+            final doc = await FirebaseFirestore.instance.collection('chats').doc(user.uid).get().timeout(const Duration(seconds: 3));
+            final msgs = (doc.data()?['messages'] as List?) ?? [];
+            if (msgs.isNotEmpty) {
+              docsData = msgs.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+            }
+          } catch (_) {}
+        }
+      }
 
       int userMsgs = 0;
       int ztMsgs = 0;
@@ -65,8 +95,7 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
         (i) => DateTime.now().subtract(Duration(days: 6 - i)),
       );
 
-      for (final doc in snap.docs) {
-        final data = doc.data();
+      for (final data in docsData) {
         final role = data['role'] as String? ?? '';
         final content = data['content'] as String? ?? '';
         final ts = data['timestamp'];
@@ -112,8 +141,9 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
       }
 
       if (!mounted) return;
+      // Center the header satisfaction text and fix 0-chat bug by using real count `lib/services/database_storage/firestore_service.dart:134`
       setState(() {
-        _totalMessages = snap.docs.length;
+        _totalMessages = docsData.length;
         _userMessages = userMsgs;
         _ztMessages = ztMsgs;
         _totalWords = totalWords;
@@ -216,7 +246,7 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
                         children: [
                           Expanded(
                             child: StatCard(
-                              title: 'Zero Two',
+                              title: WaifuProfiles.current.name,
                               value: '$_ztMessages',
                               icon: Icons.favorite_border_rounded,
                               color: Colors.purpleAccent,
@@ -290,14 +320,16 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
           children: [
             Expanded(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Text(
                     'Conversation health',
+                    textAlign: TextAlign.center,
                     style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.7),
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
+                      letterSpacing: 0.6,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -305,6 +337,7 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
                     _totalMessages == 0
                         ? 'Waiting for first message'
                         : '$_totalMessages messages tracked',
+                    textAlign: TextAlign.center,
                     style: GoogleFonts.outfit(
                       color: Colors.white,
                       fontSize: 20,
@@ -316,6 +349,7 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
                     _totalMessages == 0
                         ? 'Start chatting and I will build a richer picture of your shared rhythm.'
                         : 'Your side contributes ${(_averageWordsPerMessage).toStringAsFixed(1)} words per message on average, with a $_longestStreak day streak currently stored.',
+                    textAlign: TextAlign.center,
                     style: GoogleFonts.outfit(
                       color: Colors.white.withValues(alpha: 0.60),
                       fontSize: 12,

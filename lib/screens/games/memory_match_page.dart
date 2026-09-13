@@ -223,7 +223,7 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
               Expanded(
                 child: AnimatedBuilder(
                   animation: _confettiCtrl,
-                  builder: (_, __) => GridView.builder(
+                  builder: (_, _) => GridView.builder(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: cols,
@@ -301,7 +301,7 @@ class _MemoryMatchPageState extends State<MemoryMatchPage>
                 if (isNew) {
                   return AnimatedBuilder(
                     animation: animation,
-                    builder: (_, __) => Transform(
+                    builder: (_, _) => Transform(
                       alignment: Alignment.center,
                       transform: Matrix4.identity()
                         ..setEntry(3, 2, 0.001)

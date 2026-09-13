@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:anime_waifu/core/constants.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/services/integrations/contacts_lookup_service.dart';
 
 class VoiceCommandEntry {
   final String rawText;
@@ -377,10 +378,22 @@ class VoiceAutomationService {
   Future<bool> _executeCall(Map<String, dynamic> params) async {
     final query = params['query'] as String? ?? '';
     if (query.isEmpty) return false;
-    final uri = query.contains(RegExp(r'\d'))
-        ? Uri.parse('tel:${Uri.encodeComponent(query)}')
-        : Uri.parse(
-            'https://www.google.com/search?q=call+${Uri.encodeComponent(query)}');
+
+    // Check if it's already a number
+    if (RegExp(r'^\+?[\d\s\-\(\)]+$').hasMatch(query)) {
+      final cleanNum = query.replaceAll(RegExp(r'[^\d\+]'), '');
+      return launchUrl(Uri.parse('tel:$cleanNum'), mode: LaunchMode.externalApplication);
+    }
+
+    // Try resolving from contacts
+    final phone = await ContactsLookupService.resolvePhoneNumber(query);
+    if (phone != null && phone.isNotEmpty) {
+      final cleanNum = phone.replaceAll(RegExp(r'[^\d\+]'), '');
+      return launchUrl(Uri.parse('tel:$cleanNum'), mode: LaunchMode.externalApplication);
+    }
+
+    // Fallback to web search
+    final uri = Uri.parse('https://www.google.com/search?q=call+${Uri.encodeComponent(query)}');
     return launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
@@ -388,8 +401,29 @@ class VoiceAutomationService {
     final recipient = params['recipient'] as String? ?? '';
     final body = params['body'] as String? ?? '';
     if (recipient.isEmpty) return false;
-    final uri = Uri.parse(
-        'https://wa.me/?text=${Uri.encodeComponent('$body - for $recipient')}');
+
+    // Try resolving from contacts
+    final phone = await ContactsLookupService.resolvePhoneNumber(recipient);
+    
+    if (phone != null && phone.isNotEmpty) {
+      final cleanNum = phone.replaceAll(RegExp(r'[^\d\+]'), '');
+      // If we found a number, open WhatsApp with that number pre-filled
+      final uri = Uri.parse('https://wa.me/$cleanNum?text=${Uri.encodeComponent(body)}');
+      try {
+        if (await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+            return true;
+        }
+      } catch (e) {
+        if (kDebugMode) debugPrint('[VoiceAutomation] WhatsApp launch failed: $e');
+      }
+      
+      // Fallback to regular SMS
+      final smsUri = Uri.parse('sms:$cleanNum?body=${Uri.encodeComponent(body)}');
+      return launchUrl(smsUri, mode: LaunchMode.externalApplication);
+    }
+
+    // Fallback if no contact found
+    final uri = Uri.parse('https://wa.me/?text=${Uri.encodeComponent('$body - for $recipient')}');
     return launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 

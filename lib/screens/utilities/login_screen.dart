@@ -1,9 +1,12 @@
+import 'package:anime_waifu/core/app_config.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class LoginScreen extends StatefulWidget {
   final VoidCallback? onDone;
@@ -139,6 +142,7 @@ class _LoginScreenState extends State<LoginScreen>
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
 
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
@@ -157,10 +161,10 @@ class _LoginScreenState extends State<LoginScreen>
                   opacity: _heroFade,
                   child: SizedBox.expand(
                     child: Image.asset(
-                      'assets/img/z2s.jpg',
+                      WaifuProfiles.current.avatar,
                       fit: BoxFit.cover,
                       alignment: Alignment.topCenter,
-                      errorBuilder: (_, __, ___) => Container(
+                      errorBuilder: (_, _, _) => Container(
                         decoration: const BoxDecoration(
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
@@ -193,11 +197,11 @@ class _LoginScreenState extends State<LoginScreen>
                 // ── Glow orbs ───────────────────────────────────────
                 AnimatedBuilder(
                   animation: _pulse,
-                  builder: (_, __) => Stack(children: [
+                  builder: (_, _) => Stack(children: [
                     Positioned(
                       top: size.height * 0.28,
                       left: -40,
-                      child: _glowOrb(const Color(0xFFFF0057), 200, _pulse.value * 0.18),
+                      child: _glowOrb(tokens.glowColor, 200, _pulse.value * 0.18),
                     ),
                     Positioned(
                       top: size.height * 0.18,
@@ -207,7 +211,7 @@ class _LoginScreenState extends State<LoginScreen>
                     Positioned(
                       top: size.height * 0.35,
                       right: size.width * 0.15,
-                      child: _glowOrb(const Color(0xFFAA00FF), 100, _pulse.value * 0.10),
+                      child: _glowOrb(tokens.tertiary, 100, _pulse.value * 0.10),
                     ),
                   ]),
                 ),
@@ -261,8 +265,8 @@ class _LoginScreenState extends State<LoginScreen>
                               child: child,
                             ),
                             child: ShaderMask(
-                              shaderCallback: (b) => const LinearGradient(
-                                colors: [Color(0xFFFF0057), Color(0xFFFF6BA8), Color(0xFFAA00FF)],
+                              shaderCallback: (b) => LinearGradient(
+                                colors: [tokens.glowColor, const Color(0xFFFF6BA8), tokens.tertiary],
                               ).createShader(b),
                               child: Text(
                                 '02',
@@ -339,7 +343,9 @@ class _LoginScreenState extends State<LoginScreen>
         ),
       );
 
-  Widget _featurePill(IconData icon, String text) => Container(
+  Widget _featurePill(IconData icon, String text) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    return Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
@@ -349,7 +355,7 @@ class _LoginScreenState extends State<LoginScreen>
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 13, color: const Color(0xFFFF0057).withValues(alpha: 0.7)),
+            Icon(icon, size: 13, color: tokens.glowColor.withValues(alpha: 0.7)),
             const SizedBox(width: 6),
             Text(text, style: GoogleFonts.outfit(
               color: Colors.white.withValues(alpha: 0.4),
@@ -359,8 +365,10 @@ class _LoginScreenState extends State<LoginScreen>
           ],
         ),
       );
+  }
 
   Widget _buildCard(Size size) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(36)),
       child: BackdropFilter(
@@ -372,7 +380,7 @@ class _LoginScreenState extends State<LoginScreen>
               end: Alignment.bottomRight,
               colors: [
                 const Color(0xFF1A0025).withValues(alpha: 0.92),
-                const Color(0xFF0D0018).withValues(alpha: 0.96),
+                Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.96),
               ],
             ),
             border: const Border(
@@ -407,10 +415,10 @@ class _LoginScreenState extends State<LoginScreen>
                       width: 4, height: 28,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(2),
-                        gradient: const LinearGradient(
+                        gradient: LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color(0xFFFF0057), Color(0xFFAA00FF)],
+                          colors: [tokens.glowColor, tokens.tertiary],
                         ),
                       ),
                     ),
@@ -473,7 +481,7 @@ class _LoginScreenState extends State<LoginScreen>
                         padding: const EdgeInsets.only(top: 8),
                         child: Text('Forgot password?',
                             style: GoogleFonts.outfit(
-                              color: const Color(0xFFFF0057).withValues(alpha: 0.7),
+                              color: tokens.glowColor.withValues(alpha: 0.7),
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
                             )),
@@ -513,8 +521,8 @@ class _LoginScreenState extends State<LoginScreen>
                                   : "Don't have an account? "),
                           TextSpan(
                             text: _isSignUp ? 'Sign In' : 'Sign Up',
-                            style: const TextStyle(
-                              color: Color(0xFFFF0057),
+                            style: TextStyle(
+                              color: tokens.glowColor,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -526,7 +534,7 @@ class _LoginScreenState extends State<LoginScreen>
 
                 const SizedBox(height: 20),
                 Center(
-                  child: Text('v2.0.2 · Zero Two',
+                  child: Text('${AppConfig.instance.appVersion} · Zero Two',
                       style: GoogleFonts.jetBrainsMono(
                         color: Colors.white.withValues(alpha: 0.12),
                         fontSize: 9,
@@ -549,6 +557,7 @@ class _LoginScreenState extends State<LoginScreen>
     Widget? suffix,
     TextInputType? keyboardType,
   }) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
@@ -560,13 +569,13 @@ class _LoginScreenState extends State<LoginScreen>
         obscureText: obscure,
         keyboardType: keyboardType,
         style: GoogleFonts.outfit(color: Colors.white, fontSize: 14),
-        cursorColor: const Color(0xFFFF0057),
+        cursorColor: tokens.glowColor,
         decoration: InputDecoration(
           hintText: hint,
           hintStyle: GoogleFonts.outfit(
               color: Colors.white.withValues(alpha: 0.22), fontSize: 14),
           prefixIcon: Icon(icon,
-              color: const Color(0xFFFF0057).withValues(alpha: 0.7), size: 20),
+              color: tokens.glowColor.withValues(alpha: 0.7), size: 20),
           suffixIcon: suffix != null
               ? Padding(padding: const EdgeInsets.only(right: 12), child: suffix)
               : null,
@@ -598,17 +607,19 @@ class _LoginScreenState extends State<LoginScreen>
         ]),
       );
 
-  Widget _primaryButton(String label, VoidCallback onTap) => SizedBox(
+  Widget _primaryButton(String label, VoidCallback onTap) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    return SizedBox(
         width: double.infinity,
         height: 56,
         child: DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
-            gradient: const LinearGradient(
-                colors: [Color(0xFFFF0057), Color(0xFFAA00FF)]),
+            gradient: LinearGradient(
+                colors: [tokens.glowColor, tokens.tertiary]),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFFF0057).withValues(alpha: 0.4),
+                color: tokens.glowColor.withValues(alpha: 0.4),
                 blurRadius: 24,
                 offset: const Offset(0, 8),
                 spreadRadius: -4,
@@ -637,4 +648,5 @@ class _LoginScreenState extends State<LoginScreen>
           ),
         ),
       );
+  }
 }

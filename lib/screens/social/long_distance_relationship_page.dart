@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/services/social/long_distance_relationship_service.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class LongDistanceRelationshipPage extends StatefulWidget {
   const LongDistanceRelationshipPage({super.key});
@@ -244,6 +245,7 @@ class _LongDistanceRelationshipPageState extends State<LongDistanceRelationshipP
   }
 
   Widget _buildIdeasTab() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -258,7 +260,7 @@ class _LongDistanceRelationshipPageState extends State<LongDistanceRelationshipP
           ),
           const SizedBox(height: 16),
           Card(
-            color: Colors.pink.shade50,
+            color: tokens.panelMuted,
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Text(_service.getLongDistanceTips()),

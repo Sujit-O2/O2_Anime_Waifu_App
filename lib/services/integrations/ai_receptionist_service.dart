@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -31,8 +32,8 @@ class AiReceptionistService {
   static const _prefTransferred = 'ai_receptionist_transferred_v1';
   static const _prefMessages = 'ai_receptionist_messages_v1';
 
-  static const _systemPrompt = '''
-You are the AI receptionist for "Zero Two", a personal assistant app. A caller is
+  static final _systemPrompt = '''
+You are the AI receptionist for "${WaifuProfiles.current.name}", a personal assistant app. A caller is
 on a phone call that you (the app) auto-answered. Be concise, warm, and natural.
 - Greet briefly, then ask how you can help.
 - You can: answer FAQs, create reminders/tasks, take a message, check basics.
@@ -40,8 +41,8 @@ on a phone call that you (the app) auto-answered. Be concise, warm, and natural.
 - If the caller asks for a human or something you cannot do, say you will transfer the call.
 Never mention you are a text AI.''';
 
-  static const _greeting =
-      "Hello, you've reached Zero Two's assistant. How can I help you today?";
+  static final _greeting =
+      "Hello, you've reached ${WaifuProfiles.current.name}'s assistant. How can I help you today?";
 
   bool _enabled = false;
   bool get enabled => _enabled;

@@ -10,6 +10,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:glassmorphism/glassmorphism.dart';
 import 'package:intl/intl.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class BudgetCoachPage extends StatefulWidget {
   const BudgetCoachPage({super.key});
@@ -307,6 +308,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
     final expenses = _service.getTotalExpenses();
     final savings = income - expenses;
     final spending = _service.getSpendingByCategory();
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 140, 20, 40),
@@ -315,7 +317,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
         const SizedBox(height: 32),
         _buildQuickActions(),
         const SizedBox(height: 32),
-        _buildChartSection(spending, expenses),
+        _buildChartSection(spending, expenses, tokens),
         const SizedBox(height: 32),
         _buildRecommendations(),
       ],
@@ -440,7 +442,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
     );
   }
 
-  Widget _buildChartSection(Map<String, double> spending, double totalExp) {
+  Widget _buildChartSection(Map<String, double> spending, double totalExp, AppDesignTokens tokens) {
     if (spending.isEmpty) return const SizedBox.shrink();
 
     return Column(
@@ -475,7 +477,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
                     centerSpaceRadius: 45,
                     sections: spending.entries.map((e) {
                       return PieChartSectionData(
-                        color: _getCatColor(e.key),
+                        color: _getCatColor(e.key, tokens),
                         value: e.value,
                         title: '',
                         radius: 50,
@@ -501,7 +503,7 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
                                 width: 8,
                                 height: 8,
                                 decoration: BoxDecoration(
-                                    color: _getCatColor(e.key),
+                        color: _getCatColor(e.key, tokens),
                                     shape: BoxShape.circle)),
                             const SizedBox(width: 10),
                             Expanded(
@@ -927,10 +929,10 @@ class _BudgetCoachPageState extends State<BudgetCoachPage>
     );
   }
 
-  Color _getCatColor(String cat) {
+  Color _getCatColor(String cat, AppDesignTokens tokens) {
     switch (cat.toLowerCase()) {
       case 'shopping':
-        return Colors.pinkAccent;
+        return tokens.glowColor;
       case 'food':
         return Colors.orangeAccent;
       case 'transport':

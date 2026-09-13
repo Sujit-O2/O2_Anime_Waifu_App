@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:math';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// AI Tarot Reading — Zero Two draws 3 cards and gives a personal reading.
 class TarotReadingPage extends StatefulWidget {
@@ -86,6 +87,7 @@ class _TarotReadingPageState extends State<TarotReadingPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final drawnCards = _drawn;
     final reading = drawnCards == null
         ? ''
@@ -261,10 +263,10 @@ class _TarotReadingPageState extends State<TarotReadingPage>
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.pinkAccent.withValues(alpha: 0.1),
+                color: tokens.glowColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                    color: Colors.pinkAccent.withValues(alpha: 0.3)),
+                    color: tokens.glowColor.withValues(alpha: 0.3)),
               ),
               child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,

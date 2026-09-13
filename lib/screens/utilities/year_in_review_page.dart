@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class YearInReviewPage extends StatefulWidget {
   const YearInReviewPage({super.key});
@@ -28,51 +30,45 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
   }
 
   Future<void> _load() async {
-    final user = FirebaseAuth.instance.currentUser;
     final aff = AffectionService.instance;
     _totalXP = aff.points;
     _currentStreak = aff.streakDays;
     _levelName = aff.levelName;
 
+    try {
+      final year = DateTime.now().year;
+      final start = DateTime(year, 1, 1);
+      // FIX: `chats/{uid}/messages` subcollection never written — real history is `chats/{uid}` doc `messages` array `lib/services/database_storage/firestore_service.dart:153`
+      final hist = await FirestoreService().loadChatHistory().timeout(const Duration(seconds: 3));
+      if (hist.isNotEmpty) {
+        _totalMessages = hist.where((m) => m.timestamp.isAfter(start) || m.timestamp.isAtSameMomentAs(start)).length;
+        if (_totalMessages == 0) _totalMessages = hist.length;
+      } else {
+        _totalMessages = 0;
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('[YearInReview] hist load failed: $e');
+    }
+
+    final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
       try {
-        final year = DateTime.now().year;
-        final start = DateTime(year, 1, 1);
-        final msgSnap = await FirebaseFirestore.instance
-            .collection('chats')
-            .doc(user.uid)
-            .collection('messages')
-            .where('timestamp',
-                isGreaterThanOrEqualTo: Timestamp.fromDate(start))
-            .get();
-        _totalMessages = msgSnap.docs.length;
-
         if (!mounted) return;
-        final achSnap = await FirebaseFirestore.instance
-            .collection('achievements')
-            .doc(user.uid)
-            .get();
+        final achSnap = await FirebaseFirestore.instance.collection('achievements').doc(user.uid).get();
         if (achSnap.exists) {
           final unlocked = (achSnap.data()?['unlocked'] as List?)?.length ?? 0;
           _achievementsUnlocked = unlocked;
         }
-
         if (!mounted) return;
-        final profile = await FirebaseFirestore.instance
-            .collection('profiles')
-            .doc(user.uid)
-            .get();
+        final profile = await FirebaseFirestore.instance.collection('profiles').doc(user.uid).get();
         if (profile.exists && profile.data()?['anniversaryDate'] != null) {
-          _anniversaryDate =
-              DateTime.tryParse(profile['anniversaryDate']?.toString() ?? '');
-          if (_anniversaryDate != null) {
-            _daysTogether = DateTime.now().difference(_anniversaryDate!).inDays;
-          }
-        }      } catch (e) {
+          _anniversaryDate = DateTime.tryParse(profile['anniversaryDate']?.toString() ?? '');
+          if (_anniversaryDate != null) _daysTogether = DateTime.now().difference(_anniversaryDate!).inDays;
+        }
+      } catch (e) {
         if (kDebugMode) debugPrint('[YearInReview] Load failed: $e');
       }
     }
-
 
     if (!mounted) return;
     setState(() => _loading = false);
@@ -80,6 +76,7 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final year = DateTime.now().year;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -98,8 +95,8 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
         centerTitle: true,
       ),
       body: _loading
-          ? const Center(
-              child: CircularProgressIndicator(color: Colors.pinkAccent))
+          ? Center(
+              child: CircularProgressIndicator(color: tokens.glowColor))
           : SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: Column(children: [
@@ -119,7 +116,7 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
                       end: Alignment.bottomRight,
                     ),
                     border: Border.all(
-                        color: Colors.pinkAccent.withValues(alpha: 0.3)),
+                        color: tokens.glowColor.withValues(alpha: 0.3)),
                   ),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                     const Text('🌸', style: TextStyle(fontSize: 48)),
@@ -141,7 +138,7 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
 
                 // Stats grid
                 _bigStat('💬', '$_totalMessages', 'Messages sent in $year',
-                    Colors.pinkAccent),
+                    tokens.glowColor),
                 const SizedBox(height: 10),
                 _bigStat(
                     '⭐', '$_totalXP', 'Total XP earned', Colors.amberAccent),
@@ -193,9 +190,9 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(18),
-                    color: Colors.pinkAccent.withValues(alpha: 0.06),
+                    color: tokens.glowColor.withValues(alpha: 0.06),
                     border: Border.all(
-                        color: Colors.pinkAccent.withValues(alpha: 0.2)),
+                        color: tokens.glowColor.withValues(alpha: 0.2)),
                   ),
                   child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -205,7 +202,7 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
                           const SizedBox(width: 8),
                           Text('Zero Two says…',
                               style: GoogleFonts.outfit(
-                                  color: Colors.pinkAccent,
+                                  color: tokens.glowColor,
                                   fontWeight: FontWeight.bold)),
                         ]),
                         const SizedBox(height: 10),

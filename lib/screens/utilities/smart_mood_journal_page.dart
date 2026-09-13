@@ -217,7 +217,7 @@ class _SmartMoodJournalPageState extends State<SmartMoodJournalPage>
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       sliver: SliverList.separated(
                         itemCount: _entries.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 8),
+                        separatorBuilder: (_, _) => const SizedBox(height: 8),
                         itemBuilder: (_, i) => _buildEntryCard(_entries[i]),
                       ),
                     ),

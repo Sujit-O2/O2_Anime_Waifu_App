@@ -155,6 +155,7 @@ class _HabitStreakPageState extends State<HabitStreakPage>
   }
 
   Widget _buildHeader(AppDesignTokens tokens, ThemeData theme) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final completed = _habits.where((h) => h['completedToday'] == true).length;
     return Padding(
       padding: const EdgeInsets.all(16),
@@ -181,7 +182,7 @@ class _HabitStreakPageState extends State<HabitStreakPage>
     final totalStreak = _habits.fold(0, (sum, h) => sum + (h['streak'] as int));
     return AnimatedBuilder(
       animation: _shimmerCtrl,
-      builder: (_, __) {
+      builder: (_, _) {
         return GlassCard(
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           child: Container(
@@ -212,6 +213,7 @@ class _HabitStreakPageState extends State<HabitStreakPage>
   }
 
   Widget _sumItem(String emoji, String value, String label, AppDesignTokens tokens) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Column(children: [
       Text(emoji, style: const TextStyle(fontSize: 18)),
       Text(value, style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 18, fontWeight: FontWeight.w800)),
@@ -220,6 +222,7 @@ class _HabitStreakPageState extends State<HabitStreakPage>
   }
 
   Widget _buildInput(AppDesignTokens tokens, ThemeData theme) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Row(
@@ -243,6 +246,7 @@ class _HabitStreakPageState extends State<HabitStreakPage>
   }
 
   Widget _buildHabitList(AppDesignTokens tokens, ThemeData theme) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     if (_habits.isEmpty) {
       return Center(child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
         Icon(Icons.track_changes, size: 48, color: tokens.textMuted),
@@ -264,7 +268,7 @@ class _HabitStreakPageState extends State<HabitStreakPage>
         return Dismissible(
           key: Key('$i'),
           onDismissed: (_) => _deleteHabit(i),
-          background: Container(alignment: Alignment.centerRight, padding: const EdgeInsets.only(right: 20), decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: const Color(0xFFFF0057).withValues(alpha: 0.2)), child: const Icon(Icons.delete, color: Color(0xFFFF0057))),
+          background: Container(alignment: Alignment.centerRight, padding: const EdgeInsets.only(right: 20), decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: tokens.glowColor.withValues(alpha: 0.2)), child: Icon(Icons.delete, color: tokens.glowColor)),
           child: GlassCard(
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(14),
@@ -291,6 +295,7 @@ class _HabitStreakPageState extends State<HabitStreakPage>
   }
 
   Widget _buildCheckButton(int idx, Map<String, dynamic> h, Color color, bool done, AppDesignTokens tokens) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final checkCtrl = _getCheckCtrl(idx);
     return GestureDetector(
       onTap: () => _toggleHabit(idx),

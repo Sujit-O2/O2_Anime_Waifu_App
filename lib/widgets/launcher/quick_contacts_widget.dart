@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:anime_waifu/widgets/launcher/launcher_widget_spacing.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// QuickContactsWidget — User-managed favorite contacts with add/remove.
@@ -31,39 +32,25 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
             children: [
               Row(
                 children: [
-                  Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE11D48).withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Icon(
-                      Icons.people_rounded,
-                      color: const Color(0xFFE11D48).withValues(alpha: 0.8),
-                      size: 13,
+                  const Expanded(
+                    child: GlassCardHeader(
+                      title: 'CONTACTS',
+                      icon: Icons.people_rounded,
+                      accentColor: GlassAccents.pink,
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'CONTACTS',
-                    style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.4),
-                      fontSize: 9,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 2,
-                    ),
-                  ),
-                  const Spacer(),
                   GestureDetector(
                     onTap: () => _showAddContactDialog(context, sp),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: LauncherWidgetSpacing.small,
+                        vertical: LauncherWidgetSpacing.tiny,
+                      ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE11D48).withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(8),
+                        color: GlassAccents.pink.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusSmall),
                         border: Border.all(
-                          color: const Color(0xFFE11D48).withValues(alpha: 0.2),
+                          color: GlassAccents.pink.withValues(alpha: 0.2),
                           width: 0.5,
                         ),
                       ),
@@ -71,14 +58,14 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(Icons.add_rounded,
-                              color: const Color(0xFFE11D48).withValues(alpha: 0.8),
-                              size: 12),
-                          const SizedBox(width: 3),
+                              color: GlassAccents.pink.withValues(alpha: 0.8),
+                              size: LauncherWidgetSpacing.iconSmall),
+                          const SizedBox(width: LauncherWidgetSpacing.tiny),
                           Text(
                             'ADD',
                             style: GoogleFonts.outfit(
-                              color: const Color(0xFFE11D48).withValues(alpha: 0.8),
-                              fontSize: 8,
+                              color: GlassAccents.pink.withValues(alpha: 0.8),
+                              fontSize: LauncherWidgetSpacing.fontTiny,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 1,
                             ),
@@ -89,7 +76,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
               if (contacts.isEmpty)
                 _buildEmptyState(context)
               else
@@ -109,7 +96,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
       ),
       child: Center(
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16),
+          padding: const EdgeInsets.symmetric(vertical: LauncherWidgetSpacing.large),
           child: Column(
             children: [
               Icon(
@@ -117,21 +104,21 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
                 color: Colors.white.withValues(alpha: 0.15),
                 size: 28,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: LauncherWidgetSpacing.small),
               Text(
                 'No contacts yet',
                 style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.25),
-                  fontSize: 12,
+                  fontSize: LauncherWidgetSpacing.fontBody,
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: LauncherWidgetSpacing.tiny),
               Text(
                 'Tap + to add your first contact',
                 style: GoogleFonts.outfit(
                   color: Colors.white.withValues(alpha: 0.15),
-                  fontSize: 10,
+                  fontSize: LauncherWidgetSpacing.fontSmall,
                 ),
               ),
             ],
@@ -146,9 +133,14 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
     SettingsProvider sp,
     List<Map<String, dynamic>> contacts,
   ) {
+    // Avatar size: iconContainerLarge + 12 = 48dp — matches date widget icon block
+    const double avatarSize = LauncherWidgetSpacing.iconContainerLarge + 12;
+    // Label width: avatar + a little breathing room
+    const double labelWidth = avatarSize + 12;
+
     return Wrap(
-      spacing: 16,
-      runSpacing: 12,
+      spacing: LauncherWidgetSpacing.medium,
+      runSpacing: LauncherWidgetSpacing.medium,
       alignment: WrapAlignment.center,
       children: List.generate(contacts.length.clamp(0, 8), (i) {
         final contact = contacts[i];
@@ -162,8 +154,8 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 48,
-                height: 48,
+                width: avatarSize,
+                height: avatarSize,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
@@ -181,7 +173,7 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
                   boxShadow: [
                     BoxShadow(
                       color: color.withValues(alpha: 0.12),
-                      blurRadius: 12,
+                      blurRadius: LauncherWidgetSpacing.large - 4,
                       spreadRadius: -2,
                     ),
                   ],
@@ -191,20 +183,20 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
                     name.isNotEmpty ? name[0].toUpperCase() : '?',
                     style: GoogleFonts.outfit(
                       color: color,
-                      fontSize: 20,
+                      fontSize: LauncherWidgetSpacing.fontLarge + 4,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: LauncherWidgetSpacing.small),
               SizedBox(
-                width: 60,
+                width: labelWidth,
                 child: Text(
                   name.length > 8 ? '${name.substring(0, 8)}…' : name,
                   style: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.5),
-                    fontSize: 10,
+                    fontSize: LauncherWidgetSpacing.fontSmall,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -728,8 +720,8 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 48,
-            height: 48,
+            width: LauncherWidgetSpacing.iconContainerLarge + 12,
+            height: LauncherWidgetSpacing.iconContainerLarge + 12,
             decoration: BoxDecoration(
               color: color.withValues(alpha: 0.12),
               shape: BoxShape.circle,
@@ -738,14 +730,14 @@ class _QuickContactsWidgetState extends State<QuickContactsWidget> {
                 width: 0.8,
               ),
             ),
-            child: Icon(icon, color: color, size: 22),
+            child: Icon(icon, color: color, size: LauncherWidgetSpacing.iconLarge + 2),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: LauncherWidgetSpacing.small - 2),
           Text(
             label,
             style: GoogleFonts.outfit(
               color: Colors.white.withValues(alpha: 0.6),
-              fontSize: 11,
+              fontSize: LauncherWidgetSpacing.fontSmall,
             ),
           ),
         ],

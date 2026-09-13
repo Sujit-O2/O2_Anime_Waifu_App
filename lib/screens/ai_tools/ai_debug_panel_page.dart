@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
 
@@ -282,6 +284,7 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
@@ -290,10 +293,10 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
             child: Opacity(
               opacity: 0.10,
               child: Image.asset(
-                'assets/gif/debug_area.gif',
+                WaifuProfiles.current.debugGif,
                 fit: BoxFit.cover,
                 filterQuality: FilterQuality.low,
-                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
               ),
             ),
           ),
@@ -356,8 +359,8 @@ class _AiDebugPanelPageState extends State<AiDebugPanelPage>
                   indicatorSize: TabBarIndicatorSize.tab,
                   dividerColor: Colors.transparent,
                   indicator: BoxDecoration(
-                      gradient: const LinearGradient(
-                          colors: [Colors.purple, Colors.pink]),
+                      gradient: LinearGradient(
+                          colors: [Colors.purple, tokens.glowColor]),
                       borderRadius: BorderRadius.circular(14)),
                   labelColor: Colors.white,
                   unselectedLabelColor: Colors.white.withValues(alpha: 0.54),

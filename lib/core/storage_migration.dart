@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 // TODO(#299) SharedPreferences overuse — large JSON blobs exceed 1 MB Android limit.
 // This file is the迁移 (migration) stub that documents and stages the move to SQLite.
 // Currently many services store unbounded JSON via PrefsCache/SharedPreferences:
@@ -43,7 +44,7 @@ class StorageMigration {
   static Future<bool> migrateIfNeeded(String prefsKey) async {
     // Stub — logs and returns not-migrated.
     // ignore: avoid_print
-    print('[StorageMigration] stub: check $prefsKey (SQLite migration planned for #299)');
+    debugPrint('[StorageMigration] stub: check $prefsKey (SQLite migration planned for #299)');
     return false;
   }
 
@@ -59,7 +60,7 @@ class StorageMigration {
       // Use AppLogger in real code; keep print so stub has no extra deps.
       // TODO(#299) replace with AppLogger.warning and schedule SQLite migration.
       // ignore: avoid_print
-      print('[StorageMigration] WARNING: $key JSON ${json.length} bytes exceeds soft cap — migrate to SQLite (#299)');
+      debugPrint('[StorageMigration] WARNING: $key JSON ${json.length} bytes exceeds soft cap — migrate to SQLite (#299)');
     }
   }
 }

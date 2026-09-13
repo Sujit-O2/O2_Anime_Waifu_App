@@ -127,7 +127,7 @@ class _HealthDashboardPageState extends State<HealthDashboardPage>
     final moodScore = _mood >= 0 ? 25.0 : 0.0;
     final total = (waterScore + sleepScore + stepsScore + moodScore).round();
 
-    final scoreColor = total > 70 ? const Color(0xFF4CAF50) : total > 40 ? const Color(0xFFFFEB3B) : const Color(0xFFFF0057);
+    final scoreColor = total > 70 ? const Color(0xFF4CAF50) : total > 40 ? const Color(0xFFFFEB3B) : theme.colorScheme.primary;
 
     return GlassCard(
       glow: true,
@@ -138,7 +138,7 @@ class _HealthDashboardPageState extends State<HealthDashboardPage>
           const SizedBox(height: 8),
           AnimatedBuilder(
             animation: _scoreAnimCtrl,
-            builder: (_, __) {
+            builder: (_, _) {
               final animProgress = Curves.easeOutCubic.transform(_scoreAnimCtrl.value);
               return SizedBox(
                 width: 110,
@@ -370,7 +370,7 @@ class _HealthDashboardPageState extends State<HealthDashboardPage>
             divisions: 20,
             onChanged: (v) => setState(() => _stress = v),
             onChangeEnd: (_) => _saveData(),
-            activeColor: _stress < 30 ? const Color(0xFF4CAF50) : _stress < 60 ? const Color(0xFFFFEB3B) : const Color(0xFFFF0057),
+            activeColor: _stress < 30 ? const Color(0xFF4CAF50) : _stress < 60 ? const Color(0xFFFFEB3B) : theme.colorScheme.primary,
           ),
         ],
       ),

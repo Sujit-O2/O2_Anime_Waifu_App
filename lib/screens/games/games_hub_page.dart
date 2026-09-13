@@ -13,6 +13,7 @@ import 'package:anime_waifu/screens/games/block_blast_page.dart';
 import 'package:anime_waifu/screens/games/block_breaker_page.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 class GamesHubPage extends StatefulWidget {
   const GamesHubPage({super.key});
@@ -64,6 +65,7 @@ class _GamesHubPageState extends State<GamesHubPage> {
 
   @override
   Widget build(BuildContext context) {
+    final primary = V2Theme.primaryColorOf(context);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
@@ -79,7 +81,7 @@ class _GamesHubPageState extends State<GamesHubPage> {
         body: Stack(children: [
           GameBackdrop(
               asset: _bannerAsset,
-              glowColor: Colors.pinkAccent,
+              glowColor: primary,
               surfaceTint: Theme.of(context).scaffoldBackgroundColor),
           CustomScrollView(physics: const BouncingScrollPhysics(), slivers: [
             SliverAppBar(
@@ -116,15 +118,15 @@ class _GamesHubPageState extends State<GamesHubPage> {
                             horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
                           gradient: LinearGradient(colors: [
-                            Colors.pinkAccent.withValues(alpha: 0.2),
+                            primary.withValues(alpha: 0.2),
                             Colors.purpleAccent.withValues(alpha: 0.15)
                           ]),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                              color: Colors.pinkAccent.withValues(alpha: 0.3),
+                              color: primary.withValues(alpha: 0.3),
                               width: 1),
                         ),
-                        child: Text('🎮 ZERO TWO ARCADE',
+                        child: Text('🎮 ${WaifuProfiles.current.name.toUpperCase()} ARCADE',
                             style: GoogleFonts.outfit(
                                 color: Colors.white,
                                 fontSize: 11,
@@ -140,7 +142,7 @@ class _GamesHubPageState extends State<GamesHubPage> {
                               letterSpacing: 2,
                               height: 1.1)),
                       const SizedBox(height: 6),
-                      Text('Play with Zero Two, Darling~',
+                      Text('Play with ${WaifuProfiles.current.name}, Darling~',
                           style: GoogleFonts.outfit(
                               color: Theme.of(context).colorScheme.onSurface,
                               fontSize: 13,
@@ -151,7 +153,7 @@ class _GamesHubPageState extends State<GamesHubPage> {
                   Image.asset(_bannerAsset,
                       fit: BoxFit.cover,
                       alignment: Alignment.topCenter,
-                      errorBuilder: (_, __, ___) => Image.asset(
+                      errorBuilder: (_, _, _) => Image.asset(
                           o2GameFallbackAsset,
                           fit: BoxFit.cover,
                           alignment: Alignment.topCenter)),
@@ -176,7 +178,7 @@ class _GamesHubPageState extends State<GamesHubPage> {
                       right: -15,
                       child: BackdropOrb(
                           size: 160,
-                          color: Colors.pinkAccent.withValues(alpha: 0.18))),
+                          color: primary.withValues(alpha: 0.18))),
                   Positioned(
                       bottom: -20,
                       left: -15,
@@ -221,7 +223,7 @@ class _GamesHubPageState extends State<GamesHubPage> {
                           boxShadow: [
                             BoxShadow(
                                 color:
-                                    Colors.pinkAccent.withValues(alpha: 0.15),
+                                    primary.withValues(alpha: 0.15),
                                 blurRadius: 20,
                                 offset: const Offset(0, 8))
                           ],
@@ -232,8 +234,8 @@ class _GamesHubPageState extends State<GamesHubPage> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                 Row(children: [
-                                  const Icon(Icons.auto_awesome_rounded,
-                                      color: Colors.pinkAccent, size: 16),
+                                  Icon(Icons.auto_awesome_rounded,
+                                      color: primary, size: 16),
                                   const SizedBox(width: 8),
                                   Text('ARCADE MOOD',
                                       style: GoogleFonts.outfit(
@@ -255,7 +257,7 @@ class _GamesHubPageState extends State<GamesHubPage> {
                                         letterSpacing: 0.5)),
                                 const SizedBox(height: 10),
                                 Text(
-                                    'Jump between reflex, puzzle, and quiz modes without losing the Zero Two arcade vibe.',
+                                    'Jump between reflex, puzzle, and quiz modes without losing the ${WaifuProfiles.current.name} arcade vibe.',
                                     style: GoogleFonts.outfit(
                                         color: Theme.of(context)
                                             .colorScheme
@@ -408,8 +410,8 @@ class _GamesHubPageState extends State<GamesHubPage> {
                               subtitle: 'Flip & match the anime pairs',
                               icon: Icons.grid_view_rounded,
                               gradient: const [
-                                Color(0xFFFF4081),
-                                Color(0xFFAD1457)
+                                Color(0xFFAB47BC),
+                                Color(0xFF7B1FA2)
                               ],
                               level: _level('memory_match'),
                               bestScore: _best('memory_match'),

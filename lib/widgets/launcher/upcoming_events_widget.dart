@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:anime_waifu/widgets/launcher/launcher_widget_spacing.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// UpcomingEventsWidget — Countdown to next calendar event with animated timeline.
@@ -104,59 +105,46 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Header row: icon + label + optional event count badge
           Row(
             children: [
-              Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: LauncherColors.secondary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Icon(
-                  Icons.event_rounded,
-                  color: LauncherColors.secondary.withValues(alpha: 0.8),
-                  size: 13,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'UPCOMING',
-                style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.4),
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2,
-                ),
+              const GlassCardHeader(
+                title: 'UPCOMING',
+                icon: Icons.event_rounded,
+                accentColor: GlassAccents.purple,
               ),
               const Spacer(),
               if (_events.isNotEmpty)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: LauncherWidgetSpacing.small - 2,
+                    vertical: LauncherWidgetSpacing.tiny / 2,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.06),
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(
+                        LauncherWidgetSpacing.radiusSmall),
                   ),
                   child: Text(
                     '${_events.length}',
                     style: GoogleFonts.orbitron(
                       color: Colors.white.withValues(alpha: 0.5),
-                      fontSize: 9,
+                      fontSize: LauncherWidgetSpacing.fontTiny,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: LauncherWidgetSpacing.medium),
           if (_isLoading)
             Center(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                    vertical: LauncherWidgetSpacing.large),
                 child: SizedBox(
-                  width: 20,
-                  height: 20,
+                  width: LauncherWidgetSpacing.iconLarge,
+                  height: LauncherWidgetSpacing.iconLarge,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
                     color: LauncherColors.secondary.withValues(alpha: 0.5),
@@ -177,19 +165,22 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
                 }
               },
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                    vertical: LauncherWidgetSpacing.medium),
                 child: Row(
                   children: [
-                    Icon(Icons.lock_open_rounded,
-                        color: LauncherColors.secondary.withValues(alpha: 0.7),
-                        size: 15),
-                    const SizedBox(width: 8),
+                    Icon(
+                      Icons.lock_open_rounded,
+                      color: LauncherColors.secondary.withValues(alpha: 0.7),
+                      size: LauncherWidgetSpacing.iconSmall + 2,
+                    ),
+                    const SizedBox(width: LauncherWidgetSpacing.small),
                     Expanded(
                       child: Text(
                         'Tap to grant calendar access',
                         style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.5),
-                          fontSize: 12,
+                          fontSize: LauncherWidgetSpacing.fontBody,
                         ),
                       ),
                     ),
@@ -200,12 +191,13 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
           else if (_events.isEmpty)
             Center(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                    vertical: LauncherWidgetSpacing.medium),
                 child: Text(
                   'No upcoming events today ✨',
                   style: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.35),
-                    fontSize: 12,
+                    fontSize: LauncherWidgetSpacing.fontBody,
                   ),
                 ),
               ),
@@ -217,6 +209,7 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
               final timeStr =
                   '${event.start.hour.toString().padLeft(2, '0')}:${event.start.minute.toString().padLeft(2, '0')}';
               final countdown = _timeUntil(event.start);
+              final isLast = i == _events.length - 1;
 
               return AnimatedBuilder(
                 animation: _controller,
@@ -229,12 +222,17 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
                     child: Transform.translate(
                       offset: Offset(12 * (1 - t), 0),
                       child: Padding(
-                        padding: EdgeInsets.only(bottom: i < _events.length - 1 ? 8 : 0),
+                        padding: EdgeInsets.only(
+                          bottom: isLast
+                              ? 0
+                              : LauncherWidgetSpacing.itemSpacing,
+                        ),
                         child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // Timeline dot + line
+                            // Timeline dot + connector line
                             SizedBox(
-                              width: 20,
+                              width: LauncherWidgetSpacing.iconLarge,
                               child: Column(
                                 children: [
                                   Container(
@@ -245,45 +243,54 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
                                       color: color,
                                       boxShadow: [
                                         BoxShadow(
-                                          color: color.withValues(alpha: 0.4),
+                                          color:
+                                              color.withValues(alpha: 0.4),
                                           blurRadius: 6,
                                         ),
                                       ],
                                     ),
                                   ),
-                                  if (i < _events.length - 1)
+                                  if (!isLast)
                                     Container(
                                       width: 1,
-                                      height: 16,
-                                      color: Colors.white.withValues(alpha: 0.08),
+                                      height: LauncherWidgetSpacing.large,
+                                      color: Colors.white
+                                          .withValues(alpha: 0.08),
                                     ),
                                 ],
                               ),
                             ),
-                            const SizedBox(width: 10),
-                            // Event info
+                            const SizedBox(
+                                width: LauncherWidgetSpacing.small),
+                            // Event title + description
                             Expanded(
                               child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                                crossAxisAlignment:
+                                    CrossAxisAlignment.start,
                                 children: [
                                   Text(
                                     event.title,
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.85),
-                                      fontSize: 13,
+                                      color: Colors.white
+                                          .withValues(alpha: 0.85),
+                                      fontSize:
+                                          LauncherWidgetSpacing.fontSubtitle,
                                       fontWeight: FontWeight.w600,
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
-                                  const SizedBox(height: 2),
+                                  const SizedBox(
+                                      height: LauncherWidgetSpacing.tiny),
                                   Text(
                                     event.description.isNotEmpty
                                         ? event.description
                                         : 'No description',
                                     style: GoogleFonts.outfit(
-                                      color: Colors.white.withValues(alpha: 0.35),
-                                      fontSize: 11,
+                                      color: Colors.white
+                                          .withValues(alpha: 0.35),
+                                      fontSize:
+                                          LauncherWidgetSpacing.fontMedium,
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -291,8 +298,9 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
                                 ],
                               ),
                             ),
-                            const SizedBox(width: 8),
-                            // Time + countdown
+                            const SizedBox(
+                                width: LauncherWidgetSpacing.small),
+                            // Time + countdown badge
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
@@ -300,23 +308,29 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
                                   timeStr,
                                   style: GoogleFonts.orbitron(
                                     color: color.withValues(alpha: 0.8),
-                                    fontSize: 11,
+                                    fontSize:
+                                        LauncherWidgetSpacing.fontMedium,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                const SizedBox(height: 2),
+                                const SizedBox(
+                                    height: LauncherWidgetSpacing.tiny),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 6, vertical: 2),
+                                    horizontal:
+                                        LauncherWidgetSpacing.small - 2,
+                                    vertical: LauncherWidgetSpacing.tiny / 2,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: color.withValues(alpha: 0.1),
-                                    borderRadius: BorderRadius.circular(6),
+                                    borderRadius: BorderRadius.circular(
+                                        LauncherWidgetSpacing.radiusTiny),
                                   ),
                                   child: Text(
                                     countdown,
                                     style: GoogleFonts.outfit(
                                       color: color.withValues(alpha: 0.7),
-                                      fontSize: 9,
+                                      fontSize: LauncherWidgetSpacing.fontTiny,
                                       fontWeight: FontWeight.w600,
                                     ),
                                   ),

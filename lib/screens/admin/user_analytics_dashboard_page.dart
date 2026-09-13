@@ -3,12 +3,14 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class UserAnalyticsDashboardPage extends StatelessWidget {
   const UserAnalyticsDashboardPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.appTokens;
     final service = AffectionService.instance;
     final points = service.points;
     final streak = service.streakDays;
@@ -201,7 +203,7 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
                         title: 'Affinity Tier',
                         value: _tierLabel(points),
                         icon: Icons.favorite_rounded,
-                        color: Colors.pinkAccent,
+                        color: tokens.glowColor,
                       ),
                     ),
                   ],
@@ -359,7 +361,7 @@ class UserAnalyticsDashboardPage extends StatelessWidget {
                       _growthRow(
                         label: 'Affection depth',
                         value: (points / 3200).clamp(0.15, 0.98),
-                        color: Colors.pinkAccent,
+                        color: tokens.glowColor,
                       ),
                       const SizedBox(height: 10),
                       _growthRow(

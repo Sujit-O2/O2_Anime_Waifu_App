@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// A premium glass-morphism card with optional animated gradient border.
 /// Features frosted glass effect, subtle border glow, and depth shadow.
@@ -63,7 +64,8 @@ class _FrostedGlassCardState extends State<FrostedGlassCard>
 
   @override
   Widget build(BuildContext context) {
-    final glow = widget.glowColor ?? Colors.pinkAccent;
+    final tokens = Theme.of(context).extension<AppDesignTokens>();
+    final glow = widget.glowColor ?? tokens?.glowColor ?? Colors.pinkAccent;
     final borderR = BorderRadius.circular(widget.borderRadius);
 
     Widget card = ClipRRect(
@@ -214,7 +216,7 @@ class _PulsingDotState extends State<PulsingDot>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _ctrl,
-      builder: (_, __) => Container(
+      builder: (_, _) => Container(
         width: widget.size,
         height: widget.size,
         decoration: BoxDecoration(
@@ -256,7 +258,7 @@ class AnimatedNumber extends StatelessWidget {
       tween: Tween(begin: 0, end: value.toDouble()),
       duration: duration,
       curve: Curves.easeOutCubic,
-      builder: (_, val, __) => Text(
+      builder: (_, val, _) => Text(
         '$prefix${val.toInt()}$suffix',
         style: style,
       ),

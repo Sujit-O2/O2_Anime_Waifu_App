@@ -64,6 +64,7 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Scaffold(
       backgroundColor: V2Theme.surfaceDark,
       body: SafeArea(
@@ -287,7 +288,8 @@ class _ThemeAccentPageState extends State<ThemeAccentPage> {
               ),
               itemCount: _accentColors.length,
               itemBuilder: (BuildContext context, int index) {
-                final Color color = _accentColors[index];
+                final Color rawColor = _accentColors[index];
+                final Color color = rawColor == const Color(0xFFFF4081) ? tokens.glowColor : rawColor;
                 final bool isSelected = _selectedAccent?.value == color.value;
 
                 return GestureDetector(

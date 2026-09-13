@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class CheckinStreakPage extends StatefulWidget {
   const CheckinStreakPage({super.key});
@@ -76,6 +78,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
   }
 
   Future<void> _checkIn() async {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
     setState(() => _checking = true);
@@ -135,10 +138,10 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
               const SizedBox(height: 8),
               Text('$_currentStreak day streak! +$bonus XP 💕',
                   style: GoogleFonts.outfit(
-                      color: Colors.pinkAccent, fontSize: 14),
+                      color: tokens.glowColor, fontSize: 14),
                   textAlign: TextAlign.center),
               const SizedBox(height: 4),
-              Text('"Good morning Darling~ I\'ve been waiting for you!" 🌸',
+              Text('"Good morning ${WaifuProfiles.currentPetName}~ I\'ve been waiting for you!" 🌸',
                   style:
                       GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 12),
                   textAlign: TextAlign.center),
@@ -146,7 +149,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
               ElevatedButton(
                 onPressed: () => Navigator.pop(context),
                 style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.pinkAccent,
+                    backgroundColor: tokens.glowColor,
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12))),
                 child: Text('Thanks! 💕',
@@ -166,24 +169,26 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
   }
 
   void _snack(String msg) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(msg, style: GoogleFonts.outfit()),
-      backgroundColor: Colors.pinkAccent,
+      backgroundColor: tokens.glowColor,
       behavior: SnackBarBehavior.floating,
     ));
   }
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return FeaturePageV2(
       title: 'DAILY CHECK-IN',
       onBack: () => Navigator.pop(context),
       content: _loading
-          ? const Center(
-              child: CircularProgressIndicator(color: Colors.pinkAccent))
+          ? Center(
+              child: CircularProgressIndicator(color: tokens.glowColor))
           : RefreshIndicator(
               onRefresh: _load,
-              color: Colors.pinkAccent,
+              color: tokens.glowColor,
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.all(20),
@@ -263,7 +268,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _checkedInToday
                             ? Colors.white12
-                            : Colors.pinkAccent,
+                            : tokens.glowColor,
                         foregroundColor: Colors.white,
                         disabledForegroundColor: Colors.white.withValues(alpha: 0.38),
                         disabledBackgroundColor: Colors.white12,
@@ -284,9 +289,9 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
 
                   if (_checkedInToday) ...[
                     const SizedBox(height: 12),
-                    Text('"Come back tomorrow, Darling~ I\'ll be waiting! 🌸"',
+                    Text('"Come back tomorrow, ${WaifuProfiles.currentPetName}~ I\'ll be waiting! 🌸"',
                         style: GoogleFonts.outfit(
-                            color: Colors.pinkAccent.withValues(alpha: 0.7),
+                            color: tokens.glowColor.withValues(alpha: 0.7),
                             fontSize: 13,
                             fontStyle: FontStyle.italic),
                         textAlign: TextAlign.center),
@@ -311,6 +316,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
       );
 
   Widget _milestonesWidget() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final milestones = [3, 7, 14, 30, 60, 100];
     return GlassCard(
       margin: EdgeInsets.zero,
@@ -334,10 +340,10 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: reached
-                      ? Colors.pinkAccent.withValues(alpha: 0.3)
+                      ? tokens.glowColor.withValues(alpha: 0.3)
                       : Colors.white12,
                   border: Border.all(
-                      color: reached ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.24)),
+                      color: reached ? tokens.glowColor : Colors.white.withValues(alpha: 0.24)),
                 ),
                 child: Center(
                   child: reached
@@ -353,7 +359,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
               const SizedBox(height: 4),
               Text('$m d',
                   style: GoogleFonts.outfit(
-                      color: reached ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.24),
+                      color: reached ? tokens.glowColor : Colors.white.withValues(alpha: 0.24),
                       fontSize: 9)),
             ]);
           }).toList(),

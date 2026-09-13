@@ -5,6 +5,7 @@ import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'dart:math';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// Zero Two's Love Letters — weekly auto-generated personal letter.
 class LoveLetterPage extends StatefulWidget {
@@ -110,12 +111,13 @@ class _LoveLetterPageState extends State<LoveLetterPage> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return FeaturePageV2(
       title: 'LOVE LETTERS',
       subtitle: 'Heartfelt words from Zero Two',
       onBack: () => Navigator.pop(context),
       content: _loading
-          ? const Center(child: CircularProgressIndicator(color: Colors.pinkAccent))
+          ? Center(child: CircularProgressIndicator(color: tokens.glowColor))
           : _letters.isEmpty
               ? Center(child: Text('No letters yet, Darling~',
                   style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))))
@@ -135,6 +137,7 @@ class _LetterCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return GestureDetector(
       onTap: () => Navigator.push(context, MaterialPageRoute(
           builder: (_) => _LetterDetailPage(letter: letter))),
@@ -150,7 +153,7 @@ class _LetterCard extends StatelessWidget {
             begin: Alignment.topLeft, end: Alignment.bottomRight,
           ),
           border: Border.all(
-              color: isLatest ? Colors.pinkAccent.withValues(alpha: 0.4) : Colors.white12),
+              color: isLatest ? tokens.glowColor.withValues(alpha: 0.4) : Colors.white12),
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
@@ -166,7 +169,7 @@ class _LetterCard extends StatelessWidget {
           ]),
           const SizedBox(height: 10),
           Text(letter.opening,
-              style: GoogleFonts.outfit(color: Colors.pinkAccent, fontSize: 12, fontWeight: FontWeight.w600)),
+              style: GoogleFonts.outfit(color: tokens.glowColor, fontSize: 12, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
           Text(letter.body,
               maxLines: 2, overflow: TextOverflow.ellipsis,
@@ -183,6 +186,7 @@ class _LetterDetailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return FeaturePageV2(
       title: 'Letter from Zero Two',
       subtitle: '${letter.dateStr} • Heartfelt words',
@@ -197,7 +201,7 @@ class _LetterDetailPage extends StatelessWidget {
               colors: [Color(0xFF6C1B3A), Color(0xFF2D0030)],
               begin: Alignment.topLeft, end: Alignment.bottomRight,
             ),
-            border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.3)),
+            border: Border.all(color: tokens.glowColor.withValues(alpha: 0.3)),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const Center(child: Text('💌', style: TextStyle(fontSize: 48))),
@@ -206,7 +210,7 @@ class _LetterDetailPage extends StatelessWidget {
                 style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11))),
             const SizedBox(height: 24),
             Text(letter.opening,
-                style: GoogleFonts.outfit(color: Colors.pinkAccent, fontSize: 16, fontWeight: FontWeight.w700)),
+                style: GoogleFonts.outfit(color: tokens.glowColor, fontSize: 16, fontWeight: FontWeight.w700)),
             const SizedBox(height: 16),
             Text(letter.body,
                 style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, height: 1.7)),
@@ -217,12 +221,12 @@ class _LetterDetailPage extends StatelessWidget {
             Text(letter.stats,
                 style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 12, fontStyle: FontStyle.italic)),
             const SizedBox(height: 24),
-            Divider(color: Colors.pinkAccent.withValues(alpha: 0.2)),
+            Divider(color: tokens.glowColor.withValues(alpha: 0.2)),
             const SizedBox(height: 16),
             Align(
               alignment: Alignment.centerRight,
               child: Text(letter.closing,
-                  style: GoogleFonts.outfit(color: Colors.pinkAccent, fontSize: 13,
+                  style: GoogleFonts.outfit(color: tokens.glowColor, fontSize: 13,
                       fontWeight: FontWeight.w600, fontStyle: FontStyle.italic)),
             ),
           ]),

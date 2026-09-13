@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:anime_waifu/services/creative/game_master_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -94,13 +95,18 @@ class _GameMasterPageState extends State<GameMasterPage>
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
       body: NestedScrollView(
-        headerSliverBuilder: (_, __) => [
+        headerSliverBuilder: (_, _) => [
           SliverAppBar(
-            expandedHeight: 140,
+            expandedHeight: 150,
             pinned: true,
+            titleSpacing: 16,
             flexibleSpace: FlexibleSpaceBar(
+              titlePadding: const EdgeInsets.only(left: 16, bottom: 54, right: 16),
+              centerTitle: false,
               title: Text('Game Master',
-                  style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 18)),
               background: Container(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
@@ -111,20 +117,29 @@ class _GameMasterPageState extends State<GameMasterPage>
                 ),
               ),
             ),
-            bottom: TabBar(
-              controller: _tabs,
-              indicatorColor: Colors.white,
-              labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w600),
-              tabs: const [
-                Tab(text: 'Campaigns'),
-                Tab(text: 'Encounter'),
-                Tab(text: 'GM Tips'),
-              ],
+            bottom: PreferredSize(
+              preferredSize: const Size.fromHeight(48),
+              child: Container(
+                color: const Color(0xFF4E342E),
+                child: TabBar(
+                  controller: _tabs,
+                  indicatorColor: Colors.white,
+                  indicatorWeight: 3,
+                  labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13),
+                  unselectedLabelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w500, fontSize: 13),
+                  labelPadding: const EdgeInsets.symmetric(horizontal: 10),
+                  tabs: const [
+                    Tab(text: 'Campaigns'),
+                    Tab(text: 'Encounter'),
+                    Tab(text: 'GM Tips'),
+                  ],
+                ),
+              ),
             ),
           ),
         ],
         body: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const ListSkeleton()
             : TabBarView(
                 controller: _tabs,
                 children: [
@@ -236,60 +251,77 @@ class _CampaignCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 10),
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.5))),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 CircleAvatar(
                   backgroundColor: const Color(0xFF4E342E).withAlpha(30),
                   child: Icon(_genreIcon,
-                      color: const Color(0xFF4E342E), size: 20),
+                      color: const Color(0xFF4E342E), size: 18),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(campaign.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.outfit(
-                              fontWeight: FontWeight.w600, fontSize: 15)),
+                              fontWeight: FontWeight.w700, fontSize: 14, height: 1.2)),
+                      const SizedBox(height: 2),
                       Text(
                           '${campaign.genre.name} • ${campaign.setting} • ${campaign.playerCount} players',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.outfit(
-                              fontSize: 12, color: cs.onSurfaceVariant)),
+                              fontSize: 11, color: cs.onSurfaceVariant)),
                     ],
                   ),
                 ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: _statusColor.withAlpha(30),
-                    borderRadius: BorderRadius.circular(12),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Container(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: _statusColor.withAlpha(28),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: _statusColor.withAlpha(90)),
+                      ),
+                      child: Text(campaign.status.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.outfit(
+                              fontSize: 10,
+                              color: _statusColor,
+                              fontWeight: FontWeight.w700)),
+                    ),
                   ),
-                  child: Text(campaign.status.name,
-                      style: GoogleFonts.outfit(
-                          fontSize: 11,
-                          color: _statusColor,
-                          fontWeight: FontWeight.w600)),
                 ),
               ],
             ),
             const SizedBox(height: 10),
-            Row(
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
               children: [
                 _StatChip(
                     icon: Icons.people_outline,
                     label: '${campaign.npcs.length} NPCs'),
-                const SizedBox(width: 8),
                 _StatChip(
                     icon: Icons.psychology_outlined,
                     label: '${campaign.plotTwists.length} Twists'),
-                const SizedBox(width: 8),
                 _StatChip(
                     icon: Icons.map_outlined,
                     label: '${campaign.worldElements.length} Lore'),

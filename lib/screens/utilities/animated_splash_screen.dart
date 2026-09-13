@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 
 class AnimatedSplashScreen extends StatefulWidget {
@@ -64,9 +64,9 @@ class _AnimatedSplashScreenState extends State<AnimatedSplashScreen>
         speed: 50 + _rng.nextDouble() * 150,
         size: 4 + _rng.nextDouble() * 8,
         color: <Color>[
-          V2Theme.primaryColor,
-          V2Theme.secondaryColor,
-          V2Theme.accentColor,
+          WaifuProfiles.current.accentColor,
+          WaifuProfiles.current.accentColor.withValues(alpha: 0.6),
+          WaifuProfiles.current.accentColor.withValues(alpha: 0.3),
           Colors.white,
           const Color(0xFF6C63FF),
         ][_rng.nextInt(5)],
@@ -114,7 +114,7 @@ Future<void>.delayed(const Duration(milliseconds: 2800), () {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: V2Theme.surfaceDark,
+      backgroundColor: const Color(0xFF0A0A0F),
       body: Stack(
         children: <Widget>[
           Container(
@@ -123,15 +123,15 @@ Future<void>.delayed(const Duration(milliseconds: 2800), () {
                 center: Alignment.center,
                 radius: 1.2,
                 colors: <Color>[
-                  V2Theme.primaryColor.withValues(alpha: 0.18),
-                  V2Theme.surfaceDark,
+                  WaifuProfiles.current.accentColor.withValues(alpha: 0.18),
+                  const Color(0xFF0A0A0F),
                 ],
               ),
             ),
           ),
           AnimatedBuilder(
             animation: _particleCtrl,
-            builder: (_, __) => CustomPaint(
+            builder: (_, _) => CustomPaint(
               size: MediaQuery.sizeOf(context),
               painter: _SplashParticlePainter(
                 particles: _particles,
@@ -146,7 +146,7 @@ Future<void>.delayed(const Duration(milliseconds: 2800), () {
           Center(
             child: AnimatedBuilder(
               animation: _logoCtrl,
-              builder: (_, __) => Opacity(
+              builder: (_, _) => Opacity(
                 opacity: _logoOpacity.value,
                 child: Transform.scale(
                   scale: _logoScale.value,
@@ -160,7 +160,7 @@ Future<void>.delayed(const Duration(milliseconds: 2800), () {
                           shape: BoxShape.circle,
                           boxShadow: <BoxShadow>[
                             BoxShadow(
-                              color: V2Theme.primaryColor.withValues(alpha: 0.55),
+                              color: WaifuProfiles.current.accentColor.withValues(alpha: 0.55),
                               blurRadius: 40,
                               spreadRadius: 8,
                             ),
@@ -173,10 +173,10 @@ Future<void>.delayed(const Duration(milliseconds: 2800), () {
                         ),
                         child: ClipOval(
                           child: Image.asset(
-                            'assets/gif/add_incircular_mode_app_oppening style.gif',
+                            WaifuProfiles.current.greetingGif,
                             fit: BoxFit.cover,
                             filterQuality: FilterQuality.low,
-                            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                            errorBuilder: (_, _, _) => const SizedBox.shrink(),
                           ),
                         ),
                       ),
@@ -185,7 +185,9 @@ Future<void>.delayed(const Duration(milliseconds: 2800), () {
                         offset: Offset(0, _textSlide.value),
                         child: ShaderMask(
                           shaderCallback: (Rect bounds) =>
-                              V2Theme.primaryGradient.createShader(bounds),
+                              LinearGradient(
+                                colors: [WaifuProfiles.current.accentColor, WaifuProfiles.current.accentColor.withValues(alpha: 0.5)],
+                              ).createShader(bounds),
                           child: const Text(
                             'O2-WAIFU',
                             style: TextStyle(
@@ -223,18 +225,18 @@ Future<void>.delayed(const Duration(milliseconds: 2800), () {
             right: 0,
             child: AnimatedBuilder(
               animation: _logoCtrl,
-              builder: (_, __) => Opacity(
+              builder: (_, _) => Opacity(
                 opacity: (_logoCtrl.value * 1.5).clamp(0.0, 0.7),
                 child: Column(
                   children: [
                     SizedBox(
                       width: 56,
                       height: 56,
-                      child: Image.asset(
-                        'assets/gif/add_incircular_mode_app_oppening style.gif',
+                        child: Image.asset(
+                          WaifuProfiles.current.greetingGif,
                         fit: BoxFit.cover,
                         filterQuality: FilterQuality.low,
-                        errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
                       ),
                     ),
                     const SizedBox(height: 10),

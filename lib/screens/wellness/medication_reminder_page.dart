@@ -274,7 +274,7 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
               borderRadius: BorderRadius.circular(4),
               child: AnimatedBuilder(
                   animation: _ringCtrl,
-                  builder: (_, __) => LinearProgressIndicator(
+                  builder: (_, _) => LinearProgressIndicator(
                       value: waterPct * _ringCtrl.value,
                       backgroundColor: Colors.white.withValues(alpha: 0.06),
                       valueColor: AlwaysStoppedAnimation(
@@ -314,7 +314,7 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
                     controller: _nameCtrl,
                     style:
                         GoogleFonts.outfit(color: Colors.white, fontSize: 13),
-                    cursorColor: Colors.pinkAccent,
+                    cursorColor: Theme.of(context).colorScheme.primary,
                     decoration: InputDecoration(
                         hintText: 'Medicine name',
                         hintStyle: GoogleFonts.outfit(
@@ -334,7 +334,7 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
                     controller: _doseCtrl,
                     style:
                         GoogleFonts.outfit(color: Colors.white, fontSize: 13),
-                    cursorColor: Colors.pinkAccent,
+                    cursorColor: Theme.of(context).colorScheme.primary,
                     decoration: InputDecoration(
                         hintText: 'Dosage',
                         hintStyle: GoogleFonts.outfit(
@@ -366,17 +366,17 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
                                 decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(16),
                                     color: _selectedTime == i
-                                        ? Colors.pinkAccent
+                                        ? Theme.of(context).colorScheme.primary
                                             .withValues(alpha: 0.15)
                                         : Colors.white.withValues(alpha: 0.04),
                                     border: Border.all(
                                         color: _selectedTime == i
-                                            ? Colors.pinkAccent
+                                            ? Theme.of(context).colorScheme.primary
                                             : Colors.white12)),
                                 child: Text(_times[i],
                                     style: GoogleFonts.outfit(
                                         color: _selectedTime == i
-                                            ? Colors.pinkAccent
+                                            ? Theme.of(context).colorScheme.primary
                                             : Colors.white.withValues(alpha: 0.38),
                                         fontSize: 11))))))),
             const SizedBox(width: 8),
@@ -386,12 +386,12 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
                     width: 36,
                     height: 36,
                     decoration: BoxDecoration(
-                        color: Colors.pinkAccent.withValues(alpha: 0.15),
+                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                            color: Colors.pinkAccent.withValues(alpha: 0.4))),
-                    child: const Icon(Icons.add_rounded,
-                        color: Colors.pinkAccent, size: 20))),
+                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.4))),
+                    child: Icon(Icons.add_rounded,
+                        color: Theme.of(context).colorScheme.primary, size: 20))),
           ]),
         ]),
       );

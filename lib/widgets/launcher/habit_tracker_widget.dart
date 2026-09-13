@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'launcher_widget_spacing.dart';
 import 'premium_glass_card.dart';
 
 /// HabitTrackerWidget — Daily checkmarks with streak counters.
@@ -31,7 +32,7 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
     'Exercise': LauncherColors.accent,
     'Reading': LauncherColors.secondary,
     'Meditate': LauncherColors.cyan,
-    'Hydrate': const Color(0xFF10B981),
+    'Hydrate': GlassAccents.green,
     'Code': LauncherColors.gold,
   };
   final Map<String, IconData> _habitIcons = {
@@ -60,7 +61,8 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
 
   Future<void> _loadHabits() async {
     try {
-      final saved = await LauncherMemoryService.instance.getPreference('habits_data');
+      final saved =
+          await LauncherMemoryService.instance.getPreference('habits_data');
       if (saved != null && mounted) {
         final parts = saved.split('|');
         String? datePart;
@@ -77,7 +79,7 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
         }
         if (datePart != null && datePart != _todayKey()) {
           _streaks.clear();
-          _habits.updateAll((_, __) => false);
+          _habits.updateAll((_, _) => false);
         }
         setState(() {});
       }
@@ -86,10 +88,11 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
 
   Future<void> _saveHabits() async {
     try {
-      final data = _habits.entries.map((e) =>
-        '${e.key}:${e.value}:${_streaks[e.key] ?? 0}'
-      ).join('|');
-      await LauncherMemoryService.instance.setPreference('habits_data', '$data|_date:$_todayKey()');
+      final data = _habits.entries
+          .map((e) => '${e.key}:${e.value}:${_streaks[e.key] ?? 0}')
+          .join('|');
+      await LauncherMemoryService.instance
+          .setPreference('habits_data', '$data|_date:${_todayKey()}');
     } catch (_) {}
   }
 
@@ -121,52 +124,40 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // ── Header ──────────────────────────────────────────────────────
           Row(
             children: [
-              Container(
-                width: 22, height: 22,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Icon(
-                  Icons.check_circle_rounded,
-                  color: const Color(0xFF10B981).withValues(alpha: 0.8),
-                  size: 13,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'HABITS',
-                style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.4),
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2,
-                ),
+              const GlassCardHeader(
+                title: 'HABITS',
+                icon: Icons.check_circle_rounded,
+                accentColor: GlassAccents.green,
               ),
               const Spacer(),
               // Completion counter
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: LauncherWidgetSpacing.small,
+                  vertical: LauncherWidgetSpacing.tiny - 1,
+                ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(8),
+                  color: GlassAccents.green.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(
+                      LauncherWidgetSpacing.radiusSmall),
                 ),
                 child: Text(
                   '$_completedCount/${_habits.length}',
                   style: GoogleFonts.orbitron(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.8),
-                    fontSize: 10,
+                    color: GlassAccents.green.withValues(alpha: 0.8),
+                    fontSize: LauncherWidgetSpacing.fontSmall,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
 
-          // Progress bar
+          // ── Progress bar ─────────────────────────────────────────────────
           ClipRRect(
             borderRadius: BorderRadius.circular(3),
             child: LinearProgressIndicator(
@@ -176,9 +167,9 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
               minHeight: 3,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: LauncherWidgetSpacing.medium),
 
-          // Habit items
+          // ── Habit items ──────────────────────────────────────────────────
           ..._habits.entries.map((entry) {
             final color = _habitColors[entry.key]!;
             final streak = _streaks[entry.key] ?? 0;
@@ -190,76 +181,87 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
                 animation: _controller,
                 builder: (context, _) {
                   return Padding(
-                    padding: const EdgeInsets.only(bottom: 6),
+                    padding: const EdgeInsets.only(
+                        bottom: LauncherWidgetSpacing.itemSpacing - 2),
                     child: Row(
                       children: [
                         // Animated checkmark circle
                         AnimatedContainer(
                           duration: const Duration(milliseconds: 300),
-                          width: 24,
-                          height: 24,
+                          width: LauncherWidgetSpacing.iconContainerSmall,
+                          height: LauncherWidgetSpacing.iconContainerSmall,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: isDone
-                                ? color.withValues(alpha: 0.2)
+                                ? color.withValues(alpha: 0.20)
                                 : Colors.white.withValues(alpha: 0.04),
                             border: Border.all(
                               color: isDone
-                                  ? color.withValues(alpha: 0.4)
-                                  : Colors.white.withValues(alpha: 0.1),
+                                  ? color.withValues(alpha: 0.40)
+                                  : Colors.white.withValues(alpha: 0.10),
                               width: 1,
                             ),
                           ),
                           child: isDone
-                              ? Icon(Icons.check_rounded, color: color, size: 14)
+                              ? Icon(Icons.check_rounded,
+                                  color: color,
+                                  size: LauncherWidgetSpacing.iconSmall + 1)
                               : null,
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: LauncherWidgetSpacing.small),
                         // Icon
                         Icon(
                           _habitIcons[entry.key],
                           color: isDone
-                              ? color.withValues(alpha: 0.7)
+                              ? color.withValues(alpha: 0.70)
                               : Colors.white.withValues(alpha: 0.25),
-                          size: 14,
+                          size: LauncherWidgetSpacing.iconSmall + 1,
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: LauncherWidgetSpacing.small),
                         // Name
                         Expanded(
                           child: Text(
                             entry.key,
                             style: GoogleFonts.outfit(
                               color: isDone
-                                  ? Colors.white.withValues(alpha: 0.8)
-                                  : Colors.white.withValues(alpha: 0.4),
-                              fontSize: 12,
+                                  ? Colors.white.withValues(alpha: 0.80)
+                                  : Colors.white.withValues(alpha: 0.40),
+                              fontSize: LauncherWidgetSpacing.fontBody,
                               fontWeight: FontWeight.w500,
-                              decoration: isDone ? TextDecoration.lineThrough : null,
-                              decorationColor: color.withValues(alpha: 0.4),
+                              decoration:
+                                  isDone ? TextDecoration.lineThrough : null,
+                              decorationColor: color.withValues(alpha: 0.40),
                             ),
                           ),
                         ),
                         // Streak badge
                         if (streak > 0)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: LauncherWidgetSpacing.small - 2,
+                              vertical: LauncherWidgetSpacing.tiny - 2,
+                            ),
                             decoration: BoxDecoration(
                               color: color.withValues(alpha: 0.08),
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(
+                                  LauncherWidgetSpacing.radiusTiny),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 const Text(
                                   '🔥',
-                                  style: TextStyle(fontSize: 8),
+                                  style: TextStyle(
+                                      fontSize:
+                                          LauncherWidgetSpacing.fontTiny - 1),
                                 ),
-                                const SizedBox(width: 2),
+                                const SizedBox(
+                                    width: LauncherWidgetSpacing.tiny - 2),
                                 Text(
                                   '$streak',
                                   style: GoogleFonts.orbitron(
-                                    color: color.withValues(alpha: 0.8),
-                                    fontSize: 9,
+                                    color: color.withValues(alpha: 0.80),
+                                    fontSize: LauncherWidgetSpacing.fontTiny,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),

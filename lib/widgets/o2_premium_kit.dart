@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// O2 PREMIUM UI KIT — v15.02
@@ -44,9 +45,10 @@ class NeumorphicCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bg = Theme.of(context).scaffoldBackgroundColor;
+    final tokens = Theme.of(context).extension<AppDesignTokens>();
     final light = Color.lerp(bg, Colors.white, 0.12)!;
     final dark = Color.lerp(bg, Colors.black, 0.35)!;
-    final glow = glowColor ?? O2Colors.neonPink;
+    final glow = glowColor ?? tokens?.glowColor ?? O2Colors.neonPink;
 
     final card = Container(
       padding: padding,
@@ -99,7 +101,7 @@ class NeumorphicCard extends StatelessWidget {
 /// Animated neon border that pulses with a breathing glow.
 class NeonGlowBorder extends StatefulWidget {
   final Widget child;
-  final Color color;
+  final Color? color;
   final double radius;
   final double strokeWidth;
   final bool animate;
@@ -107,7 +109,7 @@ class NeonGlowBorder extends StatefulWidget {
   const NeonGlowBorder({
     super.key,
     required this.child,
-    this.color = O2Colors.neonPink,
+    this.color,
     this.radius = 20,
     this.strokeWidth = 1.5,
     this.animate = true,
@@ -140,33 +142,35 @@ class _NeonGlowBorderState extends State<NeonGlowBorder>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>();
+    final resolvedColor = widget.color ?? tokens?.glowColor ?? O2Colors.neonPink;
     if (!widget.animate) {
-      return _buildBorder(1.0);
+      return _buildBorder(1.0, resolvedColor);
     }
     return AnimatedBuilder(
       animation: _glow,
-      builder: (_, __) => _buildBorder(_glow.value),
+      builder: (_, _) => _buildBorder(_glow.value, resolvedColor),
     );
   }
 
-  Widget _buildBorder(double intensity) {
+  Widget _buildBorder(double intensity, Color color) {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(widget.radius),
         boxShadow: [
           BoxShadow(
-            color: widget.color.withValues(alpha: 0.6 * intensity),
+            color: color.withValues(alpha: 0.6 * intensity),
             blurRadius: 12 * intensity,
             spreadRadius: 1,
           ),
           BoxShadow(
-            color: widget.color.withValues(alpha: 0.3 * intensity),
+            color: color.withValues(alpha: 0.3 * intensity),
             blurRadius: 24 * intensity,
             spreadRadius: -2,
           ),
         ],
         border: Border.all(
-          color: widget.color.withValues(alpha: 0.5 + 0.5 * intensity),
+          color: color.withValues(alpha: 0.5 + 0.5 * intensity),
           width: widget.strokeWidth,
         ),
       ),
@@ -305,7 +309,7 @@ class _PulseRingState extends State<PulseRing> with TickerProviderStateMixin {
           for (int i = 0; i < widget.rings; i++)
             AnimatedBuilder(
               animation: _ctrls[i],
-              builder: (_, __) => Transform.scale(
+              builder: (_, _) => Transform.scale(
                 scale: _scales[i].value,
                 child: Container(
                   width: widget.size,
@@ -534,7 +538,7 @@ class _NeonTextState extends State<NeonText>
     }
     return AnimatedBuilder(
       animation: _intensity,
-      builder: (_, __) => _buildText(_intensity.value),
+      builder: (_, _) => _buildText(_intensity.value),
     );
   }
 
@@ -689,7 +693,7 @@ class _O2StatBadgeState extends State<O2StatBadge>
           const SizedBox(height: 6),
           AnimatedBuilder(
             animation: _count,
-            builder: (_, __) => Text(
+            builder: (_, _) => Text(
               '${_count.value}',
               textAlign: TextAlign.center,
               style: TextStyle(

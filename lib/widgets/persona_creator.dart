@@ -64,15 +64,15 @@ class _PersonaCreatorState extends State<PersonaCreator> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController _nameController;
   late TextEditingController _descriptionController;
-  String _selectedAvatar = 'assets/img/default_avatar.png';
+  String _selectedAvatar = 'assets/img/zero_two/avatar.jpg';
   List<String> _traits = [];
   String _selectedVoice = 'neutral';
 
   final List<String> _availableAvatars = [
-    'assets/img/default_avatar.png',
-    'assets/img/avatar_1.png',
-    'assets/img/avatar_2.png',
-    'assets/img/avatar_3.png',
+    'assets/img/zero_two/avatar.jpg',
+    'assets/img/rem/avatar.jpg',
+    'assets/img/celty/avatar.jpg',
+    'assets/img/mikasa/avatar.jpg',
   ];
 
   final List<String> _availableVoices = ['neutral', 'friendly', 'professional', 'playful'];

@@ -6,6 +6,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/games_gamification/game_progress_db.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/games_gamification/game_sounds_service.dart';
 
 class RelationshipTriviaPage extends StatefulWidget {
@@ -254,6 +255,7 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
   }
 
   Widget _buildResult() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final pct = (_questions.isEmpty ? 0 : _score / _questions.length);
     String msg;
     String emoji;
@@ -279,7 +281,7 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
           const SizedBox(height: 20),
           Text('$_score / ${_questions.length}',
               style: GoogleFonts.outfit(
-                  color: Colors.pinkAccent,
+                  color: tokens.glowColor,
                   fontSize: 52,
                   fontWeight: FontWeight.w900)),
           const SizedBox(height: 4),
@@ -303,7 +305,7 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
             label: Text('Play Again',
                 style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.pinkAccent,
+              backgroundColor: tokens.glowColor,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12)),
@@ -316,6 +318,7 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
   }
 
   Widget _buildQuestion() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final q = _questions[_qIdx];
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
@@ -324,7 +327,7 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
         LinearProgressIndicator(
           value: (_questions.isEmpty ? 0 : (_qIdx + 1) / _questions.length),
           backgroundColor: Colors.white12,
-          valueColor: const AlwaysStoppedAnimation(Colors.pinkAccent),
+          valueColor: AlwaysStoppedAnimation(tokens.glowColor),
           borderRadius: BorderRadius.circular(4),
         ),
         const SizedBox(height: 24),
@@ -338,7 +341,7 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight),
             border:
-                Border.all(color: Colors.pinkAccent.withValues(alpha: 0.25)),
+                Border.all(color: tokens.glowColor.withValues(alpha: 0.25)),
           ),
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -371,9 +374,9 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
               textColor = Colors.redAccent;
             }
           } else if (_chosen == idx) {
-            borderColor = Colors.pinkAccent;
-            bgColor = Colors.pinkAccent.withValues(alpha: 0.12);
-            textColor = Colors.pinkAccent;
+            borderColor = tokens.glowColor;
+            bgColor = tokens.glowColor.withValues(alpha: 0.12);
+            textColor = tokens.glowColor;
           }
           return GestureDetector(
             onTap: () => _choose(idx),
@@ -387,10 +390,13 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
                 color: bgColor,
                 border: Border.all(color: borderColor),
               ),
-              child: Row(children: [
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                 Container(
                   width: 28,
                   height: 28,
+                  margin: const EdgeInsets.only(top: 2), // Align with first line of text
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     border: Border.all(color: borderColor),
@@ -446,7 +452,7 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
             child: ElevatedButton(
               onPressed: _next,
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.pinkAccent,
+                backgroundColor: tokens.glowColor,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12)),

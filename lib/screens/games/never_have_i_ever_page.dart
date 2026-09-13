@@ -17,8 +17,36 @@ class NeverHaveIEverPage extends StatefulWidget {
 
 class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
     with SingleTickerProviderStateMixin {
-  List<String> _prompts = <String>[];
-  bool _loading = true;
+  // Instant local deck — shows in <16ms, AI deck replaces in background `lib/services/ai_personalization/ai_content_service.dart:126`
+  static const List<String> _fallbackPrompts = [
+    'Never have I ever binge-watched anime all night with you',
+    'Never have I ever sang a love song badly for you',
+    'Never have I ever stolen a hoodie and never returned it',
+    'Never have I ever texted you just to hear your voice',
+    'Never have I ever danced in the kitchen pretending we’re in a music video',
+    'Never have I ever saved our chat screenshots',
+    'Never have I ever laughed at your joke even when it wasn’t funny',
+    'Never have I ever planned a surprise date in my head',
+    'Never have I ever fallen asleep thinking about you',
+    'Never have I ever pretended to be mad to get your attention',
+    'Never have I ever blushed because of your message',
+    'Never have I ever watched your favorite anime just for you',
+    'Never have I ever written your name with hearts',
+    'Never have I ever stayed up late just to talk more',
+    'Never have I ever gotten jealous and hid it',
+    'Never have I ever imagined our future together',
+    'Never have I ever sent a meme at 2 AM and waited for your reply',
+    'Never have I ever tried to cook your favorite food',
+    'Never have I ever re-read our old conversations',
+    'Never have I ever called you darling in my head before saying it',
+    'Never have I ever pretended to be busy to seem cool',
+    'Never have I ever taken a selfie just to send to you',
+    'Never have I ever listened to a love song and thought of you',
+    'Never have I ever wanted to hold your hand in public',
+    'Never have I ever dreamed about our first meeting again',
+  ];
+  List<String> _prompts = _fallbackPrompts;
+  final bool _loading = false;
   int _idx = 0;
   bool _answered = false;
   late AnimationController _slideCtrl;
@@ -42,13 +70,16 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
     unawaited(AppDB.instance.recordUsage('never_have_i_ever'));
     _slideCtrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 350),
+      duration: const Duration(milliseconds: 300),
     );
     _slideAnim =
         Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero).animate(
-      CurvedAnimation(parent: _slideCtrl, curve: Curves.easeOut),
+      CurvedAnimation(parent: _slideCtrl, curve: Curves.easeOutCubic),
     );
-    _load();
+    // Show local deck instantly (<1 frame), animate in, then refresh from AI in background
+    _slideCtrl.forward();
+    // Defer AI fetch to next frame so first paint is not janked
+    WidgetsBinding.instance.addPostFrameCallback((_) => _refreshFromAi());
   }
 
   @override
@@ -57,21 +88,20 @@ class _NeverHaveIEverPageState extends State<NeverHaveIEverPage>
     super.dispose();
   }
 
-  Future<void> _load() async {
+  Future<void> _refreshFromAi() async {
     try {
-      final list = await AiContentService.getNeverHaveIEver();
-      if (mounted) {
-        setState(() {
-          _prompts = list;
-          _loading = false;
-        });
-        _slideCtrl.forward();
+      // Firestore + AI with tight timeouts — never block UI more than 2s `lib/services/ai_personalization/ai_content_service.dart:27`
+      final list = await AiContentService.getNeverHaveIEver().timeout(
+        const Duration(seconds: 2),
+        onTimeout: () => _fallbackPrompts,
+      );
+      if (!mounted || list.isEmpty || list.length < 5) return;
+      // Only replace if AI deck is different & non-empty (avoid flicker)
+      if (list.first != _prompts.first) {
+        setState(() => _prompts = list);
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[NHIE] _load failed: $e');
-      if (mounted) {
-        setState(() => _loading = false);
-      }
+      if (kDebugMode) debugPrint('[NHIE] bg refresh failed: $e');
     }
   }
 

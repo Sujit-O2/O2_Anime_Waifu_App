@@ -1,3 +1,4 @@
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/utilities_core/quote_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -128,6 +129,7 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final rarityColor = _rarityColor(_rarity);
 
     return SafeArea(
@@ -202,7 +204,7 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: AnimatedBuilder(
                 animation: Listenable.merge([_shakeAnim, _glowAnim]),
-                builder: (_, __) {
+                builder: (_, _) {
                   return Transform.translate(
                     offset: Offset(_shakeAnim.value, 0),
                     child: Container(
@@ -218,7 +220,7 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
                                   LauncherColors.surfaceDark,
                                 ]
                               : [
-                                  Colors.pinkAccent.withValues(alpha: 0.10),
+                                  tokens.glowColor.withValues(alpha: 0.10),
                                   Colors.deepPurple.withValues(alpha: 0.06),
                                   LauncherColors.surfaceDark,
                                 ],
@@ -227,7 +229,7 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
                         border: Border.all(
                           color: _hasRolled
                               ? rarityColor.withValues(alpha: 0.5)
-                              : Colors.pinkAccent.withValues(alpha: 0.2),
+                              : tokens.glowColor.withValues(alpha: 0.2),
                           width: _hasRolled ? 1.5 : 1.0,
                         ),
                         boxShadow: _hasRolled
@@ -277,8 +279,8 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
                             Colors.white10,
                           ],
                         )
-                      : const LinearGradient(
-                          colors: [Color(0xFFE91E63), Color(0xFF9B59B6)],
+                      : LinearGradient(
+                          colors: [tokens.glowColor, tokens.tertiary],
                           begin: Alignment.centerLeft,
                           end: Alignment.centerRight,
                         ),
@@ -287,7 +289,7 @@ class _GachaViewState extends State<_GachaView> with TickerProviderStateMixin {
                       ? []
                       : [
                           BoxShadow(
-                            color: Colors.pinkAccent.withValues(alpha: 0.4),
+                            color: tokens.glowColor.withValues(alpha: 0.4),
                             blurRadius: 20,
                             spreadRadius: 2,
                           ),

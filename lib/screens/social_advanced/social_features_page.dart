@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class SocialFeaturesPage extends StatefulWidget {
   const SocialFeaturesPage({super.key});
@@ -17,25 +18,25 @@ class _SocialFeaturesPageState extends State<SocialFeaturesPage>
   static const double _socialScore = 742;
   static const double _maxScore = 1000;
 
-  final List<_Friend> _friends = const [
-    _Friend('Sakura M.', 'Anime & Manga', 94, Colors.pink),
-    _Friend('Hiro T.', 'Gaming & Tech', 87, Colors.blue),
-    _Friend('Yuki A.', 'Music & Art', 81, Colors.purple),
-    _Friend('Ren K.', 'Fitness & Health', 76, Colors.green),
-    _Friend('Mia S.', 'Travel & Food', 71, Colors.orange),
+  List<_Friend> _friends(AppDesignTokens tokens) => [
+    _Friend('Sakura M.', 'Anime & Manga', 94, tokens.glowColor),
+    const _Friend('Hiro T.', 'Gaming & Tech', 87, Colors.blue),
+    const _Friend('Yuki A.', 'Music & Art', 81, Colors.purple),
+    const _Friend('Ren K.', 'Fitness & Health', 76, Colors.green),
+    const _Friend('Mia S.', 'Travel & Food', 71, Colors.orange),
   ];
 
-  final List<_Activity> _feed = const [
-    _Activity(Icons.star, 'Earned "Social Butterfly" badge', '2m ago',
+  List<_Activity> _feed(AppDesignTokens tokens) => [
+    const _Activity(Icons.star, 'Earned "Social Butterfly" badge', '2m ago',
         Colors.amber),
-    _Activity(Icons.people, 'Connected with 3 new friends', '1h ago',
+    const _Activity(Icons.people, 'Connected with 3 new friends', '1h ago',
         Colors.blue),
-    _Activity(Icons.emoji_events, 'Reached Level 8 Social Score', '3h ago',
+    const _Activity(Icons.emoji_events, 'Reached Level 8 Social Score', '3h ago',
         Colors.purple),
-    _Activity(Icons.chat_bubble, 'Completed 50 conversations', '1d ago',
+    const _Activity(Icons.chat_bubble, 'Completed 50 conversations', '1d ago',
         Colors.teal),
     _Activity(Icons.favorite, 'Received 12 reactions today', '1d ago',
-        Colors.pink),
+        tokens.glowColor),
   ];
 
   @override
@@ -56,6 +57,7 @@ class _SocialFeaturesPageState extends State<SocialFeaturesPage>
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Scaffold(
       body: CustomScrollView(
         slivers: [
@@ -94,13 +96,13 @@ class _SocialFeaturesPageState extends State<SocialFeaturesPage>
                       style: GoogleFonts.outfit(
                           fontSize: 16, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 10),
-                  ..._friends.map((f) => _FriendCard(friend: f, cs: cs)),
+                  ..._friends(tokens).map((f) => _FriendCard(friend: f, cs: cs)),
                   const SizedBox(height: 20),
                   Text('Activity Feed',
                       style: GoogleFonts.outfit(
                           fontSize: 16, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 10),
-                  ..._feed.map((a) => _ActivityTile(activity: a, cs: cs)),
+                  ..._feed(tokens).map((a) => _ActivityTile(activity: a, cs: cs)),
                   const SizedBox(height: 80),
                 ],
               ),
@@ -133,7 +135,7 @@ class _ScoreCard extends StatelessWidget {
           children: [
             AnimatedBuilder(
               animation: anim,
-              builder: (_, __) => SizedBox(
+              builder: (_, _) => SizedBox(
                 width: 100,
                 height: 100,
                 child: CustomPaint(

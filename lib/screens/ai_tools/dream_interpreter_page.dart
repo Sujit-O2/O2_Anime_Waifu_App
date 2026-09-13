@@ -173,7 +173,7 @@ class _DreamInterpreterPageState extends State<DreamInterpreterPage> {
                       icon: _loading
                           ? Icons.hourglass_top_rounded
                           : Icons.auto_awesome_rounded,
-                      color: Colors.pinkAccent,
+                      color: Theme.of(context).colorScheme.primary,
                     ),
                   ),
                 ],

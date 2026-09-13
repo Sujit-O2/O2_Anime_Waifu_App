@@ -205,7 +205,7 @@ class _ExpenseSplitPageState extends State<ExpenseSplitPage> {
         return Dismissible(
           key: Key('${e['time']}'),
           onDismissed: (_) => _removeExpense(i),
-          background: Container(alignment: Alignment.centerRight, padding: const EdgeInsets.only(right: 20), decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: const Color(0xFFFF0057).withValues(alpha: 0.2)), child: const Icon(Icons.delete, color: Color(0xFFFF0057))),
+          background: Container(alignment: Alignment.centerRight, padding: const EdgeInsets.only(right: 20), decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: tokens.glowColor.withValues(alpha: 0.2)), child: Icon(Icons.delete, color: tokens.glowColor)),
           child: GlassCard(
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),

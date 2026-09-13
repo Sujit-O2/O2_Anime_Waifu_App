@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/o2_error_screen.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/widgets/best_records_display_widget.dart';
@@ -21,6 +22,7 @@ class _LeaderboardPageState extends State<LeaderboardPage>
   List<Map<String, dynamic>> _affectionBoard = <Map<String, dynamic>>[];
   List<Map<String, dynamic>> _streakBoard = <Map<String, dynamic>>[];
   bool _loading = true;
+  String? _errorMessage;
   final String _myUid = FirebaseAuth.instance.currentUser?.uid ?? '';
 
   int get _myXpRank => _xpBoard.indexWhere((item) => item['uid'] == _myUid) + 1;
@@ -106,6 +108,22 @@ class _LeaderboardPageState extends State<LeaderboardPage>
 
   @override
   Widget build(BuildContext context) {
+    if (_errorMessage != null) {
+      return Scaffold(
+        backgroundColor: Colors.black,
+        appBar: AppBar(title: const Text('Leaderboard')),
+        body: O2ErrorScreen(
+          customMessage: _errorMessage!,
+          onRetry: () {
+            setState(() {
+              _errorMessage = null;
+              _loading = true;
+            });
+            _load();
+          },
+        ),
+      );
+    }
     return FeaturePageV2(
       title: 'LEADERBOARD',
       subtitle: 'Compete with other Darlings',

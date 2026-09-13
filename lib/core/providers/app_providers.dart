@@ -7,6 +7,8 @@ import 'voice_provider.dart';
 import 'theme_provider.dart';
 import 'settings_provider.dart';
 import 'persona_provider.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/services/prefs_cache.dart';
 
 class AppProviders extends StatelessWidget {
   final Widget child;
@@ -62,6 +64,34 @@ class _AppBootstrapState extends State<_AppBootstrap> {
         personaProvider.initialize(),
         chatProvider.loadPersistedState(),
       ]);
+
+      // One-time migration: existing users who picked Rem/Celty/Mikasa before
+      // full re-skin existed get their waifu's theme + outfit applied once.
+      // Afterwards manual theme/outfit changes stick until next waifu switch.
+      try {
+        final prefs = PrefsCache.instance;
+        const migratedKey = 'waifu_reskin_migrated_v1';
+        if (prefs.getBool(migratedKey) != true) {
+          final waifu = WaifuProfiles.current;
+          if (themeProvider.mode != waifu.themeMode) {
+            await themeProvider.setMode(waifu.themeMode);
+          }
+          if (!settingsProvider.selectedOutfit.contains(waifu.id) &&
+              !settingsProvider.chatImageFromSystem) {
+            await settingsProvider.setOutfit(waifu.outfit);
+          }
+          // Sync provider persona keys to canonical waifu (prompt + history).
+          final normalizedId = WaifuProfiles.normalize(
+            personaProvider.selectedPersona,
+          );
+          if (normalizedId !=
+              WaifuProfiles.normalize(chatProvider.selectedPersona)) {
+            chatProvider.selectedPersona =
+                WaifuProfiles.getById(normalizedId).personaKey;
+          }
+          await prefs.setBool(migratedKey, true);
+        }
+      } catch (_) {}
     } catch (e, st) {
       if (kDebugMode) {
         debugPrint('Provider init error: $e\n$st');

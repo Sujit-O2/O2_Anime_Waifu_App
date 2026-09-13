@@ -1,6 +1,7 @@
 import 'package:anime_waifu/services/games_gamification/quests_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class QuestsPage extends StatefulWidget {
   const QuestsPage({super.key});
@@ -31,6 +32,7 @@ class _QuestsPageState extends State<QuestsPage>
 
   // ─── Add Custom Quest Dialog ──────────────────────────────────────────────
   void _showAddDialog() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final titleCtrl = TextEditingController();
     final descCtrl = TextEditingController();
     int pts = 10;
@@ -75,12 +77,12 @@ class _QuestsPageState extends State<QuestsPage>
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
                                   color: emoji == e
-                                      ? Colors.pinkAccent.withValues(alpha: 0.3)
+                                      ? tokens.glowColor.withValues(alpha: 0.3)
                                       : Colors.white10,
                                   borderRadius: BorderRadius.circular(10),
                                   border: Border.all(
                                       color: emoji == e
-                                          ? Colors.pinkAccent
+                                          ? tokens.glowColor
                                           : Colors.transparent),
                                 ),
                                 child: Text(e,
@@ -124,14 +126,14 @@ class _QuestsPageState extends State<QuestsPage>
                   children: [
                     Text('Reward: $pts pts',
                         style: GoogleFonts.outfit(
-                            color: Colors.pinkAccent, fontSize: 13)),
+                            color: tokens.glowColor, fontSize: 13)),
                     Expanded(
                       child: Slider(
                         value: pts.toDouble(),
                         min: 5,
                         max: 50,
                         divisions: 9,
-                        activeColor: Colors.pinkAccent,
+                        activeColor: tokens.glowColor,
                         inactiveColor: Colors.white12,
                         onChanged: (v) => setLocal(() => pts = v.toInt()),
                       ),
@@ -148,7 +150,7 @@ class _QuestsPageState extends State<QuestsPage>
                     style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38)))),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.pinkAccent,
+                  backgroundColor: tokens.glowColor,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12))),
               onPressed: () async {
@@ -177,6 +179,7 @@ class _QuestsPageState extends State<QuestsPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final primary = Theme.of(context).primaryColor;
     final completed = _svc.dailyQuests.where((q) => q.isCompleted).length;
     final total = _svc.dailyQuests.length;
@@ -203,7 +206,7 @@ class _QuestsPageState extends State<QuestsPage>
                                 letterSpacing: 2)),
                         Text('$completed/$total done today',
                             style: GoogleFonts.outfit(
-                                color: Colors.pinkAccent, fontSize: 12)),
+                                color: tokens.glowColor, fontSize: 12)),
                       ],
                     ),
                   ),
@@ -216,13 +219,13 @@ class _QuestsPageState extends State<QuestsPage>
                             await _svc.generateAiQuests();
                           },
                     icon: _svc.isGenerating
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
-                                strokeWidth: 2, color: Colors.pinkAccent))
-                        : const Icon(Icons.auto_awesome_rounded,
-                            color: Colors.pinkAccent),
+                                strokeWidth: 2, color: tokens.glowColor))
+                        : Icon(Icons.auto_awesome_rounded,
+                            color: tokens.glowColor),
                   ),
                   // Add custom quest
                   IconButton(
@@ -247,7 +250,7 @@ class _QuestsPageState extends State<QuestsPage>
                     minHeight: 6,
                     backgroundColor: Colors.white12,
                     valueColor:
-                        const AlwaysStoppedAnimation<Color>(Colors.pinkAccent),
+                        AlwaysStoppedAnimation<Color>(tokens.glowColor),
                   ),
                 ),
               ),
@@ -255,8 +258,8 @@ class _QuestsPageState extends State<QuestsPage>
             // ── Tabs ─────────────────────────────────────────────────────────
             TabBar(
               controller: _tabs,
-              indicatorColor: Colors.pinkAccent,
-              labelColor: Colors.pinkAccent,
+              indicatorColor: tokens.glowColor,
+              labelColor: tokens.glowColor,
               unselectedLabelColor: Colors.white.withValues(alpha: 0.38),
               labelStyle:
                   GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 13),
@@ -276,8 +279,8 @@ class _QuestsPageState extends State<QuestsPage>
                           child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const CircularProgressIndicator(
-                                color: Colors.pinkAccent),
+                            CircularProgressIndicator(
+                                color: tokens.glowColor),
                             const SizedBox(height: 14),
                             Text('Zero Two is thinking of quests for you~ 💭',
                                 style: GoogleFonts.outfit(
@@ -295,7 +298,7 @@ class _QuestsPageState extends State<QuestsPage>
                                   const SizedBox(height: 10),
                                   ElevatedButton.icon(
                                     style: ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.pinkAccent),
+                                        backgroundColor: tokens.glowColor),
                                     onPressed: _svc.generateAiQuests,
                                     icon:
                                         const Icon(Icons.auto_awesome_rounded),
@@ -324,7 +327,7 @@ class _QuestsPageState extends State<QuestsPage>
                               const SizedBox(height: 10),
                               ElevatedButton.icon(
                                 style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.pinkAccent),
+                                    backgroundColor: tokens.glowColor),
                                 onPressed: _showAddDialog,
                                 icon: const Icon(Icons.add),
                                 label: Text('Create One',
@@ -348,7 +351,7 @@ class _QuestsPageState extends State<QuestsPage>
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showAddDialog,
-        backgroundColor: Colors.pinkAccent,
+        backgroundColor: tokens.glowColor,
         icon: const Icon(Icons.add),
         label: Text('Custom Quest',
             style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
@@ -359,6 +362,7 @@ class _QuestsPageState extends State<QuestsPage>
   // ─── Quest Card ───────────────────────────────────────────────────────────
 
   Widget _buildQuestCard(Quest q, Color accent, {bool showDelete = false}) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       margin: const EdgeInsets.only(bottom: 12),
@@ -414,11 +418,11 @@ class _QuestsPageState extends State<QuestsPage>
             const SizedBox(height: 6),
             Row(
               children: [
-                const Icon(Icons.favorite, color: Colors.pinkAccent, size: 12),
+                Icon(Icons.favorite, color: tokens.glowColor, size: 12),
                 const SizedBox(width: 4),
                 Text('+${q.rewardPoints} pts',
                     style: GoogleFonts.outfit(
-                        color: Colors.pinkAccent,
+                        color: tokens.glowColor,
                         fontSize: 11,
                         fontWeight: FontWeight.w600)),
               ],
@@ -435,11 +439,11 @@ class _QuestsPageState extends State<QuestsPage>
                       child: Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: Colors.pinkAccent.withValues(alpha: 0.2),
+                          color: tokens.glowColor.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: const Icon(Icons.check,
-                            color: Colors.pinkAccent, size: 18),
+                        child: Icon(Icons.check,
+                            color: tokens.glowColor, size: 18),
                       ),
                     ),
                   const SizedBox(width: 6),
@@ -465,13 +469,13 @@ class _QuestsPageState extends State<QuestsPage>
                     child: Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: Colors.pinkAccent.withValues(alpha: 0.15),
+                        color: tokens.glowColor.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                            color: Colors.pinkAccent.withValues(alpha: 0.5)),
+                            color: tokens.glowColor.withValues(alpha: 0.5)),
                       ),
-                      child: const Icon(Icons.check,
-                          color: Colors.pinkAccent, size: 20),
+                      child: Icon(Icons.check,
+                          color: tokens.glowColor, size: 20),
                     ),
                   ),
       ),

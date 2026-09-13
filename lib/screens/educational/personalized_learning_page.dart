@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -101,13 +102,18 @@ class _PersonalizedLearningPageState extends State<PersonalizedLearningPage>
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
       body: NestedScrollView(
-        headerSliverBuilder: (_, __) => [
+        headerSliverBuilder: (_, _) => [
           SliverAppBar(
-            expandedHeight: 140,
+            expandedHeight: 150,
             pinned: true,
+            titleSpacing: 16,
             flexibleSpace: FlexibleSpaceBar(
+              titlePadding: const EdgeInsets.only(left: 16, bottom: 54, right: 16),
+              centerTitle: false,
               title: Text('Personalized Learning',
-                  style: GoogleFonts.outfit(fontWeight: FontWeight.w600)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.outfit(fontWeight: FontWeight.w700, fontSize: 18)),
               background: Container(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -121,20 +127,29 @@ class _PersonalizedLearningPageState extends State<PersonalizedLearningPage>
                 ),
               ),
             ),
-            bottom: TabBar(
-              controller: _tabs,
-              indicatorColor: Colors.white,
-              labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w600),
-              tabs: const [
-                Tab(text: 'Paths'),
-                Tab(text: 'Recommendations'),
-                Tab(text: 'Sessions'),
-              ],
+            bottom: PreferredSize(
+              preferredSize: const Size.fromHeight(48),
+              child: Container(
+                color: cs.primary,
+                child: TabBar(
+                  controller: _tabs,
+                  indicatorColor: Colors.white,
+                  indicatorWeight: 3,
+                  labelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w600, fontSize: 13),
+                  unselectedLabelStyle: GoogleFonts.outfit(fontWeight: FontWeight.w500, fontSize: 13),
+                  labelPadding: const EdgeInsets.symmetric(horizontal: 12),
+                  tabs: const [
+                    Tab(text: 'Paths'),
+                    Tab(text: 'Recommendations'),
+                    Tab(text: 'Sessions'),
+                  ],
+                ),
+              ),
             ),
           ),
         ],
         body: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const ListSkeleton()
             : TabBarView(
                 controller: _tabs,
                 children: [
@@ -225,45 +240,62 @@ class _PathCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: BorderSide(color: cs.outlineVariant.withValues(alpha: 0.5))),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 CircleAvatar(
                   backgroundColor: cs.primaryContainer,
-                  child: Icon(_categoryIcon, color: cs.primary, size: 20),
+                  child: Icon(_categoryIcon, color: cs.primary, size: 18),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(path.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.outfit(
-                              fontWeight: FontWeight.w600, fontSize: 15)),
+                              fontWeight: FontWeight.w700, fontSize: 14, height: 1.2)),
+                      const SizedBox(height: 2),
                       Text(
                           '${path.category.label} • ${path.difficulty.label} • ${path.estimatedHours}h',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.outfit(
-                              fontSize: 12, color: cs.onSurfaceVariant)),
+                              fontSize: 11, color: cs.onSurfaceVariant)),
                     ],
                   ),
                 ),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: _statusColor.withAlpha(30),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    path.status.name,
-                    style: GoogleFonts.outfit(
-                        fontSize: 11,
-                        color: _statusColor,
-                        fontWeight: FontWeight.w600),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Container(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: _statusColor.withAlpha(28),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: _statusColor.withAlpha(90)),
+                      ),
+                      child: Text(
+                        path.status.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: GoogleFonts.outfit(
+                            fontSize: 10,
+                            color: _statusColor,
+                            fontWeight: FontWeight.w700),
+                      ),
+                    ),
                   ),
                 ),
               ],
