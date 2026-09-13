@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 const String proactiveTaskName = 'proactiveAiCheckinTask';
 const String proactiveTaskUniqueName = 'proactive-ai-checkin';
@@ -246,62 +247,94 @@ Future<void> _showNotification(String message) async {
     _notifInitialized = true;
   }
 
-  const AndroidNotificationChannel channel = AndroidNotificationChannel(
-    'zero_two_checkin_v2',
-    'Zero Two Messages',
+  // Resolve current waifu data from SharedPreferences
+  String waifuId = 'zero_two';
+  String waifuName = 'Zero Two';
+  try {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString('selected_persona_v1') ?? 'zero_two';
+    waifuId = WaifuProfiles.normalize(raw);
+    waifuName = WaifuProfiles.getById(waifuId).name;
+  } catch (_) {}
+
+  final channel = AndroidNotificationChannel(
+    '${waifuId}_checkin_v2',
+    '$waifuName Messages',
     description: 'Messages and check-ins from your waifu',
     importance: Importance.high,
     playSound: true,
-    sound: RawResourceAndroidNotificationSound('dar'),
+    sound: const RawResourceAndroidNotificationSound('dar'),
     enableVibration: true,
     enableLights: true,
-    ledColor: Color(0xFFFF0057),
+    ledColor: WaifuProfiles.getById(waifuId).accentColor,
   );
 
   await flutterLocalNotificationsPlugin
       .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin>()
       ?.createNotificationChannel(channel);
-
   final titles = [
-    'Zero Two',
+    waifuName,
     'Your Darling',
-    'Zero Two misses you',
-    'Zero Two',
-    'Zero Two',
+    '$waifuName misses you',
+    waifuName,
+    waifuName,
   ];
   final title = titles[DateTime.now().millisecondsSinceEpoch % titles.length];
 
   // Load the large icon image (safe fallback if rootBundle unavailable in isolate)
   Uint8List? largeIconBytes;
   try {
-    final ByteData largeIconAsset = await rootBundle.load('assets/img/front.png');
-    largeIconBytes = largeIconAsset.buffer.asUint8List();
+    ByteData? largeIconAsset;
+    try {
+      largeIconAsset = await rootBundle.load('assets/img/$waifuId/avatar.jpg');
+    } catch (_) {
+      try {
+        largeIconAsset = await rootBundle.load('assets/img/zero_two/avatar.jpg');
+      } catch (_) {
+        largeIconAsset = null;
+      }
+    }
+    if (largeIconAsset != null) largeIconBytes = largeIconAsset.buffer.asUint8List();
   } catch (_) {
     largeIconBytes = null;
   }
 
+  // Load notification.gif for expanded BigPicture style
+  Uint8List? bigPictureBytes;
+  try {
+    final notifAsset = await rootBundle.load('assets/img/$waifuId/notification.gif');
+    bigPictureBytes = notifAsset.buffer.asUint8List();
+  } catch (_) {}
+
+  final accentColor = WaifuProfiles.getById(waifuId).accentColor;
   final androidDetails = AndroidNotificationDetails(
-    'zero_two_checkin_v2',
-    'Zero Two Messages',
+    '${waifuId}_checkin_v2',
+    '$waifuName Messages',
     channelDescription: 'Messages and check-ins from your waifu',
-    importance: Importance.max, // Changed to max importance for visual impact
+    importance: Importance.max,
     priority: Priority.high,
     playSound: true,
     sound: const RawResourceAndroidNotificationSound('dar'),
-    color: const Color(0xFFFF4FA8),
-    ledColor: const Color(0xFFFF4FA8),
+    color: accentColor,
+    ledColor: accentColor,
     ledOnMs: 300,
     ledOffMs: 700,
     ticker: message,
     largeIcon: largeIconBytes != null ? ByteArrayAndroidBitmap(largeIconBytes) : null,
-    styleInformation: largeIconBytes != null
+    styleInformation: bigPictureBytes != null
         ? BigPictureStyleInformation(
-            ByteArrayAndroidBitmap(largeIconBytes),
+            ByteArrayAndroidBitmap(bigPictureBytes),
             contentTitle: title,
             summaryText: message,
           )
-        : null,
+        : largeIconBytes != null
+            ? BigPictureStyleInformation(
+                ByteArrayAndroidBitmap(largeIconBytes),
+                contentTitle: title,
+                summaryText: message,
+              )
+            : null,
     vibrationPattern: Int64List.fromList([0, 120, 80, 120, 200, 400]),
     when: DateTime.now().millisecondsSinceEpoch,
     showWhen: true,
