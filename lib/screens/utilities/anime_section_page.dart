@@ -1593,7 +1593,6 @@ class _DownloadSheetState extends State<_DownloadSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Container(
       padding: const EdgeInsets.all(16),
       constraints:

@@ -280,7 +280,6 @@ class _AnimePlayerPageState extends State<AnimePlayerPage> {
 
   @override
   Widget build(BuildContext context) {
-    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final accent = _subOrDub == 'dub' ? Colors.orange : Colors.deepPurple;
 
     return Scaffold(
