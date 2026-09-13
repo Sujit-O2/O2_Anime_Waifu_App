@@ -1150,7 +1150,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                     return AnimatedContainer(
                       duration: const Duration(milliseconds: 600),
                       curve: Curves.easeOutCubic,
-                      margin: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+                      margin: const EdgeInsets.fromLTRB(16, 24, 16, 0),
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(16),
@@ -1372,7 +1372,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      'v2.0.2',
+                                      AppConfig.instance.appVersion,
                                       style: GoogleFonts.jetBrainsMono(
                                         color: primary,
                                         fontSize: 10,
