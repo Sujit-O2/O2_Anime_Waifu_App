@@ -96,7 +96,7 @@ else
 
     echo ""
     echo -e "${BOLD}${GREEN}╔══════════════════════════════════════════════╗${RESET}"
-    echo -e "${BOLD}${GREEN}║   ✅  APK READY                               ║${RESET}"
+    echo -e "${BOLD}${GREEN}║   ✅  APK READY                              ║${RESET}"
     echo -e "${BOLD}${GREEN}╚══════════════════════════════════════════════╝${RESET}"
     success "File : $FINAL_APK"
     success "Size : ${SIZE_MB} MB"

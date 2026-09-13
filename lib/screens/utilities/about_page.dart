@@ -982,7 +982,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
-                    colors: [tokens.glowColor, Color(0xFFB44FD6)],
+                    colors: [tokens.glowColor, const Color(0xFFB44FD6)],
                   ),
                   boxShadow: [
                     BoxShadow(

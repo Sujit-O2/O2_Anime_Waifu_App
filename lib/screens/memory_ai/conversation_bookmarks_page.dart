@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:anime_waifu/services/memory_context/conversation_bookmarks_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -105,7 +106,7 @@ class _ConversationBookmarksPageState
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const ListSkeleton()
           : Column(
               children: [
                 // Stats bar

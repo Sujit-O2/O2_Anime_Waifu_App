@@ -60,7 +60,7 @@ class _AnniversaryPageState extends State<AnniversaryPage> {
         data: ThemeData.dark().copyWith(
           colorScheme: ColorScheme.dark(
             primary: tokens.glowColor,
-            surface: Color(0xFF1A1A2E),
+            surface: const Color(0xFF1A1A2E),
           ),
         ),
         child: child!,

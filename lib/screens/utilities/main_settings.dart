@@ -909,6 +909,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                   ]),
                   const SizedBox(height: 16),
                   _settingsSectionCard('DISPLAY SCHEDULE', [
+                    _buildThemeModeToggleCard(),
                     _buildDarkModeScheduleCard(),
                   ]),
                   const SizedBox(height: 16),
@@ -4090,6 +4091,99 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
         );
       }
     }
+  }
+
+
+  Widget _buildThemeModeToggleCard() {
+    return Consumer<ThemeProvider>(
+      builder: (context, themeProv, _) {
+        return Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: LauncherColors.secondary.withValues(alpha: 0.05),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: LauncherColors.secondary.withValues(alpha: 0.2)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('App Appearance',
+                  style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700)),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: _buildModeSegment(
+                      themeProv,
+                      ThemeVisualMode.system,
+                      Icons.brightness_auto_rounded,
+                      'System',
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _buildModeSegment(
+                      themeProv,
+                      ThemeVisualMode.light,
+                      Icons.light_mode_rounded,
+                      'Light',
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _buildModeSegment(
+                      themeProv,
+                      ThemeVisualMode.dark,
+                      Icons.dark_mode_rounded,
+                      'Dark',
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildModeSegment(
+      ThemeProvider prov, ThemeVisualMode mode, IconData icon, String label) {
+    final isSelected = prov.visualMode == mode;
+    final color = isSelected ? LauncherColors.secondary : Colors.white.withValues(alpha: 0.38);
+    return InkWell(
+      onTap: () {
+        HapticFeedback.selectionClick();
+        prov.setVisualMode(mode);
+      },
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          color: isSelected ? LauncherColors.secondary.withValues(alpha: 0.14) : Colors.transparent,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: isSelected ? LauncherColors.secondary.withValues(alpha: 0.5) : Colors.white.withValues(alpha: 0.1),
+          ),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, color: color, size: 20),
+            const SizedBox(height: 6),
+            Text(label,
+                style: GoogleFonts.outfit(
+                  color: color,
+                  fontSize: 11,
+                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                )),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _buildDarkModeScheduleCard() {

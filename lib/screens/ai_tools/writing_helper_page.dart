@@ -252,7 +252,7 @@ class _WritingHelperPageState extends State<WritingHelperPage>
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(16),
-                        gradient: LinearGradient(colors: [Color(0xFF8B44FD), tokens.glowColor]),
+                        gradient: LinearGradient(colors: [const Color(0xFF8B44FD), tokens.glowColor]),
                         boxShadow: [BoxShadow(color: Colors.purpleAccent.withValues(alpha: 0.3), blurRadius: 16)],
                       ),
                       child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [

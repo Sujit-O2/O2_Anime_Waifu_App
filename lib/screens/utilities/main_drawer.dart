@@ -49,6 +49,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: () {
+      HapticFeedback.lightImpact();
         HapticFeedback.lightImpact();
         updateState(() => _navIndex = navIdx);
         Navigator.pop(context);
@@ -169,6 +170,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
     return GestureDetector(
       behavior: HitTestBehavior.translucent,
       onTap: () {
+      HapticFeedback.lightImpact();
         Navigator.pop(context);
         onTap();
       },
@@ -374,7 +376,6 @@ extension _MainDrawerExtension on _ChatHomePageState {
   }
 
 
-
   // ═══ STAT ITEM ═══
   Widget _statItem(IconData icon, String value, String label, Color color) {
     return Column(
@@ -403,7 +404,6 @@ extension _MainDrawerExtension on _ChatHomePageState {
       ],
     );
   }
-
 
 
   // ═══ HELPER METHODS FOR CUSTOM FAVORITES ═══
@@ -623,6 +623,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
       required void Function() onChanged}) {
     return GestureDetector(
       onTap: () {
+      HapticFeedback.lightImpact();
         final currentFavs = List<Map<String, dynamic>>.from(_customFavorites);
         if (isAdded) {
           currentFavs.removeWhere((f) => f['action'] == action);
@@ -677,7 +678,6 @@ extension _MainDrawerExtension on _ChatHomePageState {
     );
   }
 
-
   void _showFavoritesCustomizationDialog(BuildContext context) {
     final availableFeatures = [
       {
@@ -722,12 +722,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
         'color': '0xFF8BC34A',
         'action': 'explore'
       },
-      {
-        'name': 'Movies',
-        'icon': 'movie_rounded',
-        'color': '0xFFFF9800',
-        'action': 'web_streamers'
-      },
+
       {
         'name': 'Games',
         'icon': 'sports_esports_rounded',
@@ -913,6 +908,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
   Widget seeAllFeaturesButton() {
     return GestureDetector(
       onTap: () {
+      HapticFeedback.lightImpact();
         Navigator.pop(context);
         updateState(() => _navIndex = 2);
       },
@@ -1382,6 +1378,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                   const SizedBox(width: 8),
                                   GestureDetector(
                                     onTap: () {
+      HapticFeedback.lightImpact();
                                       _sp.liteModeEnabled = !_liteModeEnabled;
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(
@@ -1491,7 +1488,6 @@ extension _MainDrawerExtension on _ChatHomePageState {
                             index: 1, child: seeAllFeaturesButton()),
 
                         const SizedBox(height: 12),
-
 
                         // ═══ SWITCH COMPANION ═══
                         _DrawerStaggerItem(

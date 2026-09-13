@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/utilities_core/crash_reporting_service.dart';
@@ -79,7 +80,7 @@ class _CrashReportingPageState extends State<CrashReportingPage> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const ListSkeleton()
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(

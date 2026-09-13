@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 // ignore_for_file: prefer_const_constructors, prefer_const_declarations
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -84,7 +85,7 @@ class _PersonalDlpPageState extends State<PersonalDlpPage> {
               ),
             ),
           const SizedBox(height: 12),
-          Expanded(child: _loading ? const Center(child: CircularProgressIndicator(color: accent)) : _findings.isEmpty ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Expanded(child: _loading ? const ListSkeleton() : _findings.isEmpty ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
             Icon(Icons.verified_user_rounded, color: Colors.greenAccent.withValues(alpha: 0.6), size: 48),
             const SizedBox(height: 12),
             Text('No leaks found', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 14, fontWeight: FontWeight.w600)),

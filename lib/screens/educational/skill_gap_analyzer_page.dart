@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:anime_waifu/services/educational/skill_gap_analyzer_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -117,7 +118,7 @@ class _SkillGapAnalyzerPageState extends State<SkillGapAnalyzerPage>
         ),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const ListSkeleton()
           : TabBarView(
               controller: _tabs,
               children: [

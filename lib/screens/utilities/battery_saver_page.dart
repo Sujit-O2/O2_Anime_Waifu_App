@@ -140,7 +140,7 @@ class _BatterySaverPageState extends State<BatterySaverPage>
 
   Widget _buildBatteryEstimate(AppDesignTokens tokens, ThemeData theme) {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
-    final color = _isLowBattery ? tokens.glowColor : Color(0xFF4CAF50);
+    final color = _isLowBattery ? tokens.glowColor : const Color(0xFF4CAF50);
 
     return GlassCard(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),

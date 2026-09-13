@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:anime_waifu/services/creative/game_master_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -138,7 +139,7 @@ class _GameMasterPageState extends State<GameMasterPage>
           ),
         ],
         body: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const ListSkeleton()
             : TabBarView(
                 controller: _tabs,
                 children: [

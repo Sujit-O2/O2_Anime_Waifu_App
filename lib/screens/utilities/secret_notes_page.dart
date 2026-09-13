@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:anime_waifu/services/utilities_core/secret_notes_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -191,7 +192,7 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
   @override
   Widget build(BuildContext context) {
     if (_checkingPin) {
-      return const Center(child: CircularProgressIndicator());
+      return const ListSkeleton();
     }
     if (!_unlocked) {
       return _buildPinScreen();

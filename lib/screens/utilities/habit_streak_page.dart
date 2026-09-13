@@ -231,7 +231,7 @@ class _HabitStreakPageState extends State<HabitStreakPage>
             child: TextField(
               controller: _habitCtrl,
               style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 14),
-              decoration: InputDecoration(hintText: 'Add a new habit...', hintStyle: GoogleFonts.outfit(color: tokens.textMuted), border: InputBorder.none, contentPadding: EdgeInsets.symmetric(horizontal: 12), filled: true, fillColor: tokens.panelElevated),
+              decoration: InputDecoration(hintText: 'Add a new habit...', hintStyle: GoogleFonts.outfit(color: tokens.textMuted), border: InputBorder.none, contentPadding: const EdgeInsets.symmetric(horizontal: 12), filled: true, fillColor: tokens.panelElevated),
               onSubmitted: (_) => _addHabit(),
             ),
           ),
@@ -268,7 +268,7 @@ class _HabitStreakPageState extends State<HabitStreakPage>
         return Dismissible(
           key: Key('$i'),
           onDismissed: (_) => _deleteHabit(i),
-          background: Container(alignment: Alignment.centerRight, padding: EdgeInsets.only(right: 20), decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: tokens.glowColor.withValues(alpha: 0.2)), child: Icon(Icons.delete, color: tokens.glowColor)),
+          background: Container(alignment: Alignment.centerRight, padding: const EdgeInsets.only(right: 20), decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: tokens.glowColor.withValues(alpha: 0.2)), child: Icon(Icons.delete, color: tokens.glowColor)),
           child: GlassCard(
             margin: const EdgeInsets.only(bottom: 10),
             padding: const EdgeInsets.all(14),
