@@ -229,7 +229,7 @@ extension _MainDevConfigExtension on _ChatHomePageState {
           fit: StackFit.expand,
           children: [
             Image.asset(
-              'assets/img/z12.jpg',
+              WaifuProfiles.current.avatar,
               fit: BoxFit.cover,
               alignment: Alignment.topCenter,
               errorBuilder: (_, _, _) => const SizedBox.shrink(),

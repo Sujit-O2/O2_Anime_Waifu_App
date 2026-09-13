@@ -19,7 +19,7 @@ extension _AboutPageExtension on _ChatHomePageState {
       children: [
         Positioned.fill(
           child: Image.asset(
-            'assets/gif/background_of_about_section_blurry.gif',
+            WaifuProfiles.current.sidebarBg,
             fit: BoxFit.cover,
             alignment: Alignment.center,
             filterQuality: FilterQuality.low,
@@ -176,6 +176,7 @@ extension _AboutPageExtension on _ChatHomePageState {
   }
 
   Widget _buildAboutHeader() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 26, 24, 18),
       child: Column(
@@ -188,7 +189,7 @@ extension _AboutPageExtension on _ChatHomePageState {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.pinkAccent.withValues(alpha: 0.4),
+                  color: tokens.glowColor.withValues(alpha: 0.4),
                   blurRadius: 28,
                   spreadRadius: 2,
                 ),
@@ -249,7 +250,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                 letterSpacing: 4,
                 shadows: [
                   Shadow(
-                    color: Colors.pinkAccent.withValues(alpha: 0.6),
+                    color: tokens.glowColor.withValues(alpha: 0.6),
                     blurRadius: 16,
                     offset: const Offset(0, 4),
                   ),
@@ -295,6 +296,7 @@ extension _AboutPageExtension on _ChatHomePageState {
   }
 
   Widget _buildSubNavigationDashboard() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
       children: [
         Row(
@@ -334,7 +336,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                 title: 'Commands',
                 subtitle: 'Voice syntax',
                 icon: Icons.terminal_rounded,
-                color: Colors.pinkAccent,
+                color: tokens.glowColor,
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const CommandsPage()),
@@ -434,6 +436,7 @@ extension _AboutPageExtension on _ChatHomePageState {
   }
 
   Widget _buildStatusGrid() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -451,7 +454,7 @@ extension _AboutPageExtension on _ChatHomePageState {
         _statusChip(
           'Assistant',
           _assistantModeEnabled ? 'ON' : 'OFF',
-          _assistantModeEnabled ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.54),
+          _assistantModeEnabled ? tokens.glowColor : Colors.white.withValues(alpha: 0.54),
         ),
         _statusChip(
           'Idle Timer',
@@ -515,6 +518,7 @@ extension _AboutPageExtension on _ChatHomePageState {
   }
 
   Widget _buildProjectInfoCard() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -541,7 +545,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                 Icons.code,
                 'Dev By',
                 'Sujit 02',
-                Colors.pinkAccent,
+                tokens.glowColor,
               ),
               const SizedBox(width: 10),
               _buildModernDevChip(
@@ -655,6 +659,7 @@ extension _AboutPageExtension on _ChatHomePageState {
   }
 
   Widget _buildV2FeaturesCard() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -663,15 +668,15 @@ extension _AboutPageExtension on _ChatHomePageState {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Colors.pinkAccent.withValues(alpha: 0.08),
+            tokens.glowColor.withValues(alpha: 0.08),
             Colors.purpleAccent.withValues(alpha: 0.05),
           ],
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.25)),
+        border: Border.all(color: tokens.glowColor.withValues(alpha: 0.25)),
         boxShadow: [
           BoxShadow(
-            color: Colors.pinkAccent.withValues(alpha: 0.1),
+            color: tokens.glowColor.withValues(alpha: 0.1),
             blurRadius: 20,
             spreadRadius: 1,
           ),
@@ -684,7 +689,7 @@ extension _AboutPageExtension on _ChatHomePageState {
             Icons.favorite,
             'Affection System',
             'Earn love points, build streaks, unlock levels',
-            Colors.pinkAccent,
+            tokens.glowColor,
           ),
           const SizedBox(height: 14),
           _v2FeatureRow(
@@ -822,23 +827,24 @@ extension _AboutPageExtension on _ChatHomePageState {
   }
 
   Widget _buildStatChip(IconData icon, String value, String label) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              Colors.pinkAccent.withValues(alpha: 0.15),
+              tokens.glowColor.withValues(alpha: 0.15),
               Colors.purpleAccent.withValues(alpha: 0.1),
             ],
           ),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.2)),
+          border: Border.all(color: tokens.glowColor.withValues(alpha: 0.2)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: Colors.pinkAccent, size: 14),
+            Icon(icon, color: tokens.glowColor, size: 14),
             const SizedBox(width: 6),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -868,6 +874,7 @@ extension _AboutPageExtension on _ChatHomePageState {
   }
 
   Widget _buildAboutUsCard() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -895,13 +902,13 @@ extension _AboutPageExtension on _ChatHomePageState {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  Colors.pinkAccent.withValues(alpha: 0.1),
+                  tokens.glowColor.withValues(alpha: 0.1),
                   Colors.deepPurpleAccent.withValues(alpha: 0.08),
                 ],
               ),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: Colors.pinkAccent.withValues(alpha: 0.2),
+                color: tokens.glowColor.withValues(alpha: 0.2),
               ),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
@@ -909,7 +916,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                 Text(
                   '💕 Our Mission',
                   style: GoogleFonts.outfit(
-                    color: Colors.pinkAccent,
+                    color: tokens.glowColor,
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
                   ),
@@ -949,12 +956,12 @@ extension _AboutPageExtension on _ChatHomePageState {
                 height: 44,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFFF4D8D), Color(0xFFB44FD6)],
+                  gradient: LinearGradient(
+                    colors: [tokens.glowColor, Color(0xFFB44FD6)],
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.pinkAccent.withValues(alpha: 0.3),
+                      color: tokens.glowColor.withValues(alpha: 0.3),
                       blurRadius: 12,
                     ),
                   ],
@@ -1274,6 +1281,7 @@ class _FeatureGuideDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Dialog(
       backgroundColor: Colors.transparent,
       child: Container(
@@ -1368,7 +1376,7 @@ class _FeatureGuideDialog extends StatelessWidget {
                   const SizedBox(height: 20),
                   _buildFeatureItem(
                     icon: Icons.sms,
-                    color: Colors.pinkAccent,
+                    color: tokens.glowColor,
                     title: 'SMS Reader',
                     description:
                         'Have the AI securely read your latest text messages.',

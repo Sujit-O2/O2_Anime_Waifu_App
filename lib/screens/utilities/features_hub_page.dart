@@ -331,7 +331,6 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
         AnimationController(vsync: this, duration: const Duration(seconds: 20))
           ..repeat();
 
-    _categories = _buildCategories();
     _restoreHubPrefs();
   }
 
@@ -343,13 +342,13 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
     super.dispose();
   }
 
-  List<_HubCategory> _buildCategories() => [
+  List<_HubCategory> _buildCategories(AppDesignTokens tokens) => [
         // ── 🎮 GAMES & FUN ──────────────────────────────────────
         _HubCategory(
           title: 'Games & Fun',
           emoji: '🎮',
           description: 'Play mini-games, earn XP, and have fun',
-          color: Colors.pinkAccent,
+          color: tokens.glowColor,
           items: [
             _HubItem(
                 label: 'Anime Wordle',
@@ -427,7 +426,7 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
           title: 'Daily Rituals',
           emoji: '💕',
           description: 'Daily actions, letters, and check-ins',
-          color: const Color(0xFFFF4FA8),
+          color: tokens.glowColor,
           items: [
             _HubItem(
                 label: 'ZT Diary',
@@ -629,7 +628,7 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
           title: 'Anime & Media',
           emoji: '📺',
           description: 'Browse, stream, and track anime',
-          color: const Color(0xFFBB52FF),
+          color: tokens.tertiary,
           items: [
             _HubItem(
                 label: 'Cloud Videos',
@@ -1147,7 +1146,7 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
           emoji: '🎨',
           description:
               'Art direction, storytelling, game mastering, and music composition',
-          color: Colors.pink.shade700,
+          color: tokens.glowColor,
           items: [
             _HubItem(
                 label: 'Art Direction',
@@ -1272,6 +1271,8 @@ class _FeaturesHubPageState extends State<FeaturesHubPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    _categories = _buildCategories(tokens);
     final visibleCategories = _visibleCategories;
     final totalItems = _categories.fold<int>(
         0, (sum, category) => sum + category.items.length);
