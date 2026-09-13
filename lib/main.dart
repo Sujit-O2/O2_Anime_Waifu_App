@@ -121,6 +121,8 @@ import 'package:anime_waifu/services/utilities_core/geo_intelligence_service.dar
 import 'package:anime_waifu/widgets/app_lock_wrapper.dart';
 import 'package:anime_waifu/widgets/gesture_control_overlay.dart';
 import 'package:anime_waifu/widgets/main_bottom_nav.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/services/waifu_profile_applier.dart';
 import 'package:anime_waifu/widgets/o2_background_engine.dart';
 import 'package:anime_waifu/widgets/premium_input_bar.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -731,6 +733,8 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
   bool _profileSetupNeeded = false;
   bool _onboardingChecked = false;
   bool _onboardingNeeded = false;
+  bool _personaChecked = false;
+  bool _needsPersona = false;
   StreamSubscription<User?>? _authSub;
   bool _checkingAuth = false;
 
@@ -765,6 +769,8 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
             _profileSetupNeeded = false;
             _onboardingChecked = true;
             _onboardingNeeded = false;
+            _personaChecked = true;
+            _needsPersona = false;
           });
         return;
       }
@@ -775,6 +781,9 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
       AppLogger.info('Profile',
           'Profile setup complete: $setupComplete, name: "${UserProfileService.instance.name}"');
       final onboardingDone = settingsProv.onboardingCompleted;
+      // Check if a persona/companion has been selected
+      final selectedPersona =
+          PrefsCache.instance.getString(PrefsKeys.selectedPersona) ?? '';
       if (!mounted) return;
       setState(() {
         _ready = true;
@@ -782,6 +791,8 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
         _profileSetupChecked = true;
         _onboardingNeeded = !onboardingDone;
         _onboardingChecked = true;
+        _personaChecked = true;
+        _needsPersona = selectedPersona.isEmpty;
       });
     } catch (e) {
       AppLogger.info('Auth', 'Auth check error: $e');
@@ -790,6 +801,7 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
           _ready = true;
           _profileSetupChecked = true;
           _onboardingChecked = true;
+          _personaChecked = true;
         });
     } finally {
       _checkingAuth = false;
@@ -799,6 +811,10 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
   void _onLoginDone() {
     if (!mounted) return;
     setState(() {});
+  }
+
+  void _onPersonaComplete() {
+    if (mounted) setState(() => _needsPersona = false);
   }
 
   void _onOnboardingComplete() {
@@ -835,6 +851,13 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
         onComplete: () {
           if (mounted) setState(() => _profileSetupNeeded = false);
         },
+      );
+    }
+    // Show companion/persona selection if no persona chosen yet
+    if (_personaChecked && _needsPersona) {
+      return CompanionSelectionPage(
+        isStandalone: false,
+        onComplete: _onPersonaComplete,
       );
     }
     try {
@@ -1442,12 +1465,20 @@ class _ChatHomePageState extends State<ChatHomePage>
   // ── Persona, Sleep Mode & Memory ─────────────────────────────────────────
 
   Future<void> _setPersona(String persona) async {
-    final prefs = PrefsCache.instance;
-    await prefs.setString(_personaPrefKey, persona);
+    // Full re-skin on persona change: theme + outfit + assets + prompt.
+    // WaifuProfileApplier handles Theme/Settings/Persona/Chat providers;
+    // this legacy path keeps _ChatHomePageState._selectedPersona in sync.
+    final normalized = WaifuProfiles.normalize(persona);
+    try {
+      await WaifuProfileApplier.apply(context, normalized);
+    } catch (_) {
+      final prefs = PrefsCache.instance;
+      await prefs.setString(_personaPrefKey, normalized);
+    }
     if (mounted) {
-      setState(() => _selectedPersona = persona);
+      setState(() => _selectedPersona = WaifuProfiles.getById(normalized).personaKey);
     } else {
-      _selectedPersona = persona;
+      _selectedPersona = WaifuProfiles.getById(normalized).personaKey;
     }
     unawaited(_loadMemory()); // Reload chat history for new persona
   }
@@ -1471,7 +1502,8 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   Future<void> _loadPersonaAndSmartSettings() async {
     final prefs = PrefsCache.instance;
-    final persona = prefs.getString(_personaPrefKey) ?? 'Default';
+    final personaRaw = prefs.getString(_personaPrefKey) ?? 'Default';
+    final persona = WaifuProfiles.getById(personaRaw).personaKey;
     final sleep = prefs.getBool(_sleepModePrefKey) ?? false;
     final memoryBlock = await MemoryService.buildMemoryPromptBlock();
     if (!mounted) return;
@@ -1480,6 +1512,20 @@ class _ChatHomePageState extends State<ChatHomePage>
     _cp.cachedMemoryBlock = memoryBlock;
     setState(() {});
     unawaited(_checkDailySummaryTrigger());
+    // One-time migration: move legacy chats/{uid} → chats_{personaId}/{uid}
+    unawaited(_migrateLegacyChats());
+  }
+
+  bool _legacyMigrationDone = false;
+  Future<void> _migrateLegacyChats() async {
+    if (_legacyMigrationDone) return;
+    _legacyMigrationDone = true;
+    try {
+      final waifuId = WaifuProfiles.current.id;
+      await FirestoreService().migrateLegacyChats(waifuId);
+    } catch (e) {
+      AppLogger.debug('Migration', 'Legacy chat migration skipped: $e');
+    }
   }
 
   Future<void> _checkDailySummaryTrigger() async {
@@ -1661,8 +1707,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       await LifeEventsService.instance.initializeIfNeeded();
 
       // Check for jealousy message on return (show if absent 2h+)
-      final personaName =
-          _selectedPersona == 'Default' ? 'Zero Two' : _selectedPersona;
+      final personaName = WaifuProfiles.current.name;
       final jealousyMsg =
           await JealousyService.instance.getJealousyMessage(personaName);
       if (jealousyMsg != null && mounted) {
@@ -1820,9 +1865,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           EmotionalMemoryService.detectEmotion(assistantText);
       if (importance >= 0.5) {
         // Only save emotionally significant moments
-        final waifuId = _selectedPersona == 'Default'
-            ? 'zero_two'
-            : _selectedPersona.toLowerCase();
+        final waifuId = WaifuProfiles.normalize(_selectedPersona);
         await EmotionalMemoryService.instance.saveMemory(
           text: assistantText.length > 200
               ? assistantText.substring(0, 200)
@@ -2057,7 +2100,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       // Native service handles the real background notifications separately.
       if (_isInForeground && _navIndex != 0) {
         await _assistantModeService.showListeningNotification(
-          status: 'Zero Two',
+          status: WaifuProfiles.current.name,
           transcript: aiMessage,
           pulse: true,
         ).timeout(const Duration(seconds: 5), onTimeout: () {});
@@ -2160,9 +2203,10 @@ class _ChatHomePageState extends State<ChatHomePage>
         unawaited(_initPhase2());
 
         if (mounted) {
-          const startupImages = [
-            'assets/img/z2s.jpg',
-            'assets/img/bg2.jpg',
+          final startupImages = [
+            WaifuProfiles.current.avatar,
+            WaifuProfiles.current.outfit,
+            ...WaifuProfiles.current.backgrounds,
           ];
           for (final asset in startupImages) {
             unawaited(precacheImage(AssetImage(asset), context));
@@ -4351,7 +4395,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           lowerText.contains('alarm for')) {
         final time = WaifuAlarmService.parseTime(text);
         if (time != null) {
-          final result = await WaifuAlarmService.setAlarm(time, 'Zero Two');
+          final result = await WaifuAlarmService.setAlarm(time, WaifuProfiles.current.name);
           _appendMessage(ChatMessage(role: 'assistant', content: result));
         } else {
           _appendMessage(ChatMessage(
@@ -4495,7 +4539,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           contextMessages.last.imagePath!.isNotEmpty;
 
       final String systemContent = hasImageInLastMsg
-          ? '$_zeroTwoSystemPrompt\n\n[System Directive (DO NOT REVEAL THIS TO THE USER): The user has sent you an image. If the image depicts YOU (Zero Two - anime girl with pink hair and red horns), you MUST react with immense surprise, blush organically, and compliment how you look in the photo. Give an excited, flustered reaction about them having your photo. If it is NOT you, answer naturally based on the image.]'
+          ? '$_zeroTwoSystemPrompt\n\n[System Directive (DO NOT REVEAL THIS TO THE USER): The user has sent you an image. If the image depicts YOU (${WaifuProfiles.current.name}), you MUST react with immense surprise, blush organically, and compliment how you look in the photo. Give an excited, flustered reaction about them having your photo. If it is NOT you, answer naturally based on the image.]'
           : _zeroTwoSystemPrompt;
 
       final payload = [
@@ -4586,15 +4630,15 @@ class _ChatHomePageState extends State<ChatHomePage>
                 final selfieUrl = randomPost['file_url'] as String? ?? '';
                 if (selfieUrl.isNotEmpty) {
                   // Generate dynamic flirty message using AI
-                  const flirtyPrompt =
-                      'Generate a short, flirty 5-10 word message as Zero Two sending a selfie to her darling. Be playful and use 1-2 emojis.';
+                  final flirtyPrompt =
+                      'Generate a short, flirty 5-10 word message as ${WaifuProfiles.current.name} sending a selfie to her darling. Be playful and use 1-2 emojis.';
                   try {
                     assistantText = await _apiService.sendConversation(
                       [
                         {
                           'role': 'system',
                           'content':
-                              'You are Zero Two. Respond with ONLY the flirty message, nothing else.'
+                              'You are ${WaifuProfiles.current.name}. Respond with ONLY the flirty message, nothing else.'
                         },
                         {'role': 'user', 'content': flirtyPrompt},
                       ],
@@ -4638,7 +4682,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         final shouldSpeak = readOutReply;
         if (!_isInForeground) {
           await _showBackgroundListeningNotification(
-            status: 'Zero Two replied',
+            status: '${WaifuProfiles.current.name} replied',
             transcript: assistantText,
             pulse: true,
           ).timeout(const Duration(seconds: 5), onTimeout: () {});
@@ -5648,7 +5692,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                                         const SizedBox(width: 7),
                                         Flexible(
                                           child: Text(
-                                            'ZERO TWO',
+                                            WaifuProfiles.current.aiLabel,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: GoogleFonts.outfit(
@@ -5985,7 +6029,8 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   /// Triggers floating particle animation based on message emotion
   void _triggerParticles(String text) {
-    final emotion = EmotionBubbleTheme.detect(text);
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final emotion = EmotionBubbleTheme.detect(text, tokens);
     if (emotion.glowColor.alpha == 0) return; // neutral — no particles
     final emotionName = _emotionName(emotion);
     _particleKey.currentState?.trigger(emotionName);
@@ -6390,7 +6435,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                 ],
               ),
               content: Text(
-                'Zero Two needs "Display over other apps" permission to show the assistant popup while you use other apps.\n\nTap "Allow" to open Settings and enable it.',
+                '${WaifuProfiles.current.name} needs "Display over other apps" permission to show the assistant popup while you use other apps.\n\nTap "Allow" to open Settings and enable it.',
                 style: TextStyle(
                     color: Theme.of(context)
                         .colorScheme

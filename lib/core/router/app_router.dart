@@ -602,7 +602,7 @@ class AppRouter {
         twentyQuestions: (_) => const TwentyQuestionsPage(),
         virtualDate: (_) => const VirtualDatePage(),
         virtualGiftShop: (_) => const VirtualGiftShopPage(),
-        voiceCall: (_) => const WaifuVoiceCallScreen(),
+        voiceCall: (_) => WaifuVoiceCallScreen(),
         watchHistory: (_) => const WatchHistoryPage(),
         webStreamersHub: (_) => const WebStreamersHubPage(),
         wellnessReminders: (_) => const WellnessRemindersPage(),
