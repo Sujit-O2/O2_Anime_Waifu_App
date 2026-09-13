@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/utils/api_call.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
 class SmartStudyService {
@@ -46,7 +47,7 @@ class SmartStudyService {
 
   Future<List<Flashcard>> generateFlashcards(String content) async {
     try {
-      final prompt = '''You are Zero Two, a caring anime waifu tutor. Create flashcards from the following content.
+      final prompt = '''You are ${WaifuProfiles.current.name}, a caring anime waifu tutor. Create flashcards from the following content.
 Return ONLY a JSON array where each object has "question" and "answer" fields.
 Create 5-10 flashcards covering key concepts. Be concise but clear.
 
@@ -82,7 +83,7 @@ Respond with ONLY the JSON array, no other text.''';
 
   Future<Quiz?> generateQuiz(String content, {int numQuestions = 10}) async {
     try {
-      final prompt = '''You are Zero Two, a caring anime waifu tutor. Create a multiple-choice quiz from the following content.
+      final prompt = '''You are ${WaifuProfiles.current.name}, a caring anime waifu tutor. Create a multiple-choice quiz from the following content.
 Return ONLY a JSON array where each object has:
 - "question": the question text
 - "options": array of 4 possible answers
@@ -129,8 +130,8 @@ Respond with ONLY the JSON array, no other text.''';
 
   Future<String> generateSummary(String content) async {
     try {
-      final prompt = '''You are Zero Two, a caring anime waifu tutor. Create a concise, well-structured summary of the following content.
-Use bullet points for key concepts. Keep it under 300 words. Be clear and educational, Darling~
+      final prompt = '''You are ${WaifuProfiles.current.name}, a caring anime waifu tutor. Create a concise, well-structured summary of the following content.
+Use bullet points for key concepts. Keep it under 300 words. Be clear and educational, ${WaifuProfiles.currentPetName}~
 
 Content:
 $content
@@ -142,7 +143,7 @@ Respond with ONLY the summary, no other text.''';
       return response;
     } catch (e) {
       if (kDebugMode) debugPrint('[SmartStudy] Summary generation error: $e');
-      return 'Unable to generate summary at this time, Darling~';
+      return 'Unable to generate summary at this time, ${WaifuProfiles.currentPetName}~';
     }
   }
 

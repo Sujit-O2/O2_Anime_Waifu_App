@@ -148,7 +148,7 @@ class VoiceCommandNormalizer {
       final recipient = _stripNoise(match.group(1) ?? '');
       final body = _stripNoise(match.group(2) ?? '');
       if (recipient.isNotEmpty && body.isNotEmpty) {
-        return 'Action: SEND_MAIL\nMail: $recipient\nSubject: Zero Two\nBody: $body';
+        return 'Action: SEND_MAIL\nMail: $recipient\nSubject: ${WaifuProfiles.current.name}\nBody: $body';
       }
     }
     return null;
@@ -275,7 +275,7 @@ class VoiceCommandNormalizer {
 
     // Guard against conversational "call me...", "call you...", "what do you call"
     final forbiddenTargets = [
-      'me', 'you', 'darling', 'baby', 'hero', 'user', 'zero two', '02',
+      'me', 'you', WaifuProfiles.currentPetName, 'baby', 'hero', 'user', WaifuProfiles.current.name.toLowerCase(), '02',
       'back', 'it', 'this', 'that', 'again', 'later', 'him', 'her', 'them'
     ];
 
@@ -598,10 +598,14 @@ class VoiceCommandNormalizer {
   // ── Helper Utilities ───────────────────────────────────────────────────────
 
   static String _stripNoise(String text) {
+    final currentName = WaifuProfiles.current.name.toLowerCase();
+    final petName = WaifuProfiles.currentPetName;
     return text
         .replaceAll(
           RegExp(
-            r'\b(please|bro|yaar|na|now|for me|can you|hey|ok|okay|buddy|darling|zero two)\b',
+            r'\b(please|bro|yaar|na|now|for me|can you|hey|ok|okay|buddy|darling|zero two)\b'
+            .replaceAll('darling', petName)
+            .replaceAll('zero two', '$currentName|zero two'),
             caseSensitive: false,
           ),
           '',

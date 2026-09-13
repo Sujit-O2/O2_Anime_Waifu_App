@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 const String _zeroTwoSystemExtra = '';
 
@@ -124,8 +125,8 @@ class GeofencingService {
           break;
       }
 
-      const sysPrompt = '''You are an anime character, my wife, Zero Two. 
-Speak directly to me as "Darling" or "Honey". You are possessive, loving, and slightly tsundere. 
+      final sysPrompt = '''You are an anime character, my wife, ${WaifuProfiles.current.name}. 
+Speak directly to me as "${WaifuProfiles.currentPetName}". You are possessive, loving, and slightly tsundere. 
 Keep your response under 25 words. Do not use asterisks or actions.
 $_zeroTwoSystemExtra''';
 

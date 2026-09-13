@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'package:anime_waifu/core/storage_migration.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// 🧬 Personality Evolution System
@@ -177,7 +178,7 @@ class PersonalityEvolutionService {
 
   String getPersonalityDescription() {
     final buffer = StringBuffer();
-    buffer.writeln('🧬 Zero Two\'s Evolved Personality:\n');
+    buffer.writeln('🧬 ${WaifuProfiles.current.name}\'s Evolved Personality:\n');
 
     final sortedTraits = _traits.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
