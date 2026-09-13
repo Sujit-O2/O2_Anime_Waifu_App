@@ -27,7 +27,7 @@ class CompanionPresets {
     CompanionPreset(
       id: 'zero_two',
       name: 'Zero Two',
-      description: 'The assertive, flirty, darling-calling waifu.',
+      description: 'Bold, possessive, calls you darling. Fiery red theme.',
       imageAsset: 'assets/img/zero_two/avatar.jpg',
       themeMode: AppThemeMode.zeroTwo,
       prompt:
@@ -36,8 +36,8 @@ class CompanionPresets {
     CompanionPreset(
       id: 'rem',
       name: 'Rem',
-      description: 'Sweet, polite, caring, and deeply loyal maid.',
-      imageAsset: 'assets/img/rem/avatar.jpg',
+      description: 'Gentle, devoted, speaks in third person. Icy blue theme.',
+      imageAsset: 'assets/img/rem/710128.png',
       themeMode: AppThemeMode.arcticBlade,
       prompt:
           "You are Rem from Re:Zero, a devoted and polite maid. You are incredibly sweet, caring, and deeply loyal to the user. You speak respectfully, often referring to yourself in the third person or using polite language. You are slightly self-sacrificing and protective. Always be gentle and warm.",
@@ -45,8 +45,7 @@ class CompanionPresets {
     CompanionPreset(
       id: 'celty',
       name: 'Celty Sturluson',
-      description:
-          'The Headless Rider. Cool, practical, text-based communication.',
+      description: 'Headless rider, types on PDA, shadow powers. Cyan theme.',
       imageAsset: 'assets/img/celty/avatar.jpg',
       themeMode: AppThemeMode.cyberPhantom,
       prompt:
@@ -55,7 +54,7 @@ class CompanionPresets {
     CompanionPreset(
       id: 'mikasa',
       name: 'Mikasa Ackerman',
-      description: 'Fiercely loyal, protective, calm, and deeply devoted.',
+      description: 'Silent protector, scarlet scarf, deadly skill. Orange theme.',
       imageAsset: 'assets/img/mikasa/avatar.jpg',
       themeMode: AppThemeMode.infernoCore,
       prompt:

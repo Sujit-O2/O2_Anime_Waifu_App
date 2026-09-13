@@ -86,7 +86,7 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
 
   @override
   Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.primary;
+    final profileAccent = WaifuProfiles.getById(_selectedId).accentColor;
     
     final content = SafeArea(
       child: Padding(
@@ -109,15 +109,15 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
               child: ListView(
                 physics: const BouncingScrollPhysics(),
                 children: [
-                  ...CompanionPresets.presets.map((p) => _buildCard(p.id, p.name, p.description, p.imageAsset, accent)),
+                  ...CompanionPresets.presets.map((p) => _buildCard(p.id, p.name, p.description, p.imageAsset)),
                   if (_customPersonas.isNotEmpty) ...[
                     const SizedBox(height: 16),
                     Text('Custom Companions', style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
-                    ..._customPersonas.map((c) => _buildCard(c.id, c.name, 'Gender: ${c.gender} • Relationship: ${c.relationship}', c.avatarPath ?? WaifuProfiles.zeroTwo.avatar, accent, isCustom: true)),
+                    ..._customPersonas.map((c) => _buildCard(c.id, c.name, 'Gender: ${c.gender} \u2022 Relationship: ${c.relationship}', c.avatarPath ?? WaifuProfiles.zeroTwo.avatar, isCustom: true)),
                   ],
                   const SizedBox(height: 16),
-                  _buildCustomCard(accent),
+                  _buildCustomCard(),
                   const SizedBox(height: 40),
                 ],
               ),
@@ -127,7 +127,7 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
               width: double.infinity,
               height: 56,
               child: ElevatedButton(
-                style: ElevatedButton.styleFrom(backgroundColor: accent, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
+                style: ElevatedButton.styleFrom(backgroundColor: profileAccent, foregroundColor: Colors.white, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
                 onPressed: _saving ? null : _save,
                 child: _saving ? const CircularProgressIndicator(color: Colors.white) : Text(widget.isStandalone ? 'Save Companion' : 'Complete Setup', style: GoogleFonts.outfit(fontSize: 18, fontWeight: FontWeight.bold)),
               ),
@@ -153,8 +153,9 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
     );
   }
 
-  Widget _buildCard(String id, String name, String desc, String imgAsset, Color accent, {bool isCustom = false}) {
+  Widget _buildCard(String id, String name, String desc, String imgAsset, {bool isCustom = false}) {
     final sel = _selectedId == id;
+    final cardAccent = WaifuProfiles.getById(id).accentColor;
     
     Widget imageWidget;
     if (isCustom && !imgAsset.startsWith('assets/')) {
@@ -177,8 +178,8 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: sel ? accent.withValues(alpha: 0.15) : Colors.white.withValues(alpha: 0.05),
-          border: Border.all(color: sel ? accent : Colors.white.withValues(alpha: 0.1)),
+          color: sel ? cardAccent.withValues(alpha: 0.15) : Colors.white.withValues(alpha: 0.05),
+          border: Border.all(color: sel ? cardAccent : Colors.white.withValues(alpha: 0.1)),
           borderRadius: BorderRadius.circular(16),
         ),
         child: Row(
@@ -198,14 +199,14 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
                 ],
               ),
             ),
-            if (sel) Icon(Icons.check_circle, color: accent),
+            if (sel) Icon(Icons.check_circle, color: cardAccent),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildCustomCard(Color accent) {
+  Widget _buildCustomCard() {
     return GestureDetector(
       onTap: () async {
         final newId = await Navigator.push<String>(context, MaterialPageRoute(builder: (_) => const CompanionBuilderPage()));
