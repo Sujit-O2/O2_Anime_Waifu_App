@@ -85,7 +85,8 @@ class VoiceResponseService {
     }
 
     try {
-      await _flutterTts.speak(text);
+      final cleanText = text.replaceAll(RegExp(r'\*.*?\*'), '').trim();
+      await _flutterTts.speak(cleanText);
     } catch (e) {
       AppLogger.info('VoiceResponse', 'Speak error: $e');
       _isSpeaking = false;
