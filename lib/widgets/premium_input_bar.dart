@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 class PremiumChatInputBar extends StatefulWidget {
   final TextEditingController controller;
@@ -241,7 +242,7 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
         ),
         cursorColor: accent,
         decoration: InputDecoration(
-          hintText: widget.isThinking ? 'Zero Two is thinking…' : 'Message Zero Two…',
+          hintText: widget.isThinking ? '${WaifuProfiles.current.name} is thinking…' : 'Message ${WaifuProfiles.current.name}…',
           hintStyle: (textTheme.bodySmall ?? GoogleFonts.outfit()).copyWith(
             color: Colors.white.withValues(alpha: 0.4),
             fontSize: 14.5,

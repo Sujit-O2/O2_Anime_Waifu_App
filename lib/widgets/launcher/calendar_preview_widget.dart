@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class CalendarPreviewWidget extends StatefulWidget {
   const CalendarPreviewWidget({super.key});
@@ -31,6 +32,7 @@ class _CalendarPreviewWidgetState extends State<CalendarPreviewWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final weeks = _getDaysInMonth(_focusedDay);
     const monthName = TextStyle(fontSize: 16, fontWeight: FontWeight.bold);
 
@@ -77,7 +79,7 @@ class _CalendarPreviewWidgetState extends State<CalendarPreviewWidget> {
                       height: 30,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: _events.contains(day) ? Colors.pink : null,
+                        color: _events.contains(day) ? tokens.glowColor : null,
                       ),
                       child: Center(child: Text('${day.day}')),
                     ),

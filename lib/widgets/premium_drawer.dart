@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 
 /// ═══════════════════════════════════════════════════════════════════════════
@@ -38,6 +40,7 @@ class PremiumDrawer extends StatefulWidget {
 class _PremiumDrawerState extends State<PremiumDrawer>
     with SingleTickerProviderStateMixin {
   late AnimationController _animCtrl;
+  String _appVersion = '';
   late Animation<double> _fadeAnim;
   late Animation<Offset> _slideAnim;
 
@@ -54,6 +57,14 @@ class _PremiumDrawerState extends State<PremiumDrawer>
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _animCtrl, curve: Curves.easeOutCubic));
     _animCtrl.forward();
+    _loadVersion();
+  }
+
+  Future<void> _loadVersion() async {
+    try {
+      final info = await PackageInfo.fromPlatform();
+      if (mounted) setState(() => _appVersion = info.version);
+    } catch (_) {}
   }
 
   @override
@@ -160,26 +171,26 @@ class _PremiumDrawerState extends State<PremiumDrawer>
                           ),
                           child: _NavSection(
                             title: 'MAIN',
-                            items: const [
+                            items: [
                               _NavItem(
                                 icon: Icons.chat_bubble_rounded,
                                 label: 'Chat',
                                 index: 0,
-                                accentColor: Colors.pinkAccent,
+                                accentColor: tokens.glowColor,
                               ),
-                              _NavItem(
+                              const _NavItem(
                                 icon: Icons.notifications_rounded,
                                 label: 'Notifications',
                                 index: 1,
                                 accentColor: Colors.amber,
                               ),
-                              _NavItem(
+                              const _NavItem(
                                 icon: Icons.video_library_rounded,
                                 label: 'Media',
                                 index: 2,
                                 accentColor: Colors.redAccent,
                               ),
-                              _NavItem(
+                              const _NavItem(
                                 icon: Icons.apps_rounded,
                                 label: 'All Features',
                                 route: '/comprehensive-features-hub',
@@ -273,7 +284,7 @@ class _PremiumDrawerState extends State<PremiumDrawer>
                     child: _DrawerFooter(onAboutTap: () {
                       Navigator.pop(context);
                       widget.onNavigate(7);
-                    }),
+                    }, appVersion: _appVersion),
                   ),
                 ],
               ),
@@ -346,7 +357,7 @@ class _ProfileHeader extends StatelessWidget {
             children: [
               Positioned.fill(
                 child: Image.asset(
-                  'assets/gif/sidebar_top.gif',
+                  WaifuProfiles.current.sidebarTop,
                   fit: BoxFit.cover,
                   filterQuality: FilterQuality.low,
                   errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -572,6 +583,8 @@ class _StatsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
@@ -581,9 +594,9 @@ class _StatsRow extends StatelessWidget {
               icon: Icons.favorite_rounded,
               label: 'Affection',
               value: _formatNumber(affectionPoints),
-              color: Colors.pinkAccent,
-              gradient: const LinearGradient(
-                colors: [LauncherColors.accentSoft, Color(0xFFFF4081)],
+              color: tokens.glowColor,
+              gradient: LinearGradient(
+                colors: [LauncherColors.accentSoft, tokens.glowColor],
               ),
             ),
           ),
@@ -922,8 +935,9 @@ class _NavItemWidgetState extends State<_NavItemWidget>
 
 class _DrawerFooter extends StatelessWidget {
   final VoidCallback onAboutTap;
+  final String appVersion;
 
-  const _DrawerFooter({required this.onAboutTap});
+  const _DrawerFooter({required this.onAboutTap, this.appVersion = ''});
 
   @override
   Widget build(BuildContext context) {
@@ -985,7 +999,7 @@ class _DrawerFooter extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               Text(
-                'Zero Two v9.3 • Core 0.02',
+                '${WaifuProfiles.current.name}${appVersion.isNotEmpty ? ' v$appVersion' : ''}',
                 style: GoogleFonts.outfit(
                   color: tokens.textSoft.withValues(alpha: 0.6),
                   fontSize: 10,

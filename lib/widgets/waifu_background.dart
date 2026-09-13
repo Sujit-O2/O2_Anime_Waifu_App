@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -36,22 +37,19 @@ class _WaifuBackgroundState extends State<WaifuBackground>
     with SingleTickerProviderStateMixin {
   AnimationController? _pulseCtrl;
 
-  static const List<String> _sfwAssets = [
-    'assets/img/bg.jpg',
-    'assets/img/bg2.jpg',
-    'assets/img/z2s.jpg',
-    'assets/img/z12.jpg',
+  static List<String> _sfwAssets(WaifuProfile p) => [
+    p.outfit,
+    ...p.backgrounds,
   ];
 
-  static const List<String> _actionAssets = [
-    'assets/img/bll.jpg',
-    'assets/img/front.png',
-    'assets/img/bg2.jpg',
+  static List<String> _actionAssets(WaifuProfile p) => [
+    p.outfit,
+    ...p.backgrounds,
   ];
 
-  static const List<String> _gifAssets = [
-    'assets/gif/background_of_about_section_blurry.gif',
-    'assets/gif/sidebar_bg.gif',
+  static List<String> _gifAssets(WaifuProfile p) => [
+    p.sidebarBg,
+    p.sidebarTop,
   ];
 
   @override
@@ -89,11 +87,26 @@ class _WaifuBackgroundState extends State<WaifuBackground>
       }
     } catch (_) {}
 
-    // 3. Fall back to hardcoded defaults
+    // 3. Active waifu's background pool — selecting Rem shows Rem pics,
+    //    selecting Zero Two shows Zero Two pics, etc.
+    try {
+      final waifu = WaifuProfiles.current;
+      final pool = waifu.backgrounds;
+      if (pool.isNotEmpty) {
+        // Keep gif-type requests on gif assets so layouts don't break.
+        if (widget.type == WaifuBgType.waifuGif) {
+          return waifu.sidebarBg;
+        }
+        return pool[_rng.nextInt(pool.length)];
+      }
+    } catch (_) {}
+
+    // 4. Fall back to zero_two defaults
+    final p = WaifuProfiles.zeroTwo;
     final pool = switch (widget.type) {
-      WaifuBgType.action => _actionAssets,
-      WaifuBgType.waifuGif => _gifAssets,
-      WaifuBgType.sfw => _sfwAssets,
+      WaifuBgType.action => _actionAssets(p),
+      WaifuBgType.waifuGif => _gifAssets(p),
+      WaifuBgType.sfw => _sfwAssets(p),
     };
     return pool[_rng.nextInt(pool.length)];
   }

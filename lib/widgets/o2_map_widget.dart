@@ -2,6 +2,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/utilities_core/geo_intelligence_service.dart';
 import 'package:anime_waifu/widgets/o2_premium_kit.dart';
 
@@ -69,6 +70,7 @@ class _O2MapWidgetState extends State<O2MapWidget>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return GlassPanel(
       padding: EdgeInsets.zero,
       radius: 24,
@@ -120,6 +122,7 @@ class _O2MapWidgetState extends State<O2MapWidget>
                         pathProgress: _pathProgress.value,
                         scale: _scale,
                         offset: _offset,
+                        glowColor: tokens.glowColor,
                       ),
                       size: Size.infinite,
                     );
@@ -257,6 +260,7 @@ class _MapPainter extends CustomPainter {
   final double pathProgress;
   final double scale;
   final Offset offset;
+  final Color glowColor;
 
   _MapPainter({
     required this.heatmap,
@@ -268,6 +272,7 @@ class _MapPainter extends CustomPainter {
     required this.pathProgress,
     required this.scale,
     required this.offset,
+    required this.glowColor,
   });
 
   // Project geo coords to canvas coords
@@ -311,7 +316,7 @@ class _MapPainter extends CustomPainter {
       final paint = Paint()
         ..shader = RadialGradient(
           colors: [
-            Color.lerp(const Color(0xFF00D1FF), const Color(0xFFFF0057), intensity)!
+            Color.lerp(const Color(0xFF00D1FF), glowColor, intensity)!
                 .withValues(alpha: 0.5 * intensity),
             Colors.transparent,
           ],
@@ -368,7 +373,7 @@ class _MapPainter extends CustomPainter {
 
       final pinPaint = Paint()
         ..color = Color.lerp(
-            const Color(0xFF00D1FF), const Color(0xFFFF0057), cluster.heatIntensity)!
+            const Color(0xFF00D1FF), glowColor, cluster.heatIntensity)!
         ..style = PaintingStyle.fill;
       canvas.drawCircle(pos, r, pinPaint);
 
@@ -391,7 +396,7 @@ class _MapPainter extends CustomPainter {
 
       // Pulse ring
       final pulsePaint = Paint()
-        ..color = const Color(0xFFFF0057).withValues(alpha: 0.4 * (2 - pulse))
+        ..color = glowColor.withValues(alpha: 0.4 * (2 - pulse))
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2;
       canvas.drawCircle(pos, 16 * pulse, pulsePaint);
@@ -401,7 +406,7 @@ class _MapPainter extends CustomPainter {
           pos,
           8,
           Paint()
-            ..color = const Color(0xFFFF0057)
+            ..color = glowColor
             ..style = PaintingStyle.fill);
       canvas.drawCircle(
           pos,

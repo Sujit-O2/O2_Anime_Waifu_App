@@ -3,7 +3,9 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/constants.dart' show AppAssets;
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 /// A vibrant Zero Two welcome card with floating hearts animation.
 /// Drop this anywhere in the app to add life and personality.
@@ -83,6 +85,7 @@ class _ZeroTwoWelcomeCardState extends State<ZeroTwoWelcomeCard>
     return AnimatedBuilder(
       animation: Listenable.merge([_heartCtrl, _glowCtrl, _floatCtrl]),
       builder: (context, _) {
+        final tokens = Theme.of(context).extension<AppDesignTokens>()!;
         return Container(
           margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           child: Column(
@@ -105,9 +108,9 @@ class _ZeroTwoWelcomeCardState extends State<ZeroTwoWelcomeCard>
                           shape: BoxShape.circle,
                           gradient: RadialGradient(
                             colors: [
-                              const Color(0xFFFF4D8D).withValues(
+                              tokens.glowColor.withValues(
                                   alpha: 0.25 + _glowCtrl.value * 0.12),
-                              const Color(0xFF9B59B6).withValues(alpha: 0.10),
+                              tokens.tertiary.withValues(alpha: 0.10),
                               Colors.transparent,
                             ],
                           ),
@@ -123,14 +126,14 @@ class _ZeroTwoWelcomeCardState extends State<ZeroTwoWelcomeCard>
                         height: 90,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFFFF4D8D), Color(0xFF9B59B6)],
+                          gradient: LinearGradient(
+                            colors: [tokens.glowColor, tokens.tertiary],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFFF4D8D).withValues(
+                              color: tokens.glowColor.withValues(
                                   alpha: 0.4 + _glowCtrl.value * 0.2),
                               blurRadius: 20 + _glowCtrl.value * 10,
                               spreadRadius: 2,
@@ -195,7 +198,7 @@ class _ZeroTwoWelcomeCardState extends State<ZeroTwoWelcomeCard>
                   letterSpacing: -0.5,
                   shadows: [
                     Shadow(
-                      color: const Color(0xFFFF4D8D).withValues(alpha: 0.5),
+                      color: tokens.glowColor.withValues(alpha: 0.5),
                       blurRadius: 16,
                       offset: const Offset(0, 2),
                     ),
@@ -225,8 +228,8 @@ class _ZeroTwoWelcomeCardState extends State<ZeroTwoWelcomeCard>
                 spacing: 10,
                 runSpacing: 10,
                 children: [
-                  _pill('💬 Chat', const Color(0xFFFF4D8D)),
-                  _pill('🎯 Daily', const Color(0xFF9B59B6)),
+                  _pill('💬 Chat', tokens.glowColor),
+                  _pill('🎯 Daily', tokens.tertiary),
                   _pill('🎮 Games', const Color(0xFF3498DB)),
                   _pill('🎵 Music', const Color(0xFF1abc9c)),
                 ],
@@ -241,25 +244,26 @@ class _ZeroTwoWelcomeCardState extends State<ZeroTwoWelcomeCard>
   Widget _buildCompact() {
     return AnimatedBuilder(
       animation: _glowCtrl,
-      builder: (_, _) {
+      builder: (context, _) {
+        final tokens = Theme.of(context).extension<AppDesignTokens>()!;
         return Container(
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                const Color(0xFFFF4D8D).withValues(alpha: 0.10),
-                const Color(0xFF9B59B6).withValues(alpha: 0.10),
+                tokens.glowColor.withValues(alpha: 0.10),
+                tokens.tertiary.withValues(alpha: 0.10),
               ],
             ),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: const Color(0xFFFF4D8D)
+              color: tokens.glowColor
                   .withValues(alpha: 0.25 + _glowCtrl.value * 0.1),
             ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFFF4D8D)
+                color: tokens.glowColor
                     .withValues(alpha: 0.06 + _glowCtrl.value * 0.04),
                 blurRadius: 12,
               ),
@@ -282,7 +286,7 @@ class _ZeroTwoWelcomeCardState extends State<ZeroTwoWelcomeCard>
                       ),
                     ),
                     Text(
-                      widget.subtitle ?? 'Zero Two is ready, Darling~',
+                      widget.subtitle ?? '${WaifuProfiles.current.name} is ready, Darling~',
                       style: GoogleFonts.outfit(
                         color: Colors.white54,
                         fontSize: 11,

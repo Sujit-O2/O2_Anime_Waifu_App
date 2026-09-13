@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 import 'package:anime_waifu/services/ai_personalization/proactive_ai_service.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -53,6 +54,7 @@ class _InnerThoughtsBubbleState extends State<InnerThoughtsBubble>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return AnimatedBuilder(
       animation: _fadeScale,
       builder: (_, _) => Opacity(
@@ -76,23 +78,23 @@ class _InnerThoughtsBubbleState extends State<InnerThoughtsBubble>
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        const Color(0xFF1A0E2E).withValues(alpha: 0.95),
-                        const Color(0xFF120820).withValues(alpha: 0.92),
+                        tokens.panel.withValues(alpha: 0.95),
+                        tokens.panelMuted.withValues(alpha: 0.92),
                       ],
                     ),
                     border: Border.all(
-                      color: const Color(0xFFBB52FF).withValues(alpha: 0.45),
+                      color: tokens.tertiary.withValues(alpha: 0.45),
                       width: 1.2,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFFBB52FF).withValues(alpha: 0.28),
+                        color: tokens.tertiary.withValues(alpha: 0.28),
                         blurRadius: 20,
                         offset: const Offset(0, 4),
                         spreadRadius: 1,
                       ),
                       BoxShadow(
-                        color: const Color(0xFFBB52FF).withValues(alpha: 0.1),
+                        color: tokens.tertiary.withValues(alpha: 0.1),
                         blurRadius: 8,
                         offset: const Offset(0, 2),
                         spreadRadius: -1,
@@ -155,6 +157,7 @@ class _ThoughtDotsState extends State<ThoughtDotsIndicator>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return AnimatedBuilder(
       animation: _ctrl,
       builder: (_, _) => Row(
@@ -169,7 +172,7 @@ class _ThoughtDotsState extends State<ThoughtDotsIndicator>
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color:
-                  const Color(0xFFBB52FF).withValues(alpha: 0.4 + phase * 0.4),
+                  tokens.tertiary.withValues(alpha: 0.4 + phase * 0.4),
             ),
           );
         }),

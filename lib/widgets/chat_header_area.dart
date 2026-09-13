@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/widgets/reactive_pulse.dart';
 import 'package:flutter/material.dart';
@@ -165,7 +166,7 @@ class ChatHeaderArea extends StatelessWidget {
                             colors: [primary, const Color(0xFF00D1FF)],
                           ).createShader(bounds),
                           child: Text(
-                            'Zero Two',
+                            WaifuProfiles.current.name,
                             style: GoogleFonts.outfit(
                               color: Colors.white,
                               fontSize: 17,
@@ -235,19 +236,19 @@ class ChatHeaderArea extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
-                              colors: [Colors.pinkAccent.withValues(alpha: 0.16), Colors.pinkAccent.withValues(alpha: 0.06)],
+                              colors: [tokens.glowColor.withValues(alpha: 0.16), tokens.glowColor.withValues(alpha: 0.06)],
                             ),
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.32)),
-                            boxShadow: [BoxShadow(color: Colors.pinkAccent.withValues(alpha: 0.12), blurRadius: 8, offset: const Offset(0, 2))],
+                            border: Border.all(color: tokens.glowColor.withValues(alpha: 0.32)),
+                            boxShadow: [BoxShadow(color: tokens.glowColor.withValues(alpha: 0.12), blurRadius: 8, offset: const Offset(0, 2))],
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.favorite_rounded, color: Colors.pinkAccent, size: 9),
+                               Icon(Icons.favorite_rounded, color: tokens.glowColor, size: 9),
                               const SizedBox(width: 3),
                               Text('${AffectionService.instance.points} pts',
-                                  style: GoogleFonts.outfit(color: Colors.pinkAccent, fontSize: 9, fontWeight: FontWeight.w700)),
+                                  style: GoogleFonts.outfit(color: tokens.glowColor, fontSize: 9, fontWeight: FontWeight.w700)),
                             ],
                           ),
                         ),

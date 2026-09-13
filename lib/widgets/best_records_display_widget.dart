@@ -99,6 +99,7 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
   }
 
   Widget _buildCompact(BuildContext context, {required Key key}) {
+    final tokens = context.appTokens;
     final records = _records ?? _emptyRecords;
 
     return Semantics(
@@ -140,7 +141,7 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
             _buildRecordRow(
               'Affection',
               '${records.affectionLevel} (${records.affectionPoints} pts)',
-              Colors.pinkAccent,
+              tokens.glowColor,
             ),
             _buildRecordRow(
               'Events',
@@ -163,6 +164,7 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
         final isNarrow = width < 360;
         final horizontalPadding = isNarrow ? 12.0 : 16.0;
 
+    final tokens = context.appTokens;
     final sections = [
       _RecordSection(
         title: 'Mini Games',
@@ -198,7 +200,7 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
             label: 'Affection Status',
             value: '${records.affectionLevel} - ${records.affectionPoints} pts',
             progress: (records.affectionPoints / 10000).clamp(0.0, 1.0),
-            color: Colors.pinkAccent,
+            color: tokens.glowColor,
           ),
           _RecordTileData(
             label: 'Daily Quests',
@@ -251,7 +253,6 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
       ),
     ];
 
-    final tokens = context.appTokens;
     return RefreshIndicator(
       key: key,
       color: Theme.of(context).colorScheme.primary,
@@ -281,11 +282,12 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
   }
 
   Widget _buildHeader(_RecordsSnapshot records) {
+    final tokens = context.appTokens;
     final totalWins = records.rpsWins + records.triviaWins + records.tttWins;
 
     return Container(
       padding: const EdgeInsets.all(18),
-      decoration: _cardDecoration(Colors.pinkAccent),
+      decoration: _cardDecoration(tokens.glowColor),
       child: Row(
         children: [
           Container(

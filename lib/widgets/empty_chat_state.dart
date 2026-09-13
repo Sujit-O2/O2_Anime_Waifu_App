@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 /// Empty Chat State Widget
 /// Shows when there are no messages in chat
@@ -11,9 +13,11 @@ class EmptyChatState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final accent = Theme.of(context).colorScheme.primary;
     final onSurface = Theme.of(context).colorScheme.onSurface;
     final textTheme = Theme.of(context).textTheme;
+    final waifu = WaifuProfiles.current;
     return Center(
       child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
@@ -23,7 +27,7 @@ class EmptyChatState extends StatelessWidget {
           children: [
             // BEAST Zero Two halo
             Semantics(
-              label: 'Zero Two avatar',
+              label: '${waifu.name} avatar',
               image: true,
               child: Container(
                 width: 132,
@@ -37,7 +41,7 @@ class EmptyChatState extends StatelessWidget {
                 child: Container(
                   decoration: const BoxDecoration(shape: BoxShape.circle, color: LauncherColors.darkSurface),
                   clipBehavior: Clip.antiAlias,
-                  child: Image.asset('assets/img/z2s.jpg', fit: BoxFit.cover, errorBuilder: (_, _, _) => const Icon(Icons.favorite_rounded, size: 56, color: Colors.pinkAccent)),
+                  child: Image.asset(waifu.avatar, fit: BoxFit.cover, errorBuilder: (_, _, _) => Icon(Icons.favorite_rounded, size: 56, color: tokens.glowColor)),
                 ),
               ),
             ),
@@ -56,7 +60,7 @@ class EmptyChatState extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              'Zero Two is waiting to talk with you~ 💕',
+              waifu.greetingLine,
               textAlign: TextAlign.center,
               style: (textTheme.bodyMedium ?? GoogleFonts.outfit()).copyWith(
                 fontSize: textTheme.bodyMedium?.fontSize ?? 13.5,
