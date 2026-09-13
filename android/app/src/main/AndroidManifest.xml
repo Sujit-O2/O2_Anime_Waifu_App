@@ -110,7 +110,7 @@
             android:name=".IconZeroTwo"
             android:enabled="true"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@mipmap/ic_launcher_zero_two"
             android:label="Zero Two"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -124,7 +124,7 @@
             android:name=".IconRem"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@mipmap/ic_launcher_rem"
             android:label="Rem"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -138,7 +138,7 @@
             android:name=".IconCelty"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@mipmap/ic_launcher_celty"
             android:label="Celty Sturluson"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -152,7 +152,7 @@
             android:name=".IconMikasa"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@mipmap/ic_launcher_mikasa"
             android:label="Mikasa Ackerman"
             android:targetActivity=".MainActivity">
             <intent-filter>
