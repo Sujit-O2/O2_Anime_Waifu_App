@@ -61,7 +61,7 @@ class _GodModePageState extends State<GodModePage> with TickerProviderStateMixin
     final score = _report?.godScore ?? 0;
     final scoreColor = score >= 80 ? Colors.greenAccent : score >= 50 ? Colors.orangeAccent : Colors.redAccent;
     return Scaffold(
-      backgroundColor: const Color(0xFF05000A),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Stack(
         children: [
           // God aurora

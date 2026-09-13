@@ -9,6 +9,7 @@ import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class QuoteOfDayPage extends StatefulWidget {
   const QuoteOfDayPage({super.key});
@@ -163,6 +164,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
   }
 
   void _copyQuote() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     if (_quote.isEmpty) return;
     Clipboard.setData(ClipboardData(text: '"$_quote" ? $_author'));
     HapticFeedback.mediumImpact();
@@ -170,7 +172,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
       SnackBar(
         content: Text('Quote copied to clipboard.',
             style: GoogleFonts.outfit(color: Colors.white)),
-        backgroundColor: Colors.pinkAccent.shade700,
+        backgroundColor: tokens.glowColor,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         duration: const Duration(seconds: 2),
@@ -180,6 +182,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: WaifuBackground(
@@ -241,14 +244,14 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(20),
                           color: sel
-                              ? Colors.pinkAccent.withValues(alpha: 0.2)
+                              ? tokens.glowColor.withValues(alpha: 0.2)
                               : Colors.white.withValues(alpha: 0.04),
                           border: Border.all(
-                              color: sel ? Colors.pinkAccent : Colors.white12),
+                              color: sel ? tokens.glowColor : Colors.white12),
                         ),
                         child: Text(cat,
                             style: GoogleFonts.outfit(
-                                color: sel ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.54),
+                                color: sel ? tokens.glowColor : Colors.white.withValues(alpha: 0.54),
                                 fontSize: 12,
                                 fontWeight:
                                     sel ? FontWeight.w700 : FontWeight.w500)),
@@ -267,11 +270,11 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                         child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                            const SizedBox(
+                            SizedBox(
                                 width: 32,
                                 height: 32,
                                 child: CircularProgressIndicator(
-                                    strokeWidth: 2, color: Colors.pinkAccent)),
+                                    strokeWidth: 2, color: tokens.glowColor)),
                             const SizedBox(height: 12),
                             Text('Finding wisdom for you, Darling~',
                                 style:
@@ -292,16 +295,16 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                   colors: [
-                                    Colors.pinkAccent.withValues(alpha: 0.1),
+                                    tokens.glowColor.withValues(alpha: 0.1),
                                     Colors.purpleAccent.withValues(alpha: 0.06),
                                   ],
                                 ),
                                 border: Border.all(
-                                    color: Colors.pinkAccent
+                                    color: tokens.glowColor
                                         .withValues(alpha: 0.25)),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.pinkAccent
+                                    color: tokens.glowColor
                                         .withValues(alpha: 0.08),
                                     blurRadius: 30,
                                     spreadRadius: 4,
@@ -313,7 +316,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                                 children: [
                                   Text('"',
                                       style: GoogleFonts.outfit(
-                                          color: Colors.pinkAccent
+                                          color: tokens.glowColor
                                               .withValues(alpha: 0.4),
                                           fontSize: 60,
                                           height: 0.7,
@@ -335,13 +338,13 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                                       Container(
                                         width: 32,
                                         height: 1,
-                                        color: Colors.pinkAccent
+                                        color: tokens.glowColor
                                             .withValues(alpha: 0.4),
                                       ),
                                       const SizedBox(width: 10),
                                       Text('? $_author',
                                           style: GoogleFonts.outfit(
-                                              color: Colors.pinkAccent,
+                                              color: tokens.glowColor,
                                               fontSize: 13,
                                               fontWeight: FontWeight.w700)),
                                     ]),
@@ -361,22 +364,22 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                                   height: 48,
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(14),
-                                    color: Colors.pinkAccent
+                                    color: tokens.glowColor
                                         .withValues(alpha: 0.12),
                                     border: Border.all(
-                                        color: Colors.pinkAccent
+                                        color: tokens.glowColor
                                             .withValues(alpha: 0.3)),
                                   ),
                                   child: Row(
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
                                       children: [
-                                        const Icon(Icons.refresh_rounded,
-                                            color: Colors.pinkAccent, size: 18),
+                                        Icon(Icons.refresh_rounded,
+                                            color: tokens.glowColor, size: 18),
                                         const SizedBox(width: 8),
                                         Text('New Quote',
                                             style: GoogleFonts.outfit(
-                                                color: Colors.pinkAccent,
+                                                color: tokens.glowColor,
                                                 fontWeight: FontWeight.w700,
                                                 fontSize: 13)),
                                       ]),
@@ -393,11 +396,11 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(14),
                                   color: _liked
-                                      ? Colors.pinkAccent.withValues(alpha: 0.2)
+                                      ? tokens.glowColor.withValues(alpha: 0.2)
                                       : Colors.white.withValues(alpha: 0.06),
                                   border: Border.all(
                                       color: _liked
-                                          ? Colors.pinkAccent
+                                          ? tokens.glowColor
                                           : Colors.white12),
                                 ),
                                 child: Icon(
@@ -405,7 +408,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                                         ? Icons.favorite_rounded
                                         : Icons.favorite_border_rounded,
                                     color: _liked
-                                        ? Colors.pinkAccent
+                                        ? tokens.glowColor
                                         : Colors.white.withValues(alpha: 0.38),
                                     size: 20),
                               ),
@@ -462,7 +465,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                                         const SizedBox(height: 4),
                                         Text('? ${h['author']}',
                                             style: GoogleFonts.outfit(
-                                                color: Colors.pinkAccent
+                                                color: tokens.glowColor
                                                     .withValues(alpha: 0.5),
                                                 fontSize: 11)),
                                       ]),

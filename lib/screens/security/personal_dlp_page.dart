@@ -44,7 +44,7 @@ class _PersonalDlpPageState extends State<PersonalDlpPage> {
   Widget build(BuildContext context) {
     const accent = LauncherColors.red;
     return Scaffold(
-      backgroundColor: const Color(0xFF05000A),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         top: false,
         child: Column(children: [
