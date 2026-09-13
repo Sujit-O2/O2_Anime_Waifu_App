@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:anime_waifu/services/educational/language_learning_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -121,7 +122,7 @@ class _LanguageLearningPageState extends State<LanguageLearningPage>
         ),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const ListSkeleton()
           : TabBarView(
               controller: _tabs,
               children: [

@@ -448,7 +448,7 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
       return SliverToBoxAdapter(
         child: Center(
           child: Padding(
-            padding: EdgeInsets.all(32),
+            padding: const EdgeInsets.all(32),
             child: CircularProgressIndicator(
                 color: tokens.tertiary, strokeWidth: 2),
           ),

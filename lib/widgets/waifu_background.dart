@@ -102,7 +102,7 @@ class _WaifuBackgroundState extends State<WaifuBackground>
     } catch (_) {}
 
     // 4. Fall back to zero_two defaults
-    final p = WaifuProfiles.zeroTwo;
+    const p = WaifuProfiles.zeroTwo;
     final pool = switch (widget.type) {
       WaifuBgType.action => _actionAssets(p),
       WaifuBgType.waifuGif => _gifAssets(p),

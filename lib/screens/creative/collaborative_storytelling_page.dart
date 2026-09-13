@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:anime_waifu/services/creative/collaborative_storytelling_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -127,7 +128,7 @@ class _CollaborativeStorytellingPageState
           ),
         ],
         body: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const ListSkeleton()
             : TabBarView(
                 controller: _tabs,
                 children: [

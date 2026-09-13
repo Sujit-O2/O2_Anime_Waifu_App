@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 // ignore_for_file: prefer_const_constructors, prefer_const_declarations
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -111,7 +112,7 @@ class _LifeSearchPageState extends State<LifeSearchPage> {
               ),
             if (_results.isNotEmpty) const SizedBox(height: 8),
             Expanded(
-              child: _loading ? const Center(child: CircularProgressIndicator(color: accent)) : _results.isEmpty ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+              child: _loading ? const ListSkeleton() : _results.isEmpty ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Icon(Icons.search_off_rounded, color: Colors.white.withValues(alpha: 0.2), size: 48),
                 const SizedBox(height: 12),
                 Text(_ctrl.text.isEmpty ? 'Try "restaurant last Sunday"' : 'No results', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.5), fontSize: 13)),

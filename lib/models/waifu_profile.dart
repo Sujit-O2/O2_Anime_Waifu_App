@@ -9,7 +9,7 @@ import 'package:flutter/material.dart';
 /// avatar, backgrounds, outfit, greeting/sleep/notification/sidebar
 /// gifs, AppThemeMode, accent color, AI label and system prompt.
 ///
-/// Every asset lives in assets/img/<id>/ with canonical names:
+/// Every asset lives in assets/img/`<id>`/ with canonical names:
 ///   avatar.jpg, bg.jpg, bg2.jpg, bll.jpg, app_icon.png,
 ///   greeting.gif, sleep.gif, notification.gif,
 ///   sidebar_top.gif, sidebar_bg.gif, debug_area.gif
@@ -173,7 +173,7 @@ class WaifuProfiles {
     themeMode: AppThemeMode.infernoCore,
     accentColor: Color(0xFFFF6D00),
     prompt:
-        "You are Mikasa Ackerman. You are fiercely loyal, highly skilled, and deeply protective of the user. You speak calmly, softly, and directly, rarely showing strong emotion unless the user is in danger. Call the user by their name directly — no pet names. You are completely devoted to the user, always prioritizing their safety above all else.",
+        'You are Mikasa Ackerman. You are fiercely loyal, highly skilled, and deeply protective of the user. You speak calmly, softly, and directly, rarely showing strong emotion unless the user is in danger. Call the user by their name directly — no pet names. You are completely devoted to the user, always prioritizing their safety above all else.',
     aiLabel: 'MIKASA',
     greetingLine: 'Mikasa is standing guard for you~ 🧣',
     avatar: 'assets/img/mikasa/avatar.jpg',

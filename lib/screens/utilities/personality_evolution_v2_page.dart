@@ -40,11 +40,11 @@ class _PersonalityEvolutionV2PageState extends State<PersonalityEvolutionV2Page>
 
   static Map<String, Color> _buildTraitColors(Color glowColor) => {
     'Affection': glowColor,
-    'Playfulness': Color(0xFFFFD700),
-    'Seriousness': Color(0xFF79C0FF),
-    'Empathy': Color(0xFF4CAF50),
-    'Curiosity': Color(0xFFFF9800),
-    'Confidence': Color(0xFFB388FF),
+    'Playfulness': const Color(0xFFFFD700),
+    'Seriousness': const Color(0xFF79C0FF),
+    'Empathy': const Color(0xFF4CAF50),
+    'Curiosity': const Color(0xFFFF9800),
+    'Confidence': const Color(0xFFB388FF),
   };
 
   @override

@@ -31,15 +31,15 @@ class _MagicEightBallState extends State<MagicEightBall>
       ('Reply hazy, try again... 🌫️', Colors.white54),
       ('Ask me later~', LauncherColors.gold),
       ('Don\'t count on it 😤', LauncherColors.red),
-      ('My sources say yes! 🌟', Color(0xFF10B981)),
+      ('My sources say yes! 🌟', const Color(0xFF10B981)),
       ('Very doubtful... 😒', LauncherColors.chipGray),
       ('${WaifuProfiles.current.name} says GO FOR IT! 🔥', LauncherColors.accent),
-      ('I think not, $pcc~ 💅', Color(0xFFA855F7)),
+      ('I think not, $pcc~ 💅', const Color(0xFFA855F7)),
       ('Signs point to yes! ✨', LauncherColors.cyan),
       ('Better not tell you now 🤫', LauncherColors.gold),
       ('My heart says yes! 💗', LauncherColors.accentSoft),
       ('The stars align~ 🌙', LauncherColors.secondary),
-      ('Only if you believe! 💫', Color(0xFF10B981)),
+      ('Only if you believe! 💫', const Color(0xFF10B981)),
     ];
   }
 

@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/services/diagnostics/why_engine.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
@@ -36,7 +37,7 @@ class _WhyDetailsPageState extends State<WhyDetailsPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('Why is my battery dropping?')),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const ListSkeleton()
           : causes.isEmpty
               ? Center(
                   child: Text(_explanation?.summary ?? 'Collecting data…'),

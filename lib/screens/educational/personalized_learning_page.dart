@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -148,7 +149,7 @@ class _PersonalizedLearningPageState extends State<PersonalizedLearningPage>
           ),
         ],
         body: _loading
-            ? const Center(child: CircularProgressIndicator())
+            ? const ListSkeleton()
             : TabBarView(
                 controller: _tabs,
                 children: [

@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/analytics_monitoring/advanced_performance_monitoring.dart';
@@ -44,7 +45,7 @@ class _PerformanceMonitoringPageState extends State<PerformanceMonitoringPage> {
         title: Text('Performance Monitor', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const ListSkeleton()
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(

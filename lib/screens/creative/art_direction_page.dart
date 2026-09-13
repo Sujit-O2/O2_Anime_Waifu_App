@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:anime_waifu/services/creative/art_direction_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -76,7 +77,7 @@ class _ArtDirectionPageState extends State<ArtDirectionPage> {
         backgroundColor: tokens.glowColor,
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const ListSkeleton()
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [

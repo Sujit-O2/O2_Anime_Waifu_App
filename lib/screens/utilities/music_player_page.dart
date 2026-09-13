@@ -339,7 +339,7 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                                 gradient: LinearGradient(
                                     colors: [
                                       tokens.tertiary,
-                                      Color(0xFF3498DB)
+                                      const Color(0xFF3498DB)
                                     ],
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
@@ -496,8 +496,8 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
         gradient: SweepGradient(
           colors: [
             tokens.tertiary,
-            Color(0xFF3498DB),
-            Color(0xFF1abc9c),
+            const Color(0xFF3498DB),
+            const Color(0xFF1abc9c),
             tokens.tertiary
           ],
         ),

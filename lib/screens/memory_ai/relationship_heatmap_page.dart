@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:anime_waifu/services/ai_personalization/relationship_heatmap_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -59,7 +60,7 @@ class _RelationshipHeatmapPageState extends State<RelationshipHeatmapPage> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const ListSkeleton()
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(

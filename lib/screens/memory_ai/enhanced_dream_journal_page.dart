@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:anime_waifu/services/ai_personalization/enhanced_dream_journal_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -96,7 +97,7 @@ class _EnhancedDreamJournalPageState extends State<EnhancedDreamJournalPage>
         ),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const ListSkeleton()
           : TabBarView(
               controller: _tabs,
               children: [

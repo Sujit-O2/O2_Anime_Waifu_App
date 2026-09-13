@@ -392,98 +392,98 @@ class _StreamerSite {
 }
 
 List<_StreamerSite> _sites(AppDesignTokens tokens) => <_StreamerSite>[
-  _StreamerSite(
+  const _StreamerSite(
     name: 'AnimoTV Slash',
     source: AnimeWebSource.animotvslash,
     color: Color(0xFF00E5FF),
     description: 'Fast, clean anime streaming. Sub & dub with a modern interface.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'AniKoto',
     source: AnimeWebSource.anikoto,
     color: Color(0xFF7C4DFF),
     description: 'Free anime streaming with sub & dub in a sleek player.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'AniKoto.to',
     source: AnimeWebSource.anikotoTo,
     color: Color(0xFF7C4DFF),
     description: 'AniKoto mirror — sub & dub streaming.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'AnimePahe',
     source: AnimeWebSource.animepahe,
     color: Colors.lightBlueAccent,
     description: 'Compressed streams with a fast browsing flow.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: '9AnimeTV',
     source: AnimeWebSource.nineAnime,
     color: Colors.purpleAccent,
     description: 'Classic catalog with a familiar series search flow.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'AniWatchTV',
     source: AnimeWebSource.aniWatch,
     color: Colors.orangeAccent,
     description: 'Modern interface and quick streaming handoff.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'AniKai',
     source: AnimeWebSource.aniKai,
     color: Colors.tealAccent,
     description: 'Clean browsing experience for anime searches.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'AniZone',
     source: AnimeWebSource.aniZone,
     color: Colors.cyanAccent,
     description: 'Sub and dub discovery with simple navigation.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'AniWorld',
     source: AnimeWebSource.aniWorld,
     color: Colors.redAccent,
     description: 'Large regional catalog with browser access.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'KickAssAnime',
     source: AnimeWebSource.kickAssAnime,
     color: Colors.greenAccent,
     description: 'Alternative anime source with a backup-friendly flow.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'GogoAnime',
     source: AnimeWebSource.gogoAnime,
     color: Colors.yellowAccent,
     description: 'Long-running anime index for manual browsing.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'ZoroTV',
     source: AnimeWebSource.zoroTv,
     color: Colors.green,
     description: 'Anime library with search-forward discovery.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'AnimeSuge',
     source: AnimeWebSource.animeSuge,
     color: Colors.blueAccent,
     description: 'Broad anime source with multi-server routing.',
     group: 'Anime',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'Crunchyroll',
     source: AnimeWebSource.crunchyroll,
     color: Colors.orange,
@@ -497,42 +497,42 @@ List<_StreamerSite> _sites(AppDesignTokens tokens) => <_StreamerSite>[
     description: 'Adult browser shortcut inside the same shell.',
     group: 'Adult',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'HentaiHaven',
     source: AnimeWebSource.hentaiHaven,
     color: Colors.deepOrangeAccent,
     description: 'Adult source with search access through the web shell.',
     group: 'Adult',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'nHentai',
     source: AnimeWebSource.nhentai,
     color: Colors.redAccent,
     description: 'Direct adult search source inside the browser view.',
     group: 'Adult',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'Rule34Video',
     source: AnimeWebSource.rule34video,
     color: Colors.greenAccent,
     description: 'Animated adult catalog wrapper.',
     group: 'Adult',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'HentaiFox',
     source: AnimeWebSource.hentaiFox,
     color: Colors.orangeAccent,
     description: 'Adult search endpoint with in-app navigation.',
     group: 'Adult',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: 'HentaiWorld',
     source: AnimeWebSource.hentaiWorld,
     color: Colors.indigoAccent,
     description: 'Another adult source option inside the web shell.',
     group: 'Adult',
   ),
-  _StreamerSite(
+  const _StreamerSite(
     name: '69Anime',
     source: AnimeWebSource.sixtyNineAnime,
     color: Colors.redAccent,

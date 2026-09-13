@@ -20,20 +20,20 @@ class _SocialFeaturesPageState extends State<SocialFeaturesPage>
 
   List<_Friend> _friends(AppDesignTokens tokens) => [
     _Friend('Sakura M.', 'Anime & Manga', 94, tokens.glowColor),
-    _Friend('Hiro T.', 'Gaming & Tech', 87, Colors.blue),
-    _Friend('Yuki A.', 'Music & Art', 81, Colors.purple),
-    _Friend('Ren K.', 'Fitness & Health', 76, Colors.green),
-    _Friend('Mia S.', 'Travel & Food', 71, Colors.orange),
+    const _Friend('Hiro T.', 'Gaming & Tech', 87, Colors.blue),
+    const _Friend('Yuki A.', 'Music & Art', 81, Colors.purple),
+    const _Friend('Ren K.', 'Fitness & Health', 76, Colors.green),
+    const _Friend('Mia S.', 'Travel & Food', 71, Colors.orange),
   ];
 
   List<_Activity> _feed(AppDesignTokens tokens) => [
-    _Activity(Icons.star, 'Earned "Social Butterfly" badge', '2m ago',
+    const _Activity(Icons.star, 'Earned "Social Butterfly" badge', '2m ago',
         Colors.amber),
-    _Activity(Icons.people, 'Connected with 3 new friends', '1h ago',
+    const _Activity(Icons.people, 'Connected with 3 new friends', '1h ago',
         Colors.blue),
-    _Activity(Icons.emoji_events, 'Reached Level 8 Social Score', '3h ago',
+    const _Activity(Icons.emoji_events, 'Reached Level 8 Social Score', '3h ago',
         Colors.purple),
-    _Activity(Icons.chat_bubble, 'Completed 50 conversations', '1d ago',
+    const _Activity(Icons.chat_bubble, 'Completed 50 conversations', '1d ago',
         Colors.teal),
     _Activity(Icons.favorite, 'Received 12 reactions today', '1d ago',
         tokens.glowColor),
