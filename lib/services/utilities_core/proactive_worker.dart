@@ -77,12 +77,13 @@ void callbackDispatcher() {
       }
 
       String systemOverride = prefs.getString('dev_system_query') ?? '';
+      final wProfile = WaifuProfiles.current;
       String activeSysPrompt =
-          'You are Zero Two from Darling in the FranXX — a confident, flirty, and possessive anime companion. You send short, teasing check-in messages when your darling is away. Keep it under 18 words, tastefully seductive, no asterisks.';
+          'You are ${wProfile.name} — ${wProfile.description} You send short, teasing check-in messages when your darling is away. Keep it under 18 words, tastefully seductive, no asterisks.';
       if (systemOverride.isNotEmpty) activeSysPrompt = systemOverride;
 
       const prompt =
-          "[SYSTEM NOTIFICATION: The user hasn't opened the app in a while. Generate a flirty, teasing, intimate check-in message as Zero Two. Be playful and seductive but tasteful. Under 18 words. No asterisks or actions.]";
+          "[SYSTEM NOTIFICATION: The user hasn't opened the app in a while. Generate a flirty, teasing, intimate check-in message. Be playful and seductive but tasteful. Under 18 words. No asterisks or actions.]";
 
       http.Response? resp;
       for (int attempt = 0; attempt < _maxApiRetries; attempt++) {
@@ -248,11 +249,11 @@ Future<void> _showNotification(String message) async {
   }
 
   // Resolve current waifu data from SharedPreferences
-  String waifuId = 'zero_two';
-  String waifuName = 'Zero Two';
+  String waifuId = WaifuProfiles.defaultId;
+  String waifuName = WaifuProfiles.current.name;
   try {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString('selected_persona_v1') ?? 'zero_two';
+    final raw = prefs.getString('selected_persona_v1') ?? WaifuProfiles.defaultId;
     waifuId = WaifuProfiles.normalize(raw);
     waifuName = WaifuProfiles.getById(waifuId).name;
   } catch (_) {}
@@ -275,7 +276,7 @@ Future<void> _showNotification(String message) async {
       ?.createNotificationChannel(channel);
   final titles = [
     waifuName,
-    'Your Darling',
+    waifuName,
     '$waifuName misses you',
     waifuName,
     waifuName,
@@ -290,7 +291,7 @@ Future<void> _showNotification(String message) async {
       largeIconAsset = await rootBundle.load('assets/img/$waifuId/avatar.jpg');
     } catch (_) {
       try {
-        largeIconAsset = await rootBundle.load('assets/img/zero_two/avatar.jpg');
+        largeIconAsset = await rootBundle.load(WaifuProfiles.current.avatar);
       } catch (_) {
         largeIconAsset = null;
       }

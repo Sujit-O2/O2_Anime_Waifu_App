@@ -43,6 +43,14 @@ class MainActivity : AudioServiceFragmentActivity() {
     private val assistantNotificationId = 2002
     private val wakeEventNotificationId = 2003
 
+    private fun getCurrentWaifuName(): String {
+        return try {
+            val flutterPrefs = getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE)
+            flutterPrefs.getString("flutter.selected_persona_v1", "Zero Two")?.replace("_", " ")
+                ?.split(" ")?.joinToString(" ") { it.replaceFirstChar { c -> c.uppercase() } } ?: "Zero Two"
+        } catch (_: Exception) { "Zero Two" }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
@@ -832,7 +840,7 @@ class MainActivity : AudioServiceFragmentActivity() {
         return try {
             AssistantOverlayController.showNow(
                 applicationContext,
-                status = "Zero Two",
+                status = getCurrentWaifuName(),
                 transcript = "How can I help?",
                 autoHideMs = 300_000L
             )
@@ -894,7 +902,7 @@ class MainActivity : AudioServiceFragmentActivity() {
             "Listening..."
         } else if (transcript.isBlank()) {
             status
-        } else if (status.isBlank() || status.equals("Zero Two", ignoreCase = true)) {
+        } else if (status.isBlank() || status.equals(getCurrentWaifuName(), ignoreCase = true)) {
             transcript
         } else {
             "$status\n$transcript"
@@ -904,11 +912,11 @@ class MainActivity : AudioServiceFragmentActivity() {
         val mainNotification = NotificationCompat.Builder(this, assistantStatusChannelId)
             .setSmallIcon(R.drawable.ic_stat_waifu)
             .setLargeIcon(largeIcon)
-            .setContentTitle("Zero Two")
+            .setContentTitle(getCurrentWaifuName())
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle()
                 .bigText(body)
-                .setBigContentTitle("Zero Two"))
+                .setBigContentTitle(getCurrentWaifuName()))
             .setContentIntent(openPendingIntent)
             .setColor(themeColors.primaryColor)
             .setOngoing(true)
@@ -928,11 +936,11 @@ class MainActivity : AudioServiceFragmentActivity() {
             val wakeNotification = NotificationCompat.Builder(this, pulseChannel)
                 .setSmallIcon(R.drawable.ic_stat_waifu)
                 .setLargeIcon(largeIcon)
-                .setContentTitle(if (isWakeDetection) "🎤 Zero Two heard you~" else "Zero Two")
+                .setContentTitle(if (isWakeDetection) "🎤 ${getCurrentWaifuName()} heard you~" else getCurrentWaifuName())
                 .setContentText(if (transcript.isNotBlank()) transcript else "Listening...")
                 .setStyle(NotificationCompat.BigTextStyle()
                     .bigText(if (transcript.isNotBlank()) transcript else "Listening...")
-                    .setBigContentTitle(if (isWakeDetection) "🎤 Zero Two heard you~" else "Zero Two"))
+                    .setBigContentTitle(if (isWakeDetection) "🎤 ${getCurrentWaifuName()} heard you~" else getCurrentWaifuName()))
                 .setAutoCancel(true)
                 .setColor(themeColors.accentColor)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -969,7 +977,7 @@ class MainActivity : AudioServiceFragmentActivity() {
                     "Assistant Mode",
                     NotificationManager.IMPORTANCE_LOW
                 ).apply {
-                    description = "Background service keeping Zero Two alive"
+                    description = "Background service keeping ${getCurrentWaifuName()} alive"
                     setSound(null, null)
                     enableVibration(false)
                     enableLights(false)
@@ -997,10 +1005,10 @@ class MainActivity : AudioServiceFragmentActivity() {
             if (manager.getNotificationChannel(wakeEventChannelId) == null) {
                 val wakeEventChannel = NotificationChannel(
                     wakeEventChannelId,
-                    "💕 Zero Two Messages",
+                    "💕 ${getCurrentWaifuName()} Messages",
                     NotificationManager.IMPORTANCE_HIGH
                 ).apply {
-                    description = "Messages and check-ins from Zero Two"
+                    description = "Messages and check-ins from ${getCurrentWaifuName()}"
                     setSound(notificationSoundUri(), notificationAudioAttributes())
                     enableVibration(true)
                     vibrationPattern = longArrayOf(0L, 150L, 100L, 150L)

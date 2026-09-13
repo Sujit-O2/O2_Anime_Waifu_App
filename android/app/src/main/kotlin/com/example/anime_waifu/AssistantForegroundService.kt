@@ -214,6 +214,19 @@ class AssistantForegroundService : Service() {
         Log.d(TAG, "Config loaded: API_KEY=${!apiKey.isNullOrEmpty()}, proactiveEnabled=$proactiveEnabled, proactiveRandomEnabled=$proactiveRandomEnabled, wakeModeEnabled=$wakeModeEnabled")
     }
 
+    private fun getCurrentWaifuName(): String {
+        return try {
+            flutterPrefs.getString("flutter.selected_persona_v1", "Zero Two")?.replace("_", " ")
+                ?.split(" ")?.joinToString(" ") { it.replaceFirstChar { c -> c.uppercase() } } ?: "Zero Two"
+        } catch (_: Exception) { "Zero Two" }
+    }
+
+    private fun getCurrentWaifuId(): String {
+        return try {
+            flutterPrefs.getString("flutter.selected_persona_v1", "zero_two") ?: "zero_two"
+        } catch (_: Exception) { "zero_two" }
+    }
+
     private fun saveConfig() {
         prefs.edit().apply {
             putString("api_key", apiKey)
@@ -242,7 +255,7 @@ class AssistantForegroundService : Service() {
             android.os.Handler(android.os.Looper.getMainLooper()).post {
                 AssistantOverlayController.showNow(
                     this@AssistantForegroundService,
-                    status = "Zero Two",
+                    status = getCurrentWaifuName(),
                     transcript = "How can I help?",
                     autoHideMs = 300_000L
                 )
@@ -591,7 +604,7 @@ class AssistantForegroundService : Service() {
         val largeBitmap = BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher)
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("✨ Zero Two — Always With You")
+            .setContentTitle("✨ ${getCurrentWaifuName()} — Always With You")
             .setContentText("Your darling is watching over you~ 💗")
             .setSubText("O2-WAIFU Active")
             .setSmallIcon(R.drawable.ic_stat_waifu)
@@ -600,7 +613,7 @@ class AssistantForegroundService : Service() {
                 NotificationCompat.BigPictureStyle()
                     .bigPicture(bgBitmap)
                     .bigLargeIcon(null as android.graphics.Bitmap?)
-                    .setBigContentTitle("✨ Zero Two is here~")
+                    .setBigContentTitle("✨ ${getCurrentWaifuName()} is here~")
                     .setSummaryText("Tap to chat with your darling 💗")
             )
             .setOngoing(true)
@@ -713,7 +726,7 @@ class AssistantForegroundService : Service() {
         val notification = NotificationEnhancer.createPremiumNotification(
             this,
             MESSAGE_CHANNEL_ID,
-            "💕 Zero Two",
+            "💕 ${getCurrentWaifuName()}",
             content,
             pendingIntent,
             themeColors
@@ -749,7 +762,7 @@ class AssistantForegroundService : Service() {
                 lastAutoPopupMs = now
                 AssistantOverlayController.show(
                     applicationContext,
-                    status = "Zero Two",
+                    status = getCurrentWaifuName(),
                     transcript = content,
                     autoHideMs = 300_000L
                 )
@@ -779,13 +792,13 @@ class AssistantForegroundService : Service() {
         }
 
         val notification = NotificationCompat.Builder(this, wakeChannel)
-            .setContentTitle("🎤 Zero Two is listening~")
+            .setContentTitle("🎤 ${getCurrentWaifuName()} is listening~")
             .setContentText(content)
             .setStyle(
                 NotificationCompat.BigPictureStyle()
                     .bigPicture(bgBitmap)
                     .bigLargeIcon(null as android.graphics.Bitmap?)
-                    .setBigContentTitle("🎤 Zero Two heard you~")
+                    .setBigContentTitle("🎤 ${getCurrentWaifuName()} heard you~")
                     .setSummaryText(content)
             )
             .setSmallIcon(R.drawable.ic_stat_waifu)
@@ -1344,7 +1357,7 @@ class AssistantForegroundService : Service() {
             Log.e(TAG, "Cannot process voice command: apiKey or apiUrl missing")
             val setupMissing = "I need API setup to answer you."
             persistChatMessage("assistant", setupMissing)
-            syncOverlayStatus("Zero Two", setupMissing)
+            syncOverlayStatus(getCurrentWaifuName(), setupMissing)
             showWakeAlert(setupMissing, pulse = true)
             if (speakReply) {
                 queueWakeReplySpeech(setupMissing)
@@ -1396,7 +1409,7 @@ class AssistantForegroundService : Service() {
 
                 val finalReply = handleAssistantReplyAction(reply)
                 persistChatMessage("assistant", finalReply)
-                syncOverlayStatus("Zero Two", finalReply)
+                syncOverlayStatus(getCurrentWaifuName(), finalReply)
                 showWakeAlert(finalReply, pulse = true)
                 if (speakReply) {
                     queueWakeReplySpeech(finalReply)
@@ -1405,7 +1418,7 @@ class AssistantForegroundService : Service() {
                 Log.e(TAG, "Voice command error: ${e.message}")
                 val fallback = "I had trouble processing that. Try again."
                 persistChatMessage("assistant", fallback)
-                syncOverlayStatus("Zero Two", fallback)
+                syncOverlayStatus(getCurrentWaifuName(), fallback)
                 showWakeAlert(fallback, pulse = true)
                 if (speakReply) {
                     queueWakeReplySpeech(fallback)
@@ -1430,7 +1443,7 @@ class AssistantForegroundService : Service() {
         if (!prompt.isNullOrBlank()) {
             return prompt
         }
-        return "You are Zero Two. Keep answers short, clear, and caring."
+        return "You are ${getCurrentWaifuName()}. Keep answers short, clear, and caring."
     }
 
     private fun handleAssistantReplyAction(reply: String): String {
@@ -1729,7 +1742,7 @@ class AssistantForegroundService : Service() {
     private fun updateNotification(content: String) {
         val manager = getSystemService(NotificationManager::class.java)
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("Zero Two")
+            .setContentTitle(getCurrentWaifuName())
             .setContentText(content)
             .setStyle(NotificationCompat.BigTextStyle().bigText(content))
             .setSmallIcon(R.drawable.ic_stat_waifu)

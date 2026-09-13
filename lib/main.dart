@@ -834,7 +834,7 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
       return Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body:
-            const Center(child: CircularProgressIndicator(color: Colors.pinkAccent)),
+            Center(child: CircularProgressIndicator(color: WaifuProfiles.current.accentColor)),
       );
     }
     final user = FirebaseAuth.instance.currentUser;
@@ -871,8 +871,8 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.error_outline,
-                  color: Colors.pinkAccent, size: 48),
+              Icon(Icons.error_outline,
+                  color: WaifuProfiles.current.accentColor, size: 48),
               const SizedBox(height: 16),
               const Text('Something went wrong',
                   style: TextStyle(color: Colors.white)),

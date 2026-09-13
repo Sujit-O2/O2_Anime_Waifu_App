@@ -82,7 +82,7 @@ object NotificationEnhancer {
             .setDefaults(NotificationCompat.DEFAULT_SOUND or NotificationCompat.DEFAULT_VIBRATE)
             .setLights(themeColors.accentColor, 300, 500)
             .setColor(themeColors.primaryColor)
-            .setGroup("zero_two_messages")
+            .setGroup("waifu_messages")
             .setShowWhen(true)
     }
 
@@ -111,7 +111,7 @@ object NotificationEnhancer {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setAutoCancel(true)
             .setShowWhen(true)
-            .setGroup("zero_two_messages")
+            .setGroup("waifu_messages")
 
         for ((actionLabel, pendingIntent) in actions) {
             builder.addAction(0, actionLabel, pendingIntent)
@@ -168,7 +168,7 @@ object NotificationEnhancer {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setShowWhen(true)
-            .setGroup("zero_two_messages")
+            .setGroup("waifu_messages")
     }
 
     fun createGroupedNotification(
@@ -222,7 +222,7 @@ object NotificationEnhancer {
             .setStyle(inboxStyle)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setShowWhen(true)
-            .setGroup("zero_two_messages")
+            .setGroup("waifu_messages")
             .setGroupSummary(true)
     }
 
@@ -247,7 +247,7 @@ object NotificationEnhancer {
             .setLights(themeColors.accentColor, 300, 500)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setShowWhen(true)
-            .setGroup("zero_two_messages")
+            .setGroup("waifu_messages")
             .setStyle(NotificationCompat.BigTextStyle()
                 .bigText(message)
                 .setBigContentTitle(title))
@@ -298,7 +298,7 @@ object NotificationEnhancer {
     ): NotificationCompat.Builder {
         val remoteInput = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             androidx.core.app.RemoteInput.Builder("quick_reply")
-                .setLabel("Reply to Zero Two...")
+                .setLabel("Reply to your waifu...")
                 .build()
         } else {
             null
@@ -317,7 +317,7 @@ object NotificationEnhancer {
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setShowWhen(true)
-            .setGroup("zero_two_messages")
+            .setGroup("waifu_messages")
 
         if (remoteInput != null) {
             builder.addAction(
