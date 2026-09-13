@@ -245,6 +245,17 @@ class MainActivity : AudioServiceFragmentActivity() {
                     "getLauncherIconVariant" -> {
                         result.success(getLauncherIconVariant())
                     }
+                    "switchLauncherIcon" -> {
+                        val waifuId = call.argument<String>("waifuId") ?: "zero_two"
+                        result.success(switchLauncherIcon(waifuId))
+                    }
+                    "getActiveLauncherIcon" -> {
+                        result.success(getActiveLauncherIcon())
+                    }
+                    "setLauncherAppName" -> {
+                        val name = call.argument<String>("name") ?: ""
+                        result.success(setLauncherAppName(name))
+                    }
                     "setAlarm" -> {
                         val hour = call.argument<Int>("hour") ?: -1
                         val minute = call.argument<Int>("minute") ?: 0
@@ -562,41 +573,74 @@ class MainActivity : AudioServiceFragmentActivity() {
         }
     }
 
-    private fun setLauncherIconVariant(variant: String): Boolean {
-        return try {
-            val useNew = variant.equals("new", ignoreCase = true)
-            val pm = packageManager
-            val oldAlias = ComponentName(this, "com.example.anime_waifu.MainActivityOld")
-            val newAlias = ComponentName(this, "com.example.anime_waifu.MainActivityNew")
+    private val waifuAliases = mapOf(
+        "zero_two" to "com.example.anime_waifu.IconZeroTwo",
+        "rem" to "com.example.anime_waifu.IconRem",
+        "celty" to "com.example.anime_waifu.IconCelty",
+        "mikasa" to "com.example.anime_waifu.IconMikasa"
+    )
 
-            pm.setComponentEnabledSetting(
-                oldAlias,
-                if (useNew) PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-                else PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-                PackageManager.DONT_KILL_APP
-            )
-            pm.setComponentEnabledSetting(
-                newAlias,
-                if (useNew) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                PackageManager.DONT_KILL_APP
-            )
-            true
+    // Legacy methods for backward compatibility (AppIconPickerPage)
+    private fun setLauncherIconVariant(variant: String): Boolean {
+        return switchLauncherIcon(if (variant == "new") "rem" else "zero_two")
+    }
+
+    private fun getLauncherIconVariant(): String {
+        return getActiveLauncherIcon()
+    }
+
+    private fun switchLauncherIcon(waifuId: String): Boolean {
+        return try {
+            val pm = packageManager
+            // Disable ALL aliases first
+            for ((_, aliasName) in waifuAliases) {
+                pm.setComponentEnabledSetting(
+                    ComponentName(this, aliasName),
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                    PackageManager.DONT_KILL_APP
+                )
+            }
+            // Enable the requested waifu alias
+            val aliasName = waifuAliases[waifuId]
+            if (aliasName != null) {
+                pm.setComponentEnabledSetting(
+                    ComponentName(this, aliasName),
+                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                    PackageManager.DONT_KILL_APP
+                )
+                // Save active icon
+                getSharedPreferences("launcher_icon", MODE_PRIVATE)
+                    .edit().putString("active_waifu", waifuId).apply()
+                true
+            } else {
+                false
+            }
         } catch (_: Exception) {
             false
         }
     }
 
-    private fun getLauncherIconVariant(): String {
+    private fun getActiveLauncherIcon(): String {
         return try {
-            val pm = packageManager
-            val oldAlias = ComponentName(this, "com.example.anime_waifu.MainActivityOld")
-            val newAlias = ComponentName(this, "com.example.anime_waifu.MainActivityNew")
-            val oldEnabled = componentEnabled(pm, oldAlias, defaultEnabled = true)
-            val newEnabled = componentEnabled(pm, newAlias, defaultEnabled = false)
-            if (newEnabled && !oldEnabled) "new" else "old"
+            val saved = getSharedPreferences("launcher_icon", MODE_PRIVATE)
+                .getString("active_waifu", "zero_two") ?: "zero_two"
+            // Verify which alias is actually enabled
+            for ((id, aliasName) in waifuAliases) {
+                val state = packageManager.getComponentEnabledSetting(ComponentName(this, aliasName))
+                if (state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return id
+            }
+            saved
         } catch (_: Exception) {
-            "old"
+            "zero_two"
+        }
+    }
+
+    private fun setLauncherAppName(name: String): Boolean {
+        return try {
+            packageManager.setApplicationLabel(name)
+            true
+        } catch (_: Exception) {
+            false
         }
     }
 
