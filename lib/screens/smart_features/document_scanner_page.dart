@@ -254,8 +254,8 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
         return Container(
           constraints: BoxConstraints(
               maxHeight: MediaQuery.of(ctx).size.height * 0.85),
-          decoration: const BoxDecoration(
-            color: Color(0xFF0A0B14),
+          decoration: BoxDecoration(
+            color: Theme.of(context).scaffoldBackgroundColor,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
@@ -680,7 +680,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
                   child: DropdownButton<String>(
                     value: _selectedDocType,
                     isExpanded: true,
-                    dropdownColor: const Color(0xFF0A0B14),
+                    dropdownColor: Theme.of(context).scaffoldBackgroundColor,
                     icon:
                         Icon(Icons.arrow_drop_down, color: Colors.white.withValues(alpha: 0.54)),
                     items: _docTypes.map((t) {

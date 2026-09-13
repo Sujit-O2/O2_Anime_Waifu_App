@@ -164,7 +164,7 @@ class _SubscriptionTrackerPageState extends State<SubscriptionTrackerPage> {
               TweenAnimationBuilder<int>(
                 tween: Tween(begin: 0, end: _totalYearly),
                 duration: const Duration(milliseconds: 600),
-                builder: (_, v, _) => Text('\$$v', style: GoogleFonts.outfit(color: const Color(0xFFFF0057), fontSize: 28, fontWeight: FontWeight.w800)),
+                builder: (_, v, _) => Text('\$$v', style: GoogleFonts.outfit(color: tokens.glowColor, fontSize: 28, fontWeight: FontWeight.w800)),
               ),
               Text('Yearly', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
             ],

@@ -29,7 +29,6 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
   List<DecisionRecord> _history = [];
   bool _analyzing = false;
 
-  static const _bg = Color(0xFF0A0B14);
   static const _accent = LauncherColors.green;
   static const _surface = Color(0xFF151620);
 
@@ -139,11 +138,11 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text('AI Decision Helper',
             style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
-        backgroundColor: _bg,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         actions: [
           if (_options.isNotEmpty || _result != null)
@@ -245,7 +244,7 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
               hintText: 'Option name',
               hintStyle: GoogleFonts.outfit(color: Colors.grey[600]),
               filled: true,
-              fillColor: _bg,
+              fillColor: Theme.of(context).scaffoldBackgroundColor,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide: BorderSide.none,
@@ -263,7 +262,7 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
                     hintText: 'Pros (comma-separated)',
                     hintStyle: GoogleFonts.outfit(color: Colors.grey[600], fontSize: 11),
                     filled: true,
-                    fillColor: _bg,
+                    fillColor: Theme.of(context).scaffoldBackgroundColor,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                       borderSide: BorderSide.none,
@@ -280,7 +279,7 @@ class _DecisionHelperPageState extends State<DecisionHelperPage>
                     hintText: 'Cons (comma-separated)',
                     hintStyle: GoogleFonts.outfit(color: Colors.grey[600], fontSize: 11),
                     filled: true,
-                    fillColor: _bg,
+                    fillColor: Theme.of(context).scaffoldBackgroundColor,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                       borderSide: BorderSide.none,

@@ -19,7 +19,6 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
   CodeReviewResult? _result;
   bool _analyzing = false;
 
-  static const _bg = Color(0xFF0A0B14);
   static const _accent = Color(0xFFFF6D00);
 
   @override
@@ -84,7 +83,7 @@ class _CodeReviewHelperPageState extends State<CodeReviewHelperPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,

@@ -22,7 +22,6 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
   bool _analyzing = false;
   bool _initialized = false;
 
-  static const _bg = Color(0xFF0A0B14);
   static const _accent = Color(0xFF00BCD4);
 
   @override
@@ -165,7 +164,7 @@ class _InboxCopilotPageState extends State<InboxCopilotPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
