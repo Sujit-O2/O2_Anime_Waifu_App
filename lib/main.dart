@@ -4616,10 +4616,11 @@ class _ChatHomePageState extends State<ChatHomePage>
             assistantText.contains('SELFIE')) {
           try {
             final randomPage = DateTime.now().millisecondsSinceEpoch % 50;
+            final safebooruTag = WaifuProfiles.current.safebooruTag;
             final selfieResp = await http
                 .get(Uri.parse(
                     'https://safebooru.org/index.php?page=dapi&s=post&q=index'
-                    '&tags=zero_two_(darling_in_the_franxx)+solo'
+                    '&tags=$safebooruTag'
                     '&json=1&limit=20&pid=$randomPage'))
                 .timeout(const Duration(seconds: 10));
             if (selfieResp.statusCode == 200) {

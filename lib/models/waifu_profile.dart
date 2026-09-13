@@ -38,6 +38,7 @@ class WaifuProfile {
   final String sidebarBg;
   final String debugGif;
   final String appIcon; // launcher / in-app icon
+  final String safebooruTag; // Safebooru search tag for selfie API
 
   const WaifuProfile({
     required this.id,
@@ -60,6 +61,7 @@ class WaifuProfile {
     required this.sidebarBg,
     required this.debugGif,
     required this.appIcon,
+    required this.safebooruTag,
   });
 }
 
@@ -93,6 +95,7 @@ class WaifuProfiles {
     sidebarBg: 'assets/img/zero_two/sidebar_bg.gif',
     debugGif: 'assets/img/zero_two/debug_area.gif',
     appIcon: 'assets/img/zero_two/app_icon.jpg',
+    safebooruTag: 'zero_two_(darling_in_the_franxx)+solo',
   );
 
   static const WaifuProfile rem = WaifuProfile(
@@ -121,6 +124,7 @@ class WaifuProfiles {
     sidebarBg: 'assets/img/rem/sidebar_bg.gif',
     debugGif: 'assets/img/rem/debug_area.gif',
     appIcon: 'assets/img/rem/app_icon.png',
+    safebooruTag: 'rem_(re:zero)+solo',
   );
 
   static const WaifuProfile celty = WaifuProfile(
@@ -149,6 +153,7 @@ class WaifuProfiles {
     sidebarBg: 'assets/img/celty/sidebar_bg.gif',
     debugGif: 'assets/img/celty/debug_area.gif',
     appIcon: 'assets/img/celty/app_icon.jpg',
+    safebooruTag: 'celty_sturluson+solo',
   );
 
   static const WaifuProfile mikasa = WaifuProfile(
@@ -177,6 +182,7 @@ class WaifuProfiles {
     sidebarBg: 'assets/img/mikasa/sidebar_bg.gif',
     debugGif: 'assets/img/mikasa/debug_area.gif',
     appIcon: 'assets/img/mikasa/app_icon.png',
+    safebooruTag: 'mikasa_ackerman+solo',
   );
 
   static const List<WaifuProfile> all = [zeroTwo, rem, celty, mikasa];
