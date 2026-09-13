@@ -173,8 +173,8 @@ class EmailService {
   Future<EmailSendResult> sendTestMail({String? recipient}) async {
     return sendMail(
       to: recipient ?? 'sujitswain077@gmail.com',
-      subject: '💌 Zero Two — Email Test ✨',
-      body: 'Heya Darling 💘 This is a test email. '
+      subject: '💌 ${WaifuProfiles.current.name} — Email Test ✨',
+      body: 'Heya ${WaifuProfiles.currentPetName} 💘 This is a test email. '
           'If you received this, the email system is working perfectly!',
       skipRateLimit: true,
     );

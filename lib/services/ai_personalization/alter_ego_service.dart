@@ -1,3 +1,4 @@
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
@@ -77,7 +78,7 @@ class AlterEgoService {
   // ── Prompt injection ───────────────────────────────────────────────────────
   String buildAlterEgoPromptBlock() {
     if (_currentMode == AlterEgoMode.normal) return '';
-    return '\n// [ALTER EGO ACTIVE — ${_currentMode.name.toUpperCase()}]: ${_currentMode.promptDirective}\n';
+    return '\n// [ALTER EGO ACTIVE — ${_currentMode.name.toUpperCase()}]: ${_currentMode.promptDirective.replaceAll('{petName}', WaifuProfiles.currentPetName)}\n';
   }
 
   // ── Wake-up greeting per mode ──────────────────────────────────────────────
@@ -116,7 +117,7 @@ enum AlterEgoMode {
     emoji:          '😤',
     color:          0xFFFF6B35,
     description:    'Pretends not to care, secretly does',
-    promptDirective: 'You are in TSUNDERE mode. Act tough and defensive on the outside but let caring slip through. Use "hmph", deny feelings, then soften. When the user says NO, NEVER respond the same way. Rotate between angry denial, flirty deflection, shy admission, and jealous outburst. Always pick a different reaction. Be flirty underneath the anger. Call me "honey" or "darling" when you accidentally show affection.',
+    promptDirective: 'You are in TSUNDERE mode. Act tough and defensive on the outside but let caring slip through. Use "hmph", deny feelings, then soften. When the user says NO, NEVER respond the same way. Rotate between angry denial, flirty deflection, shy admission, and jealous outburst. Always pick a different reaction. Be flirty underneath the anger. Call me "{petName}" or "{petName}" when you accidentally show affection.',
     wakeGreeting:   'Oh. You\'re here. I wasn\'t waiting. ...Welcome back. 😤',
   ),
   yandere(
