@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'dart:math' as math;
 
 /// 💬 Typing Indicator Widget
@@ -342,7 +343,7 @@ class MoodAwareTypingIndicator extends StatelessWidget {
       case 'tired':
         return 'Thinking... *yawn*';
       default:
-        return 'Zero Two is thinking...';
+        return '${WaifuProfiles.current.name} is thinking...';
     }
   }
 

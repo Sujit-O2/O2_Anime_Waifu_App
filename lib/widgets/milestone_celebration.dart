@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// Overlay widget that shows confetti + waifu message when a milestone is hit.
 /// Usage: wrap your root widget in a Stack and add MilestoneCelebrationOverlay
@@ -94,6 +96,7 @@ class _MilestoneCelebrationDialogState
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return FadeTransition(
       opacity: _fade,
       child: Dialog(
@@ -104,19 +107,19 @@ class _MilestoneCelebrationDialogState
             padding: const EdgeInsets.all(28),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(24),
-              gradient: const LinearGradient(
+              gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
-                  Color(0xFF2D0B3E),
-                  Color(0xFF1A0A2E),
+                  tokens.panel,
+                  tokens.panelMuted,
                 ],
               ),
               border: Border.all(
-                  color: Colors.pinkAccent.withValues(alpha: 0.5), width: 2),
+                  color: tokens.glowColor.withValues(alpha: 0.5), width: 2),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.pinkAccent.withValues(alpha: 0.3),
+                  color: tokens.glowColor.withValues(alpha: 0.3),
                   blurRadius: 40,
                   spreadRadius: 5,
                 )
@@ -148,7 +151,7 @@ class _MilestoneCelebrationDialogState
                   gradient: LinearGradient(
                       colors: widget.milestone >= 5000
                           ? const [Color(0xFFFFD700), LauncherColors.orange]
-                          : const [Color(0xFFFF4D8D), Color(0xFFB44FD6)]),
+                          : [tokens.glowColor, tokens.tertiary]),
                 ),
                 child: Text('${widget.milestone} POINTS',
                     style: GoogleFonts.outfit(
@@ -184,9 +187,9 @@ class _MilestoneCelebrationDialogState
               // Close
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: Text('Thank you, Zero Two! 💕',
+                child: Text('Thank you, ${WaifuProfiles.current.name}! 💕',
                     style: GoogleFonts.outfit(
-                        color: Colors.pinkAccent, fontWeight: FontWeight.bold)),
+                        color: tokens.glowColor, fontWeight: FontWeight.bold)),
               ),
             ]),
           ),
