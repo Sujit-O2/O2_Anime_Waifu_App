@@ -1,6 +1,9 @@
 import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
@@ -244,7 +247,7 @@ class _VirtualDatePageState extends State<VirtualDatePage>
       body: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-          child: Text('Choose a date scene with Zero Two 💕',
+          child: Text('Choose a date scene with ${WaifuProfiles.current.name} 💕',
               style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 14),
               textAlign: TextAlign.center),
         ),
@@ -282,7 +285,7 @@ class _VirtualDatePageState extends State<VirtualDatePage>
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700)),
                         const SizedBox(height: 4),
-                        Text(s['desc']?.toString() ?? '',
+                        Text((s['desc']?.toString() ?? '').replaceAll('Zero Two', WaifuProfiles.current.name),
                             style: GoogleFonts.outfit(
                                 color: Colors.white.withValues(alpha: 0.54), fontSize: 12)),
                       ],
@@ -300,10 +303,15 @@ class _VirtualDatePageState extends State<VirtualDatePage>
   }
 
   Widget _buildDateView() {
+    final tokens = context.appTokens;
+    final primary = V2Theme.primaryColorOf(context);
     final scene = _scenes[_selectedScene];
     final dialogs = scene['dialogs'] as List<String>;
-    final currentDialog = dialogs[_dialogIndex];
-    final isZeroTwo = currentDialog.startsWith('Zero Two:');
+    final waifuName = WaifuProfiles.current.name;
+    final rawDialog = dialogs[_dialogIndex];
+    // Replace 'Zero Two:' speaker prefix with the active waifu name
+    final currentDialog = rawDialog.replaceAll('Zero Two:', '$waifuName:');
+    final isWaifu = rawDialog.startsWith('Zero Two:');
     final progress = (_dialogIndex + 1) / dialogs.length;
 
     return Scaffold(
@@ -348,7 +356,7 @@ class _VirtualDatePageState extends State<VirtualDatePage>
               child: LinearProgressIndicator(
                 value: progress,
                 backgroundColor: Colors.white12,
-                valueColor: const AlwaysStoppedAnimation(Colors.pinkAccent),
+                valueColor: AlwaysStoppedAnimation(primary),
                 borderRadius: BorderRadius.circular(4),
                 minHeight: 4,
               ),
@@ -373,12 +381,12 @@ class _VirtualDatePageState extends State<VirtualDatePage>
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(20),
-                      color: isZeroTwo
-                          ? Colors.pinkAccent.withValues(alpha: 0.15)
+                      color: isWaifu
+                          ? primary.withValues(alpha: 0.15)
                           : Colors.white.withValues(alpha: 0.07),
                       border: Border.all(
-                          color: isZeroTwo
-                              ? Colors.pinkAccent.withValues(alpha: 0.4)
+                          color: isWaifu
+                              ? primary.withValues(alpha: 0.4)
                               : Colors.white.withValues(alpha: 0.1)),
                     ),
                     child: Column(
@@ -413,11 +421,11 @@ class _VirtualDatePageState extends State<VirtualDatePage>
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20),
                   gradient: LinearGradient(colors: [
-                    Colors.pinkAccent.withValues(alpha: 0.2),
-                    Colors.deepPurple.withValues(alpha: 0.15),
+                    primary.withValues(alpha: 0.2),
+                    tokens.tertiary.withValues(alpha: 0.15),
                   ]),
                   border: Border.all(
-                      color: Colors.pinkAccent.withValues(alpha: 0.4)),
+                      color: primary.withValues(alpha: 0.4)),
                 ),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                   const Text('💕', style: TextStyle(fontSize: 40)),
@@ -430,7 +438,7 @@ class _VirtualDatePageState extends State<VirtualDatePage>
                   const SizedBox(height: 6),
                   Text('+10 Affection Points earned 💖',
                       style: GoogleFonts.outfit(
-                          color: Colors.pinkAccent, fontSize: 13)),
+                          color: primary, fontSize: 13)),
                   const SizedBox(height: 16),
                   Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     ElevatedButton(
@@ -450,7 +458,7 @@ class _VirtualDatePageState extends State<VirtualDatePage>
                     ElevatedButton(
                       onPressed: () => Navigator.pop(context),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.pinkAccent,
+                        backgroundColor: primary,
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12)),

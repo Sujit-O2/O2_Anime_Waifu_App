@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 
 class DrawingDuelPage extends StatefulWidget {
@@ -33,9 +34,9 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
     'Diamond', 'Crown', 'Skull', 'Rainbow', 'Castle',
   ];
 
-  static const _drawColors = [
+  static List<Color> _drawColors(AppDesignTokens tokens) => [
     Colors.white, Colors.red, Colors.blue, Colors.green,
-    Colors.yellow, Colors.orange, Colors.purple, Colors.pink,
+    Colors.yellow, Colors.orange, Colors.purple, tokens.glowColor,
   ];
 
   @override
@@ -100,7 +101,7 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text('Round $_round Complete!', style: GoogleFonts.outfit(color: Colors.white)),
         content: Text(
-          'You: $_playerScore | Zero Two: $_aiScore',
+          'You: $_playerScore | ${WaifuProfiles.current.name}: $_aiScore',
           style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7)),
         ),
         actions: [
@@ -110,7 +111,7 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
               setState(() => _round++);
               _startRound();
             },
-            child: const Text('Next Round', style: TextStyle(color: Color(0xFFFF0057))),
+            child: Text('Next Round', style: TextStyle(color: context.appTokens.glowColor)),
           ),
         ],
       ),
@@ -122,7 +123,7 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
     if (_playerScore > _aiScore) {
       result = 'You Win! 🎉';
     } else if (_aiScore > _playerScore) {
-      result = 'Zero Two Wins! 💜';
+      result = '${WaifuProfiles.current.name} Wins! 💜';
     } else {
       result = 'Draw! 🤝';
     }
@@ -133,7 +134,7 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         title: Text(result, style: GoogleFonts.outfit(color: Colors.white, fontSize: 22)),
         content: Text(
-          'Final Score\nYou: $_playerScore\nZero Two: $_aiScore',
+          'Final Score\nYou: $_playerScore\n${WaifuProfiles.current.name}: $_aiScore',
           style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7)),
         ),
         actions: [
@@ -147,7 +148,7 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
               });
               _startRound();
             },
-            child: const Text('Play Again', style: TextStyle(color: Color(0xFFFF0057))),
+            child: Text('Play Again', style: TextStyle(color: context.appTokens.glowColor)),
           ),
         ],
       ),
@@ -200,7 +201,7 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
                   child: Text(
                     '⏱ $_timeLeft',
                     style: GoogleFonts.outfit(
-                      color: isLow ? const Color(0xFFFF0057) : tokens.onSurface,
+                      color: isLow ? tokens.glowColor : tokens.onSurface,
                       fontWeight: FontWeight.w700,
                       fontSize: 14,
                     ),
@@ -209,7 +210,7 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
               );
             },
           ),
-          _scoreChip('Zero Two', _aiScore, const Color(0xFFFF0057), tokens),
+          _scoreChip(WaifuProfiles.current.name, _aiScore, tokens.glowColor, tokens),
         ],
       ),
     );
@@ -301,9 +302,9 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
             height: 36,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              itemCount: _drawColors.length,
+              itemCount: _drawColors(tokens).length,
               itemBuilder: (_, i) {
-                final c = _drawColors[i];
+                final c = _drawColors(tokens)[i];
                 return GestureDetector(
                   onTap: () => setState(() => _currentColor = c),
                   child: Container(
@@ -342,7 +343,7 @@ class _DrawingDuelPageState extends State<DrawingDuelPage>
               // Clear
               IconButton(
                 onPressed: () => setState(() => _points.clear()),
-                icon: const Icon(Icons.delete_outline, color: Color(0xFFFF0057)),
+                icon: Icon(Icons.delete_outline, color: tokens.glowColor),
               ),
               // Undo
               IconButton(

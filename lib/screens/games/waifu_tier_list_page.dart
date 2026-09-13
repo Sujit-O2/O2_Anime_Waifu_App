@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
@@ -24,7 +25,7 @@ class _WaifuTierListPageState extends State<WaifuTierListPage> with SingleTicker
   ];
 
   final List<_TierItem> _pool = [
-    _TierItem('1', 'Zero Two', 'Darling in the FRANXX'),
+    _TierItem('1', WaifuProfiles.current.name, 'Darling in the FRANXX'),
     _TierItem('2', 'Rem', 'Re:Zero'),
     _TierItem('3', 'Makima', 'Chainsaw Man'),
     _TierItem('4', 'Miku', 'Vocaloid'),

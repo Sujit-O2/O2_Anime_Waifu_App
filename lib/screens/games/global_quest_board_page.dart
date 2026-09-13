@@ -176,7 +176,7 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
   void _snack(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(msg, style: GoogleFonts.outfit()),
-      backgroundColor: Colors.pinkAccent,
+      backgroundColor: Theme.of(context).colorScheme.primary,
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ));
@@ -208,14 +208,14 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
             child: Center(
               child: Text('$done/$total',
                   style: GoogleFonts.outfit(
-                      color: Colors.pinkAccent, fontWeight: FontWeight.bold)),
+                      color: Theme.of(context).colorScheme.primary, fontWeight: FontWeight.bold)),
             ),
           ),
         ],
       ),
       body: _loading
-          ? const Center(
-              child: CircularProgressIndicator(color: Colors.pinkAccent))
+          ? Center(
+              child: CircularProgressIndicator(color: Theme.of(context).colorScheme.primary))
           : Column(children: [
               // Progress
               Padding(
@@ -223,7 +223,7 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
                 child: LinearProgressIndicator(
                   value: total > 0 ? done / total : 0,
                   backgroundColor: Colors.white12,
-                  valueColor: const AlwaysStoppedAnimation(Colors.pinkAccent),
+                  valueColor: AlwaysStoppedAnimation(Theme.of(context).colorScheme.primary),
                   borderRadius: BorderRadius.circular(4),
                   minHeight: 4,
                 ),
@@ -247,15 +247,15 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
                           width: 40,
                           height: 40,
                           decoration: BoxDecoration(
-                            color: Colors.pinkAccent.withValues(alpha: 0.15),
+                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.3)),
+                            border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)),
                           ),
                           child: Center(
                             child: Text(
                               q['icon'] as String? ?? 'QUEST',
                               style: GoogleFonts.outfit(
-                                color: Colors.pinkAccent,
+                                color: Theme.of(context).colorScheme.primary,
                                 fontSize: 9,
                                 fontWeight: FontWeight.w900,
                               ),
@@ -281,7 +281,7 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
                                 Row(children: [
                                   Text('+${q['xp']} XP',
                                       style: GoogleFonts.outfit(
-                                          color: Colors.pinkAccent,
+                                          color: Theme.of(context).colorScheme.primary,
                                           fontSize: 11,
                                           fontWeight: FontWeight.bold)),
                                   const SizedBox(width: 8),
@@ -302,15 +302,15 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
                                       horizontal: 12, vertical: 6),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(10),
-                                    color: Colors.pinkAccent
+                                    color: Theme.of(context).colorScheme.primary
                                         .withValues(alpha: 0.15),
                                     border: Border.all(
-                                        color: Colors.pinkAccent
+                                        color: Theme.of(context).colorScheme.primary
                                             .withValues(alpha: 0.4)),
                                   ),
                                   child: Text('Done',
                                       style: GoogleFonts.outfit(
-                                          color: Colors.pinkAccent,
+                                          color: Theme.of(context).colorScheme.primary,
                                           fontWeight: FontWeight.bold,
                                           fontSize: 11)),
                                 ),

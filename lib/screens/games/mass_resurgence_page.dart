@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 class MassResurgencePage extends StatefulWidget {
@@ -24,7 +25,7 @@ class _MassResurgencePageState extends State<MassResurgencePage>
   static const int _cooldownDuration = 120;
 
   final List<Map<String, dynamic>> _team = [
-    {'name': 'Zero Two', 'role': 'Striker', 'hp': 0, 'maxHp': 100, 'dead': true, 'icon': Icons.favorite},
+    {'name': WaifuProfiles.current.name, 'role': 'Striker', 'hp': 0, 'maxHp': 100, 'dead': true, 'icon': Icons.favorite},
     {'name': 'Ichigo', 'role': 'Support', 'hp': 45, 'maxHp': 100, 'dead': false, 'icon': Icons.shield},
     {'name': 'Hiro', 'role': 'Pilot', 'hp': 0, 'maxHp': 100, 'dead': true, 'icon': Icons.flight},
     {'name': 'Miku', 'role': 'Ranger', 'hp': 20, 'maxHp': 100, 'dead': false, 'icon': Icons.arrow_upward},

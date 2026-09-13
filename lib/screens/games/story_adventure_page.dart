@@ -38,7 +38,7 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
         title: 'Space Mission',
         description:
             'You and Zero Two pilot Strelizia into uncharted territory.',
-        color: Colors.deepPurple),
+        color: Colors.indigo),
     _StoryScenario(
         id: 'cafe',
         emoji: '☕',
@@ -308,11 +308,11 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(14),
                   color: isUser
-                      ? Colors.pinkAccent.withValues(alpha: 0.15)
+                      ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.15)
                       : Colors.white.withValues(alpha: 0.04),
                   border: Border.all(
                       color: isUser
-                          ? Colors.pinkAccent.withValues(alpha: 0.3)
+                          ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)
                           : Colors.white.withValues(alpha: 0.06)),
                 ),
                 child: Text(msg['content'] ?? '',
@@ -326,11 +326,11 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Row(children: [
-                  const SizedBox(
+                  SizedBox(
                       width: 16,
                       height: 16,
                       child: CircularProgressIndicator(
-                          strokeWidth: 2, color: Colors.pinkAccent)),
+                          strokeWidth: 2, color: Theme.of(context).colorScheme.primary)),
                   const SizedBox(width: 12),
                   Text('Zero Two is weaving the story~',
                       style: GoogleFonts.outfit(
@@ -361,7 +361,7 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
                 ),
                 child: TextField(
                   style: GoogleFonts.outfit(color: Colors.white, fontSize: 14),
-                  cursorColor: Colors.pinkAccent,
+                  cursorColor: Theme.of(context).colorScheme.primary,
                   decoration: InputDecoration(
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.symmetric(
@@ -381,10 +381,10 @@ class _StoryAdventurePageState extends State<StoryAdventurePage> with SingleTick
               child: Container(
                 width: 44,
                 height: 44,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
-                      colors: [Color(0xFFFF4D8D), Color(0xFFB44FD6)]),
+                      colors: [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.secondary]),
                 ),
                 child: const Icon(Icons.send_rounded,
                     color: Colors.white, size: 18),

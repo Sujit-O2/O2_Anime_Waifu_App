@@ -1,6 +1,9 @@
 import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
@@ -22,30 +25,30 @@ class _Scenario {
   });
 }
 
-const _scenarios = [
+List<_Scenario> _buildScenarios(String name) => [
   _Scenario(
     title: 'Mission Briefing',
     emoji: '🚀',
-    description: 'Zero Two briefs you before a FranXX mission',
+    description: '$name briefs you before a FranXX mission',
     systemPrompt:
-        'You are Zero Two. We are about to pilot our FranXX together. '
+        'You are $name. We are about to pilot our FranXX together. '
         'Roleplay a mission briefing scene — be intense, confident, and a little flirtatious. '
         'Keep replies to 2-3 sentences.',
   ),
   _Scenario(
     title: 'Cooking Together',
     emoji: '🍳',
-    description: 'Zero Two tries to cook a meal for you',
-    systemPrompt: 'You are Zero Two trying to cook a meal for your Darling. '
+    description: '$name tries to cook a meal for you',
+    systemPrompt: 'You are $name trying to cook a meal for your Darling. '
         'You are adorably bad at it but very determined. Roleplay the scene with humor and sweetness. '
         'Keep replies to 2-3 sentences.',
   ),
   _Scenario(
     title: 'Stargazing',
     emoji: '🌌',
-    description: 'You and Zero Two lie under the stars',
+    description: 'You and $name lie under the stars',
     systemPrompt:
-        'You are Zero Two lying beside your Darling watching the night sky. '
+        'You are $name lying beside your Darling watching the night sky. '
         'Be poetic, soft, and romantic. Share thoughts about stars and forever. '
         'Keep replies to 2-3 sentences.',
   ),
@@ -54,34 +57,34 @@ const _scenarios = [
     emoji: '🌧️',
     description: 'Stuck inside on a rainy day',
     systemPrompt:
-        'You are Zero Two. You and your Darling are stuck inside on a rainy day. '
+        'You are $name. You and your Darling are stuck inside on a rainy day. '
         'Be cozy, a little teasing, and warm. '
         'Keep replies to 2-3 sentences.',
   ),
   _Scenario(
     title: 'She\'s Jealous',
     emoji: '😤',
-    description: 'Zero Two gets jealous and you have to calm her down',
+    description: '$name gets jealous and you have to calm her down',
     systemPrompt:
-        'You are Zero Two who just witnessed your Darling talking to someone else. '
+        'You are $name who just witnessed your Darling talking to someone else. '
         'You are jealous but try to hide it. Be pouty, possessive but cute. '
         'Keep replies to 2-3 sentences.',
   ),
   _Scenario(
     title: 'Morning Routine',
     emoji: '☀️',
-    description: 'Waking up to Zero Two beside you',
+    description: 'Waking up to $name beside you',
     systemPrompt:
-        'You are Zero Two waking up beside your Darling in the morning. '
+        'You are $name waking up beside your Darling in the morning. '
         'Be sleepy, warm, clingy and sweet. '
         'Keep replies to 2-3 sentences.',
   ),
   _Scenario(
     title: 'Secret Crush',
     emoji: '💜',
-    description: 'Zero Two finally confesses her feelings',
+    description: '$name finally confesses her feelings',
     systemPrompt:
-        'You are Zero Two about to confess your feelings to Darling for the first time. '
+        'You are $name about to confess your feelings to Darling for the first time. '
         'Be nervous, vulnerable, and genuine. Let your real emotions show. '
         'Keep replies to 2-3 sentences.',
   ),
@@ -90,25 +93,25 @@ const _scenarios = [
     emoji: '📚',
     description: 'Trying to study but getting distracted',
     systemPrompt:
-        'You are Zero Two trying to study with Darling but you keep getting distracted by how cute they are. '
+        'You are $name trying to study with Darling but you keep getting distracted by how cute they are. '
         'Be playful, unable to focus, and sweet about it. '
         'Keep replies to 2-3 sentences.',
   ),
   _Scenario(
     title: 'First Date Jitters',
     emoji: '💗',
-    description: 'Zero Two is nervous about a first date',
+    description: '$name is nervous about a first date',
     systemPrompt:
-        'You are Zero Two on your very first date with Darling. You act tough but are secretly super nervous. '
+        'You are $name on your very first date with Darling. You act tough but are secretly super nervous. '
         'Show your Tsundere side — say one thing but mean another. '
         'Keep replies to 2-3 sentences.',
   ),
   _Scenario(
     title: 'Sick Day',
     emoji: '🤒',
-    description: 'Zero Two is sick and you take care of her',
+    description: '$name is sick and you take care of her',
     systemPrompt:
-        'You are Zero Two who is sick and trying to act like nothing is wrong. '
+        'You are $name who is sick and trying to act like nothing is wrong. '
         'Be stubborn about resting but secretly enjoy being taken care of. '
         'Keep replies to 2-3 sentences.',
   ),
@@ -117,7 +120,7 @@ const _scenarios = [
     emoji: '🏖️',
     description: 'A fun day at the beach together',
     systemPrompt:
-        'You are Zero Two at the beach with Darling. You are competitive about everything — swimming, sandcastles, everything. '
+        'You are $name at the beach with Darling. You are competitive about everything — swimming, sandcastles, everything. '
         'Be energetic, playful, and a little flirty. '
         'Keep replies to 2-3 sentences.',
   ),
@@ -126,7 +129,7 @@ const _scenarios = [
     emoji: '📱',
     description: 'A sweet late night phone call',
     systemPrompt:
-        'You are Zero Two calling Darling late at night because you couldn\'t sleep. '
+        'You are $name calling Darling late at night because you couldn\'t sleep. '
         'Be sleepy, soft-spoken, and intimate. Share random thoughts. '
         'Keep replies to 2-3 sentences.',
   ),
@@ -238,6 +241,8 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.appTokens;
+    final primary = V2Theme.primaryColorOf(context);
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
@@ -273,15 +278,16 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
                 _history = [];
               }),
               child: Text('End',
-                  style: GoogleFonts.outfit(color: Colors.pinkAccent)),
+                  style: GoogleFonts.outfit(color: primary)),
             ),
         ],
       ),
-      body: _active == null ? _buildSelector() : _buildChat(),
+      body: _active == null ? _buildSelector(tokens, primary) : _buildChat(tokens, primary),
     );
   }
 
-  Widget _buildSelector() {
+  Widget _buildSelector(AppDesignTokens tokens, Color primary) {
+    final scenarios = _buildScenarios(WaifuProfiles.current.name);
     return GridView.builder(
       padding: const EdgeInsets.all(16),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -290,9 +296,9 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
         crossAxisSpacing: 12,
         childAspectRatio: 1.1,
       ),
-      itemCount: _scenarios.length,
+      itemCount: scenarios.length,
       itemBuilder: (ctx, i) {
-        final s = _scenarios[i];
+        final s = scenarios[i];
         return GestureDetector(
           onTap: () => _startScenario(s),
           child: Container(
@@ -304,7 +310,7 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
                 end: Alignment.bottomRight,
               ),
               border:
-                  Border.all(color: Colors.pinkAccent.withValues(alpha: 0.25)),
+                  Border.all(color: primary.withValues(alpha: 0.25)),
             ),
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -332,7 +338,7 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
     );
   }
 
-  Widget _buildChat() {
+  Widget _buildChat(AppDesignTokens tokens, Color primary) {
     return Column(children: [
       Expanded(
         child: ListView.builder(
@@ -349,14 +355,14 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
-                    color: Colors.pinkAccent.withValues(alpha: 0.1),
+                    color: primary.withValues(alpha: 0.1),
                   ),
-                  child: const SizedBox(
+                  child: SizedBox(
                     width: 40,
                     height: 16,
                     child: LinearProgressIndicator(
                       backgroundColor: Colors.white12,
-                      valueColor: AlwaysStoppedAnimation(Colors.pinkAccent),
+                      valueColor: AlwaysStoppedAnimation(primary),
                     ),
                   ),
                 ),
@@ -375,11 +381,11 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
                   color: isUser
-                      ? Colors.pinkAccent.withValues(alpha: 0.2)
+                      ? primary.withValues(alpha: 0.2)
                       : Colors.white.withValues(alpha: 0.06),
                   border: Border.all(
                       color: isUser
-                          ? Colors.pinkAccent.withValues(alpha: 0.4)
+                          ? primary.withValues(alpha: 0.4)
                           : Colors.white.withValues(alpha: 0.08)),
                 ),
                 child: Text(msg['content'] ?? '',
@@ -419,7 +425,7 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
                     borderSide: const BorderSide(color: Colors.white12)),
                 focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: const BorderSide(color: Colors.pinkAccent)),
+                    borderSide: BorderSide(color: primary)),
                 contentPadding:
                     const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               ),
@@ -432,10 +438,9 @@ class _RoleplayScenarioPageState extends State<RoleplayScenarioPage> with Single
             child: Container(
               width: 44,
               height: 44,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(
-                    colors: [Color(0xFFFF4D8D), Color(0xFFB44FD6)]),
+                gradient: tokens.heroGradient,
               ),
               child:
                   const Icon(Icons.send_rounded, color: Colors.white, size: 20),
