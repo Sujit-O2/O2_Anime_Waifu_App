@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 /// A global error boundary that catches widget build errors and renders
 /// a recovery screen instead of crashing the entire app.
@@ -135,7 +136,7 @@ class _ErrorRecoveryScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Don\'t worry darling, even I stumble sometimes~',
+                    'Don\'t worry ${WaifuProfiles.currentPetName}, even I stumble sometimes~',
                     style: GoogleFonts.outfit(
                       color: Colors.white54,
                       fontSize: 14,

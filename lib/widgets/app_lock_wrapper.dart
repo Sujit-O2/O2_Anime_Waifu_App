@@ -147,7 +147,7 @@ class AppLockWrapperState extends State<AppLockWrapper>
         authenticated = true;
       } else {
         authenticated = await _auth.authenticate(
-          localizedReason: 'Please authenticate to access Zero Two',
+          localizedReason: 'Please authenticate to access ${WaifuProfiles.current.name}',
         );
       }
     } on PlatformException catch (e) {
@@ -303,7 +303,7 @@ class AppLockWrapperState extends State<AppLockWrapper>
         ),
         const SizedBox(height: 8),
         Text(
-          'Authenticate to continue, Darling~',
+          'Authenticate to continue, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~',
           textAlign: TextAlign.center,
           style: GoogleFonts.outfit(
             color: Colors.white70,

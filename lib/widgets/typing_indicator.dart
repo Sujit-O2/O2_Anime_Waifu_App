@@ -332,7 +332,7 @@ class MoodAwareTypingIndicator extends StatelessWidget {
         return 'Choosing my words carefully...';
       case 'loving':
       case 'affectionate':
-        return 'Thinking about you, darling~';
+        return 'Thinking about you, ${WaifuProfiles.currentPetName}~';
       case 'playful':
       case 'teasing':
         return 'Hmm, what should I say...';

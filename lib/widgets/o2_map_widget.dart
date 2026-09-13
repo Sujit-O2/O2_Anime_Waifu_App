@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/utilities_core/geo_intelligence_service.dart';
 import 'package:anime_waifu/widgets/o2_premium_kit.dart';
 
@@ -575,7 +576,7 @@ class _GeoFenceCreatorState extends State<GeoFenceCreator> {
       radiusMeters: _radius,
       triggerMessage: _msgCtrl.text.isNotEmpty
           ? _msgCtrl.text
-          : 'Welcome to ${_nameCtrl.text}, darling~ 💕',
+          : 'Welcome to ${_nameCtrl.text}, ${WaifuProfiles.currentPetName}~ 💕',
       createdAt: DateTime.now(),
     );
     geo.addFence(fence);
