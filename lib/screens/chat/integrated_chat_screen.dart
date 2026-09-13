@@ -18,6 +18,8 @@ import 'package:anime_waifu/widgets/chat/typing_indicator.dart';
 import 'package:anime_waifu/widgets/chat/enhanced_chat_bubble.dart';
 import 'package:provider/provider.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/services/database_storage/local_cache_service.dart';
+import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 
 // ─── Zero Two system prompt ───────────────────────────────────────────────────
 const _kSystemPrompt = '''You are Zero Two from "Darling in the FranXX". 
@@ -75,6 +77,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
   void initState() {
     super.initState();
     unawaited(_initServices());
+    unawaited(_loadHistory());
     _setupWakeWord();
     _setupAnimations();
     _controller.addListener(_onTextChanged);
@@ -83,6 +86,27 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
     _focusNode.addListener(() {
       if (mounted) setState(() {});
     });
+  }
+
+  Future<void> _loadHistory() async {
+    final loaded = await LocalCacheService.loadMessages(personaId: WaifuProfiles.current.id);
+    if (loaded.isNotEmpty && mounted) {
+      setState(() {
+        _messages.addAll(loaded);
+        for (final m in loaded) {
+          _history.add({'role': m.role, 'content': m.content});
+        }
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToBottom());
+    }
+  }
+
+  Future<void> _saveHistory() async {
+    final pid = WaifuProfiles.current.id;
+    await LocalCacheService.saveMessages(_messages, personaId: pid);
+    try {
+      await FirestoreService().saveChatHistory(_messages, personaId: pid);
+    } catch (_) {}
   }
 
   void _setupScrollListener() {
@@ -244,6 +268,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
     });
     _controller.clear();
     _scrollToBottom();
+    unawaited(_saveHistory());
 
     // ── STEP 1: Check Strict Voice/Text Command Normalizer ─────────────────────
     final syntheticAction = VoiceCommandNormalizer.normalize(text);
@@ -267,6 +292,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
         _isSubmitting = false;
       });
       _scrollToBottom();
+    unawaited(_saveHistory());
       _voiceService.speak(replyContent, mood: 'happy');
       return;
     }
@@ -303,6 +329,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
       _isSubmitting = false;
     });
     _scrollToBottom();
+    unawaited(_saveHistory());
 
     _voiceService.speak(finalDisplayContent, mood: 'happy');
   }
@@ -607,7 +634,9 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
     return Stack(
       children: [
         Positioned.fill(
-          child: ListView.builder(
+          child: ScrollConfiguration(
+            behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+            child: ListView.builder(
             controller: _scrollController,
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             itemCount: _messages.length + 1,
@@ -628,6 +657,7 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
                 ),
               );
             },
+          ),
           ),
         ),
         // Glass fade overlay at bottom
@@ -667,17 +697,21 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
         ),
         // Scroll to bottom glass button
         Positioned(
-          right: 20,
-          bottom: 16,
-          child: AnimatedBuilder(
+          left: 0,
+          right: 0,
+          bottom: 24,
+          child: Center(
+            child: AnimatedBuilder(
             animation: _scrollFadeAnim,
             builder: (_, _) => Transform.scale(
               scale: 0.5 + 0.5 * _scrollFadeAnim.value,
               child: Opacity(
                 opacity: _scrollFadeAnim.value,
-                child: GestureDetector(
-                  onTap: _manualScrollToBottom,
-                  child: Container(
+                child: IgnorePointer(
+                  ignoring: !_showScrollToBottom,
+                  child: GestureDetector(
+                    onTap: _manualScrollToBottom,
+                    child: Container(
                     width: 46,
                     height: 46,
                     decoration: BoxDecoration(
@@ -721,8 +755,10 @@ class _IntegratedChatScreenState extends State<IntegratedChatScreen>
             ),
           ),
         ),
-      ],
-    );
+      ),
+    ),
+  ],
+);
   }
 
   // ── Empty state ────────────────────────────────────────────────────────────
