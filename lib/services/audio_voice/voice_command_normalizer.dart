@@ -8,6 +8,7 @@
 /// "turn on flashlight", "google search anime news") and returns a structured action block.
 ///
 /// STRICT TRIGGER GUARANTEE:
+library;
 /// Uses strict regex pattern matching, word boundary guards, and an extensive
 /// conversational query filter so normal waifu conversation, questions, roleplay,
 /// affectionate talk, or casual phrases NEVER trigger false positive device actions.

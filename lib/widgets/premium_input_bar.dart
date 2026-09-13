@@ -171,15 +171,18 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
                   color: widget.hasImage ? accent : Colors.white70,
                   onTap: widget.onImagePick!,
                 ),
-              _composerButton(
-                icon: widget.isListening
-                    ? Icons.stop_rounded
-                    : Icons.mic_none_rounded,
-                color: widget.isListening ? accent : Colors.white70,
-                onTap: widget.onMicTap,
-              ),
+              if (!showSend)
+                _composerButton(
+                  key: const ValueKey('chat_input_action_button'),
+                  icon: widget.isListening
+                      ? Icons.stop_rounded
+                      : Icons.mic_rounded,
+                  color: widget.isListening ? accent : Colors.white70,
+                  onTap: widget.onMicTap,
+                ),
               if (showSend)
                 _composerButton(
+                  key: const ValueKey('chat_input_action_button'),
                   icon: Icons.arrow_upward_rounded,
                   color: Colors.white,
                   filled: true,
@@ -235,32 +238,52 @@ class _PremiumChatInputBarState extends State<PremiumChatInputBar> {
     required Color color,
     required VoidCallback onTap,
     bool filled = false,
-  }) => Padding(
-    padding: const EdgeInsets.only(left: 4),
-    child: InkResponse(
-      onTap: () {
-        HapticFeedback.selectionClick();
-        onTap();
-      },
-      radius: 26,
-      child: Container(
-        width: 42,
-        height: 42,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: filled
-              ? (widget.accentColor ?? Theme.of(context).colorScheme.primary)
-              : Colors.white.withValues(alpha: 0.07),
-          border: Border.all(
-            color: filled
-                ? Colors.transparent
-                : Colors.white.withValues(alpha: 0.1),
+    String? semanticLabel,
+    Key? key,
+  }) {
+    final label = semanticLabel ??
+        (icon == Icons.arrow_upward_rounded
+            ? 'Send message'
+            : icon == Icons.mic_rounded
+                ? 'Start voice input'
+                : icon == Icons.stop_rounded
+                    ? 'Stop listening'
+                    : icon == Icons.add_photo_alternate_outlined ||
+                            icon == Icons.image_rounded
+                        ? 'Attach image'
+                        : 'Action button');
+    return Padding(
+      key: key,
+      padding: const EdgeInsets.only(left: 4),
+      child: Semantics(
+        button: true,
+        label: label,
+        child: InkResponse(
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
+          radius: 26,
+          child: Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: filled
+                  ? (widget.accentColor ?? Theme.of(context).colorScheme.primary)
+                  : Colors.white.withValues(alpha: 0.07),
+              border: Border.all(
+                color: filled
+                    ? Colors.transparent
+                    : Colors.white.withValues(alpha: 0.1),
+              ),
+            ),
+            child: Icon(icon, color: color, size: 21, semanticLabel: label),
           ),
         ),
-        child: Icon(icon, color: color, size: 21),
       ),
-    ),
-  );
+    );
+  }
 
   Widget _buildListeningIndicator(Color accent) {
     return Container(
