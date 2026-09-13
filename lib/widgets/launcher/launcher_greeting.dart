@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 class LauncherGreeting extends StatelessWidget {
   final String greeting;
@@ -16,10 +17,11 @@ class LauncherGreeting extends StatelessWidget {
 
   String get _waifuSubtitle {
     final hour = now.hour;
-    if (hour >= 5 && hour < 12) return 'Rise and shine, Darling ♡';
-    if (hour >= 12 && hour < 17) return 'Missed me, Darling?';
-    if (hour >= 17 && hour < 21) return 'Welcome home, Darling ♡';
-    return 'Still awake, Darling?';
+    final pcc = WaifuProfiles.currentPetName[0].toUpperCase() + WaifuProfiles.currentPetName.substring(1);
+    if (hour >= 5 && hour < 12) return 'Rise and shine, $pcc ♡';
+    if (hour >= 12 && hour < 17) return 'Missed me, $pcc?';
+    if (hour >= 17 && hour < 21) return 'Welcome home, $pcc ♡';
+    return 'Still awake, $pcc?';
   }
 
   IconData get _greetingIcon {
@@ -66,7 +68,7 @@ class LauncherGreeting extends StatelessWidget {
                   ],
                 ).createShader(bounds),
                 child: Text(
-                  '$greeting, ${userName.isNotEmpty ? userName : 'Darling'}',
+                  '$greeting, ${userName.isNotEmpty ? userName : WaifuProfiles.currentPetName[0].toUpperCase() + WaifuProfiles.currentPetName.substring(1)}',
                   style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontSize: 30,
