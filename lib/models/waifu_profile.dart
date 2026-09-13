@@ -39,6 +39,8 @@ class WaifuProfile {
   final String debugGif;
   final String appIcon; // launcher / in-app icon
   final String safebooruTag; // Safebooru search tag for selfie API
+  final String
+  petName; // What she calls you: "darling", "Master", "partner", ""
 
   const WaifuProfile({
     required this.id,
@@ -62,6 +64,7 @@ class WaifuProfile {
     required this.debugGif,
     required this.appIcon,
     required this.safebooruTag,
+    required this.petName,
   });
 }
 
@@ -88,14 +91,17 @@ class WaifuProfiles {
       'assets/img/zero_two/bg2.jpg',
       'assets/img/zero_two/bll.jpg',
     ],
-    greetingGif: 'assets/img/zero_two/greeting.gif',
+    // These roles deliberately share the same animation; keeping one physical
+    // copy prevents three identical GIFs from being bundled in every APK.
+    greetingGif: 'assets/img/zero_two/sleep.gif',
     sleepGif: 'assets/img/zero_two/sleep.gif',
-    notificationGif: 'assets/img/zero_two/notification.gif',
+    notificationGif: 'assets/img/zero_two/sleep.gif',
     sidebarTop: 'assets/img/zero_two/sidebar_top.gif',
     sidebarBg: 'assets/img/zero_two/sidebar_bg.gif',
     debugGif: 'assets/img/zero_two/debug_area.gif',
     appIcon: 'assets/img/zero_two/app_icon.jpg',
     safebooruTag: 'zero_two_(darling_in_the_franxx)+solo',
+    petName: 'darling',
   );
 
   static const WaifuProfile rem = WaifuProfile(
@@ -115,16 +121,17 @@ class WaifuProfiles {
     backgrounds: [
       'assets/img/rem/bg.jpg',
       'assets/img/rem/bg2.jpg',
-      'assets/img/rem/bll.jpg',
+      'assets/img/rem/sidebar_bg.gif',
     ],
     greetingGif: 'assets/img/rem/greeting.gif',
     sleepGif: 'assets/img/rem/sleep.gif',
     notificationGif: 'assets/img/rem/notification.gif',
     sidebarTop: 'assets/img/rem/sidebar_top.gif',
     sidebarBg: 'assets/img/rem/sidebar_bg.gif',
-    debugGif: 'assets/img/rem/debug_area.gif',
-    appIcon: 'assets/img/rem/app_icon.png',
+    debugGif: 'assets/img/rem/sleep.gif',
+    appIcon: 'assets/img/rem/app_icon.jpg',
     safebooruTag: 'rem_(re:zero)+solo',
+    petName: 'Master',
   );
 
   static const WaifuProfile celty = WaifuProfile(
@@ -146,14 +153,15 @@ class WaifuProfiles {
       'assets/img/celty/bg2.jpg',
       'assets/img/celty/bll.jpg',
     ],
-    greetingGif: 'assets/img/celty/greeting.gif',
+    greetingGif: 'assets/img/celty/sidebar_top.gif',
     sleepGif: 'assets/img/celty/sleep.gif',
-    notificationGif: 'assets/img/celty/notification.gif',
+    notificationGif: 'assets/img/celty/sidebar_top.gif',
     sidebarTop: 'assets/img/celty/sidebar_top.gif',
     sidebarBg: 'assets/img/celty/sidebar_bg.gif',
     debugGif: 'assets/img/celty/debug_area.gif',
     appIcon: 'assets/img/celty/app_icon.jpg',
     safebooruTag: 'celty_sturluson+solo',
+    petName: 'partner',
   );
 
   static const WaifuProfile mikasa = WaifuProfile(
@@ -181,8 +189,9 @@ class WaifuProfiles {
     sidebarTop: 'assets/img/mikasa/sidebar_top.gif',
     sidebarBg: 'assets/img/mikasa/sidebar_bg.gif',
     debugGif: 'assets/img/mikasa/debug_area.gif',
-    appIcon: 'assets/img/mikasa/app_icon.png',
+    appIcon: 'assets/img/mikasa/app_icon.jpg',
     safebooruTag: 'mikasa_ackerman+solo',
+    petName: '',
   );
 
   static const List<WaifuProfile> all = [zeroTwo, rem, celty, mikasa];
@@ -222,4 +231,8 @@ class WaifuProfiles {
   }
 
   static String currentId() => current.id;
+
+  /// Current waifu's pet name, or "darling" as fallback.
+  static String get currentPetName =>
+      current.petName.isNotEmpty ? current.petName : 'darling';
 }
