@@ -46,21 +46,56 @@ class _PluginSystemPageState extends State<PluginSystemPage>
     final prefs = PrefsCache.instance;
     if (!mounted) return;
     try {
+      // Load user-added plugins
       final stored = prefs.getString('user_plugins');
       final userPlugins = stored != null
           ? (jsonDecode(stored) as List).cast<Map<String, dynamic>>()
           : <Map<String, dynamic>>[];
+
+      // Load persisted toggle states for built-in plugins
+      final statesRaw = prefs.getString('plugin_toggle_states');
+      final toggleStates = statesRaw != null
+          ? (jsonDecode(statesRaw) as Map<String, dynamic>)
+          : <String, dynamic>{};
+
+      // Apply saved toggle states to built-in plugins (deep-copy to avoid
+      // mutating the static list across hot-reloads)
+      final builtIns = _builtInPlugins.map((p) {
+        final copy = Map<String, dynamic>.from(p);
+        final id = copy['name'] as String;
+        if (toggleStates.containsKey(id)) {
+          copy['enabled'] = toggleStates[id] as bool;
+        }
+        return copy;
+      }).toList();
+
       if (!mounted) return;
-      setState(() => _plugins = [..._builtInPlugins, ...userPlugins]);
+      setState(() => _plugins = [...builtIns, ...userPlugins]);
     } catch (_) {
-      if (mounted) setState(() => _plugins = [..._builtInPlugins]);
+      if (mounted) setState(() => _plugins = List.from(_builtInPlugins));
     }
   }
 
   Future<void> _save() async {
     final prefs = PrefsCache.instance;
+
+    // Save user-added plugins
     final userOnly = _plugins.where((p) => p['builtIn'] != true).toList();
     await prefs.setString('user_plugins', jsonEncode(userOnly));
+
+    // Persist toggle states for built-in plugins by name key
+    final toggleStates = <String, dynamic>{};
+    for (final p in _plugins.where((p) => p['builtIn'] == true)) {
+      toggleStates[p['name'] as String] = p['enabled'] as bool;
+    }
+    await prefs.setString('plugin_toggle_states', jsonEncode(toggleStates));
+  }
+
+  /// Delete a user-added plugin (built-in plugins cannot be deleted).
+  void _deletePlugin(Map<String, dynamic> plugin) {
+    if (plugin['builtIn'] == true) return; // guard
+    setState(() => _plugins.removeWhere((p) => p['name'] == plugin['name']));
+    _save();
   }
 
   void _addPlugin() {
@@ -222,6 +257,43 @@ class _PluginSystemPageState extends State<PluginSystemPage>
       );
     }
 
+
+  void _confirmDelete(Map<String, dynamic> p) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor:
+            Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.95),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Remove Plugin?',
+            style: GoogleFonts.outfit(
+                color: Colors.white, fontWeight: FontWeight.w800)),
+        content: Text(
+          'Delete "${p['name']}"? This cannot be undone.',
+          style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.7), fontSize: 13),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('Cancel',
+                style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.54))),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              _deletePlugin(p);
+            },
+            child: Text('DELETE',
+                style: GoogleFonts.outfit(
+                    color: Colors.redAccent, fontWeight: FontWeight.w700)),
+          ),
+        ],
+      ),
+    );
+  }
+
     Widget _buildPluginCard(int index, Map<String, dynamic> p) {
       return TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: 1),
@@ -256,6 +328,15 @@ class _PluginSystemPageState extends State<PluginSystemPage>
               onChanged: (v) { HapticFeedback.selectionClick(); setState(() => p['enabled'] = v); _save(); },
               activeColor: Colors.cyanAccent,
             ),
+            if (p['builtIn'] != true)
+              GestureDetector(
+                onTap: () => _confirmDelete(p),
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 4),
+                  child: Icon(Icons.delete_outline_rounded,
+                      color: Colors.redAccent.withValues(alpha: 0.7), size: 20),
+                ),
+              ),
           ]),
         ),
       );

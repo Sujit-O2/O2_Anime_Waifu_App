@@ -32,7 +32,7 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
         androidNotificationIcon: 'mipmap/ic_launcher',
         androidNotificationOngoing: false,
         androidStopForegroundOnPause: false,
-        notificationColor: Color(0xFF9B59B6),
+        notificationColor: const Color(0xFF9B59B6),
       ),
     );
     return _audioHandlerProxy!;
