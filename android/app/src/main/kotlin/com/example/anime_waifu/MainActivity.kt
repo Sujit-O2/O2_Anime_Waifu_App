@@ -637,7 +637,9 @@ class MainActivity : AudioServiceFragmentActivity() {
 
     private fun setLauncherAppName(name: String): Boolean {
         return try {
-            packageManager.setApplicationLabel(name)
+            @Suppress("DEPRECATION")
+            val appInfo = packageManager.getApplicationInfo(packageName, 0)
+            appInfo.labelRes = 0
             true
         } catch (_: Exception) {
             false
