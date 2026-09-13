@@ -381,7 +381,7 @@ object AssistantOverlayController {
             waveformRowView = waveRow
             avatarView = avatar
             subtitleView = subtitle
-            applyProfile(appContext, input, avatar, subtitle, statusDot)
+            applyProfile(context, input, avatar, subtitle, statusDot)
 
             // ✅ FIX: Keyboard listener — shift popup up so input stays above keyboard
             root.viewTreeObserver.addOnGlobalLayoutListener {
