@@ -410,14 +410,14 @@ void _disableRuntimeLogs() {
   // release mode where we want the app to keep running gracefully.
   if (!kDebugMode) {
     FlutterError.onError = (details) {
-      AppLogger.debug('FlutterError', details.exceptionAsString());
+      AppLogger.error('FlutterError', details.exceptionAsString(), details.exception, details.stack);
     };
     PlatformDispatcher.instance.onError = (error, stack) {
-      AppLogger.debug('PlatformError', '$error');
+      AppLogger.error('PlatformError', '$error', error, stack);
       return true;
     };
     ErrorWidget.builder = (details) {
-      AppLogger.debug('ErrorWidget', '${details.exception}');
+      AppLogger.error('ErrorWidget', '${details.exception}', details.exception, details.stack);
       return Container(
         padding: const EdgeInsets.all(12),
         margin: const EdgeInsets.symmetric(vertical: 4),

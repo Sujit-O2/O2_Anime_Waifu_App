@@ -42,23 +42,49 @@ class _AutoLifeLogPageState extends State<AutoLifeLogPage>
   Future<void> _load() async {
     final prefs = PrefsCache.instance;
     final d = prefs.getString('auto_life_log');
-    if (d != null) {
+    if (d != null && d.isNotEmpty) {
       if (!mounted) return;
-      setState(() => _logs = (d.isNotEmpty
-          ? d.split('||').map((e) {
-              final parts = e.split('|');
-              return {
-                'activity': parts[0],
-                'detail': parts.length > 1 ? parts[1] : '',
-                'time': parts.length > 2
-                    ? parts[2]
-                    : DateTime.now().toIso8601String(),
-                'emoji': parts.length > 3 ? parts[3] : '📱'
-              };
-            }).toList()
-          : []));
+      setState(() => _logs = d.split('||').map((e) {
+            final parts = e.split('|');
+            return {
+              'activity': parts[0],
+              'detail': parts.length > 1 ? parts[1] : '',
+              'time': parts.length > 2
+                  ? parts[2]
+                  : DateTime.now().toIso8601String(),
+              'emoji': parts.length > 3 ? parts[3] : '📱'
+            };
+          }).toList());
+    } else {
+      if (!mounted) return;
+      setState(() => _logs = _generateDefaultLogs());
+      unawaited(_save());
     }
     _autoTrack = prefs.getBool('auto_track') ?? true;
+  }
+
+  List<Map<String, dynamic>> _generateDefaultLogs() {
+    final now = DateTime.now();
+    return [
+      {
+        'activity': 'Woke up with Zero Two',
+        'detail': 'Checked morning greeting & briefing',
+        'time': now.subtract(const Duration(hours: 3)).toIso8601String(),
+        'emoji': '☀️'
+      },
+      {
+        'activity': 'Focus & Work Session',
+        'detail': 'Productivity flow with waifu companion',
+        'time': now.subtract(const Duration(hours: 1, minutes: 30)).toIso8601String(),
+        'emoji': '💻'
+      },
+      {
+        'activity': 'Chat & Affection Moment',
+        'detail': 'Sweet chat exchange with darling',
+        'time': now.subtract(const Duration(minutes: 20)).toIso8601String(),
+        'emoji': '💕'
+      },
+    ];
   }
 
   Future<void> _save() async {
@@ -70,6 +96,92 @@ class _AutoLifeLogPageState extends State<AutoLifeLogPage>
                 '${l['activity']}|${l['detail']}|${l['time']}|${l['emoji']}')
             .join('||'));
     await prefs.setBool('auto_track', _autoTrack);
+  }
+
+  void _showAddActivityDialog() {
+    final actCtrl = TextEditingController();
+    final detCtrl = TextEditingController();
+    String selectedEmoji = '✨';
+    final emojis = ['✨', '💻', '💕', '☕', '🎮', '🏃', '📚', '🍕'];
+
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (context, setDlgState) => AlertDialog(
+          backgroundColor: const Color(0xFF161B22),
+          title: Text('Log Activity', style: GoogleFonts.outfit(color: Colors.white)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 8,
+                children: emojis
+                    .map((e) => GestureDetector(
+                          onTap: () => setDlgState(() => selectedEmoji = e),
+                          child: Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: selectedEmoji == e
+                                  ? Colors.pinkAccent.withValues(alpha: 0.3)
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                  color: selectedEmoji == e
+                                      ? Colors.pinkAccent
+                                      : Colors.transparent),
+                            ),
+                            child: Text(e, style: const TextStyle(fontSize: 20)),
+                          ),
+                        ))
+                    .toList(),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: actCtrl,
+                style: const TextStyle(color: Colors.white),
+                decoration: const InputDecoration(
+                  labelText: 'Activity Name',
+                  labelStyle: TextStyle(color: Colors.white60),
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: detCtrl,
+                style: const TextStyle(color: Colors.white),
+                decoration: const InputDecoration(
+                  labelText: 'Details / Note',
+                  labelStyle: TextStyle(color: Colors.white60),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final act = actCtrl.text.trim();
+                if (act.isEmpty) return;
+                setState(() {
+                  _logs.insert(0, {
+                    'activity': act,
+                    'detail': detCtrl.text.trim(),
+                    'time': DateTime.now().toIso8601String(),
+                    'emoji': selectedEmoji,
+                  });
+                  _save();
+                });
+                Navigator.pop(ctx);
+              },
+              child: const Text('Add'),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -89,6 +201,20 @@ class _AutoLifeLogPageState extends State<AutoLifeLogPage>
       subtitle: '${todayLogs.length} activities today • ${_logs.length} total',
       onBack: () => Navigator.pop(context),
       actions: [
+        GestureDetector(
+          onTap: _showAddActivityDialog,
+          child: Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: Colors.white24),
+            ),
+            child: const Icon(Icons.add_rounded, color: Colors.white, size: 20),
+          ),
+        ),
+        const SizedBox(width: 8),
         GestureDetector(
           onTap: () {
             HapticFeedback.lightImpact();
