@@ -139,7 +139,7 @@ class _SleepStoryPageState extends State<SleepStoryPage>
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [const Color(0xFF0D0018), tokens.panel, const Color(0xFF0D0018)],
+            colors: [Theme.of(context).scaffoldBackgroundColor, tokens.panel, Theme.of(context).scaffoldBackgroundColor],
           ),
         ),
         child: SafeArea(

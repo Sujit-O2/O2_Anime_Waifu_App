@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
 class WellnessRemindersPage extends StatefulWidget {
@@ -109,9 +110,11 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
     required String subtitle,
     required bool value,
     required ValueChanged<bool> onChanged,
-    Color color = Colors.pinkAccent,
+    required AppDesignTokens tokens,
+    Color? color,
     Widget? extra,
   }) {
+    color ??= tokens.glowColor;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
@@ -180,6 +183,7 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.appTokens;
     return Scaffold(
       backgroundColor: V2Theme.surfaceDark,
       body: SafeArea(
@@ -367,6 +371,7 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
                 subtitle: 'Get a water reminder every set interval.',
                 value: _hydration,
                 onChanged: (bool value) => _hydration = value,
+                tokens: tokens,
                 color: Colors.cyanAccent,
                 extra: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -401,6 +406,7 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
                 subtitle: 'Look away from the screen every 20 minutes.',
                 value: _eyeCare,
                 onChanged: (bool value) => _eyeCare = value,
+                tokens: tokens,
                 color: Colors.greenAccent,
               ),
               _card(
@@ -409,6 +415,7 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
                 subtitle: 'A quick nudge to sit straighter every hour.',
                 value: _posture,
                 onChanged: (bool value) => _posture = value,
+                tokens: tokens,
                 color: Colors.orangeAccent,
               ),
               _card(
@@ -417,6 +424,7 @@ class _WellnessRemindersPageState extends State<WellnessRemindersPage> {
                 subtitle: 'Start the day with a timed Zero Two check-in.',
                 value: _morningBriefing,
                 onChanged: (bool value) => _morningBriefing = value,
+                tokens: tokens,
                 color: Colors.amberAccent,
                 extra: Row(
                   children: [

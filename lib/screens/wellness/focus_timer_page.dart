@@ -161,7 +161,7 @@ class _FocusTimerPageState extends State<FocusTimerPage>
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [const Color(0xFF0D0018), tokens.panel, const Color(0xFF0D0018)]),
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Theme.of(context).scaffoldBackgroundColor, tokens.panel, Theme.of(context).scaffoldBackgroundColor]),
         ),
         child: SafeArea(
           child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
@@ -287,7 +287,7 @@ class _FocusTimerPageState extends State<FocusTimerPage>
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        _ctrlButton(Icons.stop, 'Stop', const Color(0xFFFF0057), _stop),
+        _ctrlButton(Icons.stop, 'Stop', Theme.of(context).colorScheme.error, _stop),
         const SizedBox(width: 32),
         _ctrlButton(_paused ? Icons.play_arrow : Icons.pause, _paused ? 'Resume' : 'Pause', theme.colorScheme.primary, _pause),
       ],

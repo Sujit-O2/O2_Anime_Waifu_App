@@ -313,19 +313,19 @@ class _BreathingExercisePageState extends State<BreathingExercisePage>
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    Colors.pinkAccent.withValues(alpha: 0.08),
-                    Colors.purpleAccent.withValues(alpha: 0.04),
+                    Theme.of(context).colorScheme.primary.withValues(alpha: 0.08),
+                    Theme.of(context).colorScheme.secondary.withValues(alpha: 0.04),
                   ],
                 ),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: V2Theme.primaryColor.withValues(alpha: 0.2),
+                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2),
                 ),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.favorite_border_rounded,
-                      color: V2Theme.primaryColor),
+                  Icon(Icons.favorite_border_rounded,
+                      color: Theme.of(context).colorScheme.primary),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(

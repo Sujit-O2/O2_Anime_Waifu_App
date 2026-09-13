@@ -208,7 +208,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
       backgroundColor: V2Theme.surfaceDark,
       body: WaifuBackground(
         opacity: 0.09,
-        tint: const Color(0xFF0A0B14),
+        tint: Theme.of(context).scaffoldBackgroundColor,
         child: SafeArea(
             child: Column(children: [
           // Header

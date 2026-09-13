@@ -6,6 +6,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class StudyTimerPage extends StatefulWidget {
   const StudyTimerPage({super.key});
@@ -136,9 +137,10 @@ class _StudyTimerPageState extends State<StudyTimerPage> with TickerProviderStat
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.appTokens;
     final total = (_isBreak ? _breakMins : _studyMins) * 60;
     final progress = 1.0 - _secondsLeft / total;
-    final accent = _isBreak ? Colors.greenAccent : Colors.pinkAccent;
+    final accent = _isBreak ? Colors.greenAccent : tokens.glowColor;
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -181,7 +183,7 @@ class _StudyTimerPageState extends State<StudyTimerPage> with TickerProviderStat
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              _statChip('Sessions', '$_sessionsCompleted', Colors.pinkAccent),
+              _statChip('Sessions', '$_sessionsCompleted', Theme.of(context).colorScheme.primary),
               const SizedBox(width: 16),
               _statChip('Focus Time', '${_totalStudyMins}m', Colors.cyanAccent),
             ],
@@ -272,10 +274,10 @@ class _StudyTimerPageState extends State<StudyTimerPage> with TickerProviderStat
                 padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: _isRunning ? [Colors.orange, Colors.red] : [Colors.pinkAccent, Colors.deepPurple],
+                    colors: _isRunning ? [Colors.orange, Colors.red] : [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.secondary],
                   ),
                   shape: BoxShape.circle,
-                  boxShadow: [BoxShadow(color: (_isRunning ? Colors.orange : Colors.pinkAccent).withValues(alpha: 0.5), blurRadius: 24, spreadRadius: 2)],
+                  boxShadow: [BoxShadow(color: (_isRunning ? Colors.orange : Theme.of(context).colorScheme.primary).withValues(alpha: 0.5), blurRadius: 24, spreadRadius: 2)],
                 ),
                 child: Icon(_isRunning ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.white, size: 36),
               ),

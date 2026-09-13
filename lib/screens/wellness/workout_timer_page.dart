@@ -265,7 +265,7 @@ class _WorkoutTimerPageState extends State<WorkoutTimerPage>
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          _controlButton(Icons.stop, 'Stop', const Color(0xFFFF0057), _stopWorkout),
+          _controlButton(Icons.stop, 'Stop', Theme.of(context).colorScheme.error, _stopWorkout),
           _controlButton(
             _paused ? Icons.play_arrow : Icons.pause,
             _paused ? 'Resume' : 'Pause',
