@@ -2,6 +2,8 @@ package com.example.anime_waifu
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.BitmapFactory
 import android.graphics.PixelFormat
 import android.net.Uri
 import android.os.Build
@@ -22,6 +24,7 @@ import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 
@@ -47,6 +50,8 @@ object AssistantOverlayController {
     private var micButtonView: ImageButton? = null
     private var statusDotView: View? = null
     private var waveformRowView: LinearLayout? = null
+    private var avatarView: ImageView? = null
+    private var subtitleView: TextView? = null
 
     private var attached = false
     private var visible = false
@@ -96,8 +101,9 @@ object AssistantOverlayController {
             }
             ensureAttached(appContext)
             if (!attached || overlayView == null) return@post
+            refreshProfile(appContext)
 
-            val statusText = status.trim().ifBlank { "002" }
+            val statusText = status.trim().ifBlank { NativeWaifuProfiles.current(appContext).name }
             val transcriptText = transcript.trim().ifBlank { "Say a wake word or tap the mic..." }
             
             // Record to history if it's a completed message
@@ -180,7 +186,7 @@ object AssistantOverlayController {
                 show(context, status, transcript, autoHideMs)
                 return@post
             }
-            val statusText = status.trim().ifBlank { "002" }
+            val statusText = status.trim().ifBlank { NativeWaifuProfiles.current(appContext).name }
             val transcriptText = transcript.trim().ifBlank { "Say a wake word or tap the mic..." }
             
             // Record to history if it's a completed message
@@ -225,6 +231,7 @@ object AssistantOverlayController {
             val isUser = item.first.equals("You", ignoreCase = true)
             val layoutId = if (isUser) R.layout.overlay_chat_bubble_user_modern else R.layout.overlay_chat_bubble_assistant_modern
             val bubble = inflater.inflate(layoutId, list, false)
+            tintBubble(bubble, if (isUser) NativeWaifuProfiles.current(context).primaryColor else NativeWaifuProfiles.current(context).accentColor)
             bubble.findViewById<TextView>(R.id.chatBubbleText).text = item.second
             // Add fade-in animation
             bubble.alpha = 0f
@@ -234,6 +241,7 @@ object AssistantOverlayController {
 
         if (currentStatus.equals("Listening", ignoreCase = true) && currentTranscript.isNotBlank()) {
             val bubble = inflater.inflate(R.layout.overlay_chat_bubble_assistant, list, false)
+            tintBubble(bubble, NativeWaifuProfiles.current(context).accentColor)
             val tv = bubble.findViewById<TextView>(R.id.chatBubbleText)
             tv.text = currentTranscript
             tv.alpha = 0.7f
@@ -243,6 +251,11 @@ object AssistantOverlayController {
         scroll.post {
             scroll.fullScroll(View.FOCUS_DOWN)
         }
+    }
+
+    private fun tintBubble(bubble: View, color: Int) {
+        val messageSurface = (bubble as? ViewGroup)?.getChildAt(0) ?: return
+        messageSurface.background?.mutate()?.setTint(color)
     }
 
     fun hide(context: Context? = null) {
@@ -276,6 +289,8 @@ object AssistantOverlayController {
             val sendButton = root.findViewById<ImageButton>(R.id.overlaySendButton)
             val closeButton = root.findViewById<ImageButton>(R.id.overlayCloseButton)
             val statusDot = root.findViewById<View>(R.id.overlayStatusDot)
+            val avatar = root.findViewById<ImageView>(R.id.overlayAvatar)
+            val subtitle = root.findViewById<TextView>(R.id.overlaySubtitle)
             val waveRow = root.findViewById<LinearLayout>(R.id.overlayWaveformRow)
             val dragHandle = root.findViewById<View>(R.id.overlayDragHandle)
 
@@ -364,6 +379,9 @@ object AssistantOverlayController {
             micButtonView = micButton
             statusDotView = statusDot
             waveformRowView = waveRow
+            avatarView = avatar
+            subtitleView = subtitle
+            applyProfile(appContext, input, avatar, subtitle, statusDot)
 
             // ✅ FIX: Keyboard listener — shift popup up so input stays above keyboard
             root.viewTreeObserver.addOnGlobalLayoutListener {
@@ -416,6 +434,36 @@ object AssistantOverlayController {
         lastShownAtMs = System.currentTimeMillis()
         inputView?.setText("")
         syncListeningVisuals("You", command)
+    }
+
+    /** Apply the currently selected Flutter profile every time the native chat opens. */
+    private fun applyProfile(
+        context: Context,
+        input: EditText,
+        avatar: ImageView,
+        subtitle: TextView,
+        statusDot: View,
+    ) {
+        val profile = NativeWaifuProfiles.current(context)
+        input.hint = profile.overlayHint
+        subtitle.text = "${profile.name} • swipe down to close"
+        statusDot.backgroundTintList = ColorStateList.valueOf(profile.accentColor)
+        avatar.backgroundTintList = ColorStateList.valueOf(profile.accentColor)
+        try {
+            context.assets.open(profile.avatarAsset).use { stream ->
+                avatar.setImageBitmap(BitmapFactory.decodeStream(stream))
+            }
+        } catch (_: Exception) {
+            avatar.setImageResource(profile.launcherIcon)
+        }
+    }
+
+    private fun refreshProfile(context: Context) {
+        val input = inputView ?: return
+        val avatar = avatarView ?: return
+        val subtitle = subtitleView ?: return
+        val dot = statusDotView ?: return
+        applyProfile(context, input, avatar, subtitle, dot)
     }
 
     private fun triggerVoiceListen(context: Context) {
@@ -677,6 +725,8 @@ object AssistantOverlayController {
         micButtonView = null
         statusDotView = null
         waveformRowView = null
+        avatarView = null
+        subtitleView = null
         windowManager = null
         attached = false
         visible = false

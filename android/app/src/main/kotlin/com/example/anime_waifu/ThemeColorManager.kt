@@ -30,6 +30,7 @@ object ThemeColorManager {
     fun getNotificationColors(context: Context): ThemeColors {
         return try {
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            val profile = NativeWaifuProfiles.current(context)
             
             // Try to get colors from custom theme first
             val customColors = getCustomThemeColors(prefs)
@@ -37,15 +38,13 @@ object ThemeColorManager {
                 return customColors
             }
             
-            // Fallback to default colors from app settings
-            val primaryHex = prefs.getString(APP_THEME_PRIMARY, "#FF2196F3") ?: "#FF2196F3"
-            val accentHex = prefs.getString(APP_THEME_ACCENT, "#FFE91E63") ?: "#FFE91E63"
-            
+            // The profile is the authoritative native identity whenever no
+            // explicit custom theme is active.
             ThemeColors(
-                primaryColor = hexToAndroidColor(primaryHex),
-                accentColor = hexToAndroidColor(accentHex),
+                primaryColor = profile.primaryColor,
+                accentColor = profile.accentColor,
                 backgroundColor = 0xFF121212.toInt(), // Dark background default
-                secondaryColor = hexToAndroidColor("#FF1976D2")
+                secondaryColor = profile.primaryColor
             )
         } catch (e: Exception) {
             e.printStackTrace()

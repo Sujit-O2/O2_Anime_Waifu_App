@@ -15,6 +15,14 @@ class AssistantShortcutActivity : Activity() {
         private const val TAG = "AssistantShortcut"
     }
 
+    private fun getCurrentWaifuName(): String {
+        return try {
+            val flutterPrefs = getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE)
+            flutterPrefs.getString("flutter.selected_persona_v1", "Zero Two")?.replace("_", " ")
+                ?.split(" ")?.joinToString(" ") { it.replaceFirstChar { c -> c.uppercase() } } ?: "Zero Two"
+        } catch (_: Exception) { "Zero Two" }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -28,7 +36,7 @@ class AssistantShortcutActivity : Activity() {
                 Log.e(TAG, "Calling showNow directly")
                 val shown = AssistantOverlayController.showNow(
                     this,
-                    status = "Zero Two",
+                    status = getCurrentWaifuName(),
                     transcript = "How can I help?",
                     autoHideMs = 300_000L
                 )
