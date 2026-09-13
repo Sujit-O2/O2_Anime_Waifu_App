@@ -194,7 +194,7 @@ class TtsService {
 
   /// Speak text (API call + play)
   Future<void> speak(String text) async {
-    final cleanText = text.trim();
+    final cleanText = text.replaceAll(RegExp(r'\*.*?\*'), '').trim();
     if (cleanText.isEmpty) {
       AppLogger.warn('TTS', 'Empty text provided');
       return;
