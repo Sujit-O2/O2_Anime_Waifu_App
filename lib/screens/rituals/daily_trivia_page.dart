@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/ai_personalization/ai_content_service.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
@@ -328,7 +329,7 @@ class _DailyTriviaPageState extends State<DailyTriviaPage>
 
   Widget _buildResult() {
     final pct = _questions.isEmpty ? 0.0 : _score / _questions.length;
-    final title = pct >= 0.9 ? 'Perfect Score, Darling!'
+    final title = pct >= 0.9 ? 'Perfect Score, ${WaifuProfiles.currentPetName}!'
         : pct >= 0.7 ? 'Great Job!'
         : pct >= 0.5 ? 'Not Bad~'
         : 'Keep Learning!';

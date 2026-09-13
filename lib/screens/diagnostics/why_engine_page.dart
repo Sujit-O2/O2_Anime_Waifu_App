@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/diagnostics/why_engine.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
@@ -152,7 +153,7 @@ class _WhyEnginePageState extends State<WhyEnginePage> {
                             ),
                           )),
                     if (_explanation != null && !_explanation!.hasDrain)
-                      Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.greenAccent.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.greenAccent.withValues(alpha: 0.18))), child: Row(children: [Icon(Icons.check_circle_rounded, color: Colors.greenAccent, size: 16), const SizedBox(width: 8), Expanded(child: Text('No drain — all good, Darling ♡', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.8), fontSize: 12))) ])),
+                      Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.greenAccent.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(12), border: Border.all(color: Colors.greenAccent.withValues(alpha: 0.18))), child: Row(children: [Icon(Icons.check_circle_rounded, color: Colors.greenAccent, size: 16), const SizedBox(width: 8), Expanded(child: Text('No drain — all good, ${WaifuProfiles.currentPetName} ♡', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.8), fontSize: 12))) ])),
                   ],
                 ),
               ),

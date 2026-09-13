@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/config/app_themes.dart';
@@ -140,7 +141,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
                       color: tokens.glowColor, fontSize: 14),
                   textAlign: TextAlign.center),
               const SizedBox(height: 4),
-              Text('"Good morning Darling~ I\'ve been waiting for you!" 🌸',
+              Text('"Good morning ${WaifuProfiles.currentPetName}~ I\'ve been waiting for you!" 🌸',
                   style:
                       GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 12),
                   textAlign: TextAlign.center),
@@ -288,7 +289,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
 
                   if (_checkedInToday) ...[
                     const SizedBox(height: 12),
-                    Text('"Come back tomorrow, Darling~ I\'ll be waiting! 🌸"',
+                    Text('"Come back tomorrow, ${WaifuProfiles.currentPetName}~ I\'ll be waiting! 🌸"',
                         style: GoogleFonts.outfit(
                             color: tokens.glowColor.withValues(alpha: 0.7),
                             fontSize: 13,

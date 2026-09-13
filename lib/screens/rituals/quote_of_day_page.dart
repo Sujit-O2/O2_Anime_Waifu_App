@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/anime_media/free_apis_service.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
@@ -276,7 +277,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
                                 child: CircularProgressIndicator(
                                     strokeWidth: 2, color: tokens.glowColor)),
                             const SizedBox(height: 12),
-                            Text('Finding wisdom for you, Darling~',
+                            Text('Finding wisdom for you, ${WaifuProfiles.currentPetName}~',
                                 style:
                                     GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38))),
                           ]))

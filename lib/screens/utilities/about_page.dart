@@ -52,7 +52,9 @@ extension _AboutPageExtension on _ChatHomePageState {
         const Positioned.fill(child: _AboutFireflyLayer()),
         SafeArea(
           top: false,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               SizedBox(height: MediaQuery.paddingOf(context).top + 60),
               _AboutAnimatedItem(index: 0, child: _buildAboutHeader()),
@@ -177,6 +179,7 @@ extension _AboutPageExtension on _ChatHomePageState {
 
   Widget _buildAboutHeader() {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final profile = WaifuProfiles.current;
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 26, 24, 18),
       child: Column(
@@ -241,7 +244,7 @@ extension _AboutPageExtension on _ChatHomePageState {
               }
             },
             child: Text(
-              'O2-WAIFU',
+              '${profile.name.toUpperCase()} • O2-WAIFU',
               textAlign: TextAlign.center,
               style: GoogleFonts.outfit(
                 color: Colors.white,
@@ -267,7 +270,7 @@ extension _AboutPageExtension on _ChatHomePageState {
               border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
             ),
             child: Text(
-              'STATE-AWARE VOICE COMPANION',
+              '${profile.aiLabel} • STATE-AWARE VOICE COMPANION',
               textAlign: TextAlign.center,
               style: GoogleFonts.outfit(
                 color: Colors.white.withValues(alpha: 0.9),
@@ -297,7 +300,9 @@ extension _AboutPageExtension on _ChatHomePageState {
 
   Widget _buildSubNavigationDashboard() {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
-    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Row(
           children: [
@@ -454,12 +459,16 @@ extension _AboutPageExtension on _ChatHomePageState {
         _statusChip(
           'Assistant',
           _assistantModeEnabled ? 'ON' : 'OFF',
-          _assistantModeEnabled ? tokens.glowColor : Colors.white.withValues(alpha: 0.54),
+          _assistantModeEnabled
+              ? tokens.glowColor
+              : Colors.white.withValues(alpha: 0.54),
         ),
         _statusChip(
           'Idle Timer',
           _idleTimerEnabled ? 'ON' : 'OFF',
-          _idleTimerEnabled ? Colors.yellowAccent : Colors.white.withValues(alpha: 0.54),
+          _idleTimerEnabled
+              ? Colors.yellowAccent
+              : Colors.white.withValues(alpha: 0.54),
         ),
       ],
     );
@@ -558,9 +567,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                   if (_logUnlockTaps.value >= 5) {
                     _logUnlockTaps.value = 0;
                     Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const AppLogsPage(),
-                      ),
+                      MaterialPageRoute(builder: (_) => const AppLogsPage()),
                     );
                   } else if (_logUnlockTaps.value >= 3) {
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -579,11 +586,23 @@ extension _AboutPageExtension on _ChatHomePageState {
           const SizedBox(height: 16),
           Row(
             children: [
-              _buildStatChip(Icons.favorite, '${AffectionService.instance.affection}', 'Love'),
+              _buildStatChip(
+                Icons.favorite,
+                '${AffectionService.instance.affection}',
+                'Love',
+              ),
               const SizedBox(width: 8),
-              _buildStatChip(Icons.local_fire_department, '${AffectionService.instance.streakDays}', 'Streak'),
+              _buildStatChip(
+                Icons.local_fire_department,
+                '${AffectionService.instance.streakDays}',
+                'Streak',
+              ),
               const SizedBox(width: 8),
-              _buildStatChip(Icons.emoji_events, '${AffectionService.instance.level}', 'Level'),
+              _buildStatChip(
+                Icons.emoji_events,
+                '${AffectionService.instance.level}',
+                'Level',
+              ),
             ],
           ),
           const SizedBox(height: 16),
@@ -660,6 +679,7 @@ extension _AboutPageExtension on _ChatHomePageState {
 
   Widget _buildV2FeaturesCard() {
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final profile = WaifuProfiles.current;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -730,7 +750,7 @@ extension _AboutPageExtension on _ChatHomePageState {
           _v2FeatureRow(
             Icons.mic,
             'Wake Word Detection',
-            'Say "Hey Zero Two" to activate — v3 model with optimized inference',
+            'Voice activation and hands-free commands for ${profile.name}',
             Colors.tealAccent,
           ),
         ],
@@ -766,7 +786,10 @@ extension _AboutPageExtension on _ChatHomePageState {
               const SizedBox(height: 2),
               Text(
                 desc,
-                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 11),
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.60),
+                  fontSize: 11,
+                ),
               ),
             ],
           ),
@@ -911,7 +934,9 @@ extension _AboutPageExtension on _ChatHomePageState {
                 color: tokens.glowColor.withValues(alpha: 0.2),
               ),
             ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   '💕 Our Mission',
@@ -1269,10 +1294,7 @@ class _AboutAnimatedItemState extends State<_AboutAnimatedItem>
 
   @override
   Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: _fade,
-      child: widget.child,
-    );
+    return FadeTransition(opacity: _fade, child: widget.child);
   }
 }
 
@@ -1299,7 +1321,9 @@ class _FeatureGuideDialog extends StatelessWidget {
             ),
           ],
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -1326,7 +1350,10 @@ class _FeatureGuideDialog extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    icon: Icon(Icons.close, color: Colors.white.withValues(alpha: 0.54)),
+                    icon: Icon(
+                      Icons.close,
+                      color: Colors.white.withValues(alpha: 0.54),
+                    ),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
@@ -1567,7 +1594,11 @@ class _FeatureGuideDialog extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.mic, color: Colors.white.withValues(alpha: 0.54), size: 16),
+              Icon(
+                Icons.mic,
+                color: Colors.white.withValues(alpha: 0.54),
+                size: 16,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(

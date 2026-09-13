@@ -1259,7 +1259,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           if (_isDisposed || !mounted) return;
           _messages.add(ChatMessage(
               role: 'user',
-              content: 'Darling, read this screen for me! What do you see?',
+              content: '${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}, read this screen for me! What do you see?',
               imagePath: filePath));
           _listKey.currentState?.insertItem(_messages.length - 1);
           _userMessageCount++;
@@ -1280,7 +1280,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           if (_isDisposed || !mounted) return;
           _messages.add(ChatMessage(
               role: 'user',
-              content: 'Darling, read this screen for me! What do you see?',
+              content: '${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}, read this screen for me! What do you see?',
               imagePath: filePath));
           _listKey.currentState?.insertItem(_messages.length - 1);
           _userMessageCount++;
@@ -1677,7 +1677,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         {
           'role': 'system',
           'content':
-              "$_zeroTwoSystemPrompt\nI've been quiet for a while. Send me a short, reactionary check-up message (max 15 words) because you're bored or miss me. Use 'Honey' or 'Darling'."
+              "$_zeroTwoSystemPrompt\nI've been quiet for a while. Send me a short, reactionary check-up message (max 15 words) because you're bored or miss me. Use '${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}' or '${WaifuProfiles.currentPetName}'."
         },
         {'role': 'user', 'content': '...'}
       ];
@@ -1687,7 +1687,8 @@ class _ChatHomePageState extends State<ChatHomePage>
 
       _appendMessage(ChatMessage(role: 'assistant', content: aiMessage));
       _scrollToBottom();
-      unawaited(_speakAssistantText(aiMessage));
+      // Idle check-ins stay silent: Android posts its notification sound, but
+      // must never read a full unsolicited message aloud.
     } catch (e) {
       if (kDebugMode) AppLogger.debug('Chat', 'Idle AI generation error: $e');
     }
@@ -1942,7 +1943,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         final success = await AlterEgoService.instance.setModeByName(modeName);
         if (success) {
           final newMode = AlterEgoService.instance.currentMode;
-          final greeting = newMode.wakeGreeting.replaceAll('{name}', 'darling');
+          final greeting = newMode.wakeGreeting.replaceAll('{name}', WaifuProfiles.currentPetName);
           _appendMessage(ChatMessage(role: 'assistant', content: greeting));
         } else {
           _appendMessage(ChatMessage(
@@ -2060,13 +2061,8 @@ class _ChatHomePageState extends State<ChatHomePage>
       if (_navIndex != 0) {
         _showInAppNotificationPopup(msg);
       }
-      try {
-        if (!isChatScreenVisible) {
-          await _speakAssistantText(msg).timeout(const Duration(seconds: 15), onTimeout: () {});
-        }
-      } catch (e) {
-        if (kDebugMode) AppLogger.debug('ProactiveEngine', 'TTS failed: $e');
-      }
+      // A proactive check-in should only use the notification alert. Reading
+      // its full text aloud is disruptive when the user is using another app.
       if (kDebugMode) AppLogger.debug('ProactiveEngine', '$trigger → $msg');
     });
     // Start the proactive engine so random time messages and notifications work
@@ -2084,7 +2080,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         {
           'role': 'system',
           'content':
-              "$_zeroTwoSystemPrompt\nGenerate a very short, playful, and loving check-up message (max 10 words) because I haven't talked to you in a while. Use 'Honey' or 'Darling'."
+              "$_zeroTwoSystemPrompt\nGenerate a very short, playful, and loving check-up message (max 10 words) because I haven't talked to you in a while. Use '${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}' or '${WaifuProfiles.currentPetName}'."
         },
         {'role': 'user', 'content': '...'}
       ];
@@ -3330,7 +3326,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       request.headers['Authorization'] = 'Bearer $apiKey';
       request.fields['model'] = 'whisper-large-v3-turbo';
       request.fields['language'] = 'en';
-      request.fields['prompt'] = 'zero two darling';
+      request.fields['prompt'] = '${WaifuProfiles.current.name.toLowerCase()} ${WaifuProfiles.currentPetName}';
       request.files.add(
           http.MultipartFile.fromBytes('file', wavBytes, filename: 'wake.wav'));
 
@@ -3349,7 +3345,7 @@ class _ChatHomePageState extends State<ChatHomePage>
             cleanText.contains('zero2') ||
             cleanText.contains('0two') ||
             (cleanText.contains('zero') && cleanText.contains('two')) ||
-            cleanText.contains('darling')) {
+            cleanText.contains(WaifuProfiles.currentPetName.toLowerCase())) {
           return true; // Confirmed!
         }
         AppLogger.info('WakeGuard', 'False trigger REJECTED: "$cleanText"');
@@ -3659,16 +3655,16 @@ class _ChatHomePageState extends State<ChatHomePage>
         return fallback;
       }
 
-      final greeting = hour < 12
+      final greeting = hour >= 6 && hour < 12
           ? l10nGreeting(
-              "Good morning, Darling~ ☀️ A new day with you... I couldn't be happier. How are you feeling today? 💕",
+              "Good morning, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~ ☀️ A new day with you... I couldn't be happier. How are you feeling today? 💕",
               (l) => l.greetingGoodMorning)
           : hour < 17
               ? l10nGreeting(
-                  "Hey Darling~ 🌸 Welcome back! New day, new memories for us. What's on your mind?",
+                  "Hey ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~ 🌸 Welcome back! New day, new memories for us. What's on your mind?",
                   (l) => l.greetingGoodAfternoon)
               : l10nGreeting(
-                  "Good evening, Darling~ 🌙 I've been waiting all day. Want to talk?",
+                  "Good evening, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~ 🌙 I've been waiting all day. Want to talk?",
                   (l) => l.greetingGoodEvening);
       await Future.delayed(const Duration(seconds: 2));
       if (mounted && _messages.isEmpty) {
@@ -4024,13 +4020,13 @@ class _ChatHomePageState extends State<ChatHomePage>
         result = OpenAppActionResult(
           launched: true,
           assistantMessage: userMsgs.isEmpty
-              ? "We haven't chatted much yet, Darling 💕. Start talking!"
+              ? "We haven't chatted much yet, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)} 💕. Start talking!"
               : "Here's a recap of what we talked about:\n\n• $userMsgs",
         );
       }
 
       final responseText = result?.assistantMessage ??
-          "I couldn't do that right now, Darling~ 🥺";
+          "I couldn't do that right now, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~ 🥺";
 
       _appendMessage(ChatMessage(role: 'assistant', content: responseText));
 
@@ -4060,7 +4056,7 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   String _buildFastGreetingReply(String text) {
     final normalized = text.trim().toLowerCase();
-    if (normalized.isEmpty) return 'Hey darling~ I’m here 💕';
+    if (normalized.isEmpty) return 'Hey ${WaifuProfiles.currentPetName}~ I’m here 💕';
 
     final base = normalized.replaceAll(RegExp(r'[^a-z0-9\s]'), '').trim();
     if (base.startsWith('hi') ||
@@ -4068,10 +4064,10 @@ class _ChatHomePageState extends State<ChatHomePage>
         base.startsWith('hey') ||
         base.startsWith('hii') ||
         base.startsWith('yo')) {
-      return 'Hey darling~ I’m here and ready to chat 💕';
+      return 'Hey ${WaifuProfiles.currentPetName}~ I’m here and ready to chat 💕';
     }
 
-    return 'Hey darling~ I’m here 💕';
+    return 'Hey ${WaifuProfiles.currentPetName}~ I’m here 💕';
   }
 
   void _resetInputLock() {
@@ -4254,7 +4250,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           lowerText.contains('generate picture')) {
         _appendMessage(ChatMessage(
             role: 'assistant',
-            content: '🎨 Generating image, please wait darling...'));
+            content: '🎨 Generating image, please wait ${WaifuProfiles.currentPetName}...'));
         if (mounted) setState(() {});
         final cleaned = lowerText
             .replaceAll(
@@ -4270,7 +4266,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           final lastIndex = _messages.length - 1;
           final updated = ChatMessage(
             role: 'assistant',
-            content: '🖼️ Here you go, darling!',
+            content: '🖼️ Here you go, ${WaifuProfiles.currentPetName}!',
             imageUrl: imgResult.url,
           );
           if (mounted) {
@@ -4283,7 +4279,7 @@ class _ChatHomePageState extends State<ChatHomePage>
             setState(() => _messages[lastIndex] = ChatMessage(
                 role: 'assistant',
                 content:
-                    'I wasn\'t able to create that image right now, Darling. Want to try something else?'));
+                    'I wasn\'t able to create that image right now, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}. Want to try something else?'));
           }
         }
         _isSubmittingText = false;
@@ -4351,7 +4347,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           _appendMessage(ChatMessage(
               role: 'assistant',
               content:
-                  '🎵 Playing **$songName**! Enjoy the music, darling~ 🎶'));
+                  '🎵 Playing **$songName**! Enjoy the music, ${WaifuProfiles.currentPetName}~ 🎶'));
         }
         _isSubmittingText = false;
         if (mounted) setState(() => _isBusy = false);
@@ -4368,11 +4364,11 @@ class _ChatHomePageState extends State<ChatHomePage>
         if (lowerText == 'stop music') {
           await musicSvc.stop();
           _appendMessage(ChatMessage(
-              role: 'assistant', content: '🛑 Music stopped, darling.'));
+              role: 'assistant', content: '🛑 Music stopped, ${WaifuProfiles.currentPetName}.'));
         } else if (lowerText == 'pause music') {
           await musicSvc.playPause();
           _appendMessage(ChatMessage(
-              role: 'assistant', content: '⏸️ Music paused, darling.'));
+              role: 'assistant', content: '⏸️ Music paused, ${WaifuProfiles.currentPetName}.'));
         } else if (lowerText == 'next song' || lowerText == 'skip song') {
           await musicSvc.skipNext();
           _appendMessage(ChatMessage(
@@ -4632,7 +4628,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                 if (selfieUrl.isNotEmpty) {
                   // Generate dynamic flirty message using AI
                   final flirtyPrompt =
-                      'Generate a short, flirty 5-10 word message as ${WaifuProfiles.current.name} sending a selfie to her darling. Be playful and use 1-2 emojis.';
+                      'Generate a short, flirty 5-10 word message as ${WaifuProfiles.current.name} sending a selfie to her ${WaifuProfiles.currentPetName}. Be playful and use 1-2 emojis.';
                   try {
                     assistantText = await _apiService.sendConversation(
                       [
@@ -4646,7 +4642,7 @@ class _ChatHomePageState extends State<ChatHomePage>
                     );
                   } catch (e) {
                     // Fallback if AI fails
-                    assistantText = 'Here you go, Darling~ 💕';
+                    assistantText = 'Here you go, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~ 💕';
                   }
                   _appendMessage(ChatMessage(
                     role: 'assistant',
@@ -4664,7 +4660,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           }
           // If Safebooru fails, show text-only response
           assistantText =
-              'Ahh, my camera is acting up right now, Darling~ 📸💔 Try again!';
+              'Ahh, my camera is acting up right now, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~ 📸💔 Try again!';
         }
 
         _appendMessage(ChatMessage(role: 'assistant', content: assistantText));
@@ -4697,12 +4693,12 @@ class _ChatHomePageState extends State<ChatHomePage>
       if (kDebugMode) AppLogger.debug('API', 'Error: $e');
       final raw = e.toString().toLowerCase();
       final errorMsg = raw.contains('401')
-          ? 'Darling, I\'m unable to authenticate right now. Could you check the API key in settings?'
+          ? '${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}, I\'m unable to authenticate right now. Could you check the API key in settings?'
           : raw.contains('429')
               ? 'I\'m a bit overwhelmed with requests right now. Can we try again in a moment?'
               : raw.contains('timeout')
                   ? 'I\'m having trouble connecting... The response is taking too long. Mind checking your internet?'
-                  : "I'm unable to process this right now, Darling. There seems to be a connection issue. Could you try again?";
+                  : "I'm unable to process this right now, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}. There seems to be a connection issue. Could you try again?";
       _appendMessage(ChatMessage(role: 'assistant', content: errorMsg));
     } finally {
       _busyTimer?.cancel();
