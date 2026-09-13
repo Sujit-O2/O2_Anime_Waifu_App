@@ -275,15 +275,15 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with Ti
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(16),
             gradient: isUser
-                ? LinearGradient(colors: [const Color(0xFFFF0057).withValues(alpha: 0.2), const Color(0xFFAA00FF).withValues(alpha: 0.15)])
+                ? LinearGradient(colors: [Theme.of(context).colorScheme.primary.withValues(alpha: 0.2), Theme.of(context).colorScheme.secondary.withValues(alpha: 0.15)])
                 : null,
             color: isUser ? null : tokens.panelElevated,
             border: Border.all(
-              color: isUser ? const Color(0xFFFF0057).withValues(alpha: 0.3) : tokens.outline,
+              color: isUser ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.3) : tokens.outline,
             ),
             boxShadow: [
               BoxShadow(
-                color: (isUser ? const Color(0xFFFF0057) : theme.colorScheme.primary).withValues(alpha: 0.08),
+                color: theme.colorScheme.primary.withValues(alpha: 0.08),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 
 class RelationshipCoachPage extends StatefulWidget {
@@ -87,6 +88,7 @@ class _RelationshipCoachPageState extends State<RelationshipCoachPage> with Sing
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       resizeToAvoidBottomInset: true,
@@ -116,9 +118,9 @@ class _RelationshipCoachPageState extends State<RelationshipCoachPage> with Sing
                 margin: const EdgeInsets.only(right: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.pinkAccent.withValues(alpha: 0.1),
+                  color: tokens.glowColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.3)),
+                  border: Border.all(color: tokens.glowColor.withValues(alpha: 0.3)),
                 ),
                 child: Text(_tips[i], style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 11), maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
@@ -139,7 +141,7 @@ class _RelationshipCoachPageState extends State<RelationshipCoachPage> with Sing
                     margin: const EdgeInsets.symmetric(vertical: 6),
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
-                      color: Colors.pinkAccent.withValues(alpha: 0.09),
+                      color: tokens.glowColor.withValues(alpha: 0.09),
                       borderRadius: BorderRadius.circular(18),
                     ),
                     child: AnimatedBuilder(
@@ -149,7 +151,7 @@ class _RelationshipCoachPageState extends State<RelationshipCoachPage> with Sing
                         margin: const EdgeInsets.symmetric(horizontal: 2),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Colors.pinkAccent.withValues(alpha: 0.4 + 0.6 * (j == 1 ? _pulseCtrl.value : 1 - _pulseCtrl.value)),
+                          color: tokens.glowColor.withValues(alpha: 0.4 + 0.6 * (j == 1 ? _pulseCtrl.value : 1 - _pulseCtrl.value)),
                         ),
                       ))),
                     ),
@@ -170,7 +172,7 @@ class _RelationshipCoachPageState extends State<RelationshipCoachPage> with Sing
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     decoration: BoxDecoration(
                       gradient: isAI
-                          ? LinearGradient(colors: [Colors.pinkAccent.withValues(alpha: 0.15), Colors.deepPurple.withValues(alpha: 0.15)])
+                          ? LinearGradient(colors: [tokens.glowColor.withValues(alpha: 0.15), Colors.deepPurple.withValues(alpha: 0.15)])
                           : LinearGradient(colors: [Colors.cyanAccent.withValues(alpha: 0.15), Colors.blue.withValues(alpha: 0.1)]),
                       borderRadius: BorderRadius.only(
                         topLeft: const Radius.circular(18),
@@ -178,7 +180,7 @@ class _RelationshipCoachPageState extends State<RelationshipCoachPage> with Sing
                         bottomLeft: Radius.circular(isAI ? 4 : 18),
                         bottomRight: Radius.circular(isAI ? 18 : 4),
                       ),
-                      border: Border.all(color: (isAI ? Colors.pinkAccent : Colors.cyanAccent).withValues(alpha: 0.2)),
+                      border: Border.all(color: (isAI ? tokens.glowColor : Colors.cyanAccent).withValues(alpha: 0.2)),
                     ),
                     child: Text(msg['content']!, style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, height: 1.5)),
                   ),
@@ -214,7 +216,7 @@ class _RelationshipCoachPageState extends State<RelationshipCoachPage> with Sing
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(colors: [Color(0xFFDB2777), Color(0xFF7C3AED)]),
                   borderRadius: BorderRadius.circular(16),
-                  boxShadow: [BoxShadow(color: Colors.pinkAccent.withValues(alpha: 0.4), blurRadius: 12)],
+                  boxShadow: [BoxShadow(color: tokens.glowColor.withValues(alpha: 0.4), blurRadius: 12)],
                 ),
                 child: const Icon(Icons.send_rounded, color: Colors.white, size: 20),
               ),

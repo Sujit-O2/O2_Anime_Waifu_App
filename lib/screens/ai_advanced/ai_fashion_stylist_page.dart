@@ -296,7 +296,7 @@ class _AiFashionStylistPageState extends State<AiFashionStylistPage>
         opacity: _resultRevealCtrl,
         child: GlassCard(
           glow: true,
-          glowColor: const Color(0xFFFF0057),
+          glowColor: Theme.of(context).colorScheme.primary,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
