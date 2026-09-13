@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/constants.dart' show PrefsCache;
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_widget_spacing.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
@@ -136,19 +137,20 @@ class _ZeroTwoCompanionWidgetState extends State<ZeroTwoCompanionWidget>
 
   @override
   Widget build(BuildContext context) {
+    final waifu = WaifuProfiles.current;
     return PremiumGlassCard(
-      accentColor: _pink,
+      accentColor: waifu.accentColor,
       onTap: _pet,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: GlassCardHeader(
-                  title: 'ZERO TWO',
+                  title: waifu.aiLabel,
                   icon: Icons.favorite_rounded,
-                  accentColor: _pink,
+                  accentColor: waifu.accentColor,
                 ),
               ),
               _chip('🔥 $_streak d'),
@@ -261,7 +263,7 @@ class _ZeroTwoCompanionWidgetState extends State<ZeroTwoCompanionWidget>
         ),
         child: ClipOval(
           child: Image.asset(
-            'assets/img/z12.jpg',
+            WaifuProfiles.current.avatar,
             fit: BoxFit.cover,
             alignment: Alignment.topCenter,
             errorBuilder: (_, _, _) => Container(

@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/providers/theme_provider.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -370,7 +371,7 @@ class _StaticBackgroundLayer extends StatelessWidget {
                         cacheWidth: cacheW,
                         cacheHeight: cacheH,
                         errorBuilder: (c, e, s) => Image.asset(
-                          'assets/gif/background_of_about_section_blurry.gif',
+                          WaifuProfiles.current.sidebarBg,
                           fit: BoxFit.cover,
                           filterQuality: FilterQuality.low,
                           errorBuilder: (_, _, _) => const SizedBox.shrink(),

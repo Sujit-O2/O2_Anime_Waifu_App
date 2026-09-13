@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 
 /// Premium glass hero greeting — previously `_O2LauncherHomeState._buildBeastGreetingHero`.
@@ -183,7 +184,7 @@ class LauncherGreetingHero extends StatelessWidget {
                             ),
                             clipBehavior: Clip.antiAlias,
                             child: Image.asset(
-                              'assets/img/z2s.jpg',
+                              WaifuProfiles.current.avatar,
                               fit: BoxFit.cover,
                               errorBuilder: (_, _, _) => Container(
                                 color: LauncherColors.avatarFallback,
