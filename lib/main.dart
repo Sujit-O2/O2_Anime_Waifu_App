@@ -130,6 +130,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:anime_waifu/core/app_config.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -230,6 +232,12 @@ Future<void> main() async {
   // ⚡ CACHE SharedPreferences once — avoids repeated disk reads across all services
   await PrefsCache.ensureInitialized();
   if (kDebugMode) debugPrint('O2TRACE: prefs cached');
+
+  try {
+    final packageInfo = await PackageInfo.fromPlatform();
+    AppConfig.instance.appVersion = 'v${packageInfo.version}';
+  } catch (_) {}
+
 
   // Timezone DB — needed for the World Clock to show correct DST-aware times.
   try {
@@ -3243,19 +3251,9 @@ class _ChatHomePageState extends State<ChatHomePage>
       if (useSmartVerification) {
         final audioData = _wakeWordService.getRecentAudio();
         if (audioData.isNotEmpty) {
-          if (Platform.isAndroid && _wakePopupEnabled) {
-            await _assistantModeService.showOverlay(
-              status: 'Verifying...',
-              transcript: 'Checking wake word...',
-            );
-          }
-
           final isValid = await _verifyWakeWordWithGroq(audioData);
           if (!isValid) {
-            if (Platform.isAndroid && _wakePopupEnabled) {
-              await _assistantModeService.hideOverlay();
-            }
-            return; // False alarm rejected by STT!
+            return; // False alarm rejected by STT, silently ignore!
           }
         }
       }

@@ -560,7 +560,7 @@ extension _AboutPageExtension on _ChatHomePageState {
               _buildModernDevChip(
                 Icons.new_releases,
                 'Version',
-                'v2.0.2',
+                AppConfig.instance.appVersion,
                 Colors.cyanAccent,
                 onTap: () {
                   _logUnlockTaps.value++;
