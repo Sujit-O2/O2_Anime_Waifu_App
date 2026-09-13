@@ -13,6 +13,7 @@ dependencies:
     sdk: flutter
 
   flutter_dotenv: ^6.0.1
+  package_info_plus: ^10.2.1
   uuid: ^4.5.1
   http: ^1.6.0
   flutter_tts: ^4.2.3
@@ -93,13 +94,10 @@ flutter:
 
   # Keep wake-word models under assets/wakeword for stable release loading.
   assets:
-    - assets/img/
-    - assets/gif/background_of_about_section_blurry.gif
-    - assets/gif/debug_area.gif
-    - assets/gif/notification.gif
-    - assets/gif/sidebar_bg.gif
-    - assets/gif/sidebar_top.gif
-    - assets/gif/add_incircular_mode_app_oppening style.gif
+    - assets/img/zero_two/
+    - assets/img/rem/
+    - assets/img/celty/
+    - assets/img/mikasa/
     - assets/wakeword/
     - assets/template/
     - assets/sounds/
@@ -109,4 +107,4 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/img/logi.jpg"
+  image_path: "assets/img/zero_two/app_icon.jpg"
