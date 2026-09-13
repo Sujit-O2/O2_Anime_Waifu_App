@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'launcher_widget_spacing.dart';
 import 'premium_glass_card.dart';
 
@@ -21,23 +22,26 @@ class _MagicEightBallState extends State<MagicEightBall>
   Color _responseColor = Colors.white54;
   final _random = math.Random();
 
-  static const _responses = [
-    ('It is certain~! ✨', LauncherColors.cyan),
-    ('Without a doubt! 💕', LauncherColors.accent),
-    ('Yes, darling! 💖', LauncherColors.secondary),
-    ('Reply hazy, try again... 🌫️', Colors.white54),
-    ('Ask me later~', LauncherColors.gold),
-    ('Don\'t count on it 😤', LauncherColors.red),
-    ('My sources say yes! 🌟', Color(0xFF10B981)),
-    ('Very doubtful... 😒', LauncherColors.chipGray),
-    ('Zero Two says GO FOR IT! 🔥', LauncherColors.accent),
-    ('I think not, honey~ 💅', Color(0xFFA855F7)),
-    ('Signs point to yes! ✨', LauncherColors.cyan),
-    ('Better not tell you now 🤫', LauncherColors.gold),
-    ('My heart says yes! 💗', LauncherColors.accentSoft),
-    ('The stars align~ 🌙', LauncherColors.secondary),
-    ('Only if you believe! 💫', Color(0xFF10B981)),
-  ];
+  static List<(String, Color)> get _responses {
+    final pcc = WaifuProfiles.currentPetName[0].toUpperCase() + WaifuProfiles.currentPetName.substring(1);
+    return [
+      ('It is certain~! ✨', LauncherColors.cyan),
+      ('Without a doubt! 💕', LauncherColors.accent),
+      ('Yes, $pcc! 💖', LauncherColors.secondary),
+      ('Reply hazy, try again... 🌫️', Colors.white54),
+      ('Ask me later~', LauncherColors.gold),
+      ('Don\'t count on it 😤', LauncherColors.red),
+      ('My sources say yes! 🌟', Color(0xFF10B981)),
+      ('Very doubtful... 😒', LauncherColors.chipGray),
+      ('${WaifuProfiles.current.name} says GO FOR IT! 🔥', LauncherColors.accent),
+      ('I think not, $pcc~ 💅', Color(0xFFA855F7)),
+      ('Signs point to yes! ✨', LauncherColors.cyan),
+      ('Better not tell you now 🤫', LauncherColors.gold),
+      ('My heart says yes! 💗', LauncherColors.accentSoft),
+      ('The stars align~ 🌙', LauncherColors.secondary),
+      ('Only if you believe! 💫', Color(0xFF10B981)),
+    ];
+  }
 
   @override
   void initState() {

@@ -33,19 +33,25 @@ class _ZeroTwoWelcomeCardState extends State<ZeroTwoWelcomeCard>
   final _rng = Random(42);
   late List<_HeartParticle> _hearts;
 
+  String get _petNameCap {
+    final pn = WaifuProfiles.currentPetName;
+    return pn[0].toUpperCase() + pn.substring(1);
+  }
+
   String get _greeting {
     if (widget.greeting != null) return widget.greeting!;
     final hour = DateTime.now().hour;
     final weekday = DateTime.now().weekday;
-    if (hour < 5) return 'Still awake, Darling? 🌙';
-    if (hour < 8) return 'Rise and shine, Darling~ ☀️';
-    if (hour < 12) return weekday >= 6 ? 'Lazy weekend, Darling? 💤' : 'Good morning, Darling~ ☀️';
-    if (hour < 14) return 'Lunch time, Darling~ 🍱';
-    if (hour < 17) return 'Hello there, Darling! 💕';
-    if (hour < 19) return 'Golden hour, Darling~ 🌅';
-    if (hour < 21) return 'Good evening, Darling~ 🌸';
-    if (hour < 23) return 'Night vibes, Darling~ 🌙';
-    return 'Good night... Darling 💤';
+    final pc = _petNameCap;
+    if (hour < 5) return 'Still awake, $pc? 🌙';
+    if (hour < 12)
+      return weekday >= 6 ? 'Lazy weekend, $pc? 💤' : 'Good morning, $pc~ ☀️';
+    if (hour < 14) return 'Lunch time, $pc~ 🍱';
+    if (hour < 17) return 'Hello there, $pc! 💕';
+    if (hour < 19) return 'Golden hour, $pc~ 🌅';
+    if (hour < 21) return 'Good evening, $pc~ 🌸';
+    if (hour < 23) return 'Night vibes, $pc~ 🌙';
+    return 'Good night... $pc 💤';
   }
 
   @override
@@ -109,7 +115,8 @@ class _ZeroTwoWelcomeCardState extends State<ZeroTwoWelcomeCard>
                           gradient: RadialGradient(
                             colors: [
                               tokens.glowColor.withValues(
-                                  alpha: 0.25 + _glowCtrl.value * 0.12),
+                                alpha: 0.25 + _glowCtrl.value * 0.12,
+                              ),
                               tokens.tertiary.withValues(alpha: 0.10),
                               Colors.transparent,
                             ],
@@ -134,7 +141,8 @@ class _ZeroTwoWelcomeCardState extends State<ZeroTwoWelcomeCard>
                           boxShadow: [
                             BoxShadow(
                               color: tokens.glowColor.withValues(
-                                  alpha: 0.4 + _glowCtrl.value * 0.2),
+                                alpha: 0.4 + _glowCtrl.value * 0.2,
+                              ),
                               blurRadius: 20 + _glowCtrl.value * 10,
                               spreadRadius: 2,
                             ),
@@ -167,8 +175,8 @@ class _ZeroTwoWelcomeCardState extends State<ZeroTwoWelcomeCard>
                       final opacity = t < 0.3
                           ? t / 0.3
                           : t > 0.7
-                              ? (1.0 - t) / 0.3
-                              : 1.0;
+                          ? (1.0 - t) / 0.3
+                          : 1.0;
                       return Positioned(
                         left: 90 + x,
                         top: 90 + y,
@@ -211,7 +219,7 @@ class _ZeroTwoWelcomeCardState extends State<ZeroTwoWelcomeCard>
               // ── Subtitle ─────────────────────────────────────────────────
               Text(
                 widget.subtitle ??
-                    'Say something, Darling~\nI\'m always here for you 💕',
+                    'Say something, $_petNameCap~\nI\'m always here for you 💕',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.outfit(
                   color: Colors.white54,
@@ -258,13 +266,15 @@ class _ZeroTwoWelcomeCardState extends State<ZeroTwoWelcomeCard>
             ),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: tokens.glowColor
-                  .withValues(alpha: 0.25 + _glowCtrl.value * 0.1),
+              color: tokens.glowColor.withValues(
+                alpha: 0.25 + _glowCtrl.value * 0.1,
+              ),
             ),
             boxShadow: [
               BoxShadow(
-                color: tokens.glowColor
-                    .withValues(alpha: 0.06 + _glowCtrl.value * 0.04),
+                color: tokens.glowColor.withValues(
+                  alpha: 0.06 + _glowCtrl.value * 0.04,
+                ),
                 blurRadius: 12,
               ),
             ],
@@ -286,7 +296,8 @@ class _ZeroTwoWelcomeCardState extends State<ZeroTwoWelcomeCard>
                       ),
                     ),
                     Text(
-                      widget.subtitle ?? '${WaifuProfiles.current.name} is ready, Darling~',
+                      widget.subtitle ??
+                          '${WaifuProfiles.current.name} is ready, $_petNameCap~',
                       style: GoogleFonts.outfit(
                         color: Colors.white54,
                         fontSize: 11,
@@ -305,7 +316,9 @@ class _ZeroTwoWelcomeCardState extends State<ZeroTwoWelcomeCard>
                     color: Colors.greenAccent,
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.greenAccent.withValues(alpha: 0.3 + _glowCtrl.value * 0.4),
+                        color: Colors.greenAccent.withValues(
+                          alpha: 0.3 + _glowCtrl.value * 0.4,
+                        ),
                         blurRadius: 4 + _glowCtrl.value * 4,
                         spreadRadius: _glowCtrl.value * 1,
                       ),
@@ -348,11 +361,9 @@ class _HeartParticle {
   final String emoji;
 
   _HeartParticle({required Random rng})
-      : x = rng.nextDouble(),
-        offset = rng.nextDouble(),
-        size = 8 + rng.nextDouble() * 10,
-        alpha = 0.4 + rng.nextDouble() * 0.5,
-        emoji = ['❤️', '💕', '💗', '🌸', '✨', '💖', '🦋', '🎀'][rng.nextInt(8)];
+    : x = rng.nextDouble(),
+      offset = rng.nextDouble(),
+      size = 8 + rng.nextDouble() * 10,
+      alpha = 0.4 + rng.nextDouble() * 0.5,
+      emoji = ['❤️', '💕', '💗', '🌸', '✨', '💖', '🦋', '🎀'][rng.nextInt(8)];
 }
-
-

@@ -70,10 +70,13 @@ class LauncherGreetingHero extends StatelessWidget {
       if (hour >= 17 && hour < 21) return l10n.waifuSubtitleEvening;
       return l10n.waifuSubtitleNight;
     }
-    if (hour >= 5 && hour < 12) return 'Rise and shine, Darling ♡';
-    if (hour >= 12 && hour < 17) return 'Missed me, Darling?';
-    if (hour >= 17 && hour < 21) return 'Welcome home, Darling ♡';
-    return 'Still awake, Darling?';
+    final pcc =
+        WaifuProfiles.currentPetName[0].toUpperCase() +
+        WaifuProfiles.currentPetName.substring(1);
+    if (hour >= 5 && hour < 12) return 'Rise and shine, $pcc ♡';
+    if (hour >= 12 && hour < 17) return 'Missed me, $pcc?';
+    if (hour >= 17 && hour < 21) return 'Welcome home, $pcc ♡';
+    return 'Still awake, $pcc?';
   }
 
   IconData get _greetingIcon {
@@ -94,6 +97,7 @@ class LauncherGreetingHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final profile = WaifuProfiles.current;
     final eventsCount = todayEvents.length;
     final hasEvents = eventsCount > 0;
     final nextEvent = hasEvents ? todayEvents.first : null;
@@ -115,10 +119,13 @@ class LauncherGreetingHero extends StatelessWidget {
             ],
           ),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.10), width: 0.9),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.10),
+            width: 0.9,
+          ),
           boxShadow: [
             BoxShadow(
-              color: LauncherColors.accent.withValues(alpha: 0.07),
+              color: profile.accentColor.withValues(alpha: 0.12),
               blurRadius: 24,
               spreadRadius: -10,
               offset: const Offset(0, 12),
@@ -158,19 +165,23 @@ class LauncherGreetingHero extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      
                       children: [
                         Container(
                           width: 56,
                           height: 56,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            gradient: const LinearGradient(
-                              colors: [LauncherColors.accent, LauncherColors.secondary],
+                            gradient: LinearGradient(
+                              colors: [
+                                profile.accentColor,
+                                profile.accentColor.withValues(alpha: 0.55),
+                              ],
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: LauncherColors.accent.withValues(alpha: 0.35),
+                                color: profile.accentColor.withValues(
+                                  alpha: 0.35,
+                                ),
                                 blurRadius: 16,
                                 spreadRadius: -2,
                               ),
@@ -190,7 +201,9 @@ class LauncherGreetingHero extends StatelessWidget {
                                 color: LauncherColors.avatarFallback,
                                 child: Icon(
                                   Icons.favorite_rounded,
-                                  color: LauncherColors.accent.withValues(alpha: 0.9),
+                                  color: profile.accentColor.withValues(
+                                    alpha: 0.9,
+                                  ),
                                   size: 26,
                                 ),
                               ),
@@ -204,15 +217,25 @@ class LauncherGreetingHero extends StatelessWidget {
                             children: [
                               Row(
                                 children: [
-                                  Icon(_greetingIcon, color: _greetingIconColor, size: 16),
+                                  Icon(
+                                    _greetingIcon,
+                                    color: _greetingIconColor,
+                                    size: 16,
+                                  ),
                                   const SizedBox(width: 6),
                                   Expanded(
                                     child: ShaderMask(
-                                      shaderCallback: (b) => const LinearGradient(
-                                        colors: [Color(0xFFE8E0FF), LauncherColors.accent, LauncherColors.secondary],
+                                      shaderCallback: (b) => LinearGradient(
+                                        colors: [
+                                          Colors.white,
+                                          profile.accentColor,
+                                          profile.accentColor.withValues(
+                                            alpha: 0.65,
+                                          ),
+                                        ],
                                       ).createShader(b),
                                       child: Text(
-                                        '$greeting, ${userName.isNotEmpty ? userName : 'Darling'}',
+                                        '$greeting, ${userName.isNotEmpty ? userName : WaifuProfiles.currentPetName[0].toUpperCase() + WaifuProfiles.currentPetName.substring(1)}',
                                         style: GoogleFonts.outfit(
                                           color: Colors.white,
                                           fontSize: 20,
@@ -248,11 +271,16 @@ class LauncherGreetingHero extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.white.withValues(alpha: 0.06),
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.06),
+                              ),
                             ),
                             child: Row(
                               children: [
@@ -260,20 +288,31 @@ class LauncherGreetingHero extends StatelessWidget {
                                   width: 28,
                                   height: 28,
                                   decoration: BoxDecoration(
-                                    color: LauncherColors.secondary.withValues(alpha: 0.15),
+                                    color: profile.accentColor.withValues(
+                                      alpha: 0.15,
+                                    ),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
-                                  child: const Icon(Icons.event_rounded, color: LauncherColors.secondary, size: 14),
+                                  child: Icon(
+                                    Icons.event_rounded,
+                                    color: profile.accentColor,
+                                    size: 14,
+                                  ),
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        hasEvents ? '$eventsCount today' : 'No events',
+                                        hasEvents
+                                            ? '$eventsCount today'
+                                            : 'No events',
                                         style: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(alpha: 0.85),
+                                          color: Colors.white.withValues(
+                                            alpha: 0.85,
+                                          ),
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
                                         ),
@@ -284,7 +323,9 @@ class LauncherGreetingHero extends StatelessWidget {
                                         Text(
                                           '${nextEvent.title} • $nextTime',
                                           style: GoogleFonts.outfit(
-                                            color: Colors.white.withValues(alpha: 0.38),
+                                            color: Colors.white.withValues(
+                                              alpha: 0.38,
+                                            ),
                                             fontSize: 10,
                                           ),
                                           maxLines: 1,
@@ -292,9 +333,11 @@ class LauncherGreetingHero extends StatelessWidget {
                                         )
                                       else
                                         Text(
-                                          'All clear, Darling ♡',
+                                          'All clear, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)} ♡',
                                           style: GoogleFonts.outfit(
-                                            color: Colors.white.withValues(alpha: 0.38),
+                                            color: Colors.white.withValues(
+                                              alpha: 0.38,
+                                            ),
                                             fontSize: 10,
                                           ),
                                         ),
@@ -308,16 +351,21 @@ class LauncherGreetingHero extends StatelessWidget {
                         const SizedBox(width: 10),
                         Expanded(
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 10,
+                            ),
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 colors: [
-                                  LauncherColors.cyan.withValues(alpha: 0.14),
-                                  LauncherColors.accent.withValues(alpha: 0.06),
+                                  profile.accentColor.withValues(alpha: 0.18),
+                                  profile.accentColor.withValues(alpha: 0.06),
                                 ],
                               ),
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.06),
+                              ),
                             ),
                             child: Row(
                               children: [
@@ -325,20 +373,29 @@ class LauncherGreetingHero extends StatelessWidget {
                                   width: 28,
                                   height: 28,
                                   decoration: BoxDecoration(
-                                    color: LauncherColors.cyan.withValues(alpha: 0.15),
+                                    color: profile.accentColor.withValues(
+                                      alpha: 0.15,
+                                    ),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
-                                  child: const Icon(Icons.wb_sunny_rounded, color: LauncherColors.cyan, size: 14),
+                                  child: Icon(
+                                    Icons.wb_sunny_rounded,
+                                    color: profile.accentColor,
+                                    size: 14,
+                                  ),
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        'Zero Two OS',
+                                        '${profile.name} OS',
                                         style: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(alpha: 0.85),
+                                          color: Colors.white.withValues(
+                                            alpha: 0.85,
+                                          ),
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
                                         ),
@@ -346,9 +403,13 @@ class LauncherGreetingHero extends StatelessWidget {
                                         overflow: TextOverflow.ellipsis,
                                       ),
                                       Text(
-                                        hasEvents ? 'Tap for forecast' : 'Weather preview',
+                                        hasEvents
+                                            ? 'Tap for forecast'
+                                            : 'Weather preview',
                                         style: GoogleFonts.outfit(
-                                          color: Colors.white.withValues(alpha: 0.38),
+                                          color: Colors.white.withValues(
+                                            alpha: 0.38,
+                                          ),
                                           fontSize: 10,
                                         ),
                                         maxLines: 1,
