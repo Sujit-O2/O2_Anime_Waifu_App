@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:math';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// AI Tarot Reading — Zero Two draws 3 cards and gives a personal reading.
 class TarotReadingPage extends StatefulWidget {
@@ -16,7 +17,7 @@ class _TarotReadingPageState extends State<TarotReadingPage>
     const _TarotCard('The Star', '⭐', 'Hope, inspiration, and serenity. Something beautiful is on its way to you.', Colors.cyanAccent),
     const _TarotCard('The Moon', '🌙', 'Intuition and mystery. Trust your feelings — not everything is as it seems.', Colors.indigoAccent),
     const _TarotCard('The Sun', '☀️', 'Joy, success, and positivity. Today is a day for celebration, Darling~', Colors.amberAccent),
-    const _TarotCard('The Lovers', '💕', 'Harmony and choices. Your heart knows the answer.', Colors.pinkAccent),
+    _TarotCard('The Lovers', '💕', 'Harmony and choices. Your heart knows the answer.', Colors.pinkAccent),
     const _TarotCard('The Fool', '🃏', 'New beginnings ahead. Take the leap — I\'ll be right there with you.', Colors.greenAccent),
     const _TarotCard('The Tower', '⚡', 'Unexpected change is near. But from destruction comes growth.', Colors.orangeAccent),
     const _TarotCard('The World', '🌍', 'Completion and achievement. You\'ve come so far — be proud!', Colors.purpleAccent),
@@ -32,7 +33,7 @@ class _TarotReadingPageState extends State<TarotReadingPage>
     const _TarotCard('The Devil', '🔗', 'Break free from what holds you back. You deserve more.', Colors.redAccent),
     const _TarotCard('Temperance', '🕊️', 'Balance and patience. Go gently — good things take time.', Colors.tealAccent),
     const _TarotCard('The Hanged Man', '🌀', 'A pause brings new perspective. Rest, and then rise.', Colors.cyanAccent),
-    const _TarotCard('Judgment', '🎺', 'A moment of clarity. Listen to your true calling.', Colors.pinkAccent),
+    _TarotCard('Judgment', '🎺', 'A moment of clarity. Listen to your true calling.', Colors.pinkAccent),
     const _TarotCard('Death', '🦋', 'Not an ending but transformation. Something beautiful is emerging.', Colors.purpleAccent),
   ];
 
@@ -86,6 +87,7 @@ class _TarotReadingPageState extends State<TarotReadingPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final drawnCards = _drawn;
     final reading = drawnCards == null
         ? ''
@@ -261,10 +263,10 @@ class _TarotReadingPageState extends State<TarotReadingPage>
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.pinkAccent.withValues(alpha: 0.1),
+                color: tokens.glowColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                    color: Colors.pinkAccent.withValues(alpha: 0.3)),
+                    color: tokens.glowColor.withValues(alpha: 0.3)),
               ),
               child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,

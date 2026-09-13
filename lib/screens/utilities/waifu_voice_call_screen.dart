@@ -1,24 +1,26 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// Fullscreen waifu voice call screen — mimics a video call UI.
 /// Integrates with the calling context's STT/TTS by invoking [onMicPressed]
 /// which the parent can hook into the existing speech pipeline.
 class WaifuVoiceCallScreen extends StatefulWidget {
-  final String waifuImageAsset;
+  final String? waifuImageAsset;
   final String waifuName;
   final VoidCallback? onMicPressed;
   final VoidCallback? onEndCall;
 
-  const WaifuVoiceCallScreen({
+  WaifuVoiceCallScreen({
     super.key,
-    this.waifuImageAsset = 'assets/img/z2s.jpg',
-    this.waifuName = 'Zero Two',
+    this.waifuImageAsset,
+    String? waifuName,
     this.onMicPressed,
     this.onEndCall,
-  });
+  }) : waifuName = waifuName ?? WaifuProfiles.current.name;
 
   @override
   State<WaifuVoiceCallScreen> createState() => _WaifuVoiceCallScreenState();
@@ -88,7 +90,7 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
           // Background: blurred waifu
           Positioned.fill(
             child: Image.asset(
-              widget.waifuImageAsset,
+              widget.waifuImageAsset ?? WaifuProfiles.current.avatar,
               fit: BoxFit.cover,
               errorBuilder: (_, _, _) => Container(
                   decoration: const BoxDecoration(
@@ -175,6 +177,7 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
   }
 
   Widget _buildAvatar() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return SizedBox(
       width: 220,
       height: 220,
@@ -192,7 +195,7 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   border: Border.all(
-                    color: const Color(0xFFFF4FA8).withValues(alpha: (1.25 - _rippleAnim.value).clamp(0, 1)),
+                    color: tokens.glowColor.withValues(alpha: (1.25 - _rippleAnim.value).clamp(0, 1)),
                     width: 2,
                   ),
                 ),
@@ -209,9 +212,9 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
                 height: 180,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFFFF4FA8).withValues(alpha: 0.08),
+                  color: tokens.glowColor.withValues(alpha: 0.08),
                   border: Border.all(
-                    color: const Color(0xFFFF4FA8).withValues(alpha: 0.3),
+                    color: tokens.glowColor.withValues(alpha: 0.3),
                     width: 2,
                   ),
                 ),
@@ -226,7 +229,7 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFFFF4FA8).withValues(alpha: 0.4),
+                  color: tokens.glowColor.withValues(alpha: 0.4),
                   blurRadius: 30,
                   spreadRadius: 4,
                 ),
@@ -234,11 +237,11 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
             ),
             child: ClipOval(
               child: Image.asset(
-                widget.waifuImageAsset,
+                widget.waifuImageAsset ?? WaifuProfiles.current.avatar,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => Container(
                   color: const Color(0xFF2A0040),
-                  child: const Icon(Icons.person_rounded, color: Colors.pink, size: 64),
+                  child: Icon(Icons.person_rounded, color: tokens.glowColor, size: 64),
                 ),
               ),
             ),
@@ -249,6 +252,7 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
   }
 
   Widget _buildSoundBar(int index) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final delay = index * 0.15;
     return AnimatedBuilder(
       animation: _pulseCtrl,
@@ -262,7 +266,7 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
             width: 4,
             height: height.clamp(8.0, 32.0),
             decoration: BoxDecoration(
-              color: const Color(0xFFFF4FA8),
+              color: tokens.glowColor,
               borderRadius: BorderRadius.circular(4),
             ),
           ),
@@ -272,6 +276,7 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
   }
 
   Widget _buildControls() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32),
       child: Row(
@@ -293,12 +298,12 @@ class _WaifuVoiceCallScreenState extends State<WaifuVoiceCallScreen>
               height: 72,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: const LinearGradient(
-                  colors: [Color(0xFFFF4FA8), Color(0xFFAA00FF)],
+                gradient: LinearGradient(
+                  colors: [tokens.glowColor, tokens.tertiary],
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFFFF4FA8).withValues(alpha: 0.5),
+                    color: tokens.glowColor.withValues(alpha: 0.5),
                     blurRadius: 20,
                     spreadRadius: 2,
                   ),

@@ -1,4 +1,5 @@
 import 'package:anime_waifu/main.dart'; // To access ChatHomePage
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/audio_voice/music_player_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -172,6 +173,7 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
   }
 
   Widget _buildPlayer() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Expanded(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 28),
@@ -334,11 +336,11 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
                               height: 72,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                gradient: const LinearGradient(
-                                  colors: [
-                                    Color(0xFF9B59B6),
-                                    Color(0xFF3498DB)
-                                  ],
+                                gradient: LinearGradient(
+                                    colors: [
+                                      tokens.tertiary,
+                                      Color(0xFF3498DB)
+                                    ],
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                 ),
@@ -485,17 +487,18 @@ class _MusicPlayerPageState extends State<MusicPlayerPage>
   }
 
   Widget _defaultArtwork() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Container(
       width: 220,
       height: 220,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         shape: BoxShape.circle,
         gradient: SweepGradient(
           colors: [
-            Color(0xFF9B59B6),
+            tokens.tertiary,
             Color(0xFF3498DB),
             Color(0xFF1abc9c),
-            Color(0xFF9B59B6)
+            tokens.tertiary
           ],
         ),
       ),
@@ -662,6 +665,7 @@ class MiniMusicPlayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final service = MusicPlayerService();
     return ValueListenableBuilder<bool>(
       valueListenable: service.isMiniPlayerVisible,
@@ -741,7 +745,7 @@ class MiniMusicPlayer extends StatelessWidget {
                                 id: song.id,
                                 type: ArtworkType.AUDIO,
                                 nullArtworkWidget: Container(
-                                  color: const Color(0xFF9B59B6),
+                                  color: tokens.tertiary,
                                   child: Icon(Icons.music_note_rounded,
                                       color: Colors.white.withValues(alpha: 0.54), size: 20),
                                 ),

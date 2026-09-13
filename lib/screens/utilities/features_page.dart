@@ -55,7 +55,7 @@ class FeaturesPage extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
                 physics: const BouncingScrollPhysics(),
-                child: _buildFeatureCatalog(),
+                child: _buildFeatureCatalog(context),
               ),
             ),
           ],
@@ -64,7 +64,8 @@ class FeaturesPage extends StatelessWidget {
     );
   }
 
-  Widget _buildFeatureCatalog() {
+  Widget _buildFeatureCatalog(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final sections = _aboutFeatureSections();
     return Container(
       padding: const EdgeInsets.all(14),
@@ -79,13 +80,13 @@ class FeaturesPage extends StatelessWidget {
           // Tree root: O2-WAIFU
           Row(
             children: [
-              const Icon(Icons.account_tree_rounded,
-                  color: Colors.pinkAccent, size: 16),
+              Icon(Icons.account_tree_rounded,
+                  color: tokens.glowColor, size: 16),
               const SizedBox(width: 8),
               Text(
                 'O2-WAIFU',
                 style: GoogleFonts.outfit(
-                  color: Colors.pinkAccent,
+                  color: tokens.glowColor,
                   fontSize: 13,
                   fontWeight: FontWeight.w900,
                   letterSpacing: 1.5,
@@ -101,13 +102,14 @@ class FeaturesPage extends StatelessWidget {
               child: _buildFeatureGroup(
                 sections[s].title,
                 sections[s].items,
+                tokens: tokens,
                 isLast: s == sections.length - 1,
               ),
             ),
           const SizedBox(height: 16),
           _AboutStaggerReveal(
             delayMs: sections.length * 60,
-            child: _buildCommandExamples(),
+            child: _buildCommandExamples(context),
           ),
           const SizedBox(height: 16),
           _AboutStaggerReveal(
@@ -120,11 +122,11 @@ class FeaturesPage extends StatelessWidget {
   }
 
   Widget _buildFeatureGroup(String title, List<String> items,
-      {bool isLast = false}) {
+      {required AppDesignTokens tokens, bool isLast = false}) {
     // Color palette per group index
     final colors = [
       Colors.cyanAccent,
-      Colors.pinkAccent,
+      tokens.glowColor,
       Colors.greenAccent,
       Colors.orangeAccent,
       Colors.purpleAccent,
@@ -259,21 +261,22 @@ class FeaturesPage extends StatelessWidget {
     );
   }
 
-  Widget _buildCommandExamples() {
+  Widget _buildCommandExamples(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Container(
       margin: const EdgeInsets.only(top: 10),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.pinkAccent.withValues(alpha: 0.08),
+        color: tokens.glowColor.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.3)),
+        border: Border.all(color: tokens.glowColor.withValues(alpha: 0.3)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.mic, color: Colors.pinkAccent, size: 20),
+              Icon(Icons.mic, color: tokens.glowColor, size: 20),
               const SizedBox(width: 8),
               Text(
                 'VOICE COMMANDS',
