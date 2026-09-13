@@ -182,7 +182,7 @@ class _MemoryWallPageState extends State<MemoryWallPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1018),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -209,7 +209,7 @@ class _MemoryWallPageState extends State<MemoryWallPage>
                   height: 18,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.pinkAccent,
+                    color: Colors.white54,
                   ),
                 ),
               ),
@@ -232,7 +232,7 @@ class _MemoryWallPageState extends State<MemoryWallPage>
       ),
       body: _loading
           ? const Center(
-              child: CircularProgressIndicator(color: Colors.pinkAccent))
+              child: CircularProgressIndicator(color: Colors.white54))
           : FadeTransition(
               opacity: _fadeCtrl,
               child: Column(
@@ -268,20 +268,20 @@ class _MemoryWallPageState extends State<MemoryWallPage>
                             width: 46,
                             height: 46,
                             decoration: BoxDecoration(
-                              color: Colors.pinkAccent.withValues(alpha: 0.16),
+                              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.16),
                               borderRadius: BorderRadius.circular(14),
                             ),
                             child: _isLoadingAI
-                                ? const Padding(
-                                    padding: EdgeInsets.all(12),
+                                ? Padding(
+                                    padding: const EdgeInsets.all(12),
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      color: Colors.pinkAccent,
+                                      color: Theme.of(context).colorScheme.primary,
                                     ),
                                   )
-                                : const Icon(
+                                : Icon(
                                     Icons.auto_awesome_rounded,
-                                    color: Colors.pinkAccent,
+                                    color: Theme.of(context).colorScheme.primary,
                                   ),
                           ),
                           const SizedBox(width: 12),
@@ -328,7 +328,7 @@ class _MemoryWallPageState extends State<MemoryWallPage>
                           )
                         : RefreshIndicator(
                             onRefresh: _refreshMemories,
-                            color: Colors.pinkAccent,
+                            color: Theme.of(context).colorScheme.primary,
                             child: GridView.builder(
                               physics: const AlwaysScrollableScrollPhysics(),
                               padding: const EdgeInsets.all(16),
@@ -377,7 +377,7 @@ class _MemoryCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.2)),
+          border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)),
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(15),
@@ -472,12 +472,12 @@ class _MemoryDetailPage extends StatelessWidget {
               color: const Color(0xFF1A0A18),
               border: Border(
                 top:
-                    BorderSide(color: Colors.pinkAccent.withValues(alpha: 0.2)),
+                    BorderSide(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)),
               ),
             ),
             child: Row(
               children: <Widget>[
-                const Icon(Icons.favorite, color: Colors.pinkAccent),
+                Icon(Icons.favorite, color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

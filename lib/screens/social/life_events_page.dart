@@ -48,7 +48,7 @@ class _LifeEventsPageState extends State<LifeEventsPage>
   // Header is now handled by FeaturePageV2
 
   Widget _buildLoader() => const Center(
-    child: CircularProgressIndicator(color: Color(0xFFBB52FF), strokeWidth: 2),
+    child: CircularProgressIndicator(strokeWidth: 2),
   );
 
   Widget _buildContent() {
@@ -86,16 +86,16 @@ class _LifeEventsPageState extends State<LifeEventsPage>
           borderRadius: BorderRadius.circular(20),
           gradient: LinearGradient(
             colors: [
-              const Color(0xFFAA00FF).withValues(alpha: 0.2),
-              const Color(0xFFFF4FA8).withValues(alpha: 0.15),
+              Theme.of(context).colorScheme.secondary.withValues(alpha: 0.2),
+              Theme.of(context).colorScheme.primary.withValues(alpha: 0.15),
             ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          border: Border.all(color: const Color(0xFFBB52FF).withValues(alpha: 0.4)),
+          border: Border.all(color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.4)),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFFBB52FF).withValues(alpha: 0.15 + _sparkCtrl.value * 0.08),
+              color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.15 + _sparkCtrl.value * 0.08),
               blurRadius: 24,
             ),
           ],

@@ -172,7 +172,7 @@ class _MemoryBookPageState extends State<MemoryBookPage> {
                   Navigator.pop(ctx);
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.pinkAccent,
+                  backgroundColor: Theme.of(context).colorScheme.primary,
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12)),
                   padding: const EdgeInsets.symmetric(vertical: 14),
@@ -190,7 +190,8 @@ class _MemoryBookPageState extends State<MemoryBookPage> {
 
   Widget _inputField(TextEditingController ctrl, String hint,
           {int lines = 1}) =>
-      Container(
+      Builder(
+        builder: (context) => Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
           color: Colors.white.withValues(alpha: 0.05),
@@ -200,14 +201,14 @@ class _MemoryBookPageState extends State<MemoryBookPage> {
           controller: ctrl,
           maxLines: lines,
           style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
-          cursorColor: Colors.pinkAccent,
+          cursorColor: Theme.of(context).colorScheme.primary,
           decoration: InputDecoration(
               border: InputBorder.none,
               contentPadding: const EdgeInsets.all(12),
               hintText: hint,
               hintStyle: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.24))),
         ),
-      );
+      ));
 
   @override
   Widget build(BuildContext context) {
@@ -228,15 +229,15 @@ class _MemoryBookPageState extends State<MemoryBookPage> {
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.add_photo_alternate_outlined,
-                color: Colors.pinkAccent),
+            icon: Icon(Icons.add_photo_alternate_outlined,
+                color: Theme.of(context).colorScheme.primary),
             onPressed: _showAddDialog,
           ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _showAddDialog,
-        backgroundColor: Colors.pinkAccent,
+        backgroundColor: Theme.of(context).colorScheme.primary,
         icon: const Icon(Icons.add, color: Colors.white),
         label: Text('Memory', style: GoogleFonts.outfit(color: Colors.white)),
       ),
@@ -257,7 +258,7 @@ class _MemoryBookPageState extends State<MemoryBookPage> {
                     TextButton(
                       onPressed: _showAddDialog,
                       child: Text('Add first memory →',
-                          style: GoogleFonts.outfit(color: Colors.pinkAccent)),
+                          style: GoogleFonts.outfit(color: Theme.of(context).colorScheme.primary)),
                     ),
                   ]))
             : GridView.builder(
@@ -322,7 +323,7 @@ class _MemoryBookPageState extends State<MemoryBookPage> {
                         borderRadius: BorderRadius.circular(16),
                         color: Colors.white.withValues(alpha: 0.04),
                         border: Border.all(
-                            color: Colors.pinkAccent.withValues(alpha: 0.2)),
+                            color: Theme.of(ctx).colorScheme.primary.withValues(alpha: 0.2)),
                       ),
                       child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

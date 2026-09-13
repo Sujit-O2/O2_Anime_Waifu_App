@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 class ChatCardsPage extends StatefulWidget {
   const ChatCardsPage({super.key});
@@ -87,14 +88,14 @@ class _ChatCardsPageState extends State<ChatCardsPage>
                     'message': textCtrl.text.trim(),
                     'gradient': template['gradient'],
                     'time': DateTime.now().millisecondsSinceEpoch,
-                    'from': 'Zero Two',
+                    'from': WaifuProfiles.current.name,
                   });
                 });
                 _saveCards();
               }
               Navigator.pop(context);
             },
-            child: const Text('Create', style: TextStyle(color: Color(0xFFFF0057))),
+            child: Text('Create', style: TextStyle(color: Theme.of(context).colorScheme.primary)),
           ),
         ],
       ),

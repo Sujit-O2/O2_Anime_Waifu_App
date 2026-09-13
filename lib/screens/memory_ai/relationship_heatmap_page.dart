@@ -1,6 +1,7 @@
 import 'package:anime_waifu/services/ai_personalization/relationship_heatmap_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class RelationshipHeatmapPage extends StatefulWidget {
   const RelationshipHeatmapPage({super.key});
@@ -37,6 +38,7 @@ class _RelationshipHeatmapPageState extends State<RelationshipHeatmapPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final tokens = context.appTokens;
     final stats = _service.getStatistics();
     final actions = _service.getRecommendedActions();
     final heatmap = _service.getHeatmapData(
@@ -47,7 +49,7 @@ class _RelationshipHeatmapPageState extends State<RelationshipHeatmapPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Relationship Heatmap'),
-        backgroundColor: Colors.pink.shade700,
+        backgroundColor: tokens.glowColor,
         actions: [
           IconButton(
             tooltip: 'Log check-in',
@@ -166,7 +168,7 @@ class _HeatmapGrid extends StatelessWidget {
         return DecoratedBox(
           decoration: BoxDecoration(
             color:
-                Color.lerp(Colors.grey.shade200, Colors.pink.shade600, value),
+                Color.lerp(Colors.grey.shade200, context.appTokens.glowColor, value),
             borderRadius: BorderRadius.circular(6),
           ),
         );
@@ -185,8 +187,8 @@ class _ActionTile extends StatelessWidget {
     return Card(
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: Colors.pink.shade50,
-          child: Icon(Icons.favorite_rounded, color: Colors.pink.shade700),
+          backgroundColor: context.appTokens.glowColor.withValues(alpha: 0.1),
+          child: Icon(Icons.favorite_rounded, color: context.appTokens.glowColor),
         ),
         title: Text(action.title),
         subtitle: Text(action.detail),

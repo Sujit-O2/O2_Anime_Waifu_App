@@ -1,3 +1,4 @@
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/ai_personalization/emotional_memory_service.dart';
 import 'package:flutter/material.dart';
@@ -94,6 +95,7 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final pinnedCount = _memories.where((memory) => memory.pinned).length;
     final highImportance =
         _memories.where((memory) => memory.importance >= 0.75).length;
@@ -213,7 +215,7 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
                               title: 'High Weight',
                               value: '$highImportance',
                               icon: Icons.favorite_rounded,
-                              color: Colors.pinkAccent,
+                              color: Theme.of(context).colorScheme.primary,
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -247,13 +249,13 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
                                   width: 42,
                                   height: 42,
                                   decoration: BoxDecoration(
-                                    color: _emotionColor(memory.emotion)
+                                    color: _emotionColor(memory.emotion, tokens)
                                         .withValues(alpha: 0.18),
                                     borderRadius: BorderRadius.circular(14),
                                   ),
                                   child: Icon(
                                     _emotionIcon(memory.emotion),
-                                    color: _emotionColor(memory.emotion),
+                                    color: _emotionColor(memory.emotion, tokens),
                                   ),
                                 ),
                                 const SizedBox(width: 14),
@@ -269,7 +271,7 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
                                               memory.emotion.label,
                                               style: GoogleFonts.outfit(
                                                 color: _emotionColor(
-                                                    memory.emotion),
+                                                    memory.emotion, tokens),
                                                 fontWeight: FontWeight.w700,
                                               ),
                                             ),
@@ -300,7 +302,7 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
                                           backgroundColor: Colors.white10,
                                           valueColor:
                                               AlwaysStoppedAnimation<Color>(
-                                            _emotionColor(memory.emotion),
+                                            _emotionColor(memory.emotion, tokens),
                                           ),
                                         ),
                                       ),
@@ -371,14 +373,14 @@ class _MemoryTimelinePageState extends State<MemoryTimelinePage> {
     );
   }
 
-  static Color _emotionColor(MemoryEmotion emotion) {
+  static Color _emotionColor(MemoryEmotion emotion, AppDesignTokens tokens) {
     return switch (emotion) {
-      MemoryEmotion.love => Colors.pinkAccent,
+      MemoryEmotion.love => tokens.glowColor,
       MemoryEmotion.happy => Colors.greenAccent,
       MemoryEmotion.sad => V2Theme.secondaryColor,
       MemoryEmotion.angry => Colors.deepOrangeAccent,
       MemoryEmotion.scared => Colors.amberAccent,
-      MemoryEmotion.amused => Colors.purpleAccent,
+      MemoryEmotion.amused => tokens.tertiary,
       MemoryEmotion.neutral => Colors.white.withValues(alpha: 0.54),
     };
   }
