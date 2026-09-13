@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // SHARED PREFERENCES KEYS
@@ -115,12 +116,8 @@ class ApiConfig {
   static const Duration sttTimeout = Duration(seconds: 10);
   static const Duration wakeVerificationTimeout = Duration(seconds: 6);
 
-  // TODO(#31): Move API URLs to .env / remote config — getters read dotenv.env with hardcoded fallback.
-  // Allows overriding per-environment via .env: GROQ_API_URL, GROQ_MODEL, BREVO_API_URL, etc.
   static String get defaultApiUrl => groqChatUrl;
 
-  // #305: single source of truth for Groq endpoints so the host isn't
-  // copy-pasted across 15+ files.
   static String get groqBaseUrl =>
       (dotenv.env['GROQ_API_URL'] ?? 'https://api.groq.com/openai/v1')
           .replaceFirst(RegExp(r'/chat/completions\$'), '');
@@ -137,7 +134,6 @@ class ApiConfig {
   static String get safebooruApiUrl =>
       dotenv.env['SAFEBOORU_API_URL'] ?? 'https://safebooru.org/index.php';
 
-  // Fallback models for retry logic — 120b first as default beast
   static const List<String> fallbackModels = [
     'openai/gpt-oss-120b',
     'openai/gpt-oss-20b',
@@ -157,27 +153,19 @@ class AppLimits {
   static const int maxConversationMessages = 50;
   static const int maxPayloadMessages = 20;
   static const int maxMemoryMessages = 15;
-  static const int maxScheduledMsgCacheSize = 1000; // Clear after this
+  static const int maxScheduledMsgCacheSize = 1000;
 
-  // Achievement thresholds
   static const int achievement100Points = 100;
   static const int achievement500Points = 500;
   static const int achievement1000Points = 1000;
-  static const int achievementPointTolerance = 5; // Allow ±5 points
+  static const int achievementPointTolerance = 5;
 
-  // Wake word
   static const Duration wakeDetectCooldown = Duration(seconds: 4);
 
-// Proactive intervals (seconds)
   static const List<int> proactiveRandomIntervals = [
-    2700, // 45m
-    5400, // 1.5h
-    10800, // 3h
-    18000, // 5h
-    28800, // 8h
+    2700, 5400, 10800, 18000, 28800,
   ];
 
-  // Pagination
   static const int pageSize = 20;
 }
 
@@ -186,14 +174,9 @@ class AppLimits {
 // ═══════════════════════════════════════════════════════════════════════════
 
 class SecurityConfig {
-  // Vault key derived from app identity — stable across years.
-  // Uses a fixed salt + app identity so the key never changes.
-  // IMPORTANT: In production, this should be loaded from secure storage
-  // (Android Keystore / iOS Keychain) or environment variables.
   static String get vaultEncryptionKey =>
       const String.fromEnvironment('VAULT_KEY', defaultValue: 'o2-waifu-stable-vault-sec-v2');
 
-  // Audit events
   static const String auditPinSet = 'pin_set';
   static const String auditPinVerifyFailed = 'pin_verification_failed';
   static const String auditPinVerifyError = 'pin_verification_error';
@@ -208,26 +191,19 @@ class SecurityConfig {
 // ═══════════════════════════════════════════════════════════════════════════
 
 class Defaults {
-  // Configure these in .env — do not hardcode personal emails
   static const String defaultEmail = '';
   static const String defaultSenderEmail = '';
-  // #29: defaultCity is now configurable via SharedPreferences/PrefsCache.
-  // Read with fallback so existing code stays compatible. Use setDefaultCity() to persist.
   static const String _fallbackCity = 'Bhubaneswar';
   static String get defaultCity {
-    // Also respect .env override if provided (DEFAULT_CITY)
     final envCity = dotenv.env['DEFAULT_CITY']?.trim();
     if (envCity != null && envCity.isNotEmpty) return envCity;
     try {
       final stored = PrefsCache.instance.getString(PrefsKeys.defaultCityPrefs);
       if (stored != null && stored.trim().isNotEmpty) return stored.trim();
-    } catch (_) {
-      // PrefsCache not yet initialized or no stored value — fall back
-    }
+    } catch (_) {}
     return _fallbackCity;
   }
 
-  /// Persist user's preferred city for [defaultCity] getter.
   static Future<void> setDefaultCity(String city) async {
     try {
       await PrefsCache.instance.setString(PrefsKeys.defaultCityPrefs, city.trim());
@@ -238,8 +214,8 @@ class Defaults {
   static const String defaultVoiceModel = 'english';
   static const String defaultSttProvider = 'groq';
 
-  static const int defaultIdleDurationSeconds = 600; // 10 min
-  static const int defaultProactiveIntervalSeconds = 1800; // 30 min
+  static const int defaultIdleDurationSeconds = 600;
+  static const int defaultProactiveIntervalSeconds = 1800;
   static const double defaultTtsSpeed = 1.0;
   static const double defaultWallpaperBrightness = 0.5;
 }
@@ -283,32 +259,30 @@ class RegexPatterns {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// ASSET PATHS
+// ASSET PATHS — resolved from the current WaifuProfile
 // ═══════════════════════════════════════════════════════════════════════════
 
-/// Bundled asset paths.
-///
-/// #221: use these constants instead of repeating string literals — a typo in
-/// a literal only shows up at runtime (as a silent `errorBuilder` fallback).
-/// Every path here is registered under `assets/img/` in `pubspec.yaml`.
 class AppAssets {
   const AppAssets._();
 
-  /// Zero Two portrait — used for avatars and hero images.
-  static const String waifuPortrait = 'assets/img/z2s.jpg';
+  /// Current waifu's avatar portrait.
+  static String get waifuPortrait => WaifuProfiles.current.avatar;
 
-  /// Alternate portrait.
-  static const String waifuPortraitAlt = 'assets/img/z12.jpg';
+  /// Current waifu's app icon / launcher icon source.
+  static String get appLogo => WaifuProfiles.current.appIcon;
 
-  /// App logo / icon source.
-  static const String appLogo = 'assets/img/logi.jpg';
+  /// Current waifu's primary background.
+  static String get background => WaifuProfiles.current.backgrounds.isNotEmpty
+      ? WaifuProfiles.current.backgrounds.first
+      : WaifuProfiles.zeroTwo.backgrounds.first;
 
-  /// Default chat/scene backgrounds.
-  static const String background = 'assets/img/bg.jpg';
-  static const String backgroundAlt = 'assets/img/bg2.jpg';
+  /// Current waifu's secondary background.
+  static String get backgroundAlt => WaifuProfiles.current.backgrounds.length > 1
+      ? WaifuProfiles.current.backgrounds[1]
+      : WaifuProfiles.zeroTwo.backgrounds[1];
 
-  /// Notification large icon.
-  static const String notificationIcon = 'assets/img/front.png';
+  /// Current waifu's notification icon.
+  static String get notificationIcon => WaifuProfiles.current.notificationGif;
 }
 
 /// Cached SharedPreferences singleton — avoids repeated disk reads.
@@ -326,7 +300,6 @@ class PrefsCache {
     _prefs ??= await SharedPreferences.getInstance();
     return _prefs!;
   }
-  /// Reset the cached instance (used in tests).
   static void reset() {
     _prefs = null;
   }

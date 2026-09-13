@@ -1,0 +1,125 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:provider/provider.dart';
+
+// ignore_for_file: use_build_context_synchronously
+// context.read<T>() is safe across async gaps (no widget lookup after await
+// that depends on mounted) — we only use it to reach providers.
+
+import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/core/providers/chat_provider.dart';
+import 'package:anime_waifu/core/providers/persona_provider.dart';
+import 'package:anime_waifu/core/providers/settings_provider.dart';
+import 'package:anime_waifu/core/providers/theme_provider.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/services/launcher_icon_service.dart';
+
+/// ─────────────────────────────────────────────────────────────
+/// WaifuProfileApplier — one call re-skins the ENTIRE app.
+///
+/// Call when user picks a waifu (e.g. Rem):
+///   await WaifuProfileApplier.apply(context, 'rem');
+///
+/// What it does:
+///  • persists canonical waifu id → PrefsKeys.selectedPersona
+///  • ThemeProvider.setMode(profile.themeMode)  (full color/theme change)
+///  • clears manual accent override so theme accent shines through
+///  • SettingsProvider.setOutfit(profile.outfit) (chat/outfit pic)
+///  • ChatProvider.selectedPersona + PersonaProvider.setPersona
+///    (prompt + per-waifu chat history isolation)
+/// ─────────────────────────────────────────────────────────────
+class WaifuProfileApplier {
+  const WaifuProfileApplier._();
+
+  static Future<WaifuProfile> apply(
+    BuildContext context,
+    String rawId, {
+    bool clearManualAccent = true,
+  }) async {
+    final profile = WaifuProfiles.getById(rawId);
+
+    // 1. Persist canonical id FIRST so synchronous readers
+    //    (WaifuProfiles.current) flip immediately.
+    try {
+      await PrefsCache.instance.setString(
+        PrefsKeys.selectedPersona,
+        profile.id,
+      );
+    } catch (_) {}
+
+    // 2. Theme — full app recolor. Must be in activeThemeModes or
+    //    ThemeProvider.restore() would reject it on next launch.
+    try {
+      await context.read<ThemeProvider>().setMode(profile.themeMode);
+    } catch (_) {}
+
+    // 3. Accent — drop any manual override so the waifu theme's own
+    //    primary/accent is used. User can still override afterwards
+    //    via Theme Accent page.
+    if (clearManualAccent) {
+      try {
+        await context.read<ThemeProvider>().setAccentColor(null);
+      } catch (_) {}
+    }
+
+    // 4. Outfit / chat image — all pics come from this waifu's folder.
+    try {
+      await context.read<SettingsProvider>().setOutfit(profile.outfit);
+    } catch (_) {}
+
+    // 4b. App icon — clear any custom override so the waifu's built-in icon shows.
+    try {
+      await context.read<SettingsProvider>().clearCustomAppIcon();
+    } catch (_) {}
+
+    // 4c. Native launcher icon + app name — Android only.
+    if (!kIsWeb) {
+      try {
+        await LauncherIconService.switchIcon(profile.id);
+        await LauncherIconService.setAppName(profile.name);
+      } catch (_) {}
+    }
+
+    // 5. Persona + chat identity (prompt + history bucket).
+    try {
+      await context.read<PersonaProvider>().setPersona(profile.personaKey);
+    } catch (_) {}
+    try {
+      context.read<ChatProvider>().selectedPersona = profile.personaKey;
+      try {
+        await PrefsCache.instance.setString(
+          PrefsKeys.selectedPersona,
+          profile.id,
+        );
+      } catch (_) {}
+    } catch (_) {}
+
+    return profile;
+  }
+
+  /// Non-context variant for background isolates / services that can't
+  /// touch Provider. Persists id + outfit path only; UI picks it up on
+  /// next ThemeProvider/SettingsProvider load.
+  static Future<WaifuProfile> applyHeadless(String rawId) async {
+    final profile = WaifuProfiles.getById(rawId);
+    try {
+      await PrefsCache.instance.setString(
+        PrefsKeys.selectedPersona,
+        profile.id,
+      );
+    } catch (_) {}
+    try {
+      await PrefsCache.instance.setString(
+        'flutter.outfit_v1',
+        profile.outfit,
+      );
+    } catch (_) {}
+    try {
+      await PrefsCache.instance.setInt(
+        'app_theme_index',
+        profile.themeMode.index,
+      );
+    } catch (_) {}
+    return profile;
+  }
+}
