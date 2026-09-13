@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// Plugin System v2 — Community-extensible command/API framework with
 /// animated cards, search, and Zero Two context.
@@ -123,6 +124,7 @@ class _PluginSystemPageState extends State<PluginSystemPage>
 
   @override
     Widget build(BuildContext context) {
+      final tokens = Theme.of(context).extension<AppDesignTokens>()!;
       final filtered = _plugins.where((p) {
         if (_searchQuery.isEmpty) return true;
         return (p['name']?.toString() ?? '').toLowerCase().contains(_searchQuery.toLowerCase()) ||
@@ -201,8 +203,8 @@ class _PluginSystemPageState extends State<PluginSystemPage>
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(16),
-                    color: Colors.pinkAccent.withValues(alpha: 0.06),
-                    border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.2)),
+                    color: tokens.glowColor.withValues(alpha: 0.06),
+                    border: Border.all(color: tokens.glowColor.withValues(alpha: 0.2)),
                   ),
                   child: Row(children: [
                     const Text('💕', style: TextStyle(fontSize: 18)),

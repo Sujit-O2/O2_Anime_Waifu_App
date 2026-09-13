@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class KaomojiPickerPage extends StatefulWidget {
   const KaomojiPickerPage({super.key});
@@ -186,6 +187,7 @@ class _KaomojiPickerPageState extends State<KaomojiPickerPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final visible = _visibleKaomojis;
     final categoryChips = <String>[
       'Waifu',
@@ -377,7 +379,7 @@ class _KaomojiPickerPageState extends State<KaomojiPickerPage>
                                           ? Icons.favorite_rounded
                                           : Icons.favorite_border_rounded,
                                       color: isFavorite
-                                          ? Colors.pinkAccent
+                                          ? tokens.glowColor
                                           : Colors.white.withValues(alpha: 0.54),
                                       size: 18,
                                     ),

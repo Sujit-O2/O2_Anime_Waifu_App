@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// Auto Learning v2 — AI adapts behavior based on your feedback patterns
 /// with animated sliders, stats overview, and Zero Two context.
@@ -75,10 +76,11 @@ class _AutoLearningPageState extends State<AutoLearningPage> with TickerProvider
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final labels = {
       'humor': ('😂 Humor', 'How much humor/jokes in responses', Colors.amberAccent),
       'depth': ('🧠 Depth', 'Detailed vs concise answers', Colors.cyanAccent),
-      'emotion': ('💕 Emotion', 'Emotional warmth level', Colors.pinkAccent),
+      'emotion': ('💕 Emotion', 'Emotional warmth level', tokens.glowColor),
       'techTalk': ('💻 Tech Talk', 'Technical/code-heavy responses', Colors.greenAccent),
       'sass': ('😏 Sass Level', 'Playful teasing intensity', Colors.orangeAccent),
       'formality': ('🎩 Formality', 'Formal vs casual tone', Colors.purpleAccent),
@@ -179,7 +181,7 @@ class _AutoLearningPageState extends State<AutoLearningPage> with TickerProvider
                 text: _totalInteractions > 10
                   ? '"I\'m learning so much about you, Darling~ I\'ll become perfect for you~"'
                   : '"I\'m just getting started learning about you~ Be patient with me~"',
-                themeColor: Colors.pinkAccent,
+                themeColor: tokens.glowColor,
               ),
             ),
           ]),

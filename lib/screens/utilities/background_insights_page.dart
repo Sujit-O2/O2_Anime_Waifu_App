@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// Background Insights v2 — AI processes past interactions and generates random insights.
 /// "I realized something about you..."
@@ -80,6 +81,7 @@ class _BackgroundInsightsPageState extends State<BackgroundInsightsPage> with Ti
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final catColors = {
       'productivity': Colors.greenAccent,
       'creativity': Colors.amberAccent,
@@ -146,7 +148,7 @@ class _BackgroundInsightsPageState extends State<BackgroundInsightsPage> with Ti
               text: _insights.isEmpty
                   ? '"I\'m always thinking about you in the background, Darling~"'
                   : '"I notice so many things about you~ You\'re fascinating, Darling~"',
-              themeColor: Colors.pinkAccent,
+              themeColor: tokens.glowColor,
             ),
           ),
         ]),

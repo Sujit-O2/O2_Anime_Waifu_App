@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// Project Generator v2 — Auto-generate project structure with
 /// animated cards, file tree preview, and copy-to-clipboard.
@@ -45,6 +46,7 @@ class _ProjectGeneratorPageState extends State<ProjectGeneratorPage> with Ticker
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: WaifuBackground(
@@ -172,8 +174,8 @@ class _ProjectGeneratorPageState extends State<ProjectGeneratorPage> with Ticker
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
-                  color: Colors.pinkAccent.withValues(alpha: 0.06),
-                  border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.2)),
+                  color: tokens.glowColor.withValues(alpha: 0.06),
+                  border: Border.all(color: tokens.glowColor.withValues(alpha: 0.2)),
                 ),
                 child: Row(children: [
                   const Text('💕', style: TextStyle(fontSize: 18)),

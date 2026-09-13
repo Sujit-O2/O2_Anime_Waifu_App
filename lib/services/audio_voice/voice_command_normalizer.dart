@@ -12,6 +12,8 @@
 /// conversational query filter so normal waifu conversation, questions, roleplay,
 /// affectionate talk, or casual phrases NEVER trigger false positive device actions.
 /// ─────────────────────────────────────────────────────────────────────────────
+import 'package:anime_waifu/models/waifu_profile.dart';
+
 class VoiceCommandNormalizer {
   VoiceCommandNormalizer._();
 
@@ -64,6 +66,7 @@ class VoiceCommandNormalizer {
     }
 
     // 2. Casual greetings & waifu banter that could contain action keywords
+    final currentName = WaifuProfiles.current.name.toLowerCase();
     final casualPhrases = [
       'whatsup',
       'whats up',
@@ -104,6 +107,10 @@ class VoiceCommandNormalizer {
       'good morning zero two',
       'good night darling',
       'good night zero two',
+      'who is $currentName',
+      'what is your name $currentName',
+      'good morning $currentName',
+      'good night $currentName',
     ];
 
     for (final phrase in casualPhrases) {

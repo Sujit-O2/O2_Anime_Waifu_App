@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'dart:async';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/utils/persistent_timer_state.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class CountdownTimerPage extends StatefulWidget {
   const CountdownTimerPage({super.key});
@@ -178,6 +179,7 @@ class _CountdownTimerPageState extends State<CountdownTimerPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Scaffold(
       backgroundColor: V2Theme.surfaceDark,
       body: WaifuBackground(
@@ -258,7 +260,7 @@ class _CountdownTimerPageState extends State<CountdownTimerPage>
                       shape: BoxShape.circle,
                       color: Colors.white.withValues(alpha: 0.04),
                       border: Border.all(
-                          color: (_done ? Colors.pinkAccent : Colors.cyanAccent)
+                          color: (_done ? tokens.glowColor : Colors.cyanAccent)
                               .withValues(alpha: 0.4),
                           width: 2),
                     ),
@@ -270,7 +272,7 @@ class _CountdownTimerPageState extends State<CountdownTimerPage>
                           value: _running || _remaining > 0 ? _progress : 1.0,
                           backgroundColor: Colors.white.withValues(alpha: 0.06),
                           valueColor: AlwaysStoppedAnimation(
-                              _done ? Colors.pinkAccent : Colors.cyanAccent),
+                              _done ? tokens.glowColor : Colors.cyanAccent),
                           strokeWidth: 6,
                         ),
                       ),
@@ -285,14 +287,14 @@ class _CountdownTimerPageState extends State<CountdownTimerPage>
                                         _seconds),
                                 style: GoogleFonts.outfit(
                                     color: _done
-                                        ? Colors.pinkAccent
+                                        ? tokens.glowColor
                                         : Colors.white,
                                     fontSize: 42,
                                     fontWeight: FontWeight.w900)),
                             if (_done)
                               Text('Time\'s up, Darling! 💕',
                                   style: GoogleFonts.outfit(
-                                      color: Colors.pinkAccent, fontSize: 12)),
+                                      color: tokens.glowColor, fontSize: 12)),
                           ]),
                     ]),
                   ),

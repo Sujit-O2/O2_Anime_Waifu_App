@@ -7,6 +7,7 @@ class CustomPersona {
   final String relationship;
   final List<String> traits;
   final String backstory;
+  final String? avatarPath;
 
   CustomPersona({
     required this.id,
@@ -15,6 +16,7 @@ class CustomPersona {
     required this.relationship,
     required this.traits,
     this.backstory = '',
+    this.avatarPath,
   });
 
   Map<String, dynamic> toMap() {
@@ -25,6 +27,7 @@ class CustomPersona {
       'relationship': relationship,
       'traits': traits,
       'backstory': backstory,
+      'avatarPath': avatarPath,
     };
   }
 
@@ -36,6 +39,7 @@ class CustomPersona {
       relationship: map['relationship'] ?? '',
       traits: List<String>.from(map['traits'] ?? []),
       backstory: map['backstory'] ?? '',
+      avatarPath: map['avatarPath'],
     );
   }
 

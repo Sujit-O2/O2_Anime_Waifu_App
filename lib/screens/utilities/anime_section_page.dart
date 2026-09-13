@@ -22,6 +22,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'anime_player_page.dart';
 import 'character_database_page.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// Main Anime browsing page — 4 servers, search, trending, visual effects.
 /// #181: resolved from the DI container instead of using static state.
@@ -509,6 +510,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final isSearching = _searchQuery.trim().isNotEmpty;
     final displayItems = isSearching ? _searchResults : _items;
     final isLoading = isSearching ? _loadingSearch : _loading;
@@ -678,7 +680,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
                           title: 'Watchlist',
                           value: '${_favoriteIds.length}',
                           icon: Icons.favorite_rounded,
-                          color: Colors.pinkAccent,
+                          color: tokens.glowColor,
                         ),
                       ),
                     ],
@@ -879,6 +881,7 @@ class _AnimeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Dismissible(
       key: Key('anime_${anime.id}'),
       direction: DismissDirection.startToEnd,
@@ -890,7 +893,7 @@ class _AnimeTile extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: <Color>[
-              Colors.pinkAccent.withValues(alpha: 0.32),
+              tokens.glowColor.withValues(alpha: 0.32),
               accentColor.withValues(alpha: 0.16),
             ],
           ),
@@ -898,7 +901,7 @@ class _AnimeTile extends StatelessWidget {
         ),
         alignment: Alignment.centerLeft,
         padding: const EdgeInsets.only(left: 16),
-        child: const Icon(Icons.favorite, color: Colors.pinkAccent, size: 28),
+        child: Icon(Icons.favorite, color: tokens.glowColor, size: 28),
       ),
       child: GestureDetector(
         onTap: onTap,
@@ -956,7 +959,7 @@ class _AnimeTile extends StatelessWidget {
                             vertical: 5,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.pinkAccent.withValues(alpha: 0.88),
+                            color: tokens.glowColor.withValues(alpha: 0.88),
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: const Icon(
@@ -1191,6 +1194,7 @@ class _AnimeDetailPageState extends State<_AnimeDetailPage> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final a = widget.anime;
     final accent = _palette.dominant;
 
@@ -1209,7 +1213,7 @@ class _AnimeDetailPageState extends State<_AnimeDetailPage> {
               IconButton(
                 icon: Icon(
                   _isFavorited ? Icons.favorite : Icons.favorite_border,
-                  color: _isFavorited ? Colors.pinkAccent : Colors.white,
+                  color: _isFavorited ? tokens.glowColor : Colors.white,
                 ),
                 onPressed: _toggleFavorite,
               ),
@@ -1589,6 +1593,7 @@ class _DownloadSheetState extends State<_DownloadSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Container(
       padding: const EdgeInsets.all(16),
       constraints:

@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// Geofencing Settings v2 — Location-aware zone management with animated cards,
 /// status indicators, coordinate display, zone previews, and Zero Two context.
@@ -107,6 +108,7 @@ class _GeofencingSettingsPageState extends State<GeofencingSettingsPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return FeaturePageV2(
       title: 'GEOFENCING',
       subtitle: '$_configuredCount/3 zones configured',
@@ -163,14 +165,14 @@ class _GeofencingSettingsPageState extends State<GeofencingSettingsPage>
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
-                      color: Colors.pinkAccent.withValues(alpha: 0.06),
-                      border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.2)),
+                      color: tokens.glowColor.withValues(alpha: 0.06),
+                      border: Border.all(color: tokens.glowColor.withValues(alpha: 0.2)),
                     ),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
                         const Text('💕', style: TextStyle(fontSize: 18)),
                         const SizedBox(width: 8),
-                        Text('Zero Two says:', style: GoogleFonts.outfit(color: Colors.pinkAccent, fontSize: 12, fontWeight: FontWeight.w800)),
+                        Text('Zero Two says:', style: GoogleFonts.outfit(color: tokens.glowColor, fontSize: 12, fontWeight: FontWeight.w800)),
                       ]),
                       const SizedBox(height: 8),
                       Text(
