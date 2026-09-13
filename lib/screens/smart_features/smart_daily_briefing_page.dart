@@ -2,6 +2,7 @@ import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/smart_features/daily_briefing_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
@@ -170,7 +171,7 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
                           fontWeight: FontWeight.w600,
                           fontSize: 15)),
                   const SizedBox(height: 8),
-                  Text('Zero Two is preparing your day~',
+                  Text('${WaifuProfiles.current.name} is preparing your day~',
                       style: GoogleFonts.outfit(
                           color: Colors.white.withValues(alpha: 0.38), fontSize: 12)),
                 ],
@@ -769,7 +770,7 @@ class _SmartDailyBriefingPageState extends State<SmartDailyBriefingPage>
                 child: const Icon(Icons.auto_awesome_rounded, color: Colors.amber, size: 16),
               ),
               const SizedBox(width: 10),
-              Text('Zero Two\'s Tip',
+              Text('${WaifuProfiles.current.name}\'s Tip',
                   style: GoogleFonts.outfit(
                       color: Colors.amber,
                       fontWeight: FontWeight.w700,

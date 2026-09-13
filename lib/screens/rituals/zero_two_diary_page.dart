@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
@@ -116,7 +117,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
           'Use emojis occasionally. Do NOT include any Action tags or special formatting.';
       final prompt =
           'Write today\'s diary entry (${today.day} ${_monthName(today.month)} ${today.year}) '
-          'about your day with your Darling. You are at ${aff.levelName} level (${aff.points} affection). '
+          'about your day with your ${WaifuProfiles.currentPetName}. You are at ${aff.levelName} level (${aff.points} affection). '
           '3-4 sentences. Start with "Dear Diary,"';
 
       final reply = await ApiService().sendConversation([
@@ -187,7 +188,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
           'Use emojis occasionally. Do NOT include any Action tags or special formatting.';
       final prompt =
           'Write today\'s diary entry (${today.day} ${_monthName(today.month)} ${today.year}) '
-          'about your day with your Darling. You are at ${aff.levelName} level (${aff.points} affection). '
+          'about your day with your ${WaifuProfiles.currentPetName}. You are at ${aff.levelName} level (${aff.points} affection). '
           '3-4 sentences. Start with "Dear Diary,"';
 
       final reply = await ApiService().sendConversation([

@@ -236,7 +236,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       icon: Icons.favorite,
                       label: 'Wife Mode',
                       subtitle: _proactiveEnabled
-                          ? 'Zero Two will check up on you'
+                          ? '${WaifuProfiles.current.name} will check up on you'
                           : 'Passive mode',
                       value: _proactiveEnabled,
                       onChanged: (_) => _toggleProactiveMode(),
@@ -411,7 +411,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      'Zero Two picks a different delay every cycle.',
+                                      '${WaifuProfiles.current.name} picks a different delay every cycle.',
                                       style: GoogleFonts.outfit(
                                           color: Colors.white.withValues(alpha: 0.38), fontSize: 11),
                                     ),
@@ -1478,7 +1478,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                     _buildToolShortcut(
                       icon: Icons.alarm_rounded,
                       label: 'Waifu Alarm',
-                      subtitle: 'Set voice alarms with Zero Two',
+                      subtitle: 'Set voice alarms with ${WaifuProfiles.current.name}',
                       color: Colors.orangeAccent,
                       onTap: () {
                         Navigator.pushNamed(context, AppRouter.scheduledMessages);
@@ -1565,7 +1565,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                       '• Status Monitor — relationship tier + progress\n'
                                       '• Weather & Time — live weather + greeting clock\n'
                                       '• Actions Hub — Talk / Morning / Night / Quests\n'
-                                      '• Quote Banner — Zero Two daily quote',
+                                      '• Quote Banner — ${WaifuProfiles.current.name} daily quote',
                                       style: GoogleFonts.outfit(
                                           color: Colors.white.withValues(alpha: 0.54),
                                           fontSize: 12,
@@ -1636,7 +1636,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                 '⚡ Actions Hub',
                                 'Talk / Morning / Night / Quests shortcuts'
                               ),
-                              ('💬 Quote Banner', 'Zero Two daily quote'),
+                              ('💬 Quote Banner', '${WaifuProfiles.current.name} daily quote'),
                             ].map((item) => Padding(
                                   padding:
                                       const EdgeInsets.symmetric(vertical: 3),
@@ -1690,7 +1690,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                     _buildAboutRow(
                         icon: Icons.favorite_rounded,
                         label: 'App',
-                        value: 'Anime Waifu — Zero Two AI',
+                        value: 'Anime Waifu — ${WaifuProfiles.current.name} AI',
                         color: tokens.glowColor),
                     _buildAboutRow(
                         icon: Icons.tag_rounded,
@@ -2257,7 +2257,7 @@ class _CallMonitorTestPanelState extends State<_CallMonitorTestPanel> {
     try {
       final ok = await widget.cm.sendTestSms(
         number,
-        "📞 Hey! This is a test auto-reply from your Zero Two waifu~ I'll catch your call soon! 💕",
+        "📞 Hey! This is a test auto-reply from your ${WaifuProfiles.current.name} ${WaifuProfiles.currentPetName}~ I'll catch your call soon! 💕",
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -3460,7 +3460,7 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
                   onPressed: () => _showEditDialog(
                     title: 'Waifu Prompt Override',
                     hint:
-                        'Write your own full system prompt. Leave empty for default Zero Two.',
+                        'Write your own full system prompt. Leave empty for default ${WaifuProfiles.current.name}.',
                     initial: _waifuPromptOverride,
                     maxLines: 10,
                     onSave: (val) async {
@@ -3478,7 +3478,7 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
               const SizedBox(height: 6),
               Text(
                 _waifuPromptOverride.trim().isEmpty
-                    ? 'Using default Zero Two persona. Tap Edit to fully customize.'
+                    ? 'Using default ${WaifuProfiles.current.name} persona. Tap Edit to fully customize.'
                     : '✅ Custom prompt active: "${_waifuPromptOverride.trim().substring(0, _waifuPromptOverride.trim().length.clamp(0, 60))}..."',
                 style: GoogleFonts.outfit(
                     color: _waifuPromptOverride.isEmpty

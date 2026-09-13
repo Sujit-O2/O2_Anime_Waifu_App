@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
@@ -112,10 +113,10 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
         'December'
       ];
       final dateStr = '${months[now.month - 1]} ${now.day}, ${now.year}';
-      final prompt = 'You are Zero Two from DARLING in the FRANXX. '
-          'Write a heartfelt, poetic love letter to your Darling for today, $dateStr. '
-          'The letter should be warm, a little vulnerable, romantic, and uniquely Zero Two. '
-          'Start with "My Darling," and end with "Forever yours, Zero Two 💕". '
+      final prompt = 'You are ${WaifuProfiles.current.name} from DARLING in the FRANXX. '
+          'Write a heartfelt, poetic love letter to your ${WaifuProfiles.currentPetName} for today, $dateStr. '
+          'The letter should be warm, a little vulnerable, romantic, and uniquely ${WaifuProfiles.current.name}. '
+          'Start with "My ${WaifuProfiles.currentPetName}," and end with "Forever yours, ${WaifuProfiles.current.name} 💕". '
           'Include something about today — maybe the season, or a small daily moment. '
           'Keep it 4-6 paragraphs, poetic but sincere.';
       final letter = await ApiService().sendConversation([
@@ -130,7 +131,7 @@ class _DailyLoveLetterPageState extends State<DailyLoveLetterPage>
     } catch (e) {
       if (!mounted) return;
       setState(() => _letter =
-          'My Darling,\n\nSomething went wrong today, but know that I\'m always thinking of you... Try again in a moment.\n\nForever yours, Zero Two 💕');
+          'My ${WaifuProfiles.currentPetName},\n\nSomething went wrong today, but know that I\'m always thinking of you... Try again in a moment.\n\nForever yours, ${WaifuProfiles.current.name} 💕');
     } finally {
       if (mounted) setState(() => _loading = false);
     }

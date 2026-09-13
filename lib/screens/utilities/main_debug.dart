@@ -491,8 +491,8 @@ extension _MainDebugExtension on _ChatHomePageState {
                       _debugActionBtn('Quick Test Notif', Icons.bolt_rounded,
                           () {
                         final testMessages = [
-                          'Miss me, honey? 💕',
-                          'Darling, come back to me~',
+                          'Miss me, ${WaifuProfiles.currentPetName}? 💕',
+                          '${WaifuProfiles.currentPetName}, come back to me~',
                           'I\'m waiting for you~ 🌸',
                           'Don\'t forget about me, okay? 😤',
                         ];

@@ -1,5 +1,6 @@
 import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
@@ -354,7 +355,7 @@ class _LateNightModePageState extends State<LateNightModePage> {
                       const SizedBox(width: 14),
                       Expanded(
                         child: Text(
-                          'Get some rest, darling. I will still be here when you wake up, and we do not need to rush the night.',
+                          'Get some rest, ${WaifuProfiles.currentPetName}. I will still be here when you wake up, and we do not need to rush the night.',
                           style: GoogleFonts.outfit(
                             color: Colors.white.withValues(alpha: 0.7),
                             height: 1.5,

@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/security/personal_dlp_service.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
@@ -88,7 +89,7 @@ class _PersonalDlpPageState extends State<PersonalDlpPage> {
             const SizedBox(height: 12),
             Text('No leaks found', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 14, fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
-            Text('You\'re safe, Darling ♡', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.4), fontSize: 11)),
+            Text('You\'re safe, ${WaifuProfiles.currentPetName} ♡', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.4), fontSize: 11)),
           ])) : ListView.builder(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), physics: const BouncingScrollPhysics(), itemCount: _findings.length, itemBuilder: (_, i) {
             final f = _findings[i] as dynamic;
             final type = (f as dynamic).type?.toString() ?? f['type']?.toString() ?? 'unknown';
