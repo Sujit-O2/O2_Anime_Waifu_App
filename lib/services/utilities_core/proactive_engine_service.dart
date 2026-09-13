@@ -7,6 +7,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
@@ -84,16 +85,16 @@ class ProactiveEngineService {
     const initSettings = InitializationSettings(android: android, iOS: ios);
     await _notif.initialize(settings: initSettings);
 
-    const AndroidNotificationChannel channel = AndroidNotificationChannel(
-      'zero_two_checkin_v2',
-      'Zero Two Messages',
-      description: 'Proactive messages from Zero Two',
-      importance: Importance.max, // Matching AndroidNotificationDetails
+    final channel = AndroidNotificationChannel(
+      '${WaifuProfiles.current.id}_checkin_v2',
+      '${WaifuProfiles.current.name} Messages',
+      description: 'Proactive messages from ${WaifuProfiles.current.name}',
+      importance: Importance.max,
       playSound: true,
-      sound: RawResourceAndroidNotificationSound('dar'),
+      sound: const RawResourceAndroidNotificationSound('dar'),
       enableVibration: true,
       enableLights: true,
-      ledColor: Color(0xFFFF4FA8), // Using the accent color for LED
+      ledColor: WaifuProfiles.current.accentColor,
     );
 
     await _notif
@@ -243,10 +244,28 @@ class ProactiveEngineService {
   Future<void> _loadLargeIcon() async {
     if (_cachedLargeIcon != null) return;
     try {
-      final ByteData data = await rootBundle.load('assets/img/front.png');
+      ByteData data;
+      try {
+        data = await rootBundle.load(WaifuProfiles.current.avatar);
+      } catch (_) {
+        data = await rootBundle.load(WaifuProfiles.current.avatar);
+      }
       _cachedLargeIcon = data.buffer.asUint8List();
     } catch (e) {
       if (kDebugMode) debugPrint('[ProactiveEngine] Failed to load large icon: $e');
+    }
+  }
+
+  // ── Big picture cache (notification.gif for expanded notification) ────────
+  Uint8List? _cachedBigPicture;
+
+  Future<void> _loadBigPicture() async {
+    if (_cachedBigPicture != null) return;
+    try {
+      final data = await rootBundle.load(WaifuProfiles.current.notificationGif);
+      _cachedBigPicture = data.buffer.asUint8List();
+    } catch (e) {
+      if (kDebugMode) debugPrint('[ProactiveEngine] Failed to load big picture: $e');
     }
   }
 
@@ -265,31 +284,39 @@ class ProactiveEngineService {
     // Push notification (when app is backgrounded)
     if (_notifReady) {
       await _loadLargeIcon();
+      await _loadBigPicture();
 
+      final w = WaifuProfiles.current;
       await _notif.show(
         id: trigger.index,
-        title: 'Zero Two 💕',
+        title: '${w.name} 💕',
         body: msg,
         notificationDetails: NotificationDetails(
           android: AndroidNotificationDetails(
-            'zero_two_checkin_v2',
-            'Zero Two Messages',
-            channelDescription: 'Proactive messages from Zero Two',
+            '${w.id}_checkin_v2',
+            '${w.name} Messages',
+            channelDescription: 'Proactive messages from ${w.name}',
             importance: Importance.max,
             priority: Priority.high,
             playSound: true,
             sound: const RawResourceAndroidNotificationSound('dar'),
             icon: '@drawable/ic_stat_waifu',
-            color: const Color(0xFFFF4FA8),
+            color: w.accentColor,
             largeIcon: _cachedLargeIcon != null ? ByteArrayAndroidBitmap(_cachedLargeIcon!) : null,
             ticker: msg,
-            styleInformation: _cachedLargeIcon != null
+            styleInformation: _cachedBigPicture != null
                 ? BigPictureStyleInformation(
-                    ByteArrayAndroidBitmap(_cachedLargeIcon!),
-                    contentTitle: 'Zero Two 💕',
+                    ByteArrayAndroidBitmap(_cachedBigPicture!),
+                    contentTitle: '${w.name} 💕',
                     summaryText: msg,
                   )
-                : null,
+                : _cachedLargeIcon != null
+                    ? BigPictureStyleInformation(
+                        ByteArrayAndroidBitmap(_cachedLargeIcon!),
+                        contentTitle: '${w.name} 💕',
+                        summaryText: msg,
+                      )
+                    : null,
             vibrationPattern: Int64List.fromList([0, 120, 80, 120, 200, 400]),
             when: DateTime.now().millisecondsSinceEpoch,
             showWhen: true,
