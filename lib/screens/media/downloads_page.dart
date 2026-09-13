@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// Downloads v2 — Offline content manager with storage stats, grid/list toggle,
 /// animated cards, search, and storage visualization.
@@ -106,6 +107,7 @@ class _DownloadsPageState extends State<DownloadsPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final filtered = _filtered;
     return FeaturePageV2(
       title: 'DOWNLOADS',
@@ -202,7 +204,7 @@ class _DownloadsPageState extends State<DownloadsPage>
                 _statCard('📖', '$_mangaCount', 'Manga', Colors.amberAccent),
                 const SizedBox(width: 8),
                 _statCard(
-                    '📦', '${_downloads.length}', 'Total', Colors.pinkAccent),
+                    '📦', '${_downloads.length}', 'Total', tokens.glowColor),
               ]),
             ),
           ),

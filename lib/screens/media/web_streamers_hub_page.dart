@@ -1,3 +1,4 @@
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -44,9 +45,9 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
     await prefs.setString(_filterKey, _filter);
   }
 
-  List<_StreamerSite> get _visibleSites {
+  List<_StreamerSite> _visibleSites(AppDesignTokens tokens) {
     final query = _query.trim().toLowerCase();
-    return _sites.where((site) {
+    return _sites(tokens).where((site) {
       final filterMatches = _filter == 'All' || site.group == _filter;
       final queryMatches = query.isEmpty ||
           site.name.toLowerCase().contains(query) ||
@@ -57,7 +58,8 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
 
   @override
   Widget build(BuildContext context) {
-    final visible = _visibleSites;
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final visible = _visibleSites(tokens);
 
     return Scaffold(
       backgroundColor: V2Theme.surfaceDark,
@@ -178,7 +180,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
                             Expanded(
                               child: StatCard(
                                 title: 'All Sources',
-                                value: '${_sites.length}',
+                                value: '${_sites(tokens).length}',
                                 icon: Icons.hub_rounded,
                                 color: V2Theme.primaryColor,
                               ),
@@ -188,7 +190,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
                               child: StatCard(
                                 title: 'Anime',
                                 value:
-                                    '${_sites.where((site) => site.group == 'Anime').length}',
+                                    '${_sites(tokens).where((site) => site.group == 'Anime').length}',
                                 icon: Icons.movie_filter_rounded,
                                 color: V2Theme.secondaryColor,
                               ),
@@ -201,7 +203,7 @@ class _WebStreamersHubPageState extends State<WebStreamersHubPage> {
                               child: StatCard(
                                 title: 'Adult',
                                 value:
-                                    '${_sites.where((site) => site.group == 'Adult').length}',
+                                    '${_sites(tokens).where((site) => site.group == 'Adult').length}',
                                 icon: Icons.lock_rounded,
                                 color: Colors.orangeAccent,
                               ),
@@ -389,7 +391,7 @@ class _StreamerSite {
   final String group;
 }
 
-const List<_StreamerSite> _sites = <_StreamerSite>[
+List<_StreamerSite> _sites(AppDesignTokens tokens) => <_StreamerSite>[
   _StreamerSite(
     name: 'AnimoTV Slash',
     source: AnimeWebSource.animotvslash,
@@ -491,7 +493,7 @@ const List<_StreamerSite> _sites = <_StreamerSite>[
   _StreamerSite(
     name: 'Hanime',
     source: AnimeWebSource.hanime,
-    color: Colors.pinkAccent,
+    color: tokens.glowColor,
     description: 'Adult browser shortcut inside the same shell.',
     group: 'Adult',
   ),

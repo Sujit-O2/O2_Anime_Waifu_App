@@ -109,7 +109,7 @@ const _toonilyGenres = {
 };
 
 extension _MangaColorExt on MangaSource {
-  Color get color {
+  Color color(AppDesignTokens tokens) {
     switch (this) {
       case MangaSource.dex:
         return const Color(0xFFFF6740);
@@ -118,12 +118,11 @@ extension _MangaColorExt on MangaSource {
       case MangaSource.mangapark:
         return const Color(0xFFAA52FF);
       case MangaSource.nhentai:
-        return Colors.pinkAccent;
+        return tokens.glowColor;
       case MangaSource.manhwa:
-        return const Color(0xFFFF4FA8);
+        return tokens.tertiary;
       default:
-        return const Color(
-            0xFFBB52FF); // Standard theme color for generic scrapers
+        return tokens.tertiary;
     }
   }
 }
@@ -627,6 +626,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
   }
 
   Widget _buildTopSummary(bool compact) {
+    final tokens = context.appTokens;
     if (compact) {
       return Column(
         children: <Widget>[
@@ -683,13 +683,13 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                                 ((_activeItems.length).clamp(0, _pageSize)) / _pageSize,
                             size: _isUltraCompactScreen ? 64 : 72,
                             strokeWidth: _isUltraCompactScreen ? 6 : 7,
-                            foreground: const Color(0xFFBB52FF),
+                            foreground: tokens.tertiary,
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: <Widget>[
                                 Icon(
                                   Icons.menu_book_rounded,
-                                  color: const Color(0xFFBB52FF),
+                                  color: tokens.tertiary,
                                   size: _isUltraCompactScreen ? 16 : 18,
                                 ),
                                 const SizedBox(height: 2),
@@ -764,13 +764,13 @@ class _MangaSectionPageState extends State<MangaSectionPage>
               ProgressRing(
                 progress:
                     ((_activeItems.length).clamp(0, _pageSize)) / _pageSize,
-                foreground: const Color(0xFFBB52FF),
+                foreground: tokens.tertiary,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    const Icon(
+                    Icon(
                       Icons.menu_book_rounded,
-                      color: Color(0xFFBB52FF),
+                      color: tokens.tertiary,
                       size: 28,
                     ),
                     const SizedBox(height: 6),
@@ -805,16 +805,16 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                 title: 'Trending',
                 value: '${_trending.length}',
                 icon: Icons.local_fire_department_rounded,
-                color: const Color(0xFFBB52FF),
+                color: tokens.tertiary,
               ),
             ),
                           const SizedBox(width: 8),
                           Expanded(
-              child: StatCard(
-                title: 'Shelf',
-                value: '${_favoriteIds.length}',
-                icon: Icons.favorite_rounded,
-                color: Colors.pinkAccent,
+                child: StatCard(
+                  title: 'Shelf',
+                  value: '${_favoriteIds.length}',
+                  icon: Icons.favorite_rounded,
+                  color: tokens.glowColor,
               ),
             ),
           ],
@@ -900,7 +900,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                                   child: _sourceTab(
                                       MangaService.sourceDisplayName(src),
                                       src,
-                                      src.color),
+                                      src.color(tokens)),
                                 ))
                             .toList(),
                       ),
@@ -929,7 +929,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                                     child: _sourceTab(
                                         MangaService.sourceDisplayName(src),
                                         src,
-                                        src.color),
+                                        src.color(tokens)),
                                   ))
                               .toList(),
                         ),
@@ -1178,6 +1178,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
 
   List<Widget> _buildGridSlivers(List<MangaItem> items,
       {required String label, bool allowLoadMore = false}) {
+    final tokens = context.appTokens;
     return [
       SliverPadding(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
@@ -1211,7 +1212,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
             child: Padding(
               padding: const EdgeInsets.only(bottom: 24),
               child: _loadingMore
-                  ? const CircularProgressIndicator(color: Color(0xFFBB52FF))
+                  ? CircularProgressIndicator(color: tokens.tertiary)
                   : TextButton.icon(
                       onPressed: _loadMoreTrending,
                       icon: Icon(Icons.expand_more_rounded,
@@ -1226,6 +1227,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
   }
 
   Widget _buildCard(MangaItem manga) {
+    final tokens = context.appTokens;
     final coverUrl = manga.coverUrl;
     final isAdult = manga.contentRating == 'erotica' ||
         manga.contentRating == 'pornographic';
@@ -1268,7 +1270,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                       padding: const EdgeInsets.symmetric(
                           horizontal: 5, vertical: 2),
                       decoration: BoxDecoration(
-                        color: Colors.pinkAccent.shade700,
+                        color: tokens.glowColor,
                         borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text('18+',
@@ -1286,7 +1288,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
                       padding: const EdgeInsets.symmetric(
                           horizontal: 7, vertical: 5),
                       decoration: BoxDecoration(
-                        color: Colors.pinkAccent.withValues(alpha: 0.9),
+                        color: tokens.glowColor.withValues(alpha: 0.9),
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: const Icon(
