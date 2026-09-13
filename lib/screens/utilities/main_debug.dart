@@ -6,6 +6,7 @@ extension _MainDebugExtension on _ChatHomePageState {
 // ── Page: Debug ──────────────────────────────────────────────────────────────
 
   Widget _buildDebugPage() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return SafeArea(
       top: false,
       child: Column(
@@ -114,7 +115,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                     label: 'Wife Mode (Proactive)',
                     status: _proactiveEnabled ? 'Active' : 'Disabled',
                     color:
-                        _proactiveEnabled ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.38),
+                        _proactiveEnabled ? tokens.glowColor : Colors.white.withValues(alpha: 0.38),
                     icon: Icons.favorite,
                     extra:
                         'Mode: ${_proactiveRandomEnabled ? "Random" : "Manual interval ${_proactiveIntervalSeconds}s"}',
@@ -247,7 +248,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                   _debugStatusCard(
                     label: 'AI Persona',
                     status: _selectedPersona,
-                    color: Colors.pinkAccent,
+                    color: tokens.glowColor,
                     icon: Icons.theater_comedy_rounded,
                     extra: 'Affects system prompt greeting + tone',
                   ),
@@ -376,7 +377,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                   _debugStatusCard(
                     label: '⚔️ Quests Service',
                     status: 'Active',
-                    color: Colors.pinkAccent,
+                    color: tokens.glowColor,
                     icon: Icons.flag_circle_outlined,
                     extra:
                         'Total daily quests: ${QuestsService.instance.dailyQuests.length}',
@@ -506,8 +507,8 @@ extension _MainDebugExtension on _ChatHomePageState {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Row(children: [
-                              const Icon(Icons.notifications_active,
-                                  color: Colors.pinkAccent, size: 16),
+                              Icon(Icons.notifications_active,
+                                  color: tokens.glowColor, size: 16),
                               const SizedBox(width: 8),
                               Text('Test notification added!',
                                   style: GoogleFonts.outfit(fontSize: 12)),
@@ -688,7 +689,7 @@ extension _MainDebugExtension on _ChatHomePageState {
                         final t =
                             DateTime.now().add(const Duration(minutes: 1));
                         final result =
-                            await WaifuAlarmService.setAlarm(t, 'Zero Two');
+                            await WaifuAlarmService.setAlarm(t, WaifuProfiles.current.name);
                         if (mounted) {
                           ScaffoldMessenger.of(context)
                               .showSnackBar(SnackBar(content: Text(result)));
@@ -886,7 +887,7 @@ extension _MainDebugExtension on _ChatHomePageState {
           fit: StackFit.expand,
           children: [
             Image.asset(
-              'assets/gif/debug_area.gif',
+              WaifuProfiles.current.debugGif,
               fit: BoxFit.cover,
               filterQuality: FilterQuality.low,
               errorBuilder: (_, _, _) => const SizedBox.shrink(),

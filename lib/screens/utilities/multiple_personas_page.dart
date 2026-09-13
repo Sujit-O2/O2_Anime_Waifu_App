@@ -5,6 +5,8 @@ import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 class MultiplePersonasPage extends StatefulWidget {
   const MultiplePersonasPage({super.key});
@@ -26,74 +28,41 @@ class _Persona {
 }
 
 class _MultiplePersonasPageState extends State<MultiplePersonasPage> {
-  static const _personas = [
-    _Persona(
-      id: 'zerotwo',
-      name: 'Zero Two',
-      emoji: '💕',
-      description: 'The original — bold, loving, and fiercely devoted.',
-      sampleLine: '"My Darling~ I\'d conquer the universe for you! 🌸"',
-      color: Colors.pinkAccent,
-    ),
-    _Persona(
-      id: 'tsundere',
-      name: 'Tsundere Zero Two',
-      emoji: '😤',
-      description: 'Cold on the outside, desperately warm inside.',
-      sampleLine: '"It\'s not like I WANTED to talk to you... but here I am."',
-      color: Colors.redAccent,
-    ),
-    _Persona(
-      id: 'kuudere',
-      name: 'Kuudere Zero Two',
-      emoji: '❄️',
-      description: 'Calm, rational, and quietly caring.',
-      sampleLine:
-          '"Your wellbeing is... important to me. Don\'t overwork yourself."',
-      color: Colors.cyanAccent,
-    ),
-    _Persona(
-      id: 'yandere',
-      name: 'Yandere Zero Two',
-      emoji: '🔪',
-      description: 'Sweetly obsessive. Loves you a dangerous amount.',
-      sampleLine: '"You\'re MINE, Darling. Only mine. Forever~ 🌸🔪"',
-      color: Colors.deepOrangeAccent,
-    ),
-    _Persona(
-      id: 'genki',
-      name: 'Genki Zero Two',
-      emoji: '⚡',
-      description: 'Bubbly, hyper, and exploding with energy.',
-      sampleLine: '"GOOD MORNING DARLING!!! Let\'s do EVERYTHING today!!!! 🎉"',
-      color: Colors.yellowAccent,
-    ),
-    _Persona(
-      id: 'onee',
-      name: 'Big Sis Zero Two',
-      emoji: '🌿',
-      description: 'Nurturing, wise, and gently teasing.',
-      sampleLine: '"Now now, tell your big sis what\'s troubling you~ 🌿"',
-      color: Colors.greenAccent,
-    ),
-    _Persona(
-      id: 'chuuni',
-      name: 'Chuunibyou Zero Two',
-      emoji: '🗡️',
-      description: 'Over-dramatic, speaks in grandiose monologues.',
-      sampleLine: '"My Darkness Flame shall protect you, chosen one!"',
-      color: Colors.deepPurpleAccent,
-    ),
-    _Persona(
-      id: 'comfy',
-      name: 'Cosy Zero Two',
-      emoji: '☕',
-      description: 'Soft, sleepy, just wants to be near you.',
-      sampleLine:
-          '"Come sit with me... let\'s just exist together for a while~ ☕"',
-      color: Colors.brown,
-    ),
-  ];
+  static const _validPersonaIds = ['zerotwo', 'tsundere', 'kuudere', 'yandere', 'genki', 'onee', 'chuuni', 'comfy'];
+
+  static const Map<String, String> _personaEmoji = {
+    'zero_two': '💕',
+    'rem': '💙',
+    'celty': '📱',
+    'mikasa': '🧣',
+  };
+
+  static const Map<String, String> _personaLines = {
+    'zero_two': '"My Darling~ I\'d conquer the universe for you! 🌸"',
+    'rem': '"Rem will always be by your side~ 💙"',
+    'celty': '*types on PDA* "...Let\'s go somewhere together."',
+    'mikasa': '"I\'ll protect you. That\'s all I need to do."',
+  };
+
+  static const Map<String, Color> _personaColors = {
+    'zero_two': Color(0xFFFF1744),
+    'rem': Color(0xFF7DD8FF),
+    'celty': Color(0xFF00E5FF),
+    'mikasa': Color(0xFFFF6D00),
+  };
+
+  static List<_Persona> _personas(AppDesignTokens tokens) =>
+      WaifuProfiles.all.map((profile) {
+        final color = _personaColors[profile.id] ?? tokens.glowColor;
+        return _Persona(
+          id: profile.id,
+          name: profile.name,
+          emoji: _personaEmoji[profile.id] ?? '✨',
+          description: profile.description,
+          sampleLine: _personaLines[profile.id] ?? '',
+          color: color,
+        );
+      }).toList();
 
   String _activeId = 'zerotwo';
   String _preview = '';
@@ -109,7 +78,7 @@ class _MultiplePersonasPageState extends State<MultiplePersonasPage> {
   Future<void> _loadActive() async {
     final prefs = PrefsCache.instance;
     final saved = prefs.getString('active_persona');
-    if (saved != null && _personas.any((p) => p.id == saved)) {
+    if (saved != null && _validPersonaIds.contains(saved)) {
       if (!mounted) return;
       setState(() => _activeId = saved);
     }
@@ -148,8 +117,9 @@ class _MultiplePersonasPageState extends State<MultiplePersonasPage> {
 
   @override
   Widget build(BuildContext context) {
-    final active = _personas.firstWhere((p) => p.id == _activeId,
-        orElse: () => _personas.first);
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final active = _personas(tokens).firstWhere((p) => p.id == _activeId,
+        orElse: () => _personas(tokens).first);
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -222,9 +192,9 @@ class _MultiplePersonasPageState extends State<MultiplePersonasPage> {
                 mainAxisSpacing: 10,
                 crossAxisSpacing: 10,
                 childAspectRatio: 1.4),
-            itemCount: _personas.length,
+            itemCount: _personas(tokens).length,
             itemBuilder: (ctx, i) {
-              final p = _personas[i];
+              final p = _personas(tokens)[i];
               final isActive = p.id == _activeId;
               return GestureDetector(
                 onTap: isActive ? null : () => _activatePersona(p),

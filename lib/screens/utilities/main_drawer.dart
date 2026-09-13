@@ -994,7 +994,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                       children: [
                         // Static cover image to keep drawer motion smooth
                         Image.asset(
-                          'assets/gif/sidebar_top.gif',
+                          WaifuProfiles.current.sidebarTop,
                           fit: BoxFit.cover,
                           filterQuality: FilterQuality.low,
                           errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -1073,13 +1073,13 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                             shaderCallback: (bounds) =>
                                                 LinearGradient(
                                               colors: [
-                                                Colors.white,
-                                                Colors.pink.shade200
+                                                 Colors.white,
+                                                 tokens.glowColor.withValues(alpha: 0.7)
                                               ],
                                               begin: Alignment.topLeft,
                                               end: Alignment.bottomRight,
                                             ).createShader(bounds),
-                                            child: Text('ZERO TWO',
+                                            child: Text(WaifuProfiles.current.aiLabel,
                                                 style: GoogleFonts.outfit(
                                                     color: Colors.white,
                                                     fontSize: 22,
@@ -1434,7 +1434,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                   Icons.favorite_rounded,
                                   '${AffectionService.instance.affection}',
                                   'Love',
-                                  Colors.pinkAccent),
+                                  tokens.glowColor),
                               _statItem(
                                   Icons.local_fire_department_rounded,
                                   '${AffectionService.instance.streakDays}',
@@ -1467,9 +1467,30 @@ extension _MainDrawerExtension on _ChatHomePageState {
                             child: drawerTile(
                                 'My Profile',
                                 Icons.person_rounded,
-                                Colors.pinkAccent,
+                                tokens.glowColor,
                                 () => Navigator.pushNamed(
                                     context, '/editable-profile'))),
+
+                        const SizedBox(height: 4),
+
+                        // ═══ SWITCH COMPANION ═══
+                        _DrawerStaggerItem(
+                            index: 2,
+                            child: drawerTile(
+                                'Switch Companion',
+                                Icons.theater_comedy_rounded,
+                                Colors.cyanAccent,
+                                () async {
+                                  final newId = await Navigator.push<String>(
+                                    context,
+                                    MaterialPageRoute(
+                                        builder: (_) => const CompanionSelectionPage(isStandalone: true)),
+                                  );
+                                  if (newId != null && mounted) {
+                                    _setPersona(newId);
+                                  }
+                                },
+                                badge: WaifuProfiles.current.name)),
 
                         const SizedBox(height: 4),
                         Divider(
@@ -1499,19 +1520,19 @@ extension _MainDrawerExtension on _ChatHomePageState {
                             child: hubAccordion(
                                 'Daily Rituals',
                                 Icons.wb_sunny_rounded,
-                                Colors.pinkAccent,
+                                tokens.glowColor,
                                 [
                                   drawerTile(
                                       'ZT Diary',
                                       Icons.book_outlined,
-                                      Colors.pinkAccent,
+                                      tokens.glowColor,
                                       () => Navigator.pushNamed(
                                           context, '/zero-two-diary'),
                                       badge: 'Daily'),
                                   drawerTile(
                                       'Love Letter',
                                       Icons.mail_outline_rounded,
-                                      Colors.pinkAccent,
+                                      tokens.glowColor,
                                       () => Navigator.pushNamed(
                                           context, '/daily-love-letter')),
                                   drawerTile(
@@ -1678,7 +1699,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                   drawerTile(
                                       'Life Advice',
                                       Icons.psychology_rounded,
-                                      Colors.pinkAccent,
+                                      tokens.glowColor,
                                       () => Navigator.pushNamed(
                                           context, '/life-advice')),
                                   drawerTile(
@@ -1719,7 +1740,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                    drawerTile(
                                        'AI Therapist',
                                        Icons.health_and_safety_rounded,
-                                       Colors.pinkAccent,
+                                       tokens.glowColor,
                                        () => Navigator.pushNamed(
                                            context, AppRouter.aiTherapist),
                                        badge: 'NEW'),
@@ -1781,19 +1802,19 @@ extension _MainDrawerExtension on _ChatHomePageState {
                             child: hubAccordion(
                                 'Anime & Media',
                                 Icons.movie_filter_rounded,
-                                Colors.pinkAccent,
+                                tokens.glowColor,
                                 [
                                   drawerTile(
                                       'Anime Section',
                                       Icons.live_tv_rounded,
-                                      Colors.pinkAccent,
+                                      tokens.glowColor,
                                       () => Navigator.pushNamed(
                                           context, '/anime-section'),
                                       badge: 'HOT'),
                                   drawerTile(
                                       'Manga Reader',
                                       Icons.menu_book_rounded,
-                                      const Color(0xFFBB52FF),
+                                      tokens.tertiary,
                                       () => Navigator.pushNamed(
                                           context, '/manga-section')),
                                   drawerTile(
@@ -1958,7 +1979,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                   drawerTile(
                                       'Emotion Timeline',
                                       Icons.timeline_rounded,
-                                      Colors.pinkAccent,
+                                      tokens.glowColor,
                                       () => Navigator.pushNamed(
                                           context, '/emotion-memory-timeline')),
                                   drawerTile(
@@ -2097,12 +2118,12 @@ extension _MainDrawerExtension on _ChatHomePageState {
                             child: hubAccordion(
                                 'Social & Connect',
                                 Icons.people_rounded,
-                                Colors.pinkAccent,
+                                tokens.glowColor,
                                 [
                                   drawerTile(
                                       'Chat Cards',
                                       Icons.dashboard_rounded,
-                                      Colors.pinkAccent,
+                                      tokens.glowColor,
                                       () => Navigator.pushNamed(
                                           context, AppRouter.chatCards),
                                       badge: 'NEW'),
@@ -2174,7 +2195,7 @@ extension _MainDrawerExtension on _ChatHomePageState {
                                   drawerTile(
                                       'Themes',
                                       Icons.palette_rounded,
-                                      Colors.pinkAccent,
+                                      tokens.glowColor,
                                       () => updateState(() => _navIndex = 4)),
                                   drawerTile(
                                       'Geofence Settings',
@@ -2338,6 +2359,7 @@ class _DrawerStatusFooterState extends State<_DrawerStatusFooter>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return RepaintBoundary(
       child: AnimatedBuilder(
         animation: _glow,
@@ -2349,16 +2371,16 @@ class _DrawerStatusFooterState extends State<_DrawerStatusFooter>
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                  color: const Color(0xFFFF4FA8).withValues(alpha: 0.2)),
+                  color: tokens.glowColor.withValues(alpha: 0.2)),
               gradient: LinearGradient(
                 colors: [
-                  const Color(0xFFFF4FA8).withValues(alpha: 0.06 + 0.03 * t),
-                  const Color(0xFF9B59B6).withValues(alpha: 0.04),
+                  tokens.glowColor.withValues(alpha: 0.06 + 0.03 * t),
+                  tokens.tertiary.withValues(alpha: 0.04),
                 ],
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFFFF4FA8)
+                  color: tokens.glowColor
                       .withValues(alpha: 0.08 + 0.06 * t),
                   blurRadius: 20,
                 ),
@@ -2393,7 +2415,7 @@ class _DrawerStatusFooterState extends State<_DrawerStatusFooter>
                               fontSize: 9,
                               fontWeight: FontWeight.bold,
                               letterSpacing: 2)),
-                      Text('ZERO TWO  002',
+                      Text('${WaifuProfiles.current.aiLabel}  002',
                           style: GoogleFonts.jetBrainsMono(
                               color: Colors.white.withValues(alpha: 0.30),
                               fontSize: 8,
@@ -2403,7 +2425,7 @@ class _DrawerStatusFooterState extends State<_DrawerStatusFooter>
                 ),
                 Text('❤️ MY DARLING',
                     style: GoogleFonts.outfit(
-                        color: const Color(0xFFFF4FA8)
+                        color: tokens.glowColor
                             .withValues(alpha: 0.6 + 0.3 * t),
                         fontSize: 10,
                         fontWeight: FontWeight.w700,

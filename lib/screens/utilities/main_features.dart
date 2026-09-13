@@ -27,7 +27,7 @@ extension _MainFeaturesExtension on _ChatHomePageState {
       buffer.writeln();
 
       for (final msg in _messages) {
-        final role = msg.role == 'user' ? 'You' : 'Zero Two';
+        final role = msg.role == 'user' ? 'You' : WaifuProfiles.current.name;
         final ts =
             '${msg.timestamp.hour.toString().padLeft(2, '0')}:${msg.timestamp.minute.toString().padLeft(2, '0')}';
         buffer.writeln('[$ts] $role:');
@@ -57,7 +57,7 @@ extension _MainFeaturesExtension on _ChatHomePageState {
         return 'Not enough conversation to summarize yet, Darling!';
       }
       final transcript = recent.map((m) {
-        final roleLabel = m.role == 'user' ? 'User' : 'Zero Two';
+        final roleLabel = m.role == 'user' ? 'User' : WaifuProfiles.current.name;
         return '$roleLabel: ${m.content}';
       }).join('\n');
       final summaryPayload = [

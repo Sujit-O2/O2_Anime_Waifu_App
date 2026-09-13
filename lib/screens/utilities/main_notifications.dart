@@ -5,13 +5,14 @@ part of 'package:anime_waifu/main.dart';
 extension _MainNotificationsExtension on _ChatHomePageState {
 // ── Page: Notification History ────────────────────────────────────────────
   Widget _buildNotificationsPage() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Stack(
       children: [
         Positioned.fill(
           child: Opacity(
             opacity: 0.12,
             child: Image.asset(
-              'assets/gif/notification.gif',
+              WaifuProfiles.current.notificationGif,
               fit: BoxFit.cover,
               filterQuality: FilterQuality.low,
               errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -35,14 +36,14 @@ extension _MainNotificationsExtension on _ChatHomePageState {
                         letterSpacing: 2)),
                 const Spacer(),
                 IconButton(
-                  icon: const Icon(Icons.play_circle_outline, color: Colors.pinkAccent, size: 22),
-                  tooltip: 'Zero Two Videos',
+                  icon: Icon(Icons.play_circle_outline, color: tokens.glowColor, size: 22),
+                  tooltip: '${WaifuProfiles.current.name} Videos',
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => Scaffold(
                       backgroundColor: Colors.black,
                       appBar: AppBar(
                         backgroundColor: Colors.black,
-                        title: const Text('Zero Two Episodes', style: TextStyle(color: Colors.white)),
+                        title: Text('${WaifuProfiles.current.name} Episodes', style: const TextStyle(color: Colors.white)),
                         iconTheme: const IconThemeData(color: Colors.white),
                       ),
                       body: _buildComingSoonPage(),
@@ -74,7 +75,7 @@ extension _MainNotificationsExtension on _ChatHomePageState {
                   Icons.notifications_rounded,
                   '${_notifHistory.length}',
                   'Total',
-                  Colors.pinkAccent,
+                  tokens.glowColor,
                 ),
                 const SizedBox(width: 8),
                 _notifStatChip(
@@ -115,7 +116,7 @@ extension _MainNotificationsExtension on _ChatHomePageState {
                       children: [
                         ClipOval(
                           child: Image.asset(
-                            'assets/img/z12.jpg',
+                            WaifuProfiles.current.avatar,
                             width: 72,
                             height: 72,
                             fit: BoxFit.cover,
@@ -176,12 +177,12 @@ extension _MainNotificationsExtension on _ChatHomePageState {
                             children: [
                               Row(
                                 children: [
-                                  const Icon(Icons.favorite,
-                                      color: Colors.pinkAccent, size: 14),
+                                  Icon(Icons.favorite,
+                                      color: tokens.glowColor, size: 14),
                                   const SizedBox(width: 6),
-                                  Text('Zero Two',
+                                  Text(WaifuProfiles.current.name,
                                       style: GoogleFonts.outfit(
-                                          color: Colors.pinkAccent,
+                                          color: tokens.glowColor,
                                           fontSize: 11,
                                           fontWeight: FontWeight.w700)),
                                   const Spacer(),
@@ -248,7 +249,7 @@ extension _MainNotificationsExtension on _ChatHomePageState {
           fit: StackFit.expand,
           children: [
             Image.asset(
-              'assets/gif/notification.gif',
+              WaifuProfiles.current.notificationGif,
               fit: BoxFit.cover,
               filterQuality: FilterQuality.low,
               errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -1071,7 +1072,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
             child: Row(
               children: [
                 Text(
-                  'ZERO TWO EPISODES',
+                   '${WaifuProfiles.current.aiLabel} EPISODES',
                   style: GoogleFonts.outfit(
                     color: Colors.white,
                     fontSize: 16,
@@ -1106,7 +1107,7 @@ class _ZeroTwoEpisodesPlayerState extends State<_ZeroTwoEpisodesPlayer>
                         VideoPlayer(controller)
                       else
                         Image.asset(
-                          'assets/img/bll.jpg',
+                          WaifuProfiles.current.outfit,
                           fit: BoxFit.cover,
                           width: double.infinity,
                           height: double.infinity,

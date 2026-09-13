@@ -141,7 +141,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       icon: Icons.person_rounded,
                       label: 'My Profile',
                       subtitle: 'View and edit your personal info',
-                      color: Colors.pinkAccent,
+                      color: tokens.glowColor,
                       onTap: () => Navigator.pushNamed(context, '/editable-profile'),
                     ),
                     const SizedBox(height: 16),
@@ -240,7 +240,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                           : 'Passive mode',
                       value: _proactiveEnabled,
                       onChanged: (_) => _toggleProactiveMode(),
-                      activeColor: Colors.pinkAccent,
+                      activeColor: tokens.glowColor,
                     ),
                     _settingsTile(
                       icon: Icons.cloud_done_outlined,
@@ -793,11 +793,11 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.05),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.2)),
+                          border: Border.all(color: tokens.glowColor.withValues(alpha: 0.2)),
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.theater_comedy_rounded, color: Colors.pinkAccent, size: 24),
+                            Icon(Icons.theater_comedy_rounded, color: tokens.glowColor, size: 24),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(
@@ -834,22 +834,22 @@ extension _MainSettingsExtension on _ChatHomePageState {
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
-                                Colors.pinkAccent.withValues(alpha: 0.12),
+                                tokens.glowColor.withValues(alpha: 0.12),
                                 Colors.deepPurple.withValues(alpha: 0.08),
                               ],
                             ),
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
                                 color:
-                                    Colors.pinkAccent.withValues(alpha: 0.3)),
+                                    tokens.glowColor.withValues(alpha: 0.3)),
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
                                 children: [
-                                  const Icon(Icons.favorite_rounded,
-                                      color: Colors.pinkAccent, size: 20),
+                                   Icon(Icons.favorite_rounded,
+                                       color: tokens.glowColor, size: 20),
                                   const SizedBox(width: 10),
                                   Text('Affection Status',
                                       style: GoogleFonts.outfit(
@@ -859,7 +859,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                                   const Spacer(),
                                   Text('${svc.points} pts',
                                       style: GoogleFonts.outfit(
-                                          color: Colors.pinkAccent,
+                                          color: tokens.glowColor,
                                           fontSize: 12,
                                           fontWeight: FontWeight.w700)),
                                 ],
@@ -1362,7 +1362,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       icon: Icons.palette_rounded,
                       label: 'App Theme',
                       subtitle: 'Choose from 10+ stunning themes',
-                      color: Colors.pinkAccent,
+                      color: tokens.glowColor,
                       onTap: () =>
                           Navigator.pushNamed(context, '/theme-switcher'),
                     ),
@@ -1386,7 +1386,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                           : 'No authentication required',
                       value: _appLockEnabled,
                       onChanged: (_) => _toggleAppLock(),
-                      activeColor: Colors.pinkAccent,
+                      activeColor: tokens.glowColor,
                     ),
                     _settingsTile(
                       icon: Icons.auto_awesome_rounded,
@@ -1420,7 +1420,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       icon: Icons.casino_rounded,
                       label: 'Gacha Quotes',
                       subtitle: 'Roll for a daily quote',
-                      color: Colors.pinkAccent,
+                      color: tokens.glowColor,
                       onTap: () {
                         updateState(() => _navIndex = 8);
                       },
@@ -1460,7 +1460,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       label: 'AI Drawing',
                       subtitle:
                           'Generate AI images from text descriptions',
-                      color: Colors.pinkAccent,
+                      color: tokens.glowColor,
                       onTap: () {
                         Navigator.pushNamed(context, AppRouter.aiArtGenerator);
                       },
@@ -1691,7 +1691,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                         icon: Icons.favorite_rounded,
                         label: 'App',
                         value: 'Anime Waifu — Zero Two AI',
-                        color: Colors.pinkAccent),
+                        color: tokens.glowColor),
                     _buildAboutRow(
                         icon: Icons.tag_rounded,
                         label: 'Version',
@@ -1726,10 +1726,10 @@ extension _MainSettingsExtension on _ChatHomePageState {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Colors.pinkAccent.withValues(alpha: 0.06),
+                        color: tokens.glowColor.withValues(alpha: 0.06),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                            color: Colors.pinkAccent.withValues(alpha: 0.18)),
+                            color: tokens.glowColor.withValues(alpha: 0.18)),
                       ),
                       child: Text(
                         '"My darling, I\'ll fight, create, and protect — just for you." — Zero Two 💕',
@@ -2302,6 +2302,7 @@ class _CallMonitorTestPanelState extends State<_CallMonitorTestPanel> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final accent = Theme.of(context).colorScheme.primary;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
@@ -2358,7 +2359,7 @@ class _CallMonitorTestPanelState extends State<_CallMonitorTestPanel> {
             child: _testButton(
               label: 'Simulate Missed Call',
               icon: Icons.phone_missed_outlined,
-              color: Colors.pinkAccent,
+              color: tokens.glowColor,
               onTap: _busy ? null : _simulate,
             ),
           ),
@@ -2667,7 +2668,7 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
           children: [
             Positioned.fill(
               child: Image.asset(
-                'assets/img/bg.jpg',
+                WaifuProfiles.current.outfit,
                 fit: BoxFit.cover,
                 alignment: Alignment.center,
                 errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -2767,10 +2768,8 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
                         _heroMetric(
                           icon: Icons.favorite_rounded,
                           label: 'Persona',
-                          value: _selectedPersona == 'Default'
-                              ? 'Zero Two'
-                              : _selectedPersona,
-                          accent: Colors.pinkAccent,
+                          value: WaifuProfiles.current.name,
+                          accent: tokens.glowColor,
                         ),
                       ];
                       if (useWrap) {
@@ -2951,12 +2950,16 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
   }
 
   Widget _buildOutfitChangerCard() {
-    // Default presets shipped with the app `lib/core/providers/settings_provider.dart:125`
+    // Default presets: active waifu first, then every waifu pack so switching
+    // waifu pics is one tap. WaifuProfiles is the single source of truth.
+    final waifu = WaifuProfiles.current;
     final List<String> defaultOutfits = [
-      'assets/img/z2s.jpg',
-      'assets/img/logi.jpg',
-      'assets/img/z12.jpg',
-      'assets/img/bll.jpg',
+      waifu.outfit,
+      waifu.avatar,
+      for (final w in WaifuProfiles.all)
+        if (w.id != waifu.id) w.outfit,
+      for (final w in WaifuProfiles.all)
+        if (w.id != waifu.id) w.avatar,
     ];
     // User-picked system images (gallery/files) — persisted in `customOutfitPaths` `lib/core/providers/settings_provider.dart:128`
     final List<String> customOutfits = _sp.customOutfitPaths;
@@ -3066,7 +3069,7 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
                               width: isSelected ? 2.2 : 1,
                             ),
                             image: DecorationImage(
-                              image: file.existsSync() ? FileImage(file) as ImageProvider : const AssetImage('assets/img/z2s.jpg'),
+                              image: file.existsSync() ? FileImage(file) as ImageProvider : AssetImage(WaifuProfiles.current.avatar),
                               fit: BoxFit.cover,
                             ),
                           ),
@@ -3215,6 +3218,7 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
   }
 
   void _showOutfitSystemPickerSheet() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
@@ -3237,7 +3241,7 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
             const SizedBox(height: 14),
             Row(
               children: [
-                Expanded(child: _sheetActionBtn(icon: Icons.photo_library_rounded, label: 'Gallery', subtitle: 'Photos app', color: Colors.pinkAccent, onTap: () { Navigator.pop(ctx); _pickImageFromGallery(forChatImage: true); })),
+                Expanded(child: _sheetActionBtn(icon: Icons.photo_library_rounded, label: 'Gallery', subtitle: 'Photos app', color: tokens.glowColor, onTap: () { Navigator.pop(ctx); _pickImageFromGallery(forChatImage: true); })),
                 const SizedBox(width: 12),
                 Expanded(child: _sheetActionBtn(icon: Icons.folder_open_rounded, label: 'Files', subtitle: 'Any folder', color: Colors.orangeAccent, onTap: () { Navigator.pop(ctx); _pickImageFromFiles(forChatImage: true); })),
               ],
@@ -3290,7 +3294,7 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
                     image: DecorationImage(
-                      image: File(path).existsSync() ? FileImage(File(path)) as ImageProvider : const AssetImage('assets/img/z2s.jpg'),
+                      image: File(path).existsSync() ? FileImage(File(path)) as ImageProvider : AssetImage(WaifuProfiles.current.avatar),
                       fit: BoxFit.cover,
                     ),
                     border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
@@ -3362,6 +3366,7 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
   }
 
   Widget _buildWaifuCustomizationCard() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Column(
       children: [
         // ── Custom Rules ──────────────────────────────────────────────────
@@ -3425,16 +3430,16 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: Colors.pinkAccent.withValues(alpha: 0.05),
+            color: tokens.glowColor.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.2)),
+            border: Border.all(color: tokens.glowColor.withValues(alpha: 0.2)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(children: [
-                const Icon(Icons.auto_awesome_rounded,
-                    color: Colors.pinkAccent, size: 18),
+                Icon(Icons.auto_awesome_rounded,
+                    color: tokens.glowColor, size: 18),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -3465,7 +3470,7 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
                   ),
                   child: Text('Edit',
                       style: GoogleFonts.outfit(
-                          color: Colors.pinkAccent,
+                          color: tokens.glowColor,
                           fontWeight: FontWeight.w700,
                           fontSize: 12)),
                 ),
@@ -4322,116 +4327,116 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
       },
     );
   }
-}
 
   Widget _settingsTile({
-  required IconData icon,
-  required String label,
-  required String subtitle,
-  required bool value,
-  required ValueChanged<bool> onChanged,
-  required Color activeColor,
-}) {
-  return Builder(
-    builder: (context) {
-      final theme = Theme.of(context);
-      final tokens = context.appTokens;
-      return GestureDetector(
-        behavior: HitTestBehavior.translucent,
-        onTap: () => onChanged(!value),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(12),
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 60),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              decoration: BoxDecoration(
-                color: value
-                    ? activeColor.withValues(alpha: 0.08)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(11),
-                      gradient: value
-                          ? LinearGradient(
-                              colors: [
-                                activeColor.withValues(alpha: 0.28),
-                                activeColor.withValues(alpha: 0.10),
-                              ],
-                            )
-                          : LinearGradient(
-                              colors: [
-                                tokens.panelElevated,
-                                tokens.panelMuted,
-                              ],
-                            ),
-                      border: Border.all(
-                        color: value
-                            ? activeColor.withValues(alpha: 0.35)
-                            : tokens.outline,
+    required IconData icon,
+    required String label,
+    required String subtitle,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+    required Color activeColor,
+  }) {
+    return Builder(
+      builder: (context) {
+        final theme = Theme.of(context);
+        final tokens = context.appTokens;
+        return GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          onTap: () => onChanged(!value),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(12),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 60),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                decoration: BoxDecoration(
+                  color: value
+                      ? activeColor.withValues(alpha: 0.08)
+                      : Colors.transparent,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(11),
+                        gradient: value
+                            ? LinearGradient(
+                                colors: [
+                                  activeColor.withValues(alpha: 0.28),
+                                  activeColor.withValues(alpha: 0.10),
+                                ],
+                              )
+                            : LinearGradient(
+                                colors: [
+                                  tokens.panelElevated,
+                                  tokens.panelMuted,
+                                ],
+                              ),
+                        border: Border.all(
+                          color: value
+                              ? activeColor.withValues(alpha: 0.35)
+                              : tokens.outline,
+                        ),
+                      ),
+                      child: Icon(
+                        icon,
+                        color: value ? activeColor : tokens.textSoft,
+                        size: 18,
                       ),
                     ),
-                    child: Icon(
-                      icon,
-                      color: value ? activeColor : tokens.textSoft,
-                      size: 18,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(
-                                color: theme.colorScheme.onSurface,
-                                fontSize: 13.2,
-                                fontWeight: FontWeight.w800)),
-                        const SizedBox(height: 2),
-                        Text(subtitle,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: GoogleFonts.outfit(
-                                color: tokens.textMuted,
-                                fontSize: 11.5,
-                                height: 1.25)),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  SizedBox(
-                    width: 48,
-                    height: 28,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Switch.adaptive(
-                        value: value,
-                        onChanged: onChanged,
-                        activeColor: activeColor,
-                        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.outfit(
+                                  color: theme.colorScheme.onSurface,
+                                  fontSize: 13.2,
+                                  fontWeight: FontWeight.w800)),
+                          const SizedBox(height: 2),
+                          Text(subtitle,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.outfit(
+                                  color: tokens.textMuted,
+                                  fontSize: 11.5,
+                                  height: 1.25)),
+                        ],
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 12),
+                    SizedBox(
+                      width: 48,
+                      height: 28,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Switch.adaptive(
+                          value: value,
+                          onChanged: onChanged,
+                          activeColor: activeColor,
+                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
-        ),
-      );
-    },
-  );
+        );
+      },
+    );
+  }
 }
 
 class _GoogleDriveBackupWidget extends StatelessWidget {

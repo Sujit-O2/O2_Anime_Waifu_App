@@ -1,8 +1,11 @@
 import 'package:provider/provider.dart';
+import 'dart:io';
 import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/models/companion_presets.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/services/waifu_profile_applier.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/screens/utilities/companion_builder_page.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
@@ -31,8 +34,8 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
 
   void _loadSelected() {
     final prefs = PrefsCache.instance;
-    final id = prefs.getString(PrefsKeys.selectedPersona) ?? 'zero_two';
-    setState(() => _selectedId = id);
+    final raw = prefs.getString(PrefsKeys.selectedPersona) ?? 'zero_two';
+    setState(() => _selectedId = WaifuProfiles.normalize(raw));
     _loadCustomPersonas();
   }
 
@@ -51,11 +54,26 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
 
   void _save() async {
     setState(() => _saving = true);
-    await PrefsCache.instance.setString(PrefsKeys.selectedPersona, _selectedId);
-    
+    // Full re-skin: theme + outfit + avatar + backgrounds + prompt + history.
+    // Selecting Rem → arctic-blue theme + all Rem pics. Selecting Zero Two
+    // → crimson theme + all Zero Two pics. Etc.
+    final normalized = WaifuProfiles.normalize(_selectedId);
+    try {
+      await WaifuProfileApplier.apply(context, normalized);
+    } catch (_) {
+      // Fallback for contexts without providers (e.g. onboarding):
+      // persist at least the id + theme + outfit headlessly.
+      await WaifuProfileApplier.applyHeadless(normalized);
+      try {
+        await PrefsCache.instance.setString(
+            PrefsKeys.selectedPersona, normalized);
+      } catch (_) {}
+    }
+
     if (mounted) {
       try {
-        context.read<ChatProvider>().selectedPersona = _selectedId;
+        context.read<ChatProvider>().selectedPersona =
+            WaifuProfiles.getById(normalized).personaKey;
       } catch (_) {} // Handle if provider not in tree
       
       if (widget.isStandalone) {
@@ -96,7 +114,7 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
                     const SizedBox(height: 16),
                     Text('Custom Companions', style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 8),
-                    ..._customPersonas.map((c) => _buildCard(c.id, c.name, 'Gender: ${c.gender} • Relationship: ${c.relationship}', 'assets/img/z2s.jpg', accent)),
+                    ..._customPersonas.map((c) => _buildCard(c.id, c.name, 'Gender: ${c.gender} • Relationship: ${c.relationship}', c.avatarPath ?? WaifuProfiles.zeroTwo.avatar, accent, isCustom: true)),
                   ],
                   const SizedBox(height: 16),
                   _buildCustomCard(accent),
@@ -135,8 +153,24 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
     );
   }
 
-  Widget _buildCard(String id, String name, String desc, String imgAsset, Color accent) {
+  Widget _buildCard(String id, String name, String desc, String imgAsset, Color accent, {bool isCustom = false}) {
     final sel = _selectedId == id;
+    
+    Widget imageWidget;
+    if (isCustom && !imgAsset.startsWith('assets/')) {
+      imageWidget = Image.file(
+        File(imgAsset),
+        width: 64, height: 64, fit: BoxFit.cover,
+        errorBuilder: (c,e,s) => Container(width: 64, height: 64, color: Colors.grey.withValues(alpha: 0.3), child: const Icon(Icons.person, color: Colors.white54)),
+      );
+    } else {
+      imageWidget = Image.asset(
+        imgAsset,
+        width: 64, height: 64, fit: BoxFit.cover,
+        errorBuilder: (c,e,s) => Container(width: 64, height: 64, color: Colors.grey.withValues(alpha: 0.3), child: const Icon(Icons.person, color: Colors.white54)),
+      );
+    }
+
     return GestureDetector(
       onTap: () => setState(() => _selectedId = id),
       child: Container(
@@ -151,7 +185,7 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: Image.asset(imgAsset, width: 64, height: 64, fit: BoxFit.cover, errorBuilder: (c,e,s) => Container(width: 64, height: 64, color: Colors.grey.withValues(alpha: 0.3), child: const Icon(Icons.person, color: Colors.white54))),
+              child: imageWidget,
             ),
             const SizedBox(width: 16),
             Expanded(

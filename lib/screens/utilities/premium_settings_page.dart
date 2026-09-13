@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// PREMIUM SETTINGS PAGE — Reference Implementation
@@ -73,7 +74,7 @@ class _PremiumSettingsPageState extends State<PremiumSettingsPage> {
                       PremiumListTile(
                         leadingIcon: Icons.mic_rounded,
                         title: 'Wake Word',
-                        subtitle: 'Say "Zero Two" to activate',
+                        subtitle: 'Say "${WaifuProfiles.current.name}" to activate',
                         trailing: Switch(
                           value: _wakeWordEnabled,
                           onChanged: (value) {

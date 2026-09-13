@@ -328,9 +328,10 @@ class _ThemesPageState extends State<ThemesPage> {
   }
 
   void _showCreateThemeDialog() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final nameCtrl = TextEditingController();
     final primaryColorNotifier = ValueNotifier<Color>(Colors.red);
-    final accentColorNotifier = ValueNotifier<Color>(Colors.pink);
+    final accentColorNotifier = ValueNotifier<Color>(tokens.glowColor);
     final backgroundColorNotifier = ValueNotifier<Color>(Colors.black);
     final secondaryColorNotifier = ValueNotifier<Color>(Colors.grey);
 
@@ -446,6 +447,7 @@ class _ThemesPageState extends State<ThemesPage> {
   }
 
   Widget _colorPickerRow(String label, Color color, Function(Color) onChanged) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -459,7 +461,7 @@ class _ThemesPageState extends State<ThemesPage> {
               Colors.green,
               Colors.purple,
               Colors.orange,
-              Colors.pink
+              tokens.glowColor
             ];
             int currentIndex = 0;
             for (int i = 0; i < colors.length; i++) {

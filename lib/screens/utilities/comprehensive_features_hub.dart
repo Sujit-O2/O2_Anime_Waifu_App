@@ -555,7 +555,7 @@ class _ComprehensiveFeaturesHubState extends State<ComprehensiveFeaturesHub> {
                       ],
                     ),
                     backgroundColor: tokens.panelMuted,
-                    selectedColor: category.color,
+                    selectedColor: category.color == Colors.pink ? tokens.glowColor : category.color,
                     onSelected: (_) =>
                         setState(() => _selectedCategory = index),
                   ),
