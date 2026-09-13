@@ -19,7 +19,7 @@ extension _AboutPageExtension on _ChatHomePageState {
       children: [
         Positioned.fill(
           child: Image.asset(
-            WaifuProfiles.current.sidebarBg,
+            WaifuProfiles.current.id == 'zero_two' ? WaifuProfiles.current.sleepGif : WaifuProfiles.current.sidebarBg,
             fit: BoxFit.cover,
             alignment: Alignment.center,
             filterQuality: FilterQuality.low,
@@ -138,7 +138,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                                     _AboutAnimatedItem(
                                       index: 8,
                                       child: _buildSectionTitle(
-                                        'WHAT\'S NEW IN V2.0.2',
+                                        'WHAT\'S NEW IN ${AppConfig.instance.appVersion.toUpperCase()}',
                                       ),
                                     ),
                                     const SizedBox(height: 12),

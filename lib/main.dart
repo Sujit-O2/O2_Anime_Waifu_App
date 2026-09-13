@@ -5386,6 +5386,12 @@ class _ChatHomePageState extends State<ChatHomePage>
       _logoTapCount = 0;
     });
 
+    if (_logoTapCount == 1) {
+      if (mounted) {
+        Navigator.of(context).pushNamed('/editable-profile');
+      }
+    }
+
     if (_logoTapCount >= 5) {
       _logoTapCount = 0;
       _logoTapResetTimer?.cancel();

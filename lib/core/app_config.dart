@@ -12,7 +12,7 @@ class AppConfig {
 
   static final AppConfig instance = AppConfig._();
   
-  String appVersion = 'v2.0.2';
+  String appVersion = 'v19.0.2';
 
   String _read(String key, {String fallback = ''}) {
     return (dotenv.env[key] ?? fallback).replaceAll('"', '').trim();
