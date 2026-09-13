@@ -68,7 +68,6 @@
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
                 <category android:name="android.intent.category.HOME"/>
                 <category android:name="android.intent.category.DEFAULT"/>
             </intent-filter>
@@ -105,24 +104,63 @@
                 <data android:mimeType="image/*" />
             </intent-filter>
         </activity>
-        <!-- Icon switching aliases (only one enabled at a time via code) -->
+        <!-- Per-waifu launcher icon aliases (only one enabled at a time via platform channel) -->
         <activity-alias
-            android:name=".MainActivityOld"
-            android:enabled="false"
-            android:exported="false"
-            android:icon="@mipmap/ic_launcher"
+            android:name=".IconZeroTwo"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_zero_two"
+            android:label="Zero Two"
             android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+                <category android:name="android.intent.category.HOME"/>
+                <category android:name="android.intent.category.DEFAULT"/>
             </intent-filter>
         </activity-alias>
         <activity-alias
-            android:name=".MainActivityNew"
+            android:name=".IconRem"
             android:enabled="false"
-            android:exported="false"
-            android:icon="@mipmap/ic_launcher"
-            android:targetActivity=".MainActivity" />
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_rem"
+            android:label="Rem"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+                <category android:name="android.intent.category.HOME"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconCelty"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_celty"
+            android:label="Celty Sturluson"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+                <category android:name="android.intent.category.HOME"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconMikasa"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_mikasa"
+            android:label="Mikasa Ackerman"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+                <category android:name="android.intent.category.HOME"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity-alias>
         <activity
             android:name=".AssistantShortcutActivity"
             android:exported="true"
