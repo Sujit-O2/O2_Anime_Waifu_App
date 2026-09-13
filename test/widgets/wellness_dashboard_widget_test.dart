@@ -11,11 +11,11 @@ void main() {
     PrefsCache.reset();
     await PrefsCache.ensureInitialized();
     await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: WellnessDashboardWidget())),
+      MaterialApp(home: Scaffold(body: WellnessDashboardWidget())),
     );
     await tester.pump();
 
-    expect(find.text('Wellness'), findsOneWidget);
+    expect(find.text('WELLNESS'), findsOneWidget);
     expect(find.text('Focus'), findsOneWidget);
     expect(find.text('Streak'), findsOneWidget);
     expect(find.text('Mood'), findsOneWidget);
