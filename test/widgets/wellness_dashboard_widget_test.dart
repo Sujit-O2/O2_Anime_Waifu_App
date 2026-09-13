@@ -11,7 +11,7 @@ void main() {
     PrefsCache.reset();
     await PrefsCache.ensureInitialized();
     await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: WellnessDashboardWidget())),
+      const MaterialApp(home: Scaffold(body: WellnessDashboardWidget())),
     );
     await tester.pump();
 
