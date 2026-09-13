@@ -138,8 +138,6 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
       ),
     );
 
-    if (!widget.isStandalone) return content;
-
     return Scaffold(
       body: WaifuBackground(
         opacity: 0.15,
