@@ -115,7 +115,7 @@ class _LauncherShellState extends State<LauncherShell> {
           // Main content — Offstage keeps hidden tabs mounted (for wake word)
           // but does NOT lay them out, preventing layout cascade errors.
           Scaffold(
-            backgroundColor: const Color(0xFF05000A),
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
             body: Stack(
               children: [
                 Offstage(

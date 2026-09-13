@@ -1,5 +1,6 @@
 import 'package:anime_waifu/core/constants.dart';
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class DevConfigSheet extends StatefulWidget {
   final String initialApiKey;
@@ -158,7 +159,7 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
   }
 
   /// Quick-pick model chip row — tap to instantly fill the model field.
-  Widget _modelPicker() {
+  Widget _modelPicker(AppDesignTokens tokens) {
     return AnimatedBuilder(
       animation: _modelController,
       builder: (context, _) {
@@ -181,12 +182,12 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
                   color: selected
-                      ? const Color(0xFFE91E8C).withValues(alpha: 0.85)
+                      ? tokens.glowColor.withValues(alpha: 0.85)
                       : Colors.white.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: selected
-                        ? const Color(0xFFE91E8C)
+                        ? tokens.glowColor
                         : Colors.white.withValues(alpha: 0.18),
                     width: selected ? 1.5 : 1,
                   ),
@@ -213,6 +214,7 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.appTokens;
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
     return Padding(
       padding: EdgeInsets.fromLTRB(16, 16, 16, bottom + 16),
@@ -262,7 +264,7 @@ class _DevConfigSheetState extends State<DevConfigSheet> {
               ),
             ),
             const SizedBox(height: 8),
-            _modelPicker(),
+            _modelPicker(tokens),
             const SizedBox(height: 10),
             TextField(
               controller: _modelController,

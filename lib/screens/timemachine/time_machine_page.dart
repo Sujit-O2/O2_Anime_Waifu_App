@@ -41,7 +41,7 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
       showModalBottomSheet(context: context, backgroundColor: Colors.transparent, builder: (_) => Container(
         margin: const EdgeInsets.all(16),
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(gradient: LinearGradient(colors: [LauncherColors.surface.withValues(alpha: 0.96), const Color(0xFF0A0012).withValues(alpha: 0.98)]), borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.white.withValues(alpha: 0.08))),
+        decoration: BoxDecoration(gradient: LinearGradient(colors: [LauncherColors.surface.withValues(alpha: 0.96), Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.98)]), borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.white.withValues(alpha: 0.08))),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('What changed?', style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
           const SizedBox(height: 12),
@@ -60,7 +60,7 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
   Widget build(BuildContext context) {
     const accent = LauncherColors.secondary;
     return Scaffold(
-      backgroundColor: const Color(0xFF05000A),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         top: false,
         child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [

@@ -51,6 +51,7 @@ import 'package:anime_waifu/widgets/launcher/wellness_dashboard_widget.dart';
 import 'package:anime_waifu/widgets/launcher/expense_tracker_widget.dart';
 import 'package:anime_waifu/widgets/launcher/customizable_dock.dart';
 import 'package:anime_waifu/widgets/launcher/zero_two_companion_widget.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/widgets/launcher/tasks_widget.dart';
 import 'package:anime_waifu/widgets/launcher/countdown_widget.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
@@ -377,7 +378,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                 ).createShader(rect),
                 blendMode: BlendMode.dstIn,
                 child: Image.asset(
-                  'assets/img/z2s.jpg',
+                  WaifuProfiles.current.outfit,
                   height: MediaQuery.of(context).size.height * 0.52,
                   width: double.infinity,
                   fit: BoxFit.cover,
@@ -1132,7 +1133,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
             end: Alignment.bottomRight,
             colors: [
               LauncherColors.surface.withValues(alpha: 0.96),
-              const Color(0xFF0A0012).withValues(alpha: 0.98),
+              Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.98),
             ],
           ),
           borderRadius: BorderRadius.circular(24),
@@ -1180,7 +1181,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
             children: [
               Expanded(child: _BentoTile(icon: Icons.mic_rounded, label: 'Speak', subtitle: 'Voice', color: LauncherColors.accent, onTap: _onOrbLongPress)),
               const SizedBox(width: 12),
-              Expanded(child: _BentoTile(icon: Icons.chat_rounded, label: 'Chat', subtitle: 'Zero Two', color: LauncherColors.secondary, onTap: () => widget.onOpenChat?.call())),
+              Expanded(child: _BentoTile(icon: Icons.chat_rounded, label: 'Chat', subtitle: WaifuProfiles.current.name, color: LauncherColors.secondary, onTap: () => widget.onOpenChat?.call())),
             ],
           ),
           const SizedBox(height: 12),

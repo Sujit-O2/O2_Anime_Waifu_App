@@ -2,6 +2,7 @@ import 'package:anime_waifu/services/creative/art_direction_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class ArtDirectionPage extends StatefulWidget {
   const ArtDirectionPage({super.key});
@@ -65,13 +66,14 @@ class _ArtDirectionPageState extends State<ArtDirectionPage> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.appTokens;
     final projects = _service.getProjects();
     final palettes = _service.getPalettes();
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Art Direction'),
-        backgroundColor: Colors.pink.shade600,
+        backgroundColor: tokens.glowColor,
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -79,7 +81,7 @@ class _ArtDirectionPageState extends State<ArtDirectionPage> {
               padding: const EdgeInsets.all(16),
               children: [
                 Card(
-                  color: Colors.pink.shade50,
+                  color: tokens.glowColor.withValues(alpha: 0.05),
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Text(_service.getArtInsights()),
@@ -181,10 +183,10 @@ class _ArtDirectionPageState extends State<ArtDirectionPage> {
                               width: 36,
                               height: 36,
                               decoration: BoxDecoration(
-                                color: Colors.pink.withValues(alpha: 0.12),
+                                color: tokens.glowColor.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              child: const Icon(Icons.design_services_rounded, color: Colors.pink, size: 18),
+                              child: Icon(Icons.design_services_rounded, color: tokens.glowColor, size: 18),
                             ),
                             const SizedBox(width: 10),
                             Expanded(

@@ -52,7 +52,7 @@ class _LifeSearchPageState extends State<LifeSearchPage> {
   Widget build(BuildContext context) {
     const accent = LauncherColors.cyan;
     return Scaffold(
-      backgroundColor: const Color(0xFF05000A),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         top: false,
         child: Column(

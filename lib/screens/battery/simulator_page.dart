@@ -38,7 +38,7 @@ class _SimulatorPageState extends State<SimulatorPage> {
   Widget build(BuildContext context) {
     const accent = Color(0xFFFFC107);
     return Scaffold(
-      backgroundColor: const Color(0xFF05000A),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         top: false,
         child: Column(children: [
