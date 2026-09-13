@@ -1,6 +1,7 @@
 import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
@@ -11,8 +12,9 @@ class PersonalityEvolutionV2Page extends StatefulWidget {
 }
 
 class _PersonalityEvolutionV2PageState extends State<PersonalityEvolutionV2Page> {
-  static const _accent = Color(0xFFFF4FA8);
   static const _bg = Color(0xFF0F060C);
+  late Color _accent;
+  late Map<String, Color> _traitColors;
 
   final Map<String, double> _traits = {
     'Affection': 0.65,
@@ -36,8 +38,8 @@ class _PersonalityEvolutionV2PageState extends State<PersonalityEvolutionV2Page>
     5: 'Evolved Soulmate',
   };
 
-  static const _traitColors = {
-    'Affection': Color(0xFFFF4FA8),
+  static Map<String, Color> _buildTraitColors(Color glowColor) => {
+    'Affection': glowColor,
     'Playfulness': Color(0xFFFFD700),
     'Seriousness': Color(0xFF79C0FF),
     'Empathy': Color(0xFF4CAF50),
@@ -114,12 +116,15 @@ class _PersonalityEvolutionV2PageState extends State<PersonalityEvolutionV2Page>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    _accent = tokens.glowColor;
+    _traitColors = _buildTraitColors(tokens.glowColor);
     return Scaffold(
       backgroundColor: _bg,
       appBar: AppBar(
         backgroundColor: _bg,
         title: Text('🧬 Personality Evolution', style: GoogleFonts.orbitron(color: _accent, fontWeight: FontWeight.bold)),
-        iconTheme: const IconThemeData(color: _accent),
+        iconTheme: IconThemeData(color: _accent),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -153,7 +158,7 @@ class _PersonalityEvolutionV2PageState extends State<PersonalityEvolutionV2Page>
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(_currentPersona, style: GoogleFonts.orbitron(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
           const SizedBox(height: 4),
-          Text('Evolution Level $_evolutionLevel / 5', style: const TextStyle(color: _accent, fontSize: 12)),
+          Text('Evolution Level $_evolutionLevel / 5', style: TextStyle(color: _accent, fontSize: 12)),
           Text('$_totalInteractions total interactions', style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 11)),
         ])),
       ]),
@@ -164,7 +169,7 @@ class _PersonalityEvolutionV2PageState extends State<PersonalityEvolutionV2Page>
           value: (_totalInteractions % 50) / 50,
           minHeight: 6,
           backgroundColor: Colors.white10,
-          valueColor: const AlwaysStoppedAnimation<Color>(_accent),
+          valueColor: AlwaysStoppedAnimation<Color>(_accent),
         ),
       ),
       const SizedBox(height: 4),
@@ -259,7 +264,7 @@ class _PersonalityEvolutionV2PageState extends State<PersonalityEvolutionV2Page>
         child: Row(children: [
           Text(e['time'] as String, style: TextStyle(color: Colors.white.withValues(alpha: 0.24), fontSize: 10)),
           const SizedBox(width: 8),
-          Text(e['type'] as String, style: const TextStyle(color: _accent, fontSize: 11, fontWeight: FontWeight.bold)),
+          Text(e['type'] as String, style: TextStyle(color: _accent, fontSize: 11, fontWeight: FontWeight.bold)),
           const SizedBox(width: 6),
           Expanded(child: Text('→ ${e['drift']}', style: TextStyle(color: Colors.white.withValues(alpha: 0.38), fontSize: 11))),
         ]),

@@ -9,6 +9,7 @@ import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// Dream Mode v2 — AI-generated dream journal with emotion tracking,
 /// animated starfield, dream categories, save/archive, and ambient effects.
@@ -163,9 +164,10 @@ class _DreamModePageState extends State<DreamModePage>
   }
 
   Color _moodColor(String mood) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     switch (mood) {
       case 'Romantic':
-        return Colors.pinkAccent;
+        return tokens.glowColor;
       case 'Surreal':
         return Colors.deepPurpleAccent;
       case 'Melancholic':
@@ -198,6 +200,7 @@ class _DreamModePageState extends State<DreamModePage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return FeaturePageV2(
       title: 'DREAM MODE',
       subtitle: '${_dreams.length} dreams recorded • $_savedCount saved',
@@ -246,7 +249,7 @@ class _DreamModePageState extends State<DreamModePage>
                     '📌', '$_savedCount', 'Saved', Colors.amberAccent),
                 const SizedBox(width: 8),
                 _statCard(
-                    '✨', '+${_dreams.length * 3}', 'XP', Colors.pinkAccent),
+                    '✨', '+${_dreams.length * 3}', 'XP', tokens.glowColor),
               ]),
             ),
             const SizedBox(height: 16),

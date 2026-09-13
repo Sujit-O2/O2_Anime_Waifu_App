@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 
 class AnimatedSplashScreen extends StatefulWidget {
@@ -173,7 +174,7 @@ Future<void>.delayed(const Duration(milliseconds: 2800), () {
                         ),
                         child: ClipOval(
                           child: Image.asset(
-                            'assets/gif/add_incircular_mode_app_oppening style.gif',
+                            WaifuProfiles.current.greetingGif,
                             fit: BoxFit.cover,
                             filterQuality: FilterQuality.low,
                             errorBuilder: (_, _, _) => const SizedBox.shrink(),
@@ -230,8 +231,8 @@ Future<void>.delayed(const Duration(milliseconds: 2800), () {
                     SizedBox(
                       width: 56,
                       height: 56,
-                      child: Image.asset(
-                        'assets/gif/add_incircular_mode_app_oppening style.gif',
+                        child: Image.asset(
+                          WaifuProfiles.current.greetingGif,
                         fit: BoxFit.cover,
                         filterQuality: FilterQuality.low,
                         errorBuilder: (_, _, _) => const SizedBox.shrink(),

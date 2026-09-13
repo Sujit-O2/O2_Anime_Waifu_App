@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'dart:convert';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// A yearly calendar view showing scheduled messages, special dates, and events.
 class ZeroTwoCalendarPage extends StatefulWidget {
@@ -59,6 +60,7 @@ class _ZeroTwoCalendarPageState extends State<ZeroTwoCalendarPage> {
   }
 
   void _addEvent() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final titleCtrl = TextEditingController();
     showDialog(
       context: context,
@@ -76,11 +78,11 @@ class _ZeroTwoCalendarPageState extends State<ZeroTwoCalendarPage> {
             hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.38)),
             enabledBorder: OutlineInputBorder(
               borderSide:
-                  BorderSide(color: Colors.pinkAccent.withValues(alpha: 0.4)),
+                  BorderSide(color: tokens.glowColor.withValues(alpha: 0.4)),
               borderRadius: BorderRadius.circular(10),
             ),
             focusedBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: Colors.pinkAccent),
+              borderSide: BorderSide(color: tokens.glowColor),
               borderRadius: BorderRadius.circular(10),
             ),
           ),
@@ -92,7 +94,7 @@ class _ZeroTwoCalendarPageState extends State<ZeroTwoCalendarPage> {
                 style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54))),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.pinkAccent),
+            style: ElevatedButton.styleFrom(backgroundColor: tokens.glowColor),
             onPressed: () async {
               if (titleCtrl.text.trim().isNotEmpty) {
                 setState(() {
@@ -116,6 +118,7 @@ class _ZeroTwoCalendarPageState extends State<ZeroTwoCalendarPage> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final daysInMonth =
         DateTime(_selectedMonth.year, _selectedMonth.month + 1, 0).day;
     final firstWeekday =
@@ -130,7 +133,7 @@ class _ZeroTwoCalendarPageState extends State<ZeroTwoCalendarPage> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       floatingActionButton: FloatingActionButton(
-        backgroundColor: Colors.pinkAccent,
+        backgroundColor: tokens.glowColor,
         onPressed: _addEvent,
         child: const Icon(Icons.add_rounded, color: Colors.white),
       ),
@@ -156,7 +159,7 @@ class _ZeroTwoCalendarPageState extends State<ZeroTwoCalendarPage> {
             }),
             child: Text('Today',
                 style: GoogleFonts.outfit(
-                    color: Colors.pinkAccent, fontWeight: FontWeight.w600)),
+                    color: tokens.glowColor, fontWeight: FontWeight.w600)),
           ),
         ],
       ),
@@ -243,13 +246,13 @@ class _ZeroTwoCalendarPageState extends State<ZeroTwoCalendarPage> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: isSelected
-                        ? Colors.pinkAccent
+                        ? tokens.glowColor
                         : isToday
-                            ? Colors.pinkAccent.withValues(alpha: 0.2)
+                            ? tokens.glowColor.withValues(alpha: 0.2)
                             : Colors.transparent,
                     border: isToday && !isSelected
                         ? Border.all(
-                            color: Colors.pinkAccent.withValues(alpha: 0.6))
+                            color: tokens.glowColor.withValues(alpha: 0.6))
                         : null,
                   ),
                   child: Stack(
@@ -271,7 +274,7 @@ class _ZeroTwoCalendarPageState extends State<ZeroTwoCalendarPage> {
                             height: 4,
                             decoration: BoxDecoration(
                               color:
-                                  isSelected ? Colors.white : Colors.pinkAccent,
+                                  isSelected ? Colors.white : tokens.glowColor,
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -360,13 +363,14 @@ class _EventTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.pinkAccent.withValues(alpha: 0.1),
+        color: tokens.glowColor.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.25)),
+        border: Border.all(color: tokens.glowColor.withValues(alpha: 0.25)),
       ),
       child: Row(children: [
         Text(event.emoji, style: const TextStyle(fontSize: 20)),

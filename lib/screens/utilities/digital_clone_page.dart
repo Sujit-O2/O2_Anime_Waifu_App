@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// Digital Clone — AI learns YOUR typing style, decisions & habits.
 /// Ask "What would I do?" and the AI answers like YOU.
@@ -112,6 +113,7 @@ class _DigitalClonePageState extends State<DigitalClonePage> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
@@ -148,7 +150,7 @@ class _DigitalClonePageState extends State<DigitalClonePage> {
                 Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
                   _miniStat('Typing Style', _samples.length >= 3 ? '✅ Learned' : '⏳ Learning', Colors.greenAccent),
                   _miniStat('Decisions', _samples.length >= 5 ? '✅ Learned' : '⏳ Learning', Colors.amberAccent),
-                  _miniStat('Habits', _samples.length >= 8 ? '✅ Learned' : '⏳ Learning', Colors.pinkAccent),
+                  _miniStat('Habits', _samples.length >= 8 ? '✅ Learned' : '⏳ Learning', tokens.glowColor),
                 ]),
               ],
             ),

@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart' show kDebugMode, visibleForTesting;
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 
@@ -70,7 +71,7 @@ class EmailService {
 
   String get _senderName {
     if (_senderNameOverride.isNotEmpty) return _senderNameOverride;
-    return dotenv.env['SENDER_NAME'] ?? 'Zero Two';
+    return dotenv.env['SENDER_NAME'] ?? WaifuProfiles.current.name;
   }
 
   // ── Configured checks ───────────────────────────────────────────────────

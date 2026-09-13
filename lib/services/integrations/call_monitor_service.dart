@@ -1,4 +1,3 @@
-import 'package:anime_waifu/services/prefs_cache.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'dart:async';
 import 'dart:convert';

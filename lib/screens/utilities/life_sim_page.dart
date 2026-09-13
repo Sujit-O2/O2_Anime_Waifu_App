@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/ai_personalization/simulated_life_loop.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// Life Simulation 2.0 — Watch waifu's daily life unfold in real-time.
 /// She sleeps, wakes, eats, studies, and has random events (mood swings, jealousy).
@@ -68,6 +70,7 @@ class _LifeSimPageState extends State<LifeSimPage> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
@@ -95,16 +98,16 @@ class _LifeSimPageState extends State<LifeSimPage> {
               borderRadius: BorderRadius.circular(24),
               gradient: LinearGradient(
                 colors: [
-                  Colors.pinkAccent.withValues(alpha: 0.15),
+                  tokens.glowColor.withValues(alpha: 0.15),
                   Colors.deepPurple.withValues(alpha: 0.1),
                 ],
               ),
-              border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.3)),
+              border: Border.all(color: tokens.glowColor.withValues(alpha: 0.3)),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
               Text(_avatarEmoji, style: const TextStyle(fontSize: 64)),
               const SizedBox(height: 12),
-              Text('Zero Two', style: GoogleFonts.outfit(
+              Text(WaifuProfiles.current.name, style: GoogleFonts.outfit(
                   color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900)),
               const SizedBox(height: 4),
               Text(_currentActivity, style: GoogleFonts.outfit(
@@ -114,7 +117,7 @@ class _LifeSimPageState extends State<LifeSimPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  _statPill('Mood', _moodText, Colors.pinkAccent),
+                  _statPill('Mood', _moodText, tokens.glowColor),
                   _statPill('Energy', '${_life.energy}%', Colors.cyanAccent),
                   _statPill('State', _life.current.name, Colors.amberAccent),
                 ],

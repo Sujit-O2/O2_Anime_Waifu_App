@@ -181,6 +181,133 @@ class FirestoreService {
     }
   }
 
+  // ─────────────────────────────────────────────────────────────────────────
+  // PERSONA DATA MANAGEMENT
+  // ─────────────────────────────────────────────────────────────────────────
+
+  /// Delete ALL data for a specific persona (chat history + local cache).
+  Future<void> deletePersonaData(String personaId) async {
+    await init();
+    try {
+      // Delete cloud chat history for this persona
+      await _doc('chats_$personaId').delete();
+      // Delete local cache for this persona
+      try {
+        final prefs = PrefsCache.instance;
+        await prefs.remove('local_chat_cache_v1_$personaId');
+      } catch (_) {}
+      AppLogger.debug('General', 'Deleted persona data: $personaId');
+    } catch (e) {
+      AppLogger.debug('General', 'deletePersonaData: $e');
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // CUSTOM PERSONA CLOUD SYNC
+  // ─────────────────────────────────────────────────────────────────────────
+
+  /// Save a custom persona to Firestore under `custom_personas/{uid}`.
+  Future<void> saveCustomPersona(Map<String, dynamic> persona) async {
+    await init();
+    try {
+      await _doc('custom_personas').set({
+        'personas': FieldValue.arrayUnion([persona]),
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    } catch (e) {
+      AppLogger.debug('General', 'saveCustomPersona: $e');
+    }
+  }
+
+  /// Load all custom personas from Firestore.
+  Future<List<Map<String, dynamic>>> loadCustomPersonas() async {
+    await init();
+    try {
+      final snap = await _doc('custom_personas').get();
+      if (snap.exists) {
+        final data = snap.data() as Map<String, dynamic>?;
+        final list = data?['personas'] as List<dynamic>?;
+        if (list != null) {
+          return list
+              .map((e) => Map<String, dynamic>.from(e as Map))
+              .toList();
+        }
+      }
+    } catch (e) {
+      AppLogger.debug('General', 'loadCustomPersonas: $e');
+    }
+    return [];
+  }
+
+  /// Delete a custom persona from Firestore by id.
+  Future<void> deleteCustomPersona(String personaId) async {
+    await init();
+    try {
+      final current = await loadCustomPersonas();
+      final updated = current.where((p) => p['id'] != personaId).toList();
+      await _doc('custom_personas').set({
+        'personas': updated,
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+      // Also delete persona-specific data (chat history)
+      await deletePersonaData(personaId);
+    } catch (e) {
+      AppLogger.debug('General', 'deleteCustomPersona: $e');
+    }
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────
+  // LEGACY CHAT MIGRATION
+  // ─────────────────────────────────────────────────────────────────────────
+
+  /// Migrate legacy `chats/{uid}` (no personaId) to `chats_{personaId}/{uid}`.
+  /// Called once on app startup. Safe to call multiple times (idempotent).
+  Future<void> migrateLegacyChats(String defaultPersonaId) async {
+    await init();
+    try {
+      // Check if legacy doc exists
+      final legacySnap = await _db
+          .collection('chats')
+          .doc(FirebaseAuth.instance.currentUser?.uid ?? '')
+          .get();
+      if (!legacySnap.exists) return;
+
+      final data = legacySnap.data();
+      final messages = data?['messages'] as List<dynamic>?;
+      if (messages == null || messages.isEmpty) return;
+
+      // Check if already migrated (target doc exists)
+      final targetSnap = await _doc('chats_$defaultPersonaId').get();
+      if (targetSnap.exists) {
+        // Already migrated — delete legacy
+        await _db
+            .collection('chats')
+            .doc(FirebaseAuth.instance.currentUser?.uid ?? '')
+            .delete();
+        return;
+      }
+
+      // Copy legacy messages to persona-specific doc
+      await _doc('chats_$defaultPersonaId').set({
+        'updatedAt': FieldValue.serverTimestamp(),
+        'messages': messages,
+        'totalMessages': messages.length,
+        'migratedFrom': 'legacy',
+      });
+
+      // Delete legacy doc
+      await _db
+          .collection('chats')
+          .doc(FirebaseAuth.instance.currentUser?.uid ?? '')
+          .delete();
+
+      AppLogger.debug('General',
+          'Migrated legacy chats to chats_$defaultPersonaId (${messages.length} messages)');
+    } catch (e) {
+      AppLogger.debug('General', 'migrateLegacyChats: $e');
+    }
+  }
+
   /// Delete specific messages by their IDs, then re-save remaining to cloud.
   Future<void> deleteMessages(
       List<ChatMessage> allMessages, Set<String> idsToDelete, {String? personaId}) async {

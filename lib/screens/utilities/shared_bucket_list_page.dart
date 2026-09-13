@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class SharedBucketListPage extends StatefulWidget {
   const SharedBucketListPage({super.key});
@@ -96,6 +97,7 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final done = _items.where((e) => e['done'] == true).length;
     final total = _items.length;
 
@@ -115,7 +117,7 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
                   style: GoogleFonts.outfit(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
               const Spacer(),
               Text('$done/$total',
-                  style: GoogleFonts.outfit(color: Colors.pinkAccent, fontSize: 16, fontWeight: FontWeight.w700)),
+                  style: GoogleFonts.outfit(color: tokens.glowColor, fontSize: 16, fontWeight: FontWeight.w700)),
             ]),
           ),
           if (total > 0)
@@ -126,7 +128,7 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
                 child: LinearProgressIndicator(
                   value: total == 0 ? 0 : done / total,
                   backgroundColor: Colors.white12,
-                  valueColor: const AlwaysStoppedAnimation(Colors.pinkAccent),
+                  valueColor: AlwaysStoppedAnimation(tokens.glowColor),
                   minHeight: 6,
                 ),
               ),
@@ -168,7 +170,7 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
           const SizedBox(height: 8),
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator(color: Colors.pinkAccent))
+                ? Center(child: CircularProgressIndicator(color: tokens.glowColor))
                 : _items.isEmpty
                     ? ListView(
                         padding: const EdgeInsets.all(16),
@@ -184,7 +186,7 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
                                   decoration: BoxDecoration(
                                     color: Colors.white.withValues(alpha: 0.05),
                                     borderRadius: BorderRadius.circular(14),
-                                    border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.2)),
+                                    border: Border.all(color: tokens.glowColor.withValues(alpha: 0.2)),
                                   ),
                                   child: Text(s,
                                       style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.7), fontSize: 14)),
@@ -218,12 +220,12 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
                                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                                 decoration: BoxDecoration(
                                   color: isDone
-                                      ? Colors.pinkAccent.withValues(alpha: 0.1)
+                                      ? tokens.glowColor.withValues(alpha: 0.1)
                                       : Colors.white.withValues(alpha: 0.05),
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
                                       color: isDone
-                                          ? Colors.pinkAccent.withValues(alpha: 0.4)
+                                          ? tokens.glowColor.withValues(alpha: 0.4)
                                           : Colors.white12),
                                 ),
                                 child: Row(children: [
@@ -232,9 +234,9 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
                                     width: 24, height: 24,
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
-                                      color: isDone ? Colors.pinkAccent : Colors.transparent,
+                                      color: isDone ? tokens.glowColor : Colors.transparent,
                                       border: Border.all(
-                                          color: isDone ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.38),
+                                          color: isDone ? tokens.glowColor : Colors.white.withValues(alpha: 0.38),
                                           width: 2),
                                     ),
                                     child: isDone
