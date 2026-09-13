@@ -8,6 +8,7 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/security_privacy/secure_encryption_service.dart';
+import 'package:anime_waifu/services/database_storage/local_cache_service.dart';
 
 /// Single cloud-storage service. All per-user data lives here.
 /// Collections:
@@ -116,6 +117,20 @@ class FirestoreService {
     _isSaving = true;
     try {
       await init();
+      
+      // Auto-authenticate if user is not signed in
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        AppLogger.debug('Firestore', 'No user signed in for save, attempting anonymous auth...');
+        try {
+          await FirebaseAuth.instance.signInAnonymously();
+          AppLogger.debug('Firestore', 'Anonymous sign-in successful for save');
+        } catch (authError) {
+          AppLogger.debug('Firestore', 'Anonymous auth failed on save: $authError');
+          return; // Don't save if auth fails
+        }
+      }
+      
       final docName = personaId != null ? 'chats_$personaId' : 'chats';
       const chunkSize = 500;
       final jsonMessages = messages.map((m) => m.toJson()).toList();
@@ -130,6 +145,7 @@ class FirestoreService {
         'messages': recentChunk,
         'totalMessages': jsonMessages.length,
       });
+      AppLogger.debug('Firestore', 'Saved ${recentChunk.length} messages to $docName');
     } catch (e) {
       AppLogger.debug('General', 'saveChatHistory: $e');
     } finally {
@@ -153,18 +169,33 @@ class FirestoreService {
   Future<List<ChatMessage>> loadChatHistory({String? personaId}) async {
     await init();
     try {
+      // Auto-authenticate if user is not signed in
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        AppLogger.debug('Firestore', 'No user signed in, attempting anonymous auth...');
+        try {
+          await FirebaseAuth.instance.signInAnonymously();
+          AppLogger.debug('Firestore', 'Anonymous sign-in successful');
+        } catch (authError) {
+          AppLogger.debug('Firestore', 'Anonymous auth failed: $authError');
+          return []; // Return empty if auth fails
+        }
+      }
+      
       final docName = personaId != null ? 'chats_$personaId' : 'chats';
       final snap = await _doc(docName).get();
       if (snap.exists) {
         final data = snap.data() as Map<String, dynamic>?;
         final msgs = data?['messages'] as List<dynamic>?;
         if (msgs != null) {
+          AppLogger.debug('Firestore', 'Loaded ${msgs.length} messages from $docName');
           return msgs
               .map((e) => Map<String, dynamic>.from(e as Map))
               .map(ChatMessage.fromJson)
               .toList();
         }
       }
+      AppLogger.debug('Firestore', 'No data found in $docName');
     } catch (e) {
       AppLogger.debug('General', 'loadChatHistory: $e');
     }
@@ -176,6 +207,9 @@ class FirestoreService {
     try {
       final docName = personaId != null ? 'chats_$personaId' : 'chats';
       await _doc(docName).delete();
+      // Also clear local cache to stay in sync
+      await LocalCacheService.clear(personaId: personaId);
+      AppLogger.debug('Firestore', 'Cleared chat history and local cache for $docName');
     } catch (e) {
       AppLogger.debug('General', 'clearChatHistory: $e');
     }

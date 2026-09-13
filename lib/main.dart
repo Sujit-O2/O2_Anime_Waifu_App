@@ -2163,6 +2163,13 @@ class _ChatHomePageState extends State<ChatHomePage>
             AppLogger.debug('Startup', 'Failed to load custom personas from Firestore: $e');
         }
 
+        // CRITICAL: Load persona BEFORE loading memory so we load the correct profile's chat history
+        final prefs = PrefsCache.instance;
+        final personaRaw = prefs.getString(_personaPrefKey) ?? 'Default';
+        final persona = WaifuProfiles.getById(personaRaw).personaKey;
+        _cp.selectedPersona = persona;
+        if (kDebugMode) AppLogger.debug('Startup', 'Loaded persona: $persona');
+
         await _loadMemory(); // Load history early so it's ready when services start
 
         // Keep startup deterministic: config first, then wake engine.
@@ -3587,6 +3594,12 @@ class _ChatHomePageState extends State<ChatHomePage>
     final start = all.length > 500 ? all.length - 500 : 0;
     final messagesToSave = all.skip(start).toList();
     
+    if (kDebugMode) {
+      AppLogger.debug('Memory', '=== SAVING CHAT HISTORY ===');
+      AppLogger.debug('Memory', 'Selected Persona: $_selectedPersona');
+      AppLogger.debug('Memory', 'Saving ${messagesToSave.length} messages to: chats_$_selectedPersona');
+    }
+    
     // Always persist to local cache immediately
     unawaited(LocalCacheService.saveMessages(messagesToSave, personaId: _selectedPersona));
     
@@ -3603,14 +3616,27 @@ class _ChatHomePageState extends State<ChatHomePage>
     _messages.clear();
     _pastMessages.clear();
 
+    if (kDebugMode) {
+      AppLogger.debug('Memory', '=== LOADING CHAT HISTORY ===');
+      AppLogger.debug('Memory', 'Selected Persona: $_selectedPersona');
+      AppLogger.debug('Memory', 'Firestore collection will be: chats_$_selectedPersona');
+    }
+
     List<ChatMessage> saved = [];
     try {
       saved = await FirestoreService().loadChatHistory(personaId: _selectedPersona);
+      
+      if (kDebugMode) {
+        AppLogger.debug('Memory', 'Loaded ${saved.length} messages from Firestore');
+      }
       
       // If Firestore is empty (e.g. app was closed before debounce timer finished syncing to cloud),
       // fallback to our robust local cache.
       if (saved.isEmpty) {
         final local = await LocalCacheService.loadMessages(personaId: _selectedPersona);
+        if (kDebugMode) {
+          AppLogger.debug('Memory', 'Firestore empty, loaded ${local.length} from local cache');
+        }
         if (local.isNotEmpty) {
            saved = local;
            // Push the local cache up to Firestore so they sync
@@ -3623,6 +3649,9 @@ class _ChatHomePageState extends State<ChatHomePage>
     } catch (e) {
       AppLogger.info('Firestore', 'load failed, using local cache: $e');
       saved = await LocalCacheService.loadMessages(personaId: _selectedPersona);
+      if (kDebugMode) {
+        AppLogger.debug('Memory', 'Exception occurred, loaded ${saved.length} from local cache');
+      }
     }
     final now = DateTime.now();
 
