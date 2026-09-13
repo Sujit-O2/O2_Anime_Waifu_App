@@ -109,20 +109,18 @@ class FirestoreService {
   // CHAT HISTORY
   // ─────────────────────────────────────────────────────────────────────────
 
-  DateTime _lastSaveAt = DateTime(2000);
+  bool _isSaving = false;
   
   Future<void> saveChatHistory(List<ChatMessage> messages, {String? personaId}) async {
-    // Rate-limit writes: max once per 3 seconds to reduce Firestore costs
-    final now = DateTime.now();
-    if (now.difference(_lastSaveAt).inSeconds < 3) return;
-    await init();
-    _lastSaveAt = now;
+    if (_isSaving) return;
+    _isSaving = true;
     try {
+      await init();
       final docName = personaId != null ? 'chats_$personaId' : 'chats';
       const chunkSize = 500;
       final jsonMessages = messages.map((m) => m.toJson()).toList();
       if (jsonMessages.length > chunkSize) {
-        AppLogger.debug('General', '⚠️ Chat history truncated: keeping last $chunkSize of ${jsonMessages.length} messages');
+        AppLogger.debug('General', '⚠️ Chat history truncated');
       }
       final recentChunk = jsonMessages.length > chunkSize
           ? jsonMessages.sublist(jsonMessages.length - chunkSize)
@@ -134,6 +132,8 @@ class FirestoreService {
       });
     } catch (e) {
       AppLogger.debug('General', 'saveChatHistory: $e');
+    } finally {
+      _isSaving = false;
     }
   }
 

@@ -3586,6 +3586,10 @@ class _ChatHomePageState extends State<ChatHomePage>
     final all = [..._pastMessages, ..._messages];
     final start = all.length > 500 ? all.length - 500 : 0;
     final messagesToSave = all.skip(start).toList();
+    
+    // Always persist to local cache immediately
+    unawaited(LocalCacheService.saveMessages(messagesToSave, personaId: _selectedPersona));
+    
     try {
       await FirestoreService().saveChatHistory(messagesToSave, personaId: _selectedPersona);
     } catch (e) {
@@ -3599,28 +3603,41 @@ class _ChatHomePageState extends State<ChatHomePage>
     _messages.clear();
     _pastMessages.clear();
 
-    List<ChatMessage> saved;
+    List<ChatMessage> saved = [];
     try {
       saved = await FirestoreService().loadChatHistory(personaId: _selectedPersona);
-      // Persist to local cache for offline fallback
-      unawaited(LocalCacheService.saveMessages(saved, personaId: _selectedPersona));
+      
+      // If Firestore is empty (e.g. app was closed before debounce timer finished syncing to cloud),
+      // fallback to our robust local cache.
+      if (saved.isEmpty) {
+        final local = await LocalCacheService.loadMessages(personaId: _selectedPersona);
+        if (local.isNotEmpty) {
+           saved = local;
+           // Push the local cache up to Firestore so they sync
+           unawaited(FirestoreService().saveChatHistory(saved, personaId: _selectedPersona));
+        }
+      } else {
+        // Persist to local cache for offline fallback
+        unawaited(LocalCacheService.saveMessages(saved, personaId: _selectedPersona));
+      }
     } catch (e) {
       AppLogger.info('Firestore', 'load failed, using local cache: $e');
       saved = await LocalCacheService.loadMessages(personaId: _selectedPersona);
     }
     final now = DateTime.now();
 
-    for (var m in saved) {
-      if (m.timestamp.year == now.year &&
-          m.timestamp.month == now.month &&
-          m.timestamp.day == now.day) {
-        _messages.add(m);
-      } else {
-        _pastMessages.add(m);
-      }
+    // Keep the most recent 40 messages visible immediately to prevent the
+    // "blank screen" effect on a new day. Older messages go to _pastMessages.
+    const recentLimit = 40;
+    if (saved.length > recentLimit) {
+      _pastMessages.addAll(saved.sublist(0, saved.length - recentLimit));
+      _messages.addAll(saved.sublist(saved.length - recentLimit));
+    } else {
+      _messages.addAll(saved);
     }
+
     AppLogger.debug('Memory',
-        'LOADED MEMORY: today=${_messages.length}, past=${_pastMessages.length}');
+        'LOADED MEMORY: active=${_messages.length}, past=${_pastMessages.length}');
 
     _userMessageCount = _messages
         .where((m) => m.role == 'user' && m.content.trim().isNotEmpty)
@@ -3632,11 +3649,15 @@ class _ChatHomePageState extends State<ChatHomePage>
 
     // ── Daily morning greeting ────────────────────────────────────────────────
     // If today has no messages yet (fresh day OR brand new user), greet automatically.
-    // TODO(#24): Extract hardcoded greeting strings to l10n (ARB) — use AppLocalizations.
-    // Currently falls back to hardcoded English; when BuildContext is available, prefer:
-    //   AppLocalizations.of(context).greetingGoodMorning / waifuSubtitleMorning etc.
-    // Keeping Darling-specific phrasing until ARB keys are added (see l10n/app_en.arb).
-    if (_messages.isEmpty) {
+    bool needsGreeting = true;
+    if (_messages.isNotEmpty) {
+      final lastMsgDate = _messages.last.timestamp;
+      if (lastMsgDate.year == now.year && lastMsgDate.month == now.month && lastMsgDate.day == now.day) {
+        needsGreeting = false;
+      }
+    }
+
+    if (needsGreeting) {
       final hour = DateTime.now().hour;
       // Attempt to use l10n when context is available (State has context), fallback to hardcoded.
       String l10nGreeting(String fallback, String Function(AppLocalizations) l10nGetter) {
