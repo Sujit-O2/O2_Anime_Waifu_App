@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 
 /// Admin Dashboard Panel - Moderation, User Management, Analytics
@@ -357,8 +358,11 @@ class _AdminPanelPageState extends State<AdminPanelPage>
                                     },
                                   ),
                                   const SizedBox(height: 16),
-                                  _buildActionButton('View Audit Log',
-                                      Icons.history_rounded, () {}),
+                                  _buildActionButton('View Live Logs',
+                                      Icons.terminal_rounded, () {
+                                    Navigator.pushNamed(
+                                        context, AppRouter.appLogs);
+                                  }),
                                 ],
                               ),
                             ],

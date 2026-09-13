@@ -131,6 +131,7 @@ import 'package:anime_waifu/screens/utilities/anime_section_page.dart';
 
 import 'package:anime_waifu/screens/utilities/anniversary_page.dart';
 import 'package:anime_waifu/screens/utilities/app_icon_picker_page.dart';
+import 'package:anime_waifu/screens/utilities/app_logs_page.dart';
 import 'package:anime_waifu/screens/utilities/ar_ruler_page.dart';
 import 'package:anime_waifu/screens/utilities/auto_learning_page.dart';
 import 'package:anime_waifu/screens/utilities/auto_life_log_page.dart';
@@ -275,6 +276,7 @@ class AppRouter {
   static const String animeWordle = '/anime-wordle';
   static const String anniversary = '/anniversary';
   static const String appIconPicker = '/app-icon-picker';
+  static const String appLogs = '/app-logs';
   static const String bookRecommender = '/book-recommender';
   static const String breathing = '/breathing';
   static const String bucketList = '/bucket-list';
@@ -523,6 +525,7 @@ class AppRouter {
         animeWordle: (_) => const AnimeWordlePage(),
         anniversary: (_) => const AnniversaryPage(),
         appIconPicker: (_) => const AppIconPickerPage(),
+        appLogs: (_) => const AppLogsPage(),
         bookRecommender: (_) => const BookRecommenderPage(),
         breathing: (_) => const BreathingExercisePage(),
         bucketList: (_) => const BucketListPage(),
