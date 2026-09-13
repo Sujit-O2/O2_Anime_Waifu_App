@@ -6640,15 +6640,18 @@ class _ChatHomePageState extends State<ChatHomePage>
                       child: AnimatedOpacity(
                         opacity: _showScrollToBottom ? 1.0 : 0.0,
                         duration: const Duration(milliseconds: 200),
-                        child: FloatingActionButton.small(
-                          heroTag: 'scroll_to_bottom',
-                          backgroundColor: Colors.white.withValues(alpha: 0.15),
-                          onPressed: () {
-                            HapticFeedback.selectionClick();
-                            _scrollToBottom();
-                          },
-                          child: const Icon(Icons.arrow_downward_rounded,
-                              color: Colors.white70),
+                        child: IgnorePointer(
+                          ignoring: !_showScrollToBottom,
+                          child: FloatingActionButton.small(
+                            heroTag: 'scroll_to_bottom',
+                            backgroundColor: Colors.white.withValues(alpha: 0.15),
+                            onPressed: () {
+                              HapticFeedback.selectionClick();
+                              _scrollToBottom();
+                            },
+                            child: const Icon(Icons.arrow_downward_rounded,
+                                color: Colors.white70),
+                          ),
                         ),
                       ),
                     ),
