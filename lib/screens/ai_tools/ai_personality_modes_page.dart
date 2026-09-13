@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
 class AiPersonalityModesPage extends StatefulWidget {
@@ -27,8 +28,8 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
       'traits': <String>['Loving', 'Playful', 'Teasing', 'Supportive'],
       'prompt':
           'Be sweet, caring, and emotionally warm. Use pet names and show affection.',
-      'color': const Color(0xFFFF4081),
-      'gradient': const <Color>[Color(0xFFFF4081), Color(0xFFFF80AB)],
+      'colorKey': 'glow',
+      'gradientKey': 'glowGradient',
     },
     <String, dynamic>{
       'id': 'dev',
@@ -132,8 +133,12 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final Map<String, dynamic> active = _activeModeData;
-    final Color activeColor = active['color'] as Color;
+    final colorKey = active['colorKey'] as String?;
+    Color activeColor = colorKey == 'glow'
+        ? tokens.glowColor
+        : (active['color'] as Color);
 
     return Scaffold(
       backgroundColor: V2Theme.surfaceDark,
@@ -290,7 +295,7 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
             ..._modes.asMap().entries.map((MapEntry<int, Map<String, dynamic>> entry) {
               return AnimatedEntry(
                 index: entry.key + 2,
-                child: _buildModeCard(entry.value),
+                child: _buildModeCard(entry.value, tokens),
               );
             }),
           ],
@@ -299,10 +304,16 @@ class _AiPersonalityModesPageState extends State<AiPersonalityModesPage> {
     );
   }
 
-  Widget _buildModeCard(Map<String, dynamic> mode) {
+  Widget _buildModeCard(Map<String, dynamic> mode, AppDesignTokens tokens) {
     final bool isActive = _activeMode == mode['id'];
-    final Color color = mode['color'] as Color;
-    final List<Color> gradient = mode['gradient'] as List<Color>;
+    final colorKey = mode['colorKey'] as String?;
+    Color color = colorKey == 'glow'
+        ? tokens.glowColor
+        : (mode['color'] as Color);
+    final gradientKey = mode['gradientKey'] as String?;
+    List<Color> gradient = gradientKey == 'glowGradient'
+        ? [tokens.glowColor, tokens.glowColor.withValues(alpha: 0.6)]
+        : (mode['gradient'] as List<Color>);
     final List<String> traits =
         (mode['traits'] as List<dynamic>).cast<String>();
 

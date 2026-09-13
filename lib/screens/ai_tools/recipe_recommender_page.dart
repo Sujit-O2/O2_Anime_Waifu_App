@@ -10,6 +10,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
 class RecipeRecommenderPage extends StatefulWidget {
@@ -233,6 +234,7 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: WaifuBackground(
@@ -327,11 +329,11 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
                         onTap: _pickRecipePhoto,
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-                          decoration: BoxDecoration(color: Colors.pinkAccent.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.25))),
+                          decoration: BoxDecoration(color: tokens.glowColor.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10), border: Border.all(color: tokens.glowColor.withValues(alpha: 0.25))),
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
-                            const Icon(Icons.photo_camera_rounded, color: Colors.pinkAccent, size: 12),
+                            Icon(Icons.photo_camera_rounded, color: tokens.glowColor, size: 12),
                             const SizedBox(width: 4),
-                            Text('Photo', style: GoogleFonts.outfit(color: Colors.pinkAccent, fontSize: 10, fontWeight: FontWeight.w700)),
+                            Text('Photo', style: GoogleFonts.outfit(color: tokens.glowColor, fontSize: 10, fontWeight: FontWeight.w700)),
                           ]),
                         ),
                       ),

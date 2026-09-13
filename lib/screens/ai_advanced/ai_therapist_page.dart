@@ -137,7 +137,7 @@ class _AiTherapistPageState extends State<AiTherapistPage>
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [const Color(0xFF0D0018), tokens.panel, const Color(0xFF1A0030)],
+            colors: [Theme.of(context).scaffoldBackgroundColor, tokens.panel, Theme.of(context).scaffoldBackgroundColor],
           ),
         ),
         child: SafeArea(
@@ -174,7 +174,7 @@ class _AiTherapistPageState extends State<AiTherapistPage>
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: LinearGradient(
-                      colors: [theme.colorScheme.primary, const Color(0xFFAA00FF)]),
+                      colors: [theme.colorScheme.primary, theme.colorScheme.secondary]),
                   boxShadow: [
                     BoxShadow(
                       color: theme.colorScheme.primary.withValues(
@@ -280,7 +280,7 @@ class _AiTherapistPageState extends State<AiTherapistPage>
                       colors: [
                         theme.colorScheme.primary
                             .withValues(alpha: 0.15 + _avatarGlowCtrl.value * 0.1),
-                        const Color(0xFFAA00FF)
+                        theme.colorScheme.secondary
                             .withValues(alpha: 0.1 + _avatarGlowCtrl.value * 0.08),
                       ],
                     ),
@@ -374,7 +374,7 @@ class _AiTherapistPageState extends State<AiTherapistPage>
             gradient: isUser
                 ? LinearGradient(colors: [
                     theme.colorScheme.primary.withValues(alpha: 0.2),
-                    const Color(0xFFAA00FF).withValues(alpha: 0.15)
+                    theme.colorScheme.secondary.withValues(alpha: 0.15)
                   ])
                 : null,
             color: isUser ? null : tokens.panelElevated,
@@ -386,7 +386,7 @@ class _AiTherapistPageState extends State<AiTherapistPage>
               BoxShadow(
                 color: (isUser
                         ? theme.colorScheme.primary
-                        : const Color(0xFFAA00FF))
+                        : theme.colorScheme.secondary)
                     .withValues(alpha: 0.06),
                 blurRadius: 10,
                 offset: const Offset(0, 3),
@@ -464,7 +464,7 @@ class _AiTherapistPageState extends State<AiTherapistPage>
                 shape: BoxShape.circle,
                 gradient: LinearGradient(colors: [
                   theme.colorScheme.primary,
-                  const Color(0xFFAA00FF)
+                  theme.colorScheme.secondary
                 ]),
                 boxShadow: [
                   BoxShadow(

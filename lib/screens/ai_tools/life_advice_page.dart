@@ -9,6 +9,7 @@ import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 /// Life Advice v2 — AI-powered life counsel with style selector,
 /// history persistence, copy, staggered animations, and WaifuBackground.
 class LifeAdvicePage extends StatefulWidget {
@@ -22,13 +23,13 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
   late AnimationController _fadeCtrl;
   final _ctrl = TextEditingController();
 
-  static const _modes = [
+  static final _modes = [
     {'label': 'Supportive', 'emoji': '💕', 'color': 0xFFFF69B4},
     {'label': 'Tough Love', 'emoji': '🔥', 'color': 0xFFFF6B6B},
     {'label': 'Philosophical', 'emoji': '🌙', 'color': 0xFF6C5CE7},
     {'label': 'Practical', 'emoji': '💡', 'color': 0xFF4ECDC4},
     {'label': 'Spiritual', 'emoji': '✨', 'color': 0xFFFFD700},
-    {'label': 'Zero Two', 'emoji': '🌸', 'color': 0xFFFF4D8D},
+    {'label': WaifuProfiles.current.name, 'emoji': '🌸', 'color': 0xFFFF4D8D},
   ];
 
   int _selectedMode = 0;
