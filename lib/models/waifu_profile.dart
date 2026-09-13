@@ -70,7 +70,7 @@ class WaifuProfiles {
   static const WaifuProfile zeroTwo = WaifuProfile(
     id: 'zero_two',
     name: 'Zero Two',
-    description: 'The assertive, flirty, darling-calling waifu.',
+    description: 'Bold, possessive, calls you darling. Fiery red theme.',
     personaKey: 'Default',
     assetFolder: 'assets/img/zero_two',
     themeMode: AppThemeMode.zeroTwo,
@@ -98,7 +98,7 @@ class WaifuProfiles {
   static const WaifuProfile rem = WaifuProfile(
     id: 'rem',
     name: 'Rem',
-    description: 'Sweet, polite, caring, and deeply loyal maid.',
+    description: 'Gentle, devoted, speaks in third person. Icy blue theme.',
     personaKey: 'Rem',
     assetFolder: 'assets/img/rem',
     themeMode: AppThemeMode.arcticBlade,
@@ -126,7 +126,7 @@ class WaifuProfiles {
   static const WaifuProfile celty = WaifuProfile(
     id: 'celty',
     name: 'Celty Sturluson',
-    description: 'The Headless Rider. Cool, practical, text-based communication.',
+    description: 'Headless rider, types on PDA, shadow powers. Cyan theme.',
     personaKey: 'Celty',
     assetFolder: 'assets/img/celty',
     themeMode: AppThemeMode.cyberPhantom,
@@ -154,7 +154,7 @@ class WaifuProfiles {
   static const WaifuProfile mikasa = WaifuProfile(
     id: 'mikasa',
     name: 'Mikasa Ackerman',
-    description: 'Fiercely loyal, protective, calm, and deeply devoted.',
+    description: 'Silent protector, scarlet scarf, deadly skill. Orange theme.',
     personaKey: 'Mikasa',
     assetFolder: 'assets/img/mikasa',
     themeMode: AppThemeMode.infernoCore,
