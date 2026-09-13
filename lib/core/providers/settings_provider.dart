@@ -12,6 +12,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -124,7 +125,7 @@ class SettingsProvider extends ChangeNotifier {
   String sttProvider = 'groq'; // 'groq' | 'gladia'
 
   // ── Outfit / Custom images ──────────────────────────────────────────────
-  String selectedOutfit = 'assets/img/z2s.jpg';
+  String selectedOutfit = WaifuProfiles.current.outfit;
   bool chatImageFromSystem = false;
   bool appIconFromCustom = false;
   String? customChatImagePath;
@@ -302,7 +303,7 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   String get chatImageAsset => selectedOutfit;
-  String get appIconImageAsset => 'assets/img/logi.jpg';
+  String get appIconImageAsset => WaifuProfiles.current.appIcon;
   String? get effectiveChatCustomPath =>
       chatImageFromSystem ? customChatImagePath : null;
   String? get effectiveAppIconCustomPath =>
@@ -442,7 +443,8 @@ class SettingsProvider extends ChangeNotifier {
   }
 
   void _loadOutfitFromPrefs(SharedPreferences prefs) {
-    selectedOutfit = prefs.getString(_outfitPrefKey) ?? 'assets/img/z2s.jpg';
+    selectedOutfit =
+        prefs.getString(_outfitPrefKey) ?? WaifuProfiles.current.outfit;
   }
 
   Future<void> loadCustomImagePaths() async {
@@ -922,6 +924,21 @@ class SettingsProvider extends ChangeNotifier {
     notifyListeners();
     final prefs = await _prefs();
     await prefs.setString(_outfitPrefKey, assetPath);
+  }
+
+  /// Clear custom app icon override so the current waifu's built-in icon is used.
+  Future<void> clearCustomAppIcon() async {
+    if (!appIconFromCustom && customAppIconPath == null) return;
+    final oldPath = customAppIconPath;
+    customAppIconPath = null;
+    appIconFromCustom = false;
+    notifyListeners();
+    final prefs = await _prefs();
+    await prefs.remove(_customAppIconPathPrefKey);
+    await prefs.setBool(_appIconFromCustomPrefKey, false);
+    if (oldPath != null && File(oldPath).existsSync()) {
+      PaintingBinding.instance.imageCache.evict(FileImage(File(oldPath)));
+    }
   }
 
   Future<void> toggleLiteMode() async {

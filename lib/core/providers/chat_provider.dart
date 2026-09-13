@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import '../../models/chat_message.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
@@ -122,6 +123,12 @@ class ChatProvider extends ChangeNotifier {
     _selectedPersona = v;
     notifyListeners();
   }
+
+  /// Canonical waifu id ('zero_two' | 'rem' | 'celty' | 'mikasa').
+  String get waifuId => WaifuProfiles.normalize(_selectedPersona);
+
+  /// Full re-skin profile for the active persona.
+  WaifuProfile get waifu => WaifuProfiles.getById(_selectedPersona);
 
   // ── Sleep mode ─────────────────────────────────────────────────────────────
   bool _sleepModeEnabled = false;
