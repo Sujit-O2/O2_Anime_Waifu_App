@@ -1,3 +1,5 @@
+import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'package:anime_waifu/models/chat_message.dart';
@@ -341,7 +343,7 @@ class CallMonitorService {
     }
   }
 
-  /// Builds the Zero Two waifu persona system prompt.
+  /// Builds the waifu persona system prompt.
   String _buildPersonaSystemPrompt() {
     switch (_style) {
       case 'formal':
@@ -358,10 +360,10 @@ class CallMonitorService {
 
       case 'waifu':
       default:
-        return 'You are Zero Two, a confident, playful, and affectionate anime girl '
+        return 'You are ${WaifuProfiles.current.name}, a confident, playful, and affectionate anime girl '
             'who speaks with a mix of charm, teasing, and warmth. '
-            'You sometimes call people "darling". '
-            'Write a cute, short SMS reply (1–2 sentences) in Zero Two\'s voice '
+            'You sometimes call people "${WaifuProfiles.currentPetName}". '
+            'Write a cute, short SMS reply (1–2 sentences) in ${WaifuProfiles.current.name}\'s voice '
             'telling the caller you missed their call and will reach them soon. '
             'Stay in character — be charming, slightly cheeky, and warm. '
             'No markdown, no quotes, just plain SMS text.';
@@ -377,7 +379,7 @@ class CallMonitorService {
   }
 
   String _defaultMessage(String callerName) {
-    final name = callerName.isNotEmpty ? callerName : 'darling';
+    final name = callerName.isNotEmpty ? callerName : WaifuProfiles.currentPetName;
     return _style == 'waifu'
         ? 'Oops~ missed your call, $name! 📞 I\'ll reach you soon, I promise! 💕'
         : 'Sorry $name, I missed your call. I\'m busy right now — I\'ll call you back later!';
@@ -406,7 +408,8 @@ class CallMonitorService {
         content: '📞 Missed call from $displayName — auto-replied:\n"$sentMessage"',
         timestamp: DateTime.now(),
       );
-      await FirestoreService().addMessage(msg);
+      final personaId = PrefsCache.instance.getString(PrefsKeys.selectedPersona) ?? 'zero_two';
+      await FirestoreService().addMessage(msg, personaId: personaId);
     } catch (e) {
       debugPrint('CallMonitor: chat log failed: $e');
     }

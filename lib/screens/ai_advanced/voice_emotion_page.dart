@@ -100,7 +100,7 @@ class _VoiceEmotionPageState extends State<VoiceEmotionPage>
                 RepaintBoundary(
                   child: AnimatedBuilder(
                     animation: _pulseCtrl,
-                    builder: (_, __) => Container(
+                    builder: (_, _) => Container(
                       width: 160, height: 160,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,

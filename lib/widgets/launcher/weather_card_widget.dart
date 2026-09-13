@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/utilities_core/weather_service.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
+import 'launcher_widget_spacing.dart';
 
 class WeatherCardWidget extends StatefulWidget {
   final String? city;
@@ -73,18 +74,24 @@ class _WeatherCardWidgetState extends State<WeatherCardWidget>
 
   IconData get _weatherIcon {
     final lower = _weatherText.toLowerCase();
-    if (lower.contains('sun') || lower.contains('clear')) return Icons.wb_sunny_rounded;
+    if (lower.contains('sun') || lower.contains('clear')) {
+      return Icons.wb_sunny_rounded;
+    }
     if (lower.contains('cloud')) return Icons.cloud_rounded;
     if (lower.contains('rain')) return Icons.grain_rounded;
     if (lower.contains('snow')) return Icons.ac_unit_rounded;
-    if (lower.contains('storm') || lower.contains('thunder')) return Icons.thunderstorm_rounded;
+    if (lower.contains('storm') || lower.contains('thunder')) {
+      return Icons.thunderstorm_rounded;
+    }
     return Icons.wb_cloudy_rounded;
   }
 
   String get _weatherDescription {
     final regex = RegExp(r'([^:]+):\s*([^,]+)');
     final match = regex.firstMatch(_weatherText);
-    return match != null ? match.group(2)?.trim() ?? _weatherText : _weatherText;
+    return match != null
+        ? match.group(2)?.trim() ?? _weatherText
+        : _weatherText;
   }
 
   @override
@@ -99,31 +106,45 @@ class _WeatherCardWidgetState extends State<WeatherCardWidget>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 22, height: 22,
-                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(6)),
-                child: Icon(Icons.cloud_rounded, color: Colors.white.withValues(alpha: 0.9), size: 13),
-              ),
-              const SizedBox(width: 8),
-              Text('WEATHER', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.4), fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 2)),
-            ],
+          const GlassCardHeader(
+            title: 'WEATHER',
+            icon: Icons.cloud_rounded,
+            accentColor: Colors.white,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
           if (!_isLoaded)
-            const Center(child: SizedBox(height: 40, child: CircularProgressIndicator(strokeWidth: 2)))
+            const Center(
+              child: SizedBox(
+                height: 40,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            )
           else
             Row(
               children: [
                 Icon(_weatherIcon, color: LauncherColors.gold, size: 28),
-                const SizedBox(width: 12),
+                const SizedBox(width: LauncherWidgetSpacing.medium),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(_temp, style: GoogleFonts.orbitron(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700)),
-                      Text(_weatherDescription, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.45), fontSize: 11), maxLines: 1, overflow: TextOverflow.ellipsis),
+                      Text(
+                        _temp,
+                        style: GoogleFonts.orbitron(
+                          color: Colors.white,
+                          fontSize: LauncherWidgetSpacing.fontLarge + 2,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        _weatherDescription,
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.45),
+                          fontSize: LauncherWidgetSpacing.fontMedium,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ],
                   ),
                 ),

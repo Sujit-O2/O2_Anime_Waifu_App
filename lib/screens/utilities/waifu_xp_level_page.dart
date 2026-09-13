@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/games_gamification/quests_service.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// XP & Leveling System — Gamified progression with daily missions,
 /// unlockable rewards, and waifu level-ups.
@@ -75,6 +76,7 @@ class _WaifuXpLevelPageState extends State<WaifuXpLevelPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final lvl = currentLevel;
     final title = lvl < _levelTitles.length ? _levelTitles[lvl] : 'MAX';
     final emoji = lvl < _levelEmojis.length ? _levelEmojis[lvl] : '🌌';
@@ -110,16 +112,16 @@ class _WaifuXpLevelPageState extends State<WaifuXpLevelPage>
                 gradient: LinearGradient(
                   colors: [
                     Colors.deepPurple.withValues(alpha: 0.4),
-                    Colors.pinkAccent.withValues(alpha: 0.2),
+                    tokens.glowColor.withValues(alpha: 0.2),
                   ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 border: Border.all(
-                    color: Colors.pinkAccent.withValues(alpha: 0.3)),
+                    color: tokens.glowColor.withValues(alpha: 0.3)),
                 boxShadow: [
                   BoxShadow(
-                      color: Colors.pinkAccent.withValues(alpha: 0.15),
+                      color: tokens.glowColor.withValues(alpha: 0.15),
                       blurRadius: 20,
                       spreadRadius: 2),
                 ],
@@ -129,7 +131,7 @@ class _WaifuXpLevelPageState extends State<WaifuXpLevelPage>
                 const SizedBox(height: 12),
                 Text('Level $lvl',
                     style: GoogleFonts.outfit(
-                        color: Colors.pinkAccent,
+                        color: tokens.glowColor,
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 2)),
@@ -150,7 +152,7 @@ class _WaifuXpLevelPageState extends State<WaifuXpLevelPage>
                     value: progressToNextLevel * _animCtrl.value,
                     minHeight: 10,
                     backgroundColor: Colors.white.withValues(alpha: 0.1),
-                    valueColor: const AlwaysStoppedAnimation(Colors.pinkAccent),
+                    valueColor: AlwaysStoppedAnimation(tokens.glowColor),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -206,6 +208,7 @@ class _WaifuXpLevelPageState extends State<WaifuXpLevelPage>
   }
 
   Widget _questCard(Quest q, QuestsService service) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.all(14),
@@ -250,14 +253,14 @@ class _WaifuXpLevelPageState extends State<WaifuXpLevelPage>
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: Colors.pinkAccent.withValues(alpha: 0.2),
+                color: tokens.glowColor.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                    color: Colors.pinkAccent.withValues(alpha: 0.5)),
+                    color: tokens.glowColor.withValues(alpha: 0.5)),
               ),
               child: Text('+${q.rewardPoints} XP',
                   style: GoogleFonts.outfit(
-                      color: Colors.pinkAccent,
+                      color: tokens.glowColor,
                       fontSize: 11,
                       fontWeight: FontWeight.w700)),
             ),

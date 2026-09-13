@@ -266,7 +266,7 @@ class _EpisodeAlertsPageState extends State<EpisodeAlertsPage>
       ),
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       itemCount: _followed.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 10),
+      separatorBuilder: (_, _) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final anime = _followed[index];
         return Dismissible(
@@ -407,7 +407,7 @@ class _EpisodeAlertsPageState extends State<EpisodeAlertsPage>
             ),
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
             itemCount: _alerts.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
             itemBuilder: (context, index) {
               final alert = _alerts[index];
               return GlassCard(

@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// EmotionBubbleTheme
@@ -26,7 +28,7 @@ class EmotionBubbleTheme {
     required this.emoji,
   });
 
-  static EmotionBubbleTheme detect(String text) {
+  static EmotionBubbleTheme detect(String text, AppDesignTokens tokens) {
     final t = text.toLowerCase();
     if (_any(t, [
       'love',
@@ -40,7 +42,13 @@ class EmotionBubbleTheme {
       '💗',
       'kisses'
     ])) {
-      return _love;
+      return EmotionBubbleTheme(
+        glowColor: tokens.glowColor,
+        borderColor: const Color(0xFFFF6EB4),
+        bgTint: const Color(0x18FF4FA8),
+        entranceCurve: Curves.elasticOut,
+        emoji: '💕',
+      );
     }
     if (_any(t, [
       'haha',
@@ -94,7 +102,13 @@ class EmotionBubbleTheme {
       'awesome',
       'fantastic'
     ])) {
-      return _excited;
+      return EmotionBubbleTheme(
+        glowColor: tokens.tertiary,
+        borderColor: const Color(0xFFD070FF),
+        bgTint: const Color(0x14BB52FF),
+        entranceCurve: Curves.easeOutBack,
+        emoji: '✨',
+      );
     }
     if (_any(t, [
       'shy',
@@ -136,6 +150,7 @@ class EmotionBubbleTheme {
     if (_any(t, [
       'flirt',
       'darling',
+      WaifuProfiles.currentPetName,
       'kiss',
       'wink',
       '😘',
@@ -144,7 +159,13 @@ class EmotionBubbleTheme {
       'tease',
       'seduc'
     ])) {
-      return _flirty;
+      return EmotionBubbleTheme(
+        glowColor: tokens.glowColor,
+        borderColor: const Color(0xFFFF69B4),
+        bgTint: const Color(0x18FF4FA8),
+        entranceCurve: Curves.easeOutBack,
+        emoji: '😘',
+      );
     }
     if (_any(t, [
       'curious',
@@ -163,13 +184,6 @@ class EmotionBubbleTheme {
 
   static bool _any(String t, List<String> kw) => kw.any((k) => t.contains(k));
 
-  static const _love = EmotionBubbleTheme(
-    glowColor: Color(0xFFFF4FA8),
-    borderColor: Color(0xFFFF6EB4),
-    bgTint: Color(0x18FF4FA8),
-    entranceCurve: Curves.elasticOut,
-    emoji: '💕',
-  );
   static const _amused = EmotionBubbleTheme(
     glowColor: Color(0xFFFFD700),
     borderColor: Color(0xFFFFE54C),
@@ -191,13 +205,6 @@ class EmotionBubbleTheme {
     entranceCurve: Curves.easeInBack,
     emoji: '😤',
   );
-  static const _excited = EmotionBubbleTheme(
-    glowColor: Color(0xFFBB52FF),
-    borderColor: Color(0xFFD070FF),
-    bgTint: Color(0x14BB52FF),
-    entranceCurve: Curves.easeOutBack,
-    emoji: '✨',
-  );
   static const _shy = EmotionBubbleTheme(
     glowColor: Color(0xFFFF9EB0),
     borderColor: Color(0xFFFFB6C1),
@@ -218,13 +225,6 @@ class EmotionBubbleTheme {
     bgTint: Color(0x10607D8B),
     entranceCurve: Curves.easeInOutQuad,
     emoji: '🌙',
-  );
-  static const _flirty = EmotionBubbleTheme(
-    glowColor: Color(0xFFFF4FA8),
-    borderColor: Color(0xFFFF69B4),
-    bgTint: Color(0x18FF4FA8),
-    entranceCurve: Curves.easeOutBack,
-    emoji: '😘',
   );
   static const _curious = EmotionBubbleTheme(
     glowColor: Color(0xFF7B68EE),
@@ -352,10 +352,10 @@ class _MoodGradientBackgroundState extends State<MoodGradientBackground>
     with SingleTickerProviderStateMixin {
   late AnimationController _ctrl;
   late Animation<double> _anim;
-  List<Color> _prevColors = _colorsForMood('Happy 😊');
-  List<Color> _nextColors = _colorsForMood('Happy 😊');
+  List<Color> _prevColors = [];
+  List<Color> _nextColors = [];
 
-  static List<Color> _colorsForMood(String label) {
+  List<Color> _colorsForMood(String label, AppDesignTokens tokens) {
     final l = label.toLowerCase();
     if (l.contains('happy')) {
       return [
@@ -424,7 +424,7 @@ class _MoodGradientBackgroundState extends State<MoodGradientBackground>
       return [
         const Color(0xFF1A0A2E),
         const Color(0xFF2D0F3E),
-        const Color(0xFF120820)
+        tokens.panelMuted
       ];
     }
     return [
@@ -437,7 +437,8 @@ class _MoodGradientBackgroundState extends State<MoodGradientBackground>
   @override
   void initState() {
     super.initState();
-    _prevColors = _colorsForMood(widget.moodLabel);
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    _prevColors = _colorsForMood(widget.moodLabel, tokens);
     _nextColors = _prevColors;
     _ctrl = AnimationController(
       vsync: this,
@@ -451,7 +452,8 @@ class _MoodGradientBackgroundState extends State<MoodGradientBackground>
     super.didUpdateWidget(old);
     if (old.moodLabel != widget.moodLabel) {
       _prevColors = _currentColors;
-      _nextColors = _colorsForMood(widget.moodLabel);
+      final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+      _nextColors = _colorsForMood(widget.moodLabel, tokens);
       _ctrl.forward(from: 0);
     }
   }
@@ -678,15 +680,15 @@ class _EnhancedTypingIndicatorState extends State<EnhancedTypingIndicator>
     return 380;
   }
 
-  static Color _dotColor(String mood) {
+  Color _dotColor(String mood, AppDesignTokens tokens) {
     final l = mood.toLowerCase();
     if (l.contains('jealous')) return const Color(0xFFFF6B35);
     if (l.contains('cold')) return const Color(0xFF79C0FF);
     if (l.contains('sad')) return const Color(0xFF79C0FF);
-    if (l.contains('guarded')) return const Color(0xFFBB52FF);
-    if (l.contains('clingy')) return const Color(0xFFFF4FA8);
+    if (l.contains('guarded')) return tokens.tertiary;
+    if (l.contains('clingy')) return tokens.glowColor;
     if (l.contains('playful')) return const Color(0xFFFFD700);
-    return const Color(0xFFFF4FA8);
+    return tokens.glowColor;
   }
 
   static String _moodText(String mood) {
@@ -753,7 +755,8 @@ class _EnhancedTypingIndicatorState extends State<EnhancedTypingIndicator>
 
   @override
   Widget build(BuildContext context) {
-    final dotColor = _dotColor(widget.moodLabel);
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final dotColor = _dotColor(widget.moodLabel, tokens);
     final text = _moodText(widget.moodLabel);
     return RepaintBoundary(
       child: Container(
@@ -785,7 +788,7 @@ class _EnhancedTypingIndicatorState extends State<EnhancedTypingIndicator>
           // Animated blush circle with glow
           AnimatedBuilder(
             animation: _blushAnim,
-            builder: (_, __) => Container(
+            builder: (_, _) => Container(
               width: 10,
               height: 10,
               decoration: BoxDecoration(
@@ -806,7 +809,7 @@ class _EnhancedTypingIndicatorState extends State<EnhancedTypingIndicator>
               3,
               (i) => AnimatedBuilder(
                     animation: _dotAnims[i],
-                    builder: (_, __) => Transform.translate(
+                    builder: (_, _) => Transform.translate(
                       offset: Offset(0, _dotAnims[i].value),
                       child: Container(
                         width: 7,
@@ -876,6 +879,7 @@ class _AnimatedStreakBadgeState extends State<AnimatedStreakBadge>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final isHot = widget.streak >= 7;
     return ScaleTransition(
       scale: _scaleAnim,
@@ -884,12 +888,12 @@ class _AnimatedStreakBadgeState extends State<AnimatedStreakBadge>
         decoration: BoxDecoration(
           gradient: LinearGradient(
               colors: isHot
-                  ? [const Color(0xFFFF6B35), const Color(0xFFFF4FA8)]
+                  ? [const Color(0xFFFF6B35), tokens.glowColor]
                   : [const Color(0xFFFF5252), const Color(0xFFD50000)]),
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: (isHot ? const Color(0xFFFF4FA8) : const Color(0xFFFF5252))
+              color: (isHot ? tokens.glowColor : const Color(0xFFFF5252))
                   .withValues(alpha: 0.4),
               blurRadius: 8,
             )
@@ -947,7 +951,7 @@ class _MessageReactionBarState extends State<MessageReactionBar>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _ctrl,
-      builder: (_, __) => Container(
+      builder: (_, _) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         decoration: BoxDecoration(
           color: const Color(0xFF1E1E2E),
@@ -1028,6 +1032,7 @@ class _SurpriseMeButtonState extends State<SurpriseMeButton>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return GestureDetector(
       onTap: () {
         HapticFeedback.mediumImpact();
@@ -1035,16 +1040,16 @@ class _SurpriseMeButtonState extends State<SurpriseMeButton>
       },
       child: AnimatedBuilder(
         animation: _glowAnim,
-        builder: (_, __) => Container(
+        builder: (_, _) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFFBB52FF), Color(0xFFFF4FA8)],
+            gradient: LinearGradient(
+              colors: [tokens.tertiary, tokens.glowColor],
             ),
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFBB52FF)
+                color: tokens.tertiary
                     .withValues(alpha: _glowAnim.value * 0.5),
                 blurRadius: 14,
                 spreadRadius: 2,
@@ -1095,7 +1100,7 @@ class EmotionStickerBar extends StatefulWidget {
       case 'angry':
         return ['😌 Calm down~', '🫂 I get it', '🙏 Sorry~'];
       case 'flirty':
-        return ['😘 Kiss back~', '😏 Oh really?', '💋 Darling~'];
+        return ['😘 Kiss back~', '😏 Oh really?', '💋 ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~'];
       case 'curious':
         return ['🤔 Tell me more', '💡 Interesting!', '🔍 Go on~'];
       case 'shy':
@@ -1133,7 +1138,7 @@ class _EmotionStickerBarState extends State<EmotionStickerBar>
     final stickers = EmotionStickerBar.stickersFor(widget.emotion);
     return AnimatedBuilder(
       animation: _ctrl,
-      builder: (_, __) => SingleChildScrollView(
+      builder: (_, _) => SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(
           children: List.generate(stickers.length, (i) {

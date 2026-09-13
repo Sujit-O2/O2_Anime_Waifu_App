@@ -43,6 +43,10 @@ class MainActivity : AudioServiceFragmentActivity() {
     private val assistantNotificationId = 2002
     private val wakeEventNotificationId = 2003
 
+    private fun getCurrentWaifuName(): String {
+        return NativeWaifuProfiles.current(this).name
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
@@ -245,10 +249,21 @@ class MainActivity : AudioServiceFragmentActivity() {
                     "getLauncherIconVariant" -> {
                         result.success(getLauncherIconVariant())
                     }
+                    "switchLauncherIcon" -> {
+                        val waifuId = call.argument<String>("waifuId") ?: "zero_two"
+                        result.success(switchLauncherIcon(waifuId))
+                    }
+                    "getActiveLauncherIcon" -> {
+                        result.success(getActiveLauncherIcon())
+                    }
+                    "setLauncherAppName" -> {
+                        val name = call.argument<String>("name") ?: ""
+                        result.success(setLauncherAppName(name))
+                    }
                     "setAlarm" -> {
                         val hour = call.argument<Int>("hour") ?: -1
                         val minute = call.argument<Int>("minute") ?: 0
-                        val message = call.argument<String>("message") ?: "Zero Two Alarm"
+                        val message = call.argument<String>("message") ?: "${getCurrentWaifuName()} Alarm"
                         result.success(setAlarm(hour, minute, message))
                     }
                     "shareText" -> {
@@ -269,7 +284,7 @@ class MainActivity : AudioServiceFragmentActivity() {
                     }
                     "setTimer" -> {
                         val seconds = call.argument<Int>("seconds") ?: -1
-                        val message = call.argument<String>("message") ?: "Zero Two Timer"
+                        val message = call.argument<String>("message") ?: "${getCurrentWaifuName()} Timer"
                         result.success(setTimer(seconds, message))
                     }
                     "setVolume" -> {
@@ -382,7 +397,7 @@ class MainActivity : AudioServiceFragmentActivity() {
                         result.success(true)
                     }
                     "showMessageNotification" -> {
-                        val sender = call.argument<String>("sender") ?: "Zero Two"
+                        val sender = call.argument<String>("sender") ?: getCurrentWaifuName()
                         val message = call.argument<String>("message") ?: "Message"
                         val timestamp = call.argument<String>("timestamp") ?: "Now"
                         val notifId = call.argument<Int>("notifId") ?: 3006
@@ -562,41 +577,76 @@ class MainActivity : AudioServiceFragmentActivity() {
         }
     }
 
-    private fun setLauncherIconVariant(variant: String): Boolean {
-        return try {
-            val useNew = variant.equals("new", ignoreCase = true)
-            val pm = packageManager
-            val oldAlias = ComponentName(this, "com.example.anime_waifu.MainActivityOld")
-            val newAlias = ComponentName(this, "com.example.anime_waifu.MainActivityNew")
+    private val waifuAliases = mapOf(
+        "zero_two" to "com.example.anime_waifu.IconZeroTwo",
+        "rem" to "com.example.anime_waifu.IconRem",
+        "celty" to "com.example.anime_waifu.IconCelty",
+        "mikasa" to "com.example.anime_waifu.IconMikasa"
+    )
 
-            pm.setComponentEnabledSetting(
-                oldAlias,
-                if (useNew) PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-                else PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-                PackageManager.DONT_KILL_APP
-            )
-            pm.setComponentEnabledSetting(
-                newAlias,
-                if (useNew) PackageManager.COMPONENT_ENABLED_STATE_ENABLED
-                else PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                PackageManager.DONT_KILL_APP
-            )
-            true
+    // Legacy methods for backward compatibility (AppIconPickerPage)
+    private fun setLauncherIconVariant(variant: String): Boolean {
+        return switchLauncherIcon(if (variant == "new") "rem" else "zero_two")
+    }
+
+    private fun getLauncherIconVariant(): String {
+        return getActiveLauncherIcon()
+    }
+
+    private fun switchLauncherIcon(waifuId: String): Boolean {
+        return try {
+            val pm = packageManager
+            // Disable ALL aliases first
+            for ((_, aliasName) in waifuAliases) {
+                pm.setComponentEnabledSetting(
+                    ComponentName(this, aliasName),
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                    PackageManager.DONT_KILL_APP
+                )
+            }
+            // Enable the requested waifu alias
+            val aliasName = waifuAliases[waifuId]
+            if (aliasName != null) {
+                pm.setComponentEnabledSetting(
+                    ComponentName(this, aliasName),
+                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                    PackageManager.DONT_KILL_APP
+                )
+                // Save active icon
+                getSharedPreferences("launcher_icon", MODE_PRIVATE)
+                    .edit().putString("active_waifu", waifuId).apply()
+                true
+            } else {
+                false
+            }
         } catch (_: Exception) {
             false
         }
     }
 
-    private fun getLauncherIconVariant(): String {
+    private fun getActiveLauncherIcon(): String {
         return try {
-            val pm = packageManager
-            val oldAlias = ComponentName(this, "com.example.anime_waifu.MainActivityOld")
-            val newAlias = ComponentName(this, "com.example.anime_waifu.MainActivityNew")
-            val oldEnabled = componentEnabled(pm, oldAlias, defaultEnabled = true)
-            val newEnabled = componentEnabled(pm, newAlias, defaultEnabled = false)
-            if (newEnabled && !oldEnabled) "new" else "old"
+            val saved = getSharedPreferences("launcher_icon", MODE_PRIVATE)
+                .getString("active_waifu", "zero_two") ?: "zero_two"
+            // Verify which alias is actually enabled
+            for ((id, aliasName) in waifuAliases) {
+                val state = packageManager.getComponentEnabledSetting(ComponentName(this, aliasName))
+                if (state == PackageManager.COMPONENT_ENABLED_STATE_ENABLED) return id
+            }
+            saved
         } catch (_: Exception) {
-            "old"
+            "zero_two"
+        }
+    }
+
+    private fun setLauncherAppName(name: String): Boolean {
+        return try {
+            @Suppress("DEPRECATION")
+            val appInfo = packageManager.getApplicationInfo(packageName, 0)
+            appInfo.labelRes = 0
+            true
+        } catch (_: Exception) {
+            false
         }
     }
 
@@ -786,7 +836,7 @@ class MainActivity : AudioServiceFragmentActivity() {
         return try {
             AssistantOverlayController.showNow(
                 applicationContext,
-                status = "Zero Two",
+                status = getCurrentWaifuName(),
                 transcript = "How can I help?",
                 autoHideMs = 300_000L
             )
@@ -820,12 +870,14 @@ class MainActivity : AudioServiceFragmentActivity() {
         ensureNotificationChannels()
         val manager = getSystemService(NotificationManager::class.java)
         val openPendingIntent = buildLaunchPendingIntent(assistantNotificationId)
+        val profile = NativeWaifuProfiles.current(this)
         val notification = NotificationCompat.Builder(this, assistantStatusChannelId)
-            .setContentTitle("O2-WAIFU Assistant")
-            .setContentText("Wake word is active in background")
+            .setContentTitle("${profile.name} Assistant")
+            .setContentText("${profile.name} is ready in the background")
             .setSubText("Background status")
             .setSmallIcon(R.drawable.ic_stat_waifu)
-            .setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
+            .setLargeIcon(BitmapFactory.decodeResource(resources, profile.launcherIcon))
+            .setColor(profile.accentColor)
             .setContentIntent(openPendingIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -841,14 +893,15 @@ class MainActivity : AudioServiceFragmentActivity() {
         ensureNotificationChannels()
         val manager = getSystemService(NotificationManager::class.java)
         val openPendingIntent = buildLaunchPendingIntent(wakeEventNotificationId)
-        val largeIcon = BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher)
+        val profile = NativeWaifuProfiles.current(this)
+        val largeIcon = BitmapFactory.decodeResource(resources, profile.launcherIcon)
         val themeColors = ThemeColorManager.getNotificationColors(this)
 
         val body = if (transcript.isBlank() && status.isBlank()) {
             "Listening..."
         } else if (transcript.isBlank()) {
             status
-        } else if (status.isBlank() || status.equals("Zero Two", ignoreCase = true)) {
+        } else if (status.isBlank() || status.equals(getCurrentWaifuName(), ignoreCase = true)) {
             transcript
         } else {
             "$status\n$transcript"
@@ -858,13 +911,13 @@ class MainActivity : AudioServiceFragmentActivity() {
         val mainNotification = NotificationCompat.Builder(this, assistantStatusChannelId)
             .setSmallIcon(R.drawable.ic_stat_waifu)
             .setLargeIcon(largeIcon)
-            .setContentTitle("Zero Two")
+            .setContentTitle(profile.name)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle()
                 .bigText(body)
-                .setBigContentTitle("Zero Two"))
+                .setBigContentTitle(profile.name))
             .setContentIntent(openPendingIntent)
-            .setColor(themeColors.primaryColor)
+            .setColor(profile.primaryColor)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -882,18 +935,18 @@ class MainActivity : AudioServiceFragmentActivity() {
             val wakeNotification = NotificationCompat.Builder(this, pulseChannel)
                 .setSmallIcon(R.drawable.ic_stat_waifu)
                 .setLargeIcon(largeIcon)
-                .setContentTitle(if (isWakeDetection) "🎤 Zero Two heard you~" else "Zero Two")
+                .setContentTitle(if (isWakeDetection) "🎤 ${profile.name} heard you~" else profile.name)
                 .setContentText(if (transcript.isNotBlank()) transcript else "Listening...")
                 .setStyle(NotificationCompat.BigTextStyle()
                     .bigText(if (transcript.isNotBlank()) transcript else "Listening...")
-                    .setBigContentTitle(if (isWakeDetection) "🎤 Zero Two heard you~" else "Zero Two"))
+                    .setBigContentTitle(if (isWakeDetection) "🎤 ${profile.name} heard you~" else profile.name))
                 .setAutoCancel(true)
-                .setColor(themeColors.accentColor)
+                .setColor(profile.accentColor)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setOnlyAlertOnce(false)
                 .setContentIntent(openPendingIntent)
                 .setDefaults(NotificationCompat.DEFAULT_LIGHTS or NotificationCompat.DEFAULT_VIBRATE)
-                .setLights(themeColors.accentColor, 200, 400)
+                .setLights(profile.accentColor, 200, 400)
                 .setVibrate(longArrayOf(0, 150, 100, 150, 100, 300))
                 .setCategory(NotificationCompat.CATEGORY_MESSAGE)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -923,7 +976,7 @@ class MainActivity : AudioServiceFragmentActivity() {
                     "Assistant Mode",
                     NotificationManager.IMPORTANCE_LOW
                 ).apply {
-                    description = "Background service keeping Zero Two alive"
+                    description = "Background service keeping ${getCurrentWaifuName()} alive"
                     setSound(null, null)
                     enableVibration(false)
                     enableLights(false)
@@ -951,10 +1004,10 @@ class MainActivity : AudioServiceFragmentActivity() {
             if (manager.getNotificationChannel(wakeEventChannelId) == null) {
                 val wakeEventChannel = NotificationChannel(
                     wakeEventChannelId,
-                    "💕 Zero Two Messages",
+                    "💕 ${getCurrentWaifuName()} Messages",
                     NotificationManager.IMPORTANCE_HIGH
                 ).apply {
-                    description = "Messages and check-ins from Zero Two"
+                    description = "Messages and check-ins from ${getCurrentWaifuName()}"
                     setSound(notificationSoundUri(), notificationAudioAttributes())
                     enableVibration(true)
                     vibrationPattern = longArrayOf(0L, 150L, 100L, 150L)

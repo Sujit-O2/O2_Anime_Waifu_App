@@ -128,7 +128,7 @@ class _WhackAMolePageState extends State<WhackAMolePage>
       barrierDismissible: false,
       builder: (_) => AlertDialog(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        title: Text('🎮 Game Over', style: GoogleFonts.outfit(color: const Color(0xFFFF0057), fontSize: 22)),
+        title: Text('🎮 Game Over', style: GoogleFonts.outfit(color: Theme.of(context).colorScheme.error, fontSize: 22)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -198,7 +198,7 @@ class _WhackAMolePageState extends State<WhackAMolePage>
           const SizedBox(width: 8),
           Text('Whack-a-Mole', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 18, fontWeight: FontWeight.w800)),
           const Spacer(),
-          _hudItem('⏱', '$_timeLeft', _timeLeft <= 10 ? const Color(0xFFFF0057) : tokens.onSurface),
+          _hudItem('⏱', '$_timeLeft', _timeLeft <= 10 ? tokens.glowColor : tokens.onSurface),
           const SizedBox(width: 12),
           _hudItem('🏆', '$_score', const Color(0xFFFFD700)),
           const SizedBox(width: 12),
@@ -263,7 +263,7 @@ class _WhackAMolePageState extends State<WhackAMolePage>
           padding: const EdgeInsets.symmetric(horizontal: 3),
           child: Icon(
             i < _lives ? Icons.favorite : Icons.favorite_border,
-            color: i < _lives ? const Color(0xFFFF0057) : tokens.textMuted,
+            color: i < _lives ? tokens.glowColor : tokens.textMuted,
             size: 20,
           ),
         )),
@@ -349,7 +349,7 @@ class _WhackAMolePageState extends State<WhackAMolePage>
               if (child.key == const ValueKey('mole')) {
                 return AnimatedBuilder(
                   animation: _moleSpring,
-                  builder: (_, __) => Transform(
+                  builder: (_, _) => Transform(
                     alignment: Alignment.bottomCenter,
                     transform: Matrix4.identity()
                       ..translate(0.0, (1.0 - _moleSpring.value) * 30)

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class NotesPadPage extends StatefulWidget {
   const NotesPadPage({super.key});
@@ -82,6 +83,7 @@ class _NotesPadPageState extends State<NotesPadPage> {
       Color(int.parse(hex.replaceFirst('#', '0xFF')));
 
   void _openNote(_Note? note) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final titleCtrl = TextEditingController(text: note?.title ?? '');
     final bodyCtrl = TextEditingController(text: note?.body ?? '');
     String color = note?.color ?? _noteColors[0];
@@ -109,8 +111,8 @@ class _NotesPadPageState extends State<NotesPadPage> {
                                 color: Colors.white.withValues(alpha: 0.54), fontSize: 13),
                             textAlign: TextAlign.center)),
                     IconButton(
-                        icon: const Icon(Icons.check_rounded,
-                            color: Colors.pinkAccent),
+                        icon: Icon(Icons.check_rounded,
+                            color: tokens.glowColor),
                         onPressed: () {
                           if (titleCtrl.text.trim().isEmpty &&
                               bodyCtrl.text.trim().isEmpty) {
@@ -167,7 +169,7 @@ class _NotesPadPageState extends State<NotesPadPage> {
                               color: Colors.white,
                               fontSize: 18,
                               fontWeight: FontWeight.bold),
-                          cursorColor: Colors.pinkAccent,
+                          cursorColor: tokens.glowColor,
                           decoration: InputDecoration(
                               border: InputBorder.none,
                               hintText: 'Title…',
@@ -184,7 +186,7 @@ class _NotesPadPageState extends State<NotesPadPage> {
                                   color: Colors.white.withValues(alpha: 0.7),
                                   fontSize: 14,
                                   height: 1.6),
-                              cursorColor: Colors.pinkAccent,
+                              cursorColor: tokens.glowColor,
                               keyboardType: TextInputType.multiline,
                               decoration: InputDecoration(
                                   border: InputBorder.none,
@@ -196,6 +198,7 @@ class _NotesPadPageState extends State<NotesPadPage> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final months = [
       'Jan',
       'Feb',
@@ -231,13 +234,13 @@ class _NotesPadPageState extends State<NotesPadPage> {
           centerTitle: true,
           actions: [
             IconButton(
-                icon: const Icon(Icons.add_circle_outline,
-                    color: Colors.pinkAccent),
+                icon: Icon(Icons.add_circle_outline,
+                    color: tokens.glowColor),
                 onPressed: () => _openNote(null))
           ]),
       floatingActionButton: FloatingActionButton.extended(
           onPressed: () => _openNote(null),
-          backgroundColor: Colors.pinkAccent,
+          backgroundColor: tokens.glowColor,
           icon: const Icon(Icons.edit_outlined, color: Colors.white),
           label: Text('Note', style: GoogleFonts.outfit(color: Colors.white))),
       body: Column(children: [
@@ -297,7 +300,7 @@ class _NotesPadPageState extends State<NotesPadPage> {
                             ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                                 content: Text('Copied!',
                                     style: GoogleFonts.outfit()),
-                                backgroundColor: Colors.pinkAccent,
+                                backgroundColor: tokens.glowColor,
                                 behavior: SnackBarBehavior.floating,
                                 duration: const Duration(seconds: 1),
                                 shape: RoundedRectangleBorder(

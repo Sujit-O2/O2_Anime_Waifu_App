@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class VoiceNotesPage extends StatefulWidget {
   const VoiceNotesPage({super.key});
@@ -105,6 +106,7 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
@@ -131,11 +133,11 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
                 decoration: BoxDecoration(
                   color: _adding
                       ? Colors.white12
-                      : Colors.pinkAccent.withValues(alpha: 0.2),
+                      : tokens.glowColor.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Icon(_adding ? Icons.close : Icons.add,
-                    color: Colors.pinkAccent, size: 20),
+                    color: tokens.glowColor, size: 20),
               ),
             ),
           ]),
@@ -155,7 +157,7 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
                       color: Colors.white.withValues(alpha: 0.05),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
-                          color: Colors.pinkAccent.withValues(alpha: 0.3)),
+                          color: tokens.glowColor.withValues(alpha: 0.3)),
                     ),
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -217,8 +219,8 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
         ),
         Expanded(
           child: _loading
-              ? const Center(
-                  child: CircularProgressIndicator(color: Colors.pinkAccent))
+              ? Center(
+                  child: CircularProgressIndicator(color: tokens.glowColor))
               : _notes.isEmpty
                   ? Center(
                       child: Column(
@@ -226,7 +228,7 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
                           children: [
                           AnimatedBuilder(
                               animation: _floatCtrl,
-                              builder: (_, __) => Transform.translate(
+                              builder: (_, _) => Transform.translate(
                                     offset: Offset(0, -8 * _floatCtrl.value),
                                     child: const Text('📓',
                                         style: TextStyle(fontSize: 64)),

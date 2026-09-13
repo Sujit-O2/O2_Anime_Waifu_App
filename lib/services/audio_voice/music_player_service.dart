@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:anime_waifu/services/utilities_core/home_widget_service.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 /// System-level music player using just_audio + audio_service.
 /// Shows a persistent notification with album art, play/pause/skip controls
@@ -24,14 +25,14 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
     if (_audioHandlerProxy != null) return _audioHandlerProxy!;
     _audioHandlerProxy = await AudioService.init(
       builder: () => _instance,
-      config: const AudioServiceConfig(
+      config: AudioServiceConfig(
         androidNotificationChannelId: 'com.example.anime_waifu.channel.audio',
-        androidNotificationChannelName: 'Zero Two Music',
+        androidNotificationChannelName: '${WaifuProfiles.current.name} Music',
         androidNotificationChannelDescription: 'Music player controls',
         androidNotificationIcon: 'mipmap/ic_launcher',
         androidNotificationOngoing: false,
         androidStopForegroundOnPause: false,
-        notificationColor: Color(0xFF9B59B6),
+        notificationColor: const Color(0xFF9B59B6),
       ),
     );
     return _audioHandlerProxy!;

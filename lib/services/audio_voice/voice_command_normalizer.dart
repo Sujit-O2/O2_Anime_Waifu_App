@@ -8,10 +8,13 @@
 /// "turn on flashlight", "google search anime news") and returns a structured action block.
 ///
 /// STRICT TRIGGER GUARANTEE:
+library;
 /// Uses strict regex pattern matching, word boundary guards, and an extensive
 /// conversational query filter so normal waifu conversation, questions, roleplay,
 /// affectionate talk, or casual phrases NEVER trigger false positive device actions.
 /// ─────────────────────────────────────────────────────────────────────────────
+import 'package:anime_waifu/models/waifu_profile.dart';
+
 class VoiceCommandNormalizer {
   VoiceCommandNormalizer._();
 
@@ -64,6 +67,7 @@ class VoiceCommandNormalizer {
     }
 
     // 2. Casual greetings & waifu banter that could contain action keywords
+    final currentName = WaifuProfiles.current.name.toLowerCase();
     final casualPhrases = [
       'whatsup',
       'whats up',
@@ -104,6 +108,10 @@ class VoiceCommandNormalizer {
       'good morning zero two',
       'good night darling',
       'good night zero two',
+      'who is $currentName',
+      'what is your name $currentName',
+      'good morning $currentName',
+      'good night $currentName',
     ];
 
     for (final phrase in casualPhrases) {
@@ -141,7 +149,7 @@ class VoiceCommandNormalizer {
       final recipient = _stripNoise(match.group(1) ?? '');
       final body = _stripNoise(match.group(2) ?? '');
       if (recipient.isNotEmpty && body.isNotEmpty) {
-        return 'Action: SEND_MAIL\nMail: $recipient\nSubject: Zero Two\nBody: $body';
+        return 'Action: SEND_MAIL\nMail: $recipient\nSubject: ${WaifuProfiles.current.name}\nBody: $body';
       }
     }
     return null;
@@ -268,7 +276,7 @@ class VoiceCommandNormalizer {
 
     // Guard against conversational "call me...", "call you...", "what do you call"
     final forbiddenTargets = [
-      'me', 'you', 'darling', 'baby', 'hero', 'user', 'zero two', '02',
+      'me', 'you', WaifuProfiles.currentPetName, 'baby', 'hero', 'user', WaifuProfiles.current.name.toLowerCase(), '02',
       'back', 'it', 'this', 'that', 'again', 'later', 'him', 'her', 'them'
     ];
 
@@ -591,10 +599,14 @@ class VoiceCommandNormalizer {
   // ── Helper Utilities ───────────────────────────────────────────────────────
 
   static String _stripNoise(String text) {
+    final currentName = WaifuProfiles.current.name.toLowerCase();
+    final petName = WaifuProfiles.currentPetName;
     return text
         .replaceAll(
           RegExp(
-            r'\b(please|bro|yaar|na|now|for me|can you|hey|ok|okay|buddy|darling|zero two)\b',
+            r'\b(please|bro|yaar|na|now|for me|can you|hey|ok|okay|buddy|darling|zero two)\b'
+            .replaceAll('darling', petName)
+            .replaceAll('zero two', '$currentName|zero two'),
             caseSensitive: false,
           ),
           '',

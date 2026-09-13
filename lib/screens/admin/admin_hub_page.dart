@@ -1,4 +1,5 @@
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -60,6 +61,12 @@ class _AdminHubPageState extends State<AdminHubPage> {
             'description': 'Cloud settings sync & backup',
             'icon': Icons.backup_rounded,
             'callback': _onBackup,
+          },
+          {
+            'label': 'Live System Logs',
+            'description': 'Real-time logs & diagnostic stream',
+            'icon': Icons.terminal_rounded,
+            'callback': () => Navigator.pushNamed(context, AppRouter.appLogs),
           },
         ],
       },
@@ -169,7 +176,7 @@ class _AdminHubPageState extends State<AdminHubPage> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               scrollDirection: Axis.horizontal,
               itemCount: _categories.length,
-              separatorBuilder: (_, __) => const SizedBox(width: 8),
+              separatorBuilder: (_, _) => const SizedBox(width: 8),
               itemBuilder: (context, idx) {
                 final cat = _categories[idx];
                 final isSelected = idx == _selectedCategory;
@@ -238,7 +245,7 @@ class _AdminHubPageState extends State<AdminHubPage> {
             child: ListView.separated(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
               itemCount: selectedItems.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, idx) => _buildAdminTile(selectedItems[idx]),
             ),
           ),

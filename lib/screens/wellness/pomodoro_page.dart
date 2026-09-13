@@ -197,7 +197,7 @@ class _PomodoroPageState extends State<PomodoroPage>
 
   double get _progress => _totalSeconds > 0 ? _remaining / _totalSeconds : 0;
 
-  Color get _themeColor => _isBreak ? Colors.greenAccent : Colors.pinkAccent;
+  Color get _themeColor => _isBreak ? Colors.greenAccent : Theme.of(context).colorScheme.primary;
 
   @override
   Widget build(BuildContext context) {
@@ -205,7 +205,7 @@ class _PomodoroPageState extends State<PomodoroPage>
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: WaifuBackground(
         opacity: 0.09,
-        tint: const Color(0xFF0A0808),
+        tint: Theme.of(context).scaffoldBackgroundColor,
         child: SafeArea(
             child: Column(children: [
           // Header
@@ -328,10 +328,10 @@ class _PomodoroPageState extends State<PomodoroPage>
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: i < (_session % 4)
-                            ? Colors.pinkAccent
+                            ? Theme.of(context).colorScheme.primary
                             : Colors.white.withValues(alpha: 0.1),
                         border: Border.all(
-                            color: Colors.pinkAccent.withValues(alpha: 0.4)),
+                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.4)),
                       ),
                     )),
           ),

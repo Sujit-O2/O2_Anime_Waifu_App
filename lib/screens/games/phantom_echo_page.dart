@@ -178,7 +178,7 @@ class _PhantomEchoPageState extends State<PhantomEchoPage>
       ),
       child: AnimatedBuilder(
         animation: _shimmerAnim,
-        builder: (_, __) => Row(
+        builder: (_, _) => Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             // Original

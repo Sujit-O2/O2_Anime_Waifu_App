@@ -16,15 +16,15 @@ class StatementImportService {
   /// Pick a file and parse it into Transactions
   Future<List<Transaction>> importStatement() async {
     try {
-      FilePickerResult? result = await FilePicker.pickFiles(
+      final PlatformFile? picked = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: ['csv', 'txt', 'xls', 'xlsx', 'pdf'],
       );
 
-      if (result == null || result.files.single.path == null) return [];
+      if (picked == null || picked.path == null) return [];
 
-      final file = File(result.files.single.path!);
-      final extension = result.files.single.extension?.toLowerCase();
+      final file = File(picked.path!);
+      final extension = picked.extension?.toLowerCase();
 
       if (extension == 'pdf') {
         return await _parsePdf(file);

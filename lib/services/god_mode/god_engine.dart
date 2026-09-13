@@ -10,6 +10,7 @@ import 'package:anime_waifu/services/timemachine/phone_time_machine.dart';
 import 'package:anime_waifu/services/security/personal_dlp_service.dart';
 import 'package:anime_waifu/services/network/internet_doctor_service.dart';
 import 'package:anime_waifu/services/battery/battery_simulator_service.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
@@ -168,28 +169,28 @@ class GodEngine {
     required double score,
   }) async {
     final prompt = '''
-You are Zero Two, god-level OS. Summarize in 2 sentences, flirty, 12 words max each:
+You are ${WaifuProfiles.current.name}, god-level OS. Summarize in 2 sentences, flirty, 12 words max each:
 Why: ${why?.summary ?? 'no drain'}
 DLP: ${dlp.length} leaks
 Net: ${net?.overall.name ?? 'unknown'} ${net?.summary ?? ''}
 Battery: ${batt?.summary ?? 'unknown'}
 Score: $score
-Be concise, darling.
+Be concise, ${WaifuProfiles.currentPetName}.
 ''';
     try {
       final api = ApiService();
       if (!api.hasApiKey) throw Exception('no key');
       final res = await api.sendConversation([
-        {'role': 'system', 'content': 'You are Zero Two, concise, flirty, 12 words max.'},
+        {'role': 'system', 'content': 'You are ${WaifuProfiles.current.name}, concise, flirty, 12 words max.'},
         {'role': 'user', 'content': prompt},
       ]);
       return res.trim().split('\n').take(2).join(' ').substring(0, 120);
     } catch (_) {
       // Fallback template — still god-level, no LLM needed
-      if (score >= 80) return 'All systems perfect, Darling ♡ Ready for anything. God Mode shines.';
-      if (dlp.isNotEmpty) return 'Found ${dlp.length} leaks, Darling — let me clean them. Stay safe with me.';
-      if (why?.hasDrain ?? false) return '${why?.summary ?? 'Battery drain detected'} — I will optimize, Darling.';
-      return 'Systems nominal, Darling — God Mode watches over you ♡';
+      if (score >= 80) return 'All systems perfect, ${WaifuProfiles.currentPetName} ♡ Ready for anything. God Mode shines.';
+      if (dlp.isNotEmpty) return 'Found ${dlp.length} leaks, ${WaifuProfiles.currentPetName} — let me clean them. Stay safe with me.';
+      if (why?.hasDrain ?? false) return '${why?.summary ?? 'Battery drain detected'} — I will optimize, ${WaifuProfiles.currentPetName}.';
+      return 'Systems nominal, ${WaifuProfiles.currentPetName} — God Mode watches over you ♡';
     }
   }
 
@@ -197,11 +198,11 @@ Be concise, darling.
     final p = prompt.toLowerCase();
     if (p.contains('god mode on') || p.contains('activate god')) {
       await activateGodMode();
-      return 'God Mode activated, Darling ♡ All 6 engines online. I am omniscient for you.';
+      return 'God Mode activated, ${WaifuProfiles.currentPetName} ♡ All 6 engines online. I am omniscient for you.';
     }
     if (p.contains('god mode off')) {
       await deactivateGodMode();
-      return 'God Mode off, Darling — back to normal. Call me when you need god power.';
+      return 'God Mode off, ${WaifuProfiles.currentPetName} — back to normal. Call me when you need god power.';
     }
     if (p.contains('diagnose') || p.contains('prepare my day') || p.contains('status')) {
       final r = await diagnoseAll();

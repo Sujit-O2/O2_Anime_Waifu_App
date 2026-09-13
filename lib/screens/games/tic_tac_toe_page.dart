@@ -3,9 +3,11 @@ import 'dart:math';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/games_gamification/game_progress_db.dart';
 
@@ -184,8 +186,10 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.appTokens;
+    final primary = V2Theme.primaryColorOf(context);
     return Scaffold(
-      backgroundColor: V2Theme.surfaceDark,
+      backgroundColor: V2Theme.surfaceDarkOf(context),
       body: SafeArea(child: Column(children: [
         // Header
         Padding(
@@ -202,9 +206,9 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
-            _scoreChip('You', _wins, Colors.cyanAccent),
-            _scoreChip('Draw', _draws, Colors.white.withValues(alpha: 0.54)),
-            _scoreChip('Zero Two', _losses, Colors.pinkAccent),
+            _scoreChip('You', _wins, Colors.cyanAccent, primary),
+            _scoreChip('Draw', _draws, Colors.white.withValues(alpha: 0.54), primary),
+            _scoreChip(WaifuProfiles.current.name, _losses, primary, primary),
           ]),
         ),
         Padding(
@@ -225,7 +229,7 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
               Text(
                 _gameOver ? 'Final' : 'Live',
                 style: GoogleFonts.outfit(
-                  color: V2Theme.primaryColor,
+                  color: primary,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                 ),
@@ -270,14 +274,14 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
                       duration: const Duration(milliseconds: 300),
                       decoration: BoxDecoration(
                         color: isWin
-                            ? (_board[i] == 'X' ? Colors.cyanAccent.withValues(alpha: 0.25) : Colors.pinkAccent.withValues(alpha: 0.25))
+                            ? (_board[i] == 'X' ? Colors.cyanAccent.withValues(alpha: 0.25) : primary.withValues(alpha: 0.25))
                             : Colors.white.withValues(alpha: 0.06),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: isWin ? (_board[i] == 'X' ? Colors.cyanAccent : Colors.pinkAccent) : Colors.white12,
+                          color: isWin ? (_board[i] == 'X' ? Colors.cyanAccent : primary) : Colors.white12,
                           width: isWin ? 2 : 1,
                         ),
-                        boxShadow: isWin ? [BoxShadow(color: (_board[i] == 'X' ? Colors.cyanAccent : Colors.pinkAccent).withValues(alpha: 0.4), blurRadius: 12)] : null,
+                        boxShadow: isWin ? [BoxShadow(color: (_board[i] == 'X' ? Colors.cyanAccent : primary).withValues(alpha: 0.4), blurRadius: 12)] : null,
                       ),
                       child: Center(
                         child: Text(
@@ -285,7 +289,7 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
                           style: TextStyle(
                             fontSize: 36,
                             fontWeight: FontWeight.w800,
-                            color: _board[i] == 'X' ? Colors.cyanAccent : Colors.pinkAccent,
+                            color: _board[i] == 'X' ? Colors.cyanAccent : primary,
                           ),
                         ),
                       ),
@@ -303,9 +307,9 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [Color(0xFFDB2777), Color(0xFF7C3AED)]),
+                gradient: tokens.heroGradient,
                 borderRadius: BorderRadius.circular(30),
-                boxShadow: [BoxShadow(color: Colors.pinkAccent.withValues(alpha: 0.4), blurRadius: 16)],
+                boxShadow: [BoxShadow(color: primary.withValues(alpha: 0.4), blurRadius: 16)],
               ),
               child: Text('Play Again 🔄', style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
             ),
@@ -314,7 +318,7 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
     );
   }
 
-  Widget _scoreChip(String label, int score, Color color) => Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
+  Widget _scoreChip(String label, int score, Color color, Color primary) => Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
     Text('$score', style: GoogleFonts.outfit(color: color, fontSize: 22, fontWeight: FontWeight.w800)),
     Text(label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
   ]);

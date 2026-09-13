@@ -51,6 +51,7 @@ import 'package:anime_waifu/widgets/launcher/wellness_dashboard_widget.dart';
 import 'package:anime_waifu/widgets/launcher/expense_tracker_widget.dart';
 import 'package:anime_waifu/widgets/launcher/customizable_dock.dart';
 import 'package:anime_waifu/widgets/launcher/zero_two_companion_widget.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/widgets/launcher/tasks_widget.dart';
 import 'package:anime_waifu/widgets/launcher/countdown_widget.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
@@ -102,8 +103,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   static const double _launcherHorizontalPaddingWide = 20.0;
   static double getHorizontalPadding(BuildContext context) =>
       MediaQuery.sizeOf(context).width < _launcherNarrowBreakpoint
-          ? _launcherHorizontalPaddingNarrow
-          : _launcherHorizontalPaddingWide;
+      ? _launcherHorizontalPaddingNarrow
+      : _launcherHorizontalPaddingWide;
   static bool isNarrowScreen(BuildContext context) =>
       MediaQuery.sizeOf(context).width < _launcherNarrowBreakpoint;
 
@@ -168,6 +169,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Hide system navigation bar for true launcher immersion
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _widgetOrder = List.from(_defaultWidgetOrder);
     _scrollController.addListener(_onScrollUpdate);
     _initAnimations();
@@ -209,8 +212,9 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     final saved = await LauncherMemoryService.instance.getWidgetOrder();
     if (saved.isNotEmpty && mounted) {
       setState(() {
-        _widgetOrder =
-            saved.where((s) => _defaultWidgetOrder.contains(s)).toList();
+        _widgetOrder = saved
+            .where((s) => _defaultWidgetOrder.contains(s))
+            .toList();
         for (final key in _defaultWidgetOrder) {
           if (!_widgetOrder.contains(key)) _widgetOrder.add(key);
         }
@@ -298,15 +302,15 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
               : const BatteryInfo(level: -1, isCharging: false);
           _todayEvents = results[1] is List
               ? (results[1] as List)
-                  .cast<Map<String, dynamic>>()
-                  .map((e) => CalendarEvent.fromMap(e))
-                  .toList()
+                    .cast<Map<String, dynamic>>()
+                    .map((e) => CalendarEvent.fromMap(e))
+                    .toList()
               : <CalendarEvent>[];
           _recentNotifs = results[2] is List
               ? (results[2] as List)
-                  .cast<Map<String, dynamic>>()
-                  .map((e) => NotificationInfo.fromMap(e))
-                  .toList()
+                    .cast<Map<String, dynamic>>()
+                    .map((e) => NotificationInfo.fromMap(e))
+                    .toList()
               : <NotificationInfo>[];
           _notificationCount = _recentNotifs.length;
         });
@@ -352,108 +356,113 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       child: FadeTransition(
         opacity: _fadeController,
         child: Stack(
-        children: [
-          // Ambient aurora — scroll reactive
-          Positioned.fill(
-            child: AuroraBackground(
-              scrollOffset: _scrollOffset,
-              child: const SizedBox.expand(),
-            ),
-          ),
-          // Zero Two character hero — anchored top, melts into the dashboard.
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: IgnorePointer(
-              child: ShaderMask(
-                shaderCallback: (rect) => const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Colors.white, Colors.white, Colors.transparent],
-                  stops: [0.0, 0.5, 1.0],
-                ).createShader(rect),
-                blendMode: BlendMode.dstIn,
-                child: Image.asset(
-                  'assets/img/z2s.jpg',
-                  height: MediaQuery.of(context).size.height * 0.52,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                  alignment: Alignment.topCenter,
-                  // Moody darken so foreground text stays legible.
-                  color: Colors.black.withValues(alpha: 0.32),
-                  colorBlendMode: BlendMode.darken,
-                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                ),
+          children: [
+            // Ambient aurora — scroll reactive
+            Positioned.fill(
+              child: AuroraBackground(
+                scrollOffset: _scrollOffset,
+                child: const SizedBox.expand(),
               ),
             ),
-          ),
-          // Pink wash tying the hero into the launcher's accent palette.
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: MediaQuery.of(context).size.height * 0.52,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
+            // Zero Two character hero — anchored top, melts into the dashboard.
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: IgnorePointer(
+                child: ShaderMask(
+                  shaderCallback: (rect) => const LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [
-                      LauncherColors.accent.withValues(alpha: 0.10),
-                      Colors.transparent,
-                    ],
+                    colors: [Colors.white, Colors.white, Colors.transparent],
+                    stops: [0.0, 0.5, 1.0],
+                  ).createShader(rect),
+                  blendMode: BlendMode.dstIn,
+                  child: Image.asset(
+                    WaifuProfiles.current.outfit,
+                    height: MediaQuery.of(context).size.height * 0.52,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    alignment: Alignment.topCenter,
+                    // Moody darken so foreground text stays legible.
+                    color: Colors.black.withValues(alpha: 0.32),
+                    colorBlendMode: BlendMode.darken,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
                   ),
                 ),
               ),
             ),
-          ),
-          // Main content
-          Column(
-            children: [
-              _buildTopBar(),
-              Expanded(
-                child: GestureDetector(
-                  onVerticalDragUpdate: (details) {
-                    if (details.primaryDelta != null &&
-                        details.primaryDelta! < -8) {
-                      _dragOffset += -details.primaryDelta!;
-                      if (_dragOffset > 120) {
-                        _dragOffset = 0;
-                        _openAppDrawer();
+            // Profile-colored wash ties the hero into the selected companion.
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              height: MediaQuery.of(context).size.height * 0.52,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        WaifuProfiles.current.accentColor.withValues(
+                          alpha: 0.14,
+                        ),
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // Main content
+            Column(
+              children: [
+                _buildTopBar(),
+                Expanded(
+                  child: GestureDetector(
+                    onVerticalDragUpdate: (details) {
+                      if (details.primaryDelta != null &&
+                          details.primaryDelta! < -8) {
+                        _dragOffset += -details.primaryDelta!;
+                        if (_dragOffset > 120) {
+                          _dragOffset = 0;
+                          _openAppDrawer();
+                        }
                       }
-                    }
-                  },
-                  onVerticalDragEnd: (_) => _dragOffset = 0,
-                  child: RefreshIndicator(
-                    onRefresh: _onRefresh,
-                    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-                    color: context.appTokens.glowColor,
-                    strokeWidth: 2.5,
-                    child: NotificationListener<ScrollNotification>(
-                      onNotification: (notification) {
-                        _onScrollHaptic(notification);
-                        return false;
-                      },
-                      child: SingleChildScrollView(
-                        controller: _scrollController,
-                        physics: const AlwaysScrollableScrollPhysics(
-                          parent: BouncingScrollPhysics(),
-                        ),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: getHorizontalPadding(context),
-                        ),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 760),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                const SizedBox(height: 14),
-                                ..._buildOrderedSections(),
-                                const SizedBox(height: 96),
-                              ],
+                    },
+                    onVerticalDragEnd: (_) => _dragOffset = 0,
+                    child: RefreshIndicator(
+                      onRefresh: _onRefresh,
+                      backgroundColor: Theme.of(
+                        context,
+                      ).scaffoldBackgroundColor,
+                      color: context.appTokens.glowColor,
+                      strokeWidth: 2.5,
+                      child: NotificationListener<ScrollNotification>(
+                        onNotification: (notification) {
+                          _onScrollHaptic(notification);
+                          return false;
+                        },
+                        child: SingleChildScrollView(
+                          controller: _scrollController,
+                          physics: const AlwaysScrollableScrollPhysics(
+                            parent: BouncingScrollPhysics(),
+                          ),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: getHorizontalPadding(context),
+                          ),
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 760),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  const SizedBox(height: 14),
+                                  ..._buildOrderedSections(),
+                                  const SizedBox(height: 96),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -461,74 +470,76 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                     ),
                   ),
                 ),
-              ),
-              _buildDock(),
-            ],
-          ),
-          if (_showConfetti)
-            Positioned.fill(
-              child: IgnorePointer(
-                child: _BeastConfettiOverlay(
-                  onDone: () {
-                    if (mounted) setState(() => _showConfetti = false);
-                  },
+                _buildDock(),
+              ],
+            ),
+            if (_showConfetti)
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: _BeastConfettiOverlay(
+                    onDone: () {
+                      if (mounted) setState(() => _showConfetti = false);
+                    },
+                  ),
                 ),
               ),
-            ),
-          // Scroll-to-top — premium glass
-          Positioned(
-            right: 20,
-            bottom: 100,
-            child: AnimatedOpacity(
-              opacity: _showScrollToTop ? 1.0 : 0.0,
-              duration: const Duration(milliseconds: 300),
-              child: AnimatedScale(
-                scale: _showScrollToTop ? 1.0 : 0.5,
+            // Scroll-to-top — premium glass
+            Positioned(
+              right: 20,
+              bottom: 100,
+              child: AnimatedOpacity(
+                opacity: _showScrollToTop ? 1.0 : 0.0,
                 duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOutBack,
-                child: IgnorePointer(
-                  ignoring: !_showScrollToTop,
-                  child: GestureDetector(
-                    onTap: _scrollToTop,
-                    child: Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            LauncherColors.secondary.withValues(alpha: 0.3),
-                            LauncherColors.accent.withValues(alpha: 0.2),
+                child: AnimatedScale(
+                  scale: _showScrollToTop ? 1.0 : 0.5,
+                  duration: const Duration(milliseconds: 300),
+                  curve: Curves.easeOutBack,
+                  child: IgnorePointer(
+                    ignoring: !_showScrollToTop,
+                    child: GestureDetector(
+                      onTap: _scrollToTop,
+                      child: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              LauncherColors.secondary.withValues(alpha: 0.3),
+                              LauncherColors.accent.withValues(alpha: 0.2),
+                            ],
+                          ),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: LauncherColors.secondary.withValues(
+                              alpha: 0.2,
+                            ),
+                            width: 0.5,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: LauncherColors.secondary.withValues(
+                                alpha: 0.2,
+                              ),
+                              blurRadius: 16,
+                              spreadRadius: -2,
+                            ),
                           ],
                         ),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: LauncherColors.secondary.withValues(alpha: 0.2),
-                          width: 0.5,
+                        child: Icon(
+                          Icons.keyboard_arrow_up_rounded,
+                          color: Colors.white.withValues(alpha: 0.8),
+                          size: 22,
                         ),
-                        boxShadow: [
-                          BoxShadow(
-                            color:
-                                LauncherColors.secondary.withValues(alpha: 0.2),
-                            blurRadius: 16,
-                            spreadRadius: -2,
-                          ),
-                        ],
-                      ),
-                      child: Icon(
-                        Icons.keyboard_arrow_up_rounded,
-                        color: Colors.white.withValues(alpha: 0.8),
-                        size: 22,
                       ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }
@@ -567,7 +578,6 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     final hourStr = _now.hour.toString().padLeft(2, '0');
     final minStr = _now.minute.toString().padLeft(2, '0');
     final dateStr = '${_now.day}/${_now.month}/${_now.year}';
-    final isNarrow = isNarrowScreen(context);
     final hPad = getHorizontalPadding(context);
 
     return Padding(
@@ -600,10 +610,41 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
             ),
             child: Row(
               children: [
+                // Customize icon — LEFT side, icon only
+                Tooltip(
+                  message:
+                      'Hold & drag any section to rearrange. Tap to customize.',
+                  waitDuration: const Duration(milliseconds: 600),
+                  child: GestureDetector(
+                    onTap: _openCustomizeSheet,
+                    child: Container(
+                      padding: const EdgeInsets.all(7),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            LauncherColors.secondary.withValues(alpha: 0.14),
+                            LauncherColors.accent.withValues(alpha: 0.08),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.08),
+                          width: 0.5,
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.tune_rounded,
+                        color: LauncherColors.secondary,
+                        size: 15,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
                 // Orbitron time with blinking colon
                 AnimatedBuilder(
                   animation: _colonController,
-                  builder: (_, __) {
+                  builder: (_, _) {
                     final colonOpacity = 0.35 + _colonController.value * 0.65;
                     return Row(
                       mainAxisSize: MainAxisSize.min,
@@ -620,8 +661,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                         Text(
                           ':',
                           style: GoogleFonts.orbitron(
-                            color:
-                                Colors.white.withValues(alpha: colonOpacity),
+                            color: Colors.white.withValues(alpha: colonOpacity),
                             fontSize: 17,
                             fontWeight: FontWeight.w800,
                           ),
@@ -653,6 +693,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                   ),
                 ),
                 const Spacer(),
+                // Battery — RIGHT side
                 if (_batteryInfo.level >= 0) ...[
                   _FrostedPill(
                     child: Row(
@@ -682,6 +723,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                   ),
                   const SizedBox(width: 8),
                 ],
+                // Notification badge
                 if (_notificationCount > 0) ...[
                   GestureDetector(
                     onTap: _openNotifications,
@@ -690,12 +732,17 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                       height: 28,
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [LauncherColors.accent, LauncherColors.accentSoft],
+                          colors: [
+                            LauncherColors.accent,
+                            LauncherColors.accentSoft,
+                          ],
                         ),
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: LauncherColors.accent.withValues(alpha: 0.45),
+                            color: LauncherColors.accent.withValues(
+                              alpha: 0.45,
+                            ),
                             blurRadius: 10,
                             spreadRadius: 1,
                           ),
@@ -713,52 +760,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
                 ],
-                Tooltip(
-                  message: 'Hold & drag any section to rearrange. Tap to customize.',
-                  waitDuration: const Duration(milliseconds: 600),
-                  child: GestureDetector(
-                    onTap: _openCustomizeSheet,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            LauncherColors.secondary.withValues(alpha: 0.14),
-                            LauncherColors.accent.withValues(alpha: 0.08),
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.08),
-                          width: 0.5,
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.tune_rounded,
-                            color: LauncherColors.secondary,
-                            size: 13,
-                          ),
-                          if (!isNarrow) ...[
-                            const SizedBox(width: 5),
-                            Text(
-                              'Customize',
-                              style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.78),
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
               ],
             ),
           ),
@@ -775,10 +777,10 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   // Original 280-line _buildBeastGreetingHero lives there as LauncherGreetingHero
   // to shrink this God class (2800+ lines). Keep delegator for minimal diff.
   Widget _buildBeastGreetingHero() => LauncherGreetingHero(
-        now: _now,
-        userName: _userName,
-        todayEvents: _todayEvents,
-      );
+    now: _now,
+    userName: _userName,
+    todayEvents: _todayEvents,
+  );
 
   String get _waifuSubtitle {
     final hour = _now.hour;
@@ -810,7 +812,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   // ═══════════════════════════════════════════════════════════════════
 
   Widget _buildSearchBar() {
-    final isListening = widget.isListening || context.watch<VoiceProvider>().isAutoListening;
+    final isListening =
+        widget.isListening || context.watch<VoiceProvider>().isAutoListening;
     return RepaintBoundary(
       child: GestureDetector(
         onTap: _openSearch,
@@ -824,7 +827,10 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
               ],
             ),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.10), width: 0.8),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.10),
+              width: 0.8,
+            ),
             boxShadow: [
               BoxShadow(
                 color: LauncherColors.secondary.withValues(alpha: 0.08),
@@ -842,12 +848,16 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                   color: Colors.white.withValues(alpha: 0.06),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(Icons.search_rounded, color: Colors.white.withValues(alpha: 0.45), size: 18),
+                child: Icon(
+                  Icons.search_rounded,
+                  color: Colors.white.withValues(alpha: 0.45),
+                  size: 18,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Ask Zero Two, search apps & web…',
+                  'Ask ${WaifuProfiles.current.name}, search apps & web…',
                   style: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.38),
                     fontSize: 14,
@@ -861,8 +871,10 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
               // Mic with listening pulse
               AnimatedBuilder(
                 animation: _orbPulseController,
-                builder: (_, __) {
-                  final pulse = (math.sin(_orbPulseController.value * 2 * math.pi) + 1) / 2;
+                builder: (_, _) {
+                  final pulse =
+                      (math.sin(_orbPulseController.value * 2 * math.pi) + 1) /
+                      2;
                   return Container(
                     width: 32,
                     height: 32,
@@ -870,25 +882,38 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                       gradient: LinearGradient(
                         colors: isListening
                             ? [LauncherColors.accent, LauncherColors.secondary]
-                            : [Colors.white.withValues(alpha: 0.08), Colors.white.withValues(alpha: 0.04)],
+                            : [
+                                Colors.white.withValues(alpha: 0.08),
+                                Colors.white.withValues(alpha: 0.04),
+                              ],
                       ),
                       shape: BoxShape.circle,
                       border: Border.all(
                         color: isListening
-                            ? LauncherColors.accent.withValues(alpha: 0.5 + pulse * 0.3)
+                            ? LauncherColors.accent.withValues(
+                                alpha: 0.5 + pulse * 0.3,
+                              )
                             : Colors.white.withValues(alpha: 0.08),
                       ),
                       boxShadow: isListening
                           ? [
                               BoxShadow(
-                                color: LauncherColors.accent.withValues(alpha: 0.35 + pulse * 0.2),
+                                color: LauncherColors.accent.withValues(
+                                  alpha: 0.35 + pulse * 0.2,
+                                ),
                                 blurRadius: 12 + pulse * 6,
                                 spreadRadius: -2,
                               ),
                             ]
                           : null,
                     ),
-                    child: Icon(Icons.mic_rounded, color: isListening ? Colors.white : Colors.white.withValues(alpha: 0.45), size: 16),
+                    child: Icon(
+                      Icons.mic_rounded,
+                      color: isListening
+                          ? Colors.white
+                          : Colors.white.withValues(alpha: 0.45),
+                      size: 16,
+                    ),
                   );
                 },
               ),
@@ -904,7 +929,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   // ═══════════════════════════════════════════════════════════════════
 
   Widget _buildAiOrbWithVisualizer() {
-    final isListening = widget.isListening || context.watch<VoiceProvider>().isAutoListening;
+    final isListening =
+        widget.isListening || context.watch<VoiceProvider>().isAutoListening;
     return RepaintBoundary(
       child: Column(
         children: [
@@ -914,7 +940,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
             _buildAudioVisualizer5(),
             const SizedBox(height: 4),
             Text(
-              'Listening… Darling',
+              'Listening… ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}',
               style: GoogleFonts.outfit(
                 color: LauncherColors.accent.withValues(alpha: 0.75),
                 fontSize: 11,
@@ -970,132 +996,178 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     const double orbSize = 108;
     return Center(
       child: Semantics(
-        label: 'Zero Two AI orb, tap to speak, long press for options',
+        label:
+            '${WaifuProfiles.current.name} AI orb, tap to speak, long press for options',
         button: true,
         hint: 'Double tap to activate voice',
         child: GestureDetector(
           onTap: _onOrbTap,
           onLongPress: _onOrbLongPress,
-        child: AnimatedBuilder(
-          animation: _orbPulseController,
-          builder: (context, _) {
-            final v = _orbPulseController.value;
-            final pulse = (math.sin(v * 2 * math.pi) + 1) / 2; // 0..1 smooth pulse
-            final haloSize = orbSize + 32 + pulse * 10;
-            final rotation = v * 2 * math.pi;
-            return SizedBox(
-              width: haloSize + 20,
-              height: haloSize + 20,
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  // Pulsing halo
-                  Container(
-                    width: haloSize,
-                    height: haloSize,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [
-                          LauncherColors.accent.withValues(alpha: 0.10 + pulse * 0.07),
-                          LauncherColors.secondary.withValues(alpha: 0.05 + pulse * 0.04),
-                          Colors.transparent,
-                        ],
-                      ),
-                    ),
-                  ),
-                  // Outer ring — slow spin
-                  Transform.rotate(
-                    angle: rotation,
-                    child: Container(
-                      width: orbSize + 22,
-                      height: orbSize + 22,
+          child: AnimatedBuilder(
+            animation: _orbPulseController,
+            builder: (context, _) {
+              final v = _orbPulseController.value;
+              final pulse =
+                  (math.sin(v * 2 * math.pi) + 1) / 2; // 0..1 smooth pulse
+              final haloSize = orbSize + 32 + pulse * 10;
+              final rotation = v * 2 * math.pi;
+              return SizedBox(
+                width: haloSize + 20,
+                height: haloSize + 20,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    // Pulsing halo
+                    Container(
+                      width: haloSize,
+                      height: haloSize,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        border: Border.all(color: LauncherColors.accent.withValues(alpha: 0.14), width: 1),
-                      ),
-                      child: Align(
-                        alignment: Alignment.topCenter,
-                        child: Container(width: 6, height: 6, decoration: BoxDecoration(color: LauncherColors.accent.withValues(alpha: 0.7), shape: BoxShape.circle)),
-                      ),
-                    ),
-                  ),
-                  // Inner ring — counter spin
-                  Transform.rotate(
-                    angle: -rotation * 0.8,
-                    child: Container(
-                      width: orbSize + 10,
-                      height: orbSize + 10,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: LauncherColors.secondary.withValues(alpha: 0.12), width: 0.9),
-                      ),
-                      child: Align(
-                        alignment: Alignment.bottomCenter,
-                        child: Container(width: 4, height: 4, decoration: BoxDecoration(color: LauncherColors.secondary.withValues(alpha: 0.6), shape: BoxShape.circle)),
-                      ),
-                    ),
-                  ),
-                  // Main orb body
-                  Container(
-                    width: orbSize,
-                    height: orbSize,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [
-                          LauncherColors.accent.withValues(alpha: 0.72 + pulse * 0.12),
-                          const Color(0xFF9333EA).withValues(alpha: 0.55),
-                          const Color(0xFF1A0030).withValues(alpha: 0.95),
-                        ],
-                        stops: const [0.0, 0.55, 1.0],
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: LauncherColors.accent.withValues(alpha: 0.32 + pulse * 0.14),
-                          blurRadius: 36 + pulse * 16,
-                          spreadRadius: -6,
-                        ),
-                        BoxShadow(
-                          color: LauncherColors.secondary.withValues(alpha: 0.22 + pulse * 0.10),
-                          blurRadius: 48 + pulse * 12,
-                          spreadRadius: -10,
-                        ),
-                      ],
-                    ),
-                    child: Center(
-                      child: Container(
-                        width: orbSize * 0.42,
-                        height: orbSize * 0.42,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: RadialGradient(
-                            colors: [
-                              Colors.white.withValues(alpha: 0.92),
-                              LauncherColors.accentSoft.withValues(alpha: 0.65),
-                            ],
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.white.withValues(alpha: 0.18 + pulse * 0.10),
-                              blurRadius: 18,
+                        gradient: RadialGradient(
+                          colors: [
+                            LauncherColors.accent.withValues(
+                              alpha: 0.10 + pulse * 0.07,
                             ),
+                            LauncherColors.secondary.withValues(
+                              alpha: 0.05 + pulse * 0.04,
+                            ),
+                            Colors.transparent,
                           ],
                         ),
-                        child: Icon(
-                          widget.isListening ? Icons.mic_rounded : Icons.favorite_rounded,
-                          color: Colors.white.withValues(alpha: 0.96),
-                          size: 22,
+                      ),
+                    ),
+                    // Outer ring — slow spin
+                    Transform.rotate(
+                      angle: rotation,
+                      child: Container(
+                        width: orbSize + 22,
+                        height: orbSize + 22,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: LauncherColors.accent.withValues(
+                              alpha: 0.14,
+                            ),
+                            width: 1,
+                          ),
+                        ),
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: LauncherColors.accent.withValues(
+                                alpha: 0.7,
+                              ),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            );
-          },
+                    // Inner ring — counter spin
+                    Transform.rotate(
+                      angle: -rotation * 0.8,
+                      child: Container(
+                        width: orbSize + 10,
+                        height: orbSize + 10,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: LauncherColors.secondary.withValues(
+                              alpha: 0.12,
+                            ),
+                            width: 0.9,
+                          ),
+                        ),
+                        child: Align(
+                          alignment: Alignment.bottomCenter,
+                          child: Container(
+                            width: 4,
+                            height: 4,
+                            decoration: BoxDecoration(
+                              color: LauncherColors.secondary.withValues(
+                                alpha: 0.6,
+                              ),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    // Main orb body
+                    Container(
+                      width: orbSize,
+                      height: orbSize,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: RadialGradient(
+                          colors: [
+                            LauncherColors.accent.withValues(
+                              alpha: 0.72 + pulse * 0.12,
+                            ),
+                            const Color(0xFF9333EA).withValues(alpha: 0.55),
+                            const Color(0xFF1A0030).withValues(alpha: 0.95),
+                          ],
+                          stops: const [0.0, 0.55, 1.0],
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: LauncherColors.accent.withValues(
+                              alpha: 0.32 + pulse * 0.14,
+                            ),
+                            blurRadius: 36 + pulse * 16,
+                            spreadRadius: -6,
+                          ),
+                          BoxShadow(
+                            color: LauncherColors.secondary.withValues(
+                              alpha: 0.22 + pulse * 0.10,
+                            ),
+                            blurRadius: 48 + pulse * 12,
+                            spreadRadius: -10,
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: Container(
+                          width: orbSize * 0.42,
+                          height: orbSize * 0.42,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: RadialGradient(
+                              colors: [
+                                Colors.white.withValues(alpha: 0.92),
+                                LauncherColors.accentSoft.withValues(
+                                  alpha: 0.65,
+                                ),
+                              ],
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.white.withValues(
+                                  alpha: 0.18 + pulse * 0.10,
+                                ),
+                                blurRadius: 18,
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            widget.isListening
+                                ? Icons.mic_rounded
+                                : Icons.favorite_rounded,
+                            color: Colors.white.withValues(alpha: 0.96),
+                            size: 22,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
         ),
-      ),
       ),
     );
   }
@@ -1107,7 +1179,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     HapticFeedback.mediumImpact();
     _trackInteraction('ai_orb', 'tap');
     final now = DateTime.now();
-    if (_lastOrbTap != null && now.difference(_lastOrbTap!).inMilliseconds < 400) {
+    if (_lastOrbTap != null &&
+        now.difference(_lastOrbTap!).inMilliseconds < 400) {
       _orbTapCount++;
       if (_orbTapCount >= 2) {
         _triggerConfetti();
@@ -1144,23 +1217,67 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
             end: Alignment.bottomRight,
             colors: [
               LauncherColors.surface.withValues(alpha: 0.96),
-              const Color(0xFF0A0012).withValues(alpha: 0.98),
+              Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.98),
             ],
           ),
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: LauncherColors.secondary.withValues(alpha: 0.15), width: 0.5),
+          border: Border.all(
+            color: LauncherColors.secondary.withValues(alpha: 0.15),
+            width: 0.5,
+          ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
               const SizedBox(height: 8),
-              Container(width: 36, height: 4, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(2))),
+              Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
               const SizedBox(height: 20),
-              _orbMenuItem(icon: Icons.mic_rounded, label: 'Voice Command', color: LauncherColors.accent, onTap: () { Navigator.pop(context); context.read<VoiceProvider>().startManualMicCallback?.call(); }),
-              _orbMenuItem(icon: Icons.chat_rounded, label: 'Quick Chat', color: LauncherColors.secondary, onTap: () { Navigator.pop(context); widget.onOpenChat?.call(); }),
-              _orbMenuItem(icon: Icons.camera_alt_rounded, label: 'Open Camera', color: LauncherColors.cyan, onTap: () { Navigator.pop(context); AndroidBridge.instance.openApp('com.android.camera'); }),
-              _orbMenuItem(icon: Icons.dark_mode_rounded, label: 'Night Mode', color: LauncherColors.gold, onTap: () { Navigator.pop(context); widget.onCommand?.call('toggle night mode'); }),
+              _orbMenuItem(
+                icon: Icons.mic_rounded,
+                label: 'Voice Command',
+                color: LauncherColors.accent,
+                onTap: () {
+                  Navigator.pop(context);
+                  context.read<VoiceProvider>().startManualMicCallback?.call();
+                },
+              ),
+              _orbMenuItem(
+                icon: Icons.chat_rounded,
+                label: 'Quick Chat',
+                color: LauncherColors.secondary,
+                onTap: () {
+                  Navigator.pop(context);
+                  widget.onOpenChat?.call();
+                },
+              ),
+              _orbMenuItem(
+                icon: Icons.camera_alt_rounded,
+                label: 'Open Camera',
+                color: LauncherColors.cyan,
+                onTap: () {
+                  Navigator.pop(context);
+                  AndroidBridge.instance.openApp('com.android.camera');
+                },
+              ),
+              _orbMenuItem(
+                icon: Icons.dark_mode_rounded,
+                label: 'Night Mode',
+                color: LauncherColors.gold,
+                onTap: () {
+                  Navigator.pop(context);
+                  widget.onCommand?.call('toggle night mode');
+                },
+              ),
               const SizedBox(height: 8),
             ],
           ),
@@ -1169,10 +1286,30 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     );
   }
 
-  Widget _orbMenuItem({required IconData icon, required String label, required Color color, required VoidCallback onTap}) {
+  Widget _orbMenuItem({
+    required IconData icon,
+    required String label,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
     return ListTile(
-      leading: Container(width: 36, height: 36, decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(10)), child: Icon(icon, color: color, size: 18)),
-      title: Text(label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.9), fontSize: 14, fontWeight: FontWeight.w500)),
+      leading: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Icon(icon, color: color, size: 18),
+      ),
+      title: Text(
+        label,
+        style: GoogleFonts.outfit(
+          color: Colors.white.withValues(alpha: 0.9),
+          fontSize: 14,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
       onTap: onTap,
       contentPadding: const EdgeInsets.symmetric(horizontal: 20),
     );
@@ -1190,17 +1327,49 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
           const SectionHeader(label: 'Quick Actions'),
           Row(
             children: [
-              Expanded(child: _BentoTile(icon: Icons.mic_rounded, label: 'Speak', subtitle: 'Voice', color: LauncherColors.accent, onTap: _onOrbLongPress)),
+              Expanded(
+                child: _BentoTile(
+                  icon: Icons.mic_rounded,
+                  label: 'Speak',
+                  subtitle: 'Voice',
+                  color: LauncherColors.accent,
+                  onTap: _onOrbLongPress,
+                ),
+              ),
               const SizedBox(width: 12),
-              Expanded(child: _BentoTile(icon: Icons.chat_rounded, label: 'Chat', subtitle: 'Zero Two', color: LauncherColors.secondary, onTap: () => widget.onOpenChat?.call())),
+              Expanded(
+                child: _BentoTile(
+                  icon: Icons.chat_rounded,
+                  label: 'Chat',
+                  subtitle: WaifuProfiles.current.name,
+                  color: LauncherColors.secondary,
+                  onTap: () => widget.onOpenChat?.call(),
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 12),
           Row(
             children: [
-              Expanded(child: _BentoTile(icon: Icons.search_rounded, label: 'Search', subtitle: 'Find apps', color: LauncherColors.cyan, onTap: _openSearch)),
+              Expanded(
+                child: _BentoTile(
+                  icon: Icons.search_rounded,
+                  label: 'Search',
+                  subtitle: 'Find apps',
+                  color: LauncherColors.cyan,
+                  onTap: _openSearch,
+                ),
+              ),
               const SizedBox(width: 12),
-              Expanded(child: _BentoTile(icon: Icons.notifications_rounded, label: 'Notifs', subtitle: '$_notificationCount new', color: LauncherColors.gold, onTap: _openNotifications)),
+              Expanded(
+                child: _BentoTile(
+                  icon: Icons.notifications_rounded,
+                  label: 'Notifs',
+                  subtitle: '$_notificationCount new',
+                  color: LauncherColors.gold,
+                  onTap: _openNotifications,
+                ),
+              ),
             ],
           ),
         ],
@@ -1225,7 +1394,14 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: _suggestions.map((s) => _GradientChip(label: s, onTap: () => _handleSuggestion(s))).toList(),
+            children: _suggestions
+                .map(
+                  (s) => _GradientChip(
+                    label: s,
+                    onTap: () => _handleSuggestion(s),
+                  ),
+                )
+                .toList(),
           ),
         ],
       ),
@@ -1242,36 +1418,103 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionHeader(label: 'Today', trailing: Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(10)), child: Text('${_todayEvents.length}', style: GoogleFonts.orbitron(color: Colors.white.withValues(alpha: 0.55), fontSize: 10, fontWeight: FontWeight.w600)))),
+          SectionHeader(
+            label: 'Today',
+            trailing: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                '${_todayEvents.length}',
+                style: GoogleFonts.orbitron(
+                  color: Colors.white.withValues(alpha: 0.55),
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
           ..._todayEvents.take(3).map((event) {
-            final timeStr = '${event.start.hour.toString().padLeft(2, '0')}:${event.start.minute.toString().padLeft(2, '0')}';
+            final timeStr =
+                '${event.start.hour.toString().padLeft(2, '0')}:${event.start.minute.toString().padLeft(2, '0')}';
             return Container(
               margin: const EdgeInsets.only(bottom: 10),
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0.06), Colors.white.withValues(alpha: 0.03)]),
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.white.withValues(alpha: 0.06),
+                    Colors.white.withValues(alpha: 0.03),
+                  ],
+                ),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
               ),
               child: Row(
                 children: [
-                  Container(width: 3, height: 38, decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [LauncherColors.secondary, LauncherColors.secondaryDeep]), borderRadius: BorderRadius.circular(2))),
+                  Container(
+                    width: 3,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          LauncherColors.secondary,
+                          LauncherColors.secondaryDeep,
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(event.title, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.9), fontSize: 13, fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
+                        Text(
+                          event.title,
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                         if (event.description.isNotEmpty)
-                          Text(event.description, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.35), fontSize: 11), maxLines: 1, overflow: TextOverflow.ellipsis),
+                          Text(
+                            event.description,
+                            style: GoogleFonts.outfit(
+                              color: Colors.white.withValues(alpha: 0.35),
+                              fontSize: 11,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                       ],
                     ),
                   ),
                   const SizedBox(width: 10),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(color: LauncherColors.secondary.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(8)),
-                    child: Text(timeStr, style: GoogleFonts.orbitron(color: LauncherColors.secondary.withValues(alpha: 0.9), fontSize: 11, fontWeight: FontWeight.w600)),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: LauncherColors.secondary.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      timeStr,
+                      style: GoogleFonts.orbitron(
+                        color: LauncherColors.secondary.withValues(alpha: 0.9),
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -1321,9 +1564,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
         constraints: const BoxConstraints(minHeight: 96),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AnalyticsDashboardWidget(),
-          ],
+          children: [AnalyticsDashboardWidget()],
         ),
       ),
     );
@@ -1354,26 +1595,33 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
             width: double.infinity,
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [
-                Colors.white.withValues(alpha: 0.06),
-                Colors.white.withValues(alpha: 0.03),
-              ]),
+              gradient: LinearGradient(
+                colors: [
+                  Colors.white.withValues(alpha: 0.06),
+                  Colors.white.withValues(alpha: 0.03),
+                ],
+              ),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: Colors.white.withValues(alpha: 0.07)),
             ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Container(
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: [
-                      LauncherColors.accent,
-                      LauncherColors.secondary,
-                    ]),
+                    gradient: const LinearGradient(
+                      colors: [LauncherColors.accent, LauncherColors.secondary],
+                    ),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(Icons.explore_rounded, color: Colors.white, size: 22),
+                  child: const Icon(
+                    Icons.explore_rounded,
+                    color: Colors.white,
+                    size: 22,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 Text(
@@ -1386,7 +1634,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Customize your launcher — add Notes, Crypto, AI Insights and more from the Customize sheet. Darling, make it yours ♡',
+                  'Customize your launcher — add Notes, Crypto, AI Insights and more from the Customize sheet. ${WaifuProfiles.currentPetName}, make it yours ♡',
                   style: GoogleFonts.outfit(
                     color: Colors.white.withValues(alpha: 0.45),
                     fontSize: 12,
@@ -1398,12 +1646,17 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                 GestureDetector(
                   onTap: _openCustomizeSheet,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [
-                        LauncherColors.accent,
-                        LauncherColors.secondary,
-                      ]),
+                      gradient: const LinearGradient(
+                        colors: [
+                          LauncherColors.accent,
+                          LauncherColors.secondary,
+                        ],
+                      ),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
@@ -1431,10 +1684,11 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       'countdown': () => const CountdownWidget(),
       'quick_settings': () => const QuickSettingsGrid(),
       'ai_quick_actions': () => AiQuickActionsWidget(
-            onOpenChat: widget.onOpenChat,
-            onVoiceActivate: () => context.read<VoiceProvider>().startManualMicCallback?.call(),
-            onCommand: widget.onCommand,
-          ),
+        onOpenChat: widget.onOpenChat,
+        onVoiceActivate: () =>
+            context.read<VoiceProvider>().startManualMicCallback?.call(),
+        onCommand: widget.onCommand,
+      ),
       'conversation_context': () => const ConversationContextWidget(),
       'wellness_dashboard': () => const WellnessDashboardWidget(),
       'music_player': () => const MusicPlayerWidget(),
@@ -1467,7 +1721,9 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
 
     final sp = context.read<SettingsProvider>();
     final enabled = sp.launcherWidgetsEnabled;
-    final order = sp.launcherWidgetOrder.where((k) => enabled[k] != false).toList();
+    final order = sp.launcherWidgetOrder
+        .where((k) => enabled[k] != false)
+        .toList();
     final sizes = sp.launcherWidgetSizes;
 
     return RepaintBoundary(
@@ -1480,30 +1736,64 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: LauncherColors.secondary.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: LauncherColors.secondary.withValues(alpha: 0.14)),
+                    border: Border.all(
+                      color: LauncherColors.secondary.withValues(alpha: 0.14),
+                    ),
                   ),
-                  child: Text('${order.length}', style: GoogleFonts.orbitron(color: LauncherColors.secondary.withValues(alpha: 0.9), fontSize: 10, fontWeight: FontWeight.w700)),
+                  child: Text(
+                    '${order.length}',
+                    style: GoogleFonts.orbitron(
+                      color: LauncherColors.secondary.withValues(alpha: 0.9),
+                      fontSize: 10,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
                 const SizedBox(width: 8),
                 GestureDetector(
                   onTap: _openCustomizeSheet,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(colors: [LauncherColors.accent.withValues(alpha: 0.14), LauncherColors.secondary.withValues(alpha: 0.10)]),
+                      gradient: LinearGradient(
+                        colors: [
+                          LauncherColors.accent.withValues(alpha: 0.14),
+                          LauncherColors.secondary.withValues(alpha: 0.10),
+                        ],
+                      ),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.08), width: 0.8),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.08),
+                        width: 0.8,
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.tune_rounded, color: LauncherColors.secondary, size: 12),
+                        const Icon(
+                          Icons.tune_rounded,
+                          color: LauncherColors.secondary,
+                          size: 12,
+                        ),
                         const SizedBox(width: 4),
-                        Text('Edit', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.75), fontSize: 11, fontWeight: FontWeight.w700)),
+                        Text(
+                          'Edit',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.75),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -1516,38 +1806,102 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 22, horizontal: 16),
               decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0.06), Colors.white.withValues(alpha: 0.03)]),
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.white.withValues(alpha: 0.06),
+                    Colors.white.withValues(alpha: 0.03),
+                  ],
+                ),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.08), width: 0.9),
-                boxShadow: [BoxShadow(color: LauncherColors.secondary.withValues(alpha: 0.06), blurRadius: 18, spreadRadius: -10)],
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.08),
+                  width: 0.9,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: LauncherColors.secondary.withValues(alpha: 0.06),
+                    blurRadius: 18,
+                    spreadRadius: -10,
+                  ),
+                ],
               ),
               child: GestureDetector(
                 onTap: _openCustomizeSheet,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Container(
                       width: 48,
                       height: 48,
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(colors: [LauncherColors.accent.withValues(alpha: 0.16), LauncherColors.secondary.withValues(alpha: 0.12)]),
+                        gradient: LinearGradient(
+                          colors: [
+                            LauncherColors.accent.withValues(alpha: 0.16),
+                            LauncherColors.secondary.withValues(alpha: 0.12),
+                          ],
+                        ),
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.10),
+                        ),
                       ),
-                      child: Icon(Icons.auto_awesome_rounded, color: Colors.white.withValues(alpha: 0.85), size: 22),
+                      child: Icon(
+                        Icons.auto_awesome_rounded,
+                        color: Colors.white.withValues(alpha: 0.85),
+                        size: 22,
+                      ),
                     ),
                     const SizedBox(height: 12),
-                    Text('No widgets yet', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.85), fontSize: 14, fontWeight: FontWeight.w700)),
+                    Text(
+                      'No widgets yet',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     const SizedBox(height: 4),
-                    Text('Tap to add widgets — make it yours, Darling ♡', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.45), fontSize: 11), textAlign: TextAlign.center),
+                    Text(
+                      'Tap to add widgets — make it yours, ${WaifuProfiles.currentPetName} ♡',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.45),
+                        fontSize: 11,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                     const SizedBox(height: 14),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(colors: [LauncherColors.accent, LauncherColors.secondary]),
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [BoxShadow(color: LauncherColors.accent.withValues(alpha: 0.28), blurRadius: 14, spreadRadius: -4)],
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
                       ),
-                      child: Text('Add Widgets', style: GoogleFonts.outfit(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [
+                            LauncherColors.accent,
+                            LauncherColors.secondary,
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: LauncherColors.accent.withValues(
+                              alpha: 0.28,
+                            ),
+                            blurRadius: 14,
+                            spreadRadius: -4,
+                          ),
+                        ],
+                      ),
+                      child: Text(
+                        'Add Widgets',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -1569,22 +1923,44 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     Widget tile(String key, {double? height}) {
       final builder = registry[key];
       if (builder == null) return const SizedBox.shrink();
-      final content = height != null ? SizedBox(height: height, child: builder()) : builder();
-      final accent = _catalogAccents[order.indexOf(key) % _catalogAccents.length];
+      final content = height != null
+          ? SizedBox(height: height, child: builder())
+          : builder();
+      final accent =
+          _catalogAccents[order.indexOf(key) % _catalogAccents.length];
       return LongPressDraggable<String>(
         data: _widgetDragId(key),
         delay: const Duration(milliseconds: 180),
-        feedback: _dragFeedbackPill(_widgetLabels[key] ?? key, _widgetIcons[key] ?? Icons.widgets_rounded, accent),
+        feedback: _dragFeedbackPill(
+          _widgetLabels[key] ?? key,
+          _widgetIcons[key] ?? Icons.widgets_rounded,
+          accent,
+        ),
         childWhenDragging: Opacity(opacity: 0.3, child: content),
         onDragStarted: () => HapticFeedback.mediumImpact(),
         child: DragTarget<String>(
-          onWillAcceptWithDetails: (d) => d.data.startsWith('wid:') && d.data != _widgetDragId(key),
+          onWillAcceptWithDetails: (d) =>
+              d.data.startsWith('wid:') && d.data != _widgetDragId(key),
           onAcceptWithDetails: (d) => _swapWidgetDrag(d.data, key, sp),
           builder: (context, candidate, rejected) {
             final hovering = candidate.isNotEmpty;
             return AnimatedContainer(
               duration: const Duration(milliseconds: 120),
-              decoration: hovering ? BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: accent.withValues(alpha: 0.8), width: 1.6), boxShadow: [BoxShadow(color: accent.withValues(alpha: 0.3), blurRadius: 18)]) : null,
+              decoration: hovering
+                  ? BoxDecoration(
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: accent.withValues(alpha: 0.8),
+                        width: 1.6,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: accent.withValues(alpha: 0.3),
+                          blurRadius: 18,
+                        ),
+                      ],
+                    )
+                  : null,
               child: content,
             );
           },
@@ -1598,9 +1974,29 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     void flushSmall() {
       if (pendingSmall.isEmpty) return;
       if (pendingSmall.length == 1) {
-        rows.add(Padding(padding: const EdgeInsets.only(bottom: 12), child: SizedBox(width: double.infinity, child: tile(pendingSmall[0]))));
+        rows.add(
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: SizedBox(
+              width: double.infinity,
+              child: tile(pendingSmall[0]),
+            ),
+          ),
+        );
       } else {
-        rows.add(Padding(padding: const EdgeInsets.only(bottom: 12), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: tile(pendingSmall[0])), const SizedBox(width: 12), Expanded(child: tile(pendingSmall[1]))])));
+        rows.add(
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: tile(pendingSmall[0])),
+                const SizedBox(width: 12),
+                Expanded(child: tile(pendingSmall[1])),
+              ],
+            ),
+          ),
+        );
       }
       pendingSmall.clear();
     }
@@ -1613,7 +2009,15 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
         if (pendingSmall.length == 2) flushSmall();
       } else {
         flushSmall();
-        rows.add(Padding(padding: const EdgeInsets.only(bottom: 12), child: SizedBox(width: double.infinity, child: tile(key, height: size == 'large' ? 280 : null))));
+        rows.add(
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: SizedBox(
+              width: double.infinity,
+              child: tile(key, height: size == 'large' ? 280 : null),
+            ),
+          ),
+        );
       }
     }
     flushSmall();
@@ -1634,15 +2038,26 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
             label: 'Recent',
             trailing: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.06), borderRadius: BorderRadius.circular(10)),
-              child: Text('${_recentNotifs.length}', style: GoogleFonts.orbitron(color: Colors.white.withValues(alpha: 0.5), fontSize: 10, fontWeight: FontWeight.w600)),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                '${_recentNotifs.length}',
+                style: GoogleFonts.orbitron(
+                  color: Colors.white.withValues(alpha: 0.5),
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 2),
           ..._recentNotifs.take(4).toList().asMap().entries.map((entry) {
             final index = entry.key;
             final notif = entry.value;
-            if (_dismissedNotifs.contains(index)) return const SizedBox.shrink();
+            if (_dismissedNotifs.contains(index))
+              return const SizedBox.shrink();
             return Dismissible(
               key: ValueKey('notif_$index'),
               direction: DismissDirection.endToStart,
@@ -1651,41 +2066,107 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
                 setState(() => _dismissedNotifs.add(index));
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Notification dismissed', style: GoogleFonts.outfit(color: Colors.white, fontSize: 12)),
+                    content: Text(
+                      'Notification dismissed',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontSize: 12,
+                      ),
+                    ),
                     backgroundColor: Theme.of(context).scaffoldBackgroundColor,
                     behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    action: SnackBarAction(label: 'Undo', textColor: LauncherColors.accent, onPressed: () => setState(() => _dismissedNotifs.remove(index))),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    action: SnackBarAction(
+                      label: 'Undo',
+                      textColor: LauncherColors.accent,
+                      onPressed: () =>
+                          setState(() => _dismissedNotifs.remove(index)),
+                    ),
                     duration: const Duration(seconds: 3),
                   ),
                 );
               },
               background: Container(
                 margin: const EdgeInsets.only(bottom: 12),
-                decoration: BoxDecoration(gradient: LinearGradient(colors: [LauncherColors.red.withValues(alpha: 0.3), LauncherColors.red.withValues(alpha: 0.1)]), borderRadius: BorderRadius.circular(18)),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      LauncherColors.red.withValues(alpha: 0.3),
+                      LauncherColors.red.withValues(alpha: 0.1),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(18),
+                ),
                 alignment: Alignment.centerRight,
                 padding: const EdgeInsets.only(right: 20),
-                child: Icon(Icons.delete_rounded, color: LauncherColors.red.withValues(alpha: 0.8), size: 20),
+                child: Icon(
+                  Icons.delete_rounded,
+                  color: LauncherColors.red.withValues(alpha: 0.8),
+                  size: 20,
+                ),
               ),
               child: Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0.06), Colors.white.withValues(alpha: 0.02)]),
+                  gradient: LinearGradient(
+                    colors: [
+                      Colors.white.withValues(alpha: 0.06),
+                      Colors.white.withValues(alpha: 0.02),
+                    ],
+                  ),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.06),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    Container(width: 36, height: 36, decoration: BoxDecoration(gradient: LinearGradient(colors: [LauncherColors.accent.withValues(alpha: 0.15), LauncherColors.secondary.withValues(alpha: 0.15)]), borderRadius: BorderRadius.circular(10)), child: Icon(Icons.notifications_active_rounded, color: LauncherColors.accentSoft.withValues(alpha: 0.8), size: 16)),
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            LauncherColors.accent.withValues(alpha: 0.15),
+                            LauncherColors.secondary.withValues(alpha: 0.15),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(
+                        Icons.notifications_active_rounded,
+                        color: LauncherColors.accentSoft.withValues(alpha: 0.8),
+                        size: 16,
+                      ),
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('${notif.appName} • ${notif.title}', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.85), fontSize: 12, fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
+                          Text(
+                            '${notif.appName} • ${notif.title}',
+                            style: GoogleFonts.outfit(
+                              color: Colors.white.withValues(alpha: 0.85),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                           const SizedBox(height: 2),
-                          Text(notif.body, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.35), fontSize: 11), maxLines: 1, overflow: TextOverflow.ellipsis),
+                          Text(
+                            notif.body,
+                            style: GoogleFonts.outfit(
+                              color: Colors.white.withValues(alpha: 0.35),
+                              fontSize: 11,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ],
                       ),
                     ),
@@ -1706,7 +2187,9 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   List<Widget> _buildOrderedSections() {
     final List<Widget> sections = [];
     int staggerIdx = 0;
-    final visibleOrder = _widgetOrder.where((k) => !_hiddenSections.contains(k)).toList();
+    final visibleOrder = _widgetOrder
+        .where((k) => !_hiddenSections.contains(k))
+        .toList();
 
     for (int i = 0; i < visibleOrder.length; i++) {
       final key = visibleOrder[i];
@@ -1732,7 +2215,9 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
           section = _buildSuggestions();
           break;
         case 'now_card':
-          section = NowCard(suggestion: _suggestions.isNotEmpty ? _suggestions.first : null);
+          section = NowCard(
+            suggestion: _suggestions.isNotEmpty ? _suggestions.first : null,
+          );
           break;
         case 'today':
           if (_todayEvents.isNotEmpty) section = _buildTodaySection();
@@ -1761,7 +2246,11 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       }
 
       if (section != null) {
-        sections.add(RepaintBoundary(child: _stagger(staggerIdx++, _wrapSectionForDrag(section, key, i))));
+        sections.add(
+          RepaintBoundary(
+            child: _stagger(staggerIdx++, _wrapSectionForDrag(section, key, i)),
+          ),
+        );
         if (i < visibleOrder.length - 1) {
           sections.add(const SizedBox(height: 16));
         }
@@ -1775,7 +2264,9 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
   // ═══════════════════════════════════════════════════════════════════
 
   void _moveSectionRelative(String key, int dir) {
-    final visible = _widgetOrder.where((k) => !_hiddenSections.contains(k)).toList();
+    final visible = _widgetOrder
+        .where((k) => !_hiddenSections.contains(k))
+        .toList();
     final from = visible.indexOf(key);
     final to = from + dir;
     if (from < 0 || to < 0 || to >= visible.length) return;
@@ -1798,18 +2289,35 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     return LongPressDraggable<String>(
       data: _sectionDragId(key),
       delay: const Duration(milliseconds: 220),
-      feedback: _dragFeedbackPill(_sectionLabels[key] ?? key, _sectionIcons[key] ?? Icons.grid_view_rounded, accent),
+      feedback: _dragFeedbackPill(
+        _sectionLabels[key] ?? key,
+        _sectionIcons[key] ?? Icons.grid_view_rounded,
+        accent,
+      ),
       childWhenDragging: Opacity(opacity: 0.3, child: child),
       onDragStarted: () => HapticFeedback.mediumImpact(),
       child: DragTarget<String>(
-        onWillAcceptWithDetails: (d) => d.data.startsWith('sec:') && d.data != _sectionDragId(key),
+        onWillAcceptWithDetails: (d) =>
+            d.data.startsWith('sec:') && d.data != _sectionDragId(key),
         onAcceptWithDetails: (d) => _swapSectionDrag(d.data, key),
         builder: (context, candidate, rejected) {
           final hovering = candidate.isNotEmpty;
           return AnimatedContainer(
             duration: const Duration(milliseconds: 120),
             decoration: hovering
-                ? BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: accent.withValues(alpha: 0.7), width: 1.6), boxShadow: [BoxShadow(color: accent.withValues(alpha: 0.25), blurRadius: 16)])
+                ? BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: accent.withValues(alpha: 0.7),
+                      width: 1.6,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: accent.withValues(alpha: 0.25),
+                        blurRadius: 16,
+                      ),
+                    ],
+                  )
                 : null,
             child: child,
           );
@@ -1822,7 +2330,9 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
     if (!dragId.startsWith('sec:')) return;
     final fromKey = dragId.substring(4);
     if (fromKey == targetKey) return;
-    final visible = _widgetOrder.where((k) => !_hiddenSections.contains(k)).toList();
+    final visible = _widgetOrder
+        .where((k) => !_hiddenSections.contains(k))
+        .toList();
     final from = visible.indexOf(fromKey);
     final to = visible.indexOf(targetKey);
     if (from < 0 || to < 0) return;
@@ -1863,7 +2373,11 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [LauncherColors.avatarFallback, Color(0xFF140A22)]),
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [LauncherColors.avatarFallback, Color(0xFF140A22)],
+          ),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: accent.withValues(alpha: 0.7), width: 1.5),
         ),
@@ -1872,9 +2386,22 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
           children: [
             Icon(icon, color: accent, size: 18),
             const SizedBox(width: 10),
-            Text(label, style: GoogleFonts.outfit(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(
+              label,
+              style: GoogleFonts.outfit(
+                color: Colors.white,
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
             const SizedBox(width: 8),
-            Icon(Icons.drag_indicator_rounded, color: Colors.white.withValues(alpha: 0.4), size: 16),
+            Icon(
+              Icons.drag_indicator_rounded,
+              color: Colors.white.withValues(alpha: 0.4),
+              size: 16,
+            ),
           ],
         ),
       ),
@@ -1925,7 +2452,9 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
         onToggleWidget: (key) => sp.toggleLauncherWidget(key),
         onSetWidgetSize: (key, size) => sp.setWidgetSize(key, size),
         onMoveWidget: (key, up) {
-          final visible = sp.launcherWidgetOrder.where((k) => (sp.launcherWidgetsEnabled[k] ?? false)).toList();
+          final visible = sp.launcherWidgetOrder
+              .where((k) => (sp.launcherWidgetsEnabled[k] ?? false))
+              .toList();
           final from = visible.indexOf(key);
           final to = from + (up ? -1 : 1);
           if (from < 0 || to < 0 || to >= visible.length) return;
@@ -1978,7 +2507,11 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
 
   void _scrollToTop() {
     HapticFeedback.lightImpact();
-    _scrollController.animateTo(0, duration: const Duration(milliseconds: 500), curve: Curves.easeOutCubic);
+    _scrollController.animateTo(
+      0,
+      duration: const Duration(milliseconds: 500),
+      curve: Curves.easeOutCubic,
+    );
   }
 
   void _onScrollHaptic(ScrollNotification notification) {
@@ -2007,7 +2540,8 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
 
   Widget _buildDock() {
     return CustomizableDock(
-      onVoiceActivate: () => context.read<VoiceProvider>().startManualMicCallback?.call(),
+      onVoiceActivate: () =>
+          context.read<VoiceProvider>().startManualMicCallback?.call(),
       onOpenChat: widget.onOpenChat,
     );
   }
@@ -2026,9 +2560,17 @@ class _FrostedPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0.06), Colors.white.withValues(alpha: 0.03)]),
+        gradient: LinearGradient(
+          colors: [
+            Colors.white.withValues(alpha: 0.06),
+            Colors.white.withValues(alpha: 0.03),
+          ],
+        ),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08), width: 0.5),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.08),
+          width: 0.5,
+        ),
       ),
       child: child,
     );
@@ -2041,27 +2583,49 @@ class _BentoTile extends StatefulWidget {
   final String subtitle;
   final Color color;
   final VoidCallback onTap;
-  const _BentoTile({required this.icon, required this.label, required this.subtitle, required this.color, required this.onTap});
+  const _BentoTile({
+    required this.icon,
+    required this.label,
+    required this.subtitle,
+    required this.color,
+    required this.onTap,
+  });
 
   @override
   State<_BentoTile> createState() => _BentoTileState();
 }
 
-class _BentoTileState extends State<_BentoTile> with SingleTickerProviderStateMixin {
+class _BentoTileState extends State<_BentoTile>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _pressController;
   @override
-  void initState() { super.initState(); _pressController = AnimationController(duration: const Duration(milliseconds: 140), vsync: this); }
+  void initState() {
+    super.initState();
+    _pressController = AnimationController(
+      duration: const Duration(milliseconds: 140),
+      vsync: this,
+    );
+  }
+
   @override
-  void dispose() { _pressController.dispose(); super.dispose(); }
+  void dispose() {
+    _pressController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTapDown: (_) => _pressController.forward(),
-      onTapUp: (_) { _pressController.reverse(); HapticFeedback.lightImpact(); widget.onTap(); },
+      onTapUp: (_) {
+        _pressController.reverse();
+        HapticFeedback.lightImpact();
+        widget.onTap();
+      },
       onTapCancel: () => _pressController.reverse(),
       child: AnimatedBuilder(
         animation: _pressController,
-        builder: (_, __) {
+        builder: (_, _) {
           final t = _pressController.value;
           final scale = 1 - t * 0.04;
           return Transform.scale(
@@ -2079,9 +2643,17 @@ class _BentoTileState extends State<_BentoTile> with SingleTickerProviderStateMi
                   ],
                 ),
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: widget.color.withValues(alpha: 0.18 + t * 0.1), width: 0.9),
+                border: Border.all(
+                  color: widget.color.withValues(alpha: 0.18 + t * 0.1),
+                  width: 0.9,
+                ),
                 boxShadow: [
-                  BoxShadow(color: widget.color.withValues(alpha: 0.12 + t * 0.06), blurRadius: 16, spreadRadius: -6, offset: const Offset(0, 8)),
+                  BoxShadow(
+                    color: widget.color.withValues(alpha: 0.12 + t * 0.06),
+                    blurRadius: 16,
+                    spreadRadius: -6,
+                    offset: const Offset(0, 8),
+                  ),
                 ],
               ),
               child: Row(
@@ -2090,9 +2662,16 @@ class _BentoTileState extends State<_BentoTile> with SingleTickerProviderStateMi
                     width: 38,
                     height: 38,
                     decoration: BoxDecoration(
-                      gradient: RadialGradient(colors: [widget.color.withValues(alpha: 0.22), widget.color.withValues(alpha: 0.08)]),
+                      gradient: RadialGradient(
+                        colors: [
+                          widget.color.withValues(alpha: 0.22),
+                          widget.color.withValues(alpha: 0.08),
+                        ],
+                      ),
                       borderRadius: BorderRadius.circular(11),
-                      border: Border.all(color: widget.color.withValues(alpha: 0.18)),
+                      border: Border.all(
+                        color: widget.color.withValues(alpha: 0.18),
+                      ),
                     ),
                     child: Icon(widget.icon, color: widget.color, size: 18),
                   ),
@@ -2102,9 +2681,26 @@ class _BentoTileState extends State<_BentoTile> with SingleTickerProviderStateMi
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(widget.label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.92), fontSize: 13, fontWeight: FontWeight.w700), maxLines: 1, overflow: TextOverflow.ellipsis),
+                        Text(
+                          widget.label,
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.92),
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                         const SizedBox(height: 2),
-                        Text(widget.subtitle, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.45), fontSize: 11), maxLines: 1, overflow: TextOverflow.ellipsis),
+                        Text(
+                          widget.subtitle,
+                          style: GoogleFonts.outfit(
+                            color: Colors.white.withValues(alpha: 0.45),
+                            fontSize: 11,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ],
                     ),
                   ),
@@ -2126,17 +2722,33 @@ class _GradientChip extends StatefulWidget {
   State<_GradientChip> createState() => _GradientChipState();
 }
 
-class _GradientChipState extends State<_GradientChip> with SingleTickerProviderStateMixin {
+class _GradientChipState extends State<_GradientChip>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _pressController;
   @override
-  void initState() { super.initState(); _pressController = AnimationController(duration: const Duration(milliseconds: 150), vsync: this); }
+  void initState() {
+    super.initState();
+    _pressController = AnimationController(
+      duration: const Duration(milliseconds: 150),
+      vsync: this,
+    );
+  }
+
   @override
-  void dispose() { _pressController.dispose(); super.dispose(); }
+  void dispose() {
+    _pressController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTapDown: (_) => _pressController.forward(),
-      onTapUp: (_) { _pressController.reverse(); HapticFeedback.lightImpact(); widget.onTap?.call(); },
+      onTapUp: (_) {
+        _pressController.reverse();
+        HapticFeedback.lightImpact();
+        widget.onTap?.call();
+      },
       onTapCancel: () => _pressController.reverse(),
       child: AnimatedBuilder(
         animation: _pressController,
@@ -2148,12 +2760,39 @@ class _GradientChipState extends State<_GradientChip> with SingleTickerProviderS
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
               decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0.06 + t * 0.04), Colors.white.withValues(alpha: 0.03 + t * 0.02)]),
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.white.withValues(alpha: 0.06 + t * 0.04),
+                    Colors.white.withValues(alpha: 0.03 + t * 0.02),
+                  ],
+                ),
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: LauncherColors.secondary.withValues(alpha: 0.12 + t * 0.1), width: 0.8),
-                boxShadow: [BoxShadow(color: LauncherColors.secondary.withValues(alpha: 0.05 + t * 0.05), blurRadius: 8 + t * 4, spreadRadius: -2)],
+                border: Border.all(
+                  color: LauncherColors.secondary.withValues(
+                    alpha: 0.12 + t * 0.1,
+                  ),
+                  width: 0.8,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: LauncherColors.secondary.withValues(
+                      alpha: 0.05 + t * 0.05,
+                    ),
+                    blurRadius: 8 + t * 4,
+                    spreadRadius: -2,
+                  ),
+                ],
               ),
-              child: Text(widget.label, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.75 + t * 0.15), fontSize: 12, fontWeight: FontWeight.w500), maxLines: 1, overflow: TextOverflow.ellipsis),
+              child: Text(
+                widget.label,
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.75 + t * 0.15),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           );
         },
@@ -2168,18 +2807,47 @@ class _BatteryPainter extends CustomPainter {
   _BatteryPainter({required this.level, required this.isCharging});
   @override
   void paint(Canvas canvas, Size size) {
-    final bodyPaint = Paint()..color = Colors.white.withValues(alpha: 0.25)..style = PaintingStyle.stroke..strokeWidth = 1;
-    final bodyRect = RRect.fromRectAndRadius(Rect.fromLTWH(0, 2, size.width * 0.85, size.height - 4), const Radius.circular(2));
+    final bodyPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.25)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    final bodyRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(0, 2, size.width * 0.85, size.height - 4),
+      const Radius.circular(2),
+    );
     canvas.drawRRect(bodyRect, bodyPaint);
-    final tipPaint = Paint()..color = Colors.white.withValues(alpha: 0.25)..style = PaintingStyle.fill;
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(size.width * 0.88, size.height * 0.3, size.width * 0.1, size.height * 0.4), const Radius.circular(1)), tipPaint);
-    final fillColor = level > 0.2 ? (isCharging ? LauncherColors.green : Colors.greenAccent) : Colors.redAccent;
+    final tipPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.25)
+      ..style = PaintingStyle.fill;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(
+          size.width * 0.88,
+          size.height * 0.3,
+          size.width * 0.1,
+          size.height * 0.4,
+        ),
+        const Radius.circular(1),
+      ),
+      tipPaint,
+    );
+    final fillColor = level > 0.2
+        ? (isCharging ? LauncherColors.green : Colors.greenAccent)
+        : Colors.redAccent;
     final fillPaint = Paint()..color = fillColor;
     final fillWidth = (size.width * 0.82) * level.clamp(0.0, 1.0);
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(1.5, 3.5, fillWidth, size.height - 7), const Radius.circular(1)), fillPaint);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(1.5, 3.5, fillWidth, size.height - 7),
+        const Radius.circular(1),
+      ),
+      fillPaint,
+    );
   }
+
   @override
-  bool shouldRepaint(_BatteryPainter old) => old.level != level || old.isCharging != isCharging;
+  bool shouldRepaint(_BatteryPainter old) =>
+      old.level != level || old.isCharging != isCharging;
 }
 
 // BEAST confetti overlay — owns its own controller so main launcher stays at 4 anim controllers
@@ -2190,14 +2858,34 @@ class _BeastConfettiOverlay extends StatefulWidget {
   State<_BeastConfettiOverlay> createState() => _BeastConfettiOverlayState();
 }
 
-class _BeastConfettiOverlayState extends State<_BeastConfettiOverlay> with SingleTickerProviderStateMixin {
+class _BeastConfettiOverlayState extends State<_BeastConfettiOverlay>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _c;
   @override
-  void initState() { super.initState(); _c = AnimationController(duration: const Duration(milliseconds: 1500), vsync: this)..forward().then((_) => widget.onDone()); }
+  void initState() {
+    super.initState();
+    _c = AnimationController(
+      duration: const Duration(milliseconds: 1500),
+      vsync: this,
+    )..forward().then((_) => widget.onDone());
+  }
+
   @override
-  void dispose() { _c.dispose(); super.dispose(); }
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
   @override
-  Widget build(BuildContext context) { return AnimatedBuilder(animation: _c, builder: (_, __) => CustomPaint(painter: _ConfettiPainter(progress: _c.value), size: Size.infinite)); }
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (_, _) => CustomPaint(
+        painter: _ConfettiPainter(progress: _c.value),
+        size: Size.infinite,
+      ),
+    );
+  }
 }
 
 class _ConfettiPainter extends CustomPainter {
@@ -2206,7 +2894,15 @@ class _ConfettiPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final random = math.Random(42);
-    final colors = [LauncherColors.accent, LauncherColors.secondary, LauncherColors.cyan, LauncherColors.gold, LauncherColors.green, LauncherColors.accentSoft, const Color(0xFFA855F7)];
+    final colors = [
+      LauncherColors.accent,
+      LauncherColors.secondary,
+      LauncherColors.cyan,
+      LauncherColors.gold,
+      LauncherColors.green,
+      LauncherColors.accentSoft,
+      const Color(0xFFA855F7),
+    ];
     for (int i = 0; i < 40; i++) {
       final startX = size.width * 0.5;
       final startY = size.height * 0.35;
@@ -2224,22 +2920,48 @@ class _ConfettiPainter extends CustomPainter {
       canvas.save();
       canvas.translate(x, y);
       canvas.rotate(rotation);
-      final paint = Paint()..color = color.withValues(alpha: opacity)..style = PaintingStyle.fill;
+      final paint = Paint()
+        ..color = color.withValues(alpha: opacity)
+        ..style = PaintingStyle.fill;
       if (i % 3 == 0) {
-        canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: particleSize * 2, height: particleSize), const Radius.circular(1)), paint);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(
+              center: Offset.zero,
+              width: particleSize * 2,
+              height: particleSize,
+            ),
+            const Radius.circular(1),
+          ),
+          paint,
+        );
       } else if (i % 3 == 1) {
         canvas.drawCircle(Offset.zero, particleSize / 2, paint);
       } else {
-        final path = Path()..moveTo(0, -particleSize / 2)..lineTo(particleSize / 2, particleSize / 2)..lineTo(-particleSize / 2, particleSize / 2)..close();
+        final path = Path()
+          ..moveTo(0, -particleSize / 2)
+          ..lineTo(particleSize / 2, particleSize / 2)
+          ..lineTo(-particleSize / 2, particleSize / 2)
+          ..close();
         canvas.drawPath(path, paint);
       }
       if (i % 5 == 0) {
-        final glowPaint = Paint()..shader = RadialGradient(colors: [color.withValues(alpha: opacity * 0.3), Colors.transparent]).createShader(Rect.fromCircle(center: Offset.zero, radius: particleSize * 2));
+        final glowPaint = Paint()
+          ..shader =
+              RadialGradient(
+                colors: [
+                  color.withValues(alpha: opacity * 0.3),
+                  Colors.transparent,
+                ],
+              ).createShader(
+                Rect.fromCircle(center: Offset.zero, radius: particleSize * 2),
+              );
         canvas.drawCircle(Offset.zero, particleSize * 2, glowPaint);
       }
       canvas.restore();
     }
   }
+
   @override
   bool shouldRepaint(_ConfettiPainter old) => old.progress != progress;
 }
@@ -2284,8 +3006,8 @@ const Map<String, IconData> _sectionIcons = {
   'notifications': Icons.notifications_rounded,
 };
 
-const Map<String, String> _widgetLabels = {
-  'zero_two_companion': 'Zero Two Companion',
+final Map<String, String> _widgetLabels = {
+  'zero_two_companion': '${WaifuProfiles.current.name} Companion',
   'tasks': 'Tasks',
   'countdown': 'Countdown',
   'quick_settings': 'Quick Settings',
@@ -2433,7 +3155,8 @@ class _LauncherCustomizeSheet extends StatefulWidget {
   });
 
   @override
-  State<_LauncherCustomizeSheet> createState() => _LauncherCustomizeSheetState();
+  State<_LauncherCustomizeSheet> createState() =>
+      _LauncherCustomizeSheetState();
 }
 
 class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
@@ -2443,46 +3166,139 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
   late final List<String> _sectionOrder = List.from(widget.sectionOrder);
   late final List<String> _widgetOrder = List.from(widget.widgetOrder);
 
-  List<String> get _visibleSections => _sectionOrder.where((k) => !_hidden.contains(k)).toList();
-  List<String> get _hiddenSections => _sectionOrder.where(_hidden.contains).toList();
-  List<String> get _enabledWidgets => _widgetOrder.where((k) => _enabled[k] == true && _gridWidgetKeys.contains(k)).toList();
-  List<String> get _disabledWidgets => _gridWidgetKeys.where((k) => (_enabled[k] ?? false) == false).toList();
+  List<String> get _visibleSections =>
+      _sectionOrder.where((k) => !_hidden.contains(k)).toList();
+  List<String> get _hiddenSections =>
+      _sectionOrder.where(_hidden.contains).toList();
+  List<String> get _enabledWidgets => _widgetOrder
+      .where((k) => _enabled[k] == true && _gridWidgetKeys.contains(k))
+      .toList();
+  List<String> get _disabledWidgets =>
+      _gridWidgetKeys.where((k) => (_enabled[k] ?? false) == false).toList();
 
-  void _toggleSection(String key) { setState(() { if (!_hidden.remove(key)) _hidden.add(key); }); widget.onToggleSection(key); }
-  void _toggleWidget(String key) { final nowEnabled = !(_enabled[key] ?? true); setState(() { _enabled[key] = nowEnabled; if (nowEnabled && !_widgetOrder.contains(key)) _widgetOrder.add(key); }); widget.onToggleWidget(key); }
-  void _setSize(String key, String size) { setState(() => _sizes[key] = size); widget.onSetWidgetSize(key, size); }
-  void _moveSection(String key, bool up) { final visible = _visibleSections; final from = visible.indexOf(key); final to = from + (up ? -1 : 1); if (from < 0 || to < 0 || to >= visible.length) return; setState(() => _swap(_sectionOrder, visible[from], visible[to])); widget.onMoveSection(key, up); }
-  void _moveWidget(String key, bool up) { final visible = _enabledWidgets; final from = visible.indexOf(key); final to = from + (up ? -1 : 1); if (from < 0 || to < 0 || to >= visible.length) return; setState(() => _swap(_widgetOrder, visible[from], visible[to])); widget.onMoveWidget(key, up); }
-  void _swap(List<String> list, String a, String b) { final i = list.indexOf(a); final j = list.indexOf(b); final tmp = list[i]; list[i] = list[j]; list[j] = tmp; }
+  void _toggleSection(String key) {
+    setState(() {
+      if (!_hidden.remove(key)) _hidden.add(key);
+    });
+    widget.onToggleSection(key);
+  }
+
+  void _toggleWidget(String key) {
+    final nowEnabled = !(_enabled[key] ?? true);
+    setState(() {
+      _enabled[key] = nowEnabled;
+      if (nowEnabled && !_widgetOrder.contains(key)) _widgetOrder.add(key);
+    });
+    widget.onToggleWidget(key);
+  }
+
+  void _setSize(String key, String size) {
+    setState(() => _sizes[key] = size);
+    widget.onSetWidgetSize(key, size);
+  }
+
+  void _moveSection(String key, bool up) {
+    final visible = _visibleSections;
+    final from = visible.indexOf(key);
+    final to = from + (up ? -1 : 1);
+    if (from < 0 || to < 0 || to >= visible.length) return;
+    setState(() => _swap(_sectionOrder, visible[from], visible[to]));
+    widget.onMoveSection(key, up);
+  }
+
+  void _moveWidget(String key, bool up) {
+    final visible = _enabledWidgets;
+    final from = visible.indexOf(key);
+    final to = from + (up ? -1 : 1);
+    if (from < 0 || to < 0 || to >= visible.length) return;
+    setState(() => _swap(_widgetOrder, visible[from], visible[to]));
+    widget.onMoveWidget(key, up);
+  }
+
+  void _swap(List<String> list, String a, String b) {
+    final i = list.indexOf(a);
+    final j = list.indexOf(b);
+    final tmp = list[i];
+    list[i] = list[j];
+    list[j] = tmp;
+  }
 
   @override
   Widget build(BuildContext context) {
     final screenH = MediaQuery.sizeOf(context).height;
     return Container(
       height: screenH * 0.9,
-      decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF241032), Color(0xFF12071E)]), borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF241032), Color(0xFF12071E)],
+        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           const SizedBox(height: 10),
-          Container(width: 42, height: 4, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.circular(4))),
+          Container(
+            width: 42,
+            height: 4,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.18),
+              borderRadius: BorderRadius.circular(4),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 14, 12, 8),
             child: Row(
               children: [
-                const Icon(Icons.tune_rounded, color: LauncherColors.secondary, size: 22),
+                const Icon(
+                  Icons.tune_rounded,
+                  color: LauncherColors.secondary,
+                  size: 22,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Customize Launcher', style: GoogleFonts.outfit(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
-                      Text('Show, hide, reorder and resize anything', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.4), fontSize: 11)),
+                      Text(
+                        'Customize Launcher',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        'Show, hide, reorder and resize anything',
+                        style: GoogleFonts.outfit(
+                          color: Colors.white.withValues(alpha: 0.4),
+                          fontSize: 11,
+                        ),
+                      ),
                     ],
                   ),
                 ),
                 GestureDetector(
                   onTap: () => Navigator.pop(context),
-                  child: Container(width: 34, height: 34, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.06), shape: BoxShape.circle, border: Border.all(color: Colors.white.withValues(alpha: 0.1))), child: Icon(Icons.close_rounded, color: Colors.white.withValues(alpha: 0.7), size: 18)),
+                  child: Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.06),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.1),
+                      ),
+                    ),
+                    child: Icon(
+                      Icons.close_rounded,
+                      color: Colors.white.withValues(alpha: 0.7),
+                      size: 18,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -2493,16 +3309,25 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
               children: [
                 _groupHeader('Sections', _visibleSections.length),
-                for (final key in _visibleSections) _sectionRow(key, index: _visibleSections.indexOf(key)),
-                if (_hiddenSections.isNotEmpty || _disabledWidgets.isNotEmpty) ...[
+                for (final key in _visibleSections)
+                  _sectionRow(key, index: _visibleSections.indexOf(key)),
+                if (_hiddenSections.isNotEmpty ||
+                    _disabledWidgets.isNotEmpty) ...[
                   const SizedBox(height: 20),
-                  _groupHeader('Hidden & Removed', _hiddenSections.length + _disabledWidgets.length, color: LauncherColors.red),
-                  for (final key in _hiddenSections) _hiddenRow(key, isWidget: false),
-                  for (final key in _disabledWidgets) _hiddenRow(key, isWidget: true),
+                  _groupHeader(
+                    'Hidden & Removed',
+                    _hiddenSections.length + _disabledWidgets.length,
+                    color: LauncherColors.red,
+                  ),
+                  for (final key in _hiddenSections)
+                    _hiddenRow(key, isWidget: false),
+                  for (final key in _disabledWidgets)
+                    _hiddenRow(key, isWidget: true),
                 ],
                 const SizedBox(height: 20),
                 _groupHeader('Grid Widgets', _enabledWidgets.length),
-                for (final key in _enabledWidgets) _widgetRow(key, index: _enabledWidgets.indexOf(key)),
+                for (final key in _enabledWidgets)
+                  _widgetRow(key, index: _enabledWidgets.indexOf(key)),
               ],
             ),
           ),
@@ -2511,22 +3336,56 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
     );
   }
 
-  Widget _groupHeader(String label, int count, {Color color = LauncherColors.secondary}) {
+  Widget _groupHeader(
+    String label,
+    int count, {
+    Color color = LauncherColors.secondary,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         children: [
-          Container(width: 3, height: 13, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2))),
+          Container(
+            width: 3,
+            height: 13,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
           const SizedBox(width: 9),
-          Text(label.toUpperCase(), style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.55), fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 2)),
+          Text(
+            label.toUpperCase(),
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.55),
+              fontSize: 10,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 2,
+            ),
+          ),
           const Spacer(),
-          Container(padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.05), borderRadius: BorderRadius.circular(10)), child: Text('$count', style: GoogleFonts.orbitron(color: Colors.white.withValues(alpha: 0.45), fontSize: 10, fontWeight: FontWeight.w600))),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.05),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              '$count',
+              style: GoogleFonts.orbitron(
+                color: Colors.white.withValues(alpha: 0.45),
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Color _accentFor(int index) => _catalogAccents[index % _catalogAccents.length];
+  Color _accentFor(int index) =>
+      _catalogAccents[index % _catalogAccents.length];
 
   Widget _sectionRow(String key, {required int index}) {
     final accent = _accentFor(index);
@@ -2535,15 +3394,40 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.035), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white.withValues(alpha: 0.06))),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.035),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+      ),
       child: Row(
         children: [
           _iconChip(_sectionIcons[key] ?? Icons.widgets_rounded, accent),
           const SizedBox(width: 12),
-          Expanded(child: Text(_sectionLabels[key] ?? key, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.85), fontSize: 13, fontWeight: FontWeight.w600))),
-          _moveArrow(up: true, enabled: upEnabled, onTap: () => _moveSection(key, true)),
-          _moveArrow(up: false, enabled: downEnabled, onTap: () => _moveSection(key, false)),
-          _toggleSwitch(value: true, onChanged: () => _toggleSection(key), color: LauncherColors.red),
+          Expanded(
+            child: Text(
+              _sectionLabels[key] ?? key,
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.85),
+                fontSize: 13,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          _moveArrow(
+            up: true,
+            enabled: upEnabled,
+            onTap: () => _moveSection(key, true),
+          ),
+          _moveArrow(
+            up: false,
+            enabled: downEnabled,
+            onTap: () => _moveSection(key, false),
+          ),
+          _toggleSwitch(
+            value: true,
+            onChanged: () => _toggleSection(key),
+            color: LauncherColors.red,
+          ),
         ],
       ),
     );
@@ -2557,7 +3441,11 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.035), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white.withValues(alpha: 0.06))),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.035),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+      ),
       child: Row(
         children: [
           _iconChip(_widgetIcons[key] ?? Icons.widgets_rounded, accent),
@@ -2566,15 +3454,46 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(_widgetLabels[key] ?? key, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.85), fontSize: 13, fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(
+                  _widgetLabels[key] ?? key,
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.85),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 const SizedBox(height: 2),
-                GestureDetector(onTap: () => _showSizeChooser(key, accent), child: Text(_sizeName(size), style: GoogleFonts.outfit(color: accent.withValues(alpha: 0.8), fontSize: 10, fontWeight: FontWeight.w600))),
+                GestureDetector(
+                  onTap: () => _showSizeChooser(key, accent),
+                  child: Text(
+                    _sizeName(size),
+                    style: GoogleFonts.outfit(
+                      color: accent.withValues(alpha: 0.8),
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
-          _moveArrow(up: true, enabled: upEnabled, onTap: () => _moveWidget(key, true)),
-          _moveArrow(up: false, enabled: downEnabled, onTap: () => _moveWidget(key, false)),
-          _toggleSwitch(value: true, onChanged: () => _toggleWidget(key), color: LauncherColors.red),
+          _moveArrow(
+            up: true,
+            enabled: upEnabled,
+            onTap: () => _moveWidget(key, true),
+          ),
+          _moveArrow(
+            up: false,
+            enabled: downEnabled,
+            onTap: () => _moveWidget(key, false),
+          ),
+          _toggleSwitch(
+            value: true,
+            onChanged: () => _toggleWidget(key),
+            color: LauncherColors.red,
+          ),
         ],
       ),
     );
@@ -2585,20 +3504,83 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.02), borderRadius: BorderRadius.circular(14), border: Border.all(color: Colors.white.withValues(alpha: 0.05))),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.02),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
+      ),
       child: Row(
         children: [
-          Opacity(opacity: 0.4, child: _iconChip(isWidget ? _widgetIcons[key] ?? Icons.widgets_rounded : _sectionIcons[key] ?? Icons.widgets_rounded, accent)),
+          Opacity(
+            opacity: 0.4,
+            child: _iconChip(
+              isWidget
+                  ? _widgetIcons[key] ?? Icons.widgets_rounded
+                  : _sectionIcons[key] ?? Icons.widgets_rounded,
+              accent,
+            ),
+          ),
           const SizedBox(width: 12),
-          Expanded(child: Text(isWidget ? (_widgetLabels[key] ?? key) : (_sectionLabels[key] ?? key), style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.35), fontSize: 13, fontWeight: FontWeight.w500), maxLines: 1, overflow: TextOverflow.ellipsis)),
-          Text(isWidget ? _sizeName(_sizes[key] ?? 'small') : '', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.25), fontSize: 10)),
+          Expanded(
+            child: Text(
+              isWidget
+                  ? (_widgetLabels[key] ?? key)
+                  : (_sectionLabels[key] ?? key),
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.35),
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          Text(
+            isWidget ? _sizeName(_sizes[key] ?? 'small') : '',
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.25),
+              fontSize: 10,
+            ),
+          ),
           const SizedBox(width: 8),
           GestureDetector(
-            onTap: () { HapticFeedback.mediumImpact(); if (isWidget) _toggleWidget(key); else _toggleSection(key); },
+            onTap: () {
+              HapticFeedback.mediumImpact();
+              if (isWidget)
+                _toggleWidget(key);
+              else
+                _toggleSection(key);
+            },
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-              decoration: BoxDecoration(gradient: const LinearGradient(colors: [LauncherColors.accent, LauncherColors.secondary]), borderRadius: BorderRadius.circular(12), boxShadow: [BoxShadow(color: LauncherColors.accent.withValues(alpha: 0.35), blurRadius: 12, spreadRadius: -3)]),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.add_rounded, color: Colors.white, size: 14), const SizedBox(width: 4), Text('Add back', style: GoogleFonts.outfit(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700))]),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [LauncherColors.accent, LauncherColors.secondary],
+                ),
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: LauncherColors.accent.withValues(alpha: 0.35),
+                    blurRadius: 12,
+                    spreadRadius: -3,
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.add_rounded, color: Colors.white, size: 14),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Add back',
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -2607,23 +3589,192 @@ class _LauncherCustomizeSheetState extends State<_LauncherCustomizeSheet> {
   }
 
   Widget _iconChip(IconData icon, Color accent) {
-    return Container(width: 36, height: 36, decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [accent.withValues(alpha: 0.2), accent.withValues(alpha: 0.05)]), borderRadius: BorderRadius.circular(11), border: Border.all(color: accent.withValues(alpha: 0.2))), child: Icon(icon, color: accent, size: 18));
-  }
-
-  Widget _moveArrow({required bool up, required bool enabled, required VoidCallback onTap}) {
-    return GestureDetector(onTap: enabled ? onTap : null, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4), child: Icon(up ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded, color: enabled ? Colors.white.withValues(alpha: 0.5) : Colors.white.withValues(alpha: 0.1), size: 20)));
-  }
-
-  Widget _toggleSwitch({required bool value, required VoidCallback onChanged, required Color color}) {
-    return GestureDetector(
-      onTap: onChanged,
-      child: Container(width: 34, height: 20, padding: const EdgeInsets.all(2), decoration: BoxDecoration(color: value ? color.withValues(alpha: 0.25) : Colors.white.withValues(alpha: 0.08), borderRadius: BorderRadius.circular(12), border: Border.all(color: value ? color.withValues(alpha: 0.5) : Colors.white.withValues(alpha: 0.1))), child: AnimatedAlign(duration: const Duration(milliseconds: 180), curve: Curves.easeOutCubic, alignment: value ? Alignment.centerRight : Alignment.centerLeft, child: Container(width: 14, height: 14, decoration: BoxDecoration(color: value ? color : Colors.white.withValues(alpha: 0.4), shape: BoxShape.circle)))),
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            accent.withValues(alpha: 0.2),
+            accent.withValues(alpha: 0.05),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(11),
+        border: Border.all(color: accent.withValues(alpha: 0.2)),
+      ),
+      child: Icon(icon, color: accent, size: 18),
     );
   }
 
-  String _sizeName(String size) { switch (size) { case 'medium': return 'Medium'; case 'large': return 'Large'; default: return 'Small'; } }
+  Widget _moveArrow({
+    required bool up,
+    required bool enabled,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: enabled ? onTap : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
+        child: Icon(
+          up
+              ? Icons.keyboard_arrow_up_rounded
+              : Icons.keyboard_arrow_down_rounded,
+          color: enabled
+              ? Colors.white.withValues(alpha: 0.5)
+              : Colors.white.withValues(alpha: 0.1),
+          size: 20,
+        ),
+      ),
+    );
+  }
+
+  Widget _toggleSwitch({
+    required bool value,
+    required VoidCallback onChanged,
+    required Color color,
+  }) {
+    return GestureDetector(
+      onTap: onChanged,
+      child: Container(
+        width: 34,
+        height: 20,
+        padding: const EdgeInsets.all(2),
+        decoration: BoxDecoration(
+          color: value
+              ? color.withValues(alpha: 0.25)
+              : Colors.white.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: value
+                ? color.withValues(alpha: 0.5)
+                : Colors.white.withValues(alpha: 0.1),
+          ),
+        ),
+        child: AnimatedAlign(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+          child: Container(
+            width: 14,
+            height: 14,
+            decoration: BoxDecoration(
+              color: value ? color : Colors.white.withValues(alpha: 0.4),
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _sizeName(String size) {
+    switch (size) {
+      case 'medium':
+        return 'Medium';
+      case 'large':
+        return 'Large';
+      default:
+        return 'Small';
+    }
+  }
 
   void _showSizeChooser(String key, Color accent) {
-    showModalBottomSheet(context: context, backgroundColor: const Color(0xFF1C0F2B), shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))), builder: (ctx) => SafeArea(child: Padding(padding: const EdgeInsets.all(20), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [Text('Widget Size', style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)), const SizedBox(height: 4), Text(_widgetLabels[key] ?? key, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.4), fontSize: 12)), const SizedBox(height: 16), for (final (value, label, desc) in [('small', 'Small', 'Half width, single row'), ('medium', 'Medium', 'Full width, single row'), ('large', 'Large', 'Full width, double height')]) Padding(padding: const EdgeInsets.only(bottom: 8), child: GestureDetector(onTap: () { _setSize(key, value); Navigator.pop(ctx); }, child: Container(padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: (_sizes[key] ?? 'small') == value ? accent.withValues(alpha: 0.12) : Colors.white.withValues(alpha: 0.03), borderRadius: BorderRadius.circular(12), border: Border.all(color: (_sizes[key] ?? 'small') == value ? accent.withValues(alpha: 0.35) : Colors.white.withValues(alpha: 0.06))), child: Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(label, style: GoogleFonts.outfit(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w600)), Text(desc, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.38), fontSize: 11))])), if ((_sizes[key] ?? 'small') == value) Icon(Icons.check_circle_rounded, color: accent, size: 22)]))))]))));
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: const Color(0xFF1C0F2B),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Widget Size',
+                style: GoogleFonts.outfit(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                _widgetLabels[key] ?? key,
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.4),
+                  fontSize: 12,
+                ),
+              ),
+              const SizedBox(height: 16),
+              for (final (value, label, desc) in [
+                ('small', 'Small', 'Half width, single row'),
+                ('medium', 'Medium', 'Full width, single row'),
+                ('large', 'Large', 'Full width, double height'),
+              ])
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: GestureDetector(
+                    onTap: () {
+                      _setSize(key, value);
+                      Navigator.pop(ctx);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: (_sizes[key] ?? 'small') == value
+                            ? accent.withValues(alpha: 0.12)
+                            : Colors.white.withValues(alpha: 0.03),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: (_sizes[key] ?? 'small') == value
+                              ? accent.withValues(alpha: 0.35)
+                              : Colors.white.withValues(alpha: 0.06),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  label,
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.white,
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                Text(
+                                  desc,
+                                  style: GoogleFonts.outfit(
+                                    color: Colors.white.withValues(alpha: 0.38),
+                                    fontSize: 11,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if ((_sizes[key] ?? 'small') == value)
+                            Icon(
+                              Icons.check_circle_rounded,
+                              color: accent,
+                              size: 22,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

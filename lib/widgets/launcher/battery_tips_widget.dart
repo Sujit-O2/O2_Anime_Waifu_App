@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
+import 'launcher_widget_spacing.dart';
 
 /// BatteryTipsWidget — Shows battery info and smart tips with premium glass UI.
 class BatteryTipsWidget extends StatefulWidget {
@@ -53,71 +54,64 @@ class _BatteryTipsWidgetState extends State<BatteryTipsWidget> {
 
     return PremiumGlassCard(
       accentColor: GlassAccents.green,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: _color.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Icon(
-                  _batteryInfo.isCharging
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: LauncherWidgetSpacing.cardPaddingHorizontal,
+          vertical: LauncherWidgetSpacing.cardPaddingVertical,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header with live % on the right
+            Row(
+              children: [
+                GlassCardHeader(
+                  title: 'BATTERY',
+                  icon: _batteryInfo.isCharging
                       ? Icons.battery_charging_full_rounded
                       : Icons.battery_std_rounded,
-                  color: _color.withValues(alpha: 0.9),
-                  size: 13,
+                  accentColor: _color,
                 ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'BATTERY',
-                style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.4),
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2,
-                ),
-              ),
-              const Spacer(),
-              if (level >= 0)
-                Text(
-                  '$level%',
-                  style: GoogleFonts.orbitron(
-                    color: _color,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                const Spacer(),
+                if (level >= 0)
+                  Text(
+                    '$level%',
+                    style: GoogleFonts.orbitron(
+                      color: _color,
+                      fontSize: LauncherWidgetSpacing.fontTitle,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
+              ],
+            ),
+            const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
+
+            // Battery level bar
+            if (level >= 0) ...[
+              ClipRRect(
+                borderRadius:
+                    BorderRadius.circular(LauncherWidgetSpacing.tiny - 1),
+                child: LinearProgressIndicator(
+                  value: fraction,
+                  backgroundColor: Colors.white.withValues(alpha: 0.06),
+                  valueColor: AlwaysStoppedAnimation(_color),
+                  minHeight: 4,
                 ),
+              ),
+              const SizedBox(height: LauncherWidgetSpacing.small),
             ],
-          ),
-          const SizedBox(height: 10),
-          if (level >= 0) ...[
-            // Battery bar
-            ClipRRect(
-              borderRadius: BorderRadius.circular(3),
-              child: LinearProgressIndicator(
-                value: fraction,
-                backgroundColor: Colors.white.withValues(alpha: 0.06),
-                valueColor: AlwaysStoppedAnimation(_color),
-                minHeight: 4,
+
+            // Status tip
+            Text(
+              _tip,
+              style: GoogleFonts.outfit(
+                color: _color.withValues(alpha: 0.8),
+                fontSize: LauncherWidgetSpacing.fontBody,
+                fontWeight: FontWeight.w500,
               ),
             ),
-            const SizedBox(height: 8),
           ],
-          Text(
-            _tip,
-            style: GoogleFonts.outfit(
-              color: _color.withValues(alpha: 0.8),
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

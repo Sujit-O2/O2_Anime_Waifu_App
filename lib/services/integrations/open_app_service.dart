@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -101,7 +102,7 @@ class OpenAppService {
   static Future<OpenAppActionResult?> handleSendMailAction(String reply) async {
     if (!_actionPattern('SEND_MAIL').hasMatch(reply)) return null;
     final mail = _extractField(reply, 'Mail') ?? _extractField(reply, 'To');
-    final subject = _extractField(reply, 'Subject') ?? 'Zero Two';
+    final subject = _extractField(reply, 'Subject') ?? WaifuProfiles.current.name;
     final body = _extractField(reply, 'Body');
     if (mail == null || mail.isEmpty) {
       return const OpenAppActionResult(

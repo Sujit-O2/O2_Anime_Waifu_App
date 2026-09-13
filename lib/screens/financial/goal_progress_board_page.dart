@@ -259,8 +259,8 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
           background: Container(
             alignment: Alignment.centerRight,
             padding: const EdgeInsets.only(right: 20),
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: const Color(0xFFFF0057).withValues(alpha: 0.2)),
-            child: const Icon(Icons.delete, color: Color(0xFFFF0057)),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: tokens.glowColor.withValues(alpha: 0.2)),
+            child: Icon(Icons.delete, color: tokens.glowColor),
           ),
           child: GlassCard(
             margin: const EdgeInsets.only(bottom: 10),
@@ -317,7 +317,7 @@ class _GoalProgressBoardPageState extends State<GoalProgressBoardPage> {
                     tween: Tween(begin: 0.0, end: progress.clamp(0, 1)),
                     duration: const Duration(milliseconds: 800),
                     curve: Curves.easeOutCubic,
-                    builder: (_, value, __) => LinearProgressIndicator(
+                    builder: (_, value, _) => LinearProgressIndicator(
                       value: value,
                       minHeight: 8,
                       backgroundColor: tokens.panelMuted,

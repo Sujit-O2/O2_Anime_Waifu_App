@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class ScheduledMessagesPage extends StatefulWidget {
   const ScheduledMessagesPage({super.key});
@@ -105,14 +106,15 @@ class _ScheduledMessagesPageState extends State<ScheduledMessagesPage> {
   Future<void> _addPreset(String prompt, String label) async {
     if (_isCreating) return;
 
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final time = await showTimePicker(
       context: context,
       initialTime: const TimeOfDay(hour: 8, minute: 0),
       builder: (ctx, child) => Theme(
         data: ThemeData.dark().copyWith(
-          colorScheme: const ColorScheme.dark(
-            primary: Colors.pinkAccent,
-            surface: Color(0xFF1A1A2E),
+          colorScheme: ColorScheme.dark(
+            primary: tokens.glowColor,
+            surface: const Color(0xFF1A1A2E),
           ),
         ),
         child: child!,
@@ -166,6 +168,7 @@ class _ScheduledMessagesPageState extends State<ScheduledMessagesPage> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
@@ -183,8 +186,8 @@ class _ScheduledMessagesPageState extends State<ScheduledMessagesPage> {
         centerTitle: true,
       ),
       body: _loading
-          ? const Center(
-              child: CircularProgressIndicator(color: Colors.pinkAccent))
+          ? Center(
+              child: CircularProgressIndicator(color: tokens.glowColor))
           : Column(children: [
               // Preset buttons
               Container(
@@ -201,9 +204,9 @@ class _ScheduledMessagesPageState extends State<ScheduledMessagesPage> {
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(14),
-                          color: Colors.pinkAccent.withValues(alpha: 0.1),
+                          color: tokens.glowColor.withValues(alpha: 0.1),
                           border: Border.all(
-                              color: Colors.pinkAccent.withValues(alpha: 0.3)),
+                              color: tokens.glowColor.withValues(alpha: 0.3)),
                         ),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                             Text(p.$1.split(' ').last,
@@ -268,12 +271,12 @@ class _ScheduledMessagesPageState extends State<ScheduledMessagesPage> {
                                 borderRadius: BorderRadius.circular(14),
                                 color: Colors.white.withValues(alpha: 0.04),
                                 border: Border.all(
-                                    color: Colors.pinkAccent
+                                    color: tokens.glowColor
                                         .withValues(alpha: 0.2)),
                               ),
                               child: Row(children: [
-                                const Icon(Icons.schedule_outlined,
-                                    color: Colors.pinkAccent, size: 20),
+                                Icon(Icons.schedule_outlined,
+                                    color: tokens.glowColor, size: 20),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
@@ -282,7 +285,7 @@ class _ScheduledMessagesPageState extends State<ScheduledMessagesPage> {
                                       children: [
                                         Text(m.prompt,
                                             style: GoogleFonts.outfit(
-                                                color: Colors.pinkAccent,
+                                                color: tokens.glowColor,
                                                 fontWeight: FontWeight.bold,
                                                 fontSize: 12)),
                                         Text(m.message,
@@ -307,7 +310,7 @@ class _ScheduledMessagesPageState extends State<ScheduledMessagesPage> {
                                     setState(() => m.enabled = v);
                                     _save();
                                   },
-                                  activeColor: Colors.pinkAccent,
+                                  activeColor: tokens.glowColor,
                                   inactiveTrackColor: Colors.white12,
                                   materialTapTargetSize:
                                       MaterialTapTargetSize.shrinkWrap,

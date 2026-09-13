@@ -54,7 +54,7 @@ class _GiftIntelligencePageState extends State<GiftIntelligencePage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('🎁 Gift Intelligence'),
-        backgroundColor: Colors.pink.shade700,
+        backgroundColor: Theme.of(context).colorScheme.primary,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -112,7 +112,7 @@ class _GiftIntelligencePageState extends State<GiftIntelligencePage> {
                         icon: const Icon(Icons.auto_awesome),
                         label: const Text('Generate Gift Ideas'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.pink.shade700,
+                          backgroundColor: Theme.of(context).colorScheme.primary,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.all(16),
                         ),
@@ -124,7 +124,7 @@ class _GiftIntelligencePageState extends State<GiftIntelligencePage> {
               if (_lastIdea != null) ...[
                 const SizedBox(height: 16),
                 Card(
-                  color: Colors.pink.shade50,
+                  
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(

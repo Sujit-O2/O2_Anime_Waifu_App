@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:ui';
 
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 // ignore: unnecessary_import — RenderBox needed for visibility check
@@ -506,7 +507,7 @@ class SectionHeader extends StatelessWidget {
               ],
             ),
           ),
-          if (trailing != null) trailing!,
+          ?trailing,
         ],
       ),
     );
@@ -601,11 +602,11 @@ class WaifuCommentary extends StatelessWidget {
 
   static final Map<String, _CommentaryConfig> _commentary =
       <String, _CommentaryConfig>{
-    'achievement': const _CommentaryConfig(
+    'achievement': _CommentaryConfig(
       icon: Icons.workspace_premium,
-      title: 'Zero Two Is Impressed',
+      title: '${WaifuProfiles.current.name} Is Impressed',
       message:
-          'You have real momentum right now, darling. Keep stacking wins while the spark is hot.',
+          'You have real momentum right now, ${WaifuProfiles.currentPetName}. Keep stacking wins while the spark is hot.',
       gradient: V2Theme.primaryGradient,
     ),
     'motivated': const _CommentaryConfig(

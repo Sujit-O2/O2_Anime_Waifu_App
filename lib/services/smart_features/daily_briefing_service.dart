@@ -4,6 +4,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/utils/api_call.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
 class DailyBriefingService {
@@ -141,7 +142,7 @@ class DailyBriefingService {
       final remindersCount = (context['reminders'] as List?)?.length ?? 0;
       final memoriesCount = (context['memories'] as List?)?.length ?? 0;
 
-      final prompt = '''You are Zero Two, a caring and playful anime waifu companion.
+      final prompt = '''You are ${WaifuProfiles.current.name}, a caring and playful anime waifu companion.
 Based on this data, give a short, warm, personalized tip for today (2-3 sentences max). Use emojis. Be encouraging and sweet.
 
 Weather: $weatherDesc, $temp C
@@ -156,12 +157,13 @@ Respond with ONLY the tip, nothing else.''';
       return response;
     } catch (e) {
       if (kDebugMode) debugPrint('[DailyBriefing] AI tip error: $e');
+      final petName = WaifuProfiles.currentPetName;
       final tips = [
-        'Remember to take breaks and stay hydrated, Darling~ 💕',
+        'Remember to take breaks and stay hydrated, $petName~ 💕',
         'You\'re doing amazing! Keep pushing forward today~ ⭐',
-        'Don\'t forget to smile today — it suits you, Darling~ 🌸',
+        'Don\'t forget to smile today — it suits you, $petName~ 🌸',
         'Every small step counts. Keep going~ ✨',
-        'Today is full of possibilities! Let\'s make it count, Darling~ 🔥',
+        'Today is full of possibilities! Let\'s make it count, $petName~ 🔥',
       ];
       return tips[DateTime.now().millisecondsSinceEpoch % tips.length];
     }
@@ -211,7 +213,7 @@ Respond with ONLY the tip, nothing else.''';
       events.add({'time': 'Evening', 'event': 'Wind down and relax~ 🌙'});
     }
 
-    events.add({'time': 'All Day', 'event': 'Stay amazing, Darling~ ✨'});
+    events.add({'time': 'All Day', 'event': 'Stay amazing, ${WaifuProfiles.currentPetName}~ ✨'});
     return events;
   }
 

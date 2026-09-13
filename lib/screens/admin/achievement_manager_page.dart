@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/games_gamification/achievements_service.dart';
@@ -45,7 +46,7 @@ class _AchievementManagerPageState extends State<AchievementManagerPage> {
         title: Text('Achievement Manager', style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const ListSkeleton()
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [

@@ -26,7 +26,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
 echo -e "\n${BOLD}${GREEN}╔══════════════════════════════════════════════╗${RESET}"
-echo -e "${BOLD}${GREEN}║   O2 Anime Waifu App — Release Build          ║${RESET}"
+echo -e "${BOLD}${GREEN}║   O2 Anime Waifu App — Release Build         ║${RESET}"
 echo -e "${BOLD}${GREEN}╚══════════════════════════════════════════════╝${RESET}"
 info "Project: $SCRIPT_DIR"
 info "Time:    $(date '+%Y-%m-%d %H:%M:%S')"
@@ -96,7 +96,7 @@ else
 
     echo ""
     echo -e "${BOLD}${GREEN}╔══════════════════════════════════════════════╗${RESET}"
-    echo -e "${BOLD}${GREEN}║   ✅  APK READY                               ║${RESET}"
+    echo -e "${BOLD}${GREEN}║   ✅  APK READY                              ║${RESET}"
     echo -e "${BOLD}${GREEN}╚══════════════════════════════════════════════╝${RESET}"
     success "File : $FINAL_APK"
     success "Size : ${SIZE_MB} MB"

@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 // ignore_for_file: prefer_const_constructors, prefer_const_declarations
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -41,7 +42,7 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
       showModalBottomSheet(context: context, backgroundColor: Colors.transparent, builder: (_) => Container(
         margin: const EdgeInsets.all(16),
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(gradient: LinearGradient(colors: [LauncherColors.surface.withValues(alpha: 0.96), const Color(0xFF0A0012).withValues(alpha: 0.98)]), borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.white.withValues(alpha: 0.08))),
+        decoration: BoxDecoration(gradient: LinearGradient(colors: [LauncherColors.surface.withValues(alpha: 0.96), Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.98)]), borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.white.withValues(alpha: 0.08))),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('What changed?', style: GoogleFonts.outfit(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
           const SizedBox(height: 12),
@@ -60,7 +61,7 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
   Widget build(BuildContext context) {
     const accent = LauncherColors.secondary;
     return Scaffold(
-      backgroundColor: const Color(0xFF05000A),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         top: false,
         child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -91,7 +92,7 @@ class _TimeMachinePageState extends State<TimeMachinePage> {
                 ),
               ),
             ),
-          Expanded(child: _loading ? const Center(child: CircularProgressIndicator(color: accent)) : _snaps.isEmpty ? Center(child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [Icon(Icons.history_toggle_off_rounded, color: Colors.white.withValues(alpha: 0.2), size: 48), const SizedBox(height: 12), Text('No snapshots yet', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.5), fontSize: 13)), Text('Tap Snapshot Now', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.3), fontSize: 11))])) : ListView.builder(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), physics: const BouncingScrollPhysics(), itemCount: _snaps.length, itemBuilder: (_, i) {
+          Expanded(child: _loading ? const ListSkeleton() : _snaps.isEmpty ? Center(child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [Icon(Icons.history_toggle_off_rounded, color: Colors.white.withValues(alpha: 0.2), size: 48), const SizedBox(height: 12), Text('No snapshots yet', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.5), fontSize: 13)), Text('Tap Snapshot Now', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.3), fontSize: 11))])) : ListView.builder(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), physics: const BouncingScrollPhysics(), itemCount: _snaps.length, itemBuilder: (_, i) {
             final s = _snaps[i];
             final ts = s is Map ? s['timestamp'] ?? s['ts'] ?? s['id'] : s.toString();
             final title = s is Map ? (s['id'] ?? 'Snapshot ${i+1}').toString() : 'Snapshot ${i+1}';

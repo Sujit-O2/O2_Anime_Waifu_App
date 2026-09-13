@@ -1,3 +1,4 @@
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/ai_personalization/emotional_memory_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -64,9 +65,9 @@ class _EmotionalMemoryPageState extends State<EmotionalMemoryPage> {
     await _load();
   }
 
-  Color _emotionColor(MemoryEmotion e) {
+  Color _emotionColor(MemoryEmotion e, AppDesignTokens tokens) {
     switch (e) {
-      case MemoryEmotion.love: return Colors.pinkAccent;
+      case MemoryEmotion.love: return tokens.glowColor;
       case MemoryEmotion.happy: return Colors.greenAccent;
       case MemoryEmotion.sad: return Colors.blueAccent;
       case MemoryEmotion.angry: return Colors.redAccent;
@@ -88,6 +89,7 @@ class _EmotionalMemoryPageState extends State<EmotionalMemoryPage> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
@@ -118,7 +120,7 @@ class _EmotionalMemoryPageState extends State<EmotionalMemoryPage> {
             _statPill(
                 '${_memories.where((m) => m.pinned).length}',
                 'Pinned',
-                Colors.pinkAccent),
+                tokens.glowColor),
             const SizedBox(width: 8),
             _statPill(
                 '${_memories.where((m) => m.importance > 0.7).length}',
@@ -170,7 +172,7 @@ class _EmotionalMemoryPageState extends State<EmotionalMemoryPage> {
                   child: Row(
                     children: MemoryEmotion.values.map((e) {
                       final sel = _selectedEmotion == e;
-                      final c = _emotionColor(e);
+                      final c = _emotionColor(e, tokens);
                       return GestureDetector(
                         onTap: () => setState(() => _selectedEmotion = e),
                         child: AnimatedContainer(
@@ -252,7 +254,7 @@ class _EmotionalMemoryPageState extends State<EmotionalMemoryPage> {
                       itemCount: _memories.length,
                       itemBuilder: (ctx, i) {
                         final m = _memories[i];
-                        final c = _emotionColor(m.emotion);
+                        final c = _emotionColor(m.emotion, tokens);
                         return Dismissible(
                           key: ValueKey(m.id),
                           direction: DismissDirection.endToStart,

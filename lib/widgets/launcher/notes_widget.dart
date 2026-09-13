@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
 import 'premium_glass_card.dart';
+import 'launcher_widget_spacing.dart';
 
 class NotesWidget extends StatefulWidget {
   const NotesWidget({super.key});
@@ -42,7 +43,9 @@ class _NotesWidgetState extends State<NotesWidget>
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString('launcher_notes') ?? '[]';
-      final list = (jsonDecode(raw) as List).map((e) => Note.fromMap(e as Map<String, dynamic>)).toList();
+      final list = (jsonDecode(raw) as List)
+          .map((e) => Note.fromMap(e as Map<String, dynamic>))
+          .toList();
       if (mounted) setState(() => _notes = list);
     } catch (_) {
       if (mounted) setState(() => _notes = []);
@@ -58,7 +61,16 @@ class _NotesWidgetState extends State<NotesWidget>
   void _addNote(String title, String content) {
     if (title.trim().isEmpty) return;
     setState(() {
-      _notes.insert(0, Note(id: DateTime.now().millisecondsSinceEpoch.toString(), title: title.trim(), content: content.trim(), pinned: false, color: GlassAccents.pink));
+      _notes.insert(
+        0,
+        Note(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          title: title.trim(),
+          content: content.trim(),
+          pinned: false,
+          color: GlassAccents.pink,
+        ),
+      );
     });
     _saveNotes();
   }
@@ -87,20 +99,37 @@ class _NotesWidgetState extends State<NotesWidget>
             TextField(
               controller: _titleController,
               style: const TextStyle(color: Colors.white),
-              decoration: const InputDecoration(labelText: 'Title', labelStyle: TextStyle(color: Colors.white54)),
+              decoration: const InputDecoration(
+                labelText: 'Title',
+                labelStyle: TextStyle(color: Colors.white54),
+              ),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: LauncherWidgetSpacing.small),
             TextField(
               controller: _contentController,
               style: const TextStyle(color: Colors.white),
               maxLines: 3,
-              decoration: const InputDecoration(labelText: 'Content', labelStyle: TextStyle(color: Colors.white54)),
+              decoration: const InputDecoration(
+                labelText: 'Content',
+                labelStyle: TextStyle(color: Colors.white54),
+              ),
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel', style: TextStyle(color: Colors.white54))),
-          TextButton(onPressed: () { _addNote(_titleController.text, _contentController.text); Navigator.pop(ctx); }, child: const Text('Add', style: TextStyle(color: LauncherColors.accent))),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel',
+                style: TextStyle(color: Colors.white54)),
+          ),
+          TextButton(
+            onPressed: () {
+              _addNote(_titleController.text, _contentController.text);
+              Navigator.pop(ctx);
+            },
+            child: const Text('Add',
+                style: TextStyle(color: LauncherColors.accent)),
+          ),
         ],
       ),
     );
@@ -123,34 +152,66 @@ class _NotesWidgetState extends State<NotesWidget>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // ── Header ───────────────────────────────────────────────────────
           Row(
             children: [
-              Container(
-                width: 22, height: 22,
-                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(6)),
-                child: Icon(Icons.note_rounded, color: Colors.white.withValues(alpha: 0.9), size: 13),
+              const GlassCardHeader(
+                title: 'Notes',
+                icon: Icons.note_rounded,
+                accentColor: Colors.white,
               ),
-              const SizedBox(width: 8),
-              Text('NOTES', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.4), fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: 2)),
               const Spacer(),
               GestureDetector(
                 onTap: _showAddDialog,
                 child: Container(
-                  width: 22, height: 22,
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(6)),
-                  child: Icon(Icons.add_rounded, color: Colors.white.withValues(alpha: 0.7), size: 14),
+                  width: LauncherWidgetSpacing.iconContainerSmall,
+                  height: LauncherWidgetSpacing.iconContainerSmall,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(
+                      LauncherWidgetSpacing.radiusTiny,
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.add_rounded,
+                    color: Colors.white.withValues(alpha: 0.7),
+                    size: LauncherWidgetSpacing.iconSmall,
+                  ),
                 ),
               ),
-              const SizedBox(width: 4),
-              IconButton(onPressed: _toggleExpand, icon: Icon(_isExpanded ? Icons.expand_less : Icons.expand_more, color: Colors.white.withValues(alpha: 0.7), size: 16)),
+              const SizedBox(width: LauncherWidgetSpacing.tiny),
+              IconButton(
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(
+                  minWidth: LauncherWidgetSpacing.iconContainerSmall,
+                  minHeight: LauncherWidgetSpacing.iconContainerSmall,
+                ),
+                onPressed: _toggleExpand,
+                icon: Icon(
+                  _isExpanded ? Icons.expand_less : Icons.expand_more,
+                  color: Colors.white.withValues(alpha: 0.7),
+                  size: LauncherWidgetSpacing.iconMedium,
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 12),
+
+          const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
+
+          // ── Content ──────────────────────────────────────────────────────
           if (_notes.isEmpty)
             Center(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Text('Tap + to add a note', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.35), fontSize: 11)),
+                padding: const EdgeInsets.symmetric(
+                  vertical: LauncherWidgetSpacing.small,
+                ),
+                child: Text(
+                  'Tap + to add a note',
+                  style: GoogleFonts.outfit(
+                    color: Colors.white.withValues(alpha: 0.35),
+                    fontSize: LauncherWidgetSpacing.fontMedium,
+                  ),
+                ),
               ),
             )
           else
@@ -164,7 +225,10 @@ class _NotesWidgetState extends State<NotesWidget>
     return AnimatedBuilder(
       animation: _expandController,
       builder: (_, child) => ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: _isExpanded ? 200 : 0, minHeight: _isExpanded ? 80 : 0),
+        constraints: BoxConstraints(
+          maxHeight: _isExpanded ? 200 : 0,
+          minHeight: _isExpanded ? 80 : 0,
+        ),
         child: child!,
       ),
       child: ListView.builder(
@@ -179,26 +243,57 @@ class _NotesWidgetState extends State<NotesWidget>
     return GestureDetector(
       onLongPress: () => _deleteNote(index),
       child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.all(10),
+        margin: const EdgeInsets.only(
+          bottom: LauncherWidgetSpacing.itemSpacing,
+        ),
+        padding: const EdgeInsets.all(LauncherWidgetSpacing.small + 2),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.12), width: 0.5),
+          color: Colors.white.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusMedium),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.12),
+            width: 0.5,
+          ),
         ),
         child: Row(
           children: [
             GestureDetector(
               onTap: () => _togglePin(index),
-              child: Icon(note.pinned ? Icons.push_pin_rounded : Icons.push_pin_outlined, color: note.pinned ? note.color : Colors.white.withValues(alpha: 0.3), size: 12),
+              child: Icon(
+                note.pinned
+                    ? Icons.push_pin_rounded
+                    : Icons.push_pin_outlined,
+                color: note.pinned
+                    ? note.color
+                    : Colors.white.withValues(alpha: 0.3),
+                size: LauncherWidgetSpacing.iconSmall,
+              ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: LauncherWidgetSpacing.tiny + 2),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(note.title, style: GoogleFonts.outfit(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600)),
-                  Text(note.content, style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.5), fontSize: 9), maxLines: 1, overflow: TextOverflow.ellipsis),
+                  Text(
+                    note.title,
+                    style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: LauncherWidgetSpacing.fontMedium,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  if (note.content.isNotEmpty) ...[
+                    const SizedBox(height: LauncherWidgetSpacing.tiny),
+                    Text(
+                      note.content,
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.5),
+                        fontSize: LauncherWidgetSpacing.fontTiny,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -215,21 +310,29 @@ class Note {
   String content;
   bool pinned;
   Color color;
-  Note({required this.id, required this.title, required this.content, required this.pinned, required this.color});
+
+  Note({
+    required this.id,
+    required this.title,
+    required this.content,
+    required this.pinned,
+    required this.color,
+  });
 
   Map<String, dynamic> toMap() => {
-    'id': id,
-    'title': title,
-    'content': content,
-    'pinned': pinned,
-    'colorValue': color.value,
-  };
+        'id': id,
+        'title': title,
+        'content': content,
+        'pinned': pinned,
+        'colorValue': color.value,
+      };
 
   factory Note.fromMap(Map<String, dynamic> m) => Note(
-    id: m['id']?.toString() ?? DateTime.now().millisecondsSinceEpoch.toString(),
-    title: m['title'] ?? '',
-    content: m['content'] ?? '',
-    pinned: m['pinned'] ?? false,
-    color: Color(m['colorValue'] as int? ?? GlassAccents.pink.value),
-  );
+        id: m['id']?.toString() ??
+            DateTime.now().millisecondsSinceEpoch.toString(),
+        title: m['title'] ?? '',
+        content: m['content'] ?? '',
+        pinned: m['pinned'] ?? false,
+        color: Color(m['colorValue'] as int? ?? GlassAccents.pink.value),
+      );
 }

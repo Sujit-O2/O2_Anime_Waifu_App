@@ -9,6 +9,7 @@ import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 import 'package:anime_waifu/widgets/particle_effects_engine.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// COUPLES MODE — Shared Relationship Dashboard
@@ -184,6 +185,7 @@ class _CouplesModePageState extends State<CouplesModePage>
   }
 
   Future<void> _setupCouple(String name, DateTime? anniversary) async {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     setState(() {
       _myName = name;
       _partnerName = ''; // Will be set when partner joins via Firestore stream
@@ -210,7 +212,7 @@ class _CouplesModePageState extends State<CouplesModePage>
             duration: const Duration(seconds: 6),
             action: SnackBarAction(
               label: 'COPY',
-              textColor: const Color(0xFFFF4081),
+              textColor: tokens.glowColor,
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: code));
               },
@@ -229,10 +231,11 @@ class _CouplesModePageState extends State<CouplesModePage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     if (_loading) {
       return Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        body: const Center(child: CircularProgressIndicator(color: Color(0xFFFF4081))),
+        body: Center(child: CircularProgressIndicator(color: tokens.glowColor)),
       );
     }
     if (!_setupDone) return _buildSetupPrompt();
@@ -308,9 +311,10 @@ class _CouplesModePageState extends State<CouplesModePage>
   }
 
   Widget _buildHeartSection() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return AnimatedBuilder(
       animation: _heartCtrl,
-      builder: (_, __) {
+      builder: (_, _) {
         final scale = 1.0 + _heartCtrl.value * 0.08;
         return Transform.scale(
           scale: scale,
@@ -325,7 +329,7 @@ class _CouplesModePageState extends State<CouplesModePage>
             const SizedBox(height: 4),
             Text(_daysTogether != '--' ? '$_daysTogether days together' : '',
                 style: GoogleFonts.outfit(
-                    color: const Color(0xFFFF4081).withValues(alpha: 0.6),
+                    color: tokens.glowColor.withValues(alpha: 0.6),
                     fontSize: 13)),
             if (_countdownToAnniversary.isNotEmpty)
               Text(_countdownToAnniversary,
@@ -397,9 +401,10 @@ class _CouplesModePageState extends State<CouplesModePage>
   }
 
   Widget _buildStatsRow() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Row(children: [
       _statCard(Icons.favorite_rounded, '$_loveStreak', 'Day Streak',
-          const Color(0xFFFF4081)),
+          tokens.glowColor),
       const SizedBox(width: 12),
       _statCard(Icons.chat_rounded, '${_sharedNotes.length}', 'Shared Notes',
           const Color(0xFF7C4DFF)),
@@ -474,6 +479,7 @@ class _CouplesModePageState extends State<CouplesModePage>
   }
 
   Widget _buildSetupPrompt() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: Container(
@@ -509,12 +515,12 @@ class _CouplesModePageState extends State<CouplesModePage>
                     padding: const EdgeInsets.symmetric(
                         horizontal: 32, vertical: 16),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                          colors: [Color(0xFFFF4081), Color(0xFFE91E63)]),
+                      gradient: LinearGradient(
+                          colors: [tokens.glowColor, const Color(0xFFE91E63)]),
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                            color: const Color(0xFFFF4081)
+                            color: tokens.glowColor
                                 .withValues(alpha: 0.3),
                             blurRadius: 20,
                             spreadRadius: -4)
@@ -545,6 +551,7 @@ class _CouplesModePageState extends State<CouplesModePage>
   }
 
   void _showSetupDialog() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final nameCtrl = TextEditingController();
     DateTime? pickedDate;
 
@@ -564,12 +571,12 @@ class _CouplesModePageState extends State<CouplesModePage>
                 end: Alignment.bottomRight,
                 colors: [
                   LauncherColors.surface.withValues(alpha: 0.98),
-                  const Color(0xFF0A0012),
+                  Theme.of(context).scaffoldBackgroundColor,
                 ],
               ),
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                  color: const Color(0xFFFF4081).withValues(alpha: 0.15),
+                  color: tokens.glowColor.withValues(alpha: 0.15),
                   width: 0.5),
             ),
             child: SafeArea(
@@ -614,8 +621,8 @@ class _CouplesModePageState extends State<CouplesModePage>
                             borderSide: BorderSide.none),
                         focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                                color: Color(0xFFFF4081), width: 1.2)),
+                            borderSide: BorderSide(
+                                color: tokens.glowColor, width: 1.2)),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -629,8 +636,8 @@ class _CouplesModePageState extends State<CouplesModePage>
                           lastDate: DateTime.now(),
                           builder: (ctx, child) => Theme(
                             data: Theme.of(ctx).copyWith(
-                                colorScheme: const ColorScheme.dark(
-                                    primary: Color(0xFFFF4081),
+                                colorScheme: ColorScheme.dark(
+                                    primary: tokens.glowColor,
                                     surface: LauncherColors.surface)),
                             child: child!,
                           ),
@@ -639,23 +646,23 @@ class _CouplesModePageState extends State<CouplesModePage>
                           setSheetState(() => pickedDate = picked);
                         }
                       },
-                      child: Container(
+                        child: Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 12),
                         decoration: BoxDecoration(
                           color: pickedDate != null
-                              ? const Color(0xFFFF4081).withValues(alpha: 0.1)
+                              ? tokens.glowColor.withValues(alpha: 0.1)
                               : Colors.white.withValues(alpha: 0.04),
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
                               color: pickedDate != null
-                                  ? const Color(0xFFFF4081)
+                                  ? tokens.glowColor
                                       .withValues(alpha: 0.3)
                                   : Colors.white.withValues(alpha: 0.06)),
                         ),
                         child: Row(children: [
                           Icon(Icons.favorite_border_rounded,
-                              color: const Color(0xFFFF4081)
+                              color: tokens.glowColor
                                   .withValues(alpha: 0.7),
                               size: 16),
                           const SizedBox(width: 10),
@@ -682,14 +689,14 @@ class _CouplesModePageState extends State<CouplesModePage>
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(colors: [
-                            Color(0xFFFF4081),
-                            Color(0xFFE91E63)
+                          gradient: LinearGradient(colors: [
+                            tokens.glowColor,
+                            const Color(0xFFE91E63)
                           ]),
                           borderRadius: BorderRadius.circular(14),
                           boxShadow: [
                             BoxShadow(
-                                color: const Color(0xFFFF4081)
+                                color: tokens.glowColor
                                     .withValues(alpha: 0.3),
                                 blurRadius: 12,
                                 spreadRadius: -4)
@@ -734,7 +741,7 @@ class _CouplesModePageState extends State<CouplesModePage>
                 end: Alignment.bottomRight,
                 colors: [
                   LauncherColors.surface.withValues(alpha: 0.98),
-                  const Color(0xFF0A0012),
+                  Theme.of(context).scaffoldBackgroundColor,
                 ],
               ),
               borderRadius: BorderRadius.circular(24),

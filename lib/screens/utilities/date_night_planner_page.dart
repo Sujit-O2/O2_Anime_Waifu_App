@@ -9,6 +9,7 @@ import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// Date Night Planner v2 — AI-powered date planning with vibe/setting/budget
 /// selectors, history persistence, copy, staggered animations, and FeaturePageV2.
@@ -123,6 +124,7 @@ class _DateNightPlannerPageState extends State<DateNightPlannerPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return FeaturePageV2(
       title: 'DATE NIGHT PLANNER',
       subtitle: '${_history.length} dates planned • +5 XP',
@@ -237,8 +239,8 @@ class _DateNightPlannerPageState extends State<DateNightPlannerPage>
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
-                  gradient: const LinearGradient(colors: [Color(0xFFFF4D8D), Color(0xFFB44FD6)]),
-                  boxShadow: [BoxShadow(color: Colors.pinkAccent.withValues(alpha: 0.3), blurRadius: 16)],
+                  gradient: LinearGradient(colors: [tokens.glowColor, const Color(0xFFB44FD6)]),
+                  boxShadow: [BoxShadow(color: tokens.glowColor.withValues(alpha: 0.3), blurRadius: 16)],
                 ),
                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   _loading

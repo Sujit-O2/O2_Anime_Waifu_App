@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/screens/utilities/auto_answer_self_test_page.dart';
 import 'package:anime_waifu/screens/utilities/black_box_page.dart';
@@ -176,7 +177,7 @@ class _DashboardPageState extends State<DashboardPage> {
         ],
       ),
       body: _busy && !_cmEnabled && !_aaEnabled
-          ? const Center(child: CircularProgressIndicator())
+          ? const ListSkeleton()
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
@@ -310,7 +311,7 @@ class _DashboardPageState extends State<DashboardPage> {
                           style: TextStyle(color: Colors.grey)))
                   : ListView.separated(
                       itemCount: items.length,
-                      separatorBuilder: (_, __) => const Divider(),
+                      separatorBuilder: (_, _) => const Divider(),
                       itemBuilder: (_, i) => Text(items[i],
                           style: const TextStyle(fontSize: 13, height: 1.4)),
                     ),

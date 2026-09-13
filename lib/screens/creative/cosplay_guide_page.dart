@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 
 class CosplayGuidePage extends StatefulWidget {
@@ -10,8 +11,8 @@ class CosplayGuidePage extends StatefulWidget {
 }
 
 class _CosplayGuidePageState extends State<CosplayGuidePage> {
-  static const _characters = [
-    {'name': 'Zero Two', 'anime': 'Darling in the Franxx', 'color': 0xFFFF0057, 'difficulty': 'Medium', 'cost': '\$80-\$150', 'parts': ['Pilot suit', 'Horns', 'Boots', 'Wig']},
+  static final _characters = [
+    {'name': WaifuProfiles.current.name, 'anime': 'Darling in the Franxx', 'color': 0xFFFF0057, 'difficulty': 'Medium', 'cost': '\$80-\$150', 'parts': ['Pilot suit', 'Horns', 'Boots', 'Wig']},
     {'name': 'Rem', 'anime': 'Re:Zero', 'color': 0xFF2196F3, 'difficulty': 'Hard', 'cost': '\$100-\$200', 'parts': ['Maid dress', 'Blue wig', 'Headband', 'Apron']},
     {'name': 'Miku', 'anime': 'Vocaloid', 'color': 0xFF00BCD4, 'difficulty': 'Easy', 'cost': '\$60-\$120', 'parts': ['Tie', 'Skirt', 'Boots', 'Long teal wig']},
     {'name': 'Hinata', 'anime': 'Naruto', 'color': 0xFFFF6D00, 'difficulty': 'Easy', 'cost': '\$50-\$100', 'parts': ['Hoodie', 'Headband', 'Gloves', 'Sandals']},
@@ -123,10 +124,11 @@ class _CosplayGuidePageState extends State<CosplayGuidePage> {
             ],
           ),
           const SizedBox(height: 12),
-          Row(
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
             children: [
               _infoChip('⚡ ${char['difficulty']}', color, tokens),
-              const SizedBox(width: 8),
               _infoChip('💰 ${char['cost']}', color, tokens),
             ],
           ),
@@ -138,13 +140,16 @@ class _CosplayGuidePageState extends State<CosplayGuidePage> {
             runSpacing: 4,
             children: (char['parts'] as List).map((p) {
               return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
                   color: color.withValues(alpha: 0.1),
                   border: Border.all(color: color.withValues(alpha: 0.2)),
                 ),
-                child: Text(p as String, style: GoogleFonts.outfit(color: color, fontSize: 11)),
+                child: Text(p as String,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.outfit(color: color, fontSize: 10.5, fontWeight: FontWeight.w500)),
               );
             }).toList(),
           ),

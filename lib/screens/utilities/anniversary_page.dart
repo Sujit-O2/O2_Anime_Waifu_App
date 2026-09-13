@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class AnniversaryPage extends StatefulWidget {
   const AnniversaryPage({super.key});
@@ -48,6 +49,7 @@ class _AnniversaryPageState extends State<AnniversaryPage> {
   }
 
   Future<void> _pickDate() async {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
@@ -56,9 +58,9 @@ class _AnniversaryPageState extends State<AnniversaryPage> {
       lastDate: now,
       builder: (ctx, child) => Theme(
         data: ThemeData.dark().copyWith(
-          colorScheme: const ColorScheme.dark(
-            primary: Colors.pinkAccent,
-            surface: Color(0xFF1A1A2E),
+          colorScheme: ColorScheme.dark(
+            primary: tokens.glowColor,
+            surface: const Color(0xFF1A1A2E),
           ),
         ),
         child: child!,
@@ -88,6 +90,7 @@ class _AnniversaryPageState extends State<AnniversaryPage> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final now = DateTime.now();
     final days = _startDate != null ? now.difference(_startDate!).inDays : null;
     final nextAnniversary = _startDate != null
@@ -114,8 +117,8 @@ class _AnniversaryPageState extends State<AnniversaryPage> {
         centerTitle: true,
       ),
       body: _loading
-          ? const Center(
-              child: CircularProgressIndicator(color: Colors.pinkAccent))
+          ? Center(
+              child: CircularProgressIndicator(color: tokens.glowColor))
           : WaifuBackground(
               opacity: 0.08,
               tint: V2Theme.surfaceDark,
@@ -180,7 +183,7 @@ class _AnniversaryPageState extends State<AnniversaryPage> {
                             title: 'Days together',
                             value: days == null ? 'Unset' : '$days',
                             icon: Icons.favorite_rounded,
-                            color: Colors.pinkAccent,
+                            color: tokens.glowColor,
                           ),
                         ),
                           const SizedBox(width: 8),
@@ -241,7 +244,7 @@ class _AnniversaryPageState extends State<AnniversaryPage> {
                             fontWeight: FontWeight.bold, fontSize: 15),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.pinkAccent,
+                        backgroundColor: tokens.glowColor,
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16)),

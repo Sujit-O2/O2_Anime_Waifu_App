@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'dart:io';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -63,6 +64,7 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final theme = Theme.of(context);
 
     return Scaffold(
@@ -81,7 +83,7 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
           IconButton(
             icon: Icon(
               _showFavoritesOnly ? Icons.favorite : Icons.favorite_border,
-              color: _showFavoritesOnly ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.54),
+              color: _showFavoritesOnly ? tokens.glowColor : Colors.white.withValues(alpha: 0.54),
             ),
             onPressed: () {
               setState(() => _showFavoritesOnly = !_showFavoritesOnly);
@@ -156,7 +158,7 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
           ),
         ),
         child: _isLoading
-            ? const Center(child: CircularProgressIndicator())
+            ? const ListSkeleton()
             : Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
                 children: [
                   const SizedBox(height: 120), // AppBar spacing
@@ -273,6 +275,7 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
   }
 
   Widget _buildMemoryCard(PhotoMemory memory) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final theme = Theme.of(context);
     
     return GestureDetector(
@@ -299,7 +302,7 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
                 Image.file(
                   File(memory.imagePath),
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
+                  errorBuilder: (_, _, _) => Container(
                     color: theme.colorScheme.surfaceContainerHighest,
                     child: const Icon(Icons.broken_image, size: 48),
                   ),
@@ -366,11 +369,11 @@ class _PhotoMemoryAlbumPageState extends State<PhotoMemoryAlbumPage>
                     child: Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: Colors.pinkAccent.withValues(alpha: 0.9),
+                        color: tokens.glowColor.withValues(alpha: 0.9),
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.pinkAccent.withValues(alpha: 0.4),
+                            color: tokens.glowColor.withValues(alpha: 0.4),
                             blurRadius: 8,
                             spreadRadius: 2,
                           ),
@@ -515,6 +518,7 @@ class _MemoryDetailSheetState extends State<_MemoryDetailSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final theme = Theme.of(context);
     final size = MediaQuery.sizeOf(context);
 
@@ -545,7 +549,7 @@ class _MemoryDetailSheetState extends State<_MemoryDetailSheet> {
                 child: Image.file(
                   File(widget.memory.imagePath),
                   fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const Icon(Icons.broken_image, size: 64),
+                  errorBuilder: (_, _, _) => const Icon(Icons.broken_image, size: 64),
                 ),
               ),
             ),
@@ -575,7 +579,7 @@ class _MemoryDetailSheetState extends State<_MemoryDetailSheet> {
                     IconButton(
                       icon: Icon(
                         _isFavorite ? Icons.favorite : Icons.favorite_border,
-                        color: _isFavorite ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.54),
+                        color: _isFavorite ? tokens.glowColor : Colors.white.withValues(alpha: 0.54),
                       ),
                       onPressed: () async {
                         await _service.toggleFavorite(widget.memory.id);

@@ -49,7 +49,7 @@ class _AnimatedHeartState extends State<AnimatedHeart>
     final primary = Theme.of(context).primaryColor;
     return AnimatedBuilder(
       animation: Listenable.merge([_pulseCtrl, _glowCtrl]),
-      builder: (_, __) => Transform.scale(
+      builder: (_, _) => Transform.scale(
         scale: _scaleAnim.value,
         child: Container(
           width: 90,

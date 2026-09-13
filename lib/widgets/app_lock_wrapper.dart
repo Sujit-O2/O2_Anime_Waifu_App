@@ -9,6 +9,8 @@ import 'package:local_auth/local_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:crypto/crypto.dart';
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 class AppLockWrapper extends StatefulWidget {
   final Widget child;
@@ -49,7 +51,7 @@ class AppLockWrapperState extends State<AppLockWrapper>
     super.didChangeDependencies();
     if (_didPrecacheBackground) return;
     _didPrecacheBackground = true;
-    unawaited(precacheImage(const AssetImage('assets/img/z12.jpg'), context));
+    unawaited(precacheImage(AssetImage(WaifuProfiles.current.outfit), context));
   }
 
   @override
@@ -145,7 +147,7 @@ class AppLockWrapperState extends State<AppLockWrapper>
         authenticated = true;
       } else {
         authenticated = await _auth.authenticate(
-          localizedReason: 'Please authenticate to access Zero Two',
+          localizedReason: 'Please authenticate to access ${WaifuProfiles.current.name}',
         );
       }
     } on PlatformException catch (e) {
@@ -206,10 +208,10 @@ class AppLockWrapperState extends State<AppLockWrapper>
         children: [
           RepaintBoundary(
             child: Image.asset(
-              'assets/img/z12.jpg',
+              WaifuProfiles.current.outfit,
               fit: BoxFit.cover,
               filterQuality: FilterQuality.low,
-              errorBuilder: (_, __, ___) => DecoratedBox(
+              errorBuilder: (_, _, _) => DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
@@ -235,8 +237,8 @@ class AppLockWrapperState extends State<AppLockWrapper>
                 child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: _showPinPad
-                      ? _buildPinPad(theme)
-                      : _buildBiometricLock(theme, entranceDuration),
+                      ? _buildPinPad(context)
+                      : _buildBiometricLock(context, entranceDuration),
                 ),
               ),
             ),
@@ -246,7 +248,8 @@ class AppLockWrapperState extends State<AppLockWrapper>
     );
   }
 
-  Widget _buildBiometricLock(ThemeData theme, Duration entranceDuration) {
+  Widget _buildBiometricLock(BuildContext context, Duration entranceDuration) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -266,14 +269,14 @@ class AppLockWrapperState extends State<AppLockWrapper>
               height: 104,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: const LinearGradient(
-                  colors: [Colors.pinkAccent, Color(0xFF9B59B6)],
+                gradient: LinearGradient(
+                    colors: [tokens.glowColor, tokens.tertiary],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.pinkAccent.withValues(alpha: 0.38),
+                    color: tokens.glowColor.withValues(alpha: 0.38),
                     blurRadius: 34,
                     spreadRadius: 3,
                   ),
@@ -300,7 +303,7 @@ class AppLockWrapperState extends State<AppLockWrapper>
         ),
         const SizedBox(height: 8),
         Text(
-          'Authenticate to continue, Darling~',
+          'Authenticate to continue, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~',
           textAlign: TextAlign.center,
           style: GoogleFonts.outfit(
             color: Colors.white70,
@@ -350,9 +353,9 @@ class AppLockWrapperState extends State<AppLockWrapper>
             ),
           ),
           style: FilledButton.styleFrom(
-            backgroundColor: Colors.pinkAccent,
+            backgroundColor: tokens.glowColor,
             foregroundColor: Colors.white,
-            disabledBackgroundColor: Colors.pinkAccent.withValues(alpha: 0.55),
+            disabledBackgroundColor: tokens.glowColor.withValues(alpha: 0.55),
             padding: const EdgeInsets.symmetric(
               horizontal: 28,
               vertical: 14,
@@ -380,7 +383,8 @@ class AppLockWrapperState extends State<AppLockWrapper>
     );
   }
 
-  Widget _buildPinPad(ThemeData theme) {
+  Widget _buildPinPad(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -435,7 +439,7 @@ class AppLockWrapperState extends State<AppLockWrapper>
             ElevatedButton(
               onPressed: _verifyPin,
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.pinkAccent,
+                backgroundColor: tokens.glowColor,
                 foregroundColor: Colors.white,
                 padding:
                     const EdgeInsets.symmetric(horizontal: 24, vertical: 12),

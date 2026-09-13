@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 /// Gacha Waifu Collector — Daily card pulls with rarity tiers + animations.
@@ -22,35 +23,35 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
   _WaifuCard? _lastPull;
   final List<_WaifuCard> _collection = [];
 
-  static const List<_WaifuCard> _pool = [
+  static final List<_WaifuCard> _pool = [
     // SSR (3% chance)
-    _WaifuCard('Zero Two', '02', _Rarity.ssr, '💗', Color(0xFFE91E63),
+    _WaifuCard(WaifuProfiles.current.name, '02', _Rarity.ssr, '💗', const Color(0xFFE91E63),
         'Darling in the FRANXX'),
-    _WaifuCard('Rem', 'レム', _Rarity.ssr, '💙', Color(0xFF2196F3), 'Re:Zero'),
-    _WaifuCard('Miku', '初音', _Rarity.ssr, '🩵', Color(0xFF00BCD4), 'Vocaloid'),
+    const _WaifuCard('Rem', 'レム', _Rarity.ssr, '💙', Color(0xFF2196F3), 'Re:Zero'),
+    const _WaifuCard('Miku', '初音', _Rarity.ssr, '🩵', Color(0xFF00BCD4), 'Vocaloid'),
     // SR (12% chance)
-    _WaifuCard(
+    const _WaifuCard(
         'Makima', '鎖', _Rarity.sr, '🔴', Color(0xFFD32F2F), 'Chainsaw Man'),
-    _WaifuCard(
+    const _WaifuCard(
         'Yor Forger', '殺', _Rarity.sr, '🖤', Color(0xFF424242), 'Spy x Family'),
-    _WaifuCard(
+    const _WaifuCard(
         'Nezuko', '禰', _Rarity.sr, '🌸', Color(0xFFFF9800), 'Demon Slayer'),
-    _WaifuCard('Mai Sakurajima', '桜', _Rarity.sr, '💜', Color(0xFF9C27B0),
+    const _WaifuCard('Mai Sakurajima', '桜', _Rarity.sr, '💜', Color(0xFF9C27B0),
         'Bunny Girl Senpai'),
-    _WaifuCard(
+    const _WaifuCard(
         'Power', '力', _Rarity.sr, '🧡', Color(0xFFFF5722), 'Chainsaw Man'),
     // R (35% chance)
-    _WaifuCard('Hinata', '日', _Rarity.r, '🤍', Color(0xFF7986CB), 'Naruto'),
-    _WaifuCard(
+    const _WaifuCard('Hinata', '日', _Rarity.r, '🤍', Color(0xFF7986CB), 'Naruto'),
+    const _WaifuCard(
         'Mikasa', '巨', _Rarity.r, '⚔️', Color(0xFF455A64), 'Attack on Titan'),
-    _WaifuCard('Asuna', '剣', _Rarity.r, '🧡', Color(0xFFFF7043), 'SAO'),
-    _WaifuCard('Nami', '海', _Rarity.r, '🍊', Color(0xFFFFA726), 'One Piece'),
-    _WaifuCard('Erza', '鎧', _Rarity.r, '❤️', Color(0xFFC62828), 'Fairy Tail'),
+    const _WaifuCard('Asuna', '剣', _Rarity.r, '🧡', Color(0xFFFF7043), 'SAO'),
+    const _WaifuCard('Nami', '海', _Rarity.r, '🍊', Color(0xFFFFA726), 'One Piece'),
+    const _WaifuCard('Erza', '鎧', _Rarity.r, '❤️', Color(0xFFC62828), 'Fairy Tail'),
     // N (50% chance)
-    _WaifuCard('Sakura', '桜', _Rarity.n, '🌸', Color(0xFFF48FB1), 'Naruto'),
-    _WaifuCard('Ochako', '∞', _Rarity.n, '🤎', Color(0xFF8D6E63), 'MHA'),
-    _WaifuCard('Tohru', '竜', _Rarity.n, '💛', Color(0xFFFDD835), 'Dragon Maid'),
-    _WaifuCard('Emilia', '氷', _Rarity.n, '🤍', Color(0xFFE0E0E0), 'Re:Zero'),
+    const _WaifuCard('Sakura', '桜', _Rarity.n, '🌸', Color(0xFFF48FB1), 'Naruto'),
+    const _WaifuCard('Ochako', '∞', _Rarity.n, '🤎', Color(0xFF8D6E63), 'MHA'),
+    const _WaifuCard('Tohru', '竜', _Rarity.n, '💛', Color(0xFFFDD835), 'Dragon Maid'),
+    const _WaifuCard('Emilia', '氷', _Rarity.n, '🤍', Color(0xFFE0E0E0), 'Re:Zero'),
   ];
 
   @override
@@ -134,17 +135,17 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
               child: _pulling
                   ? AnimatedBuilder(
                       animation: _spinAnim,
-                      builder: (_, __) => Transform.rotate(
+                      builder: (_, _) => Transform.rotate(
                         angle: _spinAnim.value * 6 * pi,
                         child: Container(
                           width: 120,
                           height: 120,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            gradient: const LinearGradient(colors: [
+                            gradient: LinearGradient(colors: [
                               Colors.amber,
-                              Colors.deepPurple,
-                              Colors.pinkAccent
+                              Theme.of(context).colorScheme.secondary,
+                              Theme.of(context).colorScheme.primary
                             ]),
                             boxShadow: [
                               BoxShadow(
@@ -180,12 +181,12 @@ class _GachaCollectorPageState extends State<GachaCollectorPage>
               padding: const EdgeInsets.fromLTRB(40, 0, 40, 16),
               child: AnimatedBuilder(
                 animation: _glowCtrl,
-                builder: (_, __) => Container(
+                builder: (_, _) => Container(
                   height: 56,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(28),
                     gradient: LinearGradient(
-                        colors: [Colors.amber.shade700, Colors.deepPurple]),
+                        colors: [Colors.amber.shade700, Theme.of(context).colorScheme.secondary]),
                     boxShadow: [
                       BoxShadow(
                           color: Colors.amber

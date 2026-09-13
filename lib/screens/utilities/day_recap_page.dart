@@ -257,52 +257,79 @@ class _DayRecapPageState extends State<DayRecapPage>
   Widget _buildProgressCard() {
     final completed = _stats['tasks_completed'] ?? 0;
     final total = _stats['tasks_total'] ?? 1;
-    final progress = total > 0 ? completed / total : 0.0;
+    final progress = (total > 0 ? completed / total : 0.0).clamp(0.0, 1.0);
     return SliverToBoxAdapter(
       child: AnimatedEntry(
           index: 2,
           child: GlassCard(
             glow: true,
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-              Row(children: [
-                ProgressRing(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                SizedBox(
+                  width: 84,
+                  height: 84,
+                  child: ProgressRing(
                     progress: progress,
-                    size: 80,
-                    strokeWidth: 8,
-                    child: Column(  children: [
-                          Text('${(progress * 100).round()}%',
-                              style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                  color: Colors.white)),
-                        ])),
-                const SizedBox(width: 20),
+                    size: 84,
+                    strokeWidth: 7,
+                    child: Center(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          '${(progress * 100).round()}%',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16),
                 Expanded(
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                      const Text('Tasks Completed',
-                          style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'Tasks Completed',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
                       const SizedBox(height: 4),
-                      Text('$completed of $total tasks done',
-                          style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.7))),
-                      const SizedBox(height: 8),
+                      Text(
+                        '$completed of $total tasks done',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.65),
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
                       ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
-                          child: LinearProgressIndicator(
-                              value: progress,
-                              backgroundColor: V2Theme.darkGlass,
-                              valueColor: const AlwaysStoppedAnimation(
-                                  V2Theme.primaryColor),
-                              minHeight: 8)),
-                    ])),
-              ]),
-            ]),
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          value: progress,
+                          backgroundColor: V2Theme.darkGlass,
+                          valueColor: const AlwaysStoppedAnimation(V2Theme.primaryColor),
+                          minHeight: 6,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           )),
     );
   }
@@ -335,21 +362,40 @@ class _DayRecapPageState extends State<DayRecapPage>
         index: 3,
         child: GlassCard(
           margin: EdgeInsets.zero,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(icon, color: color, size: 28),
-            const SizedBox(height: 8),
-            Text(value,
-                style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white)),
-            const SizedBox(height: 4),
-            Text(title, style: TextStyle(fontSize: 12, color: color)),
-            const SizedBox(height: 2),
-            Text(unit,
-                style: TextStyle(
-                    fontSize: 12, color: Colors.white.withValues(alpha: 0.7))),
-          ]),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Icon(icon, color: color, size: 22),
+              const SizedBox(height: 6),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 11, color: color, fontWeight: FontWeight.w600),
+              ),
+              Text(
+                unit,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 10, color: Colors.white.withValues(alpha: 0.55)),
+              ),
+            ],
+          ),
         ));
   }
 

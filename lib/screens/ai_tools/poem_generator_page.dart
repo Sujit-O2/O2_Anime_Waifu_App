@@ -86,7 +86,7 @@ class _PoemGeneratorPageState extends State<PoemGeneratorPage> with SingleTicker
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text('Poem copied!', style: GoogleFonts.outfit()),
-      backgroundColor: Colors.pinkAccent,
+      backgroundColor: Theme.of(context).colorScheme.primary,
       behavior: SnackBarBehavior.floating,
       duration: const Duration(seconds: 1),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -138,14 +138,14 @@ class _PoemGeneratorPageState extends State<PoemGeneratorPage> with SingleTicker
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(20),
                     color: sel
-                        ? Colors.pinkAccent.withValues(alpha: 0.2)
+                        ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)
                         : Colors.white.withValues(alpha: 0.04),
                     border: Border.all(
-                        color: sel ? Colors.pinkAccent : Colors.white12),
+                        color: sel ? Theme.of(context).colorScheme.primary : Colors.white12),
                   ),
                   child: Text(s,
                       style: GoogleFonts.outfit(
-                          color: sel ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.54),
+                          color: sel ? Theme.of(context).colorScheme.primary : Colors.white.withValues(alpha: 0.54),
                           fontSize: 12,
                           fontWeight:
                               sel ? FontWeight.bold : FontWeight.normal)),
@@ -206,7 +206,7 @@ class _PoemGeneratorPageState extends State<PoemGeneratorPage> with SingleTicker
             child: TextField(
               controller: _ctrl,
               style: GoogleFonts.outfit(color: Colors.white, fontSize: 13),
-              cursorColor: Colors.pinkAccent,
+              cursorColor: Theme.of(context).colorScheme.primary,
               decoration: InputDecoration(
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.all(14),
@@ -232,11 +232,11 @@ class _PoemGeneratorPageState extends State<PoemGeneratorPage> with SingleTicker
             child: DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14),
-                gradient: const LinearGradient(
-                    colors: [Color(0xFFFF4D8D), Color(0xFFB44FD6)]),
+                gradient: LinearGradient(
+                    colors: [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.secondary]),
                 boxShadow: [
                   BoxShadow(
-                      color: Colors.pinkAccent.withValues(alpha: 0.4),
+                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.4),
                       blurRadius: 18,
                       offset: const Offset(0, 6))
                 ],
@@ -272,19 +272,12 @@ class _PoemGeneratorPageState extends State<PoemGeneratorPage> with SingleTicker
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
-                gradient: const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Color(0xFF1E0A2E),
-                    Color(0xFF0A1A2E),
-                  ],
-                ),
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 border:
-                    Border.all(color: Colors.pinkAccent.withValues(alpha: 0.3)),
+                    Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)),
                 boxShadow: [
                   BoxShadow(
-                      color: Colors.pinkAccent.withValues(alpha: 0.1),
+                      color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
                       blurRadius: 30)
                 ],
               ),
@@ -295,7 +288,7 @@ class _PoemGeneratorPageState extends State<PoemGeneratorPage> with SingleTicker
                   const SizedBox(width: 8),
                   Text(_style.replaceAll(RegExp(r'^[^ ]+ '), ''),
                       style: GoogleFonts.outfit(
-                          color: Colors.pinkAccent,
+                          color: Theme.of(context).colorScheme.primary,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 1)),
                   const Spacer(),
@@ -316,7 +309,7 @@ class _PoemGeneratorPageState extends State<PoemGeneratorPage> with SingleTicker
                 const SizedBox(height: 8),
                 Text('+3 XP 💕',
                     style: GoogleFonts.outfit(
-                        color: Colors.pinkAccent.withValues(alpha: 0.6),
+                        color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.6),
                         fontSize: 11)),
               ]),
             ),

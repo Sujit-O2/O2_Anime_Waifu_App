@@ -15,7 +15,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text('Wellness'), findsOneWidget);
+    expect(find.text('WELLNESS'), findsOneWidget);
     expect(find.text('Focus'), findsOneWidget);
     expect(find.text('Streak'), findsOneWidget);
     expect(find.text('Mood'), findsOneWidget);

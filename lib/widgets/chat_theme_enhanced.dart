@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// ENHANCED CHAT THEME — v2 Premium Bubbles & Micro-interactions
@@ -572,7 +573,7 @@ class _TypingIndicatorState extends State<_TypingIndicator>
                   delay: 300),
               const SizedBox(width: 12),
               Text(
-                'Zero Two is thinking...',
+                '${WaifuProfiles.current.name} is thinking...',
                 style: GoogleFonts.outfit(
                   color: tokens.textMuted,
                   fontSize: 12.5,

@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// Pinned Messages v2 — Saved chat pins with search, staggered animations,
 /// swipe-to-unpin, role-based styling, and WaifuBackground.
@@ -114,12 +116,13 @@ class _PinnedMessagesPageState extends State<PinnedMessagesPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final filtered = _filtered;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: WaifuBackground(
         opacity: 0.07,
-        tint: const Color(0xFF0A0612),
+        tint: Theme.of(context).scaffoldBackgroundColor,
         child: SafeArea(
           child: FadeTransition(
             opacity: _fadeCtrl,
@@ -220,10 +223,10 @@ class _PinnedMessagesPageState extends State<PinnedMessagesPage>
                   _statCard('📌', '${_pins.length}', 'Total',
                       Colors.deepPurpleAccent),
                   const SizedBox(width: 8),
-                  _statCard('👤', '$_userCount', 'You', Colors.pinkAccent),
+                  _statCard('👤', '$_userCount', 'You', tokens.glowColor),
                   const SizedBox(width: 8),
                   _statCard(
-                      '🌸', '$_waifuCount', 'Zero Two', Colors.cyanAccent),
+                      '🌸', '$_waifuCount', WaifuProfiles.current.name, Colors.cyanAccent),
                 ]),
               ),
 
@@ -304,8 +307,9 @@ class _PinnedMessagesPageState extends State<PinnedMessagesPage>
       );
 
   Widget _buildPinCard(int index, Map<String, dynamic> p) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final isUser = p['role'] == 'user';
-    final color = isUser ? Colors.pinkAccent : Colors.deepPurpleAccent;
+    final color = isUser ? tokens.glowColor : Colors.deepPurpleAccent;
     final ts = p['pinnedAt'] as String?;
     final realIndex = _pins.indexOf(p);
 

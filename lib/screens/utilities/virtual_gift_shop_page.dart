@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 
 class VirtualGiftShopPage extends StatefulWidget {
@@ -140,6 +141,7 @@ class _VirtualGiftShopPageState extends State<VirtualGiftShopPage> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
@@ -163,8 +165,8 @@ class _VirtualGiftShopPageState extends State<VirtualGiftShopPage> {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            color: Colors.pinkAccent.withValues(alpha: 0.08),
-            border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.2)),
+            color: tokens.glowColor.withValues(alpha: 0.08),
+            border: Border.all(color: tokens.glowColor.withValues(alpha: 0.2)),
           ),
           child: Row(children: [
             const Text('💝', style: TextStyle(fontSize: 22)),
@@ -189,14 +191,15 @@ class _VirtualGiftShopPageState extends State<VirtualGiftShopPage> {
             itemCount: _gifts.length,
             itemBuilder: (ctx, i) {
               final g = _gifts[i];
+              final giftColor = (g.color == Colors.pink || g.color == Colors.pinkAccent) ? tokens.glowColor : g.color;
               return GestureDetector(
                 onTap: () => _gift(g, i),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 150),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
-                    color: g.color.withValues(alpha: 0.07),
-                    border: Border.all(color: g.color.withValues(alpha: 0.25)),
+                    color: giftColor.withValues(alpha: 0.07),
+                    border: Border.all(color: giftColor.withValues(alpha: 0.25)),
                   ),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
                       Text(g.emoji, style: const TextStyle(fontSize: 30)),
@@ -213,11 +216,11 @@ class _VirtualGiftShopPageState extends State<VirtualGiftShopPage> {
                             horizontal: 6, vertical: 2),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(6),
-                          color: g.color.withValues(alpha: 0.2),
+                          color: giftColor.withValues(alpha: 0.2),
                         ),
                         child: Text('+${g.xpReward} XP',
                             style: GoogleFonts.outfit(
-                                color: g.color,
+                                color: giftColor,
                                 fontSize: 9,
                                 fontWeight: FontWeight.bold)),
                       ),
@@ -240,6 +243,7 @@ class _GiftDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Dialog(
       backgroundColor: Colors.transparent,
       child: Container(
@@ -252,10 +256,10 @@ class _GiftDialog extends StatelessWidget {
             colors: [Color(0xFF2D0B3E), Color(0xFF1A0A2E)],
           ),
           border: Border.all(
-              color: Colors.pinkAccent.withValues(alpha: 0.4), width: 1.5),
+              color: tokens.glowColor.withValues(alpha: 0.4), width: 1.5),
           boxShadow: [
             BoxShadow(
-                color: Colors.pinkAccent.withValues(alpha: 0.2), blurRadius: 30)
+                color: tokens.glowColor.withValues(alpha: 0.2), blurRadius: 30)
           ],
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
@@ -280,7 +284,7 @@ class _GiftDialog extends StatelessWidget {
           const SizedBox(height: 16),
           Text('+${gift.xpReward} XP earned! 💕',
               style: GoogleFonts.outfit(
-                  color: Colors.pinkAccent, fontWeight: FontWeight.bold)),
+                  color: tokens.glowColor, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => Navigator.pop(context),

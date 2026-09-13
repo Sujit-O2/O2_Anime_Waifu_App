@@ -1,6 +1,7 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
 
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:flutter/material.dart';
@@ -107,6 +108,7 @@ class _MemoryStackPageState extends State<MemoryStackPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final layers = [
       {
         'key': 'short',
@@ -126,7 +128,7 @@ class _MemoryStackPageState extends State<MemoryStackPage>
         'key': 'emotional',
         'name': 'Emotional',
         'emoji': '💖',
-        'color': Colors.pinkAccent,
+        'color': tokens.glowColor,
         'desc': 'Feelings & bonds'
       },
       {
@@ -142,7 +144,7 @@ class _MemoryStackPageState extends State<MemoryStackPage>
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: WaifuBackground(
         opacity: 0.07,
-        tint: const Color(0xFF080C18),
+        tint: Theme.of(context).scaffoldBackgroundColor,
         child: SafeArea(
           child: FadeTransition(
             opacity: _fadeCtrl,
@@ -341,14 +343,16 @@ class _MemoryStackPageState extends State<MemoryStackPage>
               ),
 
               // ── Waifu Card ──
-              Container(
+              Builder(builder: (context) {
+                final primary = Theme.of(context).colorScheme.primary;
+                return Container(
                 margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(16),
-                  color: Colors.pinkAccent.withValues(alpha: 0.06),
+                  color: primary.withValues(alpha: 0.06),
                   border: Border.all(
-                      color: Colors.pinkAccent.withValues(alpha: 0.2)),
+                      color: primary.withValues(alpha: 0.2)),
                 ),
                 child: Row(children: [
                   const Text('💕', style: TextStyle(fontSize: 18)),
@@ -363,7 +367,7 @@ class _MemoryStackPageState extends State<MemoryStackPage>
                         height: 1.5),
                   )),
                 ]),
-              ),
+              );}),
             ]),
           ),
         ),

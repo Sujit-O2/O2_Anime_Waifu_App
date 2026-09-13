@@ -1419,7 +1419,7 @@ class LifeSearchService {
     try {
       final db = await _database;
       final where = type != null ? 'WHERE type = ?' : '';
-      final args = <Object?>[if (type != null) type, limit];
+      final args = <Object?>[?type, limit];
       final rows = await db.rawQuery(
         'SELECT rowid, type, title, snippet, uri, ts, 0 as bm25Rank FROM $_table $where ORDER BY ts DESC LIMIT ?',
         args,

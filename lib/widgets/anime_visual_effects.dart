@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// 3D Card Tilt — cards subtly tilt in 3D when touched.
 /// Wrap any widget to give it a premium interactive look.
@@ -70,12 +71,12 @@ class _TiltCardState extends State<TiltCard> {
 /// Renders particles drifting slowly across the screen.
 class ParticleOverlay extends StatefulWidget {
   final int particleCount;
-  final Color color;
+  final Color? color;
   final String emoji; // '🌸' for sakura, '✨' for stars
   const ParticleOverlay({
     super.key,
     this.particleCount = 15,
-    this.color = Colors.pinkAccent,
+    this.color,
     this.emoji = '🌸',
   });
   @override
@@ -170,7 +171,7 @@ class _ParticlePainter extends CustomPainter {
 /// Animated glowing border that cycles through colors — great for premium cards
 class GlowingBorderCard extends StatefulWidget {
   final Widget child;
-  final List<Color> colors;
+  final List<Color>? colors;
   final double borderWidth;
   final BorderRadius borderRadius;
   final Duration duration;
@@ -178,7 +179,7 @@ class GlowingBorderCard extends StatefulWidget {
   const GlowingBorderCard({
     super.key,
     required this.child,
-    this.colors = const [Color(0xFFFF4FA8), Color(0xFFBB52FF), Color(0xFF5FE2FF)],
+    this.colors,
     this.borderWidth = 1.5,
     this.borderRadius = const BorderRadius.all(Radius.circular(16)),
     this.duration = const Duration(seconds: 3),
@@ -207,6 +208,7 @@ class _GlowingBorderCardState extends State<GlowingBorderCard>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>();
     return AnimatedBuilder(
       animation: _ctrl,
       builder: (_, child) {
@@ -226,11 +228,11 @@ class _GlowingBorderCardState extends State<GlowingBorderCard>
             gradient: LinearGradient(
               begin: begin,
               end: end,
-              colors: widget.colors,
+              colors: widget.colors ?? [tokens?.glowColor ?? Colors.pinkAccent, tokens?.tertiary ?? Colors.deepPurpleAccent],
             ),
             boxShadow: [
               BoxShadow(
-                color: widget.colors.first.withValues(alpha: 0.2 + t * 0.15),
+                color: (widget.colors?.first ?? tokens?.glowColor ?? Colors.pinkAccent).withValues(alpha: 0.2 + t * 0.15),
                 blurRadius: 16,
                 spreadRadius: -4,
               ),
@@ -289,7 +291,7 @@ class _BreathingDotState extends State<BreathingDot>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _ctrl,
-      builder: (_, __) {
+      builder: (_, _) {
         final t = Curves.easeInOutSine.transform(_ctrl.value);
         return Container(
           width: widget.size,
@@ -334,7 +336,7 @@ class AnimatedCounter extends StatelessWidget {
       tween: Tween<double>(begin: 0, end: value.toDouble()),
       duration: duration,
       curve: Curves.easeOutCubic,
-      builder: (_, val, __) {
+      builder: (_, val, _) {
         return Text(
           '$prefix${val.toInt()}$suffix',
           style: style ?? const TextStyle(
@@ -394,13 +396,13 @@ class GlassContainer extends StatelessWidget {
 /// Radial pulse ring — expanding circle that fades out.
 /// Great for "sending" / "loading" feedback animations.
 class RadialPulse extends StatefulWidget {
-  final Color color;
+  final Color? color;
   final double maxRadius;
   final Duration duration;
 
   const RadialPulse({
     super.key,
-    this.color = Colors.pinkAccent,
+    this.color,
     this.maxRadius = 60,
     this.duration = const Duration(milliseconds: 1500),
   });
@@ -428,15 +430,17 @@ class _RadialPulseState extends State<RadialPulse>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>();
+    final resolvedColor = widget.color ?? tokens?.glowColor ?? Colors.pinkAccent;
     return AnimatedBuilder(
       animation: _ctrl,
-      builder: (_, __) {
+      builder: (_, _) {
         final t = _ctrl.value;
         return CustomPaint(
           size: Size(widget.maxRadius * 2, widget.maxRadius * 2),
           painter: _PulsePainter(
             progress: t,
-            color: widget.color,
+            color: resolvedColor,
             maxRadius: widget.maxRadius,
           ),
         );
@@ -529,7 +533,7 @@ class _ShimmerTextState extends State<ShimmerText>
 
     return AnimatedBuilder(
       animation: _ctrl,
-      builder: (_, __) {
+      builder: (_, _) {
         return ShaderMask(
           blendMode: BlendMode.srcIn,
           shaderCallback: (bounds) => LinearGradient(

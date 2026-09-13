@@ -136,7 +136,7 @@ class _SmartOnboardingState extends State<SmartOnboarding>
         // Background glow
         AnimatedBuilder(
           animation: _glowAnim,
-          builder: (_, __) {
+          builder: (_, _) {
             final color = Color(_steps[_page]['color'] as int);
             return Positioned.fill(
               child: DecoratedBox(
@@ -197,7 +197,7 @@ class _SmartOnboardingState extends State<SmartOnboarding>
           // Emoji in glowing circle
           AnimatedBuilder(
             animation: _glowAnim,
-            builder: (_, __) => Container(
+            builder: (_, _) => Container(
               width: 120, height: 120,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,

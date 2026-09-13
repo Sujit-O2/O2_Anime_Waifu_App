@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/core/providers/chat_provider.dart';
 import 'package:anime_waifu/utils/highlight_text.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
@@ -217,19 +218,19 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: (result['isUser'] ? const Color(0xFF4CAF50) : const Color(0xFFFF0057)).withValues(alpha: 0.15),
+                        color: (result['isUser'] ? const Color(0xFF4CAF50) : tokens.glowColor).withValues(alpha: 0.15),
                       ),
                       child: Icon(
                         result['isUser'] ? Icons.person : Icons.smart_toy,
                         size: 12,
-                        color: result['isUser'] ? const Color(0xFF4CAF50) : const Color(0xFFFF0057),
+                        color: result['isUser'] ? const Color(0xFF4CAF50) : tokens.glowColor,
                       ),
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      result['isUser'] ? 'You' : 'Zero Two',
+                      result['isUser'] ? 'You' : WaifuProfiles.current.name,
                       style: GoogleFonts.outfit(
-                        color: result['isUser'] ? const Color(0xFF4CAF50) : const Color(0xFFFF0057),
+                        color: result['isUser'] ? const Color(0xFF4CAF50) : tokens.glowColor,
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                       ),

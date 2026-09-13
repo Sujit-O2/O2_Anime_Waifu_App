@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 // ──────────────────────── Parallax Scroll Card ────────────────────────────────
 
@@ -114,7 +115,7 @@ class _HeartBurstWidgetState extends State<_HeartBurstWidget>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _ctrl,
-      builder: (_, __) {
+      builder: (_, _) {
         return Stack(
           children: _particles.map((p) {
             final t = _ctrl.value;
@@ -191,13 +192,14 @@ class _ConfettiWidgetState extends State<_ConfettiWidget>
   void initState() {
     super.initState();
     final rng = Random();
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     _pieces = List.generate(30, (_) => _ConfettiPiece(
       x: rng.nextDouble(),
       speed: 200 + rng.nextDouble() * 300,
       wobble: rng.nextDouble() * 3,
       size: 8 + rng.nextDouble() * 8,
       color: [Colors.red, Colors.blue, Colors.green, Colors.yellow,
-              Colors.purple, Colors.orange, Colors.pink, Colors.cyan]
+              Colors.purple, Colors.orange, tokens.glowColor, Colors.cyan]
           [rng.nextInt(8)],
     ));
     _ctrl = AnimationController(
@@ -219,7 +221,7 @@ class _ConfettiWidgetState extends State<_ConfettiWidget>
     final size = MediaQuery.sizeOf(context);
     return AnimatedBuilder(
       animation: _ctrl,
-      builder: (_, __) {
+      builder: (_, _) {
         return Stack(
           children: _pieces.map((p) {
             final t = _ctrl.value;

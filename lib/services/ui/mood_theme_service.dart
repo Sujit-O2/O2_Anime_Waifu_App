@@ -98,10 +98,10 @@ class AdaptiveThemeWrapper extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<Color>(
       valueListenable: MoodThemeService().primaryColor,
-      builder: (_, primary, __) {
+      builder: (_, primary, _) {
         return ValueListenableBuilder<Color>(
           valueListenable: MoodThemeService().backgroundColor,
-          builder: (_, bg, __) {
+          builder: (_, bg, _) {
             return AnimatedTheme(
               duration: const Duration(milliseconds: 500),
               curve: Curves.easeOut,

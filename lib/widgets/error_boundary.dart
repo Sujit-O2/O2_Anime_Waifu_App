@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 /// A global error boundary that catches widget build errors and renders
 /// a recovery screen instead of crashing the entire app.
@@ -101,13 +103,14 @@ class _ErrorRecoveryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [LauncherColors.surfaceDark, Color(0xFF1A0030)],
+            colors: [LauncherColors.surfaceDark, tokens.panelMuted],
           ),
         ),
         child: SafeArea(
@@ -133,7 +136,7 @@ class _ErrorRecoveryScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Don\'t worry darling, even I stumble sometimes~',
+                    'Don\'t worry ${WaifuProfiles.currentPetName}, even I stumble sometimes~',
                     style: GoogleFonts.outfit(
                       color: Colors.white54,
                       fontSize: 14,
@@ -187,8 +190,8 @@ class _ErrorRecoveryScreen extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 32, vertical: 14),
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFFFF0057), Color(0xFFAA00FF)],
+                            gradient: LinearGradient(
+                              colors: [tokens.glowColor, tokens.tertiary],
                             ),
                             borderRadius: BorderRadius.circular(16),
                           ),
@@ -209,8 +212,8 @@ class _ErrorRecoveryScreen extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 32, vertical: 14),
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFFFF0057), Color(0xFFAA00FF)],
+                            gradient: LinearGradient(
+                              colors: [tokens.glowColor, tokens.tertiary],
                             ),
                             borderRadius: BorderRadius.circular(16),
                           ),

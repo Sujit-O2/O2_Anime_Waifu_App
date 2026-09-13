@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/ai_personalization/ai_content_service.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 class DailyAffirmationsPage extends StatefulWidget {
   const DailyAffirmationsPage({super.key});
@@ -70,6 +71,7 @@ class _DailyAffirmationsPageState extends State<DailyAffirmationsPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return FeaturePageV2(
       title: 'DAILY AFFIRMATIONS',
       onBack: () => Navigator.pop(context),
@@ -108,7 +110,7 @@ class _DailyAffirmationsPageState extends State<DailyAffirmationsPage>
                         title: 'Saved',
                         value: _liked ? 'Yes' : 'No',
                         icon: _liked ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                        color: _liked ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.38),
+                        color: _liked ? tokens.glowColor : Colors.white.withValues(alpha: 0.38),
                       ),
                     ),
                   ),
@@ -122,7 +124,7 @@ class _DailyAffirmationsPageState extends State<DailyAffirmationsPage>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const CircularProgressIndicator(color: Colors.pinkAccent),
+                      CircularProgressIndicator(color: tokens.glowColor),
                       const SizedBox(height: 16),
                       Text('Generating affirmations with AI...',
                           style: TextStyle(color: Colors.white.withValues(alpha: 0.54))),
@@ -151,7 +153,7 @@ class _DailyAffirmationsPageState extends State<DailyAffirmationsPage>
                       height: 6,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(3),
-                        color: i == _idx ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.15),
+                        color: i == _idx ? tokens.glowColor : Colors.white.withValues(alpha: 0.15),
                       ),
                     );
                   }),
@@ -168,13 +170,13 @@ class _DailyAffirmationsPageState extends State<DailyAffirmationsPage>
                           height: 80,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Colors.pinkAccent.withValues(alpha: 0.1),
-                            border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.3)),
+                            color: tokens.glowColor.withValues(alpha: 0.1),
+                            border: Border.all(color: tokens.glowColor.withValues(alpha: 0.3)),
                           ),
                           child: Center(
                             child: Icon(
                               _liked ? Icons.auto_awesome : Icons.favorite,
-                              color: Colors.pinkAccent,
+                              color: tokens.glowColor,
                               size: 36,
                             ),
                           ),

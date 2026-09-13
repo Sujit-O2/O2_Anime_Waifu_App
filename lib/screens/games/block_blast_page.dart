@@ -439,7 +439,7 @@ class _BlockBlastState extends State<BlockBlastPage> {
                         onDragUpdate: (d) =>
                             _onDragUpdate(pi, d.globalPosition),
                         onDragEnd: (d) => _onDragEnd(pi, d.offset),
-                        onDraggableCanceled: (_, __) =>
+                        onDraggableCanceled: (_, _) =>
                             setState(() => _hoverPiece = null),
                         feedback: Opacity(
                             opacity: 0.85,

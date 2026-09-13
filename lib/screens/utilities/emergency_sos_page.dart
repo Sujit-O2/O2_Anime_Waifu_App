@@ -176,14 +176,14 @@ class _EmergencySosPageState extends State<EmergencySosPage>
       final message =
           '🆘 EMERGENCY SOS from O2-WAIFU!\n\nI need help! My location:\n$locationStr\n\n${blood.isNotEmpty ? 'Blood: $blood\n' : ''}${allergies.isNotEmpty ? 'Allergies: $allergies\n' : ''}${conditions.isNotEmpty ? 'Conditions: $conditions\n' : ''}';
 
-      for (final c in _contacts) {
-        final phone = c['phone']?.toString() ?? '';
-        final smsUri =
-            Uri.parse('sms:$phone?body=${Uri.encodeComponent(message)}');
+      final allPhones = _contacts.map((c) => c['phone']?.toString() ?? '').where((p) => p.isNotEmpty).join(',');
+      
+      if (allPhones.isNotEmpty) {
+        final smsUri = Uri.parse('sms:$allPhones?body=${Uri.encodeComponent(message)}');
         try {
           await launchUrl(smsUri);
         } catch (e) {
-          if (kDebugMode) debugPrint('[SOS] launchUrl for $phone failed: $e');
+          if (kDebugMode) debugPrint('[SOS] launchUrl failed: $e');
         }
       }
 
@@ -291,7 +291,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
             onTap: _sendingSos ? _cancelSos : _triggerSos,
             child: AnimatedBuilder(
                 animation: _pulseCtrl,
-                builder: (_, __) => Container(
+                builder: (_, _) => Container(
                       width: 160,
                       height: 160,
                       decoration: BoxDecoration(

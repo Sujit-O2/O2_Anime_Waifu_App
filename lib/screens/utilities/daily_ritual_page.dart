@@ -190,7 +190,7 @@ class _DailyRitualPageState extends State<DailyRitualPage>
         // Greeting
         AnimatedBuilder(
           animation: _glowCtrl,
-          builder: (_, __) {
+          builder: (_, _) {
             final glow = 0.6 + _glowCtrl.value * 0.4;
             return Text(
               _greeting,

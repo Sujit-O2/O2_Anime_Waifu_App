@@ -15,13 +15,13 @@ class _ConversationModePageState extends State<ConversationModePage> {
   final _service = ConversationModeService.instance;
   ConversationMode _current = ConversationMode.romantic;
 
-  static const _modeColors = {
-    ConversationMode.romantic: Color(0xFFFF4FA8),
-    ConversationMode.professional: Color(0xFF79C0FF),
-    ConversationMode.playful: Color(0xFFFFD700),
-    ConversationMode.therapist: Color(0xFF4CAF50),
-    ConversationMode.mentor: Color(0xFFFF9800),
-    ConversationMode.friend: Color(0xFF9C27B0),
+  static Map<ConversationMode, Color> _modeColors(AppDesignTokens tokens) => {
+    ConversationMode.romantic: tokens.glowColor,
+    ConversationMode.professional: const Color(0xFF79C0FF),
+    ConversationMode.playful: const Color(0xFFFFD700),
+    ConversationMode.therapist: const Color(0xFF4CAF50),
+    ConversationMode.mentor: const Color(0xFFFF9800),
+    ConversationMode.friend: const Color(0xFF9C27B0),
   };
 
   static const _modeIcons = {
@@ -55,14 +55,16 @@ class _ConversationModePageState extends State<ConversationModePage> {
     showSuccessSnackbar(context, '${mode.emoji} ${mode.label} mode activated');
   }
 
-  Color _colorFor(ConversationMode m) => _modeColors[m] ?? V2Theme.primaryColor;
+  Color _colorFor(ConversationMode m, AppDesignTokens tokens) {
+    return _modeColors(tokens)[m] ?? V2Theme.primaryColor;
+  }
   IconData _iconFor(ConversationMode m) => _modeIcons[m] ?? Icons.chat_rounded;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final tokens = context.appTokens;
-    final activeColor = _colorFor(_current);
+    final activeColor = _colorFor(_current, tokens);
 
     return FeaturePageV2(
       title: 'CONVERSATION MODES',
@@ -179,7 +181,7 @@ class _ConversationModePageState extends State<ConversationModePage> {
           ...ConversationMode.values.toList().asMap().entries.map((entry) {
             final mode = entry.value;
             final isActive = _current == mode;
-            final color = _colorFor(mode);
+            final color = _colorFor(mode, tokens);
             final icon = _iconFor(mode);
             return AnimatedEntry(
               index: 4 + entry.key,

@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:anime_waifu/services/memory_context/smart_photo_memory_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -92,7 +93,7 @@ class _SmartPhotoMemoryPageState extends State<SmartPhotoMemoryPage>
         ),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const ListSkeleton()
           : TabBarView(
               controller: _tabs,
               children: [

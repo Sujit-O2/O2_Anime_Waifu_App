@@ -275,7 +275,7 @@ class _StoryBrancherPageState extends State<StoryBrancherPage>
                             padding: const EdgeInsets.only(top: 4),
                             child: AnimatedBuilder(
                               animation: _typewriterCtrl,
-                              builder: (_, __) => Opacity(
+                              builder: (_, _) => Opacity(
                                 opacity: (_typewriterCtrl.value * 10 % 2).floor() == 0 ? 1.0 : 0.0,
                                 child: Container(width: 8, height: 14, color: theme.colorScheme.primary),
                               ),

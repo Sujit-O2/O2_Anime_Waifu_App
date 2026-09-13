@@ -7,6 +7,7 @@ import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// Future You Simulation v2 — "If I keep doing this, where will I be?"
 /// Uses your habits, streak, and time usage to make predictions with animated visualizations.
@@ -74,6 +75,7 @@ class _FutureSimPageState extends State<FutureSimPage> with TickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return FeaturePageV2(
       title: 'FUTURE YOU',
       subtitle: 'Time travel predictions',
@@ -125,7 +127,7 @@ class _FutureSimPageState extends State<FutureSimPage> with TickerProviderStateM
                         _predCard('🎯 Projected Level', '${_prediction['projectedLevel']} (${_prediction['projectedXp']} XP)', Colors.cyanAccent),
                         _predCard('📊 Growth Trend', '${_prediction['growth']}', Colors.greenAccent),
                         _predCard('🔥 Consistency', '${_prediction['consistency']} (${_prediction['streak']}-day streak)', Colors.amberAccent),
-                        _predCard('🎮 Goals Active', '${_prediction['goalsActive']} goals tracked', Colors.pinkAccent),
+                        _predCard('🎮 Goals Active', '${_prediction['goalsActive']} goals tracked', tokens.glowColor),
                         const SizedBox(height: 12),
                         Container(
                           width: double.infinity,

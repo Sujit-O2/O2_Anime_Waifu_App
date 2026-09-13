@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'launcher_widget_spacing.dart';
 
 /// PremiumGlassCard — Shared reusable frosted glass card for all launcher widgets.
 ///
@@ -27,7 +28,10 @@ class PremiumGlassCard extends StatelessWidget {
     this.accentColor,
     this.borderWidth = 1.0,
     this.blurSigma = 14.0,
-    this.padding = const EdgeInsets.all(16),
+    this.padding = const EdgeInsets.symmetric(
+      horizontal: LauncherWidgetSpacing.cardPaddingHorizontal,
+      vertical: LauncherWidgetSpacing.cardPaddingVertical,
+    ),
     this.radius = 14.0,
   });
 
@@ -111,25 +115,25 @@ class GlassCardHeader extends StatelessWidget {
     return Row(
       children: [
         Container(
-          width: 24,
-          height: 24,
+          width: LauncherWidgetSpacing.iconContainerSmall,
+          height: LauncherWidgetSpacing.iconContainerSmall,
           decoration: BoxDecoration(
             color: color.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(7),
+            borderRadius: BorderRadius.circular(LauncherWidgetSpacing.radiusTiny),
             border: Border.all(color: color.withValues(alpha: 0.20)),
           ),
           child: Icon(
             icon,
             color: color.withValues(alpha: 0.7),
-            size: 13,
+            size: LauncherWidgetSpacing.iconSmall,
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: LauncherWidgetSpacing.small),
         Text(
           title.toUpperCase(),
           style: GoogleFonts.outfit(
             color: Colors.white.withValues(alpha: 0.58),
-            fontSize: 9,
+            fontSize: LauncherWidgetSpacing.fontTiny,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.4,
           ),

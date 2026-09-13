@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
 class AppThemeNotifier extends ChangeNotifier {
@@ -41,7 +43,7 @@ extension AppThemeExt on AppThemeVariant {
   String get displayName {
     switch (this) {
       case AppThemeVariant.zerTwo:
-        return 'Zero Two';
+        return WaifuProfiles.current.name;
       case AppThemeVariant.night:
         return 'Night Mode';
       case AppThemeVariant.sakura:
@@ -162,8 +164,14 @@ class _ThemeSwitcherPageState extends State<ThemeSwitcherPage> {
     showSuccessSnackbar(context, '${variant.displayName} theme applied.');
   }
 
+  Color _resolvePrimary(AppThemeVariant variant, AppDesignTokens tokens) {
+    if (variant.primary == const Color(0xFFFF4081)) return tokens.glowColor;
+    return variant.primary;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Scaffold(
       backgroundColor: V2Theme.surfaceDark,
       body: SafeArea(
@@ -249,7 +257,7 @@ class _ThemeSwitcherPageState extends State<ThemeSwitcherPage> {
                     ProgressRing(
                       progress: (AppThemeVariant.values.indexOf(_selected) + 1) /
                           AppThemeVariant.values.length,
-                      foreground: _selected.primary,
+                      foreground: _resolvePrimary(_selected, tokens),
                       child: Container(
                         width: 54,
                         height: 54,
@@ -294,7 +302,7 @@ class _ThemeSwitcherPageState extends State<ThemeSwitcherPage> {
                     title: 'Active',
                     value: _selected.displayName,
                     icon: Icons.check_circle_rounded,
-                    color: _selected.primary,
+                    color: _resolvePrimary(_selected, tokens),
                   ),
                 ),
               ],
@@ -305,7 +313,7 @@ class _ThemeSwitcherPageState extends State<ThemeSwitcherPage> {
                   child: StatCard(
                     title: 'Primary',
                     value:
-                        '#${_selected.primary.value.toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}',
+                        '#${_resolvePrimary(_selected, tokens).value.toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}',
                     icon: Icons.palette_rounded,
                     color: _selected.secondary,
                   ),
@@ -354,6 +362,8 @@ class _ThemeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final resolvedPrimary = variant.primary == const Color(0xFFFF4081) ? tokens.glowColor : variant.primary;
     return GlassCard(
       margin: const EdgeInsets.only(bottom: 12),
       onTap: onTap,
@@ -369,7 +379,7 @@ class _ThemeCard extends StatelessWidget {
               boxShadow: [
                 if (selected)
                   BoxShadow(
-                    color: variant.primary.withValues(alpha: 0.3),
+                    color: resolvedPrimary.withValues(alpha: 0.3),
                     blurRadius: 20,
                     spreadRadius: 2,
                   ),
@@ -413,7 +423,7 @@ class _ThemeCard extends StatelessWidget {
           if (selected)
             Icon(
               Icons.check_circle_rounded,
-              color: variant.primary,
+              color: resolvedPrimary,
               size: 26,
             ),
         ],

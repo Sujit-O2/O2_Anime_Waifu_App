@@ -52,6 +52,7 @@
 
             <!-- Avatar -->
             <ImageView
+                android:id="@+id/overlayAvatar"
                 android:layout_width="42dp"
                 android:layout_height="42dp"
                 android:layout_marginEnd="12dp"
@@ -78,9 +79,10 @@
                     android:ellipsize="end" />
 
                 <TextView
+                    android:id="@+id/overlaySubtitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Swipe down to close"
+                    android:text="Your personal assistant"
                     android:textColor="#55FFFFFF"
                     android:textSize="10sp" />
             </LinearLayout>
@@ -193,7 +195,7 @@
                 android:layout_marginStart="8dp"
                 android:layout_marginEnd="8dp"
                 android:background="@drawable/overlay_input_modern"
-                android:hint="Ask Zero Two anything..."
+                android:hint="Ask your assistant anything..."
                 android:imeOptions="actionSend"
                 android:inputType="textCapSentences"
                 android:maxLines="1"

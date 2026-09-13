@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 import 'package:anime_waifu/utils/api_call.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// Waifu Dev Assistant — Code editor with AI code execution,
 /// waifu-style code explanations, and debugging help.
@@ -184,6 +185,7 @@ class _WaifuDevModePageState extends State<WaifuDevModePage> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
@@ -294,9 +296,9 @@ class _WaifuDevModePageState extends State<WaifuDevModePage> {
             padding: const EdgeInsets.all(14),
             constraints: const BoxConstraints(maxHeight: 150),
             decoration: BoxDecoration(
-              color: Colors.pinkAccent.withValues(alpha: 0.08),
+              color: tokens.glowColor.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.3)),
+              border: Border.all(color: tokens.glowColor.withValues(alpha: 0.3)),
             ),
             child: SingleChildScrollView(
               child: Text(_waifuReaction,

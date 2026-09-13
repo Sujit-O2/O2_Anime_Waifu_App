@@ -8,7 +8,7 @@ class SecureKeyService {
   static final SecureKeyService instance = SecureKeyService._();
 
   final FlutterSecureStorage _storage = const FlutterSecureStorage(
-    aOptions: AndroidOptions(encryptedSharedPreferences: true),
+    aOptions: AndroidOptions(),
   );
 
   Future<void> write(String key, String value) async {

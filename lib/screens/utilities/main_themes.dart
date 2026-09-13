@@ -328,9 +328,10 @@ class _ThemesPageState extends State<ThemesPage> {
   }
 
   void _showCreateThemeDialog() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final nameCtrl = TextEditingController();
     final primaryColorNotifier = ValueNotifier<Color>(Colors.red);
-    final accentColorNotifier = ValueNotifier<Color>(Colors.pink);
+    final accentColorNotifier = ValueNotifier<Color>(tokens.glowColor);
     final backgroundColorNotifier = ValueNotifier<Color>(Colors.black);
     final secondaryColorNotifier = ValueNotifier<Color>(Colors.grey);
 
@@ -359,7 +360,7 @@ class _ThemesPageState extends State<ThemesPage> {
                 const SizedBox(height: 16),
                 ValueListenableBuilder<Color>(
                   valueListenable: primaryColorNotifier,
-                  builder: (_, pc, __) => _colorPickerRow(
+                  builder: (_, pc, _) => _colorPickerRow(
                     'Primary',
                     pc,
                     (c) {
@@ -371,7 +372,7 @@ class _ThemesPageState extends State<ThemesPage> {
                 const SizedBox(height: 8),
                 ValueListenableBuilder<Color>(
                   valueListenable: accentColorNotifier,
-                  builder: (_, ac, __) => _colorPickerRow(
+                  builder: (_, ac, _) => _colorPickerRow(
                     'Accent',
                     ac,
                     (c) {
@@ -383,7 +384,7 @@ class _ThemesPageState extends State<ThemesPage> {
                 const SizedBox(height: 8),
                 ValueListenableBuilder<Color>(
                   valueListenable: backgroundColorNotifier,
-                  builder: (_, bc, __) => _colorPickerRow(
+                  builder: (_, bc, _) => _colorPickerRow(
                     'Background',
                     bc,
                     (c) {
@@ -395,7 +396,7 @@ class _ThemesPageState extends State<ThemesPage> {
                 const SizedBox(height: 8),
                 ValueListenableBuilder<Color>(
                   valueListenable: secondaryColorNotifier,
-                  builder: (_, sc, __) => _colorPickerRow(
+                  builder: (_, sc, _) => _colorPickerRow(
                     'Secondary',
                     sc,
                     (c) {
@@ -446,6 +447,7 @@ class _ThemesPageState extends State<ThemesPage> {
   }
 
   Widget _colorPickerRow(String label, Color color, Function(Color) onChanged) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -459,7 +461,7 @@ class _ThemesPageState extends State<ThemesPage> {
               Colors.green,
               Colors.purple,
               Colors.orange,
-              Colors.pink
+              tokens.glowColor
             ];
             int currentIndex = 0;
             for (int i = 0; i < colors.length; i++) {

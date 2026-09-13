@@ -8,6 +8,7 @@ import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// File Intelligence System — Read files, summarize code, analyze project structures.
 class FileIntelligencePage extends StatefulWidget {
@@ -46,10 +47,10 @@ class _FileIntelligencePageState extends State<FileIntelligencePage> {
 
   void _pickAndAnalyze() async {
     try {
-      final result = await FilePicker.pickFiles(type: FileType.any);
-      if (result == null || result.files.isEmpty) return;
+      final picked = await FilePicker.pickFile(type: FileType.any);
+      if (picked == null || picked.path == null) return;
 
-      final file = File(result.files.single.path!);
+      final file = File(picked.path!);
       final path = file.path;
       final sizeMb = file.lengthSync() / (1024 * 1024);
 
@@ -123,6 +124,7 @@ class _FileIntelligencePageState extends State<FileIntelligencePage> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return FeaturePageV2(
       title: 'FILE INTELLIGENCE',
       subtitle: 'Contextual Document Search',
@@ -217,7 +219,7 @@ class _FileIntelligencePageState extends State<FileIntelligencePage> {
                         _statRow('Size', '${_analysis!['size']}',
                             Colors.greenAccent),
                         _statRow('Extension', '.${_analysis!['extension']}',
-                            Colors.pinkAccent),
+                            tokens.glowColor),
                       ],
                       const SizedBox(height: 8),
 

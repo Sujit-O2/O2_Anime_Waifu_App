@@ -105,7 +105,7 @@ class _MoodWallpaperPageState extends State<MoodWallpaperPage>
                   child: IgnorePointer(
                     child: AnimatedBuilder(
                       animation: _particleCtrl,
-                      builder: (_, __) => CustomPaint(
+                      builder: (_, _) => CustomPaint(
                         painter: _EmojiParticlePainter(
                           emojis: _emojis,
                           phase: _particleCtrl.value,
@@ -139,7 +139,7 @@ class _MoodWallpaperPageState extends State<MoodWallpaperPage>
   Widget _buildPreview(AppDesignTokens tokens, List<Color> colors) {
     return AnimatedBuilder(
       animation: _animCtrl,
-      builder: (_, __) => Container(
+      builder: (_, _) => Container(
         height: 200,
         margin: const EdgeInsets.symmetric(horizontal: 16),
         decoration: BoxDecoration(
@@ -168,7 +168,7 @@ class _MoodWallpaperPageState extends State<MoodWallpaperPage>
     if (_selectedPattern == 'Rings') {
       return AnimatedBuilder(
         animation: _animCtrl,
-        builder: (_, __) => CustomPaint(
+        builder: (_, _) => CustomPaint(
           painter: _RingPainter(color: Colors.white.withValues(alpha: 0.1), phase: _animCtrl.value),
           size: Size.infinite,
         ),

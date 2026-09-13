@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// A premium shimmer loading effect widget.
 /// Use instead of CircularProgressIndicator for a modern, polished feel.
@@ -14,14 +15,14 @@ import 'package:flutter/material.dart';
 /// ```
 class ShimmerLoading extends StatefulWidget {
   final Widget child;
-  final Color baseColor;
-  final Color highlightColor;
+  final Color? baseColor;
+  final Color? highlightColor;
 
   const ShimmerLoading({
     super.key,
     required this.child,
-    this.baseColor = const Color(0xFF1A1A2E),
-    this.highlightColor = const Color(0xFF2A2A4E),
+    this.baseColor,
+    this.highlightColor,
   });
 
   @override
@@ -53,6 +54,9 @@ class _ShimmerLoadingState extends State<ShimmerLoading>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>();
+    final base = widget.baseColor ?? tokens?.panel ?? const Color(0xFF1A1A2E);
+    final highlight = widget.highlightColor ?? tokens?.panelElevated ?? const Color(0xFF2A2A4E);
     return AnimatedBuilder(
       animation: _animation,
       builder: (context, child) => ShaderMask(
@@ -61,9 +65,9 @@ class _ShimmerLoadingState extends State<ShimmerLoading>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            widget.baseColor,
-            widget.highlightColor,
-            widget.baseColor,
+            base,
+            highlight,
+            base,
           ],
           stops: [
             (_animation.value - 0.3).clamp(0.0, 1.0),

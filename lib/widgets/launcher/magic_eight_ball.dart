@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
+import 'launcher_widget_spacing.dart';
+import 'premium_glass_card.dart';
 
 /// MagicEightBall — Interactive fortune/magic 8-ball with premium glass UI.
 class MagicEightBall extends StatefulWidget {
@@ -19,23 +22,26 @@ class _MagicEightBallState extends State<MagicEightBall>
   Color _responseColor = Colors.white54;
   final _random = math.Random();
 
-  static const _responses = [
-    ('It is certain~! ✨', LauncherColors.cyan),
-    ('Without a doubt! 💕', LauncherColors.accent),
-    ('Yes, darling! 💖', LauncherColors.secondary),
-    ('Reply hazy, try again... 🌫️', Colors.white54),
-    ('Ask me later~', LauncherColors.gold),
-    ('Don\'t count on it 😤', LauncherColors.red),
-    ('My sources say yes! 🌟', Color(0xFF10B981)),
-    ('Very doubtful... 😒', LauncherColors.chipGray),
-    ('Zero Two says GO FOR IT! 🔥', LauncherColors.accent),
-    ('I think not, honey~ 💅', Color(0xFFA855F7)),
-    ('Signs point to yes! ✨', LauncherColors.cyan),
-    ('Better not tell you now 🤫', LauncherColors.gold),
-    ('My heart says yes! 💗', LauncherColors.accentSoft),
-    ('The stars align~ 🌙', LauncherColors.secondary),
-    ('Only if you believe! 💫', Color(0xFF10B981)),
-  ];
+  static List<(String, Color)> get _responses {
+    final pcc = WaifuProfiles.currentPetName[0].toUpperCase() + WaifuProfiles.currentPetName.substring(1);
+    return [
+      ('It is certain~! ✨', LauncherColors.cyan),
+      ('Without a doubt! 💕', LauncherColors.accent),
+      ('Yes, $pcc! 💖', LauncherColors.secondary),
+      ('Reply hazy, try again... 🌫️', Colors.white54),
+      ('Ask me later~', LauncherColors.gold),
+      ('Don\'t count on it 😤', LauncherColors.red),
+      ('My sources say yes! 🌟', const Color(0xFF10B981)),
+      ('Very doubtful... 😒', LauncherColors.chipGray),
+      ('${WaifuProfiles.current.name} says GO FOR IT! 🔥', LauncherColors.accent),
+      ('I think not, $pcc~ 💅', const Color(0xFFA855F7)),
+      ('Signs point to yes! ✨', LauncherColors.cyan),
+      ('Better not tell you now 🤫', LauncherColors.gold),
+      ('My heart says yes! 💗', LauncherColors.accentSoft),
+      ('The stars align~ 🌙', LauncherColors.secondary),
+      ('Only if you believe! 💫', const Color(0xFF10B981)),
+    ];
+  }
 
   @override
   void initState() {
@@ -81,69 +87,21 @@ class _MagicEightBallState extends State<MagicEightBall>
             child: child,
           );
         },
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                _responseColor.withValues(alpha: 0.04),
-                Colors.white.withValues(alpha: 0.02),
-              ],
-            ),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: _responseColor.withValues(alpha: 0.1),
-              width: 0.8,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: _responseColor.withValues(alpha: 0.04),
-                blurRadius: 12,
-                spreadRadius: -4,
-              ),
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.15),
-                blurRadius: 10,
-                spreadRadius: -4,
-              ),
-            ],
-          ),
+        child: PremiumGlassCard(
+          accentColor: _responseColor,
           child: Column(
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 22,
-                    height: 22,
-                    decoration: BoxDecoration(
-                      color: _responseColor.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: const Text(
-                      '🎱',
-                      style: TextStyle(fontSize: 13),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    'MAGIC 8-BALL',
-                    style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.4),
-                      fontSize: 9,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 2,
-                    ),
-                  ),
-                ],
+              GlassCardHeader(
+                title: 'MAGIC 8-BALL',
+                icon: Icons.auto_awesome_rounded,
+                accentColor: _responseColor,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
               AnimatedDefaultTextStyle(
                 duration: const Duration(milliseconds: 300),
                 style: GoogleFonts.outfit(
                   color: _responseColor,
-                  fontSize: 13,
+                  fontSize: LauncherWidgetSpacing.fontSubtitle,
                   fontWeight: FontWeight.w600,
                 ),
                 textAlign: TextAlign.center,

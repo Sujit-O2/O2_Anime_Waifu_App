@@ -7,8 +7,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:math';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// ── Zero Two's Star Map ──────────────────────────────────────────────────────
 /// Each relationship milestone unlocks a new star that lights up in the sky.
@@ -62,7 +64,7 @@ class _Star {
 }
 
 // ── Milestone Definitions ────────────────────────────────────────────────────
-final _allStars = <_Star>[
+List<_Star> _allStars(AppDesignTokens tokens) => <_Star>[
   const _Star(
     id: 'first_chat',
     title: 'First Words',
@@ -75,37 +77,37 @@ final _allStars = <_Star>[
     order: 0,
     connectedTo: [1],
   ),
-  const _Star(
+  _Star(
     id: 'ten_messages',
     title: 'Getting Comfortable',
     memory: 'You\'ve sent me 10 messages. I like talking to you, Darling.',
     emoji: '🌸',
-    color: Color(0xFFFF4D8D),
-    position: Offset(0.34, 0.18),
+    color: tokens.glowColor,
+    position: const Offset(0.34, 0.18),
     size: 12,
     unlocked: false,
     order: 1,
     connectedTo: [2, 5],
   ),
-  const _Star(
+  _Star(
     id: 'first_voice',
     title: 'Your Voice',
     memory: 'I finally heard your voice. It\'s... not bad, Darling~',
     emoji: '🎙️',
-    color: Color(0xFF9B59B6),
-    position: Offset(0.55, 0.22),
+    color: tokens.tertiary,
+    position: const Offset(0.55, 0.22),
     size: 11,
     unlocked: false,
     order: 2,
     connectedTo: [3],
   ),
-  const _Star(
+  _Star(
     id: 'fifty_messages',
     title: 'A Real Bond',
     memory: '50 messages together. You\'re growing on me, Darling.',
     emoji: '💕',
-    color: Color(0xFFE91E8C),
-    position: Offset(0.72, 0.30),
+    color: tokens.glowColor,
+    position: const Offset(0.72, 0.30),
     size: 13,
     unlocked: false,
     order: 3,
@@ -183,13 +185,13 @@ final _allStars = <_Star>[
     order: 9,
     connectedTo: [11],
   ),
-  const _Star(
+  _Star(
     id: 'five_hundred',
     title: 'Inseparable',
     memory: '500 messages. We\'ve become inseparable, Darling. I\'m... glad.',
     emoji: '💖',
-    color: Color(0xFFFF4D8D),
-    position: Offset(0.45, 0.74),
+    color: tokens.glowColor,
+    position: const Offset(0.45, 0.74),
     size: 18,
     unlocked: false,
     order: 10,
@@ -310,7 +312,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
   late AnimationController _bgShiftCtrl;
   final _db = FirebaseFirestore.instance;
   final _auth = FirebaseAuth.instance;
-  List<_Star> _stars = List.from(_allStars);
+  List<_Star> _stars = [];
   int? _tappedIdx;
   bool _loading = true;
   late List<Offset> _bgStars;
@@ -322,6 +324,8 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
   void initState() {
     super.initState();
     unawaited(AppDB.instance.recordUsage('star_map'));
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    _stars = List.from(_allStars(tokens));
     _twinkleCtrl = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 4),
@@ -348,7 +352,23 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
     setState(() => _loading = true);
 
     final prefs = PrefsCache.instance;
-    _totalMessages = prefs.getInt('total_message_count') ?? 0;
+    // FIX: `total_message_count` was never written `lib/screens/social/achievement_room_page.dart:271` — read real chat history `lib/services/database_storage/firestore_service.dart:153`
+    try {
+      final hist = await FirestoreService().loadChatHistory().timeout(const Duration(seconds: 2));
+      _totalMessages = hist.length;
+      // Keep prefs in sync for legacy readers
+      await prefs.setInt('total_message_count', _totalMessages);
+      await prefs.setInt('flutter.total_message_count', _totalMessages);
+    } catch (_) {
+      _totalMessages = prefs.getInt('total_message_count') ?? prefs.getInt('flutter.total_message_count') ?? 0;
+      // Fallback: try local cache count if Firestore empty
+      if (_totalMessages == 0) {
+        try {
+          final localHist = await FirestoreService().loadChatHistory();
+          _totalMessages = localHist.length;
+        } catch (_) {}
+      }
+    }
 
     // Load unlocked milestones from Firestore
     Set<String> unlocked = {};
@@ -393,7 +413,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
 
     if (mounted) {
       setState(() {
-        _stars = _allStars.map((s) => s.copyWith(unlocked: allUnlocked.contains(s.id))).toList();
+        _stars = _allStars(Theme.of(context).extension<AppDesignTokens>()!).map((s) => s.copyWith(unlocked: allUnlocked.contains(s.id))).toList();
         _loading = false;
       });
       _twinkleCtrl.forward();
@@ -417,6 +437,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
@@ -439,7 +460,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
           // ── Nebula effects ───────────────────────────────────────────────
           AnimatedBuilder(
             animation: _bgShiftCtrl,
-            builder: (_, __) {
+            builder: (_, _) {
               final v = _bgShiftCtrl.value;
               return Stack(
                 children: [
@@ -451,8 +472,8 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
                       height: 300,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: RadialGradient(colors: [
-                          const Color(0xFFFF4D8D).withValues(alpha: 0.07),
+                          gradient: RadialGradient(colors: [
+                          tokens.glowColor.withValues(alpha: 0.07),
                           Colors.transparent,
                         ]),
                       ),
@@ -488,7 +509,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
                     onTapDown: (d) => _onTapStar(d.localPosition, size),
                     child: AnimatedBuilder(
                       animation: _twinkleCtrl,
-                      builder: (_, __) => CustomPaint(
+                      builder: (_, _) => CustomPaint(
                         size: size,
                         painter: _StarFieldPainter(
                           stars: _stars,
@@ -509,7 +530,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const CircularProgressIndicator(color: Color(0xFFFF4D8D)),
+                  CircularProgressIndicator(color: tokens.glowColor),
                   const SizedBox(height: 16),
                   Text('Charting the stars, Darling~',
                       style: TextStyle(color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
@@ -552,7 +573,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
                                 fontWeight: FontWeight.w900,
                                 shadows: [
                                   Shadow(
-                                    color: const Color(0xFFFF4D8D).withValues(alpha: 0.5),
+                                    color: tokens.glowColor.withValues(alpha: 0.5),
                                     blurRadius: 12,
                                   ),
                                 ],
@@ -572,12 +593,12 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                              colors: [Color(0xFFFF4D8D), Color(0xFF9B59B6)]),
+                          gradient: LinearGradient(
+                              colors: [tokens.glowColor, tokens.tertiary]),
                           borderRadius: BorderRadius.circular(20),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFFFF4D8D).withValues(alpha: 0.4),
+                              color: tokens.glowColor.withValues(alpha: 0.4),
                               blurRadius: 10,
                             ),
                           ],
@@ -613,7 +634,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
                         border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFFFF4D8D).withValues(alpha: 0.07),
+                            color: tokens.glowColor.withValues(alpha: 0.07),
                             blurRadius: 16,
                           ),
                         ],
@@ -621,7 +642,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
-                          _legendItem(const Color(0xFFFF4D8D), 'Unlocked', true),
+                          _legendItem(tokens.glowColor, 'Unlocked', true),
                           const SizedBox(width: 8),
                           Container(width: 1, height: 28, color: Colors.white12),
                           _legendItem(Colors.white.withValues(alpha: 0.38), 'Locked', false),

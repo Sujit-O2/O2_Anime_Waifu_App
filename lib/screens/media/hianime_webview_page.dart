@@ -1,3 +1,4 @@
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
@@ -70,7 +71,7 @@ class _HiAnimeWebviewPageState extends State<HiAnimeWebviewPage> {
   @override
   void initState() {
     super.initState();
-    _meta = _metaFor(widget.source);
+    _meta = _metaFor(widget.source, Theme.of(context).extension<AppDesignTokens>()!);
     _initialUrl = _resolveInitialUrl(widget.source, widget.animeTitle);
     SystemChrome.setPreferredOrientations(<DeviceOrientation>[
       DeviceOrientation.portraitUp,
@@ -170,12 +171,12 @@ class _HiAnimeWebviewPageState extends State<HiAnimeWebviewPage> {
                   ),
                   onWebViewCreated: (controller) =>
                       _webViewController = controller,
-                  onLoadStart: (_, __) {
+                  onLoadStart: (_, _) {
                     if (mounted) {
                       setState(() => _progress = 0);
                     }
                   },
-                  onLoadStop: (_, __) async {
+                  onLoadStop: (_, _) async {
                     if (mounted) {
                       setState(() => _progress = 1);
                     }
@@ -227,7 +228,7 @@ class _HiAnimeWebviewPageState extends State<HiAnimeWebviewPage> {
                     }
                     return NavigationActionPolicy.ALLOW;
                   },
-                  onReceivedServerTrustAuthRequest: (_, __) async {
+                  onReceivedServerTrustAuthRequest: (_, _) async {
                     // SECURITY: Only bypass SSL in debug mode for development
                     if (kDebugMode) {
                       return ServerTrustAuthResponse(
@@ -496,12 +497,12 @@ class _WebSourceMeta {
   final bool isAdult;
 }
 
-_WebSourceMeta _metaFor(AnimeWebSource source) {
+_WebSourceMeta _metaFor(AnimeWebSource source, AppDesignTokens tokens) {
   return switch (source) {
-    AnimeWebSource.hianime => const _WebSourceMeta(
+    AnimeWebSource.hianime => _WebSourceMeta(
         title: 'HiAnime',
         subtitle: 'Anime search and streaming shell',
-        accent: Colors.pinkAccent,
+        accent: tokens.glowColor,
         isAdult: false,
       ),
     AnimeWebSource.animepahe => const _WebSourceMeta(
@@ -588,10 +589,10 @@ _WebSourceMeta _metaFor(AnimeWebSource source) {
         accent: Colors.red,
         isAdult: false,
       ),
-    AnimeWebSource.marin => const _WebSourceMeta(
+    AnimeWebSource.marin => _WebSourceMeta(
         title: 'Marin',
         subtitle: 'Anime browsing shell',
-        accent: Colors.pink,
+        accent: tokens.glowColor,
         isAdult: false,
       ),
     AnimeWebSource.crunchyroll => const _WebSourceMeta(
@@ -624,10 +625,10 @@ _WebSourceMeta _metaFor(AnimeWebSource source) {
         accent: Color(0xFF7C4DFF),
         isAdult: false,
       ),
-    AnimeWebSource.hanime => const _WebSourceMeta(
+    AnimeWebSource.hanime => _WebSourceMeta(
         title: 'Hanime',
         subtitle: 'Adult web source',
-        accent: Colors.pinkAccent,
+        accent: tokens.glowColor,
         isAdult: true,
       ),
     AnimeWebSource.hentaiHaven => const _WebSourceMeta(

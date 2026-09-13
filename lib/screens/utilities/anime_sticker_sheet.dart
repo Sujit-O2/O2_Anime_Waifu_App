@@ -132,7 +132,7 @@ class _AnimeStickerSheetState extends State<AnimeStickerSheet>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _ctrl,
-      builder: (_, __) {
+      builder: (_, _) {
         final slideUp = Curves.easeOut.transform(_ctrl.value);
         return Transform.translate(
           offset: Offset(0, (1 - slideUp) * 300),

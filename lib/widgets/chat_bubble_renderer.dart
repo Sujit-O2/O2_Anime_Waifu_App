@@ -223,7 +223,7 @@ class ChatBubbleRenderer extends StatelessWidget {
                       File(msg.imagePath!),
                       fit: BoxFit.contain,
                       width: double.infinity,
-                      errorBuilder: (_, __, ___) => const Padding(
+                      errorBuilder: (_, _, _) => const Padding(
                         padding: EdgeInsets.all(20),
                         child: Text('Image no longer available',
                             style: TextStyle(color: Colors.white54)),
@@ -240,7 +240,7 @@ class ChatBubbleRenderer extends StatelessWidget {
                 width: 200,
                 height: 200,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
+                errorBuilder: (_, _, _) => Container(
                   width: 200,
                   height: 60,
                   decoration: BoxDecoration(
@@ -273,7 +273,7 @@ class ChatBubbleRenderer extends StatelessWidget {
                           msg.imageUrl!,
                           fit: BoxFit.contain,
                           width: double.infinity,
-                          errorBuilder: (_, __, ___) =>
+                          errorBuilder: (_, _, _) =>
                               const Icon(Icons.broken_image, size: 48),
                         ),
                       ),
@@ -755,7 +755,7 @@ class ChatBubbleRenderer extends StatelessWidget {
                         width: 32,
                         height: 32,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Container(
+                        errorBuilder: (_, _, _) => Container(
                           width: 32,
                           height: 32,
                           decoration: BoxDecoration(

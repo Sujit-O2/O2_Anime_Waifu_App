@@ -104,7 +104,7 @@ class _MoodTrackingPageState extends State<MoodTrackingPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Mood logged! 💕', style: GoogleFonts.outfit()),
-          backgroundColor: Colors.pinkAccent,
+          backgroundColor: Theme.of(context).colorScheme.primary,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -146,7 +146,7 @@ class _MoodTrackingPageState extends State<MoodTrackingPage> {
           if (_loading)
             const Padding(
               padding: EdgeInsets.all(14),
-              child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: Colors.pinkAccent, strokeWidth: 2)),
+              child: SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)),
             ),
         ],
       ),
@@ -161,8 +161,8 @@ class _MoodTrackingPageState extends State<MoodTrackingPage> {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF6C1B7A), Color(0xFF1A0D2E)],
+                gradient: LinearGradient(
+                  colors: [Theme.of(context).colorScheme.secondary.withValues(alpha: 0.6), Theme.of(context).scaffoldBackgroundColor],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -246,7 +246,7 @@ class _MoodTrackingPageState extends State<MoodTrackingPage> {
             width: double.infinity,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.pinkAccent,
+                backgroundColor: Theme.of(context).colorScheme.primary,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
               ),

@@ -28,7 +28,6 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
   bool _loading = true;
   bool _creating = false;
 
-  static const _bg = Color(0xFF0A0B14);
   static const _accent = Color(0xFF00BCD4);
 
   static const _priorityColors = {
@@ -180,7 +179,7 @@ class _ProjectManagementPageState extends State<ProjectManagementPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,

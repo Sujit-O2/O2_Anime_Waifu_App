@@ -8,6 +8,7 @@ import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
 /// Writing Helper v2 — AI-powered writing assistant with type/tone selection,
@@ -83,7 +84,7 @@ class _WritingHelperPageState extends State<WritingHelperPage>
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text('Enter a topic, Darling!', style: GoogleFonts.outfit(color: Colors.white)),
-        backgroundColor: Colors.pinkAccent, behavior: SnackBarBehavior.floating,
+        backgroundColor: Theme.of(context).colorScheme.primary, behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ));
       return;
@@ -130,11 +131,12 @@ class _WritingHelperPageState extends State<WritingHelperPage>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: WaifuBackground(
         opacity: 0.07,
-        tint: const Color(0xFF0A0612),
+        tint: Theme.of(context).scaffoldBackgroundColor,
         child: SafeArea(
           child: FadeTransition(
             opacity: _fadeCtrl,
@@ -216,11 +218,11 @@ class _WritingHelperPageState extends State<WritingHelperPage>
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(12),
-                          color: sel ? Colors.pinkAccent.withValues(alpha: 0.15) : Colors.white.withValues(alpha: 0.04),
-                          border: Border.all(color: sel ? Colors.pinkAccent.withValues(alpha: 0.5) : Colors.white12),
+                          color: sel ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.15) : Colors.white.withValues(alpha: 0.04),
+                          border: Border.all(color: sel ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.5) : Colors.white12),
                         ),
                         child: Text('${e.value['emoji']} ${e.value['label']}',
-                          style: GoogleFonts.outfit(color: sel ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.54), fontSize: 11, fontWeight: sel ? FontWeight.bold : FontWeight.normal)),
+                          style: GoogleFonts.outfit(color: sel ? Theme.of(context).colorScheme.primary : Colors.white.withValues(alpha: 0.54), fontSize: 11, fontWeight: sel ? FontWeight.bold : FontWeight.normal)),
                       ),
                     );
                   }).toList()),
@@ -250,7 +252,7 @@ class _WritingHelperPageState extends State<WritingHelperPage>
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(16),
-                        gradient: const LinearGradient(colors: [Color(0xFF8B44FD), Color(0xFFFF4D8D)]),
+                        gradient: LinearGradient(colors: [const Color(0xFF8B44FD), tokens.glowColor]),
                         boxShadow: [BoxShadow(color: Colors.purpleAccent.withValues(alpha: 0.3), blurRadius: 16)],
                       ),
                       child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [

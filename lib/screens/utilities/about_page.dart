@@ -19,11 +19,11 @@ extension _AboutPageExtension on _ChatHomePageState {
       children: [
         Positioned.fill(
           child: Image.asset(
-            'assets/gif/background_of_about_section_blurry.gif',
+            WaifuProfiles.current.id == 'zero_two' ? WaifuProfiles.current.sleepGif : WaifuProfiles.current.sidebarBg,
             fit: BoxFit.cover,
             alignment: Alignment.center,
             filterQuality: FilterQuality.low,
-            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
           ),
         ),
         Positioned.fill(
@@ -52,7 +52,9 @@ extension _AboutPageExtension on _ChatHomePageState {
         const Positioned.fill(child: _AboutFireflyLayer()),
         SafeArea(
           top: false,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               SizedBox(height: MediaQuery.paddingOf(context).top + 60),
               _AboutAnimatedItem(index: 0, child: _buildAboutHeader()),
@@ -136,24 +138,36 @@ extension _AboutPageExtension on _ChatHomePageState {
                                     _AboutAnimatedItem(
                                       index: 8,
                                       child: _buildSectionTitle(
-                                        'WHAT\'S NEW IN V2.0.2',
+                                        'WHAT\'S NEW: PROFILE & MULTI-PERSONA',
                                       ),
                                     ),
                                     const SizedBox(height: 12),
                                     _AboutAnimatedItem(
                                       index: 9,
-                                      child: _buildV2FeaturesCard(),
+                                      child: _buildProfileFeaturesCard(),
                                     ),
                                     const SizedBox(height: 28),
                                     _AboutAnimatedItem(
                                       index: 10,
+                                      child: _buildSectionTitle(
+                                        'WHAT\'S NEW IN ${AppConfig.instance.appVersion.toUpperCase()}',
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    _AboutAnimatedItem(
+                                      index: 11,
+                                      child: _buildV2FeaturesCard(),
+                                    ),
+                                    const SizedBox(height: 28),
+                                    _AboutAnimatedItem(
+                                      index: 12,
                                       child: _buildSectionTitle(
                                         'ABOUT US & CREDITS',
                                       ),
                                     ),
                                     const SizedBox(height: 12),
                                     _AboutAnimatedItem(
-                                      index: 11,
+                                      index: 13,
                                       child: _buildAboutUsCard(),
                                     ),
                                     const SizedBox(height: 30),
@@ -176,6 +190,8 @@ extension _AboutPageExtension on _ChatHomePageState {
   }
 
   Widget _buildAboutHeader() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final profile = WaifuProfiles.current;
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 26, 24, 18),
       child: Column(
@@ -188,7 +204,7 @@ extension _AboutPageExtension on _ChatHomePageState {
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.pinkAccent.withValues(alpha: 0.4),
+                  color: tokens.glowColor.withValues(alpha: 0.4),
                   blurRadius: 28,
                   spreadRadius: 2,
                 ),
@@ -206,7 +222,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                   customPath: _effectiveChatCustomPath,
                 ),
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
+                errorBuilder: (_, _, _) => Container(
                   color: Colors.white10,
                   child: Icon(
                     Icons.face,
@@ -240,7 +256,7 @@ extension _AboutPageExtension on _ChatHomePageState {
               }
             },
             child: Text(
-              'O2-WAIFU',
+              '${profile.name.toUpperCase()} • O2-WAIFU',
               textAlign: TextAlign.center,
               style: GoogleFonts.outfit(
                 color: Colors.white,
@@ -249,7 +265,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                 letterSpacing: 4,
                 shadows: [
                   Shadow(
-                    color: Colors.pinkAccent.withValues(alpha: 0.6),
+                    color: tokens.glowColor.withValues(alpha: 0.6),
                     blurRadius: 16,
                     offset: const Offset(0, 4),
                   ),
@@ -266,7 +282,7 @@ extension _AboutPageExtension on _ChatHomePageState {
               border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
             ),
             child: Text(
-              'STATE-AWARE VOICE COMPANION',
+              '${profile.aiLabel} • STATE-AWARE VOICE COMPANION',
               textAlign: TextAlign.center,
               style: GoogleFonts.outfit(
                 color: Colors.white.withValues(alpha: 0.9),
@@ -295,7 +311,10 @@ extension _AboutPageExtension on _ChatHomePageState {
   }
 
   Widget _buildSubNavigationDashboard() {
-    return Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Row(
           children: [
@@ -334,7 +353,7 @@ extension _AboutPageExtension on _ChatHomePageState {
                 title: 'Commands',
                 subtitle: 'Voice syntax',
                 icon: Icons.terminal_rounded,
-                color: Colors.pinkAccent,
+                color: tokens.glowColor,
                 onTap: () => Navigator.push(
                   context,
                   MaterialPageRoute(builder: (_) => const CommandsPage()),
@@ -434,6 +453,7 @@ extension _AboutPageExtension on _ChatHomePageState {
   }
 
   Widget _buildStatusGrid() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -451,12 +471,16 @@ extension _AboutPageExtension on _ChatHomePageState {
         _statusChip(
           'Assistant',
           _assistantModeEnabled ? 'ON' : 'OFF',
-          _assistantModeEnabled ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.54),
+          _assistantModeEnabled
+              ? tokens.glowColor
+              : Colors.white.withValues(alpha: 0.54),
         ),
         _statusChip(
           'Idle Timer',
           _idleTimerEnabled ? 'ON' : 'OFF',
-          _idleTimerEnabled ? Colors.yellowAccent : Colors.white.withValues(alpha: 0.54),
+          _idleTimerEnabled
+              ? Colors.yellowAccent
+              : Colors.white.withValues(alpha: 0.54),
         ),
       ],
     );
@@ -515,6 +539,7 @@ extension _AboutPageExtension on _ChatHomePageState {
   }
 
   Widget _buildProjectInfoCard() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -541,22 +566,20 @@ extension _AboutPageExtension on _ChatHomePageState {
                 Icons.code,
                 'Dev By',
                 'Sujit 02',
-                Colors.pinkAccent,
+                tokens.glowColor,
               ),
               const SizedBox(width: 10),
               _buildModernDevChip(
                 Icons.new_releases,
                 'Version',
-                'v2.0.2',
+                AppConfig.instance.appVersion,
                 Colors.cyanAccent,
                 onTap: () {
                   _logUnlockTaps.value++;
                   if (_logUnlockTaps.value >= 5) {
                     _logUnlockTaps.value = 0;
                     Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const AppLogsPage(),
-                      ),
+                      MaterialPageRoute(builder: (_) => const AppLogsPage()),
                     );
                   } else if (_logUnlockTaps.value >= 3) {
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -575,11 +598,23 @@ extension _AboutPageExtension on _ChatHomePageState {
           const SizedBox(height: 16),
           Row(
             children: [
-              _buildStatChip(Icons.favorite, '${AffectionService.instance.affection}', 'Love'),
+              _buildStatChip(
+                Icons.favorite,
+                '${AffectionService.instance.affection}',
+                'Love',
+              ),
               const SizedBox(width: 8),
-              _buildStatChip(Icons.local_fire_department, '${AffectionService.instance.streakDays}', 'Streak'),
+              _buildStatChip(
+                Icons.local_fire_department,
+                '${AffectionService.instance.streakDays}',
+                'Streak',
+              ),
               const SizedBox(width: 8),
-              _buildStatChip(Icons.emoji_events, '${AffectionService.instance.level}', 'Level'),
+              _buildStatChip(
+                Icons.emoji_events,
+                '${AffectionService.instance.level}',
+                'Level',
+              ),
             ],
           ),
           const SizedBox(height: 16),
@@ -654,7 +689,12 @@ extension _AboutPageExtension on _ChatHomePageState {
     );
   }
 
-  Widget _buildV2FeaturesCard() {
+  Widget _buildProfileFeaturesCard() {
+    final profile = WaifuProfiles.current;
+    final userProfile = UserProfileService.instance;
+    final affection = AffectionService.instance;
+    final mood = PersonalityEngine.instance.mood;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -663,15 +703,259 @@ extension _AboutPageExtension on _ChatHomePageState {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Colors.pinkAccent.withValues(alpha: 0.08),
+            Colors.pinkAccent.withValues(alpha: 0.09),
+            Colors.deepPurpleAccent.withValues(alpha: 0.06),
+          ],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.3)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.pinkAccent.withValues(alpha: 0.08),
+            blurRadius: 18,
+            spreadRadius: 1,
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header: User & Companion Bond Status Banner
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.3),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: profile.accentColor, width: 2),
+                  ),
+                  child: ClipOval(
+                    child: Image.asset(profile.avatar, fit: BoxFit.cover),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              userProfile.displayName,
+                              style: GoogleFonts.outfit(
+                                color: Colors.white,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          const Icon(Icons.favorite, color: Colors.pinkAccent, size: 13),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              profile.name,
+                              style: GoogleFonts.outfit(
+                                color: profile.accentColor,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w800,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 3),
+                      Row(
+                        children: [
+                          Text(
+                            affection.levelName,
+                            style: GoogleFonts.outfit(
+                              color: Colors.white.withValues(alpha: 0.7),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: Colors.purpleAccent.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              'Mood: ${mood.label}',
+                              style: GoogleFonts.outfit(
+                                color: Colors.purpleAccent,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // Two Quick Action Navigation Buttons
+          Row(
+            children: [
+              Expanded(
+                child: InkWell(
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    Navigator.of(context).pushNamed('/editable-profile');
+                  },
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.badge_rounded, color: Colors.cyanAccent, size: 16),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Edit Profile',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: InkWell(
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const CompanionSelectionPage(isStandalone: true),
+                      ),
+                    );
+                  },
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                      color: profile.accentColor.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: profile.accentColor.withValues(alpha: 0.4)),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.swap_horiz_rounded, color: profile.accentColor, size: 16),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Switch Waifu',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // Detailed Feature Highlights
+          _v2FeatureRow(
+            Icons.people_alt_rounded,
+            'Multi-Persona Architecture',
+            'Instantly switch between Zero Two, Rem, Celty, Mikasa & custom companions with unique voices, styles & themes.',
+            Colors.pinkAccent,
+          ),
+          const SizedBox(height: 14),
+          _v2FeatureRow(
+            Icons.cloud_sync_rounded,
+            'Isolated Companion Memory Scaling',
+            'Universal Firestore subcollections /{collectionName}/{userId} provide isolated memory spaces with zero memory crosstalk.',
+            Colors.cyanAccent,
+          ),
+          const SizedBox(height: 14),
+          _v2FeatureRow(
+            Icons.edit_note_rounded,
+            'Custom Editable Profile',
+            'Personalize your display name, bio, nickname, preferred callsigns, and profile photo with instant cloud sync.',
+            Colors.amberAccent,
+          ),
+          const SizedBox(height: 14),
+          _v2FeatureRow(
+            Icons.favorite_rounded,
+            'Affection & 10 Relationship Tiers',
+            'Progress from Stranger to Soulmate with interaction streaks, love points, and level-exclusive responses.',
+            Colors.redAccent,
+          ),
+          const SizedBox(height: 14),
+          _v2FeatureRow(
+            Icons.psychology_alt_rounded,
+            'Dynamic Real-Time Mood Engine',
+            'PersonalityEngine tracks 8 mood states (Happy, Playful, Clingy, Jealous, Cold, Guarded, Sad, Sleepy) that shift naturally.',
+            Colors.purpleAccent,
+          ),
+          const SizedBox(height: 14),
+          _v2FeatureRow(
+            Icons.explore_rounded,
+            'Interactive Onboarding & Wizard',
+            'Guided 6-page interactive experience with wake-word setup, relationship overview, and feature discovery.',
+            Colors.greenAccent,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildV2FeaturesCard() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final profile = WaifuProfiles.current;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            tokens.glowColor.withValues(alpha: 0.08),
             Colors.purpleAccent.withValues(alpha: 0.05),
           ],
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.25)),
+        border: Border.all(color: tokens.glowColor.withValues(alpha: 0.25)),
         boxShadow: [
           BoxShadow(
-            color: Colors.pinkAccent.withValues(alpha: 0.1),
+            color: tokens.glowColor.withValues(alpha: 0.1),
             blurRadius: 20,
             spreadRadius: 1,
           ),
@@ -684,7 +968,7 @@ extension _AboutPageExtension on _ChatHomePageState {
             Icons.favorite,
             'Affection System',
             'Earn love points, build streaks, unlock levels',
-            Colors.pinkAccent,
+            tokens.glowColor,
           ),
           const SizedBox(height: 14),
           _v2FeatureRow(
@@ -725,8 +1009,64 @@ extension _AboutPageExtension on _ChatHomePageState {
           _v2FeatureRow(
             Icons.mic,
             'Wake Word Detection',
-            'Say "Hey Zero Two" to activate — v3 model with optimized inference',
+            'Voice activation and hands-free commands for ${profile.name}',
             Colors.tealAccent,
+          ),
+          const SizedBox(height: 14),
+          _v2FeatureRow(
+            Icons.integration_instructions,
+            'Integration Tests',
+            'Full chat → AI → TTS pipeline testing with 25 tests',
+            Colors.lightBlueAccent,
+          ),
+          const SizedBox(height: 14),
+          _v2FeatureRow(
+            Icons.accessibility_new,
+            'Accessibility Labels',
+            'Screen reader support for TalkBack & voice navigation',
+            Colors.limeAccent,
+          ),
+          const SizedBox(height: 14),
+          _v2FeatureRow(
+            Icons.light_mode,
+            'Dark/Light Mode',
+            'System-adaptive theme with manual toggle in settings',
+            Colors.yellowAccent,
+          ),
+          const SizedBox(height: 14),
+          _v2FeatureRow(
+            Icons.notifications_active,
+            'Push Notifications',
+            '4 smart channels, tap-to-navigate, token refresh',
+            Colors.redAccent,
+          ),
+          const SizedBox(height: 14),
+          _v2FeatureRow(
+            Icons.extension,
+            'Plugin System',
+            'Built-in + custom API plugins with toggle persistence',
+            Colors.deepPurpleAccent,
+          ),
+          const SizedBox(height: 14),
+          _v2FeatureRow(
+            Icons.animation_rounded,
+            'Shimmer Loading Skeletons',
+            'Zero white flash on screen transitions with ListSkeleton across 40+ screens',
+            Colors.lightGreenAccent,
+          ),
+          const SizedBox(height: 14),
+          _v2FeatureRow(
+            Icons.verified_rounded,
+            '133 Tests Passed',
+            'Unit, widget, and end-to-end integration tests validated & passing',
+            Colors.greenAccent,
+          ),
+          const SizedBox(height: 14),
+          _v2FeatureRow(
+            Icons.code,
+            'Zero Analyze Errors',
+            'Clean codebase — 450+ files with zero compilation errors',
+            Colors.pinkAccent,
           ),
         ],
       ),
@@ -761,7 +1101,10 @@ extension _AboutPageExtension on _ChatHomePageState {
               const SizedBox(height: 2),
               Text(
                 desc,
-                style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.60), fontSize: 11),
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.60),
+                  fontSize: 11,
+                ),
               ),
             ],
           ),
@@ -822,23 +1165,24 @@ extension _AboutPageExtension on _ChatHomePageState {
   }
 
   Widget _buildStatChip(IconData icon, String value, String label) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              Colors.pinkAccent.withValues(alpha: 0.15),
+              tokens.glowColor.withValues(alpha: 0.15),
               Colors.purpleAccent.withValues(alpha: 0.1),
             ],
           ),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.2)),
+          border: Border.all(color: tokens.glowColor.withValues(alpha: 0.2)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: Colors.pinkAccent, size: 14),
+            Icon(icon, color: tokens.glowColor, size: 14),
             const SizedBox(width: 6),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -868,6 +1212,7 @@ extension _AboutPageExtension on _ChatHomePageState {
   }
 
   Widget _buildAboutUsCard() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -895,21 +1240,23 @@ extension _AboutPageExtension on _ChatHomePageState {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  Colors.pinkAccent.withValues(alpha: 0.1),
+                  tokens.glowColor.withValues(alpha: 0.1),
                   Colors.deepPurpleAccent.withValues(alpha: 0.08),
                 ],
               ),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: Colors.pinkAccent.withValues(alpha: 0.2),
+                color: tokens.glowColor.withValues(alpha: 0.2),
               ),
             ),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   '💕 Our Mission',
                   style: GoogleFonts.outfit(
-                    color: Colors.pinkAccent,
+                    color: tokens.glowColor,
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
                   ),
@@ -949,12 +1296,12 @@ extension _AboutPageExtension on _ChatHomePageState {
                 height: 44,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFFF4D8D), Color(0xFFB44FD6)],
+                  gradient: LinearGradient(
+                    colors: [tokens.glowColor, const Color(0xFFB44FD6)],
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.pinkAccent.withValues(alpha: 0.3),
+                      color: tokens.glowColor.withValues(alpha: 0.3),
                       blurRadius: 12,
                     ),
                   ],
@@ -1183,7 +1530,7 @@ class _AboutFireflyLayerState extends State<_AboutFireflyLayer>
           onPanEnd: (_) => _touchPos = null,
           child: AnimatedBuilder(
             animation: _controller,
-            builder: (_, __) => CustomPaint(
+            builder: (_, _) => CustomPaint(
               painter: _AboutFireflyPainter(
                 t: _controller.value,
                 fireflies: _fireflies,
@@ -1262,10 +1609,7 @@ class _AboutAnimatedItemState extends State<_AboutAnimatedItem>
 
   @override
   Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: _fade,
-      child: widget.child,
-    );
+    return FadeTransition(opacity: _fade, child: widget.child);
   }
 }
 
@@ -1274,6 +1618,7 @@ class _FeatureGuideDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     return Dialog(
       backgroundColor: Colors.transparent,
       child: Container(
@@ -1291,7 +1636,9 @@ class _FeatureGuideDialog extends StatelessWidget {
             ),
           ],
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -1318,7 +1665,10 @@ class _FeatureGuideDialog extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    icon: Icon(Icons.close, color: Colors.white.withValues(alpha: 0.54)),
+                    icon: Icon(
+                      Icons.close,
+                      color: Colors.white.withValues(alpha: 0.54),
+                    ),
                     onPressed: () => Navigator.pop(context),
                   ),
                 ],
@@ -1368,7 +1718,7 @@ class _FeatureGuideDialog extends StatelessWidget {
                   const SizedBox(height: 20),
                   _buildFeatureItem(
                     icon: Icons.sms,
-                    color: Colors.pinkAccent,
+                    color: tokens.glowColor,
                     title: 'SMS Reader',
                     description:
                         'Have the AI securely read your latest text messages.',
@@ -1559,7 +1909,11 @@ class _FeatureGuideDialog extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.mic, color: Colors.white.withValues(alpha: 0.54), size: 16),
+              Icon(
+                Icons.mic,
+                color: Colors.white.withValues(alpha: 0.54),
+                size: 16,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(

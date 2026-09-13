@@ -226,7 +226,7 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
                                     tween: Tween(begin: 0, end: e.value.clamp(0.0, 1.0)),
                                     duration: const Duration(milliseconds: 600),
                                     curve: Curves.easeOutCubic,
-                                    builder: (_, v, __) => ClipRRect(
+                                    builder: (_, v, _) => ClipRRect(
                                       borderRadius: BorderRadius.circular(4),
                                       child: LinearProgressIndicator(value: v, backgroundColor: tokens.outline, valueColor: AlwaysStoppedAnimation(c), minHeight: 7),
                                     ),
@@ -332,7 +332,7 @@ class _EmotionalAiPageState extends State<EmotionalAiPage> {
                                     tween: Tween(begin: 0, end: e.value.clamp(0.0, 1.0)),
                                     duration: const Duration(milliseconds: 700),
                                     curve: Curves.easeOutCubic,
-                                    builder: (_, v, __) => ClipRRect(
+                                    builder: (_, v, _) => ClipRRect(
                                       borderRadius: BorderRadius.circular(4),
                                       child: LinearProgressIndicator(value: v, backgroundColor: tokens.outline, valueColor: AlwaysStoppedAnimation(c), minHeight: 8),
                                     ),

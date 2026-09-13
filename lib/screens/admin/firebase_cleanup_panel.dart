@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/services/security_privacy/audit_logging_service.dart';
 import 'package:anime_waifu/services/database_storage/user_data_cleanup_service.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// Hidden Firebase cleanup panel - GDPR data management.
 /// Accessible only via easter egg: 6-7 clicks on About page title.
@@ -146,6 +147,7 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
 
   @override
   Widget build(BuildContext context) {
+    final tokens = context.appTokens;
     return Scaffold(
       backgroundColor: Colors.black.withValues(alpha: 0.95),
       appBar: AppBar(
@@ -281,9 +283,9 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
                 Center(
                   child: Column(
                     children: [
-                      const CircularProgressIndicator(
+                      CircularProgressIndicator(
                         valueColor:
-                            AlwaysStoppedAnimation<Color>(Colors.pinkAccent),
+                            AlwaysStoppedAnimation<Color>(tokens.glowColor),
                       ),
                       const SizedBox(height: 12),
                       Text(
@@ -449,9 +451,9 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          const CircleAvatar(
+          CircleAvatar(
             radius: 4,
-            backgroundColor: Colors.pinkAccent,
+            backgroundColor: context.appTokens.glowColor,
           ),
           const SizedBox(width: 8),
           Column(
@@ -484,8 +486,8 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
       children: [
         Text(
           count,
-          style: const TextStyle(
-            color: Colors.pinkAccent,
+          style: TextStyle(
+            color: context.appTokens.glowColor,
             fontSize: 16,
             fontWeight: FontWeight.bold,
           ),

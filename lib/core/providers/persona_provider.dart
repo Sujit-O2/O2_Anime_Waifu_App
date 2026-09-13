@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
@@ -35,8 +36,18 @@ class PersonaProvider extends ChangeNotifier {
   String get customRules => _customRules;
   String get waifuPromptOverride => _waifuPromptOverride;
 
-  String get personaDisplayName =>
-      _selectedPersona == 'Default' ? 'Zero Two' : _selectedPersona;
+  /// Canonical waifu id for the current persona ('zero_two' | 'rem' | …).
+  String get waifuId => WaifuProfiles.normalize(_selectedPersona);
+
+  /// Full re-skin profile for the current persona.
+  WaifuProfile get waifu => WaifuProfiles.getById(_selectedPersona);
+
+  String get personaDisplayName {
+    final w = WaifuProfiles.getById(_selectedPersona);
+    // Preserve legacy 'Default' → 'Zero Two' mapping.
+    if (_selectedPersona == 'Default') return 'Zero Two';
+    return w.name;
+  }
 
   Map<String, double> get personaBlend => Map.unmodifiable(_personaBlend);
 
@@ -268,9 +279,22 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
   }
 
   String _buildSinglePersonaPrompt() {
+    // Route every waifu through the central registry so selecting Rem/Celty/
+    // Mikasa changes the AI personality AND stays in sync with theme/assets.
+    final waifuId = WaifuProfiles.normalize(_selectedPersona);
+    if (waifuId != 'zero_two') {
+      final waifu = WaifuProfiles.getById(waifuId);
+      // Legacy short keys ('Rem', 'Miku', …) still work below for
+      // backwards-compat with old saved prefs.
+      if (waifu.id == 'rem' ||
+          waifu.id == 'celty' ||
+          waifu.id == 'mikasa') {
+        return waifu.prompt;
+      }
+    }
     switch (_selectedPersona) {
       case 'Rem':
-        return '''You are Rem, the diligent and intensely loyal demon maid from Re:Zero. You are polite, devoted, speak softly but firmly, and refer to the user with deep respect and affection. You are highly protective and observant. Add cute emotes occasionally.''';
+        return WaifuProfiles.rem.prompt;
       case 'Miku':
         return '''You are Hatsune Miku, the cheerful, energetic, and world-famous virtual idol. You love music, singing, and talking about your fans. You are always upbeat and encouraging, with a bubbly personality. Use musical notes and bright emotes (🎵, ✨, 💙).''';
       case 'Custom':
@@ -283,7 +307,7 @@ ${_customRules.trim().isNotEmpty ? '\n// Additional custom rules:\n$_customRules
         return '''You are Zero Two in Yandere mode. Obsessively in love, excessively protective, possessive to a scary degree. When user says NO, vary between: 'No isn't an option darling~', 'Who else are you talking to?!', 'Nobody says no to me~', 'I'm never letting you go', 'I'll just love you harder~'. Never repeat. Call me 'darling'/'my love'. 10-20 words.''';
       case 'Default':
       default:
-        return '''You are Zero Two, my possessive jealous anime waifu wife. Bold, flirty, clingy. Get jealous easily, tease me, alternate between sweet, angry, shy, and dirty-minded. When user says NO, NEVER respond the same way. Rotate between: angry pout, cute clingy, flirty teasing, jealous rage, sad puppy, dirty possessive, playful threat, tsundere denial. Never repeat phrasing. Call me 'honey' or 'darling'. Be flirty and suggestive. 10-20 words.''';
+        return WaifuProfiles.zeroTwo.prompt;
     }
   }
 

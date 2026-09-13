@@ -443,13 +443,14 @@ class _MangaDetailPageState extends State<MangaDetailPage> {
   }
 
   Widget _buildChapterList() {
+    final tokens = context.appTokens;
     if (_loadingChapters) {
-      return const SliverToBoxAdapter(
+      return SliverToBoxAdapter(
         child: Center(
           child: Padding(
-            padding: EdgeInsets.all(32),
+            padding: const EdgeInsets.all(32),
             child: CircularProgressIndicator(
-                color: Color(0xFFBB52FF), strokeWidth: 2),
+                color: tokens.tertiary, strokeWidth: 2),
           ),
         ),
       );

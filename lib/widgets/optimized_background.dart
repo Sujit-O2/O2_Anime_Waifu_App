@@ -102,13 +102,18 @@ class _OptimizedAnimatedBackgroundState
             child: RepaintBoundary(
               child: AnimatedBuilder(
                 animation: _controller,
-                builder: (context, _) => CustomPaint(
-                  painter: ParticlePainter(
-                    particles: _particles,
-                    progress: _controller.value,
-                    themeMode: widget.themeMode,
-                  ),
-                ),
+                builder: (context, _) {
+                  final tokens = context.appTokens;
+                  return CustomPaint(
+                    painter: ParticlePainter(
+                      particles: _particles,
+                      progress: _controller.value,
+                      themeMode: widget.themeMode,
+                      accentColor: tokens.glowColor,
+                      secondaryColor: tokens.tertiary,
+                    ),
+                  );
+                },
               ),
             ),
           ),
@@ -259,11 +264,15 @@ class ParticlePainter extends CustomPainter {
   final List<Particle> particles;
   final double progress;
   final AppThemeMode themeMode;
+  final Color? accentColor;
+  final Color? secondaryColor;
 
   ParticlePainter({
     required this.particles,
     required this.progress,
     required this.themeMode,
+    this.accentColor,
+    this.secondaryColor,
   });
 
   // Reuse paint object to avoid per-particle allocation
@@ -308,14 +317,17 @@ class ParticlePainter extends CustomPainter {
           _drawStar(canvas, Offset(x, y), p.size);
 
         case ParticleType.sakura:
-          _paint.color = const Color(0xFFFFB7C5).withValues(alpha: p.opacity);
+          _paint.color = (accentColor ?? const Color(0xFFFFB7C5))
+              .withValues(alpha: p.opacity);
           _drawSakura(canvas, Offset(x, y), p.size);
 
         case ParticleType.embers:
-          _paint.color = const Color(0xFFFF6B35).withValues(alpha: p.opacity);
+          _paint.color = (secondaryColor ?? const Color(0xFFFF6B35))
+              .withValues(alpha: p.opacity);
           canvas.drawCircle(Offset(x, y), p.size, _paint);
           _paint.color =
-              const Color(0xFFFF6B35).withValues(alpha: p.opacity * 0.25);
+              (secondaryColor ?? const Color(0xFFFF6B35))
+                  .withValues(alpha: p.opacity * 0.25);
           canvas.drawCircle(Offset(x, y), p.size * 2.2, _paint);
 
         case ParticleType.snow:

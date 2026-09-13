@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 import 'package:anime_waifu/services/ai_personalization/emotional_memory_service.dart';
@@ -37,7 +38,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
   // ── Design tokens ──────────────────────────────────────────────────────────
   static const _bg       = Color(0xFF07080F);
   static const _surface  = Color(0xFF0E1018);
-  static const _pink     = Color(0xFFFF4FA8);
+  late Color _pink;
   static const _cyan     = Color(0xFF00D1FF);
   static const _gold     = Color(0xFFFFD700);
 
@@ -52,7 +53,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
   String _greeting = '';
   String _aiInsight = '';
   String _moodLabel = 'Happy';
-  Color  _moodColor = const Color(0xFFFF4FA8);
+  Color  _moodColor = const Color(0xFF00D1FF);
   int    _affectionPts = 0;
   int    _streakDays   = 0;
   String _relationshipLevel = 'Companion';
@@ -264,6 +265,8 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
   // ── Build ──────────────────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    _pink = tokens.glowColor;
     return Scaffold(
       backgroundColor: _bg,
       bottomNavigationBar: _buildBottomNav(context),
@@ -412,7 +415,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
           _streakBadge(),
           const SizedBox(width: 8),
           IconButton(
-            icon: const Icon(Icons.chat_bubble_rounded, color: _pink),
+            icon: Icon(Icons.chat_bubble_rounded, color: _pink),
             onPressed: () => Navigator.pushNamed(context, '/'),
             tooltip: 'Chat with Zero Two',
           ),
@@ -439,7 +442,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
   Widget _buildHeroCard() {
     return AnimatedBuilder(
       animation: _breathAnim,
-      builder: (_, __) => Container(
+      builder: (_, _) => Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
@@ -545,7 +548,9 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
       ]);
 
   // ── Quick actions grid ─────────────────────────────────────────────────────
-  Widget _buildQuickActions() => _glassCard(
+  Widget _buildQuickActions() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    return _glassCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           _sectionLabel('QUICK ACCESS', _cyan),
           const SizedBox(height: 12),
@@ -561,7 +566,8 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
             itemCount: _quickActions.length,
             itemBuilder: (_, i) {
               final a = _quickActions[i];
-              final color = Color(a['color'] as int);
+              int rawColor = a['color'] as int;
+              final resolvedColor = rawColor == 0xFFFF4FA8 ? _pink : rawColor == 0xFFBB52FF ? tokens.tertiary : Color(rawColor);
               return GestureDetector(
                 onTap: () {
                   HapticFeedback.lightImpact();
@@ -576,18 +582,18 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
                   Container(
                     width: 52, height: 52,
                     decoration: BoxDecoration(
-                      color: color.withAlpha(30),
+                      color: resolvedColor.withAlpha(30),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: color.withAlpha(60)),
+                      border: Border.all(color: resolvedColor.withAlpha(60)),
                       boxShadow: [
                         BoxShadow(
-                          color: color.withAlpha(25),
+                          color: resolvedColor.withAlpha(25),
                           blurRadius: 12,
                           offset: const Offset(0, 4),
                         ),
                       ],
                     ),
-                    child: Icon(a['icon'] as IconData, color: color, size: 24),
+                    child: Icon(a['icon'] as IconData, color: resolvedColor, size: 24),
                   ),
                   const SizedBox(height: 6),
                   Text(a['label'] as String,
@@ -601,8 +607,7 @@ class _LifeOsDashboardState extends State<LifeOsDashboard>
           ),
         ]),
       );
-
-  // ── Tasks card ─────────────────────────────────────────────────────────────
+  }
   Widget _buildTasksCard() => _glassCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
@@ -833,7 +838,7 @@ class _ShimmerTextState extends State<_ShimmerText>
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
         animation: _anim,
-        builder: (_, __) => Column(
+        builder: (_, _) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(height: 12, width: double.infinity,

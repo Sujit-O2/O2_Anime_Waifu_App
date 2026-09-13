@@ -1,6 +1,7 @@
 import 'dart:async' show unawaited;
 import 'dart:math' as math;
 
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -23,14 +24,14 @@ class _RelationshipEvolutionPageState extends State<RelationshipEvolutionPage>
   bool _bonusClaimed = false;
   int _bonusXp = 0;
 
-  static const _tiers = [
-    _Tier('Stranger', '👤', 0, 50, Color(0xFF606060)),
-    _Tier('Acquaintance', '🤝', 50, 200, Color(0xFF4E9AF1)),
-    _Tier('Friend', '😊', 200, 500, Color(0xFF56D364)),
-    _Tier('Close Friend', '💙', 500, 900, Color(0xFF79C0FF)),
-    _Tier('Beloved', '💕', 900, 1500, Color(0xFFFF7EB6)),
-    _Tier('Soulmate', '💖', 1500, 2500, Color(0xFFFF4FA8)),
-    _Tier('Bound by Fate', '♾️', 2500, 99999, Color(0xFFFFD700)),
+  static List<_Tier> _buildTiers(AppDesignTokens tokens) => [
+    const _Tier('Stranger', '👤', 0, 50, Color(0xFF606060)),
+    const _Tier('Acquaintance', '🤝', 50, 200, Color(0xFF4E9AF1)),
+    const _Tier('Friend', '😊', 200, 500, Color(0xFF56D364)),
+    const _Tier('Close Friend', '💙', 500, 900, Color(0xFF79C0FF)),
+    const _Tier('Beloved', '💕', 900, 1500, Color(0xFFFF7EB6)),
+    _Tier('Soulmate', '💖', 1500, 2500, tokens.glowColor),
+    const _Tier('Bound by Fate', '♾️', 2500, 99999, Color(0xFFFFD700)),
   ];
 
   @override
@@ -81,7 +82,7 @@ class _RelationshipEvolutionPageState extends State<RelationshipEvolutionPage>
         // Animated stars
         AnimatedBuilder(
           animation: _starCtrl,
-          builder: (_, __) => CustomPaint(
+          builder: (_, _) => CustomPaint(
             painter: _StarPainter(_starCtrl.value),
             child: const SizedBox.expand(),
           ),
@@ -120,7 +121,7 @@ class _RelationshipEvolutionPageState extends State<RelationshipEvolutionPage>
   Widget _buildPointsCard() {
     return AnimatedBuilder(
       animation: AffectionService.instance,
-      builder: (_, __) {
+      builder: (_, _) {
         final srv = AffectionService.instance;
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -206,10 +207,10 @@ class _RelationshipEvolutionPageState extends State<RelationshipEvolutionPage>
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            gradient: const LinearGradient(
-                colors: [Color(0xFFFF4FA8), Color(0xFFAA00FF)]),
+            gradient: LinearGradient(
+                colors: [Theme.of(context).colorScheme.primary, Theme.of(context).colorScheme.secondary]),
             boxShadow: [
-              BoxShadow(color: const Color(0xFFFF4FA8).withValues(alpha: 0.4), blurRadius: 16)
+              BoxShadow(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.4), blurRadius: 16)
             ],
           ),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -234,11 +235,13 @@ class _RelationshipEvolutionPageState extends State<RelationshipEvolutionPage>
 
   Widget _buildTierMap() {
     final pts = AffectionService.instance.points;
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    final tiers = _buildTiers(tokens);
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-      itemCount: _tiers.length,
+      itemCount: tiers.length,
       itemBuilder: (ctx, i) {
-        final tier = _tiers[i];
+        final tier = tiers[i];
         final isUnlocked = pts >= tier.minPts;
         final isCurrent = pts >= tier.minPts && pts < tier.maxPts;
         return _TierCard(tier: tier, isUnlocked: isUnlocked, isCurrent: isCurrent, pts: pts);

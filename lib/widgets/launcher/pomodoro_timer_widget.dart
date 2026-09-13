@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:anime_waifu/widgets/launcher/launcher_widget_spacing.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
 
 /// PomodoroTimerWidget — Premium compact pomodoro timer with gradient ring.
@@ -140,42 +141,24 @@ class _PomodoroTimerWidgetState extends State<PomodoroTimerWidget>
           // Header
           Row(
             children: [
-              Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: _accent.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Icon(
-                  _isBreak ? Icons.coffee_rounded : Icons.timer_rounded,
-                  color: _accent.withValues(alpha: 0.9),
-                  size: 13,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                _isBreak ? 'BREAK' : 'FOCUS',
-                style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.4),
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2,
-                ),
+              GlassCardHeader(
+                title: _isBreak ? 'Break' : 'Focus',
+                icon: _isBreak ? Icons.coffee_rounded : Icons.timer_rounded,
+                accentColor: _accent,
               ),
               const Spacer(),
               Text(
                 '$_sessionsCompleted',
                 style: GoogleFonts.orbitron(
                   color: _accent.withValues(alpha: 0.6),
-                  fontSize: 11,
+                  fontSize: LauncherWidgetSpacing.fontMedium,
                   fontWeight: FontWeight.w600,
                 ),
               ),
             ],
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
 
           // Timer Ring
           SizedBox(
@@ -229,7 +212,7 @@ class _PomodoroTimerWidgetState extends State<PomodoroTimerWidget>
                       _timeDisplay,
                       style: GoogleFonts.orbitron(
                         color: Colors.white.withValues(alpha: 0.9),
-                        fontSize: 17,
+                        fontSize: LauncherWidgetSpacing.fontLarge,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -239,7 +222,7 @@ class _PomodoroTimerWidgetState extends State<PomodoroTimerWidget>
             ),
           ),
 
-          const SizedBox(height: 14),
+          const SizedBox(height: LauncherWidgetSpacing.medium),
 
           // Controls
           Row(
@@ -250,7 +233,7 @@ class _PomodoroTimerWidgetState extends State<PomodoroTimerWidget>
                 onTap: _resetTimer,
                 size: 30,
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: LauncherWidgetSpacing.large),
               GestureDetector(
                 onTap: () {
                   HapticFeedback.lightImpact();
@@ -281,7 +264,7 @@ class _PomodoroTimerWidgetState extends State<PomodoroTimerWidget>
                   ),
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: LauncherWidgetSpacing.large),
               _controlButton(
                 icon: Icons.skip_next_rounded,
                 onTap: _onTimerComplete,

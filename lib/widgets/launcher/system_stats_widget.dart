@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'launcher_widget_spacing.dart';
 
 /// SystemStatsWidget — RAM + Storage usage with animated circular progress rings.
 ///
@@ -44,21 +45,30 @@ class _SystemStatsWidgetState extends State<SystemStatsWidget>
       if (mounted) {
         final ram = results[0];
         final storage = results[1];
+
         final ramTotal = (ram['totalMb'] as num?)?.toDouble() ?? 0.0;
         final ramAvail = (ram['availableMb'] as num?)?.toDouble() ?? 0.0;
-        final ramPct = (ram['usedPercent'] as num?)?.toDouble() ?? 0.0;
         final ramMb = ramTotal > 0 ? (ramTotal - ramAvail).round() : 0;
+        final ramPct = ramTotal > 0 ? (ramMb / ramTotal) : 0.0;
+
         final storageTotal = (storage['totalGb'] as num?)?.toDouble() ?? 0.0;
         final storageGb = (storage['usedGb'] as num?)?.toDouble() ?? 0.0;
-        final storagePct = storageTotal > 0 ? (storageGb / storageTotal) * 100 : 0.0;
+        final storageAvail = storageTotal > 0 ? (storageTotal - storageGb) : 0.0;
+        final storagePct = storageTotal > 0 ? (storageGb / storageTotal) : 0.0;
+
         setState(() {
           _ramUsed = ramPct;
           _storageUsed = storagePct;
-          _ramLabel = ramMb > 0
-              ? '$ramMb MB'
+
+          final ramTotalGb = (ramTotal / 1024).toStringAsFixed(1);
+          final ramFreeGb = (ramAvail / 1024).toStringAsFixed(1);
+
+          _ramLabel = ramTotal > 0
+              ? '$ramFreeGb GB Free / $ramTotalGb GB'
               : 'N/A';
-          _storageLabel = storageGb > 0
-              ? '${storageGb.toStringAsFixed(1)} GB'
+
+          _storageLabel = storageTotal > 0
+              ? '${storageAvail.toStringAsFixed(1)} GB Free / ${storageTotal.toStringAsFixed(1)} GB'
               : 'N/A';
         });
         return;
@@ -84,72 +94,60 @@ class _SystemStatsWidgetState extends State<SystemStatsWidget>
   Widget build(BuildContext context) {
     return PremiumGlassCard(
       accentColor: GlassAccents.green,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF10B981).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Icon(
-                  Icons.speed_rounded,
-                  color: const Color(0xFF10B981).withValues(alpha: 0.8),
-                  size: 13,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'SYSTEM',
-                style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.4),
-                  fontSize: 9,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 2,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Center(
-            child: AnimatedBuilder(
-              animation: _controller,
-              builder: (context, _) {
-                final t = Curves.easeOutCubic.transform(_controller.value);
-                return SizedBox(
-                  width: 100,
-                  height: 100,
-                  child: CustomPaint(
-                    painter: _SystemRingsPainter(
-                      ramProgress: _ramUsed * t,
-                      storageProgress: _storageUsed * t,
-                    ),
-                  ),
-                );
-              },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: LauncherWidgetSpacing.cardPaddingHorizontal,
+          vertical: LauncherWidgetSpacing.cardPaddingVertical,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header
+            const GlassCardHeader(
+              title: 'SYSTEM',
+              icon: Icons.speed_rounded,
+              accentColor: Color(0xFF10B981),
             ),
-          ),
-          const SizedBox(height: 10),
-          _statRow('RAM', _ramUsed, _ramLabel, LauncherColors.secondary),
-          const SizedBox(height: 4),
-          _statRow(
-              'Storage', _storageUsed, _storageLabel, LauncherColors.cyan),
-        ],
+            const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
+
+            // Animated rings
+            Center(
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, _) {
+                  final t = Curves.easeOutCubic.transform(_controller.value);
+                  return SizedBox(
+                    width: 96,
+                    height: 96,
+                    child: CustomPaint(
+                      painter: _SystemRingsPainter(
+                        ramProgress: _ramUsed * t,
+                        storageProgress: _storageUsed * t,
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: LauncherWidgetSpacing.small),
+
+            // Stat rows
+            _statRow('RAM', _ramUsed, _ramLabel, LauncherColors.secondary),
+            const SizedBox(height: LauncherWidgetSpacing.tiny),
+            _statRow('Storage', _storageUsed, _storageLabel, LauncherColors.cyan),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _statRow(
-      String label, double value, String displayValue, Color color) {
+  Widget _statRow(String label, double value, String displayValue, Color color) {
+    final pct = '${(value * 100).toInt()}%';
     return Row(
       children: [
         Container(
-          width: 8,
-          height: 8,
+          width: LauncherWidgetSpacing.tiny + 4, // 8px dot
+          height: LauncherWidgetSpacing.tiny + 4,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: color,
@@ -161,21 +159,42 @@ class _SystemStatsWidgetState extends State<SystemStatsWidget>
             ],
           ),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: LauncherWidgetSpacing.small - 2),
         Text(
           label,
           style: GoogleFonts.outfit(
             color: Colors.white.withValues(alpha: 0.5),
-            fontSize: 10,
+            fontSize: LauncherWidgetSpacing.fontSmall,
           ),
         ),
-        const Spacer(),
-        Text(
-          '$displayValue · ${(value * 100).toInt()}%',
-          style: GoogleFonts.orbitron(
-            color: color.withValues(alpha: 0.8),
-            fontSize: 10,
-            fontWeight: FontWeight.w600,
+        const SizedBox(width: LauncherWidgetSpacing.small),
+        // Flexible keeps the trailing stats inside the card boundary.
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                pct,
+                style: GoogleFonts.orbitron(
+                  color: color.withValues(alpha: 0.9),
+                  fontSize: LauncherWidgetSpacing.fontSmall,
+                  fontWeight: FontWeight.w700,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                displayValue,
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.4),
+                  fontSize: LauncherWidgetSpacing.fontTiny,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+              ),
+            ],
           ),
         ),
       ],
@@ -187,7 +206,7 @@ class _SystemRingsPainter extends CustomPainter {
   final double ramProgress;
   final double storageProgress;
 
-  _SystemRingsPainter({
+  const _SystemRingsPainter({
     required this.ramProgress,
     required this.storageProgress,
   });
@@ -204,14 +223,12 @@ class _SystemRingsPainter extends CustomPainter {
     _drawRing(canvas, center, 32, strokeWidth, storageProgress,
         LauncherColors.cyan);
 
-    // Center icon
+    // Center circle
     final iconPaint = Paint()
       ..color = Colors.white.withValues(alpha: 0.5);
-    final iconPath = Path()
-      ..addOval(Rect.fromCircle(center: center, radius: 14));
-    canvas.drawPath(iconPath, iconPaint);
+    canvas.drawCircle(center, 14, iconPaint);
 
-    // Small chip icon
+    // Chip icon
     final chipPaint = Paint()
       ..color = const Color(0xFF10B981).withValues(alpha: 0.8);
     canvas.drawRRect(
@@ -231,7 +248,7 @@ class _SystemRingsPainter extends CustomPainter {
     double progress,
     Color color,
   ) {
-    // Background ring
+    // Background track
     final bgPaint = Paint()
       ..color = color.withValues(alpha: 0.1)
       ..style = PaintingStyle.stroke

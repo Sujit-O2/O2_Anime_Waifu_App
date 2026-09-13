@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'dart:async' show unawaited;
 import 'dart:io';
 import 'dart:convert';
@@ -301,7 +302,7 @@ class _ImagePackPageState extends State<ImagePackPage>
                       color: Colors.white)),
               const SizedBox(height: 16),
               _isLoading
-                  ? const Center(child: CircularProgressIndicator())
+                  ? const ListSkeleton()
                   : AnimatedBuilder(
                       animation: _animationController,
                       builder: (context, child) {

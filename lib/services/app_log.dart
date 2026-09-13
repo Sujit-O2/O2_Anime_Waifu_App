@@ -11,6 +11,16 @@ class LogEntry {
   const LogEntry(this.id, this.time, this.level, this.tag, this.message);
 
   String get levelLabel => level.name.toUpperCase();
+
+  String get timeFormatted {
+    final h = time.hour.toString().padLeft(2, '0');
+    final m = time.minute.toString().padLeft(2, '0');
+    final s = time.second.toString().padLeft(2, '0');
+    final ms = time.millisecond.toString().padLeft(3, '0');
+    return '$h:$m:$s.$ms';
+  }
+
+  String get fullFormatted => '[$timeFormatted] [$levelLabel] [$tag] $message';
 }
 
 /// In-app, always-on log buffer. AppLogger and the framework error handlers
@@ -38,6 +48,19 @@ class AppLog {
   List<LogEntry> get live => List.unmodifiable(_live);
   List<LogEntry> get previous => _previous;
 
+  int get totalCount => _live.length + _previous.length;
+
+  List<String> get availableTags {
+    final tags = <String>{};
+    for (final e in _live) {
+      tags.add(e.tag);
+    }
+    for (final e in _previous) {
+      tags.add(e.tag);
+    }
+    return tags.toList()..sort();
+  }
+
   void init() {
     _rotationTimer?.cancel();
     _rotationTimer = Timer.periodic(const Duration(hours: 1), (_) => _rotate());
@@ -62,6 +85,13 @@ class AppLog {
     _live.add(entry);
     if (_live.length > _maxLive) _live.removeAt(0);
     _stream.add(entry);
+  }
+
+  void injectTestLogs() {
+    record(LogLevel.debug, 'Diagnostics', 'Diagnostic trace: memory cache verified, 0 leaks');
+    record(LogLevel.info, 'Network', 'HTTP GET /api/v2/handshake -> 200 OK (48ms)');
+    record(LogLevel.warn, 'Battery', 'Battery level low (19%) - reduced sensor polling rate');
+    record(LogLevel.error, 'Storage', 'Simulated lock acquisition retry on sqlite_cache.db: succeeded on retry #2');
   }
 
   void clearLive() => _live.clear();

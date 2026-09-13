@@ -64,6 +64,25 @@ class _MemoryWallPageState extends State<MemoryWallPage>
     super.dispose();
   }
 
+  String _sanitizeCaption(String raw) {
+    var s = raw.trim();
+    // Fix `["caption"]` or `[caption]` JSON-like strings showing as "[" `lib/screens/social/memory_wall_page.dart:66`
+    if (s.startsWith('[') && s.endsWith(']')) {
+      s = s.substring(1, s.length - 1).trim();
+      // Remove surrounding quotes and brackets from list string
+      s = s.replaceAll(RegExp(r'''^["'\[]+|["'\]]+$'''), '').trim();
+      // If still contains `","` split and take first
+      if (s.contains('","') || s.contains("','")) {
+        s = s.split(RegExp(r'","')).first.trim();
+        s = s.split(RegExp(r"','")).first.trim();
+      }
+    }
+    s = s.replaceAll(RegExp(r'^\[|\]$'), '').trim();
+    s = s.replaceAll('"', '').replaceAll("'", '').trim();
+    if (s.isEmpty || s == '[' || s == ']') return _captions[0];
+    return s;
+  }
+
   Future<void> _loadMemories() async {
     final prefs = PrefsCache.instance;
     final paths = prefs.getStringList('shared_image_paths') ?? <String>[];
@@ -72,11 +91,12 @@ class _MemoryWallPageState extends State<MemoryWallPage>
     for (var i = 0; i < paths.length; i++) {
       final path = paths[i];
       if (await File(path).exists()) {
+        final rawCaption = prefs.getString('image_caption_$i') ??
+            _captions[i % _captions.length];
         memories.add(
           _MemoryItem(
             path: path,
-            caption: prefs.getString('image_caption_$i') ??
-                _captions[i % _captions.length],
+            caption: _sanitizeCaption(rawCaption),
             date: prefs.getString('image_date_$i') ?? '',
           ),
         );
@@ -162,7 +182,7 @@ class _MemoryWallPageState extends State<MemoryWallPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0B1018),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -189,7 +209,7 @@ class _MemoryWallPageState extends State<MemoryWallPage>
                   height: 18,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Colors.pinkAccent,
+                    color: Colors.white54,
                   ),
                 ),
               ),
@@ -212,7 +232,7 @@ class _MemoryWallPageState extends State<MemoryWallPage>
       ),
       body: _loading
           ? const Center(
-              child: CircularProgressIndicator(color: Colors.pinkAccent))
+              child: CircularProgressIndicator(color: Colors.white54))
           : FadeTransition(
               opacity: _fadeCtrl,
               child: Column(
@@ -248,20 +268,20 @@ class _MemoryWallPageState extends State<MemoryWallPage>
                             width: 46,
                             height: 46,
                             decoration: BoxDecoration(
-                              color: Colors.pinkAccent.withValues(alpha: 0.16),
+                              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.16),
                               borderRadius: BorderRadius.circular(14),
                             ),
                             child: _isLoadingAI
-                                ? const Padding(
-                                    padding: EdgeInsets.all(12),
+                                ? Padding(
+                                    padding: const EdgeInsets.all(12),
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
-                                      color: Colors.pinkAccent,
+                                      color: Theme.of(context).colorScheme.primary,
                                     ),
                                   )
-                                : const Icon(
+                                : Icon(
                                     Icons.auto_awesome_rounded,
-                                    color: Colors.pinkAccent,
+                                    color: Theme.of(context).colorScheme.primary,
                                   ),
                           ),
                           const SizedBox(width: 12),
@@ -308,7 +328,7 @@ class _MemoryWallPageState extends State<MemoryWallPage>
                           )
                         : RefreshIndicator(
                             onRefresh: _refreshMemories,
-                            color: Colors.pinkAccent,
+                            color: Theme.of(context).colorScheme.primary,
                             child: GridView.builder(
                               physics: const AlwaysScrollableScrollPhysics(),
                               padding: const EdgeInsets.all(16),
@@ -357,7 +377,7 @@ class _MemoryCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.pinkAccent.withValues(alpha: 0.2)),
+          border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)),
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(15),
@@ -367,7 +387,7 @@ class _MemoryCard extends StatelessWidget {
               Image.file(
                 File(memory.path),
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
+                errorBuilder: (_, _, _) => Container(
                   color: Colors.white.withValues(alpha: 0.05),
                   child: Center(
                     child:
@@ -437,7 +457,7 @@ class _MemoryDetailPage extends StatelessWidget {
               child: Center(
                 child: Image.file(
                   File(memory.path),
-                  errorBuilder: (_, __, ___) => Icon(
+                  errorBuilder: (_, _, _) => Icon(
                     Icons.broken_image_rounded,
                     color: Colors.white.withValues(alpha: 0.24),
                     size: 80,
@@ -452,12 +472,12 @@ class _MemoryDetailPage extends StatelessWidget {
               color: const Color(0xFF1A0A18),
               border: Border(
                 top:
-                    BorderSide(color: Colors.pinkAccent.withValues(alpha: 0.2)),
+                    BorderSide(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)),
               ),
             ),
             child: Row(
               children: <Widget>[
-                const Icon(Icons.favorite, color: Colors.pinkAccent),
+                Icon(Icons.favorite, color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/config/app_themes.dart';
 
 /// ════════════════════════════════════════════════════════════════════════════
 /// THEME ANIMATION HELPERS - Makes themes look SEXY with smooth animations
@@ -489,6 +490,7 @@ class _TypewriterTextState extends State<TypewriterText> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final visible = widget.text.substring(0, _charCount);
     final showBlinkCursor =
         widget.showCursor && _charCount < widget.text.length;
@@ -501,7 +503,7 @@ class _TypewriterTextState extends State<TypewriterText> {
             TextSpan(
               text: '▍',
               style: (widget.style ?? const TextStyle()).copyWith(
-                color: Colors.pinkAccent.withValues(alpha: 0.7),
+                color: tokens.glowColor.withValues(alpha: 0.7),
               ),
             ),
         ],
@@ -555,7 +557,7 @@ class _SkeletonBoxState extends State<SkeletonBox>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _anim,
-      builder: (_, __) => Container(
+      builder: (_, _) => Container(
         width: widget.width,
         height: widget.height,
         decoration: BoxDecoration(

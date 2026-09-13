@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
+import 'package:anime_waifu/widgets/launcher/launcher_widget_spacing.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/user_profile/relationship_progression_service.dart';
 import 'package:anime_waifu/services/ai_personalization/mood_service.dart';
 import 'package:anime_waifu/core/launcher_colors.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 class ConversationContextWidget extends StatefulWidget {
   const ConversationContextWidget({super.key});
@@ -17,7 +19,7 @@ class ConversationContextWidget extends StatefulWidget {
 class _ConversationContextWidgetState
     extends State<ConversationContextWidget> {
   String _affectionLabel = 'Level 1 - Acquaintance';
-  String _moodLabel = '\u{2600}\u{FE0F} Energetic';
+  String _moodLabel = '☀️ Energetic';
   bool _loaded = false;
 
   @override
@@ -44,7 +46,7 @@ class _ConversationContextWidgetState
       final mood = MoodService().currentMood.value;
       _moodLabel = MoodService.moodDisplay(mood);
     } catch (_) {
-      _moodLabel = '\u{2600}\u{FE0F} Energetic';
+      _moodLabel = '☀️ Energetic';
     }
   }
 
@@ -55,46 +57,24 @@ class _ConversationContextWidgetState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 26,
-                height: 26,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    colors: [
-                      LauncherColors.cyan,
-                      Color(0xFF0EA5E9),
-                    ],
-                  ),
-                ),
-                child: const Center(
-                  child: Icon(Icons.psychology_rounded,
-                      size: 14, color: Colors.white),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Text('AI Context',
-                  style: GoogleFonts.outfit(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600)),
-            ],
+          const GlassCardHeader(
+            title: 'AI CONTEXT',
+            icon: Icons.psychology_rounded,
+            accentColor: GlassAccents.cyan,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: LauncherWidgetSpacing.headerSpacing),
           _contextRow(
             Icons.person_outline_rounded,
             'Persona',
-            'Zero Two',
+            WaifuProfiles.current.name,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: LauncherWidgetSpacing.itemSpacing),
           _contextRow(
             Icons.favorite_outline_rounded,
             'Affection',
             _affectionLabel,
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: LauncherWidgetSpacing.itemSpacing),
           _contextRow(
             Icons.mood_outlined,
             'Mood',
@@ -108,12 +88,15 @@ class _ConversationContextWidgetState
   Widget _contextRow(IconData icon, String label, String value) {
     return Row(
       children: [
-        Icon(icon, size: 14, color: LauncherColors.cyan),
-        const SizedBox(width: 8),
-        Text(label,
-            style: GoogleFonts.outfit(
-                color: Colors.white.withValues(alpha: 0.5),
-                fontSize: 11)),
+        Icon(icon, size: LauncherWidgetSpacing.iconMedium, color: LauncherColors.cyan),
+        const SizedBox(width: LauncherWidgetSpacing.small),
+        Text(
+          label,
+          style: GoogleFonts.outfit(
+            color: Colors.white.withValues(alpha: 0.5),
+            fontSize: LauncherWidgetSpacing.fontMedium,
+          ),
+        ),
         const Spacer(),
         Expanded(
           child: Text(
@@ -122,9 +105,10 @@ class _ConversationContextWidgetState
             overflow: TextOverflow.ellipsis,
             maxLines: 1,
             style: GoogleFonts.outfit(
-                color: Colors.white.withValues(alpha: 0.85),
-                fontSize: 11,
-                fontWeight: FontWeight.w500),
+              color: Colors.white.withValues(alpha: 0.85),
+              fontSize: LauncherWidgetSpacing.fontMedium,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
       ],

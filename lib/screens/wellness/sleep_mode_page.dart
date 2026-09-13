@@ -62,8 +62,8 @@ class _SleepModePageState extends State<SleepModePage> {
       initialTime: isSleep ? _sleepTime : _wakeTime,
       builder: (_, child) => Theme(
         data: ThemeData.dark().copyWith(
-          colorScheme: const ColorScheme.dark(
-            primary: Colors.pinkAccent,
+          colorScheme: ColorScheme.dark(
+            primary: Theme.of(context).colorScheme.primary,
             onPrimary: Colors.white,
           ),
         ),
@@ -170,7 +170,7 @@ class _SleepModePageState extends State<SleepModePage> {
                   title: 'Status',
                   value: _sleepModeEnabled ? 'Armed' : 'Off',
                   icon: _sleepModeEnabled ? Icons.bedtime_rounded : Icons.notifications_active_outlined,
-                  color: _sleepModeEnabled ? Colors.pinkAccent : Colors.white.withValues(alpha: 0.7),
+                  color: _sleepModeEnabled ? Theme.of(context).colorScheme.primary : Colors.white.withValues(alpha: 0.7),
                 ),
               ),
             ],
@@ -192,7 +192,7 @@ class _SleepModePageState extends State<SleepModePage> {
                 setState(() => _sleepModeEnabled = v);
                 await _save();
               },
-              activeColor: Colors.pinkAccent,
+              activeColor: Theme.of(context).colorScheme.primary,
               inactiveThumbColor: Colors.white.withValues(alpha: 0.38),
               inactiveTrackColor: Colors.white12,
             ),
@@ -216,7 +216,7 @@ class _SleepModePageState extends State<SleepModePage> {
           const SizedBox(height: 12),
           _settingsTile(
             icon: Icons.favorite_rounded,
-            iconColor: Colors.pinkAccent,
+            iconColor: Theme.of(context).colorScheme.primary,
             title: 'Send Goodnight Message',
             subtitle: 'Zero Two says goodnight at bedtime',
             trailing: Switch(
@@ -227,7 +227,7 @@ class _SleepModePageState extends State<SleepModePage> {
                 setState(() => _sendGoodnight = v);
                 await _save();
               },
-              activeColor: Colors.pinkAccent,
+              activeColor: Theme.of(context).colorScheme.primary,
               inactiveThumbColor: Colors.white.withValues(alpha: 0.38),
               inactiveTrackColor: Colors.white12,
             ),
@@ -246,7 +246,7 @@ class _SleepModePageState extends State<SleepModePage> {
                 setState(() => _sendGoodmorning = v);
                 await _save();
               },
-              activeColor: Colors.pinkAccent,
+              activeColor: Theme.of(context).colorScheme.primary,
               inactiveThumbColor: Colors.white.withValues(alpha: 0.38),
               inactiveTrackColor: Colors.white12,
             ),
@@ -302,7 +302,7 @@ class _SleepModePageState extends State<SleepModePage> {
                   style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.54), fontSize: 11)),
             ]),
           ),
-          if (trailing != null) trailing,
+          ?trailing,
           if (onTap != null && trailing == null)
             Icon(Icons.chevron_right_rounded, color: Colors.white.withValues(alpha: 0.30), size: 20),
         ]),

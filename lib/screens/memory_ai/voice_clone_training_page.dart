@@ -1,3 +1,4 @@
+import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:anime_waifu/services/ai_personalization/voice_clone_training_service.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -77,7 +78,7 @@ class _VoiceCloneTrainingPageState extends State<VoiceCloneTrainingPage> {
         backgroundColor: Colors.deepPurple.shade700,
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const ListSkeleton()
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [

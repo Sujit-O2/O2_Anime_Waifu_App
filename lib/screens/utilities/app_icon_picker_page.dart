@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
@@ -107,6 +108,10 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
     }
   }
 
+  List<Color> _resolveGradient(_IconOption icon, AppDesignTokens tokens) {
+    return icon.gradient.map((c) => c == const Color(0xFFAA00FF) ? tokens.tertiary : c).toList();
+  }
+
   List<_IconOption> get _visibleIcons {
     final query = _query.trim().toLowerCase();
     return _icons.where((icon) {
@@ -124,6 +129,7 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
 
   @override
   Widget build(BuildContext context) {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final visible = _visibleIcons;
     final liveCount = _icons.where((icon) => icon.isLiveAlias).length;
     final mood = _currentVariant == 'old' || _currentVariant == 'new'
@@ -319,10 +325,10 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
                                     colors: <Color>[
-                                      icon.gradient.first.withValues(
+                                      _resolveGradient(icon, tokens).first.withValues(
                                         alpha: isSelected ? 0.4 : 0.18,
                                       ),
-                                      icon.gradient.last.withValues(
+                                      _resolveGradient(icon, tokens).last.withValues(
                                         alpha: isSelected ? 0.22 : 0.08,
                                       ),
                                     ],
@@ -335,8 +341,8 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
                                   ),
                                   boxShadow: isSelected
                                       ? <BoxShadow>[
-                                          BoxShadow(
-                                            color: icon.gradient.first
+                                           BoxShadow(
+                                            color: _resolveGradient(icon, tokens).first
                                                 .withValues(alpha: 0.22),
                                             blurRadius: 18,
                                           ),
@@ -354,8 +360,8 @@ class _AppIconPickerPageState extends State<AppIconPickerPage> {
                                           decoration: BoxDecoration(
                                             borderRadius:
                                                 BorderRadius.circular(18),
-                                            gradient: LinearGradient(
-                                              colors: icon.gradient,
+                                             gradient: LinearGradient(
+                                              colors: _resolveGradient(icon, tokens),
                                             ),
                                           ),
                                           child: Center(

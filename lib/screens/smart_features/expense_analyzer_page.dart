@@ -35,7 +35,6 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
   String _searchQuery = '';
   List<ExpenseItem> _filteredExpenses = [];
 
-  static const _bg = Color(0xFF0A0B14);
   static const _accent = Color(0xFFFF6B35);
   static const _surface = Color(0xFF151620);
 
@@ -241,7 +240,7 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
         labelStyle: GoogleFonts.outfit(color: Colors.grey[400]),
         prefixIcon: Icon(icon, color: _accent, size: 20),
         filled: true,
-        fillColor: _bg,
+        fillColor: Theme.of(context).scaffoldBackgroundColor,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
@@ -265,7 +264,7 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
-                  color: selected ? _accent : _bg,
+                  color: selected ? _accent : Theme.of(context).scaffoldBackgroundColor,
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: selected ? _accent : Colors.grey[700]!),
                 ),
@@ -288,10 +287,10 @@ class _ExpenseAnalyzerPageState extends State<ExpenseAnalyzerPage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text('Expense Analyzer', style: GoogleFonts.outfit(fontWeight: FontWeight.bold)),
-        backgroundColor: _bg,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         elevation: 0,
         actions: [
           IconButton(
