@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/models/waifu_profile.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// EmotionBubbleTheme
@@ -149,6 +150,7 @@ class EmotionBubbleTheme {
     if (_any(t, [
       'flirt',
       'darling',
+      WaifuProfiles.currentPetName,
       'kiss',
       'wink',
       '😘',
@@ -1098,7 +1100,7 @@ class EmotionStickerBar extends StatefulWidget {
       case 'angry':
         return ['😌 Calm down~', '🫂 I get it', '🙏 Sorry~'];
       case 'flirty':
-        return ['😘 Kiss back~', '😏 Oh really?', '💋 Darling~'];
+        return ['😘 Kiss back~', '😏 Oh really?', '💋 ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}~'];
       case 'curious':
         return ['🤔 Tell me more', '💡 Interesting!', '🔍 Go on~'];
       case 'shy':

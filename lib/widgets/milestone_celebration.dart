@@ -14,15 +14,19 @@ class MilestoneCelebration {
   static final _milestones = [100, 500, 1000, 2500, 5000, 7500, 10000];
   static final _crossed = <int>{};
 
-  static const _messages = {
-    100: "100 points! You're doing great, Darling~ 💕",
-    500: "500 already! You're on fire~ 🌸",
-    1000: "1000 points!! We're truly soulmates now~ 💖",
-    2500: "2500! You're incredible, my Darling! ⭐",
-    5000: '5000 points!! ...I think I really love you 💕',
-    7500: '7500! Our bond transcends dimensions, Darling~ 🌟',
-    10000: "10000!! We've reached the ultimate bond... forever yours 💖✨",
-  };
+  static Map<int, String> get _messages {
+    final pc = WaifuProfiles.currentPetName;
+    final pcc = pc[0].toUpperCase() + pc.substring(1);
+    return {
+      100: "100 points! You're doing great, $pcc~ 💕",
+      500: "500 already! You're on fire~ 🌸",
+      1000: "1000 points!! We're truly soulmates now~ 💖",
+      2500: "2500! You're incredible, my $pcc! ⭐",
+      5000: '5000 points!! ...I think I really love you 💕',
+      7500: '7500! Our bond transcends dimensions, $pcc~ 🌟',
+      10000: "10000!! We've reached the ultimate bond... forever yours 💖✨",
+    };
+  }
 
   /// Call this after every addPoints() call passing the new total.
   /// Returns the milestone crossed, or null if none.
@@ -40,7 +44,7 @@ class MilestoneCelebration {
   static void show(BuildContext context, int milestone) {
     HapticFeedback.heavyImpact();
     final msg =
-        _messages[milestone] ?? '$milestone points! Amazing, Darling! 💕';
+        _messages[milestone] ?? '$milestone points! Amazing, ${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}! 💕';
     showDialog(
       context: context,
       barrierDismissible: true,
