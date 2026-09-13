@@ -142,6 +142,7 @@ class _SystemStatsWidgetState extends State<SystemStatsWidget>
   }
 
   Widget _statRow(String label, double value, String displayValue, Color color) {
+    final pct = '${(value * 100).toInt()}%';
     return Row(
       children: [
         Container(
@@ -166,13 +167,34 @@ class _SystemStatsWidgetState extends State<SystemStatsWidget>
             fontSize: LauncherWidgetSpacing.fontSmall,
           ),
         ),
-        const Spacer(),
-        Text(
-          '$displayValue · ${(value * 100).toInt()}%',
-          style: GoogleFonts.orbitron(
-            color: color.withValues(alpha: 0.8),
-            fontSize: LauncherWidgetSpacing.fontSmall,
-            fontWeight: FontWeight.w600,
+        const SizedBox(width: LauncherWidgetSpacing.small),
+        // Flexible keeps the trailing stats inside the card boundary.
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                pct,
+                style: GoogleFonts.orbitron(
+                  color: color.withValues(alpha: 0.9),
+                  fontSize: LauncherWidgetSpacing.fontSmall,
+                  fontWeight: FontWeight.w700,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                displayValue,
+                style: GoogleFonts.outfit(
+                  color: Colors.white.withValues(alpha: 0.4),
+                  fontSize: LauncherWidgetSpacing.fontTiny,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+              ),
+            ],
           ),
         ),
       ],
