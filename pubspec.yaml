@@ -106,5 +106,5 @@ flutter:
 # Launcher icon config
 flutter_launcher_icons:
   android: true
-  ios: true
+  ios: false
   image_path: "assets/img/zero_two/app_icon.jpg"
