@@ -215,16 +215,11 @@ class AssistantForegroundService : Service() {
     }
 
     private fun getCurrentWaifuName(): String {
-        return try {
-            flutterPrefs.getString("flutter.selected_persona_v1", "Zero Two")?.replace("_", " ")
-                ?.split(" ")?.joinToString(" ") { it.replaceFirstChar { c -> c.uppercase() } } ?: "Zero Two"
-        } catch (_: Exception) { "Zero Two" }
+        return NativeWaifuProfiles.current(this).name
     }
 
     private fun getCurrentWaifuId(): String {
-        return try {
-            flutterPrefs.getString("flutter.selected_persona_v1", "zero_two") ?: "zero_two"
-        } catch (_: Exception) { "zero_two" }
+        return NativeWaifuProfiles.current(this).id
     }
 
     private fun saveConfig() {
@@ -600,25 +595,21 @@ class AssistantForegroundService : Service() {
 
     private fun buildNotification(): Notification {
         val pendingIntent = buildLaunchPendingIntent(0)
-        val bgBitmap = BitmapFactory.decodeResource(resources, R.drawable.zt_bg)
-        val largeBitmap = BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher)
+        val profile = NativeWaifuProfiles.current(this)
+        val largeBitmap = BitmapFactory.decodeResource(resources, profile.launcherIcon)
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("✨ ${getCurrentWaifuName()} — Always With You")
-            .setContentText("Your darling is watching over you~ 💗")
-            .setSubText("O2-WAIFU Active")
+            .setContentTitle("✨ ${profile.name} — Always With You")
+            .setContentText("${profile.name} is ready when you need her")
+            .setSubText("${profile.name} Assistant active")
             .setSmallIcon(R.drawable.ic_stat_waifu)
             .setLargeIcon(largeBitmap)
-            .setStyle(
-                NotificationCompat.BigPictureStyle()
-                    .bigPicture(bgBitmap)
-                    .bigLargeIcon(null as android.graphics.Bitmap?)
-                    .setBigContentTitle("✨ ${getCurrentWaifuName()} is here~")
-                    .setSummaryText("Tap to chat with your darling 💗")
-            )
+            .setStyle(NotificationCompat.BigTextStyle()
+                .bigText("Tap to chat with ${profile.name}.")
+                .setBigContentTitle("✨ ${profile.name} is here"))
             .setOngoing(true)
             .setContentIntent(pendingIntent)
-            .setColor(ThemeColorManager.getNotificationColors(this).accentColor)
+            .setColor(profile.accentColor)
             .setColorized(true)
             .setPriority(NotificationCompat.PRIORITY_MIN)
             .setOnlyAlertOnce(true)
@@ -783,8 +774,8 @@ class AssistantForegroundService : Service() {
 
         val manager = getSystemService(NotificationManager::class.java)
         val pendingIntent = buildLaunchPendingIntent(WAKE_EVENT_NOTIFICATION_ID)
-        val largeIcon = BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher)
-        val bgBitmap = BitmapFactory.decodeResource(resources, R.drawable.zt_bg3)
+        val profile = NativeWaifuProfiles.current(this)
+        val largeIcon = BitmapFactory.decodeResource(resources, profile.launcherIcon)
         val wakeChannel = if (wakePrompt) {
             WAKE_VIBRATE_CHANNEL_ID
         } else {
@@ -794,23 +785,19 @@ class AssistantForegroundService : Service() {
         val notification = NotificationCompat.Builder(this, wakeChannel)
             .setContentTitle("🎤 ${getCurrentWaifuName()} is listening~")
             .setContentText(content)
-            .setStyle(
-                NotificationCompat.BigPictureStyle()
-                    .bigPicture(bgBitmap)
-                    .bigLargeIcon(null as android.graphics.Bitmap?)
-                    .setBigContentTitle("🎤 ${getCurrentWaifuName()} heard you~")
-                    .setSummaryText(content)
-            )
+            .setStyle(NotificationCompat.BigTextStyle()
+                .bigText(content)
+                .setBigContentTitle("🎤 ${profile.name} heard you~"))
             .setSmallIcon(R.drawable.ic_stat_waifu)
             .setLargeIcon(largeIcon)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
-            .setColor(0xFF00E5FF.toInt())   // Cyan — Zero Two's eye color
+            .setColor(profile.accentColor)
             .setColorized(true)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setOnlyAlertOnce(false)
             .setDefaults(NotificationCompat.DEFAULT_LIGHTS or NotificationCompat.DEFAULT_VIBRATE)
-            .setLights(0xFF00E5FF.toInt(), 200, 400)  // Cyan LED pulse
+            .setLights(profile.accentColor, 200, 400)
             .setCategory(NotificationCompat.CATEGORY_MESSAGE)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .addAction(
@@ -870,10 +857,10 @@ class AssistantForegroundService : Service() {
 
     private fun pickFallbackMessage(): String {
         val options = listOf(
-            "Hey darling, what are you doing now?",
+            "Hey ${getCurrentWaifuName().lowercase()}, what are you doing now?",
             "Can we talk for a minute? I miss you.",
             "I am here with you. Want to chat now?",
-            "Darling, are you free? Let us talk."
+            "${getCurrentWaifuName()}, are you free? Let us talk."
         )
         return options[random.nextInt(options.size)]
     }
@@ -1741,13 +1728,14 @@ class AssistantForegroundService : Service() {
 
     private fun updateNotification(content: String) {
         val manager = getSystemService(NotificationManager::class.java)
+        val profile = NativeWaifuProfiles.current(this)
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle(getCurrentWaifuName())
+            .setContentTitle(profile.name)
             .setContentText(content)
             .setStyle(NotificationCompat.BigTextStyle().bigText(content))
             .setSmallIcon(R.drawable.ic_stat_waifu)
             .setOngoing(true)
-            .setColor(ThemeColorManager.getNotificationColors(this).accentColor)
+            .setColor(profile.accentColor)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
         safeNotify(manager, NOTIFICATION_ID, notification)
@@ -1772,7 +1760,7 @@ class AssistantForegroundService : Service() {
                 "Background Messages",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Check-ins and wake replies from Zero Two"
+                description = "Check-ins and wake replies from ${getCurrentWaifuName()}"
                 enableLights(true)
                 lightColor = ThemeColorManager.getNotificationColors(this@AssistantForegroundService).accentColor
                 enableVibration(true)

@@ -44,11 +44,7 @@ class MainActivity : AudioServiceFragmentActivity() {
     private val wakeEventNotificationId = 2003
 
     private fun getCurrentWaifuName(): String {
-        return try {
-            val flutterPrefs = getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE)
-            flutterPrefs.getString("flutter.selected_persona_v1", "Zero Two")?.replace("_", " ")
-                ?.split(" ")?.joinToString(" ") { it.replaceFirstChar { c -> c.uppercase() } } ?: "Zero Two"
-        } catch (_: Exception) { "Zero Two" }
+        return NativeWaifuProfiles.current(this).name
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -267,7 +263,7 @@ class MainActivity : AudioServiceFragmentActivity() {
                     "setAlarm" -> {
                         val hour = call.argument<Int>("hour") ?: -1
                         val minute = call.argument<Int>("minute") ?: 0
-                        val message = call.argument<String>("message") ?: "Zero Two Alarm"
+                        val message = call.argument<String>("message") ?: "${getCurrentWaifuName()} Alarm"
                         result.success(setAlarm(hour, minute, message))
                     }
                     "shareText" -> {
@@ -288,7 +284,7 @@ class MainActivity : AudioServiceFragmentActivity() {
                     }
                     "setTimer" -> {
                         val seconds = call.argument<Int>("seconds") ?: -1
-                        val message = call.argument<String>("message") ?: "Zero Two Timer"
+                        val message = call.argument<String>("message") ?: "${getCurrentWaifuName()} Timer"
                         result.success(setTimer(seconds, message))
                     }
                     "setVolume" -> {
@@ -401,7 +397,7 @@ class MainActivity : AudioServiceFragmentActivity() {
                         result.success(true)
                     }
                     "showMessageNotification" -> {
-                        val sender = call.argument<String>("sender") ?: "Zero Two"
+                        val sender = call.argument<String>("sender") ?: getCurrentWaifuName()
                         val message = call.argument<String>("message") ?: "Message"
                         val timestamp = call.argument<String>("timestamp") ?: "Now"
                         val notifId = call.argument<Int>("notifId") ?: 3006
@@ -874,12 +870,14 @@ class MainActivity : AudioServiceFragmentActivity() {
         ensureNotificationChannels()
         val manager = getSystemService(NotificationManager::class.java)
         val openPendingIntent = buildLaunchPendingIntent(assistantNotificationId)
+        val profile = NativeWaifuProfiles.current(this)
         val notification = NotificationCompat.Builder(this, assistantStatusChannelId)
-            .setContentTitle("O2-WAIFU Assistant")
-            .setContentText("Wake word is active in background")
+            .setContentTitle("${profile.name} Assistant")
+            .setContentText("${profile.name} is ready in the background")
             .setSubText("Background status")
             .setSmallIcon(R.drawable.ic_stat_waifu)
-            .setLargeIcon(BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher))
+            .setLargeIcon(BitmapFactory.decodeResource(resources, profile.launcherIcon))
+            .setColor(profile.accentColor)
             .setContentIntent(openPendingIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -895,7 +893,8 @@ class MainActivity : AudioServiceFragmentActivity() {
         ensureNotificationChannels()
         val manager = getSystemService(NotificationManager::class.java)
         val openPendingIntent = buildLaunchPendingIntent(wakeEventNotificationId)
-        val largeIcon = BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher)
+        val profile = NativeWaifuProfiles.current(this)
+        val largeIcon = BitmapFactory.decodeResource(resources, profile.launcherIcon)
         val themeColors = ThemeColorManager.getNotificationColors(this)
 
         val body = if (transcript.isBlank() && status.isBlank()) {
@@ -912,13 +911,13 @@ class MainActivity : AudioServiceFragmentActivity() {
         val mainNotification = NotificationCompat.Builder(this, assistantStatusChannelId)
             .setSmallIcon(R.drawable.ic_stat_waifu)
             .setLargeIcon(largeIcon)
-            .setContentTitle(getCurrentWaifuName())
+            .setContentTitle(profile.name)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle()
                 .bigText(body)
-                .setBigContentTitle(getCurrentWaifuName()))
+                .setBigContentTitle(profile.name))
             .setContentIntent(openPendingIntent)
-            .setColor(themeColors.primaryColor)
+            .setColor(profile.primaryColor)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -936,18 +935,18 @@ class MainActivity : AudioServiceFragmentActivity() {
             val wakeNotification = NotificationCompat.Builder(this, pulseChannel)
                 .setSmallIcon(R.drawable.ic_stat_waifu)
                 .setLargeIcon(largeIcon)
-                .setContentTitle(if (isWakeDetection) "🎤 ${getCurrentWaifuName()} heard you~" else getCurrentWaifuName())
+                .setContentTitle(if (isWakeDetection) "🎤 ${profile.name} heard you~" else profile.name)
                 .setContentText(if (transcript.isNotBlank()) transcript else "Listening...")
                 .setStyle(NotificationCompat.BigTextStyle()
                     .bigText(if (transcript.isNotBlank()) transcript else "Listening...")
-                    .setBigContentTitle(if (isWakeDetection) "🎤 ${getCurrentWaifuName()} heard you~" else getCurrentWaifuName()))
+                    .setBigContentTitle(if (isWakeDetection) "🎤 ${profile.name} heard you~" else profile.name))
                 .setAutoCancel(true)
-                .setColor(themeColors.accentColor)
+                .setColor(profile.accentColor)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setOnlyAlertOnce(false)
                 .setContentIntent(openPendingIntent)
                 .setDefaults(NotificationCompat.DEFAULT_LIGHTS or NotificationCompat.DEFAULT_VIBRATE)
-                .setLights(themeColors.accentColor, 200, 400)
+                .setLights(profile.accentColor, 200, 400)
                 .setVibrate(longArrayOf(0, 150, 100, 150, 100, 300))
                 .setCategory(NotificationCompat.CATEGORY_MESSAGE)
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
