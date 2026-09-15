@@ -1,0 +1,8 @@
+name: mobile_scanner
+description: Linux stub
+version: 7.4.1
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter

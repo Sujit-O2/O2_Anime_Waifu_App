@@ -1,0 +1,8 @@
+name: local_auth
+description: Linux stub
+version: 3.0.2
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
