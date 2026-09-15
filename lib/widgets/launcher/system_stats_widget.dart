@@ -53,22 +53,21 @@ class _SystemStatsWidgetState extends State<SystemStatsWidget>
 
         final storageTotal = (storage['totalGb'] as num?)?.toDouble() ?? 0.0;
         final storageGb = (storage['usedGb'] as num?)?.toDouble() ?? 0.0;
-        final storageAvail = storageTotal > 0 ? (storageTotal - storageGb) : 0.0;
         final storagePct = storageTotal > 0 ? (storageGb / storageTotal) : 0.0;
 
         setState(() {
           _ramUsed = ramPct;
           _storageUsed = storagePct;
 
+          final ramUsedGb = (ramMb / 1024).toStringAsFixed(1);
           final ramTotalGb = (ramTotal / 1024).toStringAsFixed(1);
-          final ramFreeGb = (ramAvail / 1024).toStringAsFixed(1);
 
           _ramLabel = ramTotal > 0
-              ? '$ramFreeGb GB Free / $ramTotalGb GB'
+              ? '$ramUsedGb / $ramTotalGb GB'
               : 'N/A';
 
           _storageLabel = storageTotal > 0
-              ? '${storageAvail.toStringAsFixed(1)} GB Free / ${storageTotal.toStringAsFixed(1)} GB'
+              ? '${storageGb.toStringAsFixed(1)} / ${storageTotal.toStringAsFixed(1)} GB'
               : 'N/A';
         });
         return;
@@ -143,61 +142,51 @@ class _SystemStatsWidgetState extends State<SystemStatsWidget>
 
   Widget _statRow(String label, double value, String displayValue, Color color) {
     final pct = '${(value * 100).toInt()}%';
-    return Row(
-      children: [
-        Container(
-          width: LauncherWidgetSpacing.tiny + 4, // 8px dot
-          height: LauncherWidgetSpacing.tiny + 4,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: color,
-            boxShadow: [
-              BoxShadow(
-                color: color.withValues(alpha: 0.4),
-                blurRadius: 4,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(width: LauncherWidgetSpacing.small - 2),
-        Text(
-          label,
-          style: GoogleFonts.outfit(
-            color: Colors.white.withValues(alpha: 0.5),
-            fontSize: LauncherWidgetSpacing.fontSmall,
-          ),
-        ),
-        const SizedBox(width: LauncherWidgetSpacing.small),
-        // Flexible keeps the trailing stats inside the card boundary.
-        Flexible(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                pct,
-                style: GoogleFonts.orbitron(
-                  color: color.withValues(alpha: 0.9),
-                  fontSize: LauncherWidgetSpacing.fontSmall,
-                  fontWeight: FontWeight.w700,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: color,
+              boxShadow: [
+                BoxShadow(
+                  color: color.withValues(alpha: 0.4),
+                  blurRadius: 4,
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              Text(
-                displayValue,
-                style: GoogleFonts.outfit(
-                  color: Colors.white.withValues(alpha: 0.4),
-                  fontSize: LauncherWidgetSpacing.fontTiny,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.end,
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
+          const SizedBox(width: 8),
+          Text(
+            label,
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.6),
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const Spacer(),
+          Text(
+            '$pct  ',
+            style: GoogleFonts.orbitron(
+              color: color.withValues(alpha: 0.9),
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          Text(
+            displayValue,
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.35),
+              fontSize: 11,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
