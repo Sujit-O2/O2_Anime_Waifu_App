@@ -1,0 +1,8 @@
+name: android_alarm_manager_plus
+description: Linux stub
+version: 5.1.1
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter

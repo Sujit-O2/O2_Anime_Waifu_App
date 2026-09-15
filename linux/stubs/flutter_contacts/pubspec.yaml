@@ -1,0 +1,8 @@
+name: flutter_contacts
+description: Linux stub
+version: 2.5.0
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter

@@ -1,0 +1,8 @@
+name: audio_service
+description: Linux stub
+version: 0.18.19
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
