@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -24,6 +25,7 @@ class ContextAwarenessService {
 
   // ── Battery (Android MethodChannel — fallback = unknown) ──────────────────
   Future<int?> _getBatteryLevel() async {
+    if (Platform.isLinux) return null;
     try {
       final level = await _platform.invokeMethod<int>('getBatteryLevel');
       return level;

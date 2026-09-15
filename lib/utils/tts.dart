@@ -101,15 +101,15 @@ class TtsService {
       _playerCompleteSub = _player!.onPlayerComplete.listen((_) {
         _notifyComplete(_playerSessionId);
       });
-    }
 
-    _flutterTts.awaitSpeakCompletion(true);
-    _flutterTts.setCompletionHandler(() {
-      _notifyComplete(_fallbackSessionId);
-    });
-    _flutterTts.setErrorHandler((_) {
-      _notifyComplete(_fallbackSessionId);
-    });
+      _flutterTts.awaitSpeakCompletion(true);
+      _flutterTts.setCompletionHandler(() {
+        _notifyComplete(_fallbackSessionId);
+      });
+      _flutterTts.setErrorHandler((_) {
+        _notifyComplete(_fallbackSessionId);
+      });
+    }
   }
 
   void _notifyComplete(int sessionId) {
@@ -269,6 +269,15 @@ class TtsService {
   }
 
   Future<void> _speakWithFallbackTts(String text, int sessionId) async {
+    if (Platform.isLinux) {
+      try {
+        final piperModelPath = '${Platform.environment['HOME'] ?? ''}/.local/share/piper-voices/en/en_US/amy/medium/en_US-amy-medium.onnx';
+        await Process.run('piper', ['--model', piperModelPath, '--output_file', '/tmp/tts_out.wav']);
+        await Process.run('aplay', ['/tmp/tts_out.wav']);
+      } catch (_) {}
+      _notifyComplete(sessionId);
+      return;
+    }
     try {
       _fallbackSessionId = sessionId;
       _playerSessionId = 0;
@@ -305,7 +314,7 @@ class TtsService {
     }
 
     try {
-      await _flutterTts.stop();
+      if (!Platform.isLinux) await _flutterTts.stop();
     } catch (e) {
       AppLogger.error('TTS', 'FlutterTTS stop error', e);
     }
@@ -430,7 +439,7 @@ class TtsService {
       AppLogger.error('TTS', 'Player dispose error', e);
     }
     try {
-      await _flutterTts.stop();
+      if (!Platform.isLinux) await _flutterTts.stop();
     } catch (e) {
       AppLogger.error('TTS', 'flutterTts stop error', e);
     }

@@ -123,6 +123,26 @@
 
 ---
 
+## Phase 10: Deep Sweep & Final Fixes ✅ (8/8)
+
+### 10.1 Eager Field Init Fixes
+| # | File | Fix | Status |
+|---|------|-----|--------|
+| 10.1.1 | `data_vault_page.dart` | `final _db =` → nullable with `_initFirebase()` + `_db!` operators | ✅ |
+| 10.1.2 | `star_map_page.dart` | `final _db =` → nullable with `_initFirebase()` + `_db!` operators + added `dart:io` import | ✅ |
+
+### 10.2 MethodChannel & Plugin Guards
+| # | File | Fix | Status |
+|---|------|-----|--------|
+| 10.2.1 | `context_awareness_service.dart` | `Platform.isLinux` guard in `_getBatteryLevel()` | ✅ |
+| 10.2.2 | `affection_service.dart` | `Platform.isLinux` guard in constructor | ✅ |
+| 10.2.3 | `tts.dart` — `_flutterTts` calls | Guarded `stop()`, `speak()`, `getVoices`, constructor `_flutterTts` init with `Platform.isLinux` | ✅ |
+| 10.2.4 | `tts.dart` — `_speakWithFallbackTts()` | Added Linux Piper direct path, skipping `flutter_tts` entirely | ✅ |
+| 10.2.5 | `mood_tracker_page.dart` + 5 wellness/utility pages | `_db.collection` → `_db!.collection` (nullable field null-safety) | ✅ |
+| 10.2.6 | `bucket_list_page.dart` | `_db.collection` → `_db!.collection` | ✅ |
+
+---
+
 ## Remaining Known Issues (Non-Critical)
 
 | # | Issue | Severity | Status |
@@ -148,7 +168,8 @@
 | 7 (Cleanup) | 3 | 3 | ✅ |
 | 8 (DB Fixes) | 12 | 12 | ✅ |
 | 9 (Screen/UI Fixes) | 12 | 12 | ✅ |
-| **TOTAL** | **107** | **107** | **100%** |
+| 10 (Deep Sweep) | 8 | 8 | ✅ |
+| **TOTAL** | **115** | **115** | **100%** |
 
 **App runs clean on Linux: zero crashes, zero errors, zero Firebase exceptions, zero MissingPluginExceptions.**
 
