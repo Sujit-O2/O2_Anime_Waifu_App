@@ -63,7 +63,7 @@ class _GeofencingSettingsPageState extends State<GeofencingSettingsPage>
 
       final pos = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.best);
       final prefs = PrefsCache.instance;
-      await prefs.setDouble('geofence_${key}_lat', pos.latitude);
+      await prefs.setDouble('geofence_${key}_lat', pos!.latitude);
       await prefs.setDouble('geofence_${key}_lng', pos.longitude);
       await prefs.setString('last_geofence_zone', 'Away');
 
