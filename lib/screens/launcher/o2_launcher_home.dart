@@ -1,7 +1,6 @@
 // ignore_for_file: unused_import, unused_element, prefer_const_constructors, prefer_const_literals_to_create_immutables
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -582,188 +581,155 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
 
     return Padding(
       padding: EdgeInsets.fromLTRB(hPad, 8, hPad, 0),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Colors.white.withValues(alpha: 0.07),
-                  Colors.white.withValues(alpha: 0.03),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.10),
-                width: 0.8,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: LauncherColors.secondary.withValues(alpha: 0.08),
-                  blurRadius: 18,
-                  spreadRadius: -8,
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                // Customize icon — LEFT side, icon only
-                Tooltip(
-                  message:
-                      'Hold & drag any section to rearrange. Tap to customize.',
-                  waitDuration: const Duration(milliseconds: 600),
-                  child: GestureDetector(
-                    onTap: _openCustomizeSheet,
-                    child: Container(
-                      padding: const EdgeInsets.all(7),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [
-                            LauncherColors.secondary.withValues(alpha: 0.14),
-                            LauncherColors.accent.withValues(alpha: 0.08),
-                          ],
-                        ),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.08),
-                          width: 0.5,
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.tune_rounded,
-                        color: LauncherColors.secondary,
-                        size: 15,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                // Orbitron time with blinking colon
-                AnimatedBuilder(
-                  animation: _colonController,
-                  builder: (_, _) {
-                    final colonOpacity = 0.35 + _colonController.value * 0.65;
-                    return Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          hourStr,
-                          style: GoogleFonts.orbitron(
-                            color: Colors.white.withValues(alpha: 0.92),
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1.2,
-                          ),
-                        ),
-                        Text(
-                          ':',
-                          style: GoogleFonts.orbitron(
-                            color: Colors.white.withValues(alpha: colonOpacity),
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        Text(
-                          minStr,
-                          style: GoogleFonts.orbitron(
-                            color: Colors.white.withValues(alpha: 0.92),
-                            fontSize: 17,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 1.2,
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    dateStr,
-                    style: GoogleFonts.outfit(
-                      color: Colors.white.withValues(alpha: 0.38),
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                const Spacer(),
-                // Battery — RIGHT side
-                if (_batteryInfo.level >= 0) ...[
-                  _FrostedPill(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SizedBox(
-                          width: 18,
-                          height: 14,
-                          child: CustomPaint(
-                            painter: _BatteryPainter(
-                              level: _batteryInfo.level / 100,
-                              isCharging: _batteryInfo.isCharging,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          '${_batteryInfo.level}%',
-                          style: GoogleFonts.orbitron(
-                            color: Colors.white.withValues(alpha: 0.78),
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(
+          children: [
+            // Customize icon — LEFT side
+            Tooltip(
+              message: 'Hold & drag any section to rearrange. Tap to customize.',
+              waitDuration: const Duration(milliseconds: 600),
+              child: GestureDetector(
+                onTap: _openCustomizeSheet,
+                child: Container(
+                  padding: const EdgeInsets.all(7),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        LauncherColors.secondary.withValues(alpha: 0.14),
+                        LauncherColors.accent.withValues(alpha: 0.08),
                       ],
                     ),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.08),
+                      width: 0.5,
+                    ),
                   ),
-                  const SizedBox(width: 8),
-                ],
-                // Notification badge
-                if (_notificationCount > 0) ...[
-                  GestureDetector(
-                    onTap: _openNotifications,
-                    child: Container(
-                      width: 28,
-                      height: 28,
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [
-                            LauncherColors.accent,
-                            LauncherColors.accentSoft,
-                          ],
-                        ),
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: LauncherColors.accent.withValues(
-                              alpha: 0.45,
-                            ),
-                            blurRadius: 10,
-                            spreadRadius: 1,
-                          ),
-                        ],
+                  child: const Icon(
+                    Icons.tune_rounded,
+                    color: LauncherColors.secondary,
+                    size: 15,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            // Orbitron time with blinking colon
+            AnimatedBuilder(
+              animation: _colonController,
+              builder: (_, _) {
+                final colonOpacity = 0.35 + _colonController.value * 0.65;
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      hourStr,
+                      style: GoogleFonts.orbitron(
+                        color: Colors.white.withValues(alpha: 0.92),
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.2,
                       ),
-                      child: Center(
-                        child: Text(
-                          _notificationCount > 9 ? '9+' : '$_notificationCount',
-                          style: GoogleFonts.outfit(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.w800,
-                          ),
+                    ),
+                    Text(
+                      ':',
+                      style: GoogleFonts.orbitron(
+                        color: Colors.white.withValues(alpha: colonOpacity),
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    Text(
+                      minStr,
+                      style: GoogleFonts.orbitron(
+                        color: Colors.white.withValues(alpha: 0.92),
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 1.2,
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+            const SizedBox(width: 8),
+            Text(
+              dateStr,
+              style: GoogleFonts.outfit(
+                color: Colors.white.withValues(alpha: 0.38),
+                fontSize: 11,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const Spacer(),
+            // Battery — far RIGHT side
+            if (_batteryInfo.level >= 0) ...[
+              _FrostedPill(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      width: 18,
+                      height: 14,
+                      child: CustomPaint(
+                        painter: _BatteryPainter(
+                          level: _batteryInfo.level / 100,
+                          isCharging: _batteryInfo.isCharging,
                         ),
                       ),
                     ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '${_batteryInfo.level}%',
+                      style: GoogleFonts.orbitron(
+                        color: Colors.white.withValues(alpha: 0.78),
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
+            // Notification badge
+            if (_notificationCount > 0) ...[
+              GestureDetector(
+                onTap: _openNotifications,
+                child: Container(
+                  width: 28,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [
+                        LauncherColors.accent,
+                        LauncherColors.accentSoft,
+                      ],
+                    ),
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: LauncherColors.accent.withValues(alpha: 0.45),
+                        blurRadius: 10,
+                        spreadRadius: 1,
+                      ),
+                    ],
                   ),
-                ],
-              ],
-            ),
-          ),
+                  child: Center(
+                    child: Text(
+                      _notificationCount > 9 ? '9+' : '$_notificationCount',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
         ),
       ),
     );
