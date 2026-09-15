@@ -141,6 +141,8 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:image_picker/image_picker.dart';
 import 'package:on_audio_query/on_audio_query.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:anime_waifu/platform/platform_factory.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
@@ -197,6 +199,17 @@ const Set<AppThemeMode> _activeThemeModes = {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Initialize sqflite FFI for Linux (required for databaseFactory on desktop)
+  if (Platform.isLinux) {
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  }
+
+  // Initialize platform adapter
+  platformAdapter = createPlatformAdapter();
+  await platformAdapter.initialize();
+
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
   ]);
@@ -207,13 +220,17 @@ Future<void> main() async {
     debugPrint('O2TRACE: main start');
   }
   try {
-    await Firebase.initializeApp();
+    if (Platform.isAndroid) {
+      await Firebase.initializeApp();
+    }
     if (kDebugMode) debugPrint('O2TRACE: firebase ok');
-    try {
-      await NotificationService().initialize();
-      if (kDebugMode) debugPrint('O2TRACE: FCM initialized');
-    } catch (fcmError) {
-      if (kDebugMode) debugPrint('O2TRACE: FCM init failed: $fcmError');
+    if (Platform.isAndroid) {
+      try {
+        await NotificationService().initialize();
+        if (kDebugMode) debugPrint('O2TRACE: FCM initialized');
+      } catch (fcmError) {
+        if (kDebugMode) debugPrint('O2TRACE: FCM init failed: $fcmError');
+      }
     }
   } catch (e) {
     _firebaseInitFailed = true;
@@ -275,25 +292,35 @@ Future<void> _bootstrapAllServices() async {
     if (kDebugMode)
       AppLogger.debug('Bootstrap', 'DI container init failed: $e');
   }
-  _registerLazyPlatformServices();
-  await LazyServiceLoader.initCritical(
-      const ['workmanager', 'smartNotification']);
-  unawaited(proactive_worker.ensureProactiveBackgroundHealthy());
+  if (Platform.isAndroid) {
+    _registerLazyPlatformServices();
+    await LazyServiceLoader.initCritical(
+        const ['workmanager', 'smartNotification']);
+    unawaited(proactive_worker.ensureProactiveBackgroundHealthy());
+  }
+
+  // Linux: Pre-initialize voice pipeline (TTS + STT) for faster first use
+  if (Platform.isLinux) {
+    unawaited(_initLinuxVoicePipeline());
+  }
+
   unawaited(_runDailyStorageMaintenance());
 
-  unawaited(
-    HomeWidgetService.updateQuoteWidget(QuoteService.getDailyQuote())
-        .catchError((Object e, StackTrace st) {
-      if (kDebugMode)
-        AppLogger.debug('Bootstrap', 'Quote widget bootstrap failed: $e\n$st');
-    }),
-  );
-  unawaited(
-    _refreshAllWidgets().catchError((Object e, StackTrace st) {
-      if (kDebugMode)
-        AppLogger.debug('Bootstrap', 'Widget bootstrap failed: $e\n$st');
-    }),
-  );
+  if (Platform.isAndroid) {
+    unawaited(
+      HomeWidgetService.updateQuoteWidget(QuoteService.getDailyQuote())
+          .catchError((Object e, StackTrace st) {
+        if (kDebugMode)
+          AppLogger.debug('Bootstrap', 'Quote widget bootstrap failed: $e\n$st');
+      }),
+    );
+    unawaited(
+      _refreshAllWidgets().catchError((Object e, StackTrace st) {
+        if (kDebugMode)
+          AppLogger.debug('Bootstrap', 'Widget bootstrap failed: $e\n$st');
+      }),
+    );
+  }
 
   // Heavy orchestrator — fully deferred, never blocks UI
   unawaited(() async {
@@ -311,24 +338,29 @@ Future<void> _bootstrapAllServices() async {
         AppLogger.debug('Bootstrap', 'AdaptivePerformanceEngine failed: $e');
     }
     // 📍 Geo Intelligence — location clustering, geo-fencing, heatmaps
-    try {
-      await GeoIntelligenceService().initialize();
-    } catch (e) {
-      if (kDebugMode)
-        AppLogger.debug('Bootstrap', 'GeoIntelligenceService failed: $e');
+    if (Platform.isAndroid) {
+      try {
+        await GeoIntelligenceService().initialize();
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.debug('Bootstrap', 'GeoIntelligenceService failed: $e');
+      }
     }
     // Android Bridge — event stream for native → Flutter communication
-    try {
-      await AndroidBridge.instance.initialize();
-    } catch (e) {
-      if (kDebugMode)
-        AppLogger.debug('Bootstrap', 'AndroidBridge init failed: $e');
-    }
-    // 📞 Call Monitor — AI auto-SMS on missed calls (native service handles detection)
-    try {
-      await CallMonitorService.instance.initialize();
-    } catch (e) {
-      if (kDebugMode) AppLogger.debug('Bootstrap', 'CallMonitor failed: $e');
+    if (Platform.isAndroid) {
+      try {
+        await AndroidBridge.instance.initialize();
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.debug('Bootstrap', 'AndroidBridge init failed: $e');
+      }
+      // 📞 Call Monitor — AI auto-SMS on missed calls (native service handles detection)
+      try {
+        await CallMonitorService.instance.initialize();
+      } catch (e) {
+        if (kDebugMode)
+            AppLogger.debug('Bootstrap', 'CallMonitor failed: $e');
+      }
     }
     try {
       final orchestrator = MegaPowerfulServicesOrchestrator();
@@ -460,8 +492,13 @@ Future<void> _runDailyStorageMaintenance() async {
     final cacheManager = ImageCacheManager();
     await cacheManager.initialize();
     cacheManager.cleanupExpiredCache();
-    final tempDir = await getTemporaryDirectory();
-    await _pruneOldTempFiles(tempDir, maxAge: const Duration(days: 7));
+    try {
+      final tempDir = await getTemporaryDirectory();
+      await _pruneOldTempFiles(tempDir, maxAge: const Duration(days: 7));
+    } catch (e) {
+      if (kDebugMode)
+        AppLogger.debug('Storage', 'Temp directory access skipped: $e');
+    }
     await prefs.setInt(lastRunKey, now);
     await prefs.setString(lastResultKey, 'ok');
   } catch (e, st) {
@@ -482,19 +519,32 @@ Future<void> _pruneOldTempFiles(
   required Duration maxAge,
 }) async {
   final now = DateTime.now();
-  final entities = await dir.list(recursive: true, followLinks: false).toList();
-  for (final entity in entities) {
-    if (entity is! File) continue;
-    try {
-      final stat = await entity.stat();
-      final age = now.difference(stat.modified);
-      if (age > maxAge) {
-        await entity.delete();
+  try {
+    final entities = await dir.list(recursive: true, followLinks: false).toList();
+    for (final entity in entities) {
+      if (entity is! File) continue;
+      // Skip system directories and files we don't own
+      final path = entity.path;
+      if (path.contains('/systemd-private') ||
+          path.contains('/dbus') ||
+          path.contains('/snapd') ||
+          path.contains('/private')) {
+        continue;
       }
-    } catch (e) {
-      if (kDebugMode)
-        AppLogger.debug('StorageMaintenance', 'Temp file delete failed: $e');
+      try {
+        final stat = await entity.stat();
+        final age = now.difference(stat.modified);
+        if (age > maxAge) {
+          await entity.delete();
+        }
+      } catch (e) {
+        if (kDebugMode)
+          AppLogger.debug('StorageMaintenance', 'Temp file delete failed: $e');
+      }
     }
+  } catch (e) {
+    if (kDebugMode)
+      AppLogger.debug('StorageMaintenance', 'Temp dir list failed: $e');
   }
 }
 
@@ -544,6 +594,7 @@ void _registerLazyPlatformServices() {
   });
 
   LazyServiceLoader.register('workmanager', () async {
+    if (!Platform.isAndroid) return;
     try {
       Workmanager().initialize(
         callbackDispatcher,
@@ -558,6 +609,46 @@ void _registerLazyPlatformServices() {
         AppLogger.debug('Bootstrap', 'Workmanager bootstrap failed: $e');
     }
   });
+}
+
+/// Linux-only: Pre-verify voice pipeline tools are available so the first
+/// voice interaction fails fast with a clear message. Runs in background,
+/// never blocks UI.
+Future<void> _initLinuxVoicePipeline() async {
+  if (!Platform.isLinux) return;
+  try {
+    // Verify arecord (mic capture) is available
+    final arecordResult = await Process.run('which', ['arecord']);
+    if (arecordResult.exitCode == 0) {
+      if (kDebugMode) AppLogger.debug('LinuxVoice', 'arecord found');
+    } else {
+      if (kDebugMode) AppLogger.debug('LinuxVoice', 'arecord not found — mic will be unavailable');
+    }
+  } catch (e) {
+    if (kDebugMode) AppLogger.debug('LinuxVoice', 'arecord check failed: $e');
+  }
+  try {
+    // Verify Piper TTS binary is available
+    final piperResult = await Process.run('which', ['piper']);
+    if (piperResult.exitCode == 0) {
+      if (kDebugMode) AppLogger.debug('LinuxVoice', 'piper found');
+    } else {
+      if (kDebugMode) AppLogger.debug('LinuxVoice', 'piper not found — TTS will use fallback');
+    }
+  } catch (e) {
+    if (kDebugMode) AppLogger.debug('LinuxVoice', 'piper check failed: $e');
+  }
+  try {
+    // Verify aplay (audio playback) is available
+    final aplayResult = await Process.run('which', ['aplay']);
+    if (aplayResult.exitCode == 0) {
+      if (kDebugMode) AppLogger.debug('LinuxVoice', 'aplay found');
+    } else {
+      if (kDebugMode) AppLogger.debug('LinuxVoice', 'aplay not found — audio playback unavailable');
+    }
+  } catch (e) {
+    if (kDebugMode) AppLogger.debug('LinuxVoice', 'aplay check failed: $e');
+  }
 }
 
 /// Fetches weather directly from OpenWeatherMap and pushes to widget
@@ -749,11 +840,13 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
   @override
   void initState() {
     super.initState();
-    // Listen for auth state changes (sign in/sign out)
-    _authSub = FirebaseAuth.instance.authStateChanges().listen((user) {
-      if (!mounted) return;
-      _checkAuth();
-    });
+    // Listen for auth state changes (sign in/sign out) — Android only
+    if (Platform.isAndroid) {
+      _authSub = FirebaseAuth.instance.authStateChanges().listen((user) {
+        if (!mounted) return;
+        _checkAuth();
+      });
+    }
     _checkAuth();
   }
 
@@ -767,6 +860,20 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
     if (_checkingAuth) return;
     _checkingAuth = true;
     try {
+      // On Linux, skip Firebase auth — use local mode
+      if (Platform.isLinux) {
+        if (mounted)
+          setState(() {
+            _ready = true;
+            _profileSetupChecked = true;
+            _profileSetupNeeded = false;
+            _onboardingChecked = true;
+            _onboardingNeeded = false;
+            _personaChecked = true;
+            _needsPersona = false;
+          });
+        return;
+      }
       final user = FirebaseAuth.instance.currentUser;
       final settingsProv = context.read<SettingsProvider>();
       if (user == null) {
@@ -845,8 +952,12 @@ class _FirstLaunchGateState extends State<_FirstLaunchGate> {
             Center(child: CircularProgressIndicator(color: WaifuProfiles.current.accentColor)),
       );
     }
-    final user = FirebaseAuth.instance.currentUser;
+    final user = Platform.isLinux ? null : FirebaseAuth.instance.currentUser;
     if (user == null) {
+      // On Linux, skip login screen — go straight to app
+      if (Platform.isLinux) {
+        return widget.child;
+      }
       return LoginScreen(onDone: _onLoginDone);
     }
     // Show onboarding if needed
@@ -1254,49 +1365,55 @@ class _ChatHomePageState extends State<ChatHomePage>
           PrefsCache.instance.getInt('last_shown_achievement_milestone') ?? 0;
     } catch (_) {}
     // Deep Screen Vision: Observe shared screen shots over the shoulder (fix #16, #17)
-    _intentSub = ReceiveSharingIntent.instance
-        .getMediaStream()
-        .listen((List<SharedMediaFile> value) {
-      if (_isDisposed || !mounted) return;
-      if (value.isNotEmpty && mounted) {
-        final filePath = value.first.path;
-        _cp.selectedImage = File(filePath);
-        // Use cancelable Timer instead of Future.delayed so it can be cancelled on dispose (fix #16)
-        _shareIntentStreamTimer?.cancel();
-        _shareIntentStreamTimer = Timer(const Duration(milliseconds: 500), () {
-          if (_isDisposed || !mounted) return;
-          _messages.add(ChatMessage(
-              role: 'user',
-              content: '${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}, read this screen for me! What do you see?',
-              imagePath: filePath));
-          _listKey.currentState?.insertItem(_messages.length - 1);
-          _userMessageCount++;
-          if (!_isBusy) unawaited(_sendToApiAndReply(readOutReply: true));
-        });
-      }
-    });
+    if (Platform.isAndroid) {
+      _intentSub = ReceiveSharingIntent.instance
+          .getMediaStream()
+          .listen((List<SharedMediaFile> value) {
+        if (_isDisposed || !mounted) return;
+        if (value.isNotEmpty && mounted) {
+          final filePath = value.first.path;
+          _cp.selectedImage = File(filePath);
+          // Use cancelable Timer instead of Future.delayed so it can be cancelled on dispose (fix #16)
+          _shareIntentStreamTimer?.cancel();
+          _shareIntentStreamTimer =
+              Timer(const Duration(milliseconds: 500), () {
+            if (_isDisposed || !mounted) return;
+            _messages.add(ChatMessage(
+                role: 'user',
+                content:
+                    '${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}, read this screen for me! What do you see?',
+                imagePath: filePath));
+            _listKey.currentState?.insertItem(_messages.length - 1);
+            _userMessageCount++;
+            if (!_isBusy) unawaited(_sendToApiAndReply(readOutReply: true));
+          });
+        }
+      });
 
-    ReceiveSharingIntent.instance
-        .getInitialMedia()
-        .then((List<SharedMediaFile> value) {
-      if (_isDisposed || !mounted) return;
-      if (value.isNotEmpty && mounted) {
-        final filePath = value.first.path;
-        _cp.selectedImage = File(filePath);
-        _shareIntentInitialTimer?.cancel();
-        _shareIntentInitialTimer = Timer(const Duration(milliseconds: 2000), () {
-          if (_isDisposed || !mounted) return;
-          _messages.add(ChatMessage(
-              role: 'user',
-              content: '${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}, read this screen for me! What do you see?',
-              imagePath: filePath));
-          _listKey.currentState?.insertItem(_messages.length - 1);
-          _userMessageCount++;
-          if (!_isBusy) unawaited(_sendToApiAndReply(readOutReply: true));
-        });
-        ReceiveSharingIntent.instance.reset(); // clear
-      }
-    });
+      ReceiveSharingIntent.instance
+          .getInitialMedia()
+          .then((List<SharedMediaFile> value) {
+        if (_isDisposed || !mounted) return;
+        if (value.isNotEmpty && mounted) {
+          final filePath = value.first.path;
+          _cp.selectedImage = File(filePath);
+          _shareIntentInitialTimer?.cancel();
+          _shareIntentInitialTimer =
+              Timer(const Duration(milliseconds: 2000), () {
+            if (_isDisposed || !mounted) return;
+            _messages.add(ChatMessage(
+                role: 'user',
+                content:
+                    '${WaifuProfiles.currentPetName[0].toUpperCase()}${WaifuProfiles.currentPetName.substring(1)}, read this screen for me! What do you see?',
+                imagePath: filePath));
+            _listKey.currentState?.insertItem(_messages.length - 1);
+            _userMessageCount++;
+            if (!_isBusy) unawaited(_sendToApiAndReply(readOutReply: true));
+          });
+          ReceiveSharingIntent.instance.reset(); // clear
+        }
+      });
+    }
 
     _startWakeWatchdog();
     _startScheduledMsgTimer();
@@ -2344,7 +2461,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   Future<bool> _ensureBatteryOptimizationBypass({
     required bool requestIfNeeded,
   }) async {
-    if (!Platform.isAndroid) return true;
+    if (!Platform.isAndroid && !Platform.isLinux) return true;
     try {
       var ignoring =
           await _assistantModeService.isIgnoringBatteryOptimizations();
@@ -2655,6 +2772,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     _scheduledMsgTimer?.cancel();
     _scheduledMsgTimer = Timer.periodic(const Duration(minutes: 5), (_) async {
       if (!mounted || _isDisposed) return;
+      if (Platform.isLinux) return; // No Firebase on Linux
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) return;
 
@@ -3153,7 +3271,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         ttsSpeed: _ttsSpeed,
         intervalMs: _proactiveIntervalSeconds * 1000,
         proactiveRandomEnabled: _proactiveRandomEnabled,
-        requireMicrophone: Platform.isAndroid && _wakeWordEnabledByUser,
+        requireMicrophone: (Platform.isAndroid || Platform.isLinux) && _wakeWordEnabledByUser,
       );
       // App is outside foreground now: allow proactive notifications if enabled.
       await _assistantModeService.setProactiveMode(_proactiveEnabled);
@@ -3282,7 +3400,7 @@ class _ChatHomePageState extends State<ChatHomePage>
 
       // Show overlay on wake word regardless of which screen is active
       bool isBackground = _appLifecycleState != AppLifecycleState.resumed;
-      if (Platform.isAndroid && _wakePopupEnabled) {
+      if ((Platform.isAndroid || Platform.isLinux) && _wakePopupEnabled) {
         await _assistantModeService.showOverlay(
           status: 'Wake word detected',
           transcript: wakeName.isNotEmpty ? wakeName : 'Speak your command',
@@ -3860,7 +3978,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         ttsSpeed: _ttsSpeed,
         intervalMs: _proactiveInterval.inMilliseconds,
         proactiveRandomEnabled: proactiveRandom,
-        requireMicrophone: Platform.isAndroid && _wakeWordEnabledByUser,
+        requireMicrophone: (Platform.isAndroid || Platform.isLinux) && _wakeWordEnabledByUser,
       );
       // App is in foreground during load: proactive OFF
       await _assistantModeService.setProactiveMode(false);
@@ -4967,7 +5085,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         ttsSpeed: _ttsSpeed,
         intervalMs: _proactiveIntervalSeconds * 1000,
         proactiveRandomEnabled: _proactiveRandomEnabled,
-        requireMicrophone: Platform.isAndroid && _wakeWordEnabledByUser,
+        requireMicrophone: (Platform.isAndroid || Platform.isLinux) && _wakeWordEnabledByUser,
       );
       await _assistantModeService
           .setProactiveMode(_proactiveEnabled && !_isInForeground);
@@ -5013,7 +5131,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       return false;
     }
 
-    if (Platform.isAndroid && requireOverlayForPopup) {
+    if ((Platform.isAndroid || Platform.isLinux) && requireOverlayForPopup) {
       var canOverlay = await _assistantModeService.canDrawOverlays();
       if (!canOverlay && requestIfNeeded) {
         await _assistantModeService.requestOverlayPermission();
@@ -5061,7 +5179,7 @@ class _ChatHomePageState extends State<ChatHomePage>
       ttsSpeed: _ttsSpeed,
       intervalMs: _proactiveIntervalSeconds * 1000,
       proactiveRandomEnabled: _proactiveRandomEnabled,
-      requireMicrophone: Platform.isAndroid && hasMic,
+      requireMicrophone: (Platform.isAndroid || Platform.isLinux) && hasMic,
     );
     await _assistantModeService
         .setProactiveMode(_proactiveEnabled && !_isInForeground);
@@ -5089,7 +5207,7 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   Future<void> _grantFullAccessForBackgroundWake() async {
     final accessOk = await _ensureBackgroundWakeAccess(
-      requireOverlayForPopup: Platform.isAndroid && _wakePopupEnabled,
+      requireOverlayForPopup: (Platform.isAndroid || Platform.isLinux) && _wakePopupEnabled,
       requestIfNeeded: true,
     );
     if (!accessOk) return;
@@ -5116,7 +5234,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     try {
       if (next) {
         final accessOk = await _ensureBackgroundWakeAccess(
-          requireOverlayForPopup: Platform.isAndroid && _wakePopupEnabled,
+          requireOverlayForPopup: (Platform.isAndroid || Platform.isLinux) && _wakePopupEnabled,
           requestIfNeeded: true,
         );
         if (!accessOk) return;
@@ -5225,7 +5343,7 @@ class _ChatHomePageState extends State<ChatHomePage>
         ttsSpeed: _ttsSpeed,
         intervalMs: _proactiveIntervalSeconds * 1000,
         proactiveRandomEnabled: randomEnabled,
-        requireMicrophone: Platform.isAndroid && _wakeWordEnabledByUser,
+        requireMicrophone: (Platform.isAndroid || Platform.isLinux) && _wakeWordEnabledByUser,
       );
     }
   }
@@ -6463,7 +6581,7 @@ class _ChatHomePageState extends State<ChatHomePage>
   Future<void> _launchAssistantOverlay() async {
     try {
       // Check permission first before attempting to show
-      if (Platform.isAndroid) {
+      if (Platform.isAndroid || Platform.isLinux) {
         final canOverlay = await _assistantModeService.canDrawOverlays();
         if (!canOverlay) {
           // Show a clear dialog explaining why the permission is needed

@@ -852,7 +852,7 @@ class SettingsProvider extends ChangeNotifier {
     notifyListeners();
     final prefs = await _prefs();
     await prefs.setBool(_wakePopupPrefKey, wakePopupEnabled);
-    if (Platform.isAndroid && wakePopupEnabled) {
+    if ((Platform.isAndroid || Platform.isLinux) && wakePopupEnabled) {
       final svc = AssistantModeService();
       final canOverlay = await svc.canDrawOverlays();
       if (!canOverlay) {
