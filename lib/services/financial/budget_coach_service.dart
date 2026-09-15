@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show Platform;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -569,6 +570,7 @@ class BudgetCoachService {
   }
 
   Future<void> _syncToFirestore(Map<String, dynamic> data) async {
+    if (Platform.isLinux) return;
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) return;
@@ -587,6 +589,7 @@ class BudgetCoachService {
   }
 
   Future<void> _loadFromFirestore() async {
+    if (Platform.isLinux) return;
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) return;

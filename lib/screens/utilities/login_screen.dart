@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/app_config.dart';
+import 'dart:io' show Platform;
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -75,6 +76,10 @@ class _LoginScreenState extends State<LoginScreen>
   // ── Auth ───────────────────────────────────────────────────────────────────
 
   Future<void> _submit() async {
+    if (Platform.isLinux) {
+      setState(() => _error = 'Authentication is not available on Linux.');
+      return;
+    }
     final email = _emailCtrl.text.trim();
     final pass = _passCtrl.text.trim();
     if (email.isEmpty || pass.isEmpty) {
@@ -109,6 +114,10 @@ class _LoginScreenState extends State<LoginScreen>
   }
 
   Future<void> _resetPassword() async {
+    if (Platform.isLinux) {
+      setState(() => _error = 'Password reset is not available on Linux.');
+      return;
+    }
     final email = _emailCtrl.text.trim();
     if (email.isEmpty) {
       setState(() => _error = 'Enter your email to reset password.');

@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -20,8 +21,14 @@ class HabitTrackerPage extends StatefulWidget {
 
 class _HabitTrackerPageState extends State<HabitTrackerPage>
     with SingleTickerProviderStateMixin {
-  final _db = FirebaseFirestore.instance;
-  final _auth = FirebaseAuth.instance;
+  FirebaseFirestore? _db;
+  FirebaseAuth? _auth;
+
+  void _initFirebase() {
+    if (Platform.isLinux) return;
+    _db ??= FirebaseFirestore.instance;
+    _auth ??= FirebaseAuth.instance;
+  }
   final _habitCtrl = TextEditingController();
   List<Map<String, dynamic>> _habits = [];
   bool _loading = true;
@@ -42,7 +49,7 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
     '🍎'
   ];
 
-  String? get _uid => _auth.currentUser?.uid;
+  String? get _uid => _auth?.currentUser?.uid;
   int get _completedToday => _habits
       .where((h) => (h['completedOn'] as List<dynamic>?)?.contains(_todayKey) ?? false)
       .length;
@@ -66,6 +73,7 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
   @override
   void initState() {
     super.initState();
+    _initFirebase();
     unawaited(AppDB.instance.recordUsage('habit_tracker'));
     _fadeCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 400));
@@ -82,10 +90,11 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
   }
 
   Future<void> _loadHabits() async {
+    _initFirebase();
     setState(() => _loading = true);
     if (_uid != null) {
       try {
-        final doc = await _db.collection('habits').doc(_uid).get();
+        final doc = await _db!.collection('habits').doc(_uid).get();
         if (doc.exists) {
           final raw = doc.data()?['habits'] as String?;
           if (raw != null && raw.isNotEmpty) {
@@ -118,12 +127,13 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
   }
 
   Future<void> _saveHabits() async {
+    _initFirebase();
     final encoded = jsonEncode(_habits);
     final prefs = PrefsCache.instance;
     await prefs.setString('habits_data', encoded);
     if (_uid != null) {
       try {
-        await _db.collection('habits').doc(_uid).set({
+        await _db!.collection('habits').doc(_uid).set({
           'habits': encoded,
           'updatedAt': FieldValue.serverTimestamp(),
         });
@@ -134,6 +144,7 @@ class _HabitTrackerPageState extends State<HabitTrackerPage>
   }
 
   void _addHabit() {
+    _initFirebase();
     final name = _habitCtrl.text.trim();
     if (name.isEmpty) return;
     HapticFeedback.mediumImpact();

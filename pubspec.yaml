@@ -109,6 +109,8 @@ dependency_overrides:
     path: linux/stubs/local_auth
   permission_handler:
     path: linux/stubs/permission_handler
+  flutter_onnxruntime:
+    path: linux/stubs/flutter_onnxruntime
 
 dev_dependencies:
   flutter_test:

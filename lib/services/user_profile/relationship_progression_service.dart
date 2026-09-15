@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -17,10 +18,12 @@ class RelationshipProgressionService {
       RelationshipProgressionService._();
 
   RelationshipProgressionService._() {
-    try {
-      unawaited(_enqueue(() => _reloadForUser(FirebaseAuth.instance.currentUser)));
-    } catch (_) {
-      // Firebase not available (e.g. in tests) — run without auth sync
+    if (!Platform.isLinux) {
+      try {
+        unawaited(_enqueue(() => _reloadForUser(FirebaseAuth.instance.currentUser)));
+      } catch (_) {
+        // Firebase not available (e.g. in tests) — run without auth sync
+      }
     }
   }
 
@@ -92,6 +95,7 @@ class RelationshipProgressionService {
   RelationshipState get state => _state;
 
   Future<void> load() {
+    if (Platform.isLinux) return Future.value();
     return _enqueue(() => _reloadForUser(FirebaseAuth.instance.currentUser));
   }
 
@@ -193,7 +197,8 @@ class RelationshipProgressionService {
 
   Future<void> _saveCurrentState() async {
     final prefs = PrefsCache.instance;
-    await _writeLocalState(prefs, FirebaseAuth.instance.currentUser?.uid, _state);
+    final uid = Platform.isLinux ? null : FirebaseAuth.instance.currentUser?.uid;
+    await _writeLocalState(prefs, uid, _state);
 
     if (FirestoreService().isSignedIn) {
       await _pushState(_state);

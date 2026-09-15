@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -47,9 +48,13 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
     super.dispose();
   }
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  String get _uid {
+    if (Platform.isLinux) return 'anon';
+    return FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  }
 
   Future<void> _loadLastStory() async {
+    if (Platform.isLinux) return;
     try {
       final snap = await FirebaseFirestore.instance.collection('users').doc(_uid)
           .collection('storyChapters').orderBy('ts', descending: true).limit(1).get();
@@ -97,6 +102,7 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
   }
 
   Future<void> _saveStory() async {
+    if (Platform.isLinux) return;
     try {
       final data = {
         'title': _activeStarter!['title'],

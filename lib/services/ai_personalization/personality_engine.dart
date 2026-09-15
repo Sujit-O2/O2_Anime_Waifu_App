@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
@@ -202,6 +203,7 @@ class PersonalityEngine extends ChangeNotifier {
 
   // ── Firestore ─────────────────────────────────────────────────────────────
   DocumentReference<Map<String, dynamic>>? get _doc {
+    if (Platform.isLinux) return null;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return null;
     return FirebaseFirestore.instance.collection('users').doc(uid).collection('personality').doc('traits');

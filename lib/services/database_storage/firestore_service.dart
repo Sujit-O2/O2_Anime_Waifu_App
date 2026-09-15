@@ -67,15 +67,29 @@ class FirestoreService {
 
   // ── Helpers ───────────────────────────────────────────────────────────────
 
-  DocumentReference _doc(String collection) {
-    if (_isLinux || _db == null) {
-      return _NoOpDocumentReference();
-    }
+  DocumentReference? _doc(String collection) {
+    if (_isLinux || _db == null) return null;
     final uid = FirebaseAuth.instance.currentUser?.uid;
-    if (uid == null) {
-      return _NoOpDocumentReference();
-    }
+    if (uid == null) return null;
     return _db!.collection(collection).doc(uid);
+  }
+
+  Future<DocumentSnapshot?> _docGet(String collection) async {
+    final ref = _doc(collection);
+    if (ref == null) return null;
+    return ref.get();
+  }
+
+  Future<void> _docSet(String collection, Map<String, dynamic> data, {bool merge = false}) async {
+    final ref = _doc(collection);
+    if (ref == null) return;
+    await ref.set(data, merge ? SetOptions(merge: true) : null);
+  }
+
+  Future<void> _docDelete(String collection) async {
+    final ref = _doc(collection);
+    if (ref == null) return;
+    await ref.delete();
   }
 
   // Uses SecureEncryption for strong encryption
@@ -136,6 +150,10 @@ class FirestoreService {
     if (_isSaving) return;
     _isSaving = true;
     try {
+      if (Platform.isLinux) {
+        await LocalCacheService.saveMessages(messages, personaId: personaId);
+        return;
+      }
       await init();
       
       // Auto-authenticate if user is not signed in
@@ -160,7 +178,7 @@ class FirestoreService {
       final recentChunk = jsonMessages.length > chunkSize
           ? jsonMessages.sublist(jsonMessages.length - chunkSize)
           : jsonMessages;
-      await _doc(docName).set({
+      await _docSet(docName, {
         'updatedAt': FieldValue.serverTimestamp(),
         'messages': recentChunk,
         'totalMessages': jsonMessages.length,
@@ -177,16 +195,23 @@ class FirestoreService {
     await init();
     try {
       final docName = personaId != null ? 'chats_$personaId' : 'chats';
-      await _doc(docName).set({
+      await _docSet(docName, {
         'updatedAt': FieldValue.serverTimestamp(),
         'messages': FieldValue.arrayUnion([message.toJson()]),
-      }, SetOptions(merge: true));
+      }, merge: true);
     } catch (e) {
       AppLogger.debug('General', 'addMessage: $e');
     }
   }
 
   Future<List<ChatMessage>> loadChatHistory({String? personaId}) async {
+    if (Platform.isLinux) {
+      try {
+        return await LocalCacheService.loadMessages(personaId: personaId);
+      } catch (_) {
+        return [];
+      }
+    }
     await init();
     try {
       // Auto-authenticate if user is not signed in
@@ -203,8 +228,8 @@ class FirestoreService {
       }
       
       final docName = personaId != null ? 'chats_$personaId' : 'chats';
-      final snap = await _doc(docName).get();
-      if (snap.exists) {
+      final snap = await _docGet(docName);
+      if (snap != null && snap.exists) {
         final data = snap.data() as Map<String, dynamic>?;
         final msgs = data?['messages'] as List<dynamic>?;
         if (msgs != null) {
@@ -226,7 +251,7 @@ class FirestoreService {
     await init();
     try {
       final docName = personaId != null ? 'chats_$personaId' : 'chats';
-      await _doc(docName).delete();
+      await _docDelete(docName);
       // Also clear local cache to stay in sync
       await LocalCacheService.clear(personaId: personaId);
       AppLogger.debug('Firestore', 'Cleared chat history and local cache for $docName');
@@ -244,7 +269,7 @@ class FirestoreService {
     await init();
     try {
       // Delete cloud chat history for this persona
-      await _doc('chats_$personaId').delete();
+      await _docDelete('chats_$personaId');
       // Delete local cache for this persona
       try {
         final prefs = PrefsCache.instance;
@@ -264,10 +289,10 @@ class FirestoreService {
   Future<void> saveCustomPersona(Map<String, dynamic> persona) async {
     await init();
     try {
-      await _doc('custom_personas').set({
+      await _docSet('custom_personas', {
         'personas': FieldValue.arrayUnion([persona]),
         'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      }, merge: true);
     } catch (e) {
       AppLogger.debug('General', 'saveCustomPersona: $e');
     }
@@ -277,8 +302,8 @@ class FirestoreService {
   Future<List<Map<String, dynamic>>> loadCustomPersonas() async {
     await init();
     try {
-      final snap = await _doc('custom_personas').get();
-      if (snap.exists) {
+      final snap = await _docGet('custom_personas');
+      if (snap != null && snap.exists) {
         final data = snap.data() as Map<String, dynamic>?;
         final list = data?['personas'] as List<dynamic>?;
         if (list != null) {
@@ -299,7 +324,7 @@ class FirestoreService {
     try {
       final current = await loadCustomPersonas();
       final updated = current.where((p) => p['id'] != personaId).toList();
-      await _doc('custom_personas').set({
+      await _docSet('custom_personas', {
         'personas': updated,
         'updatedAt': FieldValue.serverTimestamp(),
       });
@@ -332,8 +357,8 @@ class FirestoreService {
       if (messages == null || messages.isEmpty) return;
 
       // Check if already migrated (target doc exists)
-      final targetSnap = await _doc('chats_$defaultPersonaId').get();
-      if (targetSnap.exists) {
+      final targetSnap = await _docGet('chats_$defaultPersonaId');
+      if (targetSnap != null && targetSnap.exists) {
         // Already migrated — delete legacy
         await _dbSafe
             .collection('chats')
@@ -343,7 +368,7 @@ class FirestoreService {
       }
 
       // Copy legacy messages to persona-specific doc
-      await _doc('chats_$defaultPersonaId').set({
+      await _docSet('chats_$defaultPersonaId', {
         'updatedAt': FieldValue.serverTimestamp(),
         'messages': messages,
         'totalMessages': messages.length,
@@ -383,8 +408,8 @@ class FirestoreService {
   Future<bool> hasPin() async {
     await init();
     try {
-      final snap = await _doc('vault').get();
-      if (snap.exists) {
+      final snap = await _docGet('vault');
+      if (snap != null && snap.exists) {
         final data = snap.data() as Map<String, dynamic>?;
         final pin = data?['pin'] as String?;
         return pin != null && pin.isNotEmpty;
@@ -399,10 +424,10 @@ class FirestoreService {
     await init();
     try {
       final encrypted = SecureEncryption.encryptData(pin, _encryptionPassword);
-      await _doc('vault').set({
+      await _docSet('vault', {
         'pin': encrypted,
         'pin_updated_at': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      }, merge: true);
       await _logAuditEvent(
           'pin_set', {'uid': FirebaseAuth.instance.currentUser?.uid});
     } catch (e) {
@@ -427,8 +452,8 @@ class FirestoreService {
 
     await init();
     try {
-      final snap = await _doc('vault').get();
-      if (snap.exists) {
+      final snap = await _docGet('vault');
+      if (snap != null && snap.exists) {
         final data = snap.data() as Map<String, dynamic>?;
         final stored = data?['pin'] as String?;
         if (stored == null || stored.isEmpty) {
@@ -468,8 +493,8 @@ class FirestoreService {
   Future<List<Map<String, String>>> getSecretNotes() async {
     await init();
     try {
-      final snap = await _doc('vault').get();
-      if (snap.exists) {
+      final snap = await _docGet('vault');
+      if (snap != null && snap.exists) {
         final data = snap.data() as Map<String, dynamic>?;
         final raw = data?['notes'] as String?;
         if (raw != null && raw.isNotEmpty) {
@@ -517,10 +542,10 @@ class FirestoreService {
         });
         final encrypted =
             SecureEncryption.encryptData(jsonEncode(notes), _encryptionPassword);
-        await _doc('vault').set({
+        await _docSet('vault', {
           'notes': encrypted,
           'notes_updated_at': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
+        }, merge: true);
         await _logAuditEvent(
             'secret_note_created', {'uid': FirebaseAuth.instance.currentUser?.uid});
       } catch (e) {
@@ -537,10 +562,10 @@ class FirestoreService {
         notes.removeWhere((n) => n['id'] == id);
         final encrypted =
             SecureEncryption.encryptData(jsonEncode(notes), _encryptionPassword);
-        await _doc('vault').set({
+        await _docSet('vault', {
           'notes': encrypted,
           'notes_updated_at': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
+        }, merge: true);
         await _logAuditEvent('secret_note_deleted',
             {'uid': FirebaseAuth.instance.currentUser?.uid, 'note_id': id});
       } catch (e) {
@@ -551,10 +576,10 @@ class FirestoreService {
 
   Future<void> clearSecretNotes() async {
     await init();
-    await _doc('vault').set({
+    await _docSet('vault', {
       'notes': '',
       'notes_updated_at': FieldValue.serverTimestamp(),
-    }, SetOptions(merge: true));
+    }, merge: true);
     await _logAuditEvent('secret_notes_cleared',
         {'uid': FirebaseAuth.instance.currentUser?.uid});
   }
@@ -566,8 +591,8 @@ class FirestoreService {
   Future<Map<String, dynamic>> loadProfile() async {
     await init();
     try {
-      final snap = await _doc('profiles').get();
-      if (snap.exists && snap.data() != null) {
+      final snap = await _docGet('profiles');
+      if (snap != null && snap.exists && snap.data() != null) {
         return snap.data() as Map<String, dynamic>;
       }
     } catch (e) {
@@ -578,18 +603,18 @@ class FirestoreService {
 
   Future<void> savePersona(String persona) async {
     await init();
-    await _doc('profiles').set({'persona': persona}, SetOptions(merge: true));
+    await _docSet('profiles', {'persona': persona}, merge: true);
   }
 
   Future<void> saveCustomRules(String rules) async {
     await init();
-    await _doc('profiles').set({'customRules': rules}, SetOptions(merge: true));
+    await _docSet('profiles', {'customRules': rules}, merge: true);
   }
 
   Future<void> saveWaifuPromptOverride(String prompt) async {
     await init();
-    await _doc('profiles')
-        .set({'promptOverride': prompt}, SetOptions(merge: true));
+    await _docSet('profiles',
+        {'promptOverride': prompt}, merge: true);
   }
 
   Future<String> loadCustomRules() async =>
@@ -605,8 +630,8 @@ class FirestoreService {
   Future<Map<String, dynamic>> loadAffection() async {
     await init();
     try {
-      final snap = await _doc('affection').get();
-      if (snap.exists && snap.data() != null) {
+      final snap = await _docGet('affection');
+      if (snap != null && snap.exists && snap.data() != null) {
         return snap.data() as Map<String, dynamic>;
       }
     } catch (e) {
@@ -634,7 +659,7 @@ class FirestoreService {
       };
       if (levelName != null) payload['levelName'] = levelName;
       if (levelProgress != null) payload['levelProgress'] = levelProgress;
-      await _doc('affection').set(payload, SetOptions(merge: true));
+      await _docSet('affection', payload, merge: true);
     } catch (e) {
       AppLogger.debug('General', 'saveAffection: $e');
     }
@@ -643,8 +668,8 @@ class FirestoreService {
   Future<Map<String, dynamic>> loadRelationshipProgression() async {
     await init();
     try {
-      final snap = await _doc('affection').get();
-      if (snap.exists && snap.data() != null) {
+      final snap = await _docGet('affection');
+      if (snap != null && snap.exists && snap.data() != null) {
         final data = snap.data() as Map<String, dynamic>;
         return <String, dynamic>{
           if (data.containsKey('trustScore')) 'trustScore': data['trustScore'],
@@ -676,7 +701,7 @@ class FirestoreService {
       if (relationshipStage != null) {
         payload['relationshipStage'] = relationshipStage;
       }
-      await _doc('affection').set(payload, SetOptions(merge: true));
+      await _docSet('affection', payload, merge: true);
     } catch (e) {
       AppLogger.debug('General', 'saveRelationshipProgression: $e');
     }
@@ -689,8 +714,8 @@ class FirestoreService {
   Future<Map<String, String>> loadMemoryFacts() async {
     await init();
     try {
-      final snap = await _doc('memory').get();
-      if (snap.exists) {
+      final snap = await _docGet('memory');
+      if (snap != null && snap.exists) {
         final data = snap.data() as Map<String, dynamic>?;
         final raw = data?['facts'] as String?;
         if (raw != null && raw.isNotEmpty) {
@@ -706,7 +731,7 @@ class FirestoreService {
   Future<void> saveMemoryFacts(Map<String, String> facts) async {
     await init();
     try {
-      await _doc('memory').set({
+      await _docSet('memory', {
         'facts': jsonEncode(facts),
         'updatedAt': FieldValue.serverTimestamp(),
       });
@@ -718,7 +743,7 @@ class FirestoreService {
   Future<void> clearMemoryFacts() async {
     await init();
     try {
-      await _doc('memory').delete();
+      await _docDelete('memory');
     } catch (e) {
       AppLogger.debug('General', 'clearMemoryFacts: $e');
     }
@@ -731,8 +756,8 @@ class FirestoreService {
   Future<Map<String, dynamic>> loadQuests() async {
     await init();
     try {
-      final snap = await _doc('quests').get();
-      if (snap.exists && snap.data() != null) {
+      final snap = await _docGet('quests');
+      if (snap != null && snap.exists && snap.data() != null) {
         return snap.data() as Map<String, dynamic>;
       }
     } catch (e) {
@@ -745,10 +770,10 @@ class FirestoreService {
       List<Map<String, dynamic>> quests, String dateStr) async {
     await init();
     try {
-      await _doc('quests').set({
+      await _docSet('quests', {
         'dailyQuests': jsonEncode(quests),
         'lastQuestDate': dateStr,
-      }, SetOptions(merge: true));
+      }, merge: true);
     } catch (e) {
       AppLogger.debug('General', 'saveDailyQuests: $e');
     }
@@ -757,9 +782,9 @@ class FirestoreService {
   Future<void> saveCustomQuests(List<Map<String, dynamic>> quests) async {
     await init();
     try {
-      await _doc('quests').set({
+      await _docSet('quests', {
         'customQuests': jsonEncode(quests),
-      }, SetOptions(merge: true));
+      }, merge: true);
     } catch (e) {
       AppLogger.debug('General', 'saveCustomQuests: $e');
     }
@@ -772,8 +797,8 @@ class FirestoreService {
   Future<List<Map<String, String>>> loadMoodEntries() async {
     await init();
     try {
-      final snap = await _doc('mood').get();
-      if (snap.exists) {
+      final snap = await _docGet('mood');
+      if (snap != null && snap.exists) {
         final data = snap.data() as Map<String, dynamic>?;
         final raw = data?['entries'] as String?;
         if (raw != null && raw.isNotEmpty) {
@@ -790,7 +815,7 @@ class FirestoreService {
   Future<void> saveMoodEntries(List<Map<String, String>> entries) async {
     await init();
     try {
-      await _doc('mood').set({
+      await _docSet('mood', {
         'entries': jsonEncode(entries),
         'updatedAt': FieldValue.serverTimestamp(),
       });
@@ -802,7 +827,7 @@ class FirestoreService {
   Future<void> clearMoodEntries() async {
     await init();
     try {
-      await _doc('mood').delete();
+      await _docDelete('mood');
     } catch (e) {
       AppLogger.debug('General', 'clearMoodEntries: $e');
     }
@@ -815,8 +840,8 @@ class FirestoreService {
   Future<Map<String, dynamic>> loadSettings() async {
     await init();
     try {
-      final snap = await _doc('settings').get();
-      if (snap.exists && snap.data() != null) {
+      final snap = await _docGet('settings');
+      if (snap != null && snap.exists && snap.data() != null) {
         return snap.data() as Map<String, dynamic>;
       }
     } catch (e) {
@@ -828,10 +853,10 @@ class FirestoreService {
   Future<void> saveSettings(Map<String, dynamic> settings) async {
     await init();
     try {
-      await _doc('settings').set({
+      await _docSet('settings', {
         ...settings,
         'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      }, merge: true);
     } catch (e) {
       AppLogger.debug('General', 'saveSettings: $e');
     }
@@ -840,10 +865,10 @@ class FirestoreService {
   Future<void> saveSetting(String key, dynamic value) async {
     await init();
     try {
-      await _doc('settings').set({
+      await _docSet('settings', {
         key: value,
         'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      }, merge: true);
     } catch (e) {
       AppLogger.debug('General', 'saveSetting $key: $e');
     }
@@ -856,8 +881,8 @@ class FirestoreService {
   Future<Map<String, dynamic>> loadAlarm() async {
     await init();
     try {
-      final snap = await _doc('alarm').get();
-      if (snap.exists && snap.data() != null) {
+      final snap = await _docGet('alarm');
+      if (snap != null && snap.exists && snap.data() != null) {
         return snap.data() as Map<String, dynamic>;
       }
     } catch (e) {
@@ -869,7 +894,7 @@ class FirestoreService {
   Future<void> saveAlarm(Map<String, dynamic> alarmData) async {
     await init();
     try {
-      await _doc('alarm').set({
+      await _docSet('alarm', {
         ...alarmData,
         'updatedAt': FieldValue.serverTimestamp(),
       });
@@ -885,8 +910,8 @@ class FirestoreService {
   Future<Map<String, dynamic>> loadScores() async {
     await init();
     try {
-      final snap = await _doc('scores').get();
-      if (snap.exists && snap.data() != null) {
+      final snap = await _docGet('scores');
+      if (snap != null && snap.exists && snap.data() != null) {
         return snap.data() as Map<String, dynamic>;
       }
     } catch (e) {
@@ -901,11 +926,11 @@ class FirestoreService {
       final current = await loadScores();
       final currentBest = (current[game] as int?) ?? 0;
       if (score > currentBest) {
-        await _doc('scores').set({
+        await _docSet('scores', {
           game: score,
           '${game}_date': DateTime.now().toIso8601String(),
           'updatedAt': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
+        }, merge: true);
       }
     } catch (e) {
       AppLogger.debug('General', 'saveScore: $e');
@@ -919,8 +944,8 @@ class FirestoreService {
   Future<List<String>> loadAchievements() async {
     await init();
     try {
-      final snap = await _doc('achievements').get();
-      if (snap.exists) {
+      final snap = await _docGet('achievements');
+      if (snap != null && snap.exists) {
         final data = snap.data() as Map<String, dynamic>?;
         final list = data?['badges'] as List<dynamic>?;
         return list?.cast<String>() ?? [];
@@ -936,10 +961,10 @@ class FirestoreService {
     try {
       final existing = await loadAchievements();
       if (existing.contains(badge)) return false; // already unlocked
-      await _doc('achievements').set({
+      await _docSet('achievements', {
         'badges': FieldValue.arrayUnion([badge]),
         'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+      }, merge: true);
       return true; // newly unlocked
     } catch (e) {
       AppLogger.debug('General', 'unlockAchievement: $e');
@@ -964,7 +989,7 @@ class FirestoreService {
     if (photoUrl != null) map['photoUrl'] = photoUrl;
     if (anniversaryDate != null) map['anniversaryDate'] = anniversaryDate;
     try {
-      await _doc('profiles').set(map, SetOptions(merge: true));
+      await _docSet('profiles', map, merge: true);
     } catch (e) {
       AppLogger.debug('General', 'saveUserProfile: $e');
     }
@@ -1276,10 +1301,4 @@ class FirestoreService {
       return '{"error": "$e"}';
     }
   }
-}
-
-  // ignore: subtype_of_sealed_class
-class _NoOpDocumentReference implements DocumentReference {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => Future.value();
 }

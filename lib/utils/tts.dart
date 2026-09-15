@@ -14,7 +14,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:http/http.dart' as http;
 
 class TtsService {
-  final AudioPlayer _player = AudioPlayer();
+  AudioPlayer? _player;
   final FlutterTts _flutterTts = FlutterTts();
   StreamSubscription? _playerCompleteSub;
   double _speedMultiplier = 1.0;
@@ -92,10 +92,16 @@ class TtsService {
     }
   }
 
+  AudioPlayer? get _p => _player;
+  AudioPlayer get _safePlayer => _player ??= AudioPlayer();
+
   TtsService() {
-    _playerCompleteSub = _player.onPlayerComplete.listen((_) {
-      _notifyComplete(_playerSessionId);
-    });
+    if (!Platform.isLinux) {
+      _player = AudioPlayer();
+      _playerCompleteSub = _player!.onPlayerComplete.listen((_) {
+        _notifyComplete(_playerSessionId);
+      });
+    }
 
     _flutterTts.awaitSpeakCompletion(true);
     _flutterTts.setCompletionHandler(() {
@@ -235,15 +241,15 @@ class TtsService {
 
       _playerSessionId = sessionId;
       _fallbackSessionId = 0;
-      await _player.stop();
+      await _p?.stop();
       // #287: small yield so the stop() command is fully flushed before we
       // swap the source and call play(). Without it some audio backends
       // (audioplayers on Android) drop the new BytesSource or glitch.
       await Future.delayed(const Duration(milliseconds: 100));
       if (_speedMultiplier != 1.0) {
-        await _player.setPlaybackRate(_speedMultiplier);
+        await _p?.setPlaybackRate(_speedMultiplier);
       }
-      await _player.play(BytesSource(audioBytes));
+      await _p?.play(BytesSource(audioBytes));
     } catch (e) {
       AppLogger.error('TTS', 'speak error', e);
 
@@ -293,7 +299,7 @@ class TtsService {
     _fallbackSessionId = 0;
 
     try {
-      await _player.stop();
+      await _p?.stop();
     } catch (e) {
       AppLogger.error('TTS', 'Player stop error', e);
     }
@@ -419,7 +425,7 @@ class TtsService {
     await _playerCompleteSub?.cancel();
     _playerCompleteSub = null;
     try {
-      await _player.dispose();
+      await _p?.dispose();
     } catch (e) {
       AppLogger.error('TTS', 'Player dispose error', e);
     }

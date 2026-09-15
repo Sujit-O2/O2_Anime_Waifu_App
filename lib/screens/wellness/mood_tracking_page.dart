@@ -2,6 +2,7 @@
 // This file (mood_tracking_page.dart) is kept for backward compatibility only.
 // New code should use MoodTrackerPage from mood_tracker_page.dart. This file
 // will be removed in a future cleanup. See also: mood_tracker_page.dart.
+import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -32,9 +33,14 @@ class _MoodTrackingPageState extends State<MoodTrackingPage> {
 
   final _thoughts = TextEditingController();
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? 'anon';
-  CollectionReference get _col =>
-      FirebaseFirestore.instance.collection('users').doc(_uid).collection('moodEntries');
+  String get _uid {
+    if (Platform.isLinux) return 'anon';
+    return FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  }
+  CollectionReference? get _col {
+    if (Platform.isLinux) return null;
+    return FirebaseFirestore.instance.collection('users').doc(_uid).collection('moodEntries');
+  }
 
   @override
   void initState() {
@@ -50,7 +56,9 @@ class _MoodTrackingPageState extends State<MoodTrackingPage> {
 
   Future<void> _load() async {
     try {
-      final snap = await _col.orderBy('date', descending: true).limit(30).get();
+      final col = _col;
+      if (col == null) { if (mounted) setState(() => _loading = false); return; }
+      final snap = await col.orderBy('date', descending: true).limit(30).get();
       if (mounted) {
         setState(() {
           _entries = snap.docs.map((d) {
@@ -75,7 +83,9 @@ class _MoodTrackingPageState extends State<MoodTrackingPage> {
 
   Future<void> _logMood() async {
     if (_selectedMood < 0) return;
-    final doc = _col.doc();
+    final col = _col;
+    if (col == null) return;
+    final doc = col.doc();
     final entry = _MoodEntry(
       id: doc.id,
       date: DateTime.now(),
@@ -114,7 +124,9 @@ class _MoodTrackingPageState extends State<MoodTrackingPage> {
   Future<void> _deleteEntry(String id, int index) async {
     setState(() => _entries.removeAt(index));
     try {
-      await _col.doc(id).delete();
+      final col = _col;
+      if (col == null) return;
+      await col.doc(id).delete();
     } catch (e) {
       if (kDebugMode) debugPrint('[MoodTracker] _deleteEntry failed: $e');
     }

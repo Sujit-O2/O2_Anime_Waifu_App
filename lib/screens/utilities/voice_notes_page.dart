@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -38,15 +39,23 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
     super.dispose();
   }
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? 'anon';
-  CollectionReference get _col => FirebaseFirestore.instance
-      .collection('users')
-      .doc(_uid)
-      .collection('voiceNotes');
+  String get _uid {
+    if (Platform.isLinux) return 'anon';
+    return FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  }
+  CollectionReference? get _col {
+    if (Platform.isLinux) return null;
+    return FirebaseFirestore.instance
+        .collection('users')
+        .doc(_uid)
+        .collection('voiceNotes');
+  }
 
   Future<void> _loadNotes() async {
     try {
-      final snap = await _col.orderBy('ts', descending: true).get();
+      final col = _col;
+      if (col == null) { if (mounted) setState(() => _loading = false); return; }
+      final snap = await col.orderBy('ts', descending: true).get();
       if (mounted) {
         setState(() {
           _notes = snap.docs
@@ -70,8 +79,10 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
     final title = _titleCtrl.text.trim();
     final content = _contentCtrl.text.trim();
     if (title.isEmpty || content.isEmpty) return;
+    final col = _col;
+    if (col == null) return;
     HapticFeedback.lightImpact();
-    final doc = _col.doc();
+    final doc = col.doc();
     final note = {
       'id': doc.id,
       'title': title,
@@ -98,7 +109,10 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
   Future<void> _deleteNote(int i) async {
     final note = _notes[i];
     setState(() => _notes.removeAt(i));
-    try {          await _col.doc(note['id']?.toString() ?? '').delete();
+    try {
+      final col = _col;
+      if (col == null) return;
+          await col.doc(note['id']?.toString() ?? '').delete();
         } catch (e) {
           if (kDebugMode) debugPrint('[VoiceNotes] Delete failed: $e');
         }

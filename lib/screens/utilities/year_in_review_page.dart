@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -30,6 +31,7 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
   }
 
   Future<void> _load() async {
+    if (Platform.isLinux) { if (mounted) setState(() => _loading = false); return; }
     final aff = AffectionService.instance;
     _totalXP = aff.points;
     _currentStreak = aff.streakDays;

@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'dart:async' show unawaited;
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
@@ -42,9 +43,13 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage> with SingleTi
     super.dispose();
   }
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  String get _uid {
+    if (Platform.isLinux) return 'anon';
+    return FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  }
 
   Future<void> _loadStats() async {
+    if (Platform.isLinux) return;
     try {
       final snap = await FirebaseFirestore.instance.collection('users').doc(_uid).collection('twentyQStats').doc('record').get();
       if (snap.exists && mounted) {
@@ -59,6 +64,7 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage> with SingleTi
   }
 
   Future<void> _saveStats() async {
+    if (Platform.isLinux) return;
     try {
       await FirebaseFirestore.instance.collection('users').doc(_uid).collection('twentyQStats').doc('record')
           .set({'wins': _wins, 'zerotwoWins': _zerotwoWins, 'updatedAt': FieldValue.serverTimestamp()});

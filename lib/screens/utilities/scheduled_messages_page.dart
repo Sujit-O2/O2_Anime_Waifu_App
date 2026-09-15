@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -68,6 +69,7 @@ class _ScheduledMessagesPageState extends State<ScheduledMessagesPage> {
   }
 
   Future<void> _load() async {
+    if (Platform.isLinux) { setState(() => _loading = false); return; }
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       setState(() => _loading = false);
@@ -92,6 +94,7 @@ class _ScheduledMessagesPageState extends State<ScheduledMessagesPage> {
   }
 
   Future<void> _save() async {
+    if (Platform.isLinux) return;
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
     await FirebaseFirestore.instance

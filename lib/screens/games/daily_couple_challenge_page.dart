@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -67,9 +68,10 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
     super.dispose();
   }
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  String get _uid => Platform.isLinux ? 'anon' : (FirebaseAuth.instance.currentUser?.uid ?? 'anon');
 
   Future<void> _loadStatus() async {
+    if (Platform.isLinux) return;
     try {
       final snap = await FirebaseFirestore.instance
           .collection('users')
@@ -93,6 +95,7 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
 
   Future<void> _markComplete() async {
     if (_completed) return;
+    if (Platform.isLinux) return;
     HapticFeedback.heavyImpact();
     _bounceCtrl.forward(from: 0);
     final today = DateTime.now().toIso8601String().substring(0, 10);

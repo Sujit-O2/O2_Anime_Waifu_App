@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'dart:async' show unawaited;
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
@@ -46,6 +47,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
   }
 
   Future<void> _syncToCloud() async {
+    if (Platform.isLinux) return;
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       _snack('Please log in first.');
@@ -125,6 +127,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
   }
 
   Future<void> _restoreFromCloud() async {
+    if (Platform.isLinux) return;
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       _snack('Please log in first.');

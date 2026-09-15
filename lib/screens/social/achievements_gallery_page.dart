@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/games_gamification/achievements_service.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
@@ -26,6 +27,7 @@ class _AchievementsGalleryPageState extends State<AchievementsGalleryPage> {
   }
 
   Future<void> _syncToCloud() async {
+    if (Platform.isLinux) return;
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       return;

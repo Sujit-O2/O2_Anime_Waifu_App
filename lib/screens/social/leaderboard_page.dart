@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:anime_waifu/widgets/o2_error_screen.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
@@ -23,7 +24,7 @@ class _LeaderboardPageState extends State<LeaderboardPage>
   List<Map<String, dynamic>> _streakBoard = <Map<String, dynamic>>[];
   bool _loading = true;
   String? _errorMessage;
-  final String _myUid = FirebaseAuth.instance.currentUser?.uid ?? '';
+  final String _myUid = Platform.isLinux ? '' : (FirebaseAuth.instance.currentUser?.uid ?? '');
 
   int get _myXpRank => _xpBoard.indexWhere((item) => item['uid'] == _myUid) + 1;
 
@@ -42,6 +43,7 @@ class _LeaderboardPageState extends State<LeaderboardPage>
   }
 
   Future<void> _publishMyScore() async {
+    if (Platform.isLinux) return;
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       return;
@@ -67,6 +69,10 @@ class _LeaderboardPageState extends State<LeaderboardPage>
   }
 
   Future<void> _load() async {
+    if (Platform.isLinux) {
+      if (mounted) setState(() => _loading = false);
+      return;
+    }
     try {
       final ref = FirebaseFirestore.instance.collection('leaderboard');
       final [xp, affection, streak] = await Future.wait([

@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
@@ -9,7 +11,7 @@ class AuditLoggingService {
   factory AuditLoggingService() => _instance;
   AuditLoggingService._internal();
 
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  FirebaseFirestore? _db;
 
   // Event types (for standardization)
   static const String eventUserLogin = 'user_login';
@@ -41,11 +43,13 @@ class AuditLoggingService {
     String severity = severityMedium,
     Map<String, dynamic>? metadata,
   }) async {
-    try {
-      final uid = FirebaseAuth.instance.currentUser?.uid;
-      if (uid == null) return;
+      if (Platform.isLinux) return;
+      try {
+        final uid = FirebaseAuth.instance.currentUser?.uid;
+        if (uid == null) return;
+        _db ??= FirebaseFirestore.instance;
 
-      final log = {
+        final log = {
         'uid': uid,
         'event': event,
         'description': description ?? '',
@@ -57,7 +61,7 @@ class AuditLoggingService {
         'metadata': ?metadata,
       };
 
-      await _db.collection('audit_logs').add(log);
+      await _db!.collection('audit_logs').add(log);
       if (kDebugMode) debugPrint('[AuditLog] $event (severity: $severity)');
     } catch (e) {
       if (kDebugMode) debugPrint('[AuditLog] Error logging event: $e');
@@ -108,8 +112,10 @@ class AuditLoggingService {
     String? eventType,
     int limit = 100,
   }) async {
+    if (Platform.isLinux) return [];
     try {
-      Query query = _db.collection('audit_logs').where('uid', isEqualTo: uid);
+      _db ??= FirebaseFirestore.instance;
+      Query query = _db!.collection('audit_logs').where('uid', isEqualTo: uid);
 
       if (from != null) {
         query = query.where('timestamp', isGreaterThanOrEqualTo: from);
@@ -173,9 +179,11 @@ class AuditLoggingService {
   Future<int> purgeOldLogs({
     int daysToKeep = 90,
   }) async {
+    if (Platform.isLinux) return 0;
     try {
+      _db ??= FirebaseFirestore.instance;
       final cutoffDate = DateTime.now().subtract(Duration(days: daysToKeep));
-      final query = _db
+      final query = _db!
           .collection('audit_logs')
           .where('timestamp', isLessThan: cutoffDate)
           .limit(500); // Batch delete to avoid timeouts
@@ -221,8 +229,10 @@ class AuditLoggingService {
     required String reason,
     Map<String, dynamic>? details,
   }) async {
+    if (Platform.isLinux) return;
     try {
-      await _db.collection('security_alerts').add({
+      _db ??= FirebaseFirestore.instance;
+      await _db!.collection('security_alerts').add({
         'uid': uid,
         'reason': reason,
         'details': details,

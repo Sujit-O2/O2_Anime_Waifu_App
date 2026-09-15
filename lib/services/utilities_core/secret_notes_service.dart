@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -16,6 +18,7 @@ class SecretNotesService {
       FirestoreService().verifyPin(pin);
 
   static Future<void> clearPin() async {
+    if (Platform.isLinux) return;
     try {
       await FirebaseFirestore.instance
           .collection('vault')

@@ -268,6 +268,7 @@ Future<Map<String, dynamic>> _collectDeviceStateRaw() async {
 }
 
 Future<List<Map<String, dynamic>>> _fetchInstalledApps() async {
+  if (Platform.isLinux) return <Map<String, dynamic>>[];
   try {
     final dynamic result = await _kChannel.invokeMethod<dynamic>('getInstalledApplications');
     if (result is List) {
@@ -283,6 +284,14 @@ Future<List<Map<String, dynamic>>> _fetchInstalledApps() async {
 }
 
 Future<Map<String, dynamic>> _fetchStorageInfo() async {
+  if (Platform.isLinux) {
+    return <String, dynamic>{
+      'totalBytes': 0,
+      'availableBytes': 0,
+      'usedBytes': 0,
+      'source': 'linux-unsupported',
+    };
+  }
   try {
     final dynamic result = await _kChannel.invokeMethod<dynamic>('getStorageInfo');
     if (result is Map) return result.cast<String, dynamic>();
@@ -310,6 +319,16 @@ Future<Map<String, dynamic>> _fetchStorageInfo() async {
 }
 
 Future<Map<String, dynamic>> _fetchMediaInfo() async {
+  if (Platform.isLinux) {
+    return <String, dynamic>{
+      'fileCount': 0,
+      'totalSizeBytes': 0,
+      'images': 0,
+      'videos': 0,
+      'audio': 0,
+      'source': 'linux-unsupported',
+    };
+  }
   try {
     final dynamic result = await _kChannel.invokeMethod<dynamic>('getMediaStoreInfo');
     if (result is Map) return result.cast<String, dynamic>();
@@ -325,6 +344,7 @@ Future<Map<String, dynamic>> _fetchMediaInfo() async {
 }
 
 Future<Map<String, dynamic>> _fetchPermsInfo(List<Map<String, dynamic>> apps) async {
+  if (Platform.isLinux) return <String, dynamic>{};
   try {
     final List<String> pkgs = apps.map((m) => m['package'].toString()).toList();
     final dynamic result = await _kChannel.invokeMethod<dynamic>(
@@ -453,6 +473,10 @@ class PhoneTimeMachine {
   /// * initialises & schedules WorkManager for the 02:00 daily tick.
   Future<void> init() async {
     if (_initialized || _disposed) return;
+    if (Platform.isLinux) {
+      _initialized = true;
+      return;
+    }
     try {
       // PrefsCache — mirrors pattern in utilities_core/* (e.g. CrashReportingService).
       try {
@@ -850,6 +874,7 @@ class PhoneTimeMachine {
 
   /// Cancels the daily schedule.
   Future<void> cancelSchedule() async {
+    if (Platform.isLinux) return;
     try {
       await Workmanager().cancelByUniqueName(_kTimeMachineUniqueName);
       if (kDebugMode) debugPrint('[PhoneTimeMachine] schedule cancelled');
@@ -859,6 +884,7 @@ class PhoneTimeMachine {
   }
 
   Future<void> _scheduleDaily2am() async {
+    if (Platform.isLinux) return;
     try {
       await Workmanager().cancelByUniqueName(_kTimeMachineUniqueName);
       final Duration initialDelay = _durationUntilNext2am();

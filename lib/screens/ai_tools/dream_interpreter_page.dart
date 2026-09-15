@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -32,9 +33,10 @@ class _DreamInterpreterPageState extends State<DreamInterpreterPage> {
     super.dispose();
   }
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  String get _uid => Platform.isLinux ? 'anon' : (FirebaseAuth.instance.currentUser?.uid ?? 'anon');
 
   Future<void> _loadHistory() async {
+    if (Platform.isLinux) return;
     try {
       final snap = await FirebaseFirestore.instance
           .collection('users')
@@ -70,11 +72,13 @@ class _DreamInterpreterPageState extends State<DreamInterpreterPage> {
         {'role': 'user', 'content': prompt}
       ]);
       final entry = {'dream': dream, 'interpretation': result};
-      await FirebaseFirestore.instance
-          .collection('users')
-          .doc(_uid)
-          .collection('dreamInterpretations')
-          .add({...entry, 'ts': FieldValue.serverTimestamp()});
+      if (!Platform.isLinux) {
+        await FirebaseFirestore.instance
+            .collection('users')
+            .doc(_uid)
+            .collection('dreamInterpretations')
+            .add({...entry, 'ts': FieldValue.serverTimestamp()});
+      }
       if (!mounted) return;
       setState(() {
         _history.insert(0, entry);

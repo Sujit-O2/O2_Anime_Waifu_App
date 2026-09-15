@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
@@ -38,6 +39,21 @@ class _AdminPanelPageState extends State<AdminPanelPage>
   }
 
   Future<void> _loadDashboard() async {
+    if (Platform.isLinux) {
+      if (mounted) {
+        setState(() {
+          _systemHealth = {
+            'status': 'online',
+            'databaseStatus': 'N/A (Linux)',
+            'apiStatus': 'N/A (Linux)',
+            'cacheStatus': 'N/A (Linux)',
+            'checkedAt': DateTime.now().toIso8601String(),
+          };
+          _loading = false;
+        });
+      }
+      return;
+    }
     try {
       String status = 'online';
       String dbStatus = 'OK';

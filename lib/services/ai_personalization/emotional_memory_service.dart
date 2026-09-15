@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'package:anime_waifu/core/storage_migration.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -23,6 +24,7 @@ class EmotionalMemoryService {
   Completer<void>? _pruneCompleter;
 
   CollectionReference<Map<String, dynamic>>? get _col {
+    if (Platform.isLinux) return null;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return null;
     return FirebaseFirestore.instance

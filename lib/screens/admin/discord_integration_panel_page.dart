@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
@@ -29,7 +30,10 @@ class _DiscordIntegrationPanelPageState
   bool _hadLoadError = false;
 
   /// Current signed-in user id (falls back to `anon` when not authenticated).
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  String get _uid {
+    if (Platform.isLinux) return 'anon';
+    return FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  }
 
   @override
   void initState() {

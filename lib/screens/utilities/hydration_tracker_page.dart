@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -20,8 +21,14 @@ class HydrationTrackerPage extends StatefulWidget {
 
 class _HydrationTrackerPageState extends State<HydrationTrackerPage>
     with SingleTickerProviderStateMixin {
-  final _db = FirebaseFirestore.instance;
-  final _auth = FirebaseAuth.instance;
+  FirebaseFirestore? _db;
+  FirebaseAuth? _auth;
+
+  void _initFirebase() {
+    if (Platform.isLinux) return;
+    _db ??= FirebaseFirestore.instance;
+    _auth ??= FirebaseAuth.instance;
+  }
   late AnimationController _fillCtrl;
   late Animation<double> _fillAnim;
   int _todayGlasses = 0;
@@ -31,13 +38,14 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
   List<Map<String, dynamic>> _weeklyLog = [];
   bool _loading = true;
   bool _reminderEnabled = false;
-  String? get _uid => _auth.currentUser?.uid;
+  String? get _uid => _auth?.currentUser?.uid;
 
   static const double _glassMl = 250;
 
   @override
   void initState() {
     super.initState();
+    _initFirebase();
     unawaited(AppDB.instance.recordUsage('hydration_tracker'));
     _fillCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 600));
@@ -58,13 +66,14 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
   }
 
   Future<void> _load() async {
+    _initFirebase();
     setState(() => _loading = true);
     _reminderEnabled = ReminderService.instance.hydrationEnabled;
 
     // Try Firestore first
     if (_uid != null) {
       try {
-        final doc = await _db.collection('hydration').doc(_uid).get();
+        final doc = await _db!.collection('hydration').doc(_uid).get();
         if (doc.exists) {
           final data = doc.data();
           if (data != null) {
@@ -121,6 +130,7 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
   }
 
   Future<void> _sync() async {
+    _initFirebase();
     // Save locally
     final p = PrefsCache.instance;
     final tk = _todayKey();
@@ -133,7 +143,7 @@ class _HydrationTrackerPageState extends State<HydrationTrackerPage>
     // Sync to Firestore
     if (_uid != null) {
       try {
-        await _db.collection('hydration').doc(_uid).set({
+        await _db!.collection('hydration').doc(_uid).set({
           'todayGlasses': _todayGlasses,
           'todayKey': _todayKey(),
           'goalGlasses': _goalGlasses,

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show Platform;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -26,6 +27,7 @@ class AchievementSystemManager {
   final Map<String, int> _achievementProgress = {};
 
   Future<void> initialize() async {
+    if (Platform.isLinux) return;
     try {
       _prefs = PrefsCache.instance;
       _db = FirebaseFirestore.instance;

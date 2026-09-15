@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -19,16 +20,23 @@ class DreamJournalPage extends StatefulWidget {
 
 class _DreamJournalPageState extends State<DreamJournalPage>
     with SingleTickerProviderStateMixin {
-  final _db = FirebaseFirestore.instance;
-  final _auth = FirebaseAuth.instance;
+  FirebaseFirestore? _db;
+  FirebaseAuth? _auth;
+
+  void _initFirebase() {
+    if (Platform.isLinux) return;
+    _db ??= FirebaseFirestore.instance;
+    _auth ??= FirebaseAuth.instance;
+  }
   List<Map<String, dynamic>> _entries = [];
   bool _loading = true;
   late AnimationController _fadeCtrl;
-  String? get _uid => _auth.currentUser?.uid;
+  String? get _uid => _auth?.currentUser?.uid;
 
   @override
   void initState() {
     super.initState();
+    _initFirebase();
     unawaited(AppDB.instance.recordUsage('dream_journal'));
     _fadeCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 400));
@@ -42,10 +50,11 @@ class _DreamJournalPageState extends State<DreamJournalPage>
   }
 
   Future<void> _load() async {
+    _initFirebase();
     setState(() => _loading = true);
     if (_uid != null) {
       try {
-        final doc = await _db.collection('dreams').doc(_uid).get();
+        final doc = await _db!.collection('dreams').doc(_uid).get();
         if (doc.exists) {
           final raw = doc.data()?['entries'] as String?;
           if (raw != null && raw.isNotEmpty) {
@@ -78,12 +87,13 @@ class _DreamJournalPageState extends State<DreamJournalPage>
   }
 
   Future<void> _sync() async {
+    _initFirebase();
     final encoded = jsonEncode(_entries);
     final p = PrefsCache.instance;
     await p.setString('dreams', encoded);
     if (_uid != null) {
       try {
-        await _db.collection('dreams').doc(_uid).set(
+        await _db!.collection('dreams').doc(_uid).set(
             {'entries': encoded, 'updatedAt': FieldValue.serverTimestamp()});
       } catch (e) {
         if (kDebugMode) debugPrint('[DreamJournal] Firestore sync failed: $e');

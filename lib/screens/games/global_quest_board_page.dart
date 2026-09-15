@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -28,6 +29,10 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
   }
 
   Future<void> _load() async {
+    if (Platform.isLinux) {
+      if (mounted) setState(() => _loading = false);
+      return;
+    }
     try {
       final prefs = PrefsCache.instance;
       _completedIds = prefs.getStringList('global_quests_done') ?? [];
@@ -67,6 +72,7 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
   }
 
   Future<void> _seedDefaultQuests() async {
+    if (Platform.isLinux) return;
     final now = FieldValue.serverTimestamp();
     final quests = [
       {
@@ -134,6 +140,7 @@ class _GlobalQuestBoardPageState extends State<GlobalQuestBoardPage> {
   }
 
   Future<void> _complete(Map<String, dynamic> quest) async {
+    if (Platform.isLinux) return;
     final id = quest['docId']?.toString() ?? '';
     if (_completedIds.contains(id)) return;
 

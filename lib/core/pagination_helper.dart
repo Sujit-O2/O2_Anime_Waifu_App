@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/error_handler.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -23,7 +25,7 @@ class PaginationHelper<T> {
     required this.converter,
     FirebaseFirestore? firestore,
     int pageSize = AppLimits.pageSize,
-  })  : firestore = firestore ?? FirebaseFirestore.instance,
+  })  : firestore = firestore ?? (Platform.isLinux ? throw UnsupportedError('FirebaseFirestore not available on Linux') : FirebaseFirestore.instance),
         _pageSize = pageSize;
 
   /// Get first page of results

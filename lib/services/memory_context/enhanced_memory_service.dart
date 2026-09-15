@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show Platform;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
@@ -14,6 +15,7 @@ class EnhancedMemoryService {
   static const int _maxFacts = 30;
 
   CollectionReference<Map<String, dynamic>>? get _col {
+    if (Platform.isLinux) return null;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return null;
     return FirebaseFirestore.instance

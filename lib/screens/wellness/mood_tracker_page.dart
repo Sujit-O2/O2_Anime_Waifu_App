@@ -1,5 +1,6 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'dart:io' show Platform;
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -21,8 +22,14 @@ class MoodTrackerPage extends StatefulWidget {
 
 class _MoodTrackerPageState extends State<MoodTrackerPage>
     with SingleTickerProviderStateMixin {
-  final _db = FirebaseFirestore.instance;
-  final _auth = FirebaseAuth.instance;
+  FirebaseFirestore? _db;
+  FirebaseAuth? _auth;
+
+  void _initFirebase() {
+    if (Platform.isLinux) return;
+    _db ??= FirebaseFirestore.instance;
+    _auth ??= FirebaseAuth.instance;
+  }
   final _noteCtrl = TextEditingController();
   List<Map<String, dynamic>> _entries = [];
   bool _loading = true;
@@ -39,7 +46,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
     {'emoji': '😴', 'label': 'Tired', 'color': 0xFF9C27B0},
   ];
 
-  String? get _uid => _auth.currentUser?.uid;
+  String? get _uid => _auth?.currentUser?.uid;
   int get _weeklyEntries => _entries.where((entry) {
         final time = entry['time'] as int? ?? 0;
         return DateTime.now()
@@ -54,6 +61,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
   @override
   void initState() {
     super.initState();
+    _initFirebase();
     unawaited(AppDB.instance.recordUsage('mood_tracker'));
     _fadeCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 400));
@@ -68,11 +76,13 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
   }
 
   Future<void> _loadEntries() async {
+    _initFirebase();
+    if (_db == null) { setState(() => _loading = false); return; }
     setState(() => _loading = true);
     // Try Firestore first (500ms timeout to keep UI fast offline)
     if (_uid != null) {
       try {
-        final doc = await _db.collection('mood').doc(_uid).get().timeout(const Duration(milliseconds: 1200));
+        final doc = await _db!.collection('mood').doc(_uid).get().timeout(const Duration(milliseconds: 1200));
         if (doc.exists) {
           final raw = doc.data()?['entries'] as String?;
           if (raw != null && raw.isNotEmpty) {
@@ -114,6 +124,8 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
   }
 
   Future<void> _saveEntry() async {
+    _initFirebase();
+    if (_db == null) return;
     if (_selectedMood < 0 || _saving) return;
     HapticFeedback.mediumImpact();
     final mood = _moods[_selectedMood];
@@ -140,7 +152,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
       // Save Firestore (best-effort mirror)
       if (_uid != null) {
         try {
-          await _db.collection('mood').doc(_uid).set({
+          await _db!.collection('mood').doc(_uid).set({
             'entries': encoded,
             'updatedAt': FieldValue.serverTimestamp(),
           });
@@ -171,6 +183,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
   }
 
   Future<void> _deleteEntry(int idx) async {
+    _initFirebase();
     final updated = [..._entries]..removeAt(idx);
     setState(() => _entries = updated);
     final encoded = jsonEncode(updated);
@@ -178,7 +191,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
     await prefs.setString('mood_entries', encoded);
     if (_uid != null) {
       try {
-        await _db.collection('mood').doc(_uid).set({
+        await _db!.collection('mood').doc(_uid).set({
           'entries': encoded,
           'updatedAt': FieldValue.serverTimestamp(),
         });

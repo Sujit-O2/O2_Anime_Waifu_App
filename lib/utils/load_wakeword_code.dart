@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart'
     show debugPrint, kDebugMode, visibleForTesting;
+import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 
@@ -54,7 +55,7 @@ class WakeWordService {
   static const String _clsAsset   = 'assets/wakeword/zerotwo.onnx';
 
   // ── ONNX sessions ─────────────────────────────────────────────────────────
-  final OnnxRuntime _ort = OnnxRuntime();
+  final OnnxRuntime? _ort = Platform.isLinux ? null : OnnxRuntime();
   OrtSession? _melSession;
   OrtSession? _embedSession;
   OrtSession? _clsSession;
@@ -178,9 +179,13 @@ class WakeWordService {
       _log('init: SKIP (initializing=$_initializing initialized=$_initialized)');
       return;
     }
+    if (Platform.isLinux) {
+      _log('init: SKIP on Linux (use Linux adapter wake word)');
+      return;
+    }
     _initializing = true;
     try {
-      _melSession   = await _ort.createSessionFromAsset(_melAsset);
+      _melSession   = await _ort!.createSessionFromAsset(_melAsset);
       _log('melspectrogram.onnx loaded OK');
       _embedSession = await _ort.createSessionFromAsset(_embedAsset);
       _log('embedding_model.onnx loaded OK');

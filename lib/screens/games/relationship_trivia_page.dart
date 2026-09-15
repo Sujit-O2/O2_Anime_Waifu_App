@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -142,6 +143,7 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
   }
 
   Future<void> _loadHighScore() async {
+    if (Platform.isLinux) return;
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
     try {
@@ -161,6 +163,7 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
   }
 
   Future<void> _saveScore() async {
+    if (Platform.isLinux) return;
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;
     final ref = FirebaseFirestore.instance

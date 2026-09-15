@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show debugPrint;
@@ -46,6 +47,7 @@ class UserProfileService {
     await _loadLocal();
 
     try {
+      if (Platform.isLinux) return;
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) return;
 
@@ -85,6 +87,10 @@ class UserProfileService {
   /// Save profile to Firestore and locally.
   Future<void> save() async {
     try {
+      if (Platform.isLinux) {
+        await _saveLocal();
+        return;
+      }
       final user = FirebaseAuth.instance.currentUser;
       if (user != null) {
         await FirebaseFirestore.instance
@@ -163,6 +169,7 @@ class UserProfileService {
       await markSetupComplete();
       return true;
     }
+    if (Platform.isLinux) return true;
     // Check Firestore with a SHORT timeout — if it hangs, assume existing user
     try {
       final user = FirebaseAuth.instance.currentUser;

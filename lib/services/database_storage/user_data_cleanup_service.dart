@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 
@@ -8,7 +10,7 @@ class UserDataCleanupService {
   factory UserDataCleanupService() => _instance;
   UserDataCleanupService._internal();
 
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  FirebaseFirestore? _db;
 
   /// All user-scoped collections that need cleanup
   static const List<String> userCollections = [
@@ -51,13 +53,15 @@ class UserDataCleanupService {
   /// This ensures GDPR compliance and prevents orphaned data.
   Future<void> deleteAllUserData(String uid) async {
     try {
+      if (Platform.isLinux) return;
+      _db ??= FirebaseFirestore.instance;
       if (kDebugMode) debugPrint('[UserDataCleanup] Starting deletion for uid: $uid');
       
       // Delete top-level collections
       int deletedCount = 0;
       for (final collection in userCollections) {
         try {
-          await _db.collection(collection).doc(uid).delete();
+          await _db!.collection(collection).doc(uid).delete();
           deletedCount++;
           if (kDebugMode) debugPrint('[UserDataCleanup] Deleted $collection/$uid');
         } catch (e) {
@@ -67,7 +71,7 @@ class UserDataCleanupService {
 
       // Delete nested collections under /users/{uid}
       try {
-        final userRef = _db.collection('users').doc(uid);
+        final userRef = _db!.collection('users').doc(uid);
         for (final nestedCol in nestedCollections) {
           try {
             final docs = await userRef.collection(nestedCol).get();
@@ -111,7 +115,9 @@ class UserDataCleanupService {
   /// Delete specific user data (for selective deletion)
   Future<void> deleteUserCollection(String uid, String collectionName) async {
     try {
-      await _db.collection(collectionName).doc(uid).delete();
+      if (Platform.isLinux) return;
+      _db ??= FirebaseFirestore.instance;
+      await _db!.collection(collectionName).doc(uid).delete();
       if (kDebugMode) debugPrint('[UserDataCleanup] Deleted $collectionName/$uid');
     } catch (e) {
       if (kDebugMode) debugPrint('[UserDataCleanup] Error deleting $collectionName: $e');
@@ -121,10 +127,12 @@ class UserDataCleanupService {
   /// Check what data exists for a user (for diagnostic purposes)
   Future<Map<String, bool>> getUserDataStatus(String uid) async {
     final status = <String, bool>{};
+    if (Platform.isLinux) return status;
+    _db ??= FirebaseFirestore.instance;
     
     for (final collection in userCollections) {
       try {
-        final doc = await _db.collection(collection).doc(uid).get();
+        final doc = await _db!.collection(collection).doc(uid).get();
         status[collection] = doc.exists;
       } catch (e) {
         status[collection] = false;
@@ -132,7 +140,7 @@ class UserDataCleanupService {
     }
 
     try {
-      final userRef = _db.collection('users').doc(uid);
+      final userRef = _db!.collection('users').doc(uid);
       final userDoc = await userRef.get();
       status['users/$uid'] = userDoc.exists;
     } catch (e) {
@@ -145,7 +153,9 @@ class UserDataCleanupService {
   /// Log the deletion event (for compliance)
   Future<void> _logDeletion(String uid, int collectionsDeleted) async {
     try {
-      await _db.collection('deletion_logs').add({
+      if (Platform.isLinux) return;
+      _db ??= FirebaseFirestore.instance;
+      await _db!.collection('deletion_logs').add({
         'uid': uid,
         'collections_deleted': collectionsDeleted,
         'timestamp': FieldValue.serverTimestamp(),

@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
@@ -20,6 +21,7 @@ class LifeEventsService {
   LifeEventsService._();
 
   DocumentReference<Map<String, dynamic>>? get _doc {
+    if (Platform.isLinux) return null;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return null;
     return FirebaseFirestore.instance
@@ -28,6 +30,7 @@ class LifeEventsService {
   }
 
   CollectionReference<Map<String, dynamic>>? get _eventsCol {
+    if (Platform.isLinux) return null;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return null;
     return FirebaseFirestore.instance

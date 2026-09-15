@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -27,20 +28,27 @@ class DataVaultPage extends StatefulWidget {
 
 class _DataVaultPageState extends State<DataVaultPage>
     with SingleTickerProviderStateMixin {
-  final _db = FirebaseFirestore.instance;
-  final _auth = FirebaseAuth.instance;
+  FirebaseFirestore? _db;
+  FirebaseAuth? _auth;
   late final AnimationController _glowCtrl;
   late final Animation<double> _glowAnim;
   bool _loading = true;
   final Map<String, _VaultCategory> _categories = {};
   String? _deletingKey;
 
-  User? get _user => _auth.currentUser;
+  void _initFirebase() {
+    if (Platform.isLinux) return;
+    _db ??= FirebaseFirestore.instance;
+    _auth ??= FirebaseAuth.instance;
+  }
+
+  User? get _user => _auth?.currentUser;
   String? get _uid => _user?.uid;
 
   @override
   void initState() {
     super.initState();
+    _initFirebase();
     _glowCtrl =
         AnimationController(vsync: this, duration: const Duration(seconds: 2))
           ..repeat(reverse: true);
@@ -171,7 +179,7 @@ class _DataVaultPageState extends State<DataVaultPage>
       String? lastUpdated;
       String? preview;
       try {
-        final doc = await _db.collection(def.collection).doc(uid).get();
+        final doc = await _db!.collection(def.collection).doc(uid).get();
         if (doc.exists) {
           final data = doc.data() ?? {};
 
@@ -263,7 +271,7 @@ class _DataVaultPageState extends State<DataVaultPage>
     if (!mounted) return;
     setState(() => _deletingKey = cat.def.key);
     try {
-      await _db.collection(cat.def.collection).doc(uid).delete();
+      await _db!.collection(cat.def.collection).doc(uid).delete();
       _snack('? ${cat.def.label} deleted!', cat.def.color);
       await _loadStats();
     } catch (e) {
@@ -314,7 +322,7 @@ class _DataVaultPageState extends State<DataVaultPage>
       final collections = _defs.map((d) => d.collection).toSet();
       for (final col in collections) {
         try {
-          await _db.collection(col).doc(uid).delete();
+          await _db!.collection(col).doc(uid).delete();
         } catch (e) {
           if (kDebugMode) debugPrint('[DataVault] deleteAll $col failed: $e');
         }

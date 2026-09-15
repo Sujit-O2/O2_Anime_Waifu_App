@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'dart:async' show unawaited;
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
@@ -37,6 +38,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
   }
 
   Future<void> _load() async {
+    if (Platform.isLinux) { await _loadLocal(); return; }
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       // Fallback: load from local storage instead of requiring Firebase login
@@ -103,6 +105,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
   }
 
   Future<void> _generateTodayIfNeeded() async {
+    if (Platform.isLinux) return;
     final today = DateTime.now();
     final todayStr =
         '${today.year}-${today.month.toString().padLeft(2, '0')}-${today.day.toString().padLeft(2, '0')}';
@@ -175,6 +178,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
   }
 
   Future<void> _manualGenerate() async {
+    if (Platform.isLinux) return;
     if (_generating) return;
     setState(() => _generating = true);
     try {

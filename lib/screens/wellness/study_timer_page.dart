@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'dart:async';
 import 'dart:math';
 
@@ -55,9 +56,13 @@ class _StudyTimerPageState extends State<StudyTimerPage> with TickerProviderStat
     super.dispose();
   }
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  String get _uid {
+    if (Platform.isLinux) return 'anon';
+    return FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  }
 
   Future<void> _loadStats() async {
+    if (Platform.isLinux) return;
     try {
       final snap = await FirebaseFirestore.instance.collection('users').doc(_uid).collection('studySessions').doc('stats').get();
       if (snap.exists && mounted) {
@@ -72,6 +77,7 @@ class _StudyTimerPageState extends State<StudyTimerPage> with TickerProviderStat
   }
 
   Future<void> _saveStats() async {
+    if (Platform.isLinux) return;
     try {
       await FirebaseFirestore.instance.collection('users').doc(_uid).collection('studySessions').doc('stats').set({
         'sessionsCompleted': _sessionsCompleted,

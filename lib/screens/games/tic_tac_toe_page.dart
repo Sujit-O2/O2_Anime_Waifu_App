@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
@@ -50,10 +51,13 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
 
   /// Cached once — `FirebaseAuth.instance` lookups per access are wasteful and
   /// the uid cannot change while this page is mounted.
-  late final String _uid =
-      FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  String get _uid {
+    if (Platform.isLinux) return 'anon';
+    return FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  }
 
   Future<void> _loadStats() async {
+    if (Platform.isLinux) return;
     try {
       final snap = await FirebaseFirestore.instance.collection('users').doc(_uid).collection('tttStats').doc('record').get();
       if (snap.exists && mounted) {
@@ -75,6 +79,7 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
   }
 
   Future<void> _saveStats() async {
+    if (Platform.isLinux) return;
     try {
       await FirebaseFirestore.instance.collection('users').doc(_uid).collection('tttStats').doc('record').set({
         'wins': _wins, 'losses': _losses, 'draws': _draws, 'updatedAt': FieldValue.serverTimestamp(),

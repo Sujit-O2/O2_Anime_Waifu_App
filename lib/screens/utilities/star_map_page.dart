@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -310,19 +311,26 @@ class _StarFieldPainter extends CustomPainter {
 class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin {
   late AnimationController _twinkleCtrl;
   late AnimationController _bgShiftCtrl;
-  final _db = FirebaseFirestore.instance;
-  final _auth = FirebaseAuth.instance;
+  FirebaseFirestore? _db;
+  FirebaseAuth? _auth;
   List<_Star> _stars = [];
   int? _tappedIdx;
   bool _loading = true;
   late List<Offset> _bgStars;
   int _totalMessages = 0;
 
-  String? get _uid => _auth.currentUser?.uid;
+  void _initFirebase() {
+    if (Platform.isLinux) return;
+    _db ??= FirebaseFirestore.instance;
+    _auth ??= FirebaseAuth.instance;
+  }
+
+  String? get _uid => _auth?.currentUser?.uid;
 
   @override
   void initState() {
     super.initState();
+    _initFirebase();
     unawaited(AppDB.instance.recordUsage('star_map'));
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     _stars = List.from(_allStars(tokens));
@@ -374,7 +382,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
     Set<String> unlocked = {};
     if (_uid != null) {
       try {
-        final doc = await _db.collection('star_map').doc(_uid).get();
+        final doc = await _db!.collection('star_map').doc(_uid).get();
         if (doc.exists) {
           final data = doc.data() ?? {};
           unlocked = Set<String>.from((data['unlocked'] as List? ?? []).cast<String>());
@@ -405,7 +413,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
 
     // Save combined unlocked set back to Firestore
     if (_uid != null && auto.isNotEmpty) {
-      _db.collection('star_map').doc(_uid).set(
+      _db!.collection('star_map').doc(_uid).set(
         {'unlocked': allUnlocked.toList(), 'updatedAt': FieldValue.serverTimestamp()},
         SetOptions(merge: true),
       ).catchError((_) {});

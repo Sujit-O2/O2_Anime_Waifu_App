@@ -1,4 +1,5 @@
 import 'dart:async' show unawaited;
+import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -77,7 +78,7 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
   }
 
   Widget _buildSyncStatusCard() {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = Platform.isLinux ? null : FirebaseAuth.instance.currentUser;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -172,6 +173,10 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
   /// Real cloud backup of all (non-sensitive) settings via
   /// [CloudSettingsSyncService]. Requires an authenticated user.
   Future<void> _syncToCloud() async {
+    if (Platform.isLinux) {
+      _showResult('Cloud sync not available on Linux', success: false);
+      return;
+    }
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) {
       _showResult('Sign in to sync your data to the cloud', success: false);
@@ -206,6 +211,10 @@ class _CloudSyncPageState extends State<CloudSyncPage> {
 
   /// Real restore of settings from the cloud backup document.
   Future<void> _restoreFromCloud() async {
+    if (Platform.isLinux) {
+      _showResult('Cloud restore not available on Linux', success: false);
+      return;
+    }
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) {
       _showResult('Sign in to restore your cloud backup', success: false);

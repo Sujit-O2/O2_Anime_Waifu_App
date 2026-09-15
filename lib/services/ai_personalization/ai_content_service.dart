@@ -1,5 +1,6 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'dart:io' show Platform;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
@@ -8,7 +9,7 @@ import 'package:anime_waifu/utils/api_call.dart';
 /// Generates content via AI and caches it in Firestore per user per day.
 /// Path: ai_content/{uid}/{collection} → { items: [...], generatedDate: "YYYY-MM-DD" }
 class AiContentService {
-  static final _fs = FirebaseFirestore.instance;
+  static FirebaseFirestore? get _fs => Platform.isLinux ? null : FirebaseFirestore.instance;
   static final _api = ApiService();
 
   static String get _today {
@@ -16,12 +17,17 @@ class AiContentService {
     return '${n.year}-${n.month.toString().padLeft(2, '0')}-${n.day.toString().padLeft(2, '0')}';
   }
 
-  static String? get _uid => FirebaseAuth.instance.currentUser?.uid;
+  static String? get _uid {
+    if (Platform.isLinux) return null;
+    return FirebaseAuth.instance.currentUser?.uid;
+  }
 
   static DocumentReference? _ref(String collection) {
     final uid = _uid;
     if (uid == null) return null;
-    return _fs.collection('ai_content').doc(uid).collection(collection).doc(_today);
+    final fs = _fs;
+    if (fs == null) return null;
+    return fs.collection('ai_content').doc(uid).collection(collection).doc(_today);
   }
 
   // In-memory cache to avoid repeated Firestore hits within session

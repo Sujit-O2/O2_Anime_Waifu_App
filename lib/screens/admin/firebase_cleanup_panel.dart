@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -68,6 +69,7 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
   }
 
   Future<void> _deleteAllData() async {
+    if (Platform.isLinux) return;
     if (!_showConfirm) {
       setState(() => _showConfirm = true);
       _startCountdown();
@@ -121,6 +123,7 @@ class _FirebaseCleanupPanelState extends State<FirebaseCleanupPanel>
   }
 
   Future<void> _exportAllData() async {
+    if (Platform.isLinux) return;
     setState(() => _deletionStatus = 'Exporting data...');
     try {
       final uid = FirebaseAuth.instance.currentUser?.uid;

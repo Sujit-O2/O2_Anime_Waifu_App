@@ -1,6 +1,7 @@
 // TODO(#304): Duplicate file — canonical is lib/screens/social/gratitude_journal_page.dart
 // This copy in screens/utilities is deprecated; use the social version.
 import 'dart:async' show unawaited;
+import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -22,15 +23,21 @@ class GratitudeJournalPage extends StatefulWidget {
 
 class _GratitudeJournalPageState extends State<GratitudeJournalPage>
     with SingleTickerProviderStateMixin {
-  final _db = FirebaseFirestore.instance;
-  final _auth = FirebaseAuth.instance;
+  FirebaseFirestore? _db;
+  FirebaseAuth? _auth;
+
+  void _initFirebase() {
+    if (Platform.isLinux) return;
+    _db ??= FirebaseFirestore.instance;
+    _auth ??= FirebaseAuth.instance;
+  }
   List<Map<String, dynamic>> _entries = [];
   int _streak = 0;
   int _longestStreak = 0;
   bool _loading = true;
   bool _reminderEnabled = false;
   late AnimationController _fadeCtrl;
-  String? get _uid => _auth.currentUser?.uid;
+  String? get _uid => _auth?.currentUser?.uid;
 
   static const List<String> _gratitudePrompts = [
     'What made you smile today?',
@@ -48,6 +55,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
   @override
   void initState() {
     super.initState();
+    _initFirebase();
     unawaited(AppDB.instance.recordUsage('gratitude_journal'));
     _fadeCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 400));
@@ -71,12 +79,13 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
   }
 
   Future<void> _load() async {
+    _initFirebase();
     setState(() => _loading = true);
 
     // Try Firestore first
     if (_uid != null) {
       try {
-        final doc = await _db.collection('gratitude').doc(_uid).get();
+        final doc = await _db!.collection('gratitude').doc(_uid).get();
         if (doc.exists) {
           final data = doc.data();
           if (data != null) {
@@ -123,6 +132,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
   }
 
   Future<void> _sync() async {
+    _initFirebase();
     // Always save locally
     final encoded = jsonEncode(_entries);
     final p = PrefsCache.instance;
@@ -133,7 +143,7 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
     // Sync to Firestore
     if (_uid != null) {
       try {
-        await _db.collection('gratitude').doc(_uid).set({
+        await _db!.collection('gratitude').doc(_uid).set({
           'entries': encoded,
           'streak': _streak,
           'longestStreak': _longestStreak,

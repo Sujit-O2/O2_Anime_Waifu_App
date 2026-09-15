@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -43,6 +44,7 @@ class _PinnedMessagesPageState extends State<PinnedMessagesPage>
   }
 
   Future<void> _load() async {
+    if (Platform.isLinux) { setState(() => _loading = false); return; }
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       setState(() => _loading = false);
@@ -66,6 +68,7 @@ class _PinnedMessagesPageState extends State<PinnedMessagesPage>
   }
 
   Future<void> _unpin(int idx) async {
+    if (Platform.isLinux) return;
     HapticFeedback.mediumImpact();
     final removed = _pins[idx];
     setState(() => _pins.removeAt(idx));

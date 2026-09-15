@@ -222,6 +222,20 @@ Future<void> main() async {
   try {
     if (Platform.isAndroid) {
       await Firebase.initializeApp();
+    } else if (Platform.isLinux) {
+      try {
+        await Firebase.initializeApp(
+          options: const FirebaseOptions(
+            apiKey: 'linux-local',
+            appId: '1:linux:local',
+            messagingSenderId: '000000000000',
+            projectId: 'linux-local',
+          ),
+        );
+      } catch (_) {
+        // Firebase native channels unavailable on Linux — services must
+        // guard Firebase access with Platform.isLinux checks.
+      }
     }
     if (kDebugMode) debugPrint('O2TRACE: firebase ok');
     if (Platform.isAndroid) {
@@ -3313,6 +3327,10 @@ class _ChatHomePageState extends State<ChatHomePage>
     }
     if (!_wakeWordEnabledByUser) {
       AppLogger.info('WakeWord', 'skipped (user disabled)');
+      return;
+    }
+    if (Platform.isLinux) {
+      AppLogger.info('WakeWord', 'skipped on Linux (using Linux platform adapter wake word)');
       return;
     }
     final hasMic = await _ensureMicPermission(requestIfNeeded: false);

@@ -1,9 +1,11 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/io_client.dart';
 
 class WeatherService {
   static const String _baseUrl =
@@ -16,6 +18,15 @@ class WeatherService {
 
   static String _cityOverride = '';
   static String _unit = 'C';
+
+  static http.Client get _client {
+    if (Platform.isLinux) {
+      final ioClient = HttpClient()
+        ..badCertificateCallback = (cert, host, port) => true;
+      return IOClient(ioClient);
+    }
+    return http.Client();
+  }
 
   static void configure({String? city, String? unit}) {
     if (city != null) _cityOverride = city;
@@ -103,7 +114,7 @@ class WeatherService {
       final uri = Uri.parse(
         '$_baseUrl?lat=$lat&lon=$lon&appid=$_apiKey&units=$units&lang=en',
       );
-      final res = await http.get(uri).timeout(const Duration(seconds: 10));
+      final res = await _client.get(uri).timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
         return _parseOpenWeather(jsonDecode(res.body) as Map<String, dynamic>);
       }
@@ -119,7 +130,7 @@ class WeatherService {
       final uri = Uri.parse(
         '$_baseUrl?q=${Uri.encodeQueryComponent(city)}&appid=$_apiKey&units=$units&lang=en',
       );
-      final res = await http.get(uri).timeout(const Duration(seconds: 10));
+      final res = await _client.get(uri).timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
         return _parseOpenWeather(jsonDecode(res.body) as Map<String, dynamic>);
       }
@@ -135,7 +146,7 @@ class WeatherService {
       final encodedLoc = location.isEmpty ? '' : Uri.encodeFull(location);
       final loc = location.isEmpty ? '/' : '/$encodedLoc';
       final uri = Uri.parse('$_wttrBaseUrl$loc$unitParam');
-      final res = await http.get(
+      final res = await _client.get(
         uri,
         headers: const {'User-Agent': 'O2Waifu/1.0'},
       ).timeout(const Duration(seconds: 10));
@@ -187,7 +198,7 @@ class WeatherService {
       final encodedLoc = location.isEmpty ? '' : Uri.encodeFull(location);
       final loc = location.isEmpty ? '/' : '/$encodedLoc';
       final uri = Uri.parse('$_wttrBaseUrl$loc?format=j1');
-      final res = await http.get(
+      final res = await _client.get(
         uri,
         headers: const {'User-Agent': 'O2Waifu/1.0'},
       ).timeout(const Duration(seconds: 10));

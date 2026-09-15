@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -37,6 +38,7 @@ int get points => _affectionPoints;
   Stream<int> get onDailyLoginBonus => _bonusStreamController.stream;
 
   AffectionService._internal() {
+    if (Platform.isLinux) return;
     try {
       _authSubscription = FirebaseAuth.instance.authStateChanges().listen((user) {
         unawaited(_enqueue(() => _reloadForUser(user)));

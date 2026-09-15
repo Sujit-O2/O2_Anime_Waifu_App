@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:uuid/uuid.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -13,7 +15,7 @@ abstract class BaseRepository<T> {
   BaseRepository({
     required this.collectionName,
     FirebaseFirestore? firestore,
-  }) : firestore = firestore ?? FirebaseFirestore.instance;
+  }) : firestore = firestore ?? (Platform.isLinux ? throw UnsupportedError('FirebaseFirestore not available on Linux') : FirebaseFirestore.instance);
 
   /// Convert Firestore document to model
   T fromFirestore(Map<String, dynamic> data);

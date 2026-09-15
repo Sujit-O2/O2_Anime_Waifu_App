@@ -1841,7 +1841,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                   _settingsSectionCard('PROFILE', [
                     // Current user display
                     Builder(builder: (context) {
-                      final user = FirebaseAuth.instance.currentUser;
+                      final user = Platform.isLinux ? null : FirebaseAuth.instance.currentUser;
                       return Container(
                         margin: const EdgeInsets.only(bottom: 10),
                         padding: const EdgeInsets.all(14),
@@ -1914,10 +1914,12 @@ extension _MainSettingsExtension on _ChatHomePageState {
                           ),
                         );
                         if (confirmed == true) {
-                          try {
-                            await FirebaseAuth.instance.signOut();
-                          } catch (e) {
-                            if (kDebugMode) debugPrint('Firebase signOut error: $e');
+                          if (!Platform.isLinux) {
+                            try {
+                              await FirebaseAuth.instance.signOut();
+                            } catch (e) {
+                              if (kDebugMode) debugPrint('Firebase signOut error: $e');
+                            }
                           }
                           try {
                             final prefs = PrefsCache.instance;

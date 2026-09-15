@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -21,8 +22,8 @@ class _FriendsPageState extends State<FriendsPage>
   List<Map<String, dynamic>> _friends = <Map<String, dynamic>>[];
   List<Map<String, dynamic>> _requests = <Map<String, dynamic>>[];
   bool _loading = true;
-  final String _myUid = FirebaseAuth.instance.currentUser?.uid ?? '';
-  final User? _user = FirebaseAuth.instance.currentUser;
+  late final String _myUid = (Platform.isLinux) ? '' : (FirebaseAuth.instance.currentUser?.uid ?? '');
+  User? get _user => (Platform.isLinux) ? null : FirebaseAuth.instance.currentUser;
 
   @override
   void initState() {
@@ -39,6 +40,7 @@ class _FriendsPageState extends State<FriendsPage>
   }
 
   Future<void> _publishSelf() async {
+    if (Platform.isLinux) return;
     final user = _user;
     if (user == null) {
       return;
@@ -60,6 +62,10 @@ class _FriendsPageState extends State<FriendsPage>
   }
 
   Future<void> _load() async {
+    if (Platform.isLinux) {
+      if (mounted) setState(() => _loading = false);
+      return;
+    }
     if (_user == null) {
       setState(() => _loading = false);
       return;
@@ -114,6 +120,7 @@ class _FriendsPageState extends State<FriendsPage>
   Future<void> _refresh() => _load();
 
   Future<void> _addFriendByEmail(String email) async {
+    if (Platform.isLinux) return;
     if (email.trim().isEmpty) {
       return;
     }
@@ -150,6 +157,7 @@ class _FriendsPageState extends State<FriendsPage>
   }
 
   Future<void> _acceptRequest(String uid) async {
+    if (Platform.isLinux) return;
     HapticFeedback.mediumImpact();
     try {
       await FirebaseFirestore.instance.collection('friends').doc(_myUid).set({

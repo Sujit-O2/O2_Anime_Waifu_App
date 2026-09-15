@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
@@ -45,15 +46,23 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
     super.dispose();
   }
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? 'anon';
-  CollectionReference get _col => FirebaseFirestore.instance
-      .collection('users')
-      .doc(_uid)
-      .collection('conversationSummaries');
+  String get _uid {
+    if (Platform.isLinux) return 'anon';
+    return FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  }
+  CollectionReference? get _col {
+    if (Platform.isLinux) return null;
+    return FirebaseFirestore.instance
+        .collection('users')
+        .doc(_uid)
+        .collection('conversationSummaries');
+  }
 
   Future<void> _loadHistory() async {
     try {
-      final snap = await _col.orderBy('ts', descending: true).get();
+      final col = _col;
+      if (col == null) return;
+      final snap = await col.orderBy('ts', descending: true).get();
       if (mounted) {
         setState(() {
           _history = snap.docs
@@ -73,7 +82,9 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
   }
 
   Future<void> _saveSummary(String originalText, String summary, List<String> topics) async {
-    final doc = _col.doc();
+    final col = _col;
+    if (col == null) return;
+    final doc = col.doc();
     final data = {
       'id': doc.id,
       'originalText': originalText,

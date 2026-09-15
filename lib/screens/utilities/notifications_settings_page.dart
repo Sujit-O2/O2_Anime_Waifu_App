@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
@@ -117,6 +118,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
   }
 
   Future<void> _load() async {
+    if (Platform.isLinux) { if (mounted) setState(() => _loading = false); return; }
     final User? user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       if (mounted) {
@@ -150,6 +152,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
   }
 
   Future<void> _save() async {
+    if (Platform.isLinux) return;
     final User? user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       showSuccessSnackbar(context, 'Sign in to sync notification settings.');

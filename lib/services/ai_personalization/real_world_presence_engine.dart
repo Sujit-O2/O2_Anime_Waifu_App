@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -137,6 +138,15 @@ class RealWorldPresenceEngine with WidgetsBindingObserver {
   // ── Platform calls ─────────────────────────────────────────────────────────
 
   Future<(String, String)> _getForegroundApp() async {
+    if (Platform.isLinux) {
+      try {
+        final result = await Process.run('xdotool', ['getactivewindow', 'getwindowname']);
+        final name = result.stdout.toString().trim();
+        return ('linux', name);
+      } catch (_) {
+        return ('linux', '');
+      }
+    }
     try {
       final result = await _usageChannel
           .invokeMapMethod<String, String>('getForegroundApp');
@@ -150,6 +160,16 @@ class RealWorldPresenceEngine with WidgetsBindingObserver {
   }
 
   Future<(String, String)> _getMusicInfo() async {
+    if (Platform.isLinux) {
+      try {
+        final result = await Process.run('playerctl', ['metadata', '--format', '{{artist}}|{{title}}']);
+        if (result.exitCode == 0 && result.stdout.toString().trim().isNotEmpty) {
+          final parts = result.stdout.toString().trim().split('|');
+          return (parts.length > 1 ? parts[1].trim() : '', parts[0].trim());
+        }
+      } catch (_) {}
+      return ('', '');
+    }
     try {
       final result = await _mediaChannel
           .invokeMapMethod<String, String>('getNowPlaying');
@@ -163,6 +183,7 @@ class RealWorldPresenceEngine with WidgetsBindingObserver {
   }
 
   Future<MotionState> _getMotionState() async {
+    if (Platform.isLinux) return MotionState.stationary;
     try {
       final val = await _motionChannel
           .invokeMethod<String>('getActivityState');
@@ -179,6 +200,17 @@ class RealWorldPresenceEngine with WidgetsBindingObserver {
   }
 
   Future<int?> _getBattery() async {
+    if (Platform.isLinux) {
+      try {
+        final result = await Process.run('upower', ['-i', '/org/freedesktop/UPower/devices/battery_BAT0']);
+        if (result.exitCode == 0) {
+          final output = result.stdout.toString();
+          final match = RegExp(r'percentage:\s+(\d+)').firstMatch(output);
+          if (match != null) return int.tryParse(match.group(1)!);
+        }
+      } catch (_) {}
+      return null;
+    }
     try {
       return await const MethodChannel('com.animewaifu/battery')
           .invokeMethod<int>('getBatteryLevel');
@@ -189,6 +221,15 @@ class RealWorldPresenceEngine with WidgetsBindingObserver {
   }
 
   Future<bool> _isCharging() async {
+    if (Platform.isLinux) {
+      try {
+        final result = await Process.run('upower', ['-i', '/org/freedesktop/UPower/devices/battery_BAT0']);
+        if (result.exitCode == 0) {
+          return result.stdout.toString().contains('charging');
+        }
+      } catch (_) {}
+      return false;
+    }
     try {
       return await const MethodChannel('com.animewaifu/battery')
           .invokeMethod<bool>('isCharging') ?? false;

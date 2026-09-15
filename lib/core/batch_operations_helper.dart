@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+
 import 'package:anime_waifu/core/error_handler.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -176,6 +178,9 @@ class BatchOperationsHelper {
     String collection,
     Map<String, Map<String, dynamic>> updates,
   ) async {
+    if (Platform.isLinux) {
+      return Result.failure(AppException(message: 'Firestore not available on Linux'));
+    }
     try {
       final firestore = FirebaseFirestore.instance;
       final entries = updates.entries.toList();
@@ -209,6 +214,9 @@ class BatchOperationsHelper {
     String collection,
     List<String> documentIds,
   ) async {
+    if (Platform.isLinux) {
+      return Result.failure(AppException(message: 'Firestore not available on Linux'));
+    }
     try {
       final firestore = FirebaseFirestore.instance;
       
@@ -238,6 +246,9 @@ class BatchOperationsHelper {
     String collection,
     Map<String, Map<String, dynamic>> documents,
   ) async {
+    if (Platform.isLinux) {
+      return Result.failure(AppException(message: 'Firestore not available on Linux'));
+    }
     try {
       final firestore = FirebaseFirestore.instance;
       final entries = documents.entries.toList();
@@ -270,6 +281,9 @@ class BatchOperationsHelper {
   static Future<Result<void>> batchMixedOperations(
     List<BatchOperation> operations,
   ) async {
+    if (Platform.isLinux) {
+      return Result.failure(AppException(message: 'Firestore not available on Linux'));
+    }
     try {
       final firestore = FirebaseFirestore.instance;
       final batch = firestore.batch();

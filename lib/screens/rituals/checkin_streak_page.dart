@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -40,6 +41,10 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
   }
 
   Future<void> _load() async {
+    if (Platform.isLinux) {
+      if (mounted) setState(() => _loading = false);
+      return;
+    }
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       setState(() => _loading = false);
@@ -78,6 +83,7 @@ class _CheckinStreakPageState extends State<CheckinStreakPage> {
   }
 
   Future<void> _checkIn() async {
+    if (Platform.isLinux) return;
     final tokens = Theme.of(context).extension<AppDesignTokens>()!;
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return;

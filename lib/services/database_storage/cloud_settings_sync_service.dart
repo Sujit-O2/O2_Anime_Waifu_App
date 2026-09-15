@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show Platform;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
@@ -16,15 +17,16 @@ class CloudSettingsSyncService {
   CloudSettingsSyncService._internal();
 
   late SharedPreferences _prefs;
-  late FirebaseFirestore _db;
+  FirebaseFirestore? _db;
   bool _syncEnabled = false;
   DateTime? _lastSyncTime;
   // final Map<String, dynamic> _cachedSettings = {};
 
   Future<void> initialize() async {
+    if (Platform.isLinux) return;
     try {
       _prefs = PrefsCache.instance;
-      _db = FirebaseFirestore.instance;
+      _db ??= FirebaseFirestore.instance;
       _syncEnabled = _prefs.getBool('cloud_sync_enabled') ?? false;
       _lastSyncTime = _getLastSyncTime();
       AppLogger.debug('Cloud Settings Sync', 'Initialized (Sync: $_syncEnabled)');
@@ -70,11 +72,12 @@ class CloudSettingsSyncService {
   // ===== BACKUP & RESTORE =====
   Future<void> backupSettingsToCloud(String userId) async {
     if (!_syncEnabled) return;
+    if (_db == null) return;
 
     try {
       final allSettings = _collectAllSettings();
 
-      await _db.collection('user_settings_backup').doc(userId).set({
+      await _db!.collection('user_settings_backup').doc(userId).set({
         'userId': userId,
         'settings': allSettings,
         'backupVersion': 1,
@@ -97,9 +100,10 @@ class CloudSettingsSyncService {
   }
 
   Future<Map<String, dynamic>?> restoreSettingsFromCloud(String userId) async {
+    if (_db == null) return null;
     try {
       final doc =
-          await _db.collection('user_settings_backup').doc(userId).get();
+          await _db!.collection('user_settings_backup').doc(userId).get();
 
       if (!doc.exists) {
         AppLogger.debug('General', '⚠️ No backup found for user: $userId');
@@ -136,9 +140,10 @@ class CloudSettingsSyncService {
   Future<void> syncSpecificSetting(
       String userId, String settingKey, dynamic value) async {
     if (!_syncEnabled) return;
+    if (_db == null) return;
 
     try {
-      await _db.collection('user_settings_sync').doc(userId).set({
+      await _db!.collection('user_settings_sync').doc(userId).set({
         'settings.$settingKey': value,
         'lastUpdate': DateTime.now().toIso8601String(),
       }, SetOptions(merge: true));
@@ -150,8 +155,9 @@ class CloudSettingsSyncService {
   }
 
   Future<dynamic> fetchSyncedSetting(String userId, String settingKey) async {
+    if (_db == null) return null;
     try {
-      final doc = await _db.collection('user_settings_sync').doc(userId).get();
+      final doc = await _db!.collection('user_settings_sync').doc(userId).get();
       if (!doc.exists) return null;
 
       final settings = doc['settings'] as Map<String, dynamic>;
@@ -193,11 +199,12 @@ class CloudSettingsSyncService {
 
   Future<void> resolveSyncConflict(String userId, SyncConflict conflict,
       {required bool useLocal}) async {
+    if (_db == null) return;
     try {
       final value = useLocal ? conflict.localValue : conflict.cloudValue;
 
       // Update cloud
-      await _db.collection('user_settings_sync').doc(userId).update({
+      await _db!.collection('user_settings_sync').doc(userId).update({
         'settings.${conflict.key}': value,
       });
 
@@ -221,8 +228,9 @@ class CloudSettingsSyncService {
 
   // ===== DEVICE MANAGEMENT =====
   Future<List<BackupDevice>> getLinkedDevices(String userId) async {
+    if (_db == null) return [];
     try {
-      final doc = await _db.collection('user_devices').doc(userId).get();
+      final doc = await _db!.collection('user_devices').doc(userId).get();
       if (!doc.exists) return [];
 
       final devices = (doc['devices'] as List<dynamic>? ?? [])
@@ -237,6 +245,7 @@ class CloudSettingsSyncService {
   }
 
   Future<void> registerDevice(String userId, String deviceName) async {
+    if (_db == null) return;
     try {
       final device = BackupDevice(
         deviceId: _generateDeviceId(),
@@ -246,10 +255,10 @@ class CloudSettingsSyncService {
         isActive: true,
       );
 
-      await _db.collection('user_devices').doc(userId).update({
+      await _db!.collection('user_devices').doc(userId).update({
         'devices': FieldValue.arrayUnion([device.toJson()]),
       }).catchError((_) async {
-        await _db.collection('user_devices').doc(userId).set({
+        await _db!.collection('user_devices').doc(userId).set({
           'userId': userId,
           'devices': [device.toJson()],
         });

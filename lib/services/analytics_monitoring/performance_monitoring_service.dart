@@ -15,6 +15,7 @@ class PerformanceMonitoringService {
 
   /// Log app launch event
   static Future<void> logAppLaunch() async {
+    if (Platform.isLinux) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
@@ -34,6 +35,7 @@ class PerformanceMonitoringService {
     required String? characterId,
     required int messageLength,
   }) async {
+    if (Platform.isLinux) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
@@ -54,6 +56,7 @@ class PerformanceMonitoringService {
     required String featureName,
     required String screen,
   }) async {
+    if (Platform.isLinux) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
@@ -75,6 +78,7 @@ class PerformanceMonitoringService {
     required String errorMessage,
     String? stackTrace,
   }) async {
+    if (Platform.isLinux) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
@@ -97,6 +101,7 @@ class PerformanceMonitoringService {
     required String eventName,
     Map<String, dynamic>? metadata,
   }) async {
+    if (Platform.isLinux) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
@@ -120,6 +125,7 @@ class PerformanceMonitoringService {
     required String stackTrace,
     String? context,
   }) async {
+    if (Platform.isLinux) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
@@ -149,6 +155,7 @@ class PerformanceMonitoringService {
   static Future<List<Map<String, dynamic>>> getRecentCrashes({
     int limit = 20,
   }) async {
+    if (Platform.isLinux) return [];
     try {
       final snapshot = await FirebaseFirestore.instance
           .collection('crash_reports')
@@ -165,6 +172,7 @@ class PerformanceMonitoringService {
 
   /// Get crash statistics
   static Future<Map<String, dynamic>> getCrashStatistics(String uid) async {
+    if (Platform.isLinux) return {'totalCrashes': 0, 'topError': 'none'};
     try {
       final snapshot = await FirebaseFirestore.instance
           .collection('crash_reports')
@@ -212,6 +220,7 @@ class PerformanceMonitoringService {
     required int statusCode,
     String? error,
   }) async {
+    if (Platform.isLinux) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
@@ -244,6 +253,7 @@ class PerformanceMonitoringService {
     required double fps,
     required String screen,
   }) async {
+    if (Platform.isLinux) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
@@ -269,6 +279,7 @@ class PerformanceMonitoringService {
     required int usedMemoryMb,
     required int totalMemoryMb,
   }) async {
+    if (Platform.isLinux) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
@@ -305,6 +316,7 @@ class PerformanceMonitoringService {
     required int batteryPercentage,
     required int drainedPercent,
   }) async {
+    if (Platform.isLinux) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
@@ -327,6 +339,7 @@ class PerformanceMonitoringService {
 
   /// Get performance summary for user
   static Future<Map<String, dynamic>> getPerformanceSummary(String uid) async {
+    if (Platform.isLinux) return {};
     try {
       final metricsSnapshot = await FirebaseFirestore.instance
           .collection('performance_metrics')
@@ -377,6 +390,7 @@ class PerformanceMonitoringService {
     required dynamic value,
     String? endpoint,
   }) async {
+    if (Platform.isLinux) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
@@ -399,6 +413,7 @@ class PerformanceMonitoringService {
 
   /// Log user session start
   static Future<void> logSessionStart() async {
+    if (Platform.isLinux) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
@@ -415,6 +430,7 @@ class PerformanceMonitoringService {
 
   /// Log user session end
   static Future<void> logSessionEnd({int? sessionDurationSeconds}) async {
+    if (Platform.isLinux) return;
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
     try {
@@ -431,6 +447,7 @@ class PerformanceMonitoringService {
 
   /// Get session statistics
   static Future<Map<String, dynamic>> getSessionStatistics(String uid) async {
+    if (Platform.isLinux) return {'totalSessions': 0, 'avgSessionLength': 0};
     try {
       final snapshot = await FirebaseFirestore.instance
           .collection('user_sessions')

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -104,6 +105,7 @@ class NotificationService {
   // ── Public API ─────────────────────────────────────────────────────────────
 
   Future<void> initialize() async {
+    if (Platform.isLinux) return;
     if (_initialised) return;
     _initialised = true;
 
@@ -117,13 +119,20 @@ class NotificationService {
     AppLogger.info('FCM', 'Device token: $token');
   }
 
-  Future<String?> getToken() => FirebaseMessaging.instance.getToken();
+  Future<String?> getToken() {
+    if (Platform.isLinux) return Future.value(null);
+    return FirebaseMessaging.instance.getToken();
+  }
 
-  Future<void> subscribeToTopic(String topic) =>
-      FirebaseMessaging.instance.subscribeToTopic(topic);
+  Future<void> subscribeToTopic(String topic) {
+    if (Platform.isLinux) return Future.value();
+    return FirebaseMessaging.instance.subscribeToTopic(topic);
+  }
 
-  Future<void> unsubscribeFromTopic(String topic) =>
-      FirebaseMessaging.instance.unsubscribeFromTopic(topic);
+  Future<void> unsubscribeFromTopic(String topic) {
+    if (Platform.isLinux) return Future.value();
+    return FirebaseMessaging.instance.unsubscribeFromTopic(topic);
+  }
 
   /// Show a local notification immediately (useful for proactive AI messages).
   Future<void> showLocal({

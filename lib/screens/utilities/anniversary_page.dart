@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
@@ -25,6 +26,7 @@ class _AnniversaryPageState extends State<AnniversaryPage> {
   }
 
   Future<void> _load() async {
+    if (Platform.isLinux) { setState(() => _loading = false); return; }
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       setState(() => _loading = false);
@@ -67,6 +69,7 @@ class _AnniversaryPageState extends State<AnniversaryPage> {
       ),
     );
     if (picked == null || !mounted) return;
+    if (Platform.isLinux) return;
     setState(() => _saving = true);
     try {
       final user = FirebaseAuth.instance.currentUser;

@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -51,7 +52,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final accent = theme.colorScheme.primary;
-    final user = FirebaseAuth.instance.currentUser;
+    final user = Platform.isLinux ? null : FirebaseAuth.instance.currentUser;
     final affection = AffectionService.instance;
     final achievements = AchievementsService.instance;
 
@@ -322,7 +323,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         );
                         if (confirm == true) {
                           try {
-                            await FirebaseAuth.instance.signOut();
+                            if (!Platform.isLinux) {
+                              await FirebaseAuth.instance.signOut();
+                            }
                           } catch (e) {
                             if (kDebugMode) debugPrint('[Profile] signOut failed: $e');
                           }

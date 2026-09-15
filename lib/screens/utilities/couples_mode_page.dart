@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -90,6 +91,7 @@ class _CouplesModePageState extends State<CouplesModePage>
   }
 
   void _listenToRoom(String code) {
+    if (Platform.isLinux) return;
     _roomSub?.cancel();
     _roomSub = FirestoreService().watchCoupleRoom(code)?.listen((data) {
       if (!mounted || data.isEmpty) return;

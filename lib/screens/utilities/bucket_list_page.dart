@@ -1,5 +1,6 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'dart:io' show Platform;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -21,8 +22,14 @@ class BucketListPage extends StatefulWidget {
 
 class _BucketListPageState extends State<BucketListPage>
     with SingleTickerProviderStateMixin {
-  final FirebaseFirestore _db = FirebaseFirestore.instance;
-  final FirebaseAuth _auth = FirebaseAuth.instance;
+  FirebaseFirestore? _db;
+  FirebaseAuth? _auth;
+
+  void _initFirebase() {
+    if (Platform.isLinux) return;
+    _db ??= FirebaseFirestore.instance;
+    _auth ??= FirebaseAuth.instance;
+  }
   final TextEditingController _itemCtrl = TextEditingController();
   final TextEditingController _searchCtrl = TextEditingController();
   List<Map<String, dynamic>> _items = <Map<String, dynamic>>[];
@@ -41,7 +48,7 @@ class _BucketListPageState extends State<BucketListPage>
     'Experience',
   ];
 
-  String? get _uid => _auth.currentUser?.uid;
+  String? get _uid => _auth?.currentUser?.uid;
   int get _done => _items.where((item) => item['done'] == true).length;
   int get _activeItems => _items.where((item) => item['done'] != true).length;
 
@@ -70,6 +77,7 @@ class _BucketListPageState extends State<BucketListPage>
   @override
   void initState() {
     super.initState();
+    _initFirebase();
     unawaited(AppDB.instance.recordUsage('bucket_list'));
     _fadeCtrl = AnimationController(
       vsync: this,
@@ -87,12 +95,13 @@ class _BucketListPageState extends State<BucketListPage>
   }
 
   Future<void> _load() async {
+    _initFirebase();
     if (mounted) {
       setState(() => _loading = true);
     }
     if (_uid != null) {
       try {
-        final doc = await _db.collection('bucket').doc(_uid).get();
+        final doc = await _db!.collection('bucket').doc(_uid).get();
         if (doc.exists) {
           final raw = doc.data()?['items'] as String?;
           if (raw != null && raw.isNotEmpty) {
@@ -133,12 +142,13 @@ class _BucketListPageState extends State<BucketListPage>
   }
 
   Future<void> _sync() async {
+    _initFirebase();
     final encoded = jsonEncode(_items);
     final prefs = PrefsCache.instance;
     await prefs.setString('bucket_list', encoded);
     if (_uid != null) {
       try {
-        await _db.collection('bucket').doc(_uid).set(<String, dynamic>{
+        await _db!.collection('bucket').doc(_uid).set(<String, dynamic>{
           'items': encoded,
           'updatedAt': FieldValue.serverTimestamp(),
         });

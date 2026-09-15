@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:http/http.dart' as http;
 import 'dart:async';
 import 'dart:math';
@@ -47,9 +48,13 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
     super.dispose();
   }
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  String get _uid {
+    if (Platform.isLinux) return 'anon';
+    return FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  }
 
   Future<void> _loadStreak() async {
+    if (Platform.isLinux) return;
     try {
       final snap = await FirebaseFirestore.instance.collection('users').doc(_uid).collection('wordGame').doc('stats').get();
       if (snap.exists && mounted) setState(() => _longestStreak = (snap['longestStreak'] as int?) ?? 0);
@@ -59,6 +64,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
   }
 
   Future<void> _saveStreak(int streak) async {
+    if (Platform.isLinux) return;
     try {
       if (streak > _longestStreak) {
         await FirebaseFirestore.instance.collection('users').doc(_uid).collection('wordGame').doc('stats')

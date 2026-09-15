@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -34,6 +35,7 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
   }
 
   Future<void> _load() async {
+    if (Platform.isLinux) { setState(() { _loading = false; _error = 'Not available on Linux'; }); return; }
     setState(() {
       _loading = true;
       _error = null;

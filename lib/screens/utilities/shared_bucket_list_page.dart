@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -38,13 +39,20 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
     super.dispose();
   }
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? 'anon';
-  CollectionReference get _col =>
-      FirebaseFirestore.instance.collection('users').doc(_uid).collection('bucketList');
+  String get _uid {
+    if (Platform.isLinux) return 'anon';
+    return FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  }
+  CollectionReference? get _col {
+    if (Platform.isLinux) return null;
+    return FirebaseFirestore.instance.collection('users').doc(_uid).collection('bucketList');
+  }
 
   Future<void> _loadItems() async {
     try {
-      final snap = await _col.orderBy('ts').get();
+      final col = _col;
+      if (col == null) { if (mounted) setState(() => _loading = false); return; }
+      final snap = await col.orderBy('ts').get();
       if (mounted) {
         setState(() {
           _items = snap.docs
@@ -61,7 +69,9 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
 
   Future<void> _addItem(String text) async {
     if (text.trim().isEmpty) return;
-    final doc = _col.doc();
+    final col = _col;
+    if (col == null) return;
+    final doc = col.doc();
     final item = {'id': doc.id, 'text': text.trim(), 'done': false};
     setState(() => _items.add(item));
     _ctrl.clear();
@@ -79,7 +89,9 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
     final newDone = !(item['done'] as bool);
     setState(() => _items[i] = {...item, 'done': newDone});
     try {
-      await _col.doc(item['id']?.toString() ?? '').update({'done': newDone});
+      final col = _col;
+      if (col == null) return;
+      await col.doc(item['id']?.toString() ?? '').update({'done': newDone});
     } catch (e) {
       if (kDebugMode) debugPrint('[SharedBucket] _toggle failed: $e');
     }
@@ -89,7 +101,9 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
     final item = _items[i];
     setState(() => _items.removeAt(i));
     try {
-      await _col.doc(item['id']?.toString() ?? '').delete();
+      final col = _col;
+      if (col == null) return;
+      await col.doc(item['id']?.toString() ?? '').delete();
     } catch (e) {
       if (kDebugMode) debugPrint('[SharedBucket] _delete failed: $e');
     }

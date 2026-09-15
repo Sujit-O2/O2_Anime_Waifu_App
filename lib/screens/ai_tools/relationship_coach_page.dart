@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -42,7 +43,10 @@ class _RelationshipCoachPageState extends State<RelationshipCoachPage> with Sing
     super.dispose();
   }
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  String get _uid {
+    if (Platform.isLinux) return 'anon';
+    return FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  }
 
   Future<void> _send(String text) async {
     if (text.trim().isEmpty || _loading) return;
@@ -77,6 +81,7 @@ class _RelationshipCoachPageState extends State<RelationshipCoachPage> with Sing
   }
 
   Future<void> _saveSession(String q, String a) async {
+    if (Platform.isLinux) return;
     try {
       await FirebaseFirestore.instance.collection('users').doc(_uid).collection('coachSessions').add({
         'question': q, 'answer': a, 'ts': FieldValue.serverTimestamp(),

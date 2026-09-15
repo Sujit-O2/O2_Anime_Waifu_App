@@ -1,5 +1,6 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'dart:io' show Platform;
 
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -21,13 +22,13 @@ class GratitudeJournalPage extends StatefulWidget {
 
 class _GratitudeJournalPageState extends State<GratitudeJournalPage>
     with SingleTickerProviderStateMixin {
-  final _db = FirebaseFirestore.instance;
-  final _auth = FirebaseAuth.instance;
+  late final _db = (Platform.isLinux) ? null : FirebaseFirestore.instance;
+  late final _auth = (Platform.isLinux) ? null : FirebaseAuth.instance;
   final _ctrl = TextEditingController();
   List<Map<String, dynamic>> _entries = [];
   bool _loading = true;
   late AnimationController _fadeCtrl;
-  String? get _uid => _auth.currentUser?.uid;
+  String? get _uid => _auth?.currentUser?.uid;
 
   // Prompts to inspire
   static const _prompts = [
@@ -68,9 +69,9 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
 
   Future<void> _load() async {
     setState(() => _loading = true);
-    if (_uid != null) {
+    if (_uid != null && _db != null) {
       try {
-        final doc = await _db.collection('gratitude').doc(_uid).get();
+        final doc = await _db!.collection('gratitude').doc(_uid).get();
         if (doc.exists) {
           final raw = doc.data()?['entries'] as String?;
           if (raw != null) {
@@ -105,9 +106,9 @@ class _GratitudeJournalPageState extends State<GratitudeJournalPage>
   Future<void> _sync() async {
     final encoded = jsonEncode(_entries);
     (PrefsCache.instance).setString('gratitude', encoded);
-    if (_uid != null) {
+    if (_uid != null && _db != null) {
       try {
-        await _db.collection('gratitude').doc(_uid).set(
+        await _db!.collection('gratitude').doc(_uid).set(
             {'entries': encoded, 'updatedAt': FieldValue.serverTimestamp()});
       } catch (e) {
         if (kDebugMode) debugPrint('[Gratitude] _sync Firestore failed: $e');
