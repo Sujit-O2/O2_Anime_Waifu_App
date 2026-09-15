@@ -10,6 +10,7 @@ import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/screens/utilities/companion_builder_page.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:anime_waifu/models/custom_persona.dart';
+import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'dart:convert';
 
 class CompanionSelectionPage extends StatefulWidget {
@@ -49,6 +50,63 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
           _customPersonas = decoded.map((e) => CustomPersona.fromMap(e)).toList();
         });
       } catch (_) {}
+    }
+  }
+
+  Future<void> _deleteCustomPersona(CustomPersona persona) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.95),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text('Delete ${persona.name}?',
+            style: GoogleFonts.outfit(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+        content: Text(
+          'This will permanently delete this custom companion and its chat history. You cannot undo this.',
+          style: GoogleFonts.outfit(color: Colors.white),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text('Cancel', style: GoogleFonts.outfit(color: Colors.white.withValues(alpha: 0.5))),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent, foregroundColor: Colors.white),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text('Delete', style: GoogleFonts.outfit()),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    // Remove from SharedPreferences
+    final prefs = PrefsCache.instance;
+    final saved = prefs.getString(PrefsKeys.customPersonasList);
+    if (saved != null) {
+      try {
+        final List<dynamic> decoded = json.decode(saved);
+        final updated = decoded.where((e) => (e as Map<String, dynamic>)['id'] != persona.id).toList();
+        await prefs.setString(PrefsKeys.customPersonasList, json.encode(updated));
+      } catch (_) {}
+    }
+
+    // Remove from Firestore
+    try {
+      await FirestoreService().deleteCustomPersona(persona.id);
+    } catch (_) {}
+
+    // If the deleted persona was selected, switch to default
+    if (_selectedId == persona.id) {
+      setState(() => _selectedId = 'zero_two');
+    }
+
+    _loadCustomPersonas();
+
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('${persona.name} deleted')),
+      );
     }
   }
 
@@ -197,6 +255,15 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
                 ],
               ),
             ),
+            if (isCustom)
+              IconButton(
+                icon: Icon(Icons.delete_outline, color: Colors.redAccent.withValues(alpha: 0.7), size: 20),
+                tooltip: 'Delete',
+                onPressed: () {
+                  final persona = _customPersonas.firstWhere((c) => c.id == id, orElse: () => _customPersonas.first);
+                  _deleteCustomPersona(persona);
+                },
+              ),
             if (sel) Icon(Icons.check_circle, color: cardAccent),
           ],
         ),
