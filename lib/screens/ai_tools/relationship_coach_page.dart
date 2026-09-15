@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/utils/api_call.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 class RelationshipCoachPage extends StatefulWidget {
   const RelationshipCoachPage({super.key});
@@ -42,7 +43,7 @@ class _RelationshipCoachPageState extends State<RelationshipCoachPage> with Sing
     super.dispose();
   }
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? PrefsCache.anonymousDeviceId;
 
   Future<void> _send(String text) async {
     if (text.trim().isEmpty || _loading) return;

@@ -12,6 +12,7 @@ import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 class WordAssociationPage extends StatefulWidget {
   const WordAssociationPage({super.key});
@@ -47,7 +48,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
     super.dispose();
   }
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? PrefsCache.anonymousDeviceId;
 
   Future<void> _loadStreak() async {
     try {

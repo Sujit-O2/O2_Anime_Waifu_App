@@ -6,6 +6,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 class DreamInterpreterPage extends StatefulWidget {
   const DreamInterpreterPage({super.key});
@@ -32,7 +33,7 @@ class _DreamInterpreterPageState extends State<DreamInterpreterPage> {
     super.dispose();
   }
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? PrefsCache.anonymousDeviceId;
 
   Future<void> _loadHistory() async {
     try {

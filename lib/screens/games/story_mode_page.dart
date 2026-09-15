@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/utils/api_call.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 class StoryModePage extends StatefulWidget {
   const StoryModePage({super.key});
@@ -47,7 +48,7 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
     super.dispose();
   }
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? PrefsCache.anonymousDeviceId;
 
   Future<void> _loadLastStory() async {
     try {

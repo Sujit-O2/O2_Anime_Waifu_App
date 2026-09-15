@@ -10,6 +10,7 @@ import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 class TwentyQuestionsPage extends StatefulWidget {
   const TwentyQuestionsPage({super.key});
@@ -42,7 +43,7 @@ class _TwentyQuestionsPageState extends State<TwentyQuestionsPage> with SingleTi
     super.dispose();
   }
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? PrefsCache.anonymousDeviceId;
 
   Future<void> _loadStats() async {
     try {

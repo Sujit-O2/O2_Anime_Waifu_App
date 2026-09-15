@@ -446,27 +446,18 @@ class FirestoreService {
 
   Future<List<Map<String, String>>> getSecretNotes() async {
     await init();
-    try {
-      final snap = await _doc('vault').get();
-      if (snap.exists) {
-        final data = snap.data() as Map<String, dynamic>?;
-        final raw = data?['notes'] as String?;
-        if (raw != null && raw.isNotEmpty) {
-          final decrypted =
-              SecureEncryption.decrypt(raw, _encryptionPassword) ?? '';
-          if (decrypted.isEmpty) return [];
-          try {
-            return List<Map<String, String>>.from(
-                (jsonDecode(decrypted) as List)
-                    .map((e) => Map<String, String>.from(e as Map)));
-          } catch (_) {
-            AppLogger.debug('General', 'getSecretNotes: corrupt JSON data');
-            return [];
-          }
-        }
+    final snap = await _doc('vault').get();
+    if (snap.exists) {
+      final data = snap.data() as Map<String, dynamic>?;
+      final raw = data?['notes'] as String?;
+      if (raw != null && raw.isNotEmpty) {
+        final decrypted =
+            SecureEncryption.decrypt(raw, _encryptionPassword) ?? '';
+        if (decrypted.isEmpty) return [];
+        return List<Map<String, String>>.from(
+            (jsonDecode(decrypted) as List)
+                .map((e) => Map<String, String>.from(e as Map)));
       }
-    } catch (e) {
-      AppLogger.debug('General', 'getSecretNotes: $e');
     }
     return [];
   }

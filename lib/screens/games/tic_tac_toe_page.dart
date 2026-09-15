@@ -10,6 +10,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/games_gamification/game_progress_db.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 class TicTacToePage extends StatefulWidget {
   const TicTacToePage({super.key});
@@ -51,7 +52,7 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
   /// Cached once — `FirebaseAuth.instance` lookups per access are wasteful and
   /// the uid cannot change while this page is mounted.
   late final String _uid =
-      FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+      FirebaseAuth.instance.currentUser?.uid ?? PrefsCache.anonymousDeviceId;
 
   Future<void> _loadStats() async {
     try {

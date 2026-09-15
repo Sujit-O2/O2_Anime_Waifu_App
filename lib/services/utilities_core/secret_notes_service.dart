@@ -17,9 +17,11 @@ class SecretNotesService {
 
   static Future<void> clearPin() async {
     try {
+      final uid = FirebaseAuth.instance.currentUser?.uid;
+      if (uid == null) return;
       await FirebaseFirestore.instance
           .collection('vault')
-          .doc(FirebaseAuth.instance.currentUser?.uid ?? '')
+          .doc(uid)
           .update({'pin': FieldValue.delete()});
     } catch (e) {
       if (kDebugMode) debugPrint('[SecretNotes] clearPin failed: $e');

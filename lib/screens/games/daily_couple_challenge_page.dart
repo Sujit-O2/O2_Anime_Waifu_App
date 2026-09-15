@@ -7,6 +7,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/core/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 class DailyCoupleChallengePage extends StatefulWidget {
   const DailyCoupleChallengePage({super.key});
@@ -67,7 +68,7 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
     super.dispose();
   }
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? PrefsCache.anonymousDeviceId;
 
   Future<void> _loadStatus() async {
     try {
