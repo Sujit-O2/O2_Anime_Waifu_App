@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:math';
+import 'package:anime_waifu/core/constants.dart';
 
 /// 7-day mood tracking with Zero Two's daily emotional check-in — Firebase synced.
 class MoodTrackingPage extends StatefulWidget {
@@ -32,7 +33,7 @@ class _MoodTrackingPageState extends State<MoodTrackingPage> {
 
   final _thoughts = TextEditingController();
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? PrefsCache.anonymousDeviceId;
   CollectionReference get _col =>
       FirebaseFirestore.instance.collection('users').doc(_uid).collection('moodEntries');
 

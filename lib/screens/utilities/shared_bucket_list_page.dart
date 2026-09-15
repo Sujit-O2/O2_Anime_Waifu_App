@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/core/constants.dart';
 
 class SharedBucketListPage extends StatefulWidget {
   const SharedBucketListPage({super.key});
@@ -38,7 +39,7 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
     super.dispose();
   }
 
-  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? 'anon';
+  String get _uid => FirebaseAuth.instance.currentUser?.uid ?? PrefsCache.anonymousDeviceId;
   CollectionReference get _col =>
       FirebaseFirestore.instance.collection('users').doc(_uid).collection('bucketList');
 

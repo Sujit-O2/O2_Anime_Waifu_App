@@ -1,5 +1,6 @@
 import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'package:anime_waifu/services/utilities_core/secret_notes_service.dart';
+import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
@@ -19,6 +20,7 @@ class _SecretNotesView extends StatefulWidget {
 class _SecretNotesViewState extends State<_SecretNotesView> {
   bool _unlocked = false;
   bool _checkingPin = true;
+  String? _loadError;
   final _pinCtrl = TextEditingController();
   List<Map<String, String>> _notes = [];
   final _titleCtrl = TextEditingController();
@@ -39,30 +41,68 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
   }
 
   Future<void> _checkPinRequired() async {
-    final has = await SecretNotesService.hasPin();
-    if (!has) {
-      _unlocked = true;
-      await _loadNotes();
+    if (!FirestoreService().isSignedIn) {
+      if (mounted) {
+        setState(() {
+          _loadError = 'Please sign in to access Secret Notes';
+          _checkingPin = false;
+        });
+      }
+      return;
+    }
+    try {
+      final has = await SecretNotesService.hasPin();
+      if (!has) {
+        _unlocked = true;
+        await _loadNotes();
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _loadError = 'Failed to check PIN status: $e';
+        });
+      }
     }
     if (mounted) setState(() => _checkingPin = false);
   }
 
   Future<void> _loadNotes() async {
-    final notes = await SecretNotesService.getAllNotes();
-    if (mounted) setState(() => _notes = notes.reversed.toList());
+    try {
+      final notes = await SecretNotesService.getAllNotes();
+      if (mounted) setState(() {
+        _notes = notes.reversed.toList();
+        _loadError = null;
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _loadError = 'Failed to load notes: $e';
+        });
+      }
+    }
   }
 
   Future<void> _unlock() async {
-    final ok = await SecretNotesService.verifyPin(_pinCtrl.text.trim());
-    if (!mounted) return;
-    if (ok) {
+    try {
+      final ok = await SecretNotesService.verifyPin(_pinCtrl.text.trim());
       if (!mounted) return;
-      setState(() => _unlocked = true);
-      await _loadNotes();
-    } else {
+      if (ok) {
+        if (!mounted) return;
+        setState(() {
+          _unlocked = true;
+          _loadError = null;
+        });
+        await _loadNotes();
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Wrong PIN, Darling 😤')));
+        }
+      }
+    } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Wrong PIN, Darling 😤')));
+            SnackBar(content: Text('Verification failed: $e')));
       }
     }
     _pinCtrl.clear();
@@ -194,6 +234,9 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
     if (_checkingPin) {
       return const ListSkeleton();
     }
+    if (_loadError != null && !_unlocked) {
+      return _buildErrorScreen();
+    }
     if (!_unlocked) {
       return _buildPinScreen();
     }
@@ -266,6 +309,51 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
     );
   }
 
+  Widget _buildErrorScreen() {
+    final tokens = Theme.of(context).extension<AppDesignTokens>()!;
+    return SafeArea(
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.error_outline_rounded,
+                  color: Colors.redAccent.withValues(alpha: 0.7), size: 56),
+              const SizedBox(height: 16),
+              Text('Oops!',
+                  style: GoogleFonts.outfit(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800)),
+              const SizedBox(height: 8),
+              Text(_loadError ?? 'Something went wrong',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.outfit(
+                      color: Colors.white.withValues(alpha: 0.54), fontSize: 13)),
+              const SizedBox(height: 24),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                    backgroundColor: tokens.glowColor,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size(double.infinity, 48)),
+                onPressed: () {
+                  setState(() {
+                    _loadError = null;
+                    _checkingPin = true;
+                  });
+                  _checkPinRequired();
+                },
+                child: Text('Retry',
+                    style: GoogleFonts.outfit(fontWeight: FontWeight.w700)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   void _showResetDialog() {
     showDialog(
       context: context,
@@ -307,6 +395,31 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
     return SafeArea(
       child: Column(
         children: [
+          if (_loadError != null)
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.redAccent.withValues(alpha: 0.15),
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: Colors.redAccent.withValues(alpha: 0.3)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.warning_amber_rounded, color: Colors.redAccent, size: 18),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(_loadError!,
+                        style: GoogleFonts.outfit(color: Colors.redAccent, fontSize: 12)),
+                  ),
+                  GestureDetector(
+                    onTap: () => setState(() => _loadError = null),
+                    child: const Icon(Icons.close, color: Colors.redAccent, size: 16),
+                  ),
+                ],
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 20, 8, 8),
             child: Row(

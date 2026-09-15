@@ -4514,11 +4514,13 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
                       height: 28,
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
-                        child: Switch.adaptive(
-                          value: value,
-                          onChanged: onChanged,
-                          activeColor: activeColor,
-                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        child: AbsorbPointer(
+                          child: Switch.adaptive(
+                            value: value,
+                            onChanged: onChanged,
+                            activeColor: activeColor,
+                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
                         ),
                       ),
                     ),
