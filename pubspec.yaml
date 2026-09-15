@@ -47,6 +47,7 @@ dependencies:
   android_intent_plus: ^6.1.0
   flutter_device_apps: ^0.8.1
   sqflite: ^2.4.4
+  sqflite_common_ffi: ^2.3.4
   path: ^1.9.1
   receive_sharing_intent: ^1.8.1
   shimmer: ^4.0.0
@@ -75,6 +76,39 @@ dependencies:
 
 dependency_overrides:
   permission_handler_android: 13.0.1
+  # Linux platform stubs for Android-only packages
+  android_intent_plus:
+    path: linux/stubs/android_intent_plus
+  flutter_device_apps:
+    path: linux/stubs/flutter_device_apps
+  on_audio_query:
+    path: linux/stubs/on_audio_query
+  workmanager:
+    path: linux/stubs/workmanager
+  android_alarm_manager_plus:
+    path: linux/stubs/android_alarm_manager_plus
+  flutter_local_notifications:
+    path: linux/stubs/flutter_local_notifications
+  sensors_plus:
+    path: linux/stubs/sensors_plus
+  geolocator:
+    path: linux/stubs/geolocator
+  flutter_contacts:
+    path: linux/stubs/flutter_contacts
+  mobile_scanner:
+    path: linux/stubs/mobile_scanner
+  receive_sharing_intent:
+    path: linux/stubs/receive_sharing_intent
+  flutter_inappwebview:
+    path: linux/stubs/flutter_inappwebview
+  audio_service:
+    path: linux/stubs/audio_service
+  home_widget:
+    path: linux/stubs/home_widget
+  local_auth:
+    path: linux/stubs/local_auth
+  permission_handler:
+    path: linux/stubs/permission_handler
 
 dev_dependencies:
   flutter_test:
