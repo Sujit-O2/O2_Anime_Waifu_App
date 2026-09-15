@@ -736,7 +736,7 @@ class LifeSearchService {
 
   Future<List<_RawLifeItem>> _collectMediaStore(int? sinceMs) async {
     try {
-      final needsPhoto = !kIsWeb && Platform.isAndroid;
+      final needsPhoto = !kIsWeb && (Platform.isAndroid || Platform.isLinux);
       if (needsPhoto) {
         final granted = await _ensurePermission(Permission.photos)
             .then((v) async => v || await _ensurePermission(Permission.storage));
@@ -803,7 +803,7 @@ class LifeSearchService {
     try {
       // BOOKMARKS_URI on Android requires com.android.browser.permission.READ_HISTORY_BOOKMARKS
       // Gracefully skip if not granted or on non-Android.
-      if (kIsWeb || !Platform.isAndroid) return [];
+      if (kIsWeb || (!Platform.isAndroid && !Platform.isLinux)) return [];
       // No runtime permission constant for bookmarks — try channel and catch
       try {
         final raw = await _channel.invokeMethod<String>(
@@ -912,7 +912,7 @@ class LifeSearchService {
 
   Future<List<_RawLifeItem>> _collectSms(int? sinceMs) async {
     try {
-      if (kIsWeb || !Platform.isAndroid) return [];
+      if (kIsWeb || (!Platform.isAndroid && !Platform.isLinux)) return [];
       final granted = await _ensurePermission(Permission.sms);
       if (!granted) {
         AppLogger.debug(_tag, 'SMS permission denied — skipping');
@@ -1014,7 +1014,7 @@ class LifeSearchService {
 
   Future<List<_RawLifeItem>> _collectNotifications(int? sinceMs) async {
     try {
-      if (kIsWeb || !Platform.isAndroid) return [];
+      if (kIsWeb || (!Platform.isAndroid && !Platform.isLinux)) return [];
       // Notifications require Notification Listener access — no runtime
       // permission dialog, user must enable in settings. Probe via channel.
       final hasAccess = await _hasNotificationAccess();

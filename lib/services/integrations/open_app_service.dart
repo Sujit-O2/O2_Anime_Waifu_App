@@ -18,6 +18,20 @@ import 'package:anime_waifu/services/integrations/contacts_lookup_service.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 
+/// Returns true if we are on Linux desktop.
+bool get _isLinux => Platform.isLinux;
+
+/// Launch an app by name on Linux using xdg-open.
+Future<bool> _linuxLaunchApp(String appName) async {
+  try {
+    final result = await Process.run('xdg-open', [appName]);
+    return result.exitCode == 0;
+  } catch (e) {
+    if (kDebugMode) debugPrint('[OpenApp] Linux xdg-open failed for $appName: $e');
+    return false;
+  }
+}
+
 class OpenAppActionResult {
   final bool launched;
   final String assistantMessage;
@@ -68,11 +82,25 @@ class OpenAppService {
           launched: false,
           assistantMessage: 'Which app, Darling? I need a name.');
     }
-    if (!Platform.isAndroid) {
+    if (!Platform.isAndroid && !Platform.isLinux) {
       return const OpenAppActionResult(
           launched: false,
-          assistantMessage: 'App launching only works on Android.');
+          assistantMessage: 'App launching only works on Android/Linux.');
     }
+
+    // Linux: use xdg-open to launch by app name or desktop file
+    if (_isLinux) {
+      final launched = await _linuxLaunchApp(appName);
+      if (launched) {
+        return OpenAppActionResult(
+            launched: true, assistantMessage: 'Opened ${_titleCase(appName)}.');
+      }
+      return OpenAppActionResult(
+          launched: false,
+          assistantMessage:
+              'Could not open ${_titleCase(appName)}. Is it installed?');
+    }
+
     try {
       final res = await _nativeChannel
           .invokeMethod<String>('openAppByName', {'query': appName});
@@ -139,6 +167,14 @@ class OpenAppService {
     if (number == null || number.isEmpty) {
       return const OpenAppActionResult(
           launched: false, assistantMessage: 'Who should I call, Darling?');
+    }
+
+    // Linux: phone calls are not supported
+    if (_isLinux) {
+      return const OpenAppActionResult(
+          launched: false,
+          assistantMessage:
+              'Phone calls are not supported on Linux. Try opening a VoIP app instead.');
     }
 
     // Resolve name → phone number via contacts
@@ -281,6 +317,14 @@ class OpenAppService {
           launched: false, assistantMessage: 'What time, Darling?');
     }
 
+    // Linux: alarms are not supported natively
+    if (_isLinux) {
+      return const OpenAppActionResult(
+          launched: false,
+          assistantMessage:
+              'Alarm setting is not supported on Linux. Try a desktop calendar or reminder app.');
+    }
+
     int hour, minute;
     String displayStr;
 
@@ -360,6 +404,15 @@ class OpenAppService {
           assistantMessage:
               'I didn\'t understand "$durationStr". Try "5 minutes".');
     }
+
+    // Linux: timer setting is not supported natively
+    if (_isLinux) {
+      return const OpenAppActionResult(
+          launched: false,
+          assistantMessage:
+              'Timer setting is not supported on Linux. Try a desktop timer app.');
+    }
+
     try {
       final ok = await _nativeChannel.invokeMethod<bool>(
           'setTimer', {'seconds': seconds, 'message': 'Zero Two Timer'});
@@ -384,6 +437,15 @@ class OpenAppService {
       return const OpenAppActionResult(
           launched: false, assistantMessage: 'What should I share, Darling?');
     }
+
+    // Linux: use xdg-open or clipboard instead of share intent
+    if (_isLinux) {
+      return const OpenAppActionResult(
+          launched: false,
+          assistantMessage:
+              'Share intent is not supported on Linux. The text is available in the response.');
+    }
+
     try {
       await _nativeChannel.invokeMethod('shareText', {'text': text});
       return const OpenAppActionResult(
@@ -433,8 +495,16 @@ class OpenAppService {
     final turnOff = _actionPattern('FLASHLIGHT_OFF').hasMatch(reply);
     if (!turnOn && !turnOff) return null;
 
+    // Linux: flashlight is not available on desktop
+    if (_isLinux) {
+      return const OpenAppActionResult(
+          launched: false,
+          assistantMessage:
+              'Flashlight control is not available on Linux desktop.');
+    }
+
     // Ensure CAMERA permission is granted (required for setTorchMode)
-    if (Platform.isAndroid) {
+    if (Platform.isAndroid || Platform.isLinux) {
       final status = await Permission.camera.status;
       if (!status.isGranted) {
         final result = await Permission.camera.request();
@@ -468,6 +538,37 @@ class OpenAppService {
 
   static Future<OpenAppActionResult?> handleBatteryAction(String reply) async {
     if (!_actionPattern('BATTERY_STATUS').hasMatch(reply)) return null;
+
+    // Linux: read battery from /sys or upower
+    if (_isLinux) {
+      try {
+        final result = await Process.run('upower', [
+          '-i',
+          '/org/freedesktop/UPower/devices/battery_BAT0',
+        ]);
+        if (result.exitCode == 0) {
+          final output = result.stdout.toString();
+          final percentMatch =
+              RegExp(r'percentage:\s+(\d+)').firstMatch(output);
+          if (percentMatch != null) {
+            final level = int.parse(percentMatch.group(1)!);
+            final emoji = level >= 80
+                ? '🔋'
+                : level >= 40
+                    ? '⚡'
+                    : '🪫';
+            return OpenAppActionResult(
+                launched: true,
+                assistantMessage: '$emoji Battery is at $level%.');
+          }
+        }
+      } catch (e) {
+        if (kDebugMode) debugPrint('[OpenApp] Linux battery check failed: $e');
+      }
+      return const OpenAppActionResult(
+          launched: false, assistantMessage: 'Could not read battery level.');
+    }
+
     try {
       final level = await _nativeChannel.invokeMethod<int>('getBatteryLevel');
       if (level != null) {
@@ -500,6 +601,26 @@ class OpenAppService {
       return const OpenAppActionResult(
           launched: false, assistantMessage: 'Volume must be 0–100%.');
     }
+
+    // Linux: use pactl to set volume
+    if (_isLinux) {
+      try {
+        final result = await Process.run('pactl', [
+          'set-sink-volume',
+          '@DEFAULT_SINK@',
+          '$level%',
+        ]);
+        if (result.exitCode == 0) {
+          return OpenAppActionResult(
+              launched: true, assistantMessage: 'Volume set to $level%.');
+        }
+      } catch (e) {
+        if (kDebugMode) debugPrint('[OpenApp] Linux volume set failed: $e');
+      }
+      return const OpenAppActionResult(
+          launched: false, assistantMessage: 'Could not change the volume.');
+    }
+
     try {
       await _nativeChannel.invokeMethod('setVolume', {'level': level});
       return OpenAppActionResult(
@@ -516,6 +637,27 @@ class OpenAppService {
   static Future<OpenAppActionResult?> handleWifiCheckAction(
       String reply) async {
     if (!_actionPattern('WIFI_CHECK').hasMatch(reply)) return null;
+
+    // Linux: check WiFi via nmcli
+    if (_isLinux) {
+      try {
+        final result = await Process.run('nmcli', ['-t', '-f', 'TYPE,STATE', 'device', 'wifi', 'list']);
+        if (result.exitCode == 0) {
+          final output = result.stdout.toString();
+          final connected = output.contains('connected');
+          return OpenAppActionResult(
+              launched: true,
+              assistantMessage: connected
+                  ? 'Connected to WiFi.'
+                  : 'Not connected to WiFi right now.');
+        }
+      } catch (e) {
+        if (kDebugMode) debugPrint('[OpenApp] Linux WiFi check failed: $e');
+      }
+      return const OpenAppActionResult(
+          launched: false, assistantMessage: 'Could not check WiFi status.');
+    }
+
     try {
       final connected =
           await _nativeChannel.invokeMethod<bool>('isWifiConnected') ?? false;
@@ -1004,6 +1146,26 @@ $reminderText''';
   static Future<OpenAppActionResult?> handleClipboardAction(
       String reply) async {
     if (!_actionPattern('CLIPBOARD_READ').hasMatch(reply)) return null;
+
+    // Linux: use xclip to read clipboard
+    if (_isLinux) {
+      try {
+        final result = await Process.run('xclip', ['-selection', 'clipboard', '-o']);
+        if (result.exitCode == 0) {
+          final data = result.stdout.toString().trim();
+          if (data.isNotEmpty) {
+            return OpenAppActionResult(
+                launched: true, assistantMessage: 'Your clipboard says: "$data"');
+          }
+        }
+      } catch (e) {
+        if (kDebugMode) debugPrint('[OpenApp] Linux clipboard read failed: $e');
+      }
+      return const OpenAppActionResult(
+          launched: true,
+          assistantMessage: 'Your clipboard is empty, Darling.');
+    }
+
     try {
       final data = await _nativeChannel.invokeMethod<String>('getClipboard');
       if (data != null && data.isNotEmpty) {
@@ -1047,6 +1209,15 @@ $reminderText''';
   static Future<OpenAppActionResult?> handleReadNotificationsAction(
       String reply) async {
     if (!_actionPattern('READ_NOTIFICATIONS').hasMatch(reply)) return null;
+
+    // Linux: notification reading is not supported via native channel
+    if (_isLinux) {
+      return const OpenAppActionResult(
+          launched: false,
+          assistantMessage:
+              'Reading notifications is not supported on Linux desktop.');
+    }
+
     try {
       final List<dynamic>? notifs =
           await _nativeChannel.invokeMethod('getRecentNotifications');
@@ -1075,6 +1246,15 @@ $reminderText''';
     if (!_actionPattern('READ_SMS').hasMatch(reply)) return null;
     final contact =
         _extractField(reply, 'Contact') ?? _extractField(reply, 'From');
+
+    // Linux: SMS reading is not supported
+    if (_isLinux) {
+      return const OpenAppActionResult(
+          launched: false,
+          assistantMessage:
+              'SMS reading is not supported on Linux. Try a desktop messaging app.');
+    }
+
     try {
       final Map<dynamic, dynamic>? result = await _nativeChannel.invokeMethod(
           'getLastSms', contact != null ? {'contact': contact} : null);
@@ -1106,6 +1286,15 @@ $reminderText''';
       return const OpenAppActionResult(
           launched: false, assistantMessage: 'Who should I look up, Darling?');
     }
+
+    // Linux: contact lookup is not supported
+    if (_isLinux) {
+      return const OpenAppActionResult(
+          launched: false,
+          assistantMessage:
+              'Contact lookup is not supported on Linux. Try your desktop contacts app.');
+    }
+
     try {
       final Map<dynamic, dynamic>? result =
           await _nativeChannel.invokeMethod('lookupContact', {'name': name});

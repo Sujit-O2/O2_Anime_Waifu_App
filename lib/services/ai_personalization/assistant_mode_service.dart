@@ -12,6 +12,8 @@ class AssistantModeService {
       if (kDebugMode)
         debugPrint('AssistantModeService.$method failed: ${e.message}');
       return null;
+    } on MissingPluginException {
+      return null;
     }
   }
 

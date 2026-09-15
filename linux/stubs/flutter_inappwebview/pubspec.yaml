@@ -1,0 +1,8 @@
+name: flutter_inappwebview
+description: Linux stub
+version: 6.1.5
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter

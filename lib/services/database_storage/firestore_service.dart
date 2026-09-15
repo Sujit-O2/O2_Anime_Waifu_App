@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -24,19 +25,35 @@ class FirestoreService {
   factory FirestoreService() => _instance;
   FirestoreService._internal();
 
-  late final FirebaseFirestore _db = FirebaseFirestore.instance;
+  static bool get _isLinux => Platform.isLinux;
+  FirebaseFirestore? _db;
   bool _initialized = false;
+
+  /// Safe accessor — only call after _isLinux/null checks.
+  FirebaseFirestore get _dbSafe => _db!;
 
   // ── Init ──────────────────────────────────────────────────────────────────
 
   /// True only when a Firebase Auth user is logged in.
-  bool get isSignedIn => FirebaseAuth.instance.currentUser != null;
+  bool get isSignedIn {
+    if (_isLinux) return false;
+    try {
+      return FirebaseAuth.instance.currentUser != null;
+    } catch (_) {
+      return false;
+    }
+  }
 
   Future<void> init() async {
     if (_initialized) return;
+    if (_isLinux) {
+      _initialized = true;
+      return;
+    }
     try {
+      _db = FirebaseFirestore.instance;
       // Enable offline persistence so the app works without internet
-      _db.settings = const Settings(
+      _db!.settings = const Settings(
         persistenceEnabled: true,
         cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
       );
@@ -51,11 +68,14 @@ class FirestoreService {
   // ── Helpers ───────────────────────────────────────────────────────────────
 
   DocumentReference _doc(String collection) {
+    if (_isLinux || _db == null) {
+      return _NoOpDocumentReference();
+    }
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) {
-      throw StateError('User not authenticated');
+      return _NoOpDocumentReference();
     }
-    return _db.collection(collection).doc(uid);
+    return _db!.collection(collection).doc(uid);
   }
 
   // Uses SecureEncryption for strong encryption
@@ -297,10 +317,11 @@ class FirestoreService {
   /// Migrate legacy `chats/{uid}` (no personaId) to `chats_{personaId}/{uid}`.
   /// Called once on app startup. Safe to call multiple times (idempotent).
   Future<void> migrateLegacyChats(String defaultPersonaId) async {
+    if (_isLinux || _db == null) return;
     await init();
     try {
       // Check if legacy doc exists
-      final legacySnap = await _db
+      final legacySnap = await _dbSafe
           .collection('chats')
           .doc(FirebaseAuth.instance.currentUser?.uid ?? '')
           .get();
@@ -314,7 +335,7 @@ class FirestoreService {
       final targetSnap = await _doc('chats_$defaultPersonaId').get();
       if (targetSnap.exists) {
         // Already migrated — delete legacy
-        await _db
+        await _dbSafe
             .collection('chats')
             .doc(FirebaseAuth.instance.currentUser?.uid ?? '')
             .delete();
@@ -330,7 +351,7 @@ class FirestoreService {
       });
 
       // Delete legacy doc
-      await _db
+      await _dbSafe
           .collection('chats')
           .doc(FirebaseAuth.instance.currentUser?.uid ?? '')
           .delete();
@@ -965,11 +986,12 @@ class FirestoreService {
     required String partner1Name,
     String? anniversary,
   }) async {
+    if (_isLinux || _db == null) return '';
     await init();
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) throw StateError('Not signed in');
     final code = _generateCode();
-    await _db.collection('couples').doc(code).set({
+    await _dbSafe.collection('couples').doc(code).set({
       'partner1Uid': uid,
       'partner1Name': partner1Name,
       'partner2Uid': null,
@@ -982,7 +1004,7 @@ class FirestoreService {
       'updatedAt': FieldValue.serverTimestamp(),
     });
     // Also save the room code on the user's profile so we can look it up
-    await _db.collection('profiles').doc(uid).set({
+    await _dbSafe.collection('profiles').doc(uid).set({
       'coupleRoomCode': code,
     }, SetOptions(merge: true));
     return code;
@@ -991,10 +1013,11 @@ class FirestoreService {
   /// Joins an existing couple room using the invite code.
   /// Returns the room data, or null if invalid.
   Future<Map<String, dynamic>?> joinCoupleRoom(String code, String myName) async {
+    if (_isLinux || _db == null) return null;
     await init();
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) throw StateError('Not signed in');
-    final docRef = _db.collection('couples').doc(code.toUpperCase());
+    final docRef = _dbSafe.collection('couples').doc(code.toUpperCase());
     final snap = await docRef.get();
     if (!snap.exists) return null;
     final data = snap.data()!;
@@ -1007,7 +1030,7 @@ class FirestoreService {
       'partner2Name': myName,
       'updatedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
-    await _db.collection('profiles').doc(uid).set({
+    await _dbSafe.collection('profiles').doc(uid).set({
       'coupleRoomCode': code.toUpperCase(),
     }, SetOptions(merge: true));
     return data;
@@ -1015,10 +1038,11 @@ class FirestoreService {
 
   /// Looks up the current user's couple room code from their profile.
   Future<String?> getCoupleRoomCode() async {
+    if (_isLinux || _db == null) return null;
     await init();
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return null;
-    final snap = await _db.collection('profiles').doc(uid).get();
+    final snap = await _dbSafe.collection('profiles').doc(uid).get();
     if (snap.exists) {
       return (snap.data()?['coupleRoomCode']) as String?;
     }
@@ -1027,8 +1051,9 @@ class FirestoreService {
 
   /// Real-time stream of couple room data.
   Stream<Map<String, dynamic>>? watchCoupleRoom(String roomCode) {
+    if (_isLinux || _db == null) return null;
     if (!_initialized) init();
-    return _db.collection('couples').doc(roomCode).snapshots().map((snap) {
+    return _dbSafe.collection('couples').doc(roomCode).snapshots().map((snap) {
       if (snap.exists && snap.data() != null) {
         return snap.data()!;
       }
@@ -1038,9 +1063,10 @@ class FirestoreService {
 
   /// Saves full couple data to the shared room document.
   Future<void> saveCoupleData(String roomCode, Map<String, dynamic> data) async {
+    if (_isLinux || _db == null) return;
     await init();
     try {
-      await _db.collection('couples').doc(roomCode).set({
+      await _dbSafe.collection('couples').doc(roomCode).set({
         ...data,
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
@@ -1051,9 +1077,10 @@ class FirestoreService {
 
   /// Sends a "thinking of you" message to the shared room.
   Future<void> sendThinkingOfYou(String roomCode, String fromName, String message) async {
+    if (_isLinux || _db == null) return;
     await init();
     try {
-      await _db.collection('couples').doc(roomCode).set({
+      await _dbSafe.collection('couples').doc(roomCode).set({
         'thinkingOfYou': FieldValue.arrayUnion([{
           'message': message,
           'from': fromName,
@@ -1069,9 +1096,10 @@ class FirestoreService {
 
   /// Adds a shared note to the couple room.
   Future<void> addSharedNote(String roomCode, String note) async {
+    if (_isLinux || _db == null) return;
     await init();
     try {
-      await _db.collection('couples').doc(roomCode).set({
+      await _dbSafe.collection('couples').doc(roomCode).set({
         'sharedNotes': FieldValue.arrayUnion([note]),
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
@@ -1086,12 +1114,13 @@ class FirestoreService {
 
   Future<void> _logAuditEvent(
       String event, Map<String, dynamic> details) async {
+    if (_isLinux || _db == null) return;
     await init();
     try {
       final uid = FirebaseAuth.instance.currentUser?.uid;
       if (uid == null) return;
 
-      await _db.collection('audit_logs').add({
+      await _dbSafe.collection('audit_logs').add({
         'uid': uid,
         'event': event,
         'details': details,
@@ -1109,6 +1138,7 @@ class FirestoreService {
 
   /// Cascade delete all user data. Called when account is deleted.
   Future<void> deleteAllUserData() async {
+    if (_isLinux || _db == null) return;
     await init();
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return;
@@ -1142,7 +1172,7 @@ class FirestoreService {
       await Future.wait(
         collections.map((collection) async {
           try {
-            await _db.collection(collection).doc(uid).delete();
+            await _dbSafe.collection(collection).doc(uid).delete();
           } catch (e) {
             AppLogger.debug('General', 'Error deleting $collection: $e');
           }
@@ -1151,7 +1181,7 @@ class FirestoreService {
 
       // Delete nested documents under /users/{uid}
       try {
-        final userRef = _db.collection('users').doc(uid);
+        final userRef = _dbSafe.collection('users').doc(uid);
         final nestedCollections = [
           'feature_data',
           'moodEntries',
@@ -1170,7 +1200,7 @@ class FirestoreService {
           try {
             final docs = await userRef.collection(nestedCol).get();
             if (docs.docs.isNotEmpty) {
-              final batch = _db.batch();
+              final batch = _dbSafe.batch();
               for (final doc in docs.docs) {
                 batch.delete(doc.reference);
               }
@@ -1205,6 +1235,7 @@ class FirestoreService {
 
   /// Export all user data as JSON. Used for GDPR data portability.
   Future<String> exportUserData() async {
+    if (_isLinux || _db == null) return '{}';
     await init();
     final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return '{}';
@@ -1227,7 +1258,7 @@ class FirestoreService {
 
       for (final collection in collections) {
         try {
-          final snap = await _db.collection(collection).doc(uid).get();
+          final snap = await _dbSafe.collection(collection).doc(uid).get();
           if (snap.exists) {
             export[collection] = snap.data();
           }
@@ -1245,4 +1276,10 @@ class FirestoreService {
       return '{"error": "$e"}';
     }
   }
+}
+
+  // ignore: subtype_of_sealed_class
+class _NoOpDocumentReference implements DocumentReference {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future.value();
 }

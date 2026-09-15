@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:just_audio/just_audio.dart';
 import 'package:on_audio_query/on_audio_query.dart';
-import 'package:audio_service/audio_service.dart';
+import 'package:audio_service/audio_service.dart' hide ProcessingState;
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:anime_waifu/services/utilities_core/home_widget_service.dart';
@@ -12,7 +12,7 @@ import 'package:anime_waifu/models/waifu_profile.dart';
 /// System-level music player using just_audio + audio_service.
 /// Shows a persistent notification with album art, play/pause/skip controls
 /// — visible in notification shade, lock screen, and Android media session.
-class MusicPlayerService extends BaseAudioHandler with SeekHandler {
+class MusicPlayerService extends AudioHandler {
   static final MusicPlayerService _instance = MusicPlayerService._();
   
   // This holds the wrapped AudioHandler returned by AudioService.init()
@@ -99,7 +99,7 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
       // Filter out voice recordings, notifications, etc.
       _songs = allSongs.where((s) {
         if (s.isMusic != true) return false;
-        final path = s.data.toLowerCase();
+        final path = s.data?.toLowerCase() ?? '';
         if (path.contains('whatsapp') ||
             path.contains('recordings') ||
             path.contains('voice') ||
@@ -175,7 +175,7 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
   void _groupSongsByFolder() {
     final Map<String, List<SongModel>> groups = {};
     for (var song in _songs) {
-      final pathParts = song.data.split('/');
+      final pathParts = (song.data ?? '').split('/');
       if (pathParts.length > 1) {
         final folderPath = pathParts.sublist(0, pathParts.length - 1).join('/');
         groups.putIfAbsent(folderPath, () => []).add(song);
@@ -248,7 +248,7 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
     if (_songs.isEmpty) await init();
     final lq = folderName.toLowerCase();
     final folderSongs =
-        _songs.where((s) => s.data.toLowerCase().contains(lq)).toList();
+        _songs.where((s) => (s.data ?? '').toLowerCase().contains(lq)).toList();
     if (folderSongs.isNotEmpty) {
       _currentPlaylist = folderSongs;
       songList.value = folderSongs;

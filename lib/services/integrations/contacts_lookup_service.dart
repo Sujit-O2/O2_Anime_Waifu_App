@@ -69,8 +69,8 @@ class ContactsLookupService {
 
       final contact = ranked.first;
       final phones =
-          contact.phones.map((p) => p.normalizedNumber ?? p.number).join(', ');
-      final emails = contact.emails.map((e) => e.address).join(', ');
+          (contact.phones ?? []).map((p) => p.normalizedNumber ?? p.number).join(', ');
+      final emails = (contact.emails ?? []).map((e) => e.address).join(', ');
 
       final parts = <String>[contact.displayName ?? contact.name?.first ?? query];
       if (phones.isNotEmpty) parts.add('📞 $phones');
@@ -95,7 +95,7 @@ class ContactsLookupService {
       final ranked = _rank(contacts, q);
       if (ranked.isEmpty) return null;
 
-      final phone = ranked.first.phones.firstOrNull;
+      final phone = (ranked.first.phones ?? []).isNotEmpty ? ranked.first.phones!.first : null;
       if (phone == null) return null;
       final raw = phone.normalizedNumber ?? phone.number;
       return raw.replaceAll(RegExp(r'\s'), '');

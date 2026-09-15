@@ -503,7 +503,7 @@ class PhoneTimeMachine {
   Future<bool> ensurePermissions() async {
     try {
       // Request storage/media permissions opportunistically — do not block.
-      if (Platform.isAndroid) {
+      if (Platform.isAndroid || Platform.isLinux) {
         final PermissionStatus photos = await Permission.photos.status;
         if (photos.isDenied) {
           await Permission.photos.request();

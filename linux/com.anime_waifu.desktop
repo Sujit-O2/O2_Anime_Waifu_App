@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=O2 Waifu
+Comment=AI Voice Assistant
+Exec=/home/sujit-02/CODE_ALL_PRJ/O2_Anime_Waifu_App/build/linux/x64/debug/bundle/anime_waifu
+Icon=anime_waifu
+Terminal=false
+Type=Application
+Categories=Utility;AudioVideo;Audio;
+Keywords=assistant;ai;voice;waifu;
+StartupWMClass=anime_waifu

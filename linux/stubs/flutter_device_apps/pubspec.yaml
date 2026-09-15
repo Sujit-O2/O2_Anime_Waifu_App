@@ -1,0 +1,8 @@
+name: flutter_device_apps
+description: Linux stub
+version: 0.8.1
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+dependencies:
+  flutter:
+    sdk: flutter
