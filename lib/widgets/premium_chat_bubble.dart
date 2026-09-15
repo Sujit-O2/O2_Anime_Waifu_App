@@ -849,7 +849,7 @@ class _InlineVideoPlayerState extends State<_InlineVideoPlayer> {
       final bytes = widget.url.startsWith('/')
           ? await File(widget.url).readAsBytes()
           : (await http.get(Uri.parse(widget.url)).timeout(const Duration(seconds: 15))).bodyBytes;
-      final dir = Platform.isAndroid
+      final dir = (Platform.isAndroid || Platform.isLinux)
           ? (await getExternalStorageDirectory() ?? await getTemporaryDirectory())
           : await getTemporaryDirectory();
       final file = File('${dir.path}/o2_video_${DateTime.now().millisecondsSinceEpoch}.mp4');

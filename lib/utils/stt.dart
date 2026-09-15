@@ -470,6 +470,33 @@ class SpeechService {
 
     // All keys exhausted.
     AppLogger.error('STT', 'All ${keys.length} key(s) failed. Last error: $lastError');
+
+    // Linux fallback: use Vosk for local transcription
+    if (Platform.isLinux) {
+      try {
+        final home = Platform.environment['HOME'] ?? '';
+        final voskResult = await Process.run('python3', ['-c', '''
+import json, wave, sys
+from vosk import Model, KaldiRecognizer
+model = Model("$home/.local/share/vosk-models/vosk-model-small-en-us-0.15")
+wf = wave.open(sys.argv[1], "rb")
+rec = KaldiRecognizer(model, wf.getframerate())
+while True:
+    data = wf.readframes(4000)
+    if not data: break
+    rec.AcceptWaveform(data)
+print(json.loads(rec.FinalResult()).get("text",""))
+''', path]);
+        final voskText = voskResult.stdout.toString().trim();
+        if (voskText.isNotEmpty) {
+          AppLogger.debug('STT', 'Vosk transcription succeeded');
+          return voskText;
+        }
+      } catch (e) {
+        AppLogger.warn('STT', 'Vosk fallback failed: $e');
+      }
+    }
+
     if (onError != null) onError!('stt_all_keys_failed: $lastError');
     return '';
   }

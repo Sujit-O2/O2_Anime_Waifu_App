@@ -77,17 +77,17 @@ class GeofencingService {
     String currentZone = 'Away';
 
     if (homeLat != null && homeLng != null) {
-      final dist = Geolocator.distanceBetween(position.latitude, position.longitude, homeLat, homeLng);
+      final dist = Geolocator.distanceBetween(position!.latitude, position.longitude, homeLat, homeLng);
       if (dist <= _radiusMeters) currentZone = 'Home';
     }
 
     if (currentZone == 'Away' && workLat != null && workLng != null) {
-      final dist = Geolocator.distanceBetween(position.latitude, position.longitude, workLat, workLng);
+      final dist = Geolocator.distanceBetween(position!.latitude, position.longitude, workLat, workLng);
       if (dist <= _radiusMeters) currentZone = 'Work';
     }
 
     if (currentZone == 'Away' && gymLat != null && gymLng != null) {
-      final dist = Geolocator.distanceBetween(position.latitude, position.longitude, gymLat, gymLng);
+      final dist = Geolocator.distanceBetween(position!.latitude, position.longitude, gymLat, gymLng);
       if (dist <= _radiusMeters) currentZone = 'Gym';
     }
 

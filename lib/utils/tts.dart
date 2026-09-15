@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:anime_waifu/core/constants.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -214,6 +215,18 @@ class TtsService {
 
       if (audioBytes == null || audioBytes.isEmpty) {
         AppLogger.warn('TTS', 'No audio from Groq TTS, falling back to device TTS');
+
+        // Linux fallback: use system Piper/flite/espeak
+        if (Platform.isLinux) {
+          try {
+            final piperModelPath = '${Platform.environment['HOME'] ?? ''}/.local/share/piper-voices/en/en_US/amy/medium/en_US-amy-medium.onnx';
+            await Process.run('piper', ['--model', piperModelPath, '--output_file', '/tmp/tts_out.wav']);
+            await Process.run('aplay', ['/tmp/tts_out.wav']);
+            _notifyComplete(sessionId);
+            return;
+          } catch (_) {}
+        }
+
         await _speakWithFallbackTts(cleanText, sessionId);
         return;
       }
@@ -233,6 +246,18 @@ class TtsService {
       await _player.play(BytesSource(audioBytes));
     } catch (e) {
       AppLogger.error('TTS', 'speak error', e);
+
+      // Linux fallback: use system Piper/flite/espeak
+      if (Platform.isLinux) {
+        try {
+          final piperModelPath = '${Platform.environment['HOME'] ?? ''}/.local/share/piper-voices/en/en_US/amy/medium/en_US-amy-medium.onnx';
+          await Process.run('piper', ['--model', piperModelPath, '--output_file', '/tmp/tts_out.wav']);
+          await Process.run('aplay', ['/tmp/tts_out.wav']);
+          _notifyComplete(sessionId);
+          return;
+        } catch (_) {}
+      }
+
       await _speakWithFallbackTts(cleanText, sessionId);
     }
   }

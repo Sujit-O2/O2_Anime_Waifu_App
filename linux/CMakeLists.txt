@@ -13,6 +13,11 @@ set(APPLICATION_ID "com.example.anime_waifu")
 # versions of CMake.
 cmake_policy(SET CMP0063 NEW)
 
+# Add custom library path for manually installed packages (gstreamer, orc, etc.)
+link_directories("$ENV{HOME}/.local/lib")
+include_directories("$ENV{HOME}/.local/include")
+include_directories("$ENV{HOME}/.local/include/gstreamer-1.0")
+
 # Load bundled libraries from the lib/ directory relative to the binary.
 set(CMAKE_INSTALL_RPATH "$ORIGIN/lib")
 
