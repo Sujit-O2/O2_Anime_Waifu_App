@@ -108,11 +108,8 @@ class AppLockWrapperState extends State<AppLockWrapper>
         _authError = null;
         _showPinPad = false;
         _pinController.clear();
-      } else {
-        _isAuthenticated = false;
       }
     });
-    if (enabled) unawaited(_authenticate());
   }
 
   Future<void> setPin(String pin) async {

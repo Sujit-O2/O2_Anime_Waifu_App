@@ -770,7 +770,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                           'See and complete your daily relationship challenges',
                       color: Colors.greenAccent,
                       onTap: () {
-                        updateState(() => _navIndex = 11);
+                        Navigator.push(context, MaterialPageRoute(builder: (_) => const QuestsPage()));
                       },
                     ),
                     const SizedBox(height: 24),
@@ -1405,7 +1405,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       subtitle: 'Check your feeling history',
                       color: Colors.orangeAccent,
                       onTap: () {
-                        updateState(() => _navIndex = 9);
+                        Navigator.push(context, MaterialPageRoute(builder: (_) => const MoodTrackerPage()));
                       },
                     ),
                     _buildToolShortcut(
@@ -1414,7 +1414,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       subtitle: 'Encrypted local journal',
                       color: Colors.tealAccent,
                       onTap: () {
-                        updateState(() => _navIndex = 10);
+                        Navigator.push(context, MaterialPageRoute(builder: (_) => const SecretNotesPage()));
                       },
                     ),
                     _buildToolShortcut(
@@ -1423,7 +1423,7 @@ extension _MainSettingsExtension on _ChatHomePageState {
                       subtitle: 'Roll for a daily quote',
                       color: tokens.glowColor,
                       onTap: () {
-                        updateState(() => _navIndex = 8);
+                        Navigator.push(context, MaterialPageRoute(builder: (_) => const GachaPage()));
                       },
                     ),
                     const SizedBox(height: 16),
@@ -4434,98 +4434,95 @@ extension _MainSettingsCallMonitorTest on _ChatHomePageState {
       builder: (context) {
         final theme = Theme.of(context);
         final tokens = context.appTokens;
-        return GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          onTap: () => onChanged(!value),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(12),
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 60),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                decoration: BoxDecoration(
-                  color: value
-                      ? activeColor.withValues(alpha: 0.08)
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 220),
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(11),
-                        gradient: value
-                            ? LinearGradient(
-                                colors: [
-                                  activeColor.withValues(alpha: 0.28),
-                                  activeColor.withValues(alpha: 0.10),
-                                ],
-                              )
-                            : LinearGradient(
-                                colors: [
-                                  tokens.panelElevated,
-                                  tokens.panelMuted,
-                                ],
-                              ),
-                        border: Border.all(
-                          color: value
-                              ? activeColor.withValues(alpha: 0.35)
-                              : tokens.outline,
-                        ),
-                      ),
-                      child: Icon(
-                        icon,
-                        color: value ? activeColor : tokens.textSoft,
-                        size: 18,
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () => onChanged(!value),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 60),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+              decoration: BoxDecoration(
+                color: value
+                    ? activeColor.withValues(alpha: 0.08)
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(11),
+                      gradient: value
+                          ? LinearGradient(
+                              colors: [
+                                activeColor.withValues(alpha: 0.28),
+                                activeColor.withValues(alpha: 0.10),
+                              ],
+                            )
+                          : LinearGradient(
+                              colors: [
+                                tokens.panelElevated,
+                                tokens.panelMuted,
+                              ],
+                            ),
+                      border: Border.all(
+                        color: value
+                            ? activeColor.withValues(alpha: 0.35)
+                            : tokens.outline,
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.outfit(
-                                  color: theme.colorScheme.onSurface,
-                                  fontSize: 13.2,
-                                  fontWeight: FontWeight.w800)),
-                          const SizedBox(height: 2),
-                          Text(subtitle,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: GoogleFonts.outfit(
-                                  color: tokens.textMuted,
-                                  fontSize: 11.5,
-                                  height: 1.25)),
-                        ],
-                      ),
+                    child: Icon(
+                      icon,
+                      color: value ? activeColor : tokens.textSoft,
+                      size: 18,
                     ),
-                    const SizedBox(width: 12),
-                    SizedBox(
-                      width: 48,
-                      height: 28,
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: AbsorbPointer(
-                          child: Switch.adaptive(
-                            value: value,
-                            onChanged: onChanged,
-                            activeColor: activeColor,
-                            materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.outfit(
+                                color: theme.colorScheme.onSurface,
+                                fontSize: 13.2,
+                                fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 2),
+                        Text(subtitle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: GoogleFonts.outfit(
+                                color: tokens.textMuted,
+                                fontSize: 11.5,
+                                height: 1.25)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  SizedBox(
+                    width: 48,
+                    height: 28,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: IgnorePointer(
+                        child: Switch.adaptive(
+                          value: value,
+                          onChanged: null,
+                          activeColor: activeColor,
+                          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
