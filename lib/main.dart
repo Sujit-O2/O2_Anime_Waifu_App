@@ -43,6 +43,9 @@ import 'package:anime_waifu/screens/utilities/commands_page.dart';
 // Screens now registered in AppRouter — only keep direct references
 import 'package:anime_waifu/screens/utilities/features_hub_page.dart';
 import 'package:anime_waifu/screens/utilities/gacha_page.dart';
+import 'package:anime_waifu/screens/utilities/quests_page.dart';
+import 'package:anime_waifu/screens/wellness/mood_tracker_page.dart';
+import 'package:anime_waifu/screens/utilities/secret_notes_page.dart';
 import 'package:anime_waifu/screens/utilities/image_pack_page.dart';
 import 'package:anime_waifu/screens/utilities/main_themes.dart';
 import 'package:anime_waifu/screens/utilities/onboarding_flow.dart';

@@ -41,17 +41,17 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
   }
 
   Future<void> _checkPinRequired() async {
+    if (!mounted) return;
     if (!FirestoreService().isSignedIn) {
-      if (mounted) {
-        setState(() {
-          _loadError = 'Please sign in to access Secret Notes';
-          _checkingPin = false;
-        });
-      }
+      setState(() {
+        _loadError = 'Please sign in to access Secret Notes';
+        _checkingPin = false;
+      });
       return;
     }
     try {
       final has = await SecretNotesService.hasPin();
+      if (!mounted) return;
       if (!has) {
         _unlocked = true;
         await _loadNotes();
@@ -59,7 +59,7 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _loadError = 'Failed to check PIN status: $e';
+          _loadError = 'Unable to load Secret Notes. Check your connection and try again.';
         });
       }
     }
@@ -69,16 +69,17 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
   Future<void> _loadNotes() async {
     try {
       final notes = await SecretNotesService.getAllNotes();
-      if (mounted) setState(() {
+      if (!mounted) return;
+      setState(() {
         _notes = notes.reversed.toList();
         _loadError = null;
       });
     } catch (e) {
-      if (mounted) {
-        setState(() {
-          _loadError = 'Failed to load notes: $e';
-        });
-      }
+      if (!mounted) return;
+      setState(() {
+        _loadError = 'Failed to load notes. Please try again.';
+        _notes = [];
+      });
     }
   }
 
@@ -231,16 +232,29 @@ class _SecretNotesViewState extends State<_SecretNotesView> {
 
   @override
   Widget build(BuildContext context) {
+    Widget body;
     if (_checkingPin) {
-      return const ListSkeleton();
+      body = const ListSkeleton();
+    } else if (_loadError != null && !_unlocked) {
+      body = _buildErrorScreen();
+    } else if (!_unlocked) {
+      body = _buildPinScreen();
+    } else {
+      body = _buildNotesScreen();
     }
-    if (_loadError != null && !_unlocked) {
-      return _buildErrorScreen();
-    }
-    if (!_unlocked) {
-      return _buildPinScreen();
-    }
-    return _buildNotesScreen();
+
+    return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back_ios_new, color: Colors.white.withValues(alpha: 0.7)),
+          onPressed: () => Navigator.pop(context),
+        ),
+      ),
+      body: body,
+    );
   }
 
   Widget _buildPinScreen() {
