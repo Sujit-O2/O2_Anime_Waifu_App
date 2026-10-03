@@ -1,6 +1,7 @@
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 
 import 'package:anime_waifu/models/anime_models.dart';
 import 'package:anime_waifu/services/anime_providers/anime_provider.dart';
@@ -37,7 +38,7 @@ class HiAnimeProvider implements AnimeProvider {
       final data = json['data'] as List? ?? [];
       return data.whereType<Map<String, dynamic>>().map(_fromJikan).toList();
     } catch (e) {
-      if (kDebugMode) debugPrint('[HiAnime] searchAnime failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] searchAnime failed: $e');
       return [];
     }
   }
@@ -57,7 +58,7 @@ class HiAnimeProvider implements AnimeProvider {
       final data = json['data'] as List? ?? [];
       return data.whereType<Map<String, dynamic>>().map(_fromJikan).toList();
     } catch (e) {
-      if (kDebugMode) debugPrint('[HiAnime] getTrending failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] getTrending failed: $e');
       return [];
     }
   }
@@ -77,7 +78,7 @@ class HiAnimeProvider implements AnimeProvider {
       final data = json['data'] as List? ?? [];
       return data.whereType<Map<String, dynamic>>().map(_fromJikan).toList();
     } catch (e) {
-      if (kDebugMode) debugPrint('[HiAnime] getPopular failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] getPopular failed: $e');
       return [];
     }
   }
@@ -100,7 +101,7 @@ class HiAnimeProvider implements AnimeProvider {
         return episodes;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[HiAnime] getEpisodes failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] getEpisodes failed: $e');
     }
 
     return _jikanEpisodes(animeId);
@@ -132,7 +133,7 @@ class HiAnimeProvider implements AnimeProvider {
           return id;
         }
       } catch (e) {
-        if (kDebugMode) debugPrint('[HiAnime] searchHiAnimeId attempt failed: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] searchHiAnimeId attempt failed: $e');
         continue;
       }
     }
@@ -167,7 +168,7 @@ class HiAnimeProvider implements AnimeProvider {
           return episodes;
         }
       } catch (e) {
-        if (kDebugMode) debugPrint('[HiAnime] getEpisodesByProviderId attempt failed: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] getEpisodesByProviderId attempt failed: $e');
         continue;
       }
     }
@@ -197,7 +198,7 @@ class HiAnimeProvider implements AnimeProvider {
         );
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[HiAnime] _jikanEpisodes failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] _jikanEpisodes failed: $e');
     }
     return episodes;
   }
@@ -275,13 +276,13 @@ class HiAnimeProvider implements AnimeProvider {
                 return sources;
               }
             } catch (e) {
-              if (kDebugMode) debugPrint('[HiAnime] episode-srcs attempt failed: $e');
+              if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] episode-srcs attempt failed: $e');
               continue;
             }
           }
         }
       } catch (e) {
-        if (kDebugMode) debugPrint('[HiAnime] getVideoSourcesForType attempt failed: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] getVideoSourcesForType attempt failed: $e');
         continue;
       }
     }
@@ -353,7 +354,7 @@ class HiAnimeProvider implements AnimeProvider {
           return decoded;
         }
       } catch (e) {
-        if (kDebugMode) debugPrint('[HiAnime] _pickList decode failed: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] _pickList decode failed: $e');
       }
     }
     return const [];

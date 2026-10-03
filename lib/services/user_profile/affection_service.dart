@@ -1,4 +1,6 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -6,8 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/utilities_core/home_widget_service.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
-import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
+
 
 /// Manages the affection/relationship system.
 /// Data is cached locally and merged with Firestore on sign-in.
@@ -216,14 +218,14 @@ int get points => _affectionPoints;
       );
 
       String? uid;
-      try { uid = FirebaseAuth.instance.currentUser?.uid; } catch (_) {}
+      try { uid = FirebaseAuth.instance.currentUser?.uid; } catch (e, st) { AppLogger.warn('AffectionService', 'Caught: $e', e, st); }
       await _writeLocalSnapshot(prefs, uid, snapshot);
 
       try {
         if (FirestoreService().isSignedIn) {
           await _pushSnapshot(snapshot);
         }
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('AffectionService', 'Caught: $e', e, st); }
     } catch (_) {
       // Save failed — in-memory state is still updated
     }
@@ -326,7 +328,7 @@ int get points => _affectionPoints;
   Future<void> _enqueue(Future<void> Function() operation) {
     final future = _operationQueue.then((_) => operation());
     _operationQueue = future.catchError((Object error, StackTrace stackTrace) {
-      if (kDebugMode) debugPrint('AffectionService error: $error');
+      if (kDebugMode) AppLogger.debug('Auto', 'AffectionService error: $error');
     });
     return future;
   }

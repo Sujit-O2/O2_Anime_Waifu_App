@@ -1,8 +1,9 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/utils/api_call.dart';
 
 /// Generates content via AI and caches it in Firestore per user per day.
@@ -49,7 +50,7 @@ class AiContentService {
             return items;
           }
         }
-      } catch (e) { if (kDebugMode) debugPrint('AIContent cache miss/timeout: $e'); }
+      } catch (e) { if (kDebugMode) AppLogger.debug('Auto', 'AIContent cache miss/timeout: $e'); }
     }
 
     // Generate via AI — bounded so UI never waits >2s (page shows local deck)
@@ -59,7 +60,7 @@ class AiContentService {
         {'role': 'user', 'content': prompt}
       ]).timeout(const Duration(milliseconds: 1800), onTimeout: () => '[]');
     } catch (e) {
-      if (kDebugMode) debugPrint('AIContent AI timeout/error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'AIContent AI timeout/error: $e');
       return [];
     }
     if (raw.trim().isEmpty || raw.trim() == '[]') return [];
@@ -79,7 +80,7 @@ class AiContentService {
         items = decoded['items'] as List<dynamic>;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('AIContent: JSON decode failed, using fallback: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'AIContent: JSON decode failed, using fallback: $e');
       // Fallback: split by newline
       items = cleaned
           .split('\n')
@@ -94,7 +95,7 @@ class AiContentService {
       _memCache[todayKey] = items;
       if (ref != null) {
         unawaited(ref.set({'items': items, 'generatedDate': _today,
-          'createdAt': FieldValue.serverTimestamp()}).catchError((e) { if (kDebugMode) debugPrint('AIContent store: $e'); return null; }));
+          'createdAt': FieldValue.serverTimestamp()}).catchError((e) { if (kDebugMode) AppLogger.debug('Auto', 'AIContent store: $e'); return null; }));
       }
     }
 
@@ -168,7 +169,7 @@ class AiContentService {
           final dares = (map['dares'] as List?)?.map((e) => e.toString()).toList() ?? [];
           if (truths.isNotEmpty && dares.isNotEmpty) return {'truths': truths, 'dares': dares};
         }
-      } catch (e) { if (kDebugMode) debugPrint('AIContent: $e'); }
+      } catch (e) { if (kDebugMode) AppLogger.debug('Auto', 'AIContent: $e'); }
     }
 
     final raw = await _api.sendConversation([{'role': 'user', 'content': prompt}]);
@@ -180,7 +181,7 @@ class AiContentService {
       truths = (decoded['truths'] as List).map((e) => e.toString()).toList();
       dares = (decoded['dares'] as List).map((e) => e.toString()).toList();
     } catch (e) {
-      if (kDebugMode) debugPrint('AIContent: Truth-or-dare JSON decode failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'AIContent: Truth-or-dare JSON decode failed: $e');
       truths = ['Tell me your most embarrassing childhood memory~'];
       dares = ['Do your best Zero Two impression! 💕'];
     }
@@ -189,7 +190,7 @@ class AiContentService {
       try {
         await ref.set({'truths': truths, 'dares': dares, 'generatedDate': _today,
           'createdAt': FieldValue.serverTimestamp()});
-      } catch (e) { if (kDebugMode) debugPrint('AIContent: $e'); }
+      } catch (e) { if (kDebugMode) AppLogger.debug('Auto', 'AIContent: $e'); }
     }
     return {'truths': truths, 'dares': dares};
   }
@@ -275,7 +276,7 @@ class AiContentService {
   static Future<void> forceRefresh(String collection) async {
     final ref = _ref(collection);
     if (ref != null) {
-      try { await ref.delete(); } catch (e) { if (kDebugMode) debugPrint('AIContent: $e'); }
+      try { await ref.delete(); } catch (e) { if (kDebugMode) AppLogger.debug('Auto', 'AIContent: $e'); }
     }
   }
 }

@@ -1,5 +1,6 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:math' as math;
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/models/waifu_profile.dart';
 
 /// Smart Notification Scheduler.

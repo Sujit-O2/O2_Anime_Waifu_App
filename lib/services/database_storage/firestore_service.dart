@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -229,7 +230,7 @@ class FirestoreService {
       try {
         final prefs = PrefsCache.instance;
         await prefs.remove('local_chat_cache_v1_$personaId');
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('FirestoreService', 'Caught: $e', e, st); }
       AppLogger.debug('General', 'Deleted persona data: $personaId');
     } catch (e) {
       AppLogger.debug('General', 'deletePersonaData: $e');
@@ -470,7 +471,7 @@ class FirestoreService {
     // Append to the chain; swallow a prior op's error so one failure doesn't
     // permanently poison every future vault operation.
     final result = _vaultChain.then((_) => op());
-    _vaultChain = result.catchError((_) {});
+    _vaultChain = result.catchError((e, st) => AppLogger.warn('FirestoreService', 'CatchError: $e', e, st));
     return result;
   }
 

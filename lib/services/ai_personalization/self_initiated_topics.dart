@@ -1,10 +1,11 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:anime_waifu/services/memory_context/conversation_thread_memory.dart';
 import 'package:anime_waifu/services/ai_personalization/self_reflection_service.dart';
 import 'package:anime_waifu/services/ai_personalization/emotional_moment_engine.dart';
 import 'package:anime_waifu/services/utilities_core/presence_message_generator.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// SelfInitiatedTopicsService

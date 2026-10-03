@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 /// 🎤 Voice Emotion Detection Service
 ///
@@ -57,7 +58,7 @@ class VoiceEmotionService {
       );
 
       if (kDebugMode) {
-        debugPrint('[VoiceEmotion] Detected: ${emotion.emotion.label} '
+        AppLogger.debug('Auto', '[VoiceEmotion] Detected: ${emotion.emotion.label} '
             '(pitch: ${pitch.toStringAsFixed(1)}Hz, '
             'volume: ${volume.toStringAsFixed(2)}, '
             'tempo: ${tempo.toStringAsFixed(1)})');
@@ -65,7 +66,7 @@ class VoiceEmotionService {
 
       return emotion;
     } catch (e) {
-      if (kDebugMode) debugPrint('[VoiceEmotion] Analysis error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[VoiceEmotion] Analysis error: $e');
       return VoiceEmotion(
         emotion: EmotionType.neutral,
         confidence: 0.5,

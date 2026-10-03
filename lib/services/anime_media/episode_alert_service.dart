@@ -1,6 +1,8 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
-import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
+
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// Episode Alert Service — checks for new episodes of followed anime.
@@ -80,7 +82,7 @@ class EpisodeAlertService {
             localIsAiring = status == 'Currently Airing';
           }
         } catch (e) {
-          if (kDebugMode) debugPrint('Alert check failed for ${anime.title}: $e');
+          if (kDebugMode) AppLogger.debug('Auto', 'Alert check failed for ${anime.title}: $e');
         }
         return (
           index: i,

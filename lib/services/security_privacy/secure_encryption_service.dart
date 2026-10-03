@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
@@ -25,6 +26,7 @@ import 'package:flutter/foundation.dart';
 /// final decrypted = SecureEncryption.decrypt(encrypted, 'user_password');
 /// ```
 class SecureEncryption {
+  static final _secureRandom = Random.secure();
   static const int _keySize = 32; // 256 bits
   static const int _ivSize = 16; // 128 bits
   static const int _pbkdf2Iterations = 10000;
@@ -35,7 +37,7 @@ class SecureEncryption {
   static String encryptData(String plaintext, String password) {
     try {
       // Generate random salt and IV
-      final random = Random.secure();
+      final random = _secureRandom;
       final salt = Uint8List.fromList(
         List<int>.generate(_saltSize, (_) => random.nextInt(256)),
       );
@@ -60,7 +62,7 @@ class SecureEncryption {
       final result = Uint8List.fromList([...salt, ...iv.bytes, ...mac.bytes, ...encrypted.bytes]);
       return base64Encode(result);
     } catch (e) {
-      if (kDebugMode) debugPrint('[SecureEncryption] Encrypt error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SecureEncryption] Encrypt error: $e');
       rethrow; // Fail securely — never return plaintext
     }
   }
@@ -76,7 +78,7 @@ class SecureEncryption {
 
     // Fallback: try legacy SHA-256-keystream decryption
     if (kDebugMode) {
-      debugPrint('[SecureEncryption] AES decrypt failed, trying legacy SHA-256 method');
+      AppLogger.debug('Auto', '[SecureEncryption] AES decrypt failed, trying legacy SHA-256 method');
     }
     return _decryptLegacy(encrypted, password);
   }
@@ -88,7 +90,7 @@ class SecureEncryption {
 
       // Extract components
       if (decoded.length < _saltSize + _ivSize + 32 + _ivSize) {
-        if (kDebugMode) debugPrint('[SecureEncryption] Invalid ciphertext length');
+        if (kDebugMode) AppLogger.debug('Auto', '[SecureEncryption] Invalid ciphertext length');
         return null;
       }
 
@@ -109,7 +111,7 @@ class SecureEncryption {
 
       if (!_constantTimeEquals(macBytes, expectedMac.bytes)) {
         if (kDebugMode) {
-          debugPrint('[SecureEncryption] HMAC verification failed — trying legacy');
+          AppLogger.debug('Auto', '[SecureEncryption] HMAC verification failed — trying legacy');
         }
         return null;
       }
@@ -122,7 +124,7 @@ class SecureEncryption {
       final decrypted = encrypter.decryptBytes(encrypt.Encrypted(ciphertext), iv: iv);
       return utf8.decode(decrypted);
     } catch (e) {
-      if (kDebugMode) debugPrint('[SecureEncryption] AES decrypt error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SecureEncryption] AES decrypt error: $e');
       return null;
     }
   }
@@ -147,10 +149,10 @@ class SecureEncryption {
       }
 
       final plainText = utf8.decode(decrypted);
-      if (kDebugMode) debugPrint('[SecureEncryption] Legacy decrypt succeeded');
+      if (kDebugMode) AppLogger.debug('Auto', '[SecureEncryption] Legacy decrypt succeeded');
       return plainText;
     } catch (e) {
-      if (kDebugMode) debugPrint('[SecureEncryption] Legacy decrypt error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SecureEncryption] Legacy decrypt error: $e');
       return null;
     }
   }
@@ -205,7 +207,7 @@ class SecureEncryption {
 
   /// Generate a cryptographically secure random key
   static String generateRandomKey(int length) {
-    final random = Random.secure();
+    final random = _secureRandom;
     final values = List<int>.generate(length, (_) => random.nextInt(256));
     return base64Encode(values);
   }

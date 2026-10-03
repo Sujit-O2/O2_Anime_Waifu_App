@@ -1,5 +1,6 @@
 import 'package:flutter_contacts/flutter_contacts.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 
 class ContactsLookupService {
   /// Requests contacts permission and returns true if granted.
@@ -10,7 +11,7 @@ class ContactsLookupService {
       return status == PermissionStatus.granted ||
           status == PermissionStatus.limited;
     } catch (e) {
-      if (kDebugMode) debugPrint('[Contacts] permission error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[Contacts] permission error: $e');
       return false;
     }
   }
@@ -78,7 +79,7 @@ class ContactsLookupService {
 
       return parts.join('\n');
     } catch (e) {
-      if (kDebugMode) debugPrint('[Contacts] findContact error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[Contacts] findContact error: $e');
       return 'Something went wrong looking up contacts, sorry!';
     }
   }
@@ -100,7 +101,7 @@ class ContactsLookupService {
       final raw = phone.normalizedNumber ?? phone.number;
       return raw.replaceAll(RegExp(r'\s'), '');
     } catch (e) {
-      if (kDebugMode) debugPrint('[Contacts] resolvePhone error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[Contacts] resolvePhone error: $e');
       return null;
     }
   }

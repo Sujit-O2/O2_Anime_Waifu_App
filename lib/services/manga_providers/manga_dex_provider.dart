@@ -1,5 +1,6 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/models/manga_models.dart';
 import 'package:anime_waifu/services/manga_providers/manga_provider.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
@@ -98,7 +99,7 @@ class MangaDexProvider implements MangaProvider {
           .map((e) => ChapterItem.fromJson(e as Map<String, dynamic>))
           .toList();
     } catch (e) {
-      if (kDebugMode) debugPrint('[MangaDex] getChapters failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[MangaDex] getChapters failed: $e');
       return [];
     }
   }
@@ -121,7 +122,7 @@ class MangaDexProvider implements MangaProvider {
       final pageUrls = files.map((f) => '$baseUrl/$quality/$hash/$f').toList();
       return ChapterPages(chapterId: chapterId, pageUrls: pageUrls);
     } catch (e) {
-      if (kDebugMode) debugPrint('[MangaDex] getChapterPages failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[MangaDex] getChapterPages failed: $e');
       return null;
     }
   }
@@ -140,7 +141,7 @@ class MangaDexProvider implements MangaProvider {
           .toList()
         ..sort((a, b) => a.name.compareTo(b.name));
     } catch (e) {
-      if (kDebugMode) debugPrint('[MangaDex] getTags failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[MangaDex] getTags failed: $e');
       return [];
     }
   }
@@ -153,7 +154,7 @@ class MangaDexProvider implements MangaProvider {
       final data = json['data'] as List<dynamic>? ?? [];
       return data.map((e) => MangaItem.fromJson(e as Map<String, dynamic>)).toList();
     } catch (e) {
-      if (kDebugMode) debugPrint('[MangaDex] _fetchMangaList failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[MangaDex] _fetchMangaList failed: $e');
       return [];
     }
   }

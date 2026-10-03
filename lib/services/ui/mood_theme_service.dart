@@ -1,6 +1,7 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:ui' show Color;
 import 'package:flutter/foundation.dart' show ValueNotifier;
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/services/ai_personalization/mood_service.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 

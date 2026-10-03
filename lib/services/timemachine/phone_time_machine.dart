@@ -1,4 +1,6 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:isolate';
@@ -11,7 +13,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 // WorkManager constants
@@ -65,10 +67,10 @@ void timeMachineCallbackDispatcher() {
       await prefs.setString(_kPrefsLastSnapshotId, envelope['id'] as String);
       await prefs.setInt(_kPrefsLastSnapshotMs, DateTime.now().millisecondsSinceEpoch);
       await _pruneSnapshotsStatic(dir);
-      if (kDebugMode) debugPrint('[PhoneTimeMachine bg] snapshot $fileName hash=$hash changed=$changed');
+      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine bg] snapshot $fileName hash=$hash changed=$changed');
       return true;
     } catch (e) {
-      if (kDebugMode) debugPrint('[PhoneTimeMachine bg] failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine bg] failed: $e');
       return false;
     }
   });
@@ -249,9 +251,9 @@ Future<void> _pruneSnapshotsStatic(Directory dir) async {
     for (int i = 0; i < toRemove; i++) {
       try {
         await files[i].delete();
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st); }
     }
-  } catch (_) {}
+  } catch (e, st) { AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st); }
 }
 
 Future<Map<String, dynamic>> _collectDeviceStateRaw() async {
@@ -277,7 +279,7 @@ Future<List<Map<String, dynamic>>> _fetchInstalledApps() async {
         return <String, dynamic>{'package': e.toString()};
       }).toList();
     }
-  } catch (_) {}
+  } catch (e, st) { AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st); }
   // Fallback — enumerate via Dart side (best-effort) to keep service functional
   // on iOS / when channel not registered.
   return <Map<String, dynamic>>[];
@@ -287,7 +289,7 @@ Future<Map<String, dynamic>> _fetchStorageInfo() async {
   try {
     final dynamic result = await _kChannel.invokeMethod<dynamic>('getStorageInfo');
     if (result is Map) return result.cast<String, dynamic>();
-  } catch (_) {}
+  } catch (e, st) { AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st); }
   // Fallback via dart:io
   try {
     final Directory tmp = await getApplicationDocumentsDirectory();
@@ -314,7 +316,7 @@ Future<Map<String, dynamic>> _fetchMediaInfo() async {
   try {
     final dynamic result = await _kChannel.invokeMethod<dynamic>('getMediaStoreInfo');
     if (result is Map) return result.cast<String, dynamic>();
-  } catch (_) {}
+  } catch (e, st) { AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st); }
   return <String, dynamic>{
     'fileCount': 0,
     'totalSizeBytes': 0,
@@ -333,7 +335,7 @@ Future<Map<String, dynamic>> _fetchPermsInfo(List<Map<String, dynamic>> apps) as
       <String, dynamic>{'packages': pkgs},
     );
     if (result is Map) return result.cast<String, dynamic>();
-  } catch (_) {}
+  } catch (e, st) { AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st); }
   return <String, dynamic>{};
 }
 
@@ -465,7 +467,7 @@ class PhoneTimeMachine {
       // Fallback for background / tests where PrefsCache binding is absent.
       try {
         _prefs = await SharedPreferences.getInstance();
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st); }
     }
 
     _snapDir = await _resolveSnapshotDir();
@@ -477,13 +479,13 @@ class PhoneTimeMachine {
         isInDebugMode: kDebugMode,
       );
     } catch (e) {
-      if (kDebugMode) debugPrint('[PhoneTimeMachine] Workmanager init skipped: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] Workmanager init skipped: $e');
     }
 
     await _scheduleDaily2am();
 
     _initialized = true;
-    if (kDebugMode) debugPrint('[PhoneTimeMachine] init — dir=${_snapDir!.path}');
+    if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] init — dir=${_snapDir!.path}');
   }
 
   /// Releases resources. Call from app dispose.
@@ -491,7 +493,7 @@ class PhoneTimeMachine {
     if (_disposed) return;
     _disposed = true;
     _initialized = false;
-    if (kDebugMode) debugPrint('[PhoneTimeMachine] disposed');
+    if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] disposed');
   }
 
   // ── Permissions ─────────────────────────────────────────────────────────
@@ -515,7 +517,7 @@ class PhoneTimeMachine {
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[PhoneTimeMachine] ensurePermissions: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] ensurePermissions: $e');
     }
     return true;
   }
@@ -531,7 +533,7 @@ class PhoneTimeMachine {
   /// (see `robustness_wrappers.dart` pattern).
   Future<PhoneSnapshot?> takeSnapshot({bool manual = false}) async {
     if (_disposed) {
-      if (kDebugMode) debugPrint('[PhoneTimeMachine] takeSnapshot ignored — disposed');
+      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] takeSnapshot ignored — disposed');
       return null;
     }
     if (!_initialized) await init();
@@ -569,17 +571,17 @@ class PhoneTimeMachine {
         await _prefs?.setString(_kPrefsLastHash, hash);
         await _prefs?.setString(_kPrefsLastSnapshotId, envelope['id'] as String);
         await _prefs?.setInt(_kPrefsLastSnapshotMs, DateTime.now().millisecondsSinceEpoch);
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st); }
 
       await _pruneIfNeeded(dir);
 
       if (kDebugMode) {
-        debugPrint('[PhoneTimeMachine] snapshot $fileName hash=$hash changed=$changed manual=$manual');
+        AppLogger.debug('Auto', '[PhoneTimeMachine] snapshot $fileName hash=$hash changed=$changed manual=$manual');
       }
 
       return PhoneSnapshot.fromJson(envelope);
     } catch (e) {
-      if (kDebugMode) debugPrint('[PhoneTimeMachine] takeSnapshot failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] takeSnapshot failed: $e');
       return null;
     }
   }
@@ -605,7 +607,7 @@ class PhoneTimeMachine {
           final Map<String, dynamic> json = await Isolate.run(() => jsonDecode(raw) as Map<String, dynamic>);
           return PhoneSnapshot.fromJson(json);
         } catch (e) {
-          if (kDebugMode) debugPrint('[PhoneTimeMachine] skip corrupt ${f.path}: $e');
+          if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] skip corrupt ${f.path}: $e');
           return null;
         }
       });
@@ -616,7 +618,7 @@ class PhoneTimeMachine {
       }
       return out;
     } catch (e) {
-      if (kDebugMode) debugPrint('[PhoneTimeMachine] getSnapshots failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] getSnapshots failed: $e');
       return <PhoneSnapshot>[];
     }
   }
@@ -635,7 +637,7 @@ class PhoneTimeMachine {
       final Map<String, dynamic> json = await Isolate.run(() => jsonDecode(raw) as Map<String, dynamic>);
       return PhoneSnapshot.fromJson(json);
     } catch (e) {
-      if (kDebugMode) debugPrint('[PhoneTimeMachine] getSnapshot $id failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] getSnapshot $id failed: $e');
       return null;
     }
   }
@@ -726,7 +728,7 @@ class PhoneTimeMachine {
         <String, dynamic>{'prev': prev, 'curr': curr},
       );
     } catch (e) {
-      if (kDebugMode) debugPrint('[PhoneTimeMachine] deepDiff isolate failed, fallback sync: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] deepDiff isolate failed, fallback sync: $e');
       return _deepDiffSync(prev, curr);
     }
   }
@@ -823,7 +825,7 @@ class PhoneTimeMachine {
       await f.delete();
       return true;
     } catch (e) {
-      if (kDebugMode) debugPrint('[PhoneTimeMachine] delete $id failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] delete $id failed: $e');
       return false;
     }
   }
@@ -837,14 +839,14 @@ class PhoneTimeMachine {
         if (e is File && e.path.endsWith('.json')) {
           try {
             await e.delete();
-          } catch (_) {}
+          } catch (e, st) { AppLogger.warn('PhoneTimeMachine', 'Caught: $e', e, st); }
         }
       }
       await _prefs?.remove(_kPrefsLastHash);
       await _prefs?.remove(_kPrefsLastSnapshotId);
       await _prefs?.remove(_kPrefsLastSnapshotMs);
     } catch (e) {
-      if (kDebugMode) debugPrint('[PhoneTimeMachine] clearAll failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] clearAll failed: $e');
     }
   }
 
@@ -863,9 +865,9 @@ class PhoneTimeMachine {
   Future<void> cancelSchedule() async {
     try {
       await Workmanager().cancelByUniqueName(_kTimeMachineUniqueName);
-      if (kDebugMode) debugPrint('[PhoneTimeMachine] schedule cancelled');
+      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] schedule cancelled');
     } catch (e) {
-      if (kDebugMode) debugPrint('[PhoneTimeMachine] cancelSchedule: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] cancelSchedule: $e');
     }
   }
 
@@ -889,10 +891,10 @@ class PhoneTimeMachine {
         backoffPolicyDelay: const Duration(minutes: 15),
       );
       if (kDebugMode) {
-        debugPrint('[PhoneTimeMachine] scheduled daily 02:00 (initialDelay=$initialDelay)');
+        AppLogger.debug('Auto', '[PhoneTimeMachine] scheduled daily 02:00 (initialDelay=$initialDelay)');
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[PhoneTimeMachine] _scheduleDaily2am failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[PhoneTimeMachine] _scheduleDaily2am failed: $e');
     }
   }
 

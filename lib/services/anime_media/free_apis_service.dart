@@ -1,6 +1,7 @@
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:math';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// Free APIs Service — provides real data from multiple free APIs
@@ -26,7 +27,7 @@ class FreeApisService {
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[FreeAPIs] getRandomQuote failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[FreeAPIs] getRandomQuote failed: $e');
     }
     return _fallbackQuote();
   }
@@ -82,7 +83,7 @@ class FreeApisService {
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[FreeAPIs] getTopAnime failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[FreeAPIs] getTopAnime failed: $e');
     }
     return _fallbackAnime();
   }
@@ -119,7 +120,7 @@ class FreeApisService {
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[FreeAPIs] searchAnime failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[FreeAPIs] searchAnime failed: $e');
     }
     final lower = query.toLowerCase();
     return _fallbackAnime().where((a) => 
@@ -217,7 +218,7 @@ class FreeApisService {
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[FreeAPIs] searchAnimeMovies failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[FreeAPIs] searchAnimeMovies failed: $e');
     }
     final lower = query.toLowerCase();
     return _fallbackMovies().where((m) =>
@@ -350,7 +351,7 @@ class FreeApisService {
         }).toList();
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[FreeAPIs] searchBooks failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[FreeAPIs] searchBooks failed: $e');
     }
     return [];
   }
@@ -385,7 +386,7 @@ class FreeApisService {
         }).toList();
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[FreeAPIs] Gutendex failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[FreeAPIs] Gutendex failed: $e');
     }
     return [];
   }
@@ -423,7 +424,7 @@ class FreeApisService {
         }).toList();
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[FreeAPIs] GoogleBooks failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[FreeAPIs] GoogleBooks failed: $e');
     }
     return [];
   }
@@ -460,7 +461,7 @@ class FreeApisService {
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[FreeAPIs] getRandomMeal failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[FreeAPIs] getRandomMeal failed: $e');
     }
     return null;
   }
@@ -488,7 +489,7 @@ class FreeApisService {
             .toList();
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[FreeAPIs] searchMeals failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[FreeAPIs] searchMeals failed: $e');
     }
     return [];
   }
@@ -594,7 +595,7 @@ class FreeApisService {
         return data['url'] as String?;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[FreeAPIs] getWaifuImageUrl failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[FreeAPIs] getWaifuImageUrl failed: $e');
     }
     return null;
   }

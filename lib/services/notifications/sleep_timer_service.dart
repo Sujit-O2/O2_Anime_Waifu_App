@@ -1,6 +1,7 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class SleepTimerService {
   static const String _sleepKey = 'sleep_timer_enabled_v1';

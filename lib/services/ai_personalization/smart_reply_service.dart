@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 // Service layer stays free of widget code (see #133). This file is pure
 // service (no widget classes) — keep it in services/. If UI helpers are
 // added in future, put them in lib/widgets/smart_reply_widgets.dart.
@@ -6,7 +7,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 import 'package:anime_waifu/utils/app_logger.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// 🧠 Context-Aware Smart Replies Service
 /// 

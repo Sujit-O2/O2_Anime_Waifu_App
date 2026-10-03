@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 // ignore_for_file: deprecated_member_use
 import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -5,7 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:geolocator/geolocator.dart';
 import 'dart:convert';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// ═══════════════════════════════════════════════════════════════════════════
 /// GEO INTELLIGENCE SERVICE — v15.02

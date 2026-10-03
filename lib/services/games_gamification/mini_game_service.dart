@@ -1,10 +1,11 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:math';
 
 import 'package:anime_waifu/utils/app_logger.dart';
 
 import 'package:anime_waifu/services/games_gamification/game_sounds_service.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// Handles Rock, Paper, Scissors and Anime Trivia mini-games in chat.
 /// 🎮 Features: Game win/lose sounds, correct/wrong answer audio feedback, persistent stats

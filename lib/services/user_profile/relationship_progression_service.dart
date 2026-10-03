@@ -1,6 +1,8 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,7 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/utilities_core/presence_message_generator.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// Tracks trust and milestone progression across the relationship.
 /// The state is cached locally and synced into Firestore.
@@ -241,7 +243,7 @@ class RelationshipProgressionService {
         jsonDecode(raw) as Map<String, dynamic>,
       );
     } catch (e) {
-      if (kDebugMode) debugPrint('[Relationship] _readLocalState failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[Relationship] _readLocalState failed: $e');
       return RelationshipState.initial();
     }
   }

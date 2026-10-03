@@ -1,6 +1,6 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
-import 'package:anime_waifu/core/constants.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 enum ActivityType { chat, photo, mood, task, location, event, note }
 

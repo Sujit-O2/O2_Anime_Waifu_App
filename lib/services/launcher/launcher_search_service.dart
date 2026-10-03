@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_device_apps/flutter_device_apps.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
@@ -25,7 +26,7 @@ class LauncherSearchService {
         includeIcons: false,
       );
       _appsLoaded = true;
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('LauncherSearch', 'Caught: $e', e, st); }
   }
 
   void invalidateCache() {
@@ -78,7 +79,7 @@ class LauncherSearchService {
             score: 0.7,
           ));
         }
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('LauncherSearch', 'Caught: $e', e, st); }
     }
 
     // Sort by score descending

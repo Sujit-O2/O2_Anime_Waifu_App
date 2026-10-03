@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -607,7 +608,7 @@ class PersonalDlpService with WidgetsBindingObserver {
           externalRoot = p.dirname(cur);
         }
       }
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
 
     // Fallback hard-coded external root (works on most AOSP)
     externalRoot ??= '/storage/emulated/0';
@@ -625,18 +626,18 @@ class PersonalDlpService with WidgetsBindingObserver {
     try {
       final dl = await getDownloadsDirectory();
       if (dl != null) candidates.add(dl.path);
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
     try {
       final docs = await getApplicationDocumentsDirectory();
       // App sandbox screenshots (in-app captures) — optional
       candidates.add(p.join(docs.path, 'Screenshots'));
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
 
     for (final path in candidates) {
       try {
         final d = Directory(path);
         if (d.existsSync()) dirs.add(d);
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
     }
     // Deduplicate by path
     final seen = <String>{};
@@ -679,7 +680,7 @@ class PersonalDlpService with WidgetsBindingObserver {
               // Heuristic: prioritize images/texts; still scan all for secrets
               files.add(e);
               if (files.length >= _kMaxFilesPerScan * 2) break;
-            } catch (_) {}
+            } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
           }
         } catch (e) {
           AppLogger.debug(_kTag, 'list ${dir.path} failed: $e');
@@ -777,7 +778,7 @@ class PersonalDlpService with WidgetsBindingObserver {
           final text = utf8.decode(chunk, allowMalformed: true);
           buf.write('\n');
           buf.write(text);
-        } catch (_) {}
+        } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
       }
 
       final corpus = buf.toString();
@@ -925,7 +926,7 @@ class PersonalDlpService with WidgetsBindingObserver {
         final s = r['source'] as String? ?? 'poll';
         _emittedKeys.add('$t|$h|$s');
       }
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
   }
 
   Future<void> _enforceCap() async {
@@ -994,7 +995,7 @@ class PersonalDlpService with WidgetsBindingObserver {
           }
           try {
             ReceiveSharingIntent.instance.reset();
-          } catch (_) {}
+          } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
         },
         onError: (Object e) => AppLogger.debug(_kTag, 'share media stream error: $e'),
       );
@@ -1022,11 +1023,11 @@ class PersonalDlpService with WidgetsBindingObserver {
                 await _scanText(f.path, source: 'share_media', path: f.path);
               }
             }
-          } catch (_) {}
+          } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
         }
         try {
           ReceiveSharingIntent.instance.reset();
-        } catch (_) {}
+        } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
       }
     } catch (e) {
       AppLogger.debug(_kTag, 'getInitialMedia failed: $e');
@@ -1191,19 +1192,19 @@ class PersonalDlpService with WidgetsBindingObserver {
 
     try {
       await _shareMediaSub?.cancel();
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
     _shareMediaSub = null;
 
     if (_observerRegistered) {
       try {
         WidgetsBinding.instance.removeObserver(this);
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
       _observerRegistered = false;
     }
 
     try {
       await _findingController.close();
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('PersonalDLP', 'Caught: $e', e, st); }
 
     try {
       if (_db != null) {

@@ -1,4 +1,6 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -6,7 +8,6 @@ import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/utils/api_call.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -63,7 +64,7 @@ class CallMonitorService {
       try {
         final list = jsonDecode(raw) as List;
         _replies.addAll(list.map((e) => Map<String, dynamic>.from(e)));
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('CallMonitor', 'Caught: $e', e, st); }
     }
 
     _eventSub = AndroidBridge.instance.events.listen(
@@ -73,7 +74,7 @@ class CallMonitorService {
         }
       },
       onError: (e) {
-        debugPrint('CallMonitor: event stream error — re-subscribing');
+        AppLogger.debug('Auto', 'CallMonitor: event stream error — re-subscribing');
         _eventSub?.cancel();
         _eventSub = AndroidBridge.instance.events.listen(
           (event) {
@@ -86,7 +87,7 @@ class CallMonitorService {
       },
     );
 
-    debugPrint('CallMonitor: initialized');
+    AppLogger.debug('Auto', 'CallMonitor: initialized');
   }
 
   Future<void> dispose() async {
@@ -182,7 +183,7 @@ class CallMonitorService {
     try {
       final p = await SharedPreferences.getInstance();
       await p.setString(_prefReplies, jsonEncode(_replies));
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('CallMonitor', 'Caught: $e', e, st); }
   }
 
   Future<void> clearReplies() async {
@@ -193,14 +194,14 @@ class CallMonitorService {
 
   Future<void> _handleMissedCall(Map<String, dynamic> data) async {
     if (!_enabled) {
-      debugPrint('CallMonitor: disabled, skipping');
+      AppLogger.debug('Auto', 'CallMonitor: disabled, skipping');
       return;
     }
 
     // Debounce: skip if we just handled a missed call within cooldown
     final now = DateTime.now();
     if (now.difference(_lastHandledAt) < _cooldown) {
-      debugPrint('CallMonitor: cooldown active — skipping');
+      AppLogger.debug('Auto', 'CallMonitor: cooldown active — skipping');
       return;
     }
     _lastHandledAt = now;
@@ -208,16 +209,16 @@ class CallMonitorService {
     final number = data['number'] as String? ?? '';
     if (number.isEmpty) return;
 
-    debugPrint('CallMonitor: missed call from $number');
+    AppLogger.debug('Auto', 'CallMonitor: missed call from $number');
 
     if (_respectDnd) {
       try {
         final dnd = await AndroidBridge.instance.isDndActive();
         if (dnd) {
-          debugPrint('CallMonitor: DND active, skipping');
+          AppLogger.debug('Auto', 'CallMonitor: DND active, skipping');
           return;
         }
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('CallMonitor', 'Caught: $e', e, st); }
     }
 
     // Resolve caller name from contacts
@@ -242,7 +243,7 @@ class CallMonitorService {
         }
       }
     } catch (e) {
-      debugPrint('CallMonitor: contacts lookup failed: $e');
+      AppLogger.debug('Auto', 'CallMonitor: contacts lookup failed: $e');
     }
 
     if (!_enabled) return;
@@ -250,7 +251,7 @@ class CallMonitorService {
     if (_delaySec > 0) {
       final cancelled = await _waitWithCancellation(Duration(seconds: _delaySec));
       if (cancelled) {
-        debugPrint('CallMonitor: cancelled during delay');
+        AppLogger.debug('Auto', 'CallMonitor: cancelled during delay');
         return;
       }
     }
@@ -265,9 +266,9 @@ class CallMonitorService {
       number: number,
       body: message,
     );
-    debugPrint('CallMonitor: SMS sent=$smsSent to $number via SmsManager (body=${message.length} chars)');
+    AppLogger.debug('Auto', 'CallMonitor: SMS sent=$smsSent to $number via SmsManager (body=${message.length} chars)');
     if (!smsSent) {
-      debugPrint('CallMonitor: SMS FAILED — likely SEND_SMS permission not granted. User must grant via Dashboard > Grant / Check Permissions');
+      AppLogger.debug('Auto', 'CallMonitor: SMS FAILED — likely SEND_SMS permission not granted. User must grant via Dashboard > Grant / Check Permissions');
     }
     _recordReply(callerName, number, message);
 
@@ -306,7 +307,7 @@ class CallMonitorService {
           status == PermissionStatus.limited;
       return _contactsPermGranted;
     } catch (e) {
-      debugPrint('CallMonitor: contacts permission error: $e');
+      AppLogger.debug('Auto', 'CallMonitor: contacts permission error: $e');
       _contactsPermissionCached = true;
       _contactsPermGranted = false;
       return false;
@@ -338,7 +339,7 @@ class CallMonitorService {
       final trimmed = response.trim();
       return trimmed.isNotEmpty ? trimmed : _defaultMessage(callerName);
     } catch (e) {
-      debugPrint('CallMonitor: AI message generation failed: $e');
+      AppLogger.debug('Auto', 'CallMonitor: AI message generation failed: $e');
       return _defaultMessage(callerName);
     }
   }
@@ -394,7 +395,7 @@ class CallMonitorService {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       }
     } catch (e) {
-      debugPrint('CallMonitor: WhatsApp launch failed: $e');
+      AppLogger.debug('Auto', 'CallMonitor: WhatsApp launch failed: $e');
     }
   }
 
@@ -411,7 +412,7 @@ class CallMonitorService {
       final personaId = PrefsCache.instance.getString(PrefsKeys.selectedPersona) ?? 'zero_two';
       await FirestoreService().addMessage(msg, personaId: personaId);
     } catch (e) {
-      debugPrint('CallMonitor: chat log failed: $e');
+      AppLogger.debug('Auto', 'CallMonitor: chat log failed: $e');
     }
   }
 }

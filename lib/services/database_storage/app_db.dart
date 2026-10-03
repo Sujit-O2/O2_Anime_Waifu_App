@@ -1,6 +1,7 @@
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
 
@@ -79,7 +80,7 @@ class AppDB {
   Future<List<dynamic>> getList(String key) async {
     final v = await get(key, defaultValue: '[]');
     try { return jsonDecode(v!) as List; } catch (e) {
-      if (kDebugMode) debugPrint('[AppDB] getList decode failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[AppDB] getList decode failed: $e');
       return [];
     }
   }
@@ -87,7 +88,7 @@ class AppDB {
   Future<Map<String, dynamic>> getMap(String key) async {
     final v = await get(key, defaultValue: '{}');
     try { return jsonDecode(v!) as Map<String, dynamic>; } catch (e) {
-      if (kDebugMode) debugPrint('[AppDB] getMap decode failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[AppDB] getMap decode failed: $e');
       return {};
     }
   }
@@ -135,7 +136,7 @@ class AppDB {
     try {
       row['extraJson'] = jsonDecode(row['extraJson'] as String? ?? '{}');
     } catch (e) {
-      if (kDebugMode) debugPrint('[AppDB] featureStats extraJson decode failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[AppDB] featureStats extraJson decode failed: $e');
       row['extraJson'] = <String, dynamic>{};
     }
     return row;
@@ -206,7 +207,7 @@ class AppDB {
     return rows.map((r) {
       final m = Map<String, dynamic>.from(r);
       try { m['extraJson'] = jsonDecode(m['extraJson'] as String? ?? '{}'); } catch (e) {
-        if (kDebugMode) debugPrint('[AppDB] allFeatureStats extraJson decode failed: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[AppDB] allFeatureStats extraJson decode failed: $e');
       }
       return m;
     }).toList();

@@ -1,7 +1,9 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// 😴 Sleep Tracking & Analysis Service
 ///
@@ -24,8 +26,7 @@ class SleepTrackingService {
   Future<void> initialize() async {
     await _loadData();
     if (kDebugMode)
-      debugPrint(
-          '[SleepTracking] Initialized with $_totalNightsTracked nights tracked');
+      AppLogger.debug('Auto', '[SleepTracking] Initialized with $_totalNightsTracked nights tracked');
   }
 
   Future<void> startSleepTracking() async {
@@ -34,7 +35,7 @@ class SleepTrackingService {
     _sleepData['startTime'] = DateTime.now().toIso8601String();
     _sleepData['isTracking'] = true;
 
-    if (kDebugMode) debugPrint('[SleepTracking] Sleep tracking started');
+    if (kDebugMode) AppLogger.debug('Auto', '[SleepTracking] Sleep tracking started');
   }
 
   Future<void> stopSleepTracking({required double sleepQuality}) async {
@@ -69,8 +70,7 @@ class SleepTrackingService {
     await _saveData();
 
     if (kDebugMode) {
-      debugPrint(
-          '[SleepTracking] Sleep session recorded: ${durationInHours.toStringAsFixed(1)}h, Quality: $sleepQuality/10');
+      AppLogger.debug('Auto', '[SleepTracking] Sleep session recorded: ${durationInHours.toStringAsFixed(1)}h, Quality: $sleepQuality/10');
     }
   }
 
@@ -168,7 +168,7 @@ class SleepTrackingService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e) {
-      if (kDebugMode) debugPrint('[SleepTracking] Save error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SleepTracking] Save error: $e');
     }
   }
 
@@ -195,7 +195,7 @@ class SleepTrackingService {
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[SleepTracking] Load error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SleepTracking] Load error: $e');
     }
   }
 }

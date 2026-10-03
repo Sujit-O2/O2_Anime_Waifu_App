@@ -102,6 +102,7 @@ flutter:
     - assets/wakeword/
     - assets/template/
     - assets/sounds/
+    - assets/data/
     - .env
 
 # Launcher icon config

@@ -1,6 +1,8 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
-import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
+
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// MyAnimeList Sync using Jikan API.
@@ -76,7 +78,7 @@ class MalSyncService {
         );
       }).toList();
     } catch (e) {
-      if (kDebugMode) debugPrint('MAL list fetch failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'MAL list fetch failed: $e');
       return [];
     }
   }

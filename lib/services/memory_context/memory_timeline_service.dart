@@ -1,6 +1,7 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'dart:convert';
 
 enum TimelineEventType { confession, topicPeak, milestone, firstMessage }

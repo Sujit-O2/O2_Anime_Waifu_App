@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:path/path.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'dart:async';
@@ -41,7 +42,7 @@ class LongTermMemoryDb {
         },
       );
     } catch (e) {
-      if (kDebugMode) debugPrint('[MemoryVault] FTS5 not available, falling back to regular table: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[MemoryVault] FTS5 not available, falling back to regular table: $e');
       return await openDatabase(
         path,
         version: 1,
@@ -103,11 +104,11 @@ AI: $aiResponse
             'fact': result,
             'timestamp': DateTime.now().toIso8601String(),
           });
-          if (kDebugMode) debugPrint('[MemoryVault] Saved permanent fact: $result');
+          if (kDebugMode) AppLogger.debug('Auto', '[MemoryVault] Saved permanent fact: $result');
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[MemoryVault] Failed to extract facts: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[MemoryVault] Failed to extract facts: $e');
     }
   }
 
@@ -140,7 +141,7 @@ AI: $aiResponse
         return results.map((e) => e['fact'] as String).toList();
       } catch (e) {
         // FTS5 MATCH not available — fall back to LIKE queries
-        if (kDebugMode) debugPrint('[MemoryVault] FTS MATCH failed, using LIKE fallback: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[MemoryVault] FTS MATCH failed, using LIKE fallback: $e');
         
         // Build OR conditions: fact LIKE '%word1%' OR fact LIKE '%word2%' ...
         final whereClauses = words.map((w) => 'fact LIKE ?').join(' OR ');
@@ -156,7 +157,7 @@ AI: $aiResponse
         return results.map((e) => e['fact'] as String).toList();
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[MemoryVault] Query error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[MemoryVault] Query error: $e');
       return [];
     }
   }

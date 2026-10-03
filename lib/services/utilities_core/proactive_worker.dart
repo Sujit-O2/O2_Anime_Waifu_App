@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
@@ -258,7 +259,7 @@ Future<void> _showNotification(String message) async {
     final raw = prefs.getString('selected_persona_v1') ?? WaifuProfiles.defaultId;
     waifuId = WaifuProfiles.normalize(raw);
     waifuName = WaifuProfiles.getById(waifuId).name;
-  } catch (_) {}
+  } catch (e, st) { AppLogger.warn('ProactiveWorker', 'Caught: $e', e, st); }
 
   final channel = AndroidNotificationChannel(
     '${waifuId}_checkin_v2',
@@ -308,7 +309,7 @@ Future<void> _showNotification(String message) async {
   try {
     final notifAsset = await rootBundle.load('assets/img/$waifuId/notification.gif');
     bigPictureBytes = notifAsset.buffer.asUint8List();
-  } catch (_) {}
+  } catch (e, st) { AppLogger.warn('ProactiveWorker', 'Caught: $e', e, st); }
 
   final accentColor = WaifuProfiles.getById(waifuId).accentColor;
   final androidDetails = AndroidNotificationDetails(

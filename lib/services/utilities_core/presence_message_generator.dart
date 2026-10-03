@@ -1,9 +1,10 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────

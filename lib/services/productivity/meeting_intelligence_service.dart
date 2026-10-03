@@ -1,6 +1,8 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// 🤝 Meeting Intelligence Service
 ///
@@ -22,8 +24,7 @@ class MeetingIntelligenceService {
   Future<void> initialize() async {
     await _loadData();
     if (kDebugMode)
-      debugPrint(
-          '[MeetingIntelligence] Initialized with $_totalMeetings meetings');
+      AppLogger.debug('Auto', '[MeetingIntelligence] Initialized with $_totalMeetings meetings');
   }
 
   Future<Meeting> createMeeting({
@@ -52,7 +53,7 @@ class MeetingIntelligenceService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[MeetingIntelligence] Created meeting: $title');
+    if (kDebugMode) AppLogger.debug('Auto', '[MeetingIntelligence] Created meeting: $title');
     return meeting;
   }
 
@@ -72,8 +73,7 @@ class MeetingIntelligenceService {
     await _saveData();
 
     if (kDebugMode)
-      debugPrint(
-          '[MeetingIntelligence] Transcript recorded for: ${meeting.title}');
+      AppLogger.debug('Auto', '[MeetingIntelligence] Transcript recorded for: ${meeting.title}');
   }
 
   Future<MeetingSummary> generateMeetingSummary(String meetingId) async {
@@ -126,8 +126,7 @@ class MeetingIntelligenceService {
     await _saveData();
 
     if (kDebugMode)
-      debugPrint(
-          '[MeetingIntelligence] Summary generated for: ${meeting.title}');
+      AppLogger.debug('Auto', '[MeetingIntelligence] Summary generated for: ${meeting.title}');
 
     return meetingSummary;
   }
@@ -348,7 +347,7 @@ class MeetingIntelligenceService {
     await _saveData();
 
     if (kDebugMode)
-      debugPrint('[MeetingIntelligence] Action item updated: $actionItemId');
+      AppLogger.debug('Auto', '[MeetingIntelligence] Action item updated: $actionItemId');
   }
 
   Future<void> assignActionItem(String actionItemId, String assignee) async {
@@ -378,8 +377,7 @@ class MeetingIntelligenceService {
     await _saveData();
 
     if (kDebugMode)
-      debugPrint(
-          '[MeetingIntelligence] Follow-up scheduled for: ${meeting.title}');
+      AppLogger.debug('Auto', '[MeetingIntelligence] Follow-up scheduled for: ${meeting.title}');
   }
 
   List<Meeting> getMeetingsByDateRange(DateTime start, DateTime end) {
@@ -437,7 +435,7 @@ class MeetingIntelligenceService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e) {
-      if (kDebugMode) debugPrint('[MeetingIntelligence] Save error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[MeetingIntelligence] Save error: $e');
     }
   }
 
@@ -462,7 +460,7 @@ class MeetingIntelligenceService {
         _completedActionItems = data['completedActionItems'] as int;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[MeetingIntelligence] Load error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[MeetingIntelligence] Load error: $e');
     }
   }
 }

@@ -1,5 +1,6 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// Unified watchlist for both anime and manga.
 /// Stores locally in SharedPrefs, can sync to Firestore later.

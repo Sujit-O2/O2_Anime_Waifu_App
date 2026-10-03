@@ -1,9 +1,10 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:typed_data';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
-import 'package:anime_waifu/core/constants.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/utils/api_call.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class ScannedDocument {
   final String id;
@@ -71,7 +72,7 @@ class DocumentScannerService {
           .map((e) => ScannedDocument.fromJson(e as Map<String, dynamic>))
           .toList();
     } catch (e) {
-      if (kDebugMode) debugPrint('[DocScanner] _loadDocuments failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] _loadDocuments failed: $e');
       return [];
     }
   }
@@ -109,7 +110,7 @@ class DocumentScannerService {
           .sendConversation([{'role': 'user', 'content': prompt}]);
       return summary;
     } catch (e) {
-      if (kDebugMode) debugPrint('[DocScanner] summarizeDocument failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] summarizeDocument failed: $e');
       return 'Unable to generate summary. Please try again.';
     }
   }
@@ -122,7 +123,7 @@ class DocumentScannerService {
           .sendConversation([{'role': 'user', 'content': prompt}]);
       return result;
     } catch (e) {
-      if (kDebugMode) debugPrint('[DocScanner] extractKeyInfo failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] extractKeyInfo failed: $e');
       return 'Unable to extract key information. Please try again.';
     }
   }
@@ -144,7 +145,7 @@ class DocumentScannerService {
       summary = results[0];
       keyInfo = results[1];
     } catch (e) {
-      if (kDebugMode) debugPrint('[DocScanner] analyzeAndSaveDocument failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] analyzeAndSaveDocument failed: $e');
       summary = 'Summary pending';
       keyInfo = 'Key info pending';
     }
@@ -173,7 +174,7 @@ class DocumentScannerService {
     try {
       return documents.firstWhere((d) => d.id == id);
     } catch (e) {
-      if (kDebugMode) debugPrint('[DocScanner] getDocumentById failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] getDocumentById failed: $e');
       return null;
     }
   }
@@ -242,7 +243,7 @@ class DocumentScannerService {
       ]);
       return result;
     } catch (e) {
-      if (kDebugMode) debugPrint('[DocScanner] scanImageFromBytes failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] scanImageFromBytes failed: $e');
       return 'Failed to scan image. Please try again.';
     }
   }

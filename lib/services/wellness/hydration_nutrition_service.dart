@@ -1,7 +1,9 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// 💧 Hydration & Nutrition Tracking Service
 ///
@@ -24,8 +26,7 @@ class HydrationNutritionService {
   Future<void> initialize() async {
     await _loadData();
     if (kDebugMode)
-      debugPrint(
-          '[HydrationNutrition] Initialized with $_totalMealsLogged meals logged');
+      AppLogger.debug('Auto', '[HydrationNutrition] Initialized with $_totalMealsLogged meals logged');
   }
 
   /// Log a meal via voice input (simplified - in reality would use NLP to parse)
@@ -60,8 +61,7 @@ class HydrationNutritionService {
     await _saveData();
 
     if (kDebugMode)
-      debugPrint(
-          '[HydrationNutrition] Meal logged: $description ($calories cal)');
+      AppLogger.debug('Auto', '[HydrationNutrition] Meal logged: $description ($calories cal)');
   }
 
   /// Log water intake
@@ -84,7 +84,7 @@ class HydrationNutritionService {
     await _saveData();
 
     if (kDebugMode)
-      debugPrint('[HydrationNutrition] Water logged: $amountMl ml');
+      AppLogger.debug('Auto', '[HydrationNutrition] Water logged: $amountMl ml');
   }
 
   String getNutritionInsights() {
@@ -252,7 +252,7 @@ class HydrationNutritionService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e) {
-      if (kDebugMode) debugPrint('[HydrationNutrition] Save error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[HydrationNutrition] Save error: $e');
     }
   }
 
@@ -280,7 +280,7 @@ class HydrationNutritionService {
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[HydrationNutrition] Load error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[HydrationNutrition] Load error: $e');
     }
   }
 }

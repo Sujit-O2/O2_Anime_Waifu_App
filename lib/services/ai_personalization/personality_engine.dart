@@ -1,7 +1,8 @@
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 
 import 'package:anime_waifu/config/app_themes.dart' show MoodColors;
@@ -221,7 +222,7 @@ class PersonalityEngine extends ChangeNotifier {
       final lastMs = d['lastDriftMs'] as int?;
       if (lastMs != null) _lastDriftDate = DateTime.fromMillisecondsSinceEpoch(lastMs);
     } catch (e) {
-      if (kDebugMode) debugPrint('[PersonalityEngine] _load failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[PersonalityEngine] _load failed: $e');
     }
   }
 
@@ -237,7 +238,7 @@ class PersonalityEngine extends ChangeNotifier {
         'updatedAt':   FieldValue.serverTimestamp(),
       });
     } catch (e) {
-      if (kDebugMode) debugPrint('[PersonalityEngine] _save failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[PersonalityEngine] _save failed: $e');
     }
   }
 }

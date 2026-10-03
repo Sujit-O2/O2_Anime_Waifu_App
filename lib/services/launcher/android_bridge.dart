@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/services.dart';
 
 /// Android Bridge — Flutter ↔ Kotlin MethodChannel communication.
@@ -116,7 +117,7 @@ class AndroidBridge {
   Future<void> setFlashlight(bool on) async {
     try {
       await _channel.invokeMethod('setFlashlight', {'on': on});
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('AndroidBridge', 'Caught: $e', e, st); }
   }
 
   /// Get current WiFi status.
@@ -173,7 +174,7 @@ class AndroidBridge {
   Future<void> setVolume(int level) async {
     try {
       await _channel.invokeMethod('setVolume', {'level': level});
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('AndroidBridge', 'Caught: $e', e, st); }
   }
 
   /// Get current screen brightness (0.0–1.0).
@@ -190,7 +191,7 @@ class AndroidBridge {
   Future<void> setBrightness(double level) async {
     try {
       await _channel.invokeMethod('setBrightness', {'level': level});
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('AndroidBridge', 'Caught: $e', e, st); }
   }
 
   // ── Battery ─────────────────────────────────────────────────────────────
@@ -232,7 +233,7 @@ class AndroidBridge {
   Future<void> setClipboard(String text) async {
     try {
       await _channel.invokeMethod('setClipboard', {'text': text});
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('AndroidBridge', 'Caught: $e', e, st); }
   }
 
   // ── Calendar ────────────────────────────────────────────────────────────
@@ -330,28 +331,28 @@ class AndroidBridge {
   Future<void> mediaPlay() async {
     try {
       await _channel.invokeMethod('mediaPlay');
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('AndroidBridge', 'Caught: $e', e, st); }
   }
 
   /// Pause media.
   Future<void> mediaPause() async {
     try {
       await _channel.invokeMethod('mediaPause');
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('AndroidBridge', 'Caught: $e', e, st); }
   }
 
   /// Next track.
   Future<void> mediaNext() async {
     try {
       await _channel.invokeMethod('mediaNext');
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('AndroidBridge', 'Caught: $e', e, st); }
   }
 
   /// Previous track.
   Future<void> mediaPrevious() async {
     try {
       await _channel.invokeMethod('mediaPrevious');
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('AndroidBridge', 'Caught: $e', e, st); }
   }
 
   // ── SMS / Call ──────────────────────────────────────────────────────────
@@ -388,7 +389,7 @@ class AndroidBridge {
   Future<void> setCallMonitorEnabled(bool enabled) async {
     try {
       await _channel.invokeMethod('setCallMonitorEnabled', {'enabled': enabled});
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('AndroidBridge', 'Caught: $e', e, st); }
   }
 
   /// Requests the runtime permissions required for call monitoring
@@ -620,7 +621,7 @@ class AndroidBridge {
   Future<void> setFocusModeBlockedApps(List<String> packages) async {
     try {
       await _channel.invokeMethod('setFocusModeBlockedApps', {'packages': packages});
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('AndroidBridge', 'Caught: $e', e, st); }
   }
 
   /// Returns true if the given package is currently blocked by focus mode.
@@ -661,7 +662,7 @@ class AndroidBridge {
   Future<void> openUsageAccessSettings() async {
     try {
       await _channel.invokeMethod('openUsageAccessSettings');
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('AndroidBridge', 'Caught: $e', e, st); }
   }
 
   /// Get real screen-time usage stats (7-day history + per-app today,

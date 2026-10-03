@@ -1,5 +1,6 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/models/manga_models.dart';
 import 'package:anime_waifu/services/manga_providers/manga_provider.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
@@ -33,7 +34,7 @@ class NhentaiProvider implements MangaProvider {
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final results = (json['result'] as List?) ?? [];
       return results.map((e) => _fromNH(e as Map<String, dynamic>)).toList();
-    } catch (e) { if (kDebugMode) debugPrint('[NHentai] searchManga failed: $e'); return []; }
+    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[NHentai] searchManga failed: $e'); return []; }
   }
 
   @override
@@ -52,7 +53,7 @@ class NhentaiProvider implements MangaProvider {
       final results = (json['result'] as List?) ?? [];
       if (results.isEmpty) return await _fallbackPopular();
       return results.map((e) => _fromNH(e as Map<String, dynamic>)).toList();
-    } catch (e) { if (kDebugMode) debugPrint('[NHentai] getTrending failed: $e'); return await _fallbackPopular(); }
+    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[NHentai] getTrending failed: $e'); return await _fallbackPopular(); }
   }
 
   /// Fallback: return popular by tag
@@ -68,7 +69,7 @@ class NhentaiProvider implements MangaProvider {
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final results = (json['result'] as List?) ?? [];
       return results.map((e) => _fromNH(e as Map<String, dynamic>)).toList();
-    } catch (e) { if (kDebugMode) debugPrint('[NHentai] _fallbackPopular failed: $e'); return []; }
+    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[NHentai] _fallbackPopular failed: $e'); return []; }
   }
 
   @override
@@ -84,7 +85,7 @@ class NhentaiProvider implements MangaProvider {
       final json = jsonDecode(resp.body) as Map<String, dynamic>;
       final results = (json['result'] as List?) ?? [];
       return results.map((e) => _fromNH(e as Map<String, dynamic>)).toList();
-    } catch (e) { if (kDebugMode) debugPrint('[NHentai] getByTag failed: $e'); return []; }
+    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[NHentai] getByTag failed: $e'); return []; }
   }
 
   @override
@@ -118,7 +119,7 @@ class NhentaiProvider implements MangaProvider {
         return '$_cdnImg/$mediaId/${entry.key + 1}.$ext';
       }).toList();
       return ChapterPages(chapterId: chapterId, pageUrls: urls);
-    } catch (e) { if (kDebugMode) debugPrint('[NHentai] getChapterPages failed: $e'); return null; }
+    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[NHentai] getChapterPages failed: $e'); return null; }
   }
 
   @override

@@ -1,6 +1,7 @@
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 
 import 'package:anime_waifu/models/anime_models.dart';
 import 'package:anime_waifu/services/anime_providers/anime_provider.dart';
@@ -38,7 +39,7 @@ class AniListProvider implements AnimeProvider {
       final media = page['media'] as List? ?? [];
       return media.whereType<Map<String, dynamic>>().map(_fromAniList).toList();
     } catch (e) {
-      if (kDebugMode) debugPrint('[AniList] _gql failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[AniList] _gql failed: $e');
       return [];
     }
   }
@@ -122,7 +123,7 @@ class AniListProvider implements AnimeProvider {
         ),
       );
     } catch (e) {
-      if (kDebugMode) debugPrint('[AniList] getEpisodes failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[AniList] getEpisodes failed: $e');
       return [];
     }
   }
@@ -166,7 +167,7 @@ class AniListProvider implements AnimeProvider {
 
       return await _hianime.getVideoSourcesForType(targetEpisode.id, type: type);
     } catch (e) {
-      if (kDebugMode) debugPrint('[AniList] getVideoSourcesForType failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[AniList] getVideoSourcesForType failed: $e');
       return [];
     }
   }

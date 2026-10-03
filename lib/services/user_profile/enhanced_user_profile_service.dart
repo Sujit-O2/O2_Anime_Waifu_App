@@ -1,8 +1,10 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// Enhanced User Profile Service
 /// Advanced personalization, AI persona training, preference learning
@@ -41,7 +43,7 @@ class EnhancedUserProfileService {
     _profile.lastUpdated = DateTime.now();
 
     await _saveProfile();
-    if (kDebugMode) debugPrint('[UserProfile] Profile updated');
+    if (kDebugMode) AppLogger.debug('Auto', '[UserProfile] Profile updated');
   }
 
   // ===== AI PERSONA TRAINING =====
@@ -68,7 +70,7 @@ class EnhancedUserProfileService {
     _behaviorPatterns[action] = (_behaviorPatterns[action] ?? 0.5) * 0.8 + value * 0.2;
 
     await _savePersonaTraining();
-    if (kDebugMode) debugPrint('[UserProfile] Recorded: $category -> $action ($value)');
+    if (kDebugMode) AppLogger.debug('Auto', '[UserProfile] Recorded: $category -> $action ($value)');
   }
 
   /// Get trained persona traits
@@ -127,7 +129,7 @@ class EnhancedUserProfileService {
     _behaviorPatterns[item] = score;
 
     await _saveProfile();
-    if (kDebugMode) debugPrint('[UserProfile] Learned preference: $category -> $item ($score)');
+    if (kDebugMode) AppLogger.debug('Auto', '[UserProfile] Learned preference: $category -> $item ($score)');
   }
 
   /// Get recommendations based on learned preferences
@@ -169,7 +171,7 @@ class EnhancedUserProfileService {
     }
 
     await _saveProfile();
-    if (kDebugMode) debugPrint('[UserProfile] Mood updated: $mood');
+    if (kDebugMode) AppLogger.debug('Auto', '[UserProfile] Mood updated: $mood');
   }
 
   /// Get mood trend
@@ -252,7 +254,7 @@ class EnhancedUserProfileService {
     );
 
     _profile.achievements.add(achievement);
-    if (kDebugMode) debugPrint('[UserProfile] Achievement unlocked: $title');
+    if (kDebugMode) AppLogger.debug('Auto', '[UserProfile] Achievement unlocked: $title');
   }
 
   Future<List<Achievement>> getAchievements() async {
@@ -388,7 +390,7 @@ ACCOUNT AGE:
         final trait = PersonaTraits.fromJson(decoded['value'] as Map<String, dynamic>);
         _personaTraining[decoded['key'] as String] = trait;
       } catch (e) {
-        if (kDebugMode) debugPrint('[UserProfile] Error loading persona: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[UserProfile] Error loading persona: $e');
       }
     }
   }

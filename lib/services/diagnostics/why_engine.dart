@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -6,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
-import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
@@ -822,7 +822,7 @@ class WhyEngine {
       // Fallback: still try prune once if check fails.
       try {
         await pruneOldSnapshots();
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('WhyEngine', 'Caught: $e', e, st); }
     }
   }
 

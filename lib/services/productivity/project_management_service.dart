@@ -1,8 +1,9 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
-import 'package:anime_waifu/core/constants.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// 📋 Project Management Assistant Service
 ///
@@ -24,8 +25,7 @@ class ProjectManagementService {
   Future<void> initialize() async {
     await _loadData();
     if (kDebugMode)
-      debugPrint(
-          '[ProjectManagement] Initialized with $_totalProjects projects');
+      AppLogger.debug('Auto', '[ProjectManagement] Initialized with $_totalProjects projects');
   }
 
   Future<Project> createProject({
@@ -54,7 +54,7 @@ class ProjectManagementService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[ProjectManagement] Created project: $title');
+    if (kDebugMode) AppLogger.debug('Auto', '[ProjectManagement] Created project: $title');
     return project;
   }
 
@@ -86,7 +86,7 @@ class ProjectManagementService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[ProjectManagement] Created task: $title');
+    if (kDebugMode) AppLogger.debug('Auto', '[ProjectManagement] Created task: $title');
     return task;
   }
 
@@ -282,7 +282,7 @@ class ProjectManagementService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e) {
-      if (kDebugMode) debugPrint('[ProjectManagement] Save error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[ProjectManagement] Save error: $e');
     }
   }
 
@@ -311,7 +311,7 @@ class ProjectManagementService {
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[ProjectManagement] Load error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[ProjectManagement] Load error: $e');
     }
   }
 

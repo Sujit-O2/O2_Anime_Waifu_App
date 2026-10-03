@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:math';
 import 'package:just_audio/just_audio.dart';
 import 'package:on_audio_query/on_audio_query.dart';
@@ -6,7 +7,7 @@ import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:anime_waifu/services/utilities_core/home_widget_service.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/models/waifu_profile.dart';
 
 /// System-level music player using just_audio + audio_service.
@@ -229,7 +230,7 @@ class MusicPlayerService extends BaseAudioHandler with SeekHandler {
         );
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('MusicPlayer play error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'MusicPlayer play error: $e');
     }
   }
 

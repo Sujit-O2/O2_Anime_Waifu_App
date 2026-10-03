@@ -181,7 +181,7 @@ class WeatherService {
         if (pos != null) {
           location = '${pos.latitude},${pos.longitude}';
         }
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('WeatherService', 'Caught: $e', e, st); }
     }
 
     try {

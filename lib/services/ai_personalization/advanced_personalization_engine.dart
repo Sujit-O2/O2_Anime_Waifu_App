@@ -1,8 +1,9 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// Advanced Personalization Engine
 /// AI-driven personalization, dynamic UI, predictive content

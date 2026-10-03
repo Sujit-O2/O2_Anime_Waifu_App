@@ -1,6 +1,7 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// 🎯 Personalized Learning Paths Service
 ///

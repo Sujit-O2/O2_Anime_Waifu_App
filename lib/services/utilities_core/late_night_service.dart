@@ -1,6 +1,7 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// Late Night Service — makes late night mode actually work `lib/screens/rituals/late_night_mode_page.dart:16`
 /// Checks every minute if current time is within user’s window and exposes `isNightActive`.

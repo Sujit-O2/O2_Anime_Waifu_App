@@ -1,6 +1,8 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
-import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
+
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// HabitLifeService
@@ -38,7 +40,7 @@ class HabitLifeService {
       try {
         _model = HabitModel.fromJson(jsonDecode(raw) as Map<String, dynamic>);
       } catch (e) {
-        if (kDebugMode) debugPrint('[HabitLife] _load failed: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[HabitLife] _load failed: $e');
       }
     }
   }

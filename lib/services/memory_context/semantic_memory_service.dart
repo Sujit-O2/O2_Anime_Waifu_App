@@ -1,6 +1,7 @@
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:math' as math;
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/ai_personalization/emotional_memory_service.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 
@@ -208,7 +209,7 @@ class SemanticMemoryService {
 
       return _formatMemoryBlock(selected.map((s) => s.memory).toList(), scored: selected);
     } catch (e) {
-      if (kDebugMode) debugPrint('[SemanticMemory] buildContextBlock failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SemanticMemory] buildContextBlock failed: $e');
       return '';
     }
   }
@@ -340,7 +341,7 @@ class SemanticMemoryService {
         await pe.onUserInteracted(wasFlirty: wasFlirty, wasNice: wasNice && !wasFlirty);
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[SemanticMemory] _personalityFeedbackLoop failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SemanticMemory] _personalityFeedbackLoop failed: $e');
     }
   }
 
@@ -360,7 +361,7 @@ class SemanticMemoryService {
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[SemanticMemory] _personalityFeedbackLoop failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SemanticMemory] _personalityFeedbackLoop failed: $e');
     }
   }
 
@@ -405,7 +406,7 @@ class SemanticMemoryService {
         await EmotionalMemoryService.instance.forgetMemory(id);
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[SemanticMemory] _reinforceRecalledMemories failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SemanticMemory] _reinforceRecalledMemories failed: $e');
     }
   }
 
@@ -423,7 +424,7 @@ class SemanticMemoryService {
       return Map.fromEntries(
         freq.entries.toList()..sort((a, b) => b.value.compareTo(a.value)));
     } catch (e) {
-      if (kDebugMode) debugPrint('[SemanticMemory] getTopicFrequency failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SemanticMemory] getTopicFrequency failed: $e');
       return {};
     }
   }
@@ -441,7 +442,7 @@ class SemanticMemoryService {
       buf.write(pe.personalitySummary);
       return buf.toString();
     } catch (e) {
-      if (kDebugMode) debugPrint('[SemanticMemory] getPersonalitySummary failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SemanticMemory] getPersonalitySummary failed: $e');
       return '';
     }
   }

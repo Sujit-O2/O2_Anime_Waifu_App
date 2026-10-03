@@ -1,8 +1,9 @@
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/storage_migration.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// EmotionalMemoryService
@@ -51,7 +52,7 @@ class EmotionalMemoryService {
       });
       await _pruneIfNeeded();
     } catch (e) {
-      if (kDebugMode) debugPrint('[EmotionalMem] saveMemory failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[EmotionalMem] saveMemory failed: $e');
     }
   }
 
@@ -60,7 +61,7 @@ class EmotionalMemoryService {
     try {
       await _col?.doc(docId).update({'importance': importance.clamp(0.0, 1.0)});
     } catch (e) {
-      if (kDebugMode) debugPrint('[EmotionalMem] setImportance failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[EmotionalMem] setImportance failed: $e');
     }
   }
 
@@ -69,7 +70,7 @@ class EmotionalMemoryService {
     try {
       await _col?.doc(docId).update({'importance': 1.0, 'pinned': true});
     } catch (e) {
-      if (kDebugMode) debugPrint('[EmotionalMem] pinMemory failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[EmotionalMem] pinMemory failed: $e');
     }
   }
 
@@ -78,7 +79,7 @@ class EmotionalMemoryService {
     try {
       await _col?.doc(docId).delete();
     } catch (e) {
-      if (kDebugMode) debugPrint('[EmotionalMem] forgetMemory failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[EmotionalMem] forgetMemory failed: $e');
     }
   }
 
@@ -97,7 +98,7 @@ class EmotionalMemoryService {
       // Enforce hard cap; future: migrate paginated history to SQLite (#135/#299).
       return StorageMigration.capList(list, cap: _maxMemories);
     } catch (e) {
-      if (kDebugMode) debugPrint('[EmotionalMem] getAllMemories failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[EmotionalMem] getAllMemories failed: $e');
       return [];
     }
   }
@@ -111,7 +112,7 @@ class EmotionalMemoryService {
           .get();
       return snap?.docs.map((d) => EmotionalMemory.fromDoc(d)).toList() ?? [];
     } catch (e) {
-      if (kDebugMode) debugPrint('[EmotionalMem] getTopMemories failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[EmotionalMem] getTopMemories failed: $e');
       return [];
     }
   }
@@ -129,7 +130,7 @@ class EmotionalMemoryService {
       buf.writeln();
       return buf.toString();
     } catch (e) {
-      if (kDebugMode) debugPrint('[EmotionalMem] buildMemoryContextBlock failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[EmotionalMem] buildMemoryContextBlock failed: $e');
       return '';
     }
   }
@@ -169,7 +170,7 @@ class EmotionalMemoryService {
     if (_pruneCompleter != null) {
       try {
         await _pruneCompleter!.future;
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('EmotionalMemory', 'Caught: $e', e, st); }
       return;
     }
     final now = DateTime.now();
@@ -188,7 +189,7 @@ class EmotionalMemoryService {
       _lastPruneTime = now;
       if (!_pruneCompleter!.isCompleted) _pruneCompleter!.complete();
     } catch (e) {
-      if (kDebugMode) debugPrint('[EmotionalMem] _pruneIfNeeded failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[EmotionalMem] _pruneIfNeeded failed: $e');
       if (!_pruneCompleter!.isCompleted) _pruneCompleter!.completeError(e);
     } finally {
       _pruneCompleter = null;

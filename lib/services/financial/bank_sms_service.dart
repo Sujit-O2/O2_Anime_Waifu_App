@@ -1,5 +1,5 @@
-import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter/services.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'budget_coach_service.dart';
 
@@ -82,7 +82,7 @@ class BankSmsService {
 
       return detectedTransactions;
     } catch (e) {
-      debugPrint('Error syncing transactions: $e');
+      AppLogger.debug('Auto', 'Error syncing transactions: $e');
       return [];
     }
   }

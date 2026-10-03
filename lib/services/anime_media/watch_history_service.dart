@@ -1,7 +1,9 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
-import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
+
 
 /// Tracks watch history with position for auto-resume.
 class WatchHistoryService {
@@ -48,7 +50,7 @@ class WatchHistoryService {
         (e) => e.animeId == animeId && e.episodeId == episodeId,
       );
     } catch (e) {
-      if (kDebugMode) debugPrint('[WatchHistory] getLastPosition failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[WatchHistory] getLastPosition failed: $e');
       entry = null;
     }
     return entry?.positionMs;

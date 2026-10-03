@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -13,7 +14,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:workmanager/workmanager.dart';
 
 import 'package:anime_waifu/services/database_storage/long_term_memory_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/utils/app_logger.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
@@ -270,7 +271,7 @@ class LifeSearchService {
                 value TEXT NOT NULL
               )
             ''');
-          } catch (_) {}
+          } catch (e, st) { AppLogger.warn('LifeSearch', 'Caught: $e', e, st); }
         },
       );
     } catch (e) {
@@ -307,7 +308,7 @@ class LifeSearchService {
                 value TEXT NOT NULL
               )
             ''');
-          } catch (_) {}
+          } catch (e, st) { AppLogger.warn('LifeSearch', 'Caught: $e', e, st); }
         },
       );
     }
@@ -644,9 +645,9 @@ class LifeSearchService {
               uri: ent.uri.toString(),
             ).toJson());
             if (out.length > 1200) break;
-          } catch (_) {}
+          } catch (e, st) { AppLogger.warn('LifeSearch', 'Caught: $e', e, st); }
         }
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('LifeSearch', 'Caught: $e', e, st); }
     }
 
     // Scan docs, temp, and common download/photo roots if they live under
@@ -665,7 +666,7 @@ class LifeSearchService {
       for (final pth in downloadMirrors) {
         scanDir(pth, 'download');
       }
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('LifeSearch', 'Caught: $e', e, st); }
 
     return out;
   }
@@ -702,15 +703,15 @@ class LifeSearchService {
       try {
         final ext = await getExternalStorageDirectory();
         if (ext != null) candidates.add(ext);
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('LifeSearch', 'Caught: $e', e, st); }
       try {
         final dl = await getDownloadsDirectory();
         if (dl != null) candidates.add(dl);
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('LifeSearch', 'Caught: $e', e, st); }
       try {
         final docs = await getApplicationDocumentsDirectory();
         candidates.add(Directory(join(docs.path, 'Downloads')));
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('LifeSearch', 'Caught: $e', e, st); }
 
       final items = <_RawLifeItem>[];
       for (final dir in candidates) {
@@ -726,7 +727,7 @@ class LifeSearchService {
             items.addAll(await _scanDirectory(d, 'download', sinceMs, recursive: false, limit: 400));
           }
         }
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('LifeSearch', 'Caught: $e', e, st); }
       return items;
     } catch (e) {
       AppLogger.debug(_tag, 'collectDownloads failed: $e');
@@ -785,13 +786,13 @@ class LifeSearchService {
             picsDirs.add(Directory(join(root.path, 'Download')));
           }
         }
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('LifeSearch', 'Caught: $e', e, st); }
       final items = <_RawLifeItem>[];
       for (final d in picsDirs) {
         if (!d.existsSync()) continue;
         try {
           items.addAll(await _scanDirectory(d, 'photo', sinceMs, limit: 500));
-        } catch (_) {}
+        } catch (e, st) { AppLogger.warn('LifeSearch', 'Caught: $e', e, st); }
       }
       return items;
     } catch (e) {
@@ -1098,7 +1099,7 @@ class LifeSearchService {
             uri: ent.uri.toString(),
           ));
           if (out.length >= limit) break;
-        } catch (_) {}
+        } catch (e, st) { AppLogger.warn('LifeSearch', 'Caught: $e', e, st); }
       }
     } catch (e) {
       AppLogger.debug(_tag, 'scan ${dir.path} failed: $e');
@@ -1139,7 +1140,7 @@ class LifeSearchService {
           await db.delete(_table, where: 'uri = ?', whereArgs: [it.uri]);
           await db.insert(_table, it.toDbMap());
           inserted++;
-        } catch (_) {}
+        } catch (e, st) { AppLogger.warn('LifeSearch', 'Caught: $e', e, st); }
       }
     }
     return inserted;

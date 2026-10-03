@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 import 'dart:math';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
@@ -84,7 +85,7 @@ class DynamicThemeService {
       _cache[imageUrl] = palette;
       return palette;
     } catch (e) {
-      if (kDebugMode) debugPrint('[DynamicTheme] extractColors failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[DynamicTheme] extractColors failed: $e');
       return ColorPalette.fallback();
     }
   }

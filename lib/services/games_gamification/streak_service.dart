@@ -1,4 +1,5 @@
-import 'package:anime_waifu/services/prefs_cache.dart';
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+
 
 /// Tracks daily watching/reading streaks for gamification.
 class StreakService {

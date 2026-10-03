@@ -1,9 +1,10 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
-import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class SmartStudyService {
   SmartStudyService._();
@@ -23,7 +24,7 @@ class SmartStudyService {
 
   Future<void> initialize() async {
     await _loadData();
-    if (kDebugMode) debugPrint('[SmartStudy] Initialized with ${_materials.length} materials');
+    if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Initialized with ${_materials.length} materials');
   }
 
   Future<void> addStudyMaterial({
@@ -42,7 +43,7 @@ class SmartStudyService {
     );
     _materials.insert(0, material);
     await _saveData();
-    if (kDebugMode) debugPrint('[SmartStudy] Added material: $title');
+    if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Added material: $title');
   }
 
   Future<List<Flashcard>> generateFlashcards(String content) async {
@@ -76,7 +77,7 @@ Respond with ONLY the JSON array, no other text.''';
       await _saveData();
       return cards;
     } catch (e) {
-      if (kDebugMode) debugPrint('[SmartStudy] Flashcard generation error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Flashcard generation error: $e');
       return [];
     }
   }
@@ -123,7 +124,7 @@ Respond with ONLY the JSON array, no other text.''';
       await _saveData();
       return quiz;
     } catch (e) {
-      if (kDebugMode) debugPrint('[SmartStudy] Quiz generation error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Quiz generation error: $e');
       return null;
     }
   }
@@ -142,7 +143,7 @@ Respond with ONLY the summary, no other text.''';
       ]);
       return response;
     } catch (e) {
-      if (kDebugMode) debugPrint('[SmartStudy] Summary generation error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Summary generation error: $e');
       return 'Unable to generate summary at this time, ${WaifuProfiles.currentPetName}~';
     }
   }
@@ -170,7 +171,7 @@ Respond with ONLY the summary, no other text.''';
     }
     await _saveData();
     await _updateStreak();
-    if (kDebugMode) debugPrint('[SmartStudy] Recorded quiz score: $score/$total');
+    if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Recorded quiz score: $score/$total');
   }
 
   Future<Map<String, dynamic>> getStudyProgress() async {
@@ -246,7 +247,7 @@ Respond with ONLY the summary, no other text.''';
       await prefs.setString(_lastStudyDateKey, today);
       await prefs.setInt(_streakKey, streak);
     } catch (e) {
-      if (kDebugMode) debugPrint('[SmartStudy] Streak update error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Streak update error: $e');
     }
   }
 
@@ -294,7 +295,7 @@ Respond with ONLY the summary, no other text.''';
       await prefs.setString(_quizzesKey, jsonEncode(_quizzes.take(30).map((q) => q.toJson()).toList()));
       await prefs.setString(_quizResultsKey, jsonEncode(_quizResults.take(50).map((r) => r.toJson()).toList()));
     } catch (e) {
-      if (kDebugMode) debugPrint('[SmartStudy] Save error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Save error: $e');
     }
   }
 
@@ -314,7 +315,7 @@ Respond with ONLY the summary, no other text.''';
       _quizResults.addAll((jsonDecode(prefs.getString(_quizResultsKey) ?? '[]') as List)
           .map((r) => QuizResult.fromJson(r as Map<String, dynamic>)));
     } catch (e) {
-      if (kDebugMode) debugPrint('[SmartStudy] Load error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] Load error: $e');
     }
   }
 }

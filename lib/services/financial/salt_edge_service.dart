@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'budget_coach_service.dart';
@@ -37,7 +37,7 @@ class SaltEdgeService {
       }
       return null;
     } catch (e) {
-      debugPrint('SaltEdge Error (Customer): $e');
+      AppLogger.debug('Auto', 'SaltEdge Error (Customer): $e');
       return null;
     }
   }
@@ -70,7 +70,7 @@ class SaltEdgeService {
       }
       return null;
     } catch (e) {
-      debugPrint('SaltEdge Error (Session): $e');
+      AppLogger.debug('Auto', 'SaltEdge Error (Session): $e');
       return null;
     }
   }
@@ -118,7 +118,7 @@ class SaltEdgeService {
       }
       return allTxns;
     } catch (e) {
-      debugPrint('SaltEdge Error (Transactions): $e');
+      AppLogger.debug('Auto', 'SaltEdge Error (Transactions): $e');
       return [];
     }
   }

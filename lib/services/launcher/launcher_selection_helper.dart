@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -65,7 +66,7 @@ class LauncherSelectionHelper {
         await _channel.invokeMethod('openApp', {
           'packageName': 'com.android.settings',
         });
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('LauncherSelection', 'Caught: $e', e, st); }
     }
   }
 }
