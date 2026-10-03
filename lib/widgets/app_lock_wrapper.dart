@@ -1,4 +1,6 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:ui';
 import 'dart:convert';
 
@@ -173,10 +175,10 @@ class AppLockWrapperState extends State<AppLockWrapper>
       }
     } on PlatformException catch (e) {
       _authError = _friendlyAuthError(e);
-      if (kDebugMode) debugPrint('AppLock auth error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'AppLock auth error: $e');
     } catch (e) {
       _authError = 'Authentication was interrupted. Try again.';
-      if (kDebugMode) debugPrint('AppLock auth error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'AppLock auth error: $e');
       authenticated = false;
     }
 

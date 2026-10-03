@@ -317,8 +317,9 @@ class _MapPainter extends CustomPainter {
       final paint = Paint()
         ..shader = RadialGradient(
           colors: [
-            Color.lerp(const Color(0xFF00D1FF), glowColor, intensity)!
-                .withValues(alpha: 0.5 * intensity),
+            Color.lerp(const Color(0xFF00D1FF), glowColor, intensity)
+                    ?.withValues(alpha: 0.5 * intensity) ??
+                const Color(0xFF00D1FF).withValues(alpha: 0.5 * 0),
             Colors.transparent,
           ],
         ).createShader(Rect.fromCircle(center: pos, radius: radius));

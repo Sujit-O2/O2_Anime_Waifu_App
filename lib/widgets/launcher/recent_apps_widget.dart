@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -57,7 +58,7 @@ class _RecentAppsWidgetState extends State<RecentAppsWidget>
         );
         return;
       }
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('RecentAppsWidget', 'Caught: $e', e, st); }
 
     try {
       final tracked = await LauncherMemoryService.instance.getRecentApps(
@@ -76,7 +77,7 @@ class _RecentAppsWidgetState extends State<RecentAppsWidget>
         );
         return;
       }
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('RecentAppsWidget', 'Caught: $e', e, st); }
 
     _setApps([]);
   }

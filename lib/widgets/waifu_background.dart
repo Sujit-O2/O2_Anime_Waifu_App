@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
@@ -85,7 +86,7 @@ class _WaifuBackgroundState extends State<WaifuBackground>
         }
         return pool[_rng.nextInt(pool.length)];
       }
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('WaifuBackground', 'Caught: $e', e, st); }
 
     // 3. Active waifu's background pool — selecting Rem shows Rem pics,
     //    selecting Zero Two shows Zero Two pics, etc.
@@ -99,7 +100,7 @@ class _WaifuBackgroundState extends State<WaifuBackground>
         }
         return pool[_rng.nextInt(pool.length)];
       }
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('WaifuBackground', 'Caught: $e', e, st); }
 
     // 4. Fall back to zero_two defaults
     const p = WaifuProfiles.zeroTwo;

@@ -273,7 +273,7 @@ class ChatMessageList extends StatelessWidget {
                                     opacity: value.clamp(0.0, 1.0),
                                     child: child),
                               ),
-                              child: bubble,
+                              child: RepaintBoundary(child: bubble),
                             );
                           },
                         );

@@ -376,7 +376,7 @@ Widget _buildHeroStatusChip({
               : null,
           color: isActive ? Colors.transparent : tokens.panelMuted.withValues(alpha: 0.68),
           border: Border.all(
-            color: Color.lerp(tokens.outline, accent.withValues(alpha: 0.70), value)!,
+            color: Color.lerp(tokens.outline, accent.withValues(alpha: 0.70), value) ?? tokens.outline,
             width: 0.9,
           ),
           boxShadow: isActive ? [BoxShadow(color: accent.withValues(alpha: 0.20 * value), blurRadius: 8, offset: const Offset(0, 2))] : null,

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
@@ -72,7 +73,7 @@ class _SystemStatsWidgetState extends State<SystemStatsWidget>
         });
         return;
       }
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('SystemStatsWidget', 'Caught: $e', e, st); }
     if (mounted) {
       setState(() {
         _ramUsed = 0.0;

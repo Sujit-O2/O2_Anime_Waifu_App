@@ -1,10 +1,12 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:math' as math;
 
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 
@@ -75,7 +77,7 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
         _isRefreshing = false;
       });
     } catch (e) {
-      if (kDebugMode) debugPrint('Error loading best records: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Error loading best records: $e');
       if (!mounted || generation != _loadGeneration) return;
       setState(() {
         _isLoading = false;

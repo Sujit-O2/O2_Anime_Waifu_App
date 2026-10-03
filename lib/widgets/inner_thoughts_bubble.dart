@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 import 'package:anime_waifu/services/ai_personalization/proactive_ai_service.dart';
@@ -208,7 +209,7 @@ class _InnerThoughtsManagerState extends State<InnerThoughtsManager> {
   void showThought() {
     // #204: Guard against singleton not yet initialized
     if (!PersonalityEngine.instance.isReady) {
-      debugPrint('[InnerThoughts] PersonalityEngine not ready — skipping thought generation');
+      AppLogger.debug('Auto', '[InnerThoughts] PersonalityEngine not ready — skipping thought generation');
       return;
     }
     final mood = PersonalityEngine.instance.mood;

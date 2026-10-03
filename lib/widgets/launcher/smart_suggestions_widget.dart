@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
@@ -77,7 +78,7 @@ class _SmartSuggestionsWidgetState extends State<SmartSuggestionsWidget>
             (hourly.length - i) * 3.0,
           );
         }
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('SmartSuggestionsWidget', 'Caught: $e', e, st); }
 
       // 2. Real device usage today
       try {
@@ -86,7 +87,7 @@ class _SmartSuggestionsWidgetState extends State<SmartSuggestionsWidget>
         for (var i = 0; i < top.length; i++) {
           add(top[i].packageName, top[i].name, (top.length - i) * 1.0);
         }
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('SmartSuggestionsWidget', 'Caught: $e', e, st); }
 
       // 3. Recent apps
       try {
@@ -95,7 +96,7 @@ class _SmartSuggestionsWidgetState extends State<SmartSuggestionsWidget>
           add(recents[i].packageName, recents[i].name,
               (recents.length - i) * 0.8);
         }
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('SmartSuggestionsWidget', 'Caught: $e', e, st); }
 
       final ranked = scores.entries.toList()
         ..sort((a, b) => b.value.compareTo(a.value));

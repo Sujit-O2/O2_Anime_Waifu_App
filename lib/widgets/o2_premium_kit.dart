@@ -46,8 +46,8 @@ class NeumorphicCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final bg = Theme.of(context).scaffoldBackgroundColor;
     final tokens = Theme.of(context).extension<AppDesignTokens>();
-    final light = Color.lerp(bg, Colors.white, 0.12)!;
-    final dark = Color.lerp(bg, Colors.black, 0.35)!;
+    final light = Color.lerp(bg, Colors.white, 0.12) ?? bg;
+    final dark = Color.lerp(bg, Colors.black, 0.35) ?? bg;
     final glow = glowColor ?? tokens?.glowColor ?? O2Colors.neonPink;
 
     final card = Container(
@@ -612,9 +612,9 @@ class _DepthCardState extends State<DepthCard> {
             begin: Alignment(-1 + _tilt.dx * 2, -1 + _tilt.dy * 2),
             end: Alignment(1 + _tilt.dx * 2, 1 + _tilt.dy * 2),
             colors: [
-              Color.lerp(widget.baseColor, Colors.white, 0.15)!,
+              Color.lerp(widget.baseColor, Colors.white, 0.15) ?? widget.baseColor,
               widget.baseColor,
-              Color.lerp(widget.baseColor, Colors.black, 0.2)!,
+              Color.lerp(widget.baseColor, Colors.black, 0.2) ?? widget.baseColor,
             ],
           ),
           boxShadow: [

@@ -1,6 +1,7 @@
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:math';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sensors_plus/sensors_plus.dart';
@@ -83,7 +84,7 @@ class _GestureControlOverlayState extends State<GestureControlOverlay> with Widg
       // Sensor unavailable on this device — silently degrade
     });
     } catch (e) {
-      if (kDebugMode) debugPrint('[GestureOverlay] shake detection init failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[GestureOverlay] shake detection init failed: $e');
     }
   }
 

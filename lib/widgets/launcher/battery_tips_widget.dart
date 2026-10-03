@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
@@ -26,7 +27,7 @@ class _BatteryTipsWidgetState extends State<BatteryTipsWidget> {
     try {
       final info = await AndroidBridge.instance.getBatteryInfo();
       if (mounted) setState(() => _batteryInfo = info);
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('BatteryTipsWidget', 'Caught: $e', e, st); }
   }
 
   String get _tip {
