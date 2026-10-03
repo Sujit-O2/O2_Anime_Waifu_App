@@ -1,5 +1,6 @@
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/config/app_themes.dart';
@@ -32,8 +33,7 @@ class _ErrorBoundaryState extends State<ErrorBoundary> {
     FlutterError.onError = (FlutterErrorDetails details) {
       _previousHandler?.call(details);
       if (!kDebugMode) {
-        debugPrint(
-            '[ErrorBoundary] Widget build error (isolated): ${details.exceptionAsString()}');
+        AppLogger.debug('Auto', '[ErrorBoundary] Widget build error (isolated): ${details.exceptionAsString()}');
       }
     };
   }

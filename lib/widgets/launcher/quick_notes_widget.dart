@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
@@ -42,7 +43,7 @@ class _QuickNotesWidgetState extends State<QuickNotesWidget> {
           _hasNote = true;
         });
       }
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('QuickNotesWidget', 'Caught: $e', e, st); }
   }
 
   Future<void> _saveNote() async {

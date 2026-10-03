@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
@@ -50,7 +51,7 @@ class ScreenshotCapture extends StatelessWidget {
         text: 'Check out this anime! 🌸 — Shared from Anime Waifu',
       );
     } catch (e) {
-      if (kDebugMode) debugPrint('Screenshot capture failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Screenshot capture failed: $e');
     }
   }
 }

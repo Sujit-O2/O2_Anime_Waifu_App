@@ -1,7 +1,7 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:anime_waifu/core/constants.dart' show PrefsCache;
 import 'launcher_widget_spacing.dart';
 import 'premium_glass_card.dart';
 

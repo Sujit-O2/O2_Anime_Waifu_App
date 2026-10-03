@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -64,7 +65,7 @@ class _PremiumDrawerState extends State<PremiumDrawer>
     try {
       final info = await PackageInfo.fromPlatform();
       if (mounted) setState(() => _appVersion = info.version);
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('PremiumDrawer', 'Caught: $e', e, st); }
   }
 
   @override

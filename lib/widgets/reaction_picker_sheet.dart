@@ -1,4 +1,5 @@
 import 'package:anime_waifu/core/providers/chat_provider.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
@@ -62,7 +63,7 @@ Future<void> showReactionPicker(
                       if (idx != -1) cp.messages[idx] = updated;
                       final pIdx = cp.pastMessages.indexWhere((m) => m.id == msg.id);
                       if (pIdx != -1) cp.pastMessages[pIdx] = updated;
-                    } catch (_) {}
+                    } catch (e, st) { AppLogger.warn('ReactionPickerSheet', 'Caught: $e', e, st); }
                     onReactionChanged();
                     if (isHeart && isNew && msg.role == 'assistant') {
                       await AffectionService.instance.addPoints(5);

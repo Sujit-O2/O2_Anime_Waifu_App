@@ -1,8 +1,9 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/core/constants.dart' show PrefsCache;
 import 'package:anime_waifu/widgets/launcher/premium_glass_card.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/widgets/launcher/launcher_widget_spacing.dart';
@@ -61,7 +62,7 @@ class _TasksWidgetState extends State<TasksWidget> {
           ..clear()
           ..addAll(list);
       });
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('TasksWidget', 'Caught: $e', e, st); }
   }
 
   void _save() {

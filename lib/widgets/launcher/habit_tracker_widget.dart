@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -83,7 +84,7 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
         }
         setState(() {});
       }
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('HabitTrackerWidget', 'Caught: $e', e, st); }
   }
 
   Future<void> _saveHabits() async {
@@ -93,7 +94,7 @@ class _HabitTrackerWidgetState extends State<HabitTrackerWidget>
           .join('|');
       await LauncherMemoryService.instance
           .setPreference('habits_data', '$data|_date:${_todayKey()}');
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('HabitTrackerWidget', 'Caught: $e', e, st); }
   }
 
   String _todayKey() {

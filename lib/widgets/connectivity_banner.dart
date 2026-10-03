@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
@@ -57,7 +58,7 @@ class _ConnectivityBannerState extends State<ConnectivityBanner>
     Connectivity().checkConnectivity().then((results) {
       final online = results.any((r) => r != ConnectivityResult.none);
       _setOffline(!online);
-    }).catchError((_) {});
+    }).catchError((e, st) => AppLogger.warn('ConnectivityBanner', 'CatchError: $e', e, st));
   }
 
   void _setOffline(bool offline) {
