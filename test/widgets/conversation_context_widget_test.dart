@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -5,7 +6,6 @@ import 'package:anime_waifu/core/providers/settings_provider.dart';
 import 'package:anime_waifu/services/ai_personalization/mood_service.dart';
 import 'package:anime_waifu/widgets/launcher/conversation_context_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:anime_waifu/core/constants.dart';
 
 void main() {
   setUp(() async {

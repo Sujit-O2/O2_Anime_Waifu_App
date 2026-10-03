@@ -1,6 +1,6 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/user_profile/relationship_progression_service.dart';
 import 'package:anime_waifu/services/ai_personalization/mood_service.dart';

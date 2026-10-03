@@ -1,7 +1,7 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:anime_waifu/widgets/launcher/wellness_dashboard_widget.dart';
-import 'package:anime_waifu/core/constants.dart' show PrefsCache;
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
