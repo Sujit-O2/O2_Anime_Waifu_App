@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:video_player/video_player.dart';
 
@@ -59,7 +60,7 @@ class _AnimeWatchPartyPageState extends State<AnimeWatchPartyPage>
           _videoController.setLooping(true);
         }
       }).catchError((dynamic e) {
-        if (kDebugMode) debugPrint('Watch Party video error: $e');
+        if (kDebugMode) AppLogger.debug('Auto', 'Watch Party video error: $e');
       });
   }
 

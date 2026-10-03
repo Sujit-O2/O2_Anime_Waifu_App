@@ -1,5 +1,6 @@
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:anime_waifu/config/app_themes.dart';
@@ -44,7 +45,7 @@ class _ChatSearchPageState extends State<ChatSearchPage> {
               })
           .toList();
     } catch (e) {
-      if (kDebugMode) debugPrint('[ChatSearch] search failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[ChatSearch] search failed: $e');
     }
     setState(() {});
   }

@@ -1,7 +1,9 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:anime_waifu/services/financial/upi_payment_service.dart';
 import 'package:anime_waifu/services/financial/budget_coach_service.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -103,7 +105,7 @@ class _QuickPayPageState extends State<QuickPayPage>
         _receivedPayments.addAll(list.map(
             (e) => ReceivedPayment.fromJson(e as Map<String, dynamic>)));
       }
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('QuickPay', 'Caught: $e', e, st); }
     if (mounted) setState(() => _loading = false);
   }
 
@@ -112,7 +114,7 @@ class _QuickPayPageState extends State<QuickPayPage>
       final prefs = PrefsCache.instance;
       final data = _payees.map((p) => p.toJson()).toList();
       await prefs.setString(_payeesKey, jsonEncode(data));
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('QuickPay', 'Caught: $e', e, st); }
   }
 
   Future<void> _saveReceived() async {
@@ -120,7 +122,7 @@ class _QuickPayPageState extends State<QuickPayPage>
       final prefs = PrefsCache.instance;
       final data = _receivedPayments.map((r) => r.toJson()).toList();
       await prefs.setString(_receivedKey, jsonEncode(data));
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('QuickPay', 'Caught: $e', e, st); }
   }
 
   Future<void> _saveMyUpiId(String upiId, String name) async {

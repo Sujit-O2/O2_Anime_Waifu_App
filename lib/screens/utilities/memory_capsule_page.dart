@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -51,7 +52,7 @@ class _MemoryCapsulePageState extends State<MemoryCapsulePage>
         setState(() {
           _capsules = list.map((e) => _Capsule.fromJson(e)).toList();
         });
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('MemoryCapsule', 'Caught: $e', e, st); }
     }
   }
 

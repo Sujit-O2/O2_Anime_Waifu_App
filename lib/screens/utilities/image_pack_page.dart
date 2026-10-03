@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/widgets/list_skeleton.dart';
 import 'dart:async' show unawaited;
 import 'dart:io';
@@ -12,7 +13,6 @@ import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/core/providers/theme_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/core/constants.dart';
 
 class ImagePack {
   final String name;

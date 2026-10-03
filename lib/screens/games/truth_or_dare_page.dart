@@ -1,5 +1,6 @@
 import 'dart:async' show unawaited;
 import 'dart:math';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -7,7 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/games_gamification/game_progress_db.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/ai_personalization/ai_content_service.dart';
 
 class TruthOrDarePage extends StatefulWidget {
@@ -82,7 +83,7 @@ class _TruthOrDarePageState extends State<TruthOrDarePage>
         });
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[TruthOrDare] _load failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[TruthOrDare] _load failed: $e');
       if (mounted) {
         setState(() => _loading = false);
       }

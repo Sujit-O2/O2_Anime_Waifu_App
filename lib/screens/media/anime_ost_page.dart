@@ -1,15 +1,16 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/widgets/app_cached_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/core/constants.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class AnimeOstPage extends StatefulWidget {
@@ -107,7 +108,7 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
         return;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[AnimeOst] _search failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[AnimeOst] _search failed: $e');
     }
     if (mounted) {
       setState(() => _loading = false);
@@ -143,7 +144,7 @@ class _AnimeOstPageState extends State<AnimeOstPage> with SingleTickerProviderSt
         return;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[AnimeOst] _loadThemes failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[AnimeOst] _loadThemes failed: $e');
     }
     if (mounted) {
       setState(() => _loadingThemes = false);

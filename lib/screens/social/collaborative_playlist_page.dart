@@ -1,11 +1,13 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class CollaborativePlaylistPage extends StatefulWidget {
   const CollaborativePlaylistPage({super.key});
@@ -52,7 +54,7 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
       final decoded = jsonDecode(raw) as List;
       _songs = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
     } catch (e) {
-      if (kDebugMode) debugPrint('[Playlist] _loadSongs decode failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[Playlist] _loadSongs decode failed: $e');
     }
     if (mounted) setState(() {});
   }

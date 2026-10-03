@@ -1,6 +1,9 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:async' show unawaited;
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:convert';
@@ -84,7 +87,7 @@ class _AIWritingCoachPageState extends State<AIWritingCoachPage>
           .map((e) => Map<String, dynamic>.from(e))
           .toList();
     } catch (e) {
-      if (kDebugMode) debugPrint('[WritingCoach] Load failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[WritingCoach] Load failed: $e');
     }
     if (mounted) setState(() {});
   }
@@ -113,7 +116,7 @@ class _AIWritingCoachPageState extends State<AIWritingCoachPage>
       analysis = await _callAiApi(text, _selectedMode);
       _usedAi = true;
     } catch (e) {
-      if (kDebugMode) debugPrint('[WritingCoach] API failed, using local: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[WritingCoach] API failed, using local: $e');
       analysis = _performLocalAnalysis(text, _selectedMode);
       _usedAi = false;
     }
@@ -140,7 +143,7 @@ class _AIWritingCoachPageState extends State<AIWritingCoachPage>
   // ── Groq API call ────────────────────────────────────────────────────────
 
   Future<Map<String, dynamic>> _callAiApi(String text, String mode) async {
-    final apiKey = AppConfig.instance.groqApiKey;
+    final apiKey = sl<AppConfig>().groqApiKey;
     if (apiKey.isEmpty) throw Exception('No API key configured');
 
     final modeInstructions = {

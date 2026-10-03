@@ -1,4 +1,6 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:anime_waifu/config/app_themes.dart';
@@ -2242,7 +2244,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           try {
                             await FirebaseAuth.instance.signOut();
                           } catch (e) {
-                            if (kDebugMode) debugPrint('Firebase signOut error: $e');
+                            if (kDebugMode) AppLogger.debug('Auto', 'Firebase signOut error: $e');
                           }
                           try {
                             final prefs = PrefsCache.instance;
@@ -2251,7 +2253,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             await prefs.remove(PrefsKeys.sleepModeEnabled);
                             await prefs.remove(PrefsKeys.proactiveEnabled);
                           } catch (e) {
-                            if (kDebugMode) debugPrint('[Settings] Sign-out prefs cleanup failed: $e');
+                            if (kDebugMode) AppLogger.debug('Auto', '[Settings] Sign-out prefs cleanup failed: $e');
                           }
                           if (!context.mounted) return;
                           // ignore: use_build_context_synchronously (mounted check above)

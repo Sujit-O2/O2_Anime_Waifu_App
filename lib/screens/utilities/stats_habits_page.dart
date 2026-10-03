@@ -1,12 +1,14 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class StatsAndHabitsPage extends StatefulWidget {
   const StatsAndHabitsPage({super.key});
@@ -29,7 +31,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
     try {
       unawaited(AppDB.instance.recordUsage('stats_habits'));
     } catch (e) {
-      if (kDebugMode) debugPrint('[StatsHabits] recordUsage failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[StatsHabits] recordUsage failed: $e');
     }
     _tabController = TabController(length: 2, vsync: this);
     _loadStats();
@@ -90,7 +92,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
           }
         }
       } catch (e) {
-        if (kDebugMode) debugPrint('[StatsHabits] Topic parse failed: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[StatsHabits] Topic parse failed: $e');
       }
     }
 
@@ -117,7 +119,7 @@ class _StatsAndHabitsPageState extends State<StatsAndHabitsPage>
         });
         _checkHabitResets();
       } catch (e) {
-        if (kDebugMode) debugPrint('Error loading habits: $e');
+        if (kDebugMode) AppLogger.debug('Auto', 'Error loading habits: $e');
       }
     }
   }

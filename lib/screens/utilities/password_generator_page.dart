@@ -1,15 +1,17 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:math';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class PasswordGeneratorPage extends StatefulWidget {
   const PasswordGeneratorPage({super.key});
@@ -20,6 +22,7 @@ class PasswordGeneratorPage extends StatefulWidget {
 
 class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
     with SingleTickerProviderStateMixin {
+  static final _secureRandom = Random.secure();
   static const String _historyKey = 'password_gen_history';
   static const String _settingsKey = 'password_gen_settings';
 
@@ -109,7 +112,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
       _numbers = config['numbers'] as bool? ?? _numbers;
       _symbols = config['symbols'] as bool? ?? _symbols;
     } catch (e) {
-      if (kDebugMode) debugPrint('[PasswordGen] _load settings failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[PasswordGen] _load settings failed: $e');
     }
 
     try {
@@ -118,7 +121,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
           .map((entry) => Map<String, dynamic>.from(entry as Map))
           .toList();
     } catch (e) {
-      if (kDebugMode) debugPrint('[PasswordGen] _load history failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[PasswordGen] _load history failed: $e');
     }
 
     if (mounted) {
@@ -158,7 +161,7 @@ class _PasswordGeneratorPageState extends State<PasswordGeneratorPage>
       chars = 'abcdefghijklmnopqrstuvwxyz';
     }
 
-    final rng = Random.secure();
+    final rng = _secureRandom;
     final password = List<String>.generate(
       _length.round(),
       (_) => chars[rng.nextInt(chars.length)],

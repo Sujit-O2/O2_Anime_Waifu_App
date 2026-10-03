@@ -1,5 +1,6 @@
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -58,7 +59,7 @@ class _ZeroTwoFactsPageState extends State<ZeroTwoFactsPage>
       setState(() => _affectionLevel = AffectionService.instance.points);
       _initializeUnlocks();
     } catch (e) {
-      if (kDebugMode) debugPrint('[ZeroTwoFacts] Affection load failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[ZeroTwoFacts] Affection load failed: $e');
     }
   }
 

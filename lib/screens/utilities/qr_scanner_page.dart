@@ -1,6 +1,8 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -8,7 +10,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class QrScannerPage extends StatefulWidget {
   const QrScannerPage({super.key});
@@ -46,7 +48,7 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
 
   Future<void> _load() async {
     final p = PrefsCache.instance;
-    try { _history = (jsonDecode(p.getString('qr_history_data') ?? '[]') as List).cast<Map<String, dynamic>>(); } catch (e) { if (kDebugMode) debugPrint('[QR] _load failed: $e'); }
+    try { _history = (jsonDecode(p.getString('qr_history_data') ?? '[]') as List).cast<Map<String, dynamic>>(); } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[QR] _load failed: $e'); }
     if (!mounted) return;
     setState(() {});
   }
@@ -95,7 +97,7 @@ class _QrScannerPageState extends State<QrScannerPage> with SingleTickerProvider
     if (_scannedData == null) return;
     switch (_scannedType) {
       case 'url':
-        try { await launchUrl(Uri.parse(_scannedData!), mode: LaunchMode.externalApplication); } catch (e) { if (kDebugMode) debugPrint('[QR] launchUrl failed: $e'); }
+        try { await launchUrl(Uri.parse(_scannedData!), mode: LaunchMode.externalApplication); } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[QR] launchUrl failed: $e'); }
         break;
       default:
         Clipboard.setData(ClipboardData(text: _scannedData!));

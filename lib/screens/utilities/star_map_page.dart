@@ -1,6 +1,8 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -8,7 +10,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:math';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 
@@ -366,7 +368,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
         try {
           final localHist = await FirestoreService().loadChatHistory();
           _totalMessages = localHist.length;
-        } catch (_) {}
+        } catch (e, st) { AppLogger.warn('StarMap', 'Caught: $e', e, st); }
       }
     }
 
@@ -380,7 +382,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
           unlocked = Set<String>.from((data['unlocked'] as List? ?? []).cast<String>());
         }
       } catch (e) {
-        if (kDebugMode) debugPrint('[StarMap] Firestore load failed: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[StarMap] Firestore load failed: $e');
       }
     }
 
@@ -408,7 +410,7 @@ class _StarMapPageState extends State<StarMapPage> with TickerProviderStateMixin
       _db.collection('star_map').doc(_uid).set(
         {'unlocked': allUnlocked.toList(), 'updatedAt': FieldValue.serverTimestamp()},
         SetOptions(merge: true),
-      ).catchError((_) {});
+      ).catchError((e, st) => AppLogger.warn('StarMap', 'CatchError: $e', e, st));
     }
 
     if (mounted) {

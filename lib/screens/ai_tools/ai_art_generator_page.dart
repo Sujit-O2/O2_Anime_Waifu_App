@@ -1,6 +1,7 @@
 import 'dart:io';
+import 'package:anime_waifu/utils/app_logger.dart';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -123,7 +124,7 @@ class _AiArtGeneratorPageState extends State<AiArtGeneratorPage>
         final extFile = File('${extDir.path}/$fileName');
         await extFile.writeAsBytes(art.bytes);
       } catch (e) {
-        if (kDebugMode) debugPrint('[AiArt] external save failed: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[AiArt] external save failed: $e');
       }
 
       if (mounted) {

@@ -1,5 +1,6 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -188,7 +189,7 @@ class _DataVaultPageState extends State<DataVaultPage>
                 if (decoded is List) count = decoded.length;
                 if (decoded is Map) count = decoded.length;
               } catch (e) {
-                if (kDebugMode) debugPrint('[DataVault] countField parse failed: $e');
+                if (kDebugMode) AppLogger.debug('Auto', '[DataVault] countField parse failed: $e');
               }
             } else if (field != null) {
               count = 1;
@@ -222,7 +223,7 @@ class _DataVaultPageState extends State<DataVaultPage>
                 count = m.length;
               }
             } catch (e) {
-              if (kDebugMode) debugPrint('[DataVault] memory facts parse failed: $e');
+              if (kDebugMode) AppLogger.debug('Auto', '[DataVault] memory facts parse failed: $e');
             }
           }
 
@@ -234,12 +235,12 @@ class _DataVaultPageState extends State<DataVaultPage>
                 count = list.length;
               }
             } catch (e) {
-              if (kDebugMode) debugPrint('[DataVault] mood entries parse failed: $e');
+              if (kDebugMode) AppLogger.debug('Auto', '[DataVault] mood entries parse failed: $e');
             }
           }
         }
       } catch (e) {
-        if (kDebugMode) debugPrint('[DataVault] _loadStats failed: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[DataVault] _loadStats failed: $e');
       }
       cats[def.key] = _VaultCategory(
           def: def, count: count, lastUpdated: lastUpdated, preview: preview);
@@ -316,7 +317,7 @@ class _DataVaultPageState extends State<DataVaultPage>
         try {
           await _db.collection(col).doc(uid).delete();
         } catch (e) {
-          if (kDebugMode) debugPrint('[DataVault] deleteAll $col failed: $e');
+          if (kDebugMode) AppLogger.debug('Auto', '[DataVault] deleteAll $col failed: $e');
         }
       }
       _snack('? All data deleted from cloud', const Color(0xFFFF0057));

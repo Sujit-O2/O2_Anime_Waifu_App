@@ -1,16 +1,18 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class BucketListPage extends StatefulWidget {
   const BucketListPage({super.key});
@@ -107,7 +109,7 @@ class _BucketListPageState extends State<BucketListPage>
           }
         }
       } catch (e) {
-        if (kDebugMode) debugPrint('[BucketList] Firestore load failed: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[BucketList] Firestore load failed: $e');
       }
     }
 
@@ -143,7 +145,7 @@ class _BucketListPageState extends State<BucketListPage>
           'updatedAt': FieldValue.serverTimestamp(),
         });
       } catch (e) {
-        if (kDebugMode) debugPrint('[BucketList] Firestore sync failed: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[BucketList] Firestore sync failed: $e');
       }
     }
   }

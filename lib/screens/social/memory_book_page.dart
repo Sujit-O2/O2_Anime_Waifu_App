@@ -1,15 +1,17 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:io';
 
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class MemoryBookPage extends StatefulWidget {
   const MemoryBookPage({super.key});
@@ -79,7 +81,7 @@ class _MemoryBookPageState extends State<MemoryBookPage> {
             .map((e) => _Memory.fromJson(e as Map<String, dynamic>))
             .toList());
       } catch (e) {
-        if (kDebugMode) debugPrint('[MemoryBook] _load decode failed: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[MemoryBook] _load decode failed: $e');
       }
     }
   }

@@ -1,12 +1,14 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:math';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class HabitStreakPage extends StatefulWidget {
   const HabitStreakPage({super.key});
@@ -61,7 +63,7 @@ class _HabitStreakPageState extends State<HabitStreakPage>
   Future<void> _loadHabits() async {
     final prefs = PrefsCache.instance;
     final raw = prefs.getString('habit_streaks') ?? '[]';
-    try { _habits = (jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e)).toList(); } catch (e) { if (kDebugMode) debugPrint('[HabitStreak] _loadHabits failed: $e'); }
+    try { _habits = (jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e)).toList(); } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[HabitStreak] _loadHabits failed: $e'); }
     if (mounted) setState(() {});
   }
 

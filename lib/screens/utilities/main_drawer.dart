@@ -1,9 +1,11 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/screens/utilities/companion_selection_page.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/services/waifu_profile_applier.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
@@ -1415,7 +1417,7 @@ class _MainDrawerState extends State<MainDrawer> {
                                       color: primary.withValues(alpha: 0.2),
                                     ),
                                     child: Text(
-                                      AppConfig.instance.appVersion,
+                                      sl<AppConfig>().appVersion,
                                       style: GoogleFonts.jetBrainsMono(
                                         color: primary,
                                         fontSize: 10,

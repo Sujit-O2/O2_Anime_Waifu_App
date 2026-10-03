@@ -1,12 +1,13 @@
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
-import 'package:anime_waifu/core/constants.dart';
 
 class DreamInterpreterPage extends StatefulWidget {
   const DreamInterpreterPage({super.key});
@@ -55,7 +56,7 @@ class _DreamInterpreterPageState extends State<DreamInterpreterPage> {
         });
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[DreamInterpreter] _loadHistory failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[DreamInterpreter] _loadHistory failed: $e');
     }
   }
 
@@ -88,7 +89,7 @@ class _DreamInterpreterPageState extends State<DreamInterpreterPage> {
             duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[DreamInterpreter] _interpret failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[DreamInterpreter] _interpret failed: $e');
     } finally {
       if (mounted) setState(() => _loading = false);
     }

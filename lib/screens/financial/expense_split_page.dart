@@ -1,12 +1,14 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:isolate';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class ExpenseSplitPage extends StatefulWidget {
   const ExpenseSplitPage({super.key});
@@ -32,7 +34,7 @@ class _ExpenseSplitPageState extends State<ExpenseSplitPage> {
   Future<void> _loadExpenses() async {
     final prefs = PrefsCache.instance;
     final raw = prefs.getString('split_expenses') ?? '[]';
-    try { _expenses = await Isolate.run(() => (jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e)).toList()); } catch (e) { if (kDebugMode) debugPrint('[ExpenseSplit] loadExpenses failed: $e'); }
+    try { _expenses = await Isolate.run(() => (jsonDecode(raw) as List).map((e) => Map<String, dynamic>.from(e)).toList()); } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[ExpenseSplit] loadExpenses failed: $e'); }
     if (mounted) setState(() {});
   }
 

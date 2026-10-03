@@ -1,4 +1,5 @@
 import 'package:anime_waifu/widgets/o2_error_screen.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/widgets/best_records_display_widget.dart';
@@ -62,7 +63,7 @@ class _LeaderboardPageState extends State<LeaderboardPage>
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
     } catch (error) {
-      if (kDebugMode) debugPrint('Leaderboard publish error: $error');
+      if (kDebugMode) AppLogger.debug('Auto', 'Leaderboard publish error: $error');
     }
   }
 
@@ -85,7 +86,7 @@ class _LeaderboardPageState extends State<LeaderboardPage>
         _loading = false;
       });
     } catch (error) {
-      if (kDebugMode) debugPrint('Leaderboard load error: $error');
+      if (kDebugMode) AppLogger.debug('Auto', 'Leaderboard load error: $error');
       if (mounted) {
         setState(() => _loading = false);
         ScaffoldMessenger.of(context).showSnackBar(

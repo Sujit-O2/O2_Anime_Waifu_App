@@ -1,7 +1,8 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// Personal Search Engine — Search across ALL your data: notes, thoughts, goals, errors, knowledge.
 class PersonalSearchPage extends StatefulWidget {

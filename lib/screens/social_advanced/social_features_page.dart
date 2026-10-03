@@ -128,70 +128,74 @@ class _ScoreCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Row(
-          children: [
-            AnimatedBuilder(
-              animation: anim,
-              builder: (_, _) => SizedBox(
-                width: 100,
-                height: 100,
-                child: CustomPaint(
-                  painter: _RingPainter(
-                    progress: (score / max) * anim.value,
-                    color: cs.primary,
-                    bg: cs.surfaceContainerHighest,
-                  ),
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          '${(score * anim.value).round()}',
-                          style: GoogleFonts.outfit(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w800,
-                              color: cs.primary),
-                        ),
-                        Text('pts',
+    return Semantics(
+      label: 'Your social score is ${score.round()} out of ${max.round()}',
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Row(
+            children: [
+              AnimatedBuilder(
+                animation: anim,
+                builder: (_, _) => SizedBox(
+                  width: 100,
+                  height: 100,
+                  child: CustomPaint(
+                    painter: _RingPainter(
+                      progress: (score / max) * anim.value,
+                      color: cs.primary,
+                      bg: cs.surfaceContainerHighest,
+                    ),
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${(score * anim.value).round()}',
                             style: GoogleFonts.outfit(
-                                fontSize: 11, color: cs.onSurfaceVariant)),
-                      ],
+                                fontSize: 22,
+                                fontWeight: FontWeight.w800,
+                                color: cs.primary),
+                          ),
+                          Text('pts',
+                              style: GoogleFonts.outfit(
+                                  fontSize: 11, color: cs.onSurfaceVariant)),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(width: 20),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('Social Score',
-                      style: GoogleFonts.outfit(
-                          fontSize: 18, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 4),
-                  Text('Level 8 — Social Butterfly',
-                      style: GoogleFonts.outfit(
-                          fontSize: 13, color: cs.primary,
-                          fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 8),
-                  Text('${(max - score).round()} pts to Level 9',
-                      style: GoogleFonts.outfit(
-                          fontSize: 12, color: cs.onSurfaceVariant)),
-                  const SizedBox(height: 6),
-                  LinearProgressIndicator(
-                    value: score / max,
-                    backgroundColor: cs.surfaceContainerHighest,
-                    color: cs.primary,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ],
+              const SizedBox(width: 20),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Social Score',
+                        style: GoogleFonts.outfit(
+                            fontSize: 18, fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 4),
+                    Text('Level 8 — Social Butterfly',
+                        style: GoogleFonts.outfit(
+                            fontSize: 13,
+                            color: cs.primary,
+                            fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 8),
+                    Text('${(max - score).round()} pts to Level 9',
+                        style: GoogleFonts.outfit(
+                            fontSize: 12, color: cs.onSurfaceVariant)),
+                    const SizedBox(height: 6),
+                    LinearProgressIndicator(
+                      value: score / max,
+                      backgroundColor: cs.surfaceContainerHighest,
+                      color: cs.primary,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -200,35 +204,43 @@ class _ScoreCard extends StatelessWidget {
 
 class _RingPainter extends CustomPainter {
   _RingPainter(
-      {required this.progress, required this.color, required this.bg});
+      {required this.progress, required this.color, required this.bg})
+      : _bgPaint = Paint()
+          ..strokeWidth = 8
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..color = bg,
+        _progressPaint = Paint()
+          ..strokeWidth = 8
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..color = color;
+
   final double progress;
   final Color color;
   final Color bg;
+  final Paint _bgPaint;
+  final Paint _progressPaint;
 
   @override
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.width / 2 - 8;
-    final paint = Paint()
-      ..strokeWidth = 8
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
 
-    paint.color = bg;
-    canvas.drawCircle(center, radius, paint);
+    canvas.drawCircle(center, radius, _bgPaint);
 
-    paint.color = color;
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
       -math.pi / 2,
       2 * math.pi * progress,
       false,
-      paint,
+      _progressPaint,
     );
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) => old.progress != progress;
+  bool shouldRepaint(_RingPainter old) =>
+      old.progress != progress || old.color != color || old.bg != bg;
 }
 
 // ── Stats Row ──────────────────────────────────────────────────────────────

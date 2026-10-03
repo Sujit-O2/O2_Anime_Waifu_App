@@ -1,11 +1,12 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/widgets/app_cached_image.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
@@ -64,12 +65,12 @@ class _AnimeCalendarPageState extends State<AnimeCalendarPage>
             if (mounted) setState(() {});
           }
         } catch (e) {
-          if (kDebugMode) debugPrint('[AnimeCalendar] _loadSchedule day fetch failed: $e');
+          if (kDebugMode) AppLogger.debug('Auto', '[AnimeCalendar] _loadSchedule day fetch failed: $e');
         }
       });
       await Future.wait(futures);
     } catch (e) {
-      if (kDebugMode) debugPrint('[AnimeCalendar] _loadSchedule failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[AnimeCalendar] _loadSchedule failed: $e');
     }
     if (mounted) setState(() => _loading = false);
   }

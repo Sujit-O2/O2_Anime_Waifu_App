@@ -1,12 +1,13 @@
 import 'dart:async' show unawaited;
 import 'dart:io';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:anime_waifu/services/smart_features/document_scanner_service.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
 class DocumentScannerPage extends StatefulWidget {
@@ -131,7 +132,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
             ));
           }
         } catch (e) {
-          if (kDebugMode) debugPrint('[DocScanner] scanImageFromBytes failed: $e');
+          if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] scanImageFromBytes failed: $e');
           if (mounted) {
             setState(() {
               _isScanning = false;
@@ -150,7 +151,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[DocScanner] _pickImage failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] _pickImage failed: $e');
       if (mounted) {
         setState(() => _isScanning = false);
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -211,7 +212,7 @@ class _DocumentScannerPageState extends State<DocumentScannerPage>
         ));
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[DocScanner] _scanAndAnalyze AI failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[DocScanner] _scanAndAnalyze AI failed: $e');
       if (mounted) {
         await DocumentScannerService.instance.addDocument(
           title: title,

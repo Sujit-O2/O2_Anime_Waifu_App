@@ -1,6 +1,7 @@
 import 'dart:async' show unawaited;
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -156,7 +157,7 @@ class _RelationshipTriviaPageState extends State<RelationshipTriviaPage> {
         setState(() => _highScore = (doc['score'] as int? ?? 0));
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[RelTrivia] _loadHighScore failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[RelTrivia] _loadHighScore failed: $e');
     }
   }
 

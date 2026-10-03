@@ -1,3 +1,5 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 
 import 'package:anime_waifu/config/app_themes.dart';
@@ -73,7 +75,7 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
     _waterGoalMl = v;
     try {
       await PrefsCache.instance.setInt(PrefsKeys.hydrationGoalMl, v);
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('HydrationNutrition', 'Caught: $e', e, st); }
     if (mounted) setState(() {});
   }
 
@@ -82,7 +84,7 @@ class _HydrationNutritionPageState extends State<HydrationNutritionPage> {
     _calorieGoalKcal = v;
     try {
       await PrefsCache.instance.setInt(PrefsKeys.calorieGoalKcal, v);
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('HydrationNutrition', 'Caught: $e', e, st); }
     if (mounted) setState(() {});
   }
 

@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:math';
 
@@ -7,7 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class MorningGreetingCard extends StatefulWidget {
   const MorningGreetingCard({

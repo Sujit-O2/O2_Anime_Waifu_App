@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/services/anime_media/manga_service.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/app_cached_image.dart';
@@ -6,7 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 
 import 'manga_reader_page.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class MangaDetailPage extends StatefulWidget {
   final MangaItem manga;

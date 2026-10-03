@@ -1,8 +1,10 @@
+import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/app_config.dart';
@@ -75,7 +77,7 @@ class _AiTherapistPageState extends State<AiTherapistPage>
             Uri.parse(ApiConfig.groqChatUrl),
             headers: {
               'Content-Type': 'application/json',
-              'Authorization': 'Bearer ${AppConfig.instance.groqApiKey}',
+              'Authorization': 'Bearer ${sl<AppConfig>().groqApiKey}',
             },
             body: jsonEncode({
               'model': 'openai/gpt-oss-120b',
@@ -104,7 +106,7 @@ class _AiTherapistPageState extends State<AiTherapistPage>
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[AiTherapist] _send failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[AiTherapist] _send failed: $e');
       if (mounted) {
         setState(() => _messages.add({
               'role': 'assistant',

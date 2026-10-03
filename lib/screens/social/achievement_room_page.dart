@@ -1,8 +1,10 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -273,7 +275,7 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
       if (hist.isNotEmpty) msgCount = hist.length;
       await prefs.setInt('total_message_count', msgCount);
       await prefs.setInt('flutter.total_message_count', msgCount);
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('AchievementRoom', 'Caught: $e', e, st); }
     // Fallback: _countMoodLogs was scanning wrong keys `mood_log_` while real store is `mood_entries` JSON `lib/screens/wellness/mood_tracker_page.dart:127`
     int moodLogs = 0;
     try {
@@ -288,10 +290,10 @@ class _AchievementRoomPageState extends State<AchievementRoomPage>
           try {
             final entries = await FirestoreService().loadMoodEntries().timeout(const Duration(seconds: 1));
             moodLogs = entries.length;
-          } catch (_) {}
+          } catch (e, st) { AppLogger.warn('AchievementRoom', 'Caught: $e', e, st); }
         }
       }
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('AchievementRoom', 'Caught: $e', e, st); }
     // Challenges: try AppDB daily quests + fallback key scan
     int challengesDone = 0;
     try {

@@ -1,4 +1,5 @@
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -55,7 +56,7 @@ class _FriendsPageState extends State<FriendsPage>
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
     } catch (e) {
-      if (kDebugMode) debugPrint('Friends: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Friends: $e');
     }
   }
 
@@ -104,7 +105,7 @@ class _FriendsPageState extends State<FriendsPage>
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[Friends] _load failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[Friends] _load failed: $e');
     }
     if (mounted) {
       setState(() => _loading = false);

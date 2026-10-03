@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:math' as math;
 import 'dart:ui';
 
@@ -233,7 +234,7 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
                                     _AboutAnimatedItem(
                                       index: 10,
                                       child: _buildSectionTitle(
-                                        'WHAT\'S NEW IN ${AppConfig.instance.appVersion.toUpperCase()}',
+                                        'WHAT\'S NEW IN ${sl<AppConfig>().appVersion.toUpperCase()}',
                                       ),
                                     ),
                                     const SizedBox(height: 12),
@@ -655,7 +656,7 @@ class _AboutPageState extends State<AboutPage> with WidgetsBindingObserver {
               _buildModernDevChip(
                 Icons.new_releases,
                 'Version',
-                AppConfig.instance.appVersion,
+                sl<AppConfig>().appVersion,
                 Colors.cyanAccent,
                 onTap: () {
                   _logUnlockTaps.value++;

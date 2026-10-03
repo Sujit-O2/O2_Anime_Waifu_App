@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -130,6 +131,7 @@ class ChatHomePage extends StatefulWidget {
 // shrinkage here. Also see lib/core/storage_migration.dart (#299).
 class _ChatHomePageState extends State<ChatHomePage>
     with TickerProviderStateMixin, WidgetsBindingObserver {
+  Timer? _fastPathSafetyTimer;
   static const _defaultModel = 'openai/gpt-oss-120b';
   static final _defaultApiUrl = ApiConfig.groqChatUrl;
 
@@ -449,7 +451,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     try {
       _lastShownAchievementMilestone =
           PrefsCache.instance.getInt('last_shown_achievement_milestone') ?? 0;
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('ChatHomePage', 'Caught: $e', e, st); }
     // Deep Screen Vision: Observe shared screen shots over the shoulder (fix #16, #17)
     _intentSub = ReceiveSharingIntent.instance.getMediaStream().listen((
       List<SharedMediaFile> value,
@@ -1677,7 +1679,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           'last_shown_achievement_milestone',
         );
         if (stored != null) _lastShownAchievementMilestone = stored;
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('ChatHomePage', 'Caught: $e', e, st); }
     }
     for (final m in milestones) {
       if (pts >= m && _lastShownAchievementMilestone < m) {
@@ -1686,7 +1688,7 @@ class _ChatHomePageState extends State<ChatHomePage>
           unawaited(
             PrefsCache.instance.setInt('last_shown_achievement_milestone', m),
           );
-        } catch (_) {}
+        } catch (e, st) { AppLogger.warn('ChatHomePage', 'Caught: $e', e, st); }
         _showAchievementPopup(titles[m]!);
         break;
       }
@@ -2069,7 +2071,9 @@ class _ChatHomePageState extends State<ChatHomePage>
 
   Future<void> _toggleAppLock() async {
     await _sp.toggleAppLock();
-    appLockKey.currentState?.updateLockStatus(_appLockEnabled);
+    if (mounted) {
+      AppLockScope.keyOf(context).currentState?.updateLockStatus(_appLockEnabled);
+    }
   }
 
   Future<void> _persistWakeWordEnabled(bool enabled) async {
@@ -2209,6 +2213,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     _intentSub?.cancel();
     _shareIntentStreamTimer?.cancel();
     _shareIntentInitialTimer?.cancel();
+    _fastPathSafetyTimer?.cancel();
     super.dispose();
   }
 
@@ -3055,7 +3060,7 @@ class _ChatHomePageState extends State<ChatHomePage>
               // Use generic l10n base for time-of-day; actual Darling phrasing stays until ARB updated
             }
           }
-        } catch (_) {}
+        } catch (e, st) { AppLogger.warn('ChatHomePage', 'Caught: $e', e, st); }
         return fallback;
       }
 
@@ -3385,8 +3390,9 @@ class _ChatHomePageState extends State<ChatHomePage>
     if (_isBusy) return;
     if (!mounted) return;
     setState(() => _isBusy = true);
-    Timer? fastPathSafetyTimer;
-    fastPathSafetyTimer = Timer(const Duration(seconds: 30), () {
+    
+    _fastPathSafetyTimer?.cancel();
+    _fastPathSafetyTimer = Timer(const Duration(seconds: 30), () {
       if (_isBusy) {
         if (kDebugMode)
           AppLogger.debug(
@@ -3514,7 +3520,7 @@ class _ChatHomePageState extends State<ChatHomePage>
     } catch (e) {
       if (kDebugMode) AppLogger.debug('VoiceFastPath', 'Error: $e');
     } finally {
-      fastPathSafetyTimer.cancel();
+      _fastPathSafetyTimer?.cancel();
       _pendingReplyDispatch = false;
       _pendingReplyNeedsVoice = false;
       if (mounted) {

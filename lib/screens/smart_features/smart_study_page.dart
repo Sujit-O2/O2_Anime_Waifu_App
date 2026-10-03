@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -120,7 +121,7 @@ class _SmartStudyPageState extends State<SmartStudyPage>
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[SmartStudy] File pick error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SmartStudy] File pick error: $e');
     }
   }
 

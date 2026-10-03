@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -141,7 +142,7 @@ class _NotificationsSettingsPageState extends State<NotificationsSettingsPage> {
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[NotifSettings] _load failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[NotifSettings] _load failed: $e');
     }
 
     if (mounted) {

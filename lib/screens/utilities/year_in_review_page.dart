@@ -1,5 +1,6 @@
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -47,7 +48,7 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
         _totalMessages = 0;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[YearInReview] hist load failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[YearInReview] hist load failed: $e');
     }
 
     final user = FirebaseAuth.instance.currentUser;
@@ -66,7 +67,7 @@ class _YearInReviewPageState extends State<YearInReviewPage> {
           if (_anniversaryDate != null) _daysTogether = DateTime.now().difference(_anniversaryDate!).inDays;
         }
       } catch (e) {
-        if (kDebugMode) debugPrint('[YearInReview] Load failed: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[YearInReview] Load failed: $e');
       }
     }
 

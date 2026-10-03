@@ -1,14 +1,16 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:io';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class SmartScannerPage extends StatefulWidget {
   const SmartScannerPage({super.key});
@@ -37,7 +39,7 @@ class _SmartScannerPageState extends State<SmartScannerPage> {
       setState(() =>
           _history = (jsonDecode(raw) as List).cast<Map<String, dynamic>>());
     } catch (e) {
-      if (kDebugMode) debugPrint('[SmartScanner] _load failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SmartScanner] _load failed: $e');
     }
   }
 

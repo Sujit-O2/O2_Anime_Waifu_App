@@ -1,10 +1,11 @@
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/utils/api_call.dart';
-import 'package:anime_waifu/core/constants.dart';
 
 class StoryModePage extends StatefulWidget {
   const StoryModePage({super.key});
@@ -66,7 +67,7 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
         });
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[StoryMode] _loadLastStory failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[StoryMode] _loadLastStory failed: $e');
     }
   }
 
@@ -92,7 +93,7 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
         if (_scroll.hasClients) _scroll.animateTo(_scroll.position.maxScrollExtent, duration: const Duration(milliseconds: 400), curve: Curves.easeOut);
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[StoryMode] _continueStory failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[StoryMode] _continueStory failed: $e');
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -112,7 +113,7 @@ class _StorymodePageState extends State<StoryModePage> with SingleTickerProvider
         _docId = ref.id;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[StoryMode] _saveStory failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[StoryMode] _saveStory failed: $e');
     }
   }
 

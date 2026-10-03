@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -17,6 +18,12 @@ class ChatAnalyticsPage extends StatefulWidget {
 }
 
 class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
+  // Pre-compiled RegExp instances — avoid construction in hot loops (C10).
+  static final _reEmoji = RegExp(
+    r'[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]',
+    unicode: true,
+  );
+  static final _reWhitespace = RegExp(r'\s+');
   bool _loading = true;
   String? _error;
   int _totalMessages = 0;
@@ -52,7 +59,7 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
                 'timestamp': Timestamp.fromDate(m.timestamp),
               }).toList();
         }
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('ChatAnalytics', 'Caught: $e', e, st); }
       // Fallback: local cache when Firestore empty / offline
       if (docsData.isEmpty) {
         try {
@@ -60,7 +67,7 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
           if (hist2.isNotEmpty) {
             docsData = hist2.map((m) => <String, dynamic>{'role': m.role, 'content': m.content, 'timestamp': Timestamp.fromDate(m.timestamp)}).toList();
           }
-        } catch (_) {}
+        } catch (e, st) { AppLogger.warn('ChatAnalytics', 'Caught: $e', e, st); }
       }
       // Last resort: if still empty, try direct Firestore doc field `messages`
       if (docsData.isEmpty) {
@@ -72,7 +79,7 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
             if (msgs.isNotEmpty) {
               docsData = msgs.map((e) => Map<String, dynamic>.from(e as Map)).toList();
             }
-          } catch (_) {}
+          } catch (e, st) { AppLogger.warn('ChatAnalytics', 'Caught: $e', e, st); }
         }
       }
 
@@ -80,10 +87,6 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
       int ztMsgs = 0;
       int totalWords = 0;
       final emojiCount = <String, int>{};
-      final emojiRegex = RegExp(
-        r'[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]',
-        unicode: true,
-      );
 
       final weekDays = List<Map<String, dynamic>>.generate(7, (i) {
         final day = DateTime.now().subtract(Duration(days: 6 - i));
@@ -110,12 +113,12 @@ class _ChatAnalyticsPageState extends State<ChatAnalyticsPage> {
             ? 0
             : content
                 .trim()
-                .split(RegExp(r'\s+'))
+                .split(_reWhitespace)
                 .where((word) => word.isNotEmpty)
                 .length;
         totalWords += words;
 
-        for (final match in emojiRegex.allMatches(content)) {
+        for (final match in _reEmoji.allMatches(content)) {
           final emoji = match.group(0)!;
           emojiCount[emoji] = (emojiCount[emoji] ?? 0) + 1;
         }

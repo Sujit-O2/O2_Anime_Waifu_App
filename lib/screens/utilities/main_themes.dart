@@ -1,4 +1,5 @@
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/providers/theme_provider.dart';
 import 'package:anime_waifu/services/user_profile/custom_theme_service.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -528,7 +529,7 @@ class _ThemesPageState extends State<ThemesPage> {
                 onTap: () async {
                   // Apply custom theme
                   if (kDebugMode)
-                    debugPrint('Applying custom theme: ${theme.name}');
+                    AppLogger.debug('Auto', 'Applying custom theme: ${theme.name}');
                 },
                 child: const Icon(Icons.check_circle_outline,
                     color: Colors.greenAccent, size: 16),

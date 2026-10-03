@@ -1,3 +1,5 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
@@ -46,7 +48,7 @@ class _MangaTranslatorPageState extends State<MangaTranslatorPage> {
       // First check dev override, then fall back to dotenv
       String apiKey = prefs.getString('dev_api_key_override') ?? '';
       if (apiKey.isEmpty) {
-        apiKey = AppConfig.instance.primaryAiApiKey;
+        apiKey = sl<AppConfig>().primaryAiApiKey;
       }
       if (apiKey.isEmpty) {
         if (!mounted) return;

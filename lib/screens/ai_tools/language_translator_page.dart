@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
@@ -154,7 +155,7 @@ class _LanguageTranslatorPageState extends State<LanguageTranslatorPage>
           _fadeCtrl.forward();
         }
       } catch (e) {
-        if (kDebugMode) debugPrint('[Translator] _translate MyMemory fallback failed: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[Translator] _translate MyMemory fallback failed: $e');
         if (mounted) setState(() => _error = 'Network error. Please check your connection~');
       }
     }

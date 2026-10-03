@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
@@ -205,7 +206,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
         await LauncherMemoryService.instance.initialize();
         if (mounted) await _loadSmartSuggestions();
       } catch (e) {
-        debugPrint('O2LauncherHome._initMemoryService failed: $e');
+        AppLogger.warn('O2LauncherHome', '_initMemoryService failed: $e');
       }
     });
   }
@@ -318,7 +319,7 @@ class _O2LauncherHomeState extends State<O2LauncherHome>
         });
       }
     } catch (e) {
-      debugPrint('O2LauncherHome._loadData failed: $e');
+      AppLogger.warn('O2LauncherHome', '_loadData failed: $e');
     } finally {
       _isLoadingData = false;
     }

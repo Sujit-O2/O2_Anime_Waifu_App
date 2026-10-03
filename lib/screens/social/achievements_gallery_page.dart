@@ -1,4 +1,5 @@
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/games_gamification/achievements_service.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -40,7 +41,7 @@ class _AchievementsGalleryPageState extends State<AchievementsGalleryPage> {
         'total': AchievementsService.all.length,
         'updatedAt': FieldValue.serverTimestamp(),
       }, SetOptions(merge: true));
-    } catch (e) { if (kDebugMode) debugPrint('Achievements: $e'); }
+    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', 'Achievements: $e'); }
   }
 
   Future<void> _refresh() async {

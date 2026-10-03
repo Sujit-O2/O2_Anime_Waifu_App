@@ -1,15 +1,17 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// Mood Tracker ? saves mood entries to Firestore + local cache
 /// Firestore: mood/{uid} ? { entries: "[{...}]", updatedAt: Timestamp }
@@ -94,7 +96,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
             return;
           }
         }
-      } catch (e) { if (kDebugMode) debugPrint('MoodTracker: $e'); }
+      } catch (e) { if (kDebugMode) AppLogger.debug('Auto', 'MoodTracker: $e'); }
     }
     // Fallback: local cache (always works offline)
     final prefs = PrefsCache.instance;
@@ -106,7 +108,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
         e['id'] ??= 'mood_${e['time']}_${e['label']}';
       }
       _entries.sort((a, b) => (b['time'] as int? ?? 0).compareTo(a['time'] as int? ?? 0));
-    } catch (e) { if (kDebugMode) debugPrint('MoodTracker: $e'); }
+    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', 'MoodTracker: $e'); }
     if (mounted) {
       setState(() => _loading = false);
       _fadeCtrl.forward();
@@ -145,11 +147,11 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
             'updatedAt': FieldValue.serverTimestamp(),
           });
         } catch (e) {
-          if (kDebugMode) debugPrint('MoodTracker: $e');
+          if (kDebugMode) AppLogger.debug('Auto', 'MoodTracker: $e');
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('MoodTracker: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'MoodTracker: $e');
     }
 
     if (!mounted) return;
@@ -182,7 +184,7 @@ class _MoodTrackerPageState extends State<MoodTrackerPage>
           'entries': encoded,
           'updatedAt': FieldValue.serverTimestamp(),
         });
-      } catch (e) { if (kDebugMode) debugPrint('MoodTracker: $e'); }
+      } catch (e) { if (kDebugMode) AppLogger.debug('Auto', 'MoodTracker: $e'); }
     }
   }
 

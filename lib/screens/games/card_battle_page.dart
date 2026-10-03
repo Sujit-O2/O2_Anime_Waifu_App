@@ -207,9 +207,9 @@ class _CardBattlePageState extends State<CardBattlePage>
   Widget _buildHPBar(String label, int hp, Color color, AppDesignTokens tokens) {
     final hpRatio = hp / 100;
     final gradientColors = hpRatio > 0.5
-        ? [color, Color.lerp(color, const Color(0xFF4CAF50), 0.4)!]
+        ? [color, Color.lerp(color, const Color(0xFF4CAF50), 0.4) ?? color]
         : hpRatio > 0.25
-            ? [color, Color.lerp(color, const Color(0xFFFFEB3B), 0.3)!]
+            ? [color, Color.lerp(color, const Color(0xFFFFEB3B), 0.3) ?? color]
             : [color, const Color(0xFFE53935)];
     return Column(
       children: [

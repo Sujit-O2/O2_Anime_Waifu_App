@@ -1,6 +1,8 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -9,7 +11,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:io';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class ParkingSpotSaverPage extends StatefulWidget {
   const ParkingSpotSaverPage({super.key});
@@ -51,7 +53,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
       setState(() => _spots =
           (jsonDecode(raw) as List).cast<Map<String, dynamic>>());
     } catch (e) {
-      if (kDebugMode) debugPrint('[ParkingSaver] _load failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[ParkingSaver] _load failed: $e');
     }
   }
 
@@ -78,7 +80,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
               const LocationSettings(accuracy: LocationAccuracy.high));
       if (mounted) setState(() => _currentPos = pos);
     } catch (e) {
-      if (kDebugMode) debugPrint('[ParkingSaver] _getCurrentLocation failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[ParkingSaver] _getCurrentLocation failed: $e');
     }
   }
 
@@ -129,7 +131,7 @@ class _ParkingSpotSaverPageState extends State<ParkingSpotSaverPage>
             source: ImageSource.camera, imageQuality: 70);
         if (img != null) photoPath = img.path;
       } catch (e) {
-        if (kDebugMode) debugPrint('[ParkingSaver] pickImage failed: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[ParkingSaver] pickImage failed: $e');
       }
     }
 
