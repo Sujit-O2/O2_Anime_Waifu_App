@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/services/launcher/launcher_memory_service.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
@@ -60,7 +60,7 @@ class SuggestionEngine {
             (recents.length - i) * 0.8);
       }
     } catch (e) {
-      debugPrint('SuggestionEngine.loadSmartSuggestions failed: $e');
+      AppLogger.debug('Auto', 'SuggestionEngine.loadSmartSuggestions failed: $e');
     }
 
     final ranked = scores.entries.toList()

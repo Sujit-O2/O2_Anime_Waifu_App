@@ -1,9 +1,10 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
-import 'package:anime_waifu/core/constants.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:url_launcher/url_launcher.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/services/integrations/contacts_lookup_service.dart';
 
 class VoiceCommandEntry {
@@ -146,7 +147,7 @@ class VoiceAutomationService {
           _localHistory.add(VoiceCommandEntry.fromJson(decoded));
         }
       } catch (e) {
-        if (kDebugMode) debugPrint('VoiceAutomationService history load error: $e');
+        if (kDebugMode) AppLogger.debug('Auto', 'VoiceAutomationService history load error: $e');
       }
     }
   }
@@ -160,7 +161,7 @@ class VoiceAutomationService {
           .toList();
       await prefs.setStringList(_historyKey, raw);
     } catch (e) {
-      if (kDebugMode) debugPrint('VoiceAutomationService history save error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'VoiceAutomationService history save error: $e');
     }
   }
 
@@ -214,7 +215,7 @@ class VoiceAutomationService {
           return false;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('VoiceAutomationService execute error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'VoiceAutomationService execute error: $e');
       return false;
     }
   }
@@ -414,7 +415,7 @@ class VoiceAutomationService {
             return true;
         }
       } catch (e) {
-        if (kDebugMode) debugPrint('[VoiceAutomation] WhatsApp launch failed: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[VoiceAutomation] WhatsApp launch failed: $e');
       }
       
       // Fallback to regular SMS

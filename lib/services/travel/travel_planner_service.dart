@@ -1,6 +1,8 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// ✈️ Travel Planner Service
 /// 
@@ -21,7 +23,7 @@ class TravelPlannerService {
 
   Future<void> initialize() async {
     await _loadData();
-    if (kDebugMode) debugPrint('[TravelPlanner] Initialized with $_totalTrips trips');
+    if (kDebugMode) AppLogger.debug('Auto', '[TravelPlanner] Initialized with $_totalTrips trips');
     
     // Initialize default destinations if empty
     if (_destinations.isEmpty) {
@@ -115,7 +117,7 @@ class TravelPlannerService {
     
     await _saveData();
     
-    if (kDebugMode) debugPrint('[TravelPlanner] Created trip: $title');
+    if (kDebugMode) AppLogger.debug('Auto', '[TravelPlanner] Created trip: $title');
     return trip;
   }
 
@@ -147,7 +149,7 @@ class TravelPlannerService {
     
     await _saveData();
     
-    if (kDebugMode) debugPrint('[TravelPlanner] Added itinerary item to trip: $tripId');
+    if (kDebugMode) AppLogger.debug('Auto', '[TravelPlanner] Added itinerary item to trip: $tripId');
   }
 
   Future<void> addExpense({
@@ -177,7 +179,7 @@ class TravelPlannerService {
     
     await _saveData();
     
-    if (kDebugMode) debugPrint('[TravelPlanner] Added expense to trip: $tripId');
+    if (kDebugMode) AppLogger.debug('Auto', '[TravelPlanner] Added expense to trip: $tripId');
   }
 
   Future<void> updateTripStatus(String tripId, TripStatus status) async {
@@ -189,7 +191,7 @@ class TravelPlannerService {
     
     await _saveData();
     
-    if (kDebugMode) debugPrint('[TravelPlanner] Updated trip status: $tripId -> $status');
+    if (kDebugMode) AppLogger.debug('Auto', '[TravelPlanner] Updated trip status: $tripId -> $status');
   }
 
   Future<void> addPreference(String preference) async {
@@ -197,7 +199,7 @@ class TravelPlannerService {
       _preferences.add(preference);
       await _saveData();
       
-      if (kDebugMode) debugPrint('[TravelPlanner] Added preference: $preference');
+      if (kDebugMode) AppLogger.debug('Auto', '[TravelPlanner] Added preference: $preference');
     }
   }
 
@@ -222,7 +224,7 @@ class TravelPlannerService {
     
     await _saveData();
     
-    if (kDebugMode) debugPrint('[TravelPlanner] Added travel memory: $title');
+    if (kDebugMode) AppLogger.debug('Auto', '[TravelPlanner] Added travel memory: $title');
   }
 
   List<Trip> getTripsByStatus(TripStatus status) {
@@ -394,7 +396,7 @@ class TravelPlannerService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e) {
-      if (kDebugMode) debugPrint('[TravelPlanner] Save error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[TravelPlanner] Save error: $e');
     }
   }
 
@@ -430,7 +432,7 @@ class TravelPlannerService {
         _totalTrips = data['totalTrips'] as int? ?? 0;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[TravelPlanner] Load error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[TravelPlanner] Load error: $e');
     }
   }
 }

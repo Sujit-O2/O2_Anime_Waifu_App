@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:math';
@@ -10,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// ProactiveEngineService — startup-level proactive AI.

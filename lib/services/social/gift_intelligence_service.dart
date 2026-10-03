@@ -1,6 +1,8 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// 🎁 Gift Intelligence Service
 ///
@@ -20,7 +22,7 @@ class GiftIntelligenceService {
   Future<void> initialize() async {
     await _loadData();
     if (kDebugMode)
-      debugPrint('[GiftIntelligence] Initialized with $_totalIdeas gift ideas');
+      AppLogger.debug('Auto', '[GiftIntelligence] Initialized with $_totalIdeas gift ideas');
   }
 
   Future<GiftIdea> generateGiftIdea({
@@ -55,7 +57,7 @@ class GiftIntelligenceService {
     await _saveData();
 
     if (kDebugMode)
-      debugPrint('[GiftIntelligence] Generated gift idea for: $forPerson');
+      AppLogger.debug('Auto', '[GiftIntelligence] Generated gift idea for: $forPerson');
     return idea;
   }
 
@@ -233,7 +235,7 @@ class GiftIntelligenceService {
     await _saveData();
 
     if (kDebugMode)
-      debugPrint('[GiftIntelligence] Gift marked as given: $giftId');
+      AppLogger.debug('Auto', '[GiftIntelligence] Gift marked as given: $giftId');
   }
 
   List<GiftIdea> getGiftIdeasForPerson(String person) {
@@ -336,7 +338,7 @@ class GiftIntelligenceService {
     await _saveData();
 
     if (kDebugMode)
-      debugPrint('[GiftIntelligence] Added preferences for: $person');
+      AppLogger.debug('Auto', '[GiftIntelligence] Added preferences for: $person');
   }
 
   Future<void> _saveData() async {
@@ -350,7 +352,7 @@ class GiftIntelligenceService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e) {
-      if (kDebugMode) debugPrint('[GiftIntelligence] Save error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[GiftIntelligence] Save error: $e');
     }
   }
 
@@ -378,7 +380,7 @@ class GiftIntelligenceService {
         );
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[GiftIntelligence] Load error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[GiftIntelligence] Load error: $e');
     }
   }
 }

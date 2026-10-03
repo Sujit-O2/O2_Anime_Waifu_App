@@ -1,6 +1,8 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// 🎉 Social Event Planner Service
 ///
@@ -22,7 +24,7 @@ class SocialEventPlannerService {
   Future<void> initialize() async {
     await _loadData();
     if (kDebugMode)
-      debugPrint('[SocialEventPlanner] Initialized with $_totalEvents events');
+      AppLogger.debug('Auto', '[SocialEventPlanner] Initialized with $_totalEvents events');
   }
 
   Future<SocialEvent> createEvent({
@@ -69,7 +71,7 @@ class SocialEventPlannerService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[SocialEventPlanner] Created event: $title');
+    if (kDebugMode) AppLogger.debug('Auto', '[SocialEventPlanner] Created event: $title');
     return event;
   }
 
@@ -227,7 +229,7 @@ class SocialEventPlannerService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[SocialEventPlanner] Added contact: $name');
+    if (kDebugMode) AppLogger.debug('Auto', '[SocialEventPlanner] Added contact: $name');
     return contact;
   }
 
@@ -430,7 +432,7 @@ class SocialEventPlannerService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e) {
-      if (kDebugMode) debugPrint('[SocialEventPlanner] Save error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SocialEventPlanner] Save error: $e');
     }
   }
 
@@ -462,7 +464,7 @@ class SocialEventPlannerService {
         _eventsAttended = data['eventsAttended'] as int;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[SocialEventPlanner] Load error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SocialEventPlanner] Load error: $e');
     }
   }
 }

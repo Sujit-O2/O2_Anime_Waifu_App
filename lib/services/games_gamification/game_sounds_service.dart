@@ -1,5 +1,6 @@
 import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart';
 
 /// 🎮 COMPREHENSIVE GAME SOUNDS SERVICE
@@ -24,9 +25,9 @@ class GameSoundsService {
       await _bgmPlayer.setVolume(0.6);
       await _player.setVolume(0.8);
       _isInitialized = true;
-      if (kDebugMode) debugPrint('[GameSounds] ✅ Initialized');
+      if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] ✅ Initialized');
     } catch (e) {
-      if (kDebugMode) debugPrint('[GameSounds] ❌ Init error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] ❌ Init error: $e');
     }
   }
 
@@ -283,7 +284,7 @@ class GameSoundsService {
       try {
         await _bgmPlayer.play(AssetSource(bgmAsset));
         _currentBgm = bgmAsset;
-        if (kDebugMode) debugPrint('[GameSounds] 🎵 Playing BGM: $bgmAsset');
+        if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] 🎵 Playing BGM: $bgmAsset');
       } catch (e) {
         // If it fails and was .mp3, try .wav
         if (bgmAsset.endsWith('.mp3')) {
@@ -299,7 +300,7 @@ class GameSoundsService {
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[GameSounds] ❌ Failed to play BGM $bgmAsset: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] ❌ Failed to play BGM $bgmAsset: $e');
     }
   }
 
@@ -308,9 +309,9 @@ class GameSoundsService {
     try {
       await _bgmPlayer.stop();
       _currentBgm = null;
-      if (kDebugMode) debugPrint('[GameSounds] ⏹️ Stopped BGM');
+      if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] ⏹️ Stopped BGM');
     } catch (e) {
-      if (kDebugMode) debugPrint('[GameSounds] Failed to stop BGM: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] Failed to stop BGM: $e');
     }
   }
 
@@ -319,7 +320,7 @@ class GameSoundsService {
     try {
       await _bgmPlayer.pause();
     } catch (e) {
-      if (kDebugMode) debugPrint('[GameSounds] Failed to pause BGM: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] Failed to pause BGM: $e');
     }
   }
 
@@ -328,7 +329,7 @@ class GameSoundsService {
     try {
       await _bgmPlayer.resume();
     } catch (e) {
-      if (kDebugMode) debugPrint('[GameSounds] Failed to resume BGM: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] Failed to resume BGM: $e');
     }
   }
 
@@ -355,7 +356,7 @@ class GameSoundsService {
       try {
         await _player.play(AssetSource('sounds/$name.mp3'));
       } catch (e2) {
-        if (kDebugMode) debugPrint('[GameSounds] Failed to play $name: $e2');
+        if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] Failed to play $name: $e2');
       }
     }
   }
@@ -368,7 +369,7 @@ class GameSoundsService {
     try {
       await _player.play(AssetSource(assetPath));
     } catch (e) {
-      if (kDebugMode) debugPrint('[GameSounds] Failed to play custom sound: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] Failed to play custom sound: $e');
     }
   }
 
@@ -377,7 +378,7 @@ class GameSoundsService {
     try {
       await _player.stop();
     } catch (e) {
-      if (kDebugMode) debugPrint('[GameSounds] Failed to stop sound: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] Failed to stop sound: $e');
     }
   }
 
@@ -387,9 +388,9 @@ class GameSoundsService {
       await _player.dispose();
       await _bgmPlayer.dispose();
       _isInitialized = false;
-      if (kDebugMode) debugPrint('[GameSounds] 🗑️ Disposed');
+      if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] 🗑️ Disposed');
     } catch (e) {
-      if (kDebugMode) debugPrint('[GameSounds] Dispose error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[GameSounds] Dispose error: $e');
     }
   }
 }

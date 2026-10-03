@@ -1,8 +1,9 @@
 import 'dart:io' show Platform;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 
 /// Performance monitoring service: Analytics, crash reporting, performance tracking
 class PerformanceMonitoringService {
@@ -25,7 +26,7 @@ class PerformanceMonitoringService {
         'userId': uid,
       });
     } catch (e) {
-      if (kDebugMode) debugPrint('Error logging app launch: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging app launch: $e');
     }
   }
 
@@ -45,7 +46,7 @@ class PerformanceMonitoringService {
         'userId': uid,
       });
     } catch (e) {
-      if (kDebugMode) debugPrint('Error logging chat sent: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging chat sent: $e');
     }
   }
 
@@ -65,7 +66,7 @@ class PerformanceMonitoringService {
         'userId': uid,
       });
     } catch (e) {
-      if (kDebugMode) debugPrint('Error logging feature accessed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging feature accessed: $e');
     }
   }
 
@@ -88,7 +89,7 @@ class PerformanceMonitoringService {
         'platform': Platform.operatingSystem,
       });
     } catch (e) {
-      if (kDebugMode) debugPrint('Error logging error event: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging error event: $e');
     }
   }
 
@@ -107,7 +108,7 @@ class PerformanceMonitoringService {
         'userId': uid,
       });
     } catch (e) {
-      if (kDebugMode) debugPrint('Error logging custom event: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging custom event: $e');
     }
   }
 
@@ -141,7 +142,7 @@ class PerformanceMonitoringService {
         stackTrace: stackTrace,
       );
     } catch (e) {
-      if (kDebugMode) debugPrint('Error logging exception: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging exception: $e');
     }
   }
 
@@ -158,7 +159,7 @@ class PerformanceMonitoringService {
 
       return snapshot.docs.map((doc) => doc.data()).toList();
     } catch (e) {
-      if (kDebugMode) debugPrint('Error fetching crash reports: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Error fetching crash reports: $e');
       return [];
     }
   }
@@ -198,7 +199,7 @@ class PerformanceMonitoringService {
         'errorDistribution': errorCounts,
       };
     } catch (e) {
-      if (kDebugMode) debugPrint('Error getting crash statistics: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Error getting crash statistics: $e');
       return {'totalCrashes': 0, 'topError': 'none'};
     }
   }
@@ -235,7 +236,7 @@ class PerformanceMonitoringService {
         );
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('Error logging API performance: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging API performance: $e');
     }
   }
 
@@ -260,7 +261,7 @@ class PerformanceMonitoringService {
         });
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('Error logging frame rate: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging frame rate: $e');
     }
   }
 
@@ -296,7 +297,7 @@ class PerformanceMonitoringService {
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('Error logging memory usage: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging memory usage: $e');
     }
   }
 
@@ -321,7 +322,7 @@ class PerformanceMonitoringService {
         });
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('Error logging battery usage: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging battery usage: $e');
     }
   }
 
@@ -364,7 +365,7 @@ class PerformanceMonitoringService {
         'totalMeasurements': metricsSnapshot.docs.length,
       };
     } catch (e) {
-      if (kDebugMode) debugPrint('Error getting performance summary: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Error getting performance summary: $e');
       return {};
     }
   }
@@ -391,7 +392,7 @@ class PerformanceMonitoringService {
         'severity': 'MEDIUM',
       });
     } catch (e) {
-      if (kDebugMode) debugPrint('Error logging performance alert: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging performance alert: $e');
     }
   }
 
@@ -409,7 +410,7 @@ class PerformanceMonitoringService {
         'platform': Platform.operatingSystem,
       });
     } catch (e) {
-      if (kDebugMode) debugPrint('Error logging session start: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging session start: $e');
     }
   }
 
@@ -425,7 +426,7 @@ class PerformanceMonitoringService {
         'sessionDurationSeconds': sessionDurationSeconds,
       });
     } catch (e) {
-      if (kDebugMode) debugPrint('Error logging session end: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Error logging session end: $e');
     }
   }
 
@@ -460,7 +461,7 @@ class PerformanceMonitoringService {
         'totalSessionTime': totalDuration,
       };
     } catch (e) {
-      if (kDebugMode) debugPrint('Error getting session statistics: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Error getting session statistics: $e');
       return {};
     }
   }

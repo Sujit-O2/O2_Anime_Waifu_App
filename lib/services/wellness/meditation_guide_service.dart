@@ -1,7 +1,9 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// 🧘 Meditation Guide Service
 ///
@@ -22,7 +24,7 @@ class MeditationGuideService {
   Future<void> initialize() async {
     await _loadData();
     if (kDebugMode)
-      debugPrint('[MeditationGuide] Initialized with $_totalSessions sessions');
+      AppLogger.debug('Auto', '[MeditationGuide] Initialized with $_totalSessions sessions');
   }
 
   Future<MeditationSession> startMeditationSession({
@@ -40,8 +42,7 @@ class MeditationGuideService {
     _meditationHistory.insert(0, session);
     await _saveData();
     if (kDebugMode)
-      debugPrint(
-          '[MeditationGuide] Started $type meditation for $durationMinutes minutes');
+      AppLogger.debug('Auto', '[MeditationGuide] Started $type meditation for $durationMinutes minutes');
     return session;
   }
 
@@ -74,8 +75,7 @@ class MeditationGuideService {
     await _saveData();
 
     if (kDebugMode) {
-      debugPrint(
-          '[MeditationGuide] Session ended: Score ${overallScore.toStringAsFixed(1)}/10');
+      AppLogger.debug('Auto', '[MeditationGuide] Session ended: Score ${overallScore.toStringAsFixed(1)}/10');
     }
   }
 
@@ -201,7 +201,7 @@ class MeditationGuideService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e) {
-      if (kDebugMode) debugPrint('[MeditationGuide] Save error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[MeditationGuide] Save error: $e');
     }
   }
 
@@ -229,7 +229,7 @@ class MeditationGuideService {
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[MeditationGuide] Load error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[MeditationGuide] Load error: $e');
     }
   }
 }

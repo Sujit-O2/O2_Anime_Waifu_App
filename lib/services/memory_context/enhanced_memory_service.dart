@@ -1,7 +1,8 @@
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 
 /// Enhanced memory service that persists key-value user facts
 /// to Firestore under users/{uid}/memory_facts.
@@ -33,7 +34,7 @@ class EnhancedMemoryService {
         'savedAt': FieldValue.serverTimestamp(),
       });
     } catch (e) {
-      if (kDebugMode) debugPrint('[EnhancedMemory] saveFact failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[EnhancedMemory] saveFact failed: $e');
     }
   }
 
@@ -46,7 +47,7 @@ class EnhancedMemoryService {
       if (!doc.exists) return null;
       return doc.data()?['value'] as String?;
     } catch (e) {
-      if (kDebugMode) debugPrint('[EnhancedMemory] recallFact failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[EnhancedMemory] recallFact failed: $e');
       return null;
     }
   }
@@ -65,7 +66,7 @@ class EnhancedMemoryService {
       }
       return result;
     } catch (e) {
-      if (kDebugMode) debugPrint('[EnhancedMemory] recallAll failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[EnhancedMemory] recallAll failed: $e');
       return {};
     }
   }
@@ -75,7 +76,7 @@ class EnhancedMemoryService {
     try {
       await _col?.doc(_sanitize(key)).delete();
     } catch (e) {
-      if (kDebugMode) debugPrint('[EnhancedMemory] deleteFact failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[EnhancedMemory] deleteFact failed: $e');
     }
   }
 
@@ -91,7 +92,7 @@ class EnhancedMemoryService {
       }
       await batch.commit();
     } catch (e) {
-      if (kDebugMode) debugPrint('[EnhancedMemory] clearAll failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[EnhancedMemory] clearAll failed: $e');
     }
   }
 
@@ -104,7 +105,7 @@ class EnhancedMemoryService {
       final lines = facts.entries.map((e) => '- ${e.key}: ${e.value}').join('\n');
       return '// User facts (remember these):\n$lines\n';
     } catch (e) {
-      if (kDebugMode) debugPrint('[EnhancedMemory] buildMemoryBlock failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[EnhancedMemory] buildMemoryBlock failed: $e');
       return '';
     }
   }

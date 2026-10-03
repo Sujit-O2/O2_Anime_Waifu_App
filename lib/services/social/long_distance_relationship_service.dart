@@ -1,6 +1,8 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// 💕 Long-Distance Relationship Tools Service
 ///
@@ -22,7 +24,7 @@ class LongDistanceRelationshipService {
   Future<void> initialize() async {
     await _loadData();
     if (kDebugMode)
-      debugPrint('[LDRTools] Initialized with $_totalDates virtual dates');
+      AppLogger.debug('Auto', '[LDRTools] Initialized with $_totalDates virtual dates');
   }
 
   Future<VirtualDate> scheduleVirtualDate({
@@ -59,7 +61,7 @@ class LongDistanceRelationshipService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[LDRTools] Scheduled virtual date: $title');
+    if (kDebugMode) AppLogger.debug('Auto', '[LDRTools] Scheduled virtual date: $title');
     return date;
   }
 
@@ -98,7 +100,7 @@ class LongDistanceRelationshipService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[LDRTools] Completed virtual date: $dateId');
+    if (kDebugMode) AppLogger.debug('Auto', '[LDRTools] Completed virtual date: $dateId');
   }
 
   Future<SharedActivity> createSharedActivity({
@@ -127,7 +129,7 @@ class LongDistanceRelationshipService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[LDRTools] Created shared activity: $title');
+    if (kDebugMode) AppLogger.debug('Auto', '[LDRTools] Created shared activity: $title');
     return activity;
   }
 
@@ -322,7 +324,7 @@ Partner 2: $timezone2
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e) {
-      if (kDebugMode) debugPrint('[LDRTools] Save error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[LDRTools] Save error: $e');
     }
   }
 
@@ -352,7 +354,7 @@ Partner 2: $timezone2
         _completedDates = data['completedDates'] as int;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[LDRTools] Load error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[LDRTools] Load error: $e');
     }
   }
 }

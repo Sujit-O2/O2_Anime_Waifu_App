@@ -1,6 +1,8 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// 📚 Academic Research Assistant Service
 ///
@@ -23,8 +25,7 @@ class AcademicResearchService {
   Future<void> initialize() async {
     await _loadData();
     if (kDebugMode)
-      debugPrint(
-          '[AcademicResearch] Initialized with $_totalProjects projects');
+      AppLogger.debug('Auto', '[AcademicResearch] Initialized with $_totalProjects projects');
   }
 
   Future<ResearchProject> createResearchProject({
@@ -52,7 +53,7 @@ class AcademicResearchService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[AcademicResearch] Created project: $title');
+    if (kDebugMode) AppLogger.debug('Auto', '[AcademicResearch] Created project: $title');
     return project;
   }
 
@@ -98,7 +99,7 @@ class AcademicResearchService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[AcademicResearch] Added source: $title');
+    if (kDebugMode) AppLogger.debug('Auto', '[AcademicResearch] Added source: $title');
     return source;
   }
 
@@ -151,7 +152,7 @@ class AcademicResearchService {
     await _saveData();
 
     if (kDebugMode)
-      debugPrint('[AcademicResearch] Started study session: $focusArea');
+      AppLogger.debug('Auto', '[AcademicResearch] Started study session: $focusArea');
   }
 
   Future<void> endStudySession({
@@ -175,8 +176,7 @@ class AcademicResearchService {
     await _saveData();
 
     if (kDebugMode)
-      debugPrint(
-          '[AcademicResearch] Completed study session: ${actualDurationMinutes}min');
+      AppLogger.debug('Auto', '[AcademicResearch] Completed study session: ${actualDurationMinutes}min');
   }
 
   Future<void> updateProjectStatus(
@@ -379,7 +379,7 @@ class AcademicResearchService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e) {
-      if (kDebugMode) debugPrint('[AcademicResearch] Save error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[AcademicResearch] Save error: $e');
     }
   }
 
@@ -408,7 +408,7 @@ class AcademicResearchService {
         _totalStudyHours = data['totalStudyHours'] as int;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[AcademicResearch] Load error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[AcademicResearch] Load error: $e');
     }
   }
 }

@@ -1,7 +1,8 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 
 import 'package:anime_waifu/models/chat_message.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class MemoryConsolidationService {
   static final MemoryConsolidationService _instance = MemoryConsolidationService._();

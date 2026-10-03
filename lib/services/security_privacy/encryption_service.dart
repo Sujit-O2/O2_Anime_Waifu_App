@@ -1,8 +1,9 @@
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 
 import 'package:anime_waifu/services/security_privacy/secure_encryption_service.dart';
 
@@ -28,25 +29,25 @@ class EncryptionService {
   }
 
   String encryptData(String plainText, {String? customKey}) {
-    if (kDebugMode) debugPrint('[DEPRECATED] EncryptionService.encryptData called — '
+    if (kDebugMode) AppLogger.debug('Auto', '[DEPRECATED] EncryptionService.encryptData called — '
         'migrate to SecureEncryption');
     // Delegate to SecureEncryption for security
     try {
       return SecureEncryption.encryptData(plainText, customKey ?? _getKey());
     } catch (e) {
-      if (kDebugMode) debugPrint('Error delegating encryption: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Error delegating encryption: $e');
       return plainText;
     }
   }
 
   String decryptData(String encryptedText, {String? customKey}) {
-    if (kDebugMode) debugPrint('[DEPRECATED] EncryptionService.decryptData called — '
+    if (kDebugMode) AppLogger.debug('Auto', '[DEPRECATED] EncryptionService.decryptData called — '
         'migrate to SecureEncryption');
     // Delegate to SecureEncryption for security
     try {
       return SecureEncryption.decrypt(encryptedText, customKey ?? _getKey()) ?? '';
     } catch (e) {
-      if (kDebugMode) debugPrint('Error delegating decryption: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Error delegating decryption: $e');
       return '';
     }
   }
@@ -54,10 +55,10 @@ class EncryptionService {
   String hashData(String data) {
     try {
       final hash = sha256.convert(utf8.encode(data + _getKey()));
-      if (kDebugMode) debugPrint('Data hashed');
+      if (kDebugMode) AppLogger.debug('Auto', 'Data hashed');
       return hash.toString();
     } catch (e) {
-      if (kDebugMode) debugPrint('Error hashing data: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Error hashing data: $e');
       return '';
     }
   }
@@ -88,7 +89,7 @@ class EncryptionService {
     try {
       return SecureEncryption.generateRandomKey(length);
     } catch (e) {
-      if (kDebugMode) debugPrint('Error generating token: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Error generating token: $e');
       return '';
     }
   }

@@ -1,5 +1,6 @@
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 class AssistantModeService {
   static const MethodChannel _channel =
@@ -10,7 +11,7 @@ class AssistantModeService {
       return await _channel.invokeMethod<T>(method, arguments);
     } on PlatformException catch (e) {
       if (kDebugMode)
-        debugPrint('AssistantModeService.$method failed: ${e.message}');
+        AppLogger.debug('Auto', 'AssistantModeService.$method failed: ${e.message}');
       return null;
     }
   }

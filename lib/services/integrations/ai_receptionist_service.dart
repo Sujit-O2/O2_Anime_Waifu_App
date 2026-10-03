@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
@@ -82,7 +83,7 @@ Never mention you are a text AI.''';
         final list = jsonDecode(raw) as List;
         _messages.addAll(list.map((e) => Map<String, dynamic>.from(e)));
         _messagesCount = _messages.length;
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('AiReceptionist', 'Caught: $e', e, st); }
     }
     if (_initialized) return;
     _initialized = true;
@@ -93,7 +94,7 @@ Never mention you are a text AI.''';
       await _tts.setVolume(1.0);
       _tts.setCompletionHandler(() => _speakDone?.complete());
       _tts.setErrorHandler((_) => _speakDone?.complete());
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('AiReceptionist', 'Caught: $e', e, st); }
   }
 
   void _onEvent(BridgeEvent e) {
@@ -154,10 +155,10 @@ Never mention you are a text AI.''';
     _active = false;
     try {
       if (_speech.isListening) _speech.stop();
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('AiReceptionist', 'Caught: $e', e, st); }
     try {
       _tts.stop();
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('AiReceptionist', 'Caught: $e', e, st); }
     _speakDone?.complete();
     _setStatus('idle');
   }
@@ -308,7 +309,7 @@ Never mention you are a text AI.''';
     try {
       final p = await SharedPreferences.getInstance();
       await p.setString(_prefMessages, jsonEncode(_messages));
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('AiReceptionist', 'Caught: $e', e, st); }
   }
 
   /// Calls Claude Opus via the Anthropic Messages API. Falls back to the app's

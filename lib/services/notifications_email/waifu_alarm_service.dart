@@ -1,7 +1,9 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:android_intent_plus/android_intent.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// Handles setting native Android alarms through the alarm manager plugin.
 class WaifuAlarmService {
@@ -58,7 +60,7 @@ class WaifuAlarmService {
           '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
       return "⏰ Alarm set for **$hhmm**! I'll wake you up then, darling~ 💕";
     } catch (e) {
-      if (kDebugMode) debugPrint('Alarm error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Alarm error: $e');
       return "❌ Couldn't set the alarm. Make sure you allowed the app to schedule alarms in settings.";
     }
   }
@@ -66,7 +68,7 @@ class WaifuAlarmService {
   @pragma('vm:entry-point')
   static void _alarmCallback() async {
     // This runs in background — flag it and launch the app
-    if (kDebugMode) debugPrint('WaifuAlarm: callback triggered!');
+    if (kDebugMode) AppLogger.debug('Auto', 'WaifuAlarm: callback triggered!');
     try {
       final prefs = PrefsCache.instance;
       await prefs.setBool('alarm_triggered', true);
@@ -80,7 +82,7 @@ class WaifuAlarmService {
       );
       await intent.launch();
     } catch (e) {
-      if (kDebugMode) debugPrint('Error launching app from alarm: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Error launching app from alarm: $e');
     }
   }
 }

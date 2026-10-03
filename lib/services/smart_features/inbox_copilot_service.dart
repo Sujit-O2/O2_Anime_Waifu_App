@@ -1,11 +1,12 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:anime_waifu/core/constants.dart';
 
 import '../../utils/api_call.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class InboxCopilotService {
   static final InboxCopilotService instance = InboxCopilotService._internal();
@@ -25,7 +26,7 @@ class InboxCopilotService {
   Future<void> initialize() async {
     _prefs = PrefsCache.instance;
     await _loadFromStorage();
-    if (kDebugMode) debugPrint('[InboxCopilot] Service initialized');
+    if (kDebugMode) AppLogger.debug('Auto', '[InboxCopilot] Service initialized');
   }
 
   bool get isAnalyzing => _isAnalyzing;
@@ -42,7 +43,7 @@ class InboxCopilotService {
       }
     }
     if (kDebugMode)
-      debugPrint('[InboxCopilot] Parsed ${parsed.length} emails from raw text');
+      AppLogger.debug('Auto', '[InboxCopilot] Parsed ${parsed.length} emails from raw text');
   }
 
   Future<void> summarizeEmails() async {
@@ -67,7 +68,7 @@ class InboxCopilotService {
       _parseAIResponse(response, emailsToSummarize);
       await _saveToStorage();
     } catch (e) {
-      if (kDebugMode) debugPrint('[InboxCopilot] Summarization error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[InboxCopilot] Summarization error: $e');
       for (final email in emailsToSummarize) {
         email.summary = 'Failed to analyze: ${e.toString().split('\n').first}';
         email.sentiment = 'unknown';
@@ -121,7 +122,7 @@ class InboxCopilotService {
     await _prefs.remove('inbox_copilot_emails');
     await _prefs.remove('inbox_copilot_action_items');
     await _prefs.remove('inbox_copilot_replies');
-    if (kDebugMode) debugPrint('[InboxCopilot] Inbox cleared');
+    if (kDebugMode) AppLogger.debug('Auto', '[InboxCopilot] Inbox cleared');
   }
 
   String _systemPrompt() {
@@ -257,7 +258,7 @@ Format:
         email.suggestedReply = (entry['suggestedReply'] as String?)?.trim() ?? '';
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[InboxCopilot] JSON parse error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[InboxCopilot] JSON parse error: $e');
       final lines = response.split('\n');
       for (int i = 0; i < lines.length && i < emails.length; i++) {
         if (lines[i].trim().isNotEmpty) {
@@ -308,7 +309,7 @@ Format:
       final summariesData = _summaries.map((s) => jsonEncode(s.toJson())).toList();
       await _prefs.setStringList('inbox_copilot_emails', summariesData);
     } catch (e) {
-      if (kDebugMode) debugPrint('[InboxCopilot] Save error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[InboxCopilot] Save error: $e');
     }
   }
 
@@ -320,11 +321,11 @@ Format:
         try {
           _summaries.add(EmailSummary.fromJson(jsonDecode(item) as Map<String, dynamic>));
         } catch (e) {
-          if (kDebugMode) debugPrint('[InboxCopilot] Load error: $e');
+          if (kDebugMode) AppLogger.debug('Auto', '[InboxCopilot] Load error: $e');
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[InboxCopilot] Load error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[InboxCopilot] Load error: $e');
     }
   }
 }

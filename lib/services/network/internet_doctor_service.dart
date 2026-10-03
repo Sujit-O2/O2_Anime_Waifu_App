@@ -370,9 +370,9 @@ class InternetDiagnosis {
 /// Usage:
 /// ```dart
 /// final report = await InternetDoctorService.instance.diagnose();
-/// debugPrint(report.summary);
+/// AppLogger.debug('Auto', report.summary);
 /// for (final hop in report.hops) {
-///   debugPrint('${hop.label}: ${hop.status} ${hop.latencyMs}ms loss=${hop.pingStats?.packetLossPercent}%');
+///   AppLogger.debug('Auto', '${hop.label}: ${hop.status} ${hop.latencyMs}ms loss=${hop.pingStats?.packetLossPercent}%');
 /// }
 ///
 /// // With live progress:

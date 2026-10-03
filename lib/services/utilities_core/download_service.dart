@@ -1,10 +1,11 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 /// Download Service — saves manga chapters and anime episodes for offline use.

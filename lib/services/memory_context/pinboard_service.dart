@@ -1,6 +1,7 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'dart:ui' show Color;
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 export 'package:anime_waifu/widgets/pinboard_widget.dart'
     show PinboardWidget;

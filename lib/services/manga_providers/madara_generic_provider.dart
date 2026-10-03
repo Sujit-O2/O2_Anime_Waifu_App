@@ -1,5 +1,6 @@
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/models/manga_models.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/utilities_core/robust_http_client.dart';
 import 'package:anime_waifu/services/manga_providers/manga_provider.dart';
 
@@ -36,7 +37,7 @@ class MadaraGenericProvider implements MangaProvider {
       if (resp.statusCode != 200) return [];
       return _regexScrapeMangaList(resp.body);
     } catch (e) {
-      if (kDebugMode) debugPrint('[$providerName] searchManga failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[$providerName] searchManga failed: $e');
       return [];
     }
   }
@@ -49,7 +50,7 @@ class MadaraGenericProvider implements MangaProvider {
       if (resp.statusCode != 200) return [];
       return _regexScrapeMangaList(resp.body);
     } catch (e) {
-      if (kDebugMode) debugPrint('[$providerName] getTrending failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[$providerName] getTrending failed: $e');
       return [];
     }
   }
@@ -62,7 +63,7 @@ class MadaraGenericProvider implements MangaProvider {
       if (resp.statusCode != 200) return [];
       return _regexScrapeMangaList(resp.body);
     } catch (e) {
-      if (kDebugMode) debugPrint('[$providerName] getByTag failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[$providerName] getByTag failed: $e');
       return [];
     }
   }
@@ -94,7 +95,7 @@ class MadaraGenericProvider implements MangaProvider {
         );
       }).toList();
     } catch (e) {
-      if (kDebugMode) debugPrint('[$providerName] getChapters failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[$providerName] getChapters failed: $e');
       return [];
     }
   }
@@ -134,7 +135,7 @@ class MadaraGenericProvider implements MangaProvider {
       }
       return ChapterPages(chapterId: chapterId, pageUrls: urls);
     } catch (e) {
-      if (kDebugMode) debugPrint('[$providerName] getChapterPages failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[$providerName] getChapterPages failed: $e');
       return null;
     }
   }

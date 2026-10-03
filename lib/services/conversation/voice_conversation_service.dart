@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:anime_waifu/utils/tts.dart';
 import 'package:anime_waifu/utils/stt.dart';
@@ -68,7 +69,7 @@ class VoiceConversationService extends ChangeNotifier {
     };
 
     stt.onError = (String error) {
-      debugPrint('[VoiceConversation] STT error: $error');
+      AppLogger.debug('Auto', '[VoiceConversation] STT error: $error');
       if (_running && _autoRelisten) {
         Future.delayed(const Duration(milliseconds: 500), _startListening);
       }

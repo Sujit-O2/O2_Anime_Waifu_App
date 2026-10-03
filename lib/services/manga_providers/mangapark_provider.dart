@@ -1,5 +1,6 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/models/manga_models.dart';
 import 'package:anime_waifu/services/manga_providers/manga_provider.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
@@ -60,7 +61,7 @@ class MangaParkProvider implements MangaProvider {
       });
       final items = (data?['searchComic']?['items'] as List?) ?? [];
       return items.map((e) => _fromMP(e as Map<String, dynamic>)).toList();
-    } catch (e) { if (kDebugMode) debugPrint('[MangaPark] failed: $e'); return []; }
+    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[MangaPark] failed: $e'); return []; }
   }
 
   @override
@@ -78,7 +79,7 @@ class MangaParkProvider implements MangaProvider {
       });
       final items = (data?['searchComic']?['items'] as List?) ?? [];
       return items.map((e) => _fromMP(e as Map<String, dynamic>)).toList();
-    } catch (e) { if (kDebugMode) debugPrint('[MangaPark] failed: $e'); return []; }
+    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[MangaPark] failed: $e'); return []; }
   }
 
   @override
@@ -96,7 +97,7 @@ class MangaParkProvider implements MangaProvider {
       });
       final items = (data?['searchComic']?['items'] as List?) ?? [];
       return items.map((e) => _fromMP(e as Map<String, dynamic>)).toList();
-    } catch (e) { if (kDebugMode) debugPrint('[MangaPark] failed: $e'); return []; }
+    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[MangaPark] failed: $e'); return []; }
   }
 
   @override
@@ -130,7 +131,7 @@ class MangaParkProvider implements MangaProvider {
           pageCount: 0,
         );
       }).toList();
-    } catch (e) { if (kDebugMode) debugPrint('[MangaPark] failed: $e'); return []; }
+    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[MangaPark] failed: $e'); return []; }
   }
 
   @override
@@ -153,7 +154,7 @@ class MangaParkProvider implements MangaProvider {
           .map((u) => u.toString())
           .toList();
       return ChapterPages(chapterId: chapterId, pageUrls: urls);
-    } catch (e) { if (kDebugMode) debugPrint('[MangaPark] getChapterPages failed: $e'); return null; }
+    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[MangaPark] getChapterPages failed: $e'); return null; }
   }
 
   @override

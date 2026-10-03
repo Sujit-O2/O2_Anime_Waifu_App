@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 
 /// 💬 Conversation Themes/Modes Service
@@ -20,7 +21,7 @@ class ConversationModeService {
       _modeTimer = Timer(duration, () => setMode(ConversationMode.romantic));
     }
 
-    if (kDebugMode) debugPrint('[ConversationMode] Mode: ${mode.label}');
+    if (kDebugMode) AppLogger.debug('Auto', '[ConversationMode] Mode: ${mode.label}');
   }
 
   String getSystemPromptModifier() {

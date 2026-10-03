@@ -1,10 +1,11 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 // ignore_for_file: deprecated_member_use
 import 'dart:async';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:sensors_plus/sensors_plus.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 export 'package:anime_waifu/widgets/adaptive_widgets.dart'
     show AdaptiveWidget, BatteryAwareParticles;

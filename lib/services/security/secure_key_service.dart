@@ -1,5 +1,6 @@
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 /// Centralized service for storing and retrieving sensitive keys.
 /// Uses flutter_secure_storage (encrypted storage backed by Android Keystore / iOS Keychain).
@@ -15,7 +16,7 @@ class SecureKeyService {
     try {
       await _storage.write(key: key, value: value);
     } catch (e) {
-      if (kDebugMode) debugPrint('SecureKeyService write error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'SecureKeyService write error: $e');
     }
   }
 
@@ -23,7 +24,7 @@ class SecureKeyService {
     try {
       return await _storage.read(key: key);
     } catch (e) {
-      if (kDebugMode) debugPrint('SecureKeyService read error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'SecureKeyService read error: $e');
       return null;
     }
   }
@@ -32,7 +33,7 @@ class SecureKeyService {
     try {
       await _storage.delete(key: key);
     } catch (e) {
-      if (kDebugMode) debugPrint('SecureKeyService delete error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'SecureKeyService delete error: $e');
     }
   }
 

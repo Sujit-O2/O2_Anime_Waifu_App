@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -7,7 +8,6 @@ import 'package:path/path.dart' as p;
 import 'package:permission_handler/permission_handler.dart';
 import 'package:sqflite/sqflite.dart';
 
-import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/diagnostics/why_engine.dart';
 import 'package:anime_waifu/services/launcher/android_bridge.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
@@ -795,7 +795,7 @@ class BatterySimulatorService {
         if (WhyEngine.instance.isInitialized) {
           return await WhyEngine.instance.getSnapshotCount();
         }
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('BatterySimulator', 'Caught: $e', e, st); }
       return await _directSnapshotCount();
     } catch (e) {
       AppLogger.warn(_kTag, 'getSnapshotCount failed: $e');

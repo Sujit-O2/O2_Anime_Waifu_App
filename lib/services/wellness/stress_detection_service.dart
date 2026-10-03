@@ -1,7 +1,9 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// 😣 Stress Detection Service
 ///
@@ -22,7 +24,7 @@ class StressDetectionService {
   Future<void> initialize() async {
     await _loadData();
     if (kDebugMode)
-      debugPrint('[StressDetection] Initialized with $_totalReadings readings');
+      AppLogger.debug('Auto', '[StressDetection] Initialized with $_totalReadings readings');
   }
 
   /// Analyze voice characteristics for stress indicators
@@ -98,8 +100,7 @@ class StressDetectionService {
     await _saveData();
 
     if (kDebugMode) {
-      debugPrint(
-          '[StressDetection] Stress reading recorded: ${(combinedStress * 100).toStringAsFixed(0)}%');
+      AppLogger.debug('Auto', '[StressDetection] Stress reading recorded: ${(combinedStress * 100).toStringAsFixed(0)}%');
     }
   }
 
@@ -177,7 +178,7 @@ class StressDetectionService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e) {
-      if (kDebugMode) debugPrint('[StressDetection] Save error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[StressDetection] Save error: $e');
     }
   }
 
@@ -204,7 +205,7 @@ class StressDetectionService {
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[StressDetection] Load error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[StressDetection] Load error: $e');
     }
   }
 }

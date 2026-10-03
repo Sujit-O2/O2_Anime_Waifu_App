@@ -1,5 +1,6 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/models/manga_models.dart';
 import 'package:anime_waifu/services/manga_providers/manga_provider.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
@@ -23,7 +24,7 @@ class ComickProvider implements MangaProvider {
       final List<dynamic> data = jsonDecode(resp.body);
       return data.map((e) => _fromComick(e as Map<String, dynamic>)).toList();
     } catch (e) {
-      if (kDebugMode) debugPrint('[ComicK] searchManga failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[ComicK] searchManga failed: $e');
       return [];
     }
   }
@@ -38,7 +39,7 @@ class ComickProvider implements MangaProvider {
       final List<dynamic> data = jsonDecode(resp.body);
       return data.map((e) => _fromComick(e as Map<String, dynamic>)).toList();
     } catch (e) {
-      if (kDebugMode) debugPrint('[ComicK] getTrending failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[ComicK] getTrending failed: $e');
       return [];
     }
   }
@@ -53,7 +54,7 @@ class ComickProvider implements MangaProvider {
       final List<dynamic> data = jsonDecode(resp.body);
       return data.map((e) => _fromComick(e as Map<String, dynamic>)).toList();
     } catch (e) {
-      if (kDebugMode) debugPrint('[ComicK] getByTag failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[ComicK] getByTag failed: $e');
       return [];
     }
   }
@@ -86,7 +87,7 @@ class ComickProvider implements MangaProvider {
         );
       }).toList();
     } catch (e) {
-      if (kDebugMode) debugPrint('[ComicK] getChapters failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[ComicK] getChapters failed: $e');
       return [];
     }
   }
@@ -108,7 +109,7 @@ class ComickProvider implements MangaProvider {
           .toList();
       return ChapterPages(chapterId: chapterId, pageUrls: pageUrls);
     } catch (e) {
-      if (kDebugMode) debugPrint('[ComicK] getChapterPages failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[ComicK] getChapterPages failed: $e');
       return null;
     }
   }

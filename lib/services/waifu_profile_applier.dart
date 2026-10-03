@@ -1,3 +1,5 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
@@ -45,13 +47,13 @@ class WaifuProfileApplier {
         PrefsKeys.selectedPersona,
         profile.id,
       );
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
 
     // 2. Theme — full app recolor. Must be in activeThemeModes or
     //    ThemeProvider.restore() would reject it on next launch.
     try {
       await context.read<ThemeProvider>().setMode(profile.themeMode);
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
 
     // 3. Accent — drop any manual override so the waifu theme's own
     //    primary/accent is used. User can still override afterwards
@@ -59,31 +61,31 @@ class WaifuProfileApplier {
     if (clearManualAccent) {
       try {
         await context.read<ThemeProvider>().setAccentColor(null);
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
     }
 
     // 4. Outfit / chat image — all pics come from this waifu's folder.
     try {
       await context.read<SettingsProvider>().setOutfit(profile.outfit);
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
 
     // 4b. App icon — clear any custom override so the waifu's built-in icon shows.
     try {
       await context.read<SettingsProvider>().clearCustomAppIcon();
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
 
     // 4c. Native launcher icon + app name — Android only.
     if (!kIsWeb) {
       try {
         await LauncherIconService.switchIcon(profile.id);
         await LauncherIconService.setAppName(profile.name);
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
     }
 
     // 5. Persona + chat identity (prompt + history bucket).
     try {
       await context.read<PersonaProvider>().setPersona(profile.personaKey);
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
     try {
       context.read<ChatProvider>().selectedPersona = profile.personaKey;
       try {
@@ -91,8 +93,8 @@ class WaifuProfileApplier {
           PrefsKeys.selectedPersona,
           profile.id,
         );
-      } catch (_) {}
-    } catch (_) {}
+      } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
+    } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
 
     return profile;
   }
@@ -107,19 +109,19 @@ class WaifuProfileApplier {
         PrefsKeys.selectedPersona,
         profile.id,
       );
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
     try {
       await PrefsCache.instance.setString(
         'flutter.outfit_v1',
         profile.outfit,
       );
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
     try {
       await PrefsCache.instance.setInt(
         'app_theme_index',
         profile.themeMode.index,
       );
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('WaifuProfileApplier', 'Caught: $e', e, st); }
     return profile;
   }
 }

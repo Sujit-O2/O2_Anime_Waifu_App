@@ -1,7 +1,8 @@
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'dart:math';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:record/record.dart';
 import 'package:path_provider/path_provider.dart';
@@ -124,11 +125,11 @@ class GladiaSttService {
       _wsSub = _ws!.stream.listen(
         _handleWsMessage,
         onError: (error) {
-          if (kDebugMode) debugPrint('[GladiaSTT] WebSocket error: $error');
+          if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] WebSocket error: $error');
           if (onError != null) onError!('gladia_ws_error: $error');
         },
         onDone: () {
-          if (kDebugMode) debugPrint('[GladiaSTT] WebSocket closed');
+          if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] WebSocket closed');
           if (listening) {
             // Server closed the connection — finalize
             _finalizeTranscription();
@@ -159,7 +160,7 @@ class GladiaSttService {
 
       return true;
     } catch (e) {
-      if (kDebugMode) debugPrint('[GladiaSTT] Start error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] Start error: $e');
       listening = false;
       _starting = false;
       if (onError != null) onError!('gladia_start_failed: $e');
@@ -197,18 +198,18 @@ class GladiaSttService {
         final json = jsonDecode(body) as Map<String, dynamic>;
         final url = json['url'] as String?;
         if (url != null && url.isNotEmpty) {
-          if (kDebugMode) debugPrint('[GladiaSTT] Session created, WebSocket URL obtained');
+          if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] Session created, WebSocket URL obtained');
           return url;
         }
       }
 
-      if (kDebugMode) debugPrint('[GladiaSTT] Session init failed: ${response.statusCode} $body');
+      if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] Session init failed: ${response.statusCode} $body');
       return null;
     } on TimeoutException {
-      if (kDebugMode) debugPrint('[GladiaSTT] Session init timed out');
+      if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] Session init timed out');
       return null;
     } catch (e) {
-      if (kDebugMode) debugPrint('[GladiaSTT] Session init error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] Session init error: $e');
       return null;
     }
   }
@@ -295,11 +296,11 @@ class GladiaSttService {
         }
       } else if (type == 'error') {
         final errorMsg = data['data']?['message'] ?? data['message'] ?? 'Unknown error';
-        if (kDebugMode) debugPrint('[GladiaSTT] Server error: $errorMsg');
+        if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] Server error: $errorMsg');
         if (onError != null) onError!('gladia_server_error: $errorMsg');
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[GladiaSTT] Parse error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] Parse error: $e');
     }
   }
 
@@ -315,14 +316,14 @@ class GladiaSttService {
       _ws?.sink.add(jsonEncode({'type': 'stop_recording'}));
       // Give server a moment to send final transcript          await Future.delayed(const Duration(milliseconds: 500));
         } catch (e) {
-          if (kDebugMode) debugPrint('[GladiaSTT] stop signal failed: $e');
+          if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] stop signal failed: $e');
         }
 
     // Stop recording
     try {
       await _recorder.stop();
     } catch (e) {
-      if (kDebugMode) debugPrint('[GladiaSTT] Recorder stop error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] Recorder stop error: $e');
     }
 
     _finalizeTranscription();
@@ -340,7 +341,7 @@ class GladiaSttService {
     try {
       _ws?.sink.close();
     } catch (e) {
-      if (kDebugMode) debugPrint('[GladiaSTT] finalize ws close failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] finalize ws close failed: $e');
     }
     _ws = null;
 
@@ -367,14 +368,14 @@ class GladiaSttService {
     try {
       _ws?.sink.close();
     } catch (e) {
-      if (kDebugMode) debugPrint('[GladiaSTT] cancel ws close failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] cancel ws close failed: $e');
     }
     _ws = null;
 
     try {
       if (listening) await _recorder.stop();
     } catch (e) {
-      if (kDebugMode) debugPrint('[GladiaSTT] cancel recorder stop failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] cancel recorder stop failed: $e');
     }
 
     listening = false;
@@ -404,7 +405,7 @@ class GladiaSttService {
         final f = File(path);
         if (await f.exists()) await f.delete();
       } catch (e) {
-        if (kDebugMode) debugPrint('[GladiaSTT] _deleteFile failed: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[GladiaSTT] _deleteFile failed: $e');
       }
     }();
   }

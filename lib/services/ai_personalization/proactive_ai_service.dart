@@ -1,8 +1,9 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
 import 'package:anime_waifu/services/ai_personalization/context_awareness_service.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// ProactiveAIService

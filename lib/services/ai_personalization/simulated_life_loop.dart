@@ -1,8 +1,10 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:anime_waifu/services/ai_personalization/personality_engine.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// SimulatedLifeLoop
@@ -73,7 +75,7 @@ class SimulatedLifeLoop with WidgetsBindingObserver {
     if (_isObserving) {
       try {
         WidgetsBinding.instance.removeObserver(this);
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('SimulatedLifeLoop', 'Caught: $e', e, st); }
       _isObserving = false;
     }
   }

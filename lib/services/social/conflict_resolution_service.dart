@@ -1,6 +1,8 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// 🤝 Conflict Resolution Coach Service
 ///
@@ -21,8 +23,7 @@ class ConflictResolutionService {
   Future<void> initialize() async {
     await _loadData();
     if (kDebugMode)
-      debugPrint(
-          '[ConflictResolution] Initialized with $_totalSessions sessions');
+      AppLogger.debug('Auto', '[ConflictResolution] Initialized with $_totalSessions sessions');
   }
 
   Future<ConflictSession> createSession({
@@ -51,7 +52,7 @@ class ConflictResolutionService {
 
     await _saveData();
 
-    if (kDebugMode) debugPrint('[ConflictResolution] Created session: $title');
+    if (kDebugMode) AppLogger.debug('Auto', '[ConflictResolution] Created session: $title');
     return session;
   }
 
@@ -293,7 +294,7 @@ class ConflictResolutionService {
     await _saveData();
 
     if (kDebugMode)
-      debugPrint('[ConflictResolution] Session updated: $sessionId -> $status');
+      AppLogger.debug('Auto', '[ConflictResolution] Session updated: $sessionId -> $status');
   }
 
   String getDeEscalationTechniques() {
@@ -397,7 +398,7 @@ as soon as you know there might be a change."
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e) {
-      if (kDebugMode) debugPrint('[ConflictResolution] Save error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[ConflictResolution] Save error: $e');
     }
   }
 
@@ -423,7 +424,7 @@ as soon as you know there might be a change."
         _resolvedConflicts = data['resolvedConflicts'] as int;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[ConflictResolution] Load error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[ConflictResolution] Load error: $e');
     }
   }
 }

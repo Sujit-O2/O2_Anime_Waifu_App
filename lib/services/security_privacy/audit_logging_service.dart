@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 
 /// Service for comprehensive audit logging (Security & Compliance)
 /// Tracks sensitive operations for security monitoring and GDPR compliance
@@ -58,9 +59,9 @@ class AuditLoggingService {
       };
 
       await _db.collection('audit_logs').add(log);
-      if (kDebugMode) debugPrint('[AuditLog] $event (severity: $severity)');
+      if (kDebugMode) AppLogger.debug('Auto', '[AuditLog] $event (severity: $severity)');
     } catch (e) {
-      if (kDebugMode) debugPrint('[AuditLog] Error logging event: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[AuditLog] Error logging event: $e');
     }
   }
 
@@ -124,7 +125,7 @@ class AuditLoggingService {
       final snapshot = await query.orderBy('timestamp', descending: true).limit(limit).get();
       return snapshot.docs.map((doc) => doc.data() as Map<String, dynamic>).toList();
     } catch (e) {
-      if (kDebugMode) debugPrint('[AuditLog] Error querying logs: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[AuditLog] Error querying logs: $e');
       return [];
     }
   }
@@ -163,7 +164,7 @@ class AuditLoggingService {
 
       return summary;
     } catch (e) {
-      if (kDebugMode) debugPrint('[AuditLog] Error generating summary: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[AuditLog] Error generating summary: $e');
       return {};
     }
   }
@@ -188,10 +189,10 @@ class AuditLoggingService {
         deleted++;
       }
 
-      if (kDebugMode) debugPrint('[AuditLog] Purged $deleted old logs');
+      if (kDebugMode) AppLogger.debug('Auto', '[AuditLog] Purged $deleted old logs');
       return deleted;
     } catch (e) {
-      if (kDebugMode) debugPrint('[AuditLog] Error purging logs: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[AuditLog] Error purging logs: $e');
       return 0;
     }
   }
@@ -210,7 +211,7 @@ class AuditLoggingService {
 
       return export.toString(); // In production, use jsonEncode
     } catch (e) {
-      if (kDebugMode) debugPrint('[AuditLog] Error exporting logs: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[AuditLog] Error exporting logs: $e');
       return '{}';
     }
   }
@@ -230,9 +231,9 @@ class AuditLoggingService {
         'status': 'pending_review',
       });
 
-      if (kDebugMode) debugPrint('[Security] Flagged suspicious activity: $reason');
+      if (kDebugMode) AppLogger.debug('Auto', '[Security] Flagged suspicious activity: $reason');
     } catch (e) {
-      if (kDebugMode) debugPrint('[AuditLog] Error flagging activity: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[AuditLog] Error flagging activity: $e');
     }
   }
 }

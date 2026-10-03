@@ -1,7 +1,8 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
-import 'package:anime_waifu/core/constants.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// 💻 Code Review Helper Service
 /// 
@@ -22,7 +23,7 @@ class CodeReviewService {
 
   Future<void> initialize() async {
     await _loadData();
-    if (kDebugMode) debugPrint('[CodeReview] Initialized with $_totalReviews reviews');
+    if (kDebugMode) AppLogger.debug('Auto', '[CodeReview] Initialized with $_totalReviews reviews');
   }
 
   Future<CodeReviewResult> analyzeCode({
@@ -458,7 +459,7 @@ class CodeReviewService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e) {
-      if (kDebugMode) debugPrint('[CodeReview] Save error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[CodeReview] Save error: $e');
     }
   }
 
@@ -483,7 +484,7 @@ class CodeReviewService {
         _languageStats.addAll(Map<String, int>.from(data['languageStats'] ?? {}));
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[CodeReview] Load error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[CodeReview] Load error: $e');
     }
   }
 }

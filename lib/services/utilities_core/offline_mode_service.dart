@@ -1,8 +1,9 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'dart:math' as math;
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// Offline Mode Service
 /// Provides fallback responses when API is unavailable

@@ -1,6 +1,7 @@
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:html/parser.dart' show parse;
 import 'package:anime_waifu/models/manga_models.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/manga_providers/manga_provider.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
@@ -23,7 +24,7 @@ class RawManhwaProvider implements MangaProvider {
       final resp = await secureHttpClient.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
       return await _parseMadaraList(resp.body);
-    } catch (e) { if (kDebugMode) debugPrint('[RawManhwa] failed: $e'); return []; }
+    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[RawManhwa] failed: $e'); return []; }
   }
 
   @override
@@ -33,7 +34,7 @@ class RawManhwaProvider implements MangaProvider {
       final resp = await secureHttpClient.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
       return await _parseMadaraList(resp.body);
-    } catch (e) { if (kDebugMode) debugPrint('[RawManhwa] failed: $e'); return []; }
+    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[RawManhwa] failed: $e'); return []; }
   }
 
   @override
@@ -44,7 +45,7 @@ class RawManhwaProvider implements MangaProvider {
       final resp = await secureHttpClient.get(uri, headers: _headers).timeout(const Duration(seconds: 15));
       if (resp.statusCode != 200) return [];
       return await _parseMadaraList(resp.body);
-    } catch (e) { if (kDebugMode) debugPrint('[RawManhwa] failed: $e'); return []; }
+    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[RawManhwa] failed: $e'); return []; }
   }
 
   @override
@@ -83,7 +84,7 @@ class RawManhwaProvider implements MangaProvider {
         ));
       }
       return chapters;
-    } catch (e) { if (kDebugMode) debugPrint('[RawManhwa] failed: $e'); return []; }
+    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[RawManhwa] failed: $e'); return []; }
   }
 
   @override
@@ -107,7 +108,7 @@ class RawManhwaProvider implements MangaProvider {
         }
       }
       return ChapterPages(chapterId: chapterId, pageUrls: pageUrls);
-    } catch (e) { if (kDebugMode) debugPrint('[RawManhwa] getChapterPages failed: $e'); return null; }
+    } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[RawManhwa] getChapterPages failed: $e'); return null; }
   }
 
   @override

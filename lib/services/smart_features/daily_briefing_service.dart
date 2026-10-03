@@ -1,10 +1,11 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class DailyBriefingService {
@@ -70,7 +71,7 @@ class DailyBriefingService {
         };
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[DailyBriefing] Weather error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Weather error: $e');
     }
     return {
       'location': 'Unknown',
@@ -101,7 +102,7 @@ class DailyBriefingService {
           })
           .toList();
     } catch (e) {
-      if (kDebugMode) debugPrint('[DailyBriefing] Reminders error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Reminders error: $e');
       return [];
     }
   }
@@ -130,7 +131,7 @@ class DailyBriefingService {
       }
       return todayMemories.take(5).toList();
     } catch (e) {
-      if (kDebugMode) debugPrint('[DailyBriefing] Memories error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Memories error: $e');
       return [];
     }
   }
@@ -156,7 +157,7 @@ Respond with ONLY the tip, nothing else.''';
       ]);
       return response;
     } catch (e) {
-      if (kDebugMode) debugPrint('[DailyBriefing] AI tip error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] AI tip error: $e');
       final petName = WaifuProfiles.currentPetName;
       final tips = [
         'Remember to take breaks and stay hydrated, $petName~ 💕',
@@ -170,7 +171,7 @@ Respond with ONLY the tip, nothing else.''';
   }
 
   Future<Map<String, dynamic>> generateBriefing() async {
-    if (kDebugMode) debugPrint('[DailyBriefing] Generating briefing...');
+    if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Generating briefing...');
 
     final weather = await _fetchWeather();
     final reminders = await _fetchReminders();
@@ -229,9 +230,9 @@ Respond with ONLY the tip, nothing else.''';
       final prefs = PrefsCache.instance;
       await prefs.setString(_briefingKey, jsonEncode(briefing));
       await prefs.setString(_lastGeneratedKey, DateTime.now().toIso8601String());
-      if (kDebugMode) debugPrint('[DailyBriefing] Briefing saved');
+      if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Briefing saved');
     } catch (e) {
-      if (kDebugMode) debugPrint('[DailyBriefing] Save error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Save error: $e');
     }
   }
 
@@ -252,7 +253,7 @@ Respond with ONLY the tip, nothing else.''';
 
       return data;
     } catch (e) {
-      if (kDebugMode) debugPrint('[DailyBriefing] Get error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Get error: $e');
       return null;
     }
   }
@@ -262,9 +263,9 @@ Respond with ONLY the tip, nothing else.''';
       final prefs = PrefsCache.instance;
       await prefs.remove(_briefingKey);
       await prefs.remove(_lastGeneratedKey);
-      if (kDebugMode) debugPrint('[DailyBriefing] Briefing cleared');
+      if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Briefing cleared');
     } catch (e) {
-      if (kDebugMode) debugPrint('[DailyBriefing] Clear error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Clear error: $e');
     }
   }
 
@@ -275,7 +276,7 @@ Respond with ONLY the tip, nothing else.''';
       if (raw == null || raw.isEmpty) return null;
       return DateTime.parse(raw);
     } catch (e) {
-      if (kDebugMode) debugPrint('[DailyBriefing] Last generated error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[DailyBriefing] Last generated error: $e');
       return null;
     }
   }

@@ -1,7 +1,8 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show debugPrint;
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// User profile data stored in Firestore and cached locally.
 /// Populated on first login via ProfileSetupPage, editable via ProfilePage.
@@ -75,10 +76,10 @@ class UserProfileService {
           await _saveLocal();
         }
       } catch (e) {
-        debugPrint('UserProfileService.load Firestore error: $e');
+        AppLogger.debug('Auto', 'UserProfileService.load Firestore error: $e');
       }
     } catch (e) {
-      debugPrint('UserProfileService.load error: $e');
+      AppLogger.debug('Auto', 'UserProfileService.load error: $e');
     }
   }
 
@@ -105,7 +106,7 @@ class UserProfileService {
       }
       await _saveLocal();
     } catch (e) {
-      debugPrint('UserProfileService.save error: $e');
+      AppLogger.debug('Auto', 'UserProfileService.save error: $e');
       await _saveLocal();
     }
   }
@@ -201,7 +202,7 @@ class UserProfileService {
         }
       }
     } catch (e) {
-      debugPrint('UserProfileService.isSetupComplete error: $e');
+      AppLogger.debug('Auto', 'UserProfileService.isSetupComplete error: $e');
       await markSetupComplete();
       return true;
     }
