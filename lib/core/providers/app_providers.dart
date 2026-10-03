@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -10,7 +11,7 @@ import 'theme_provider.dart';
 import 'settings_provider.dart';
 import 'persona_provider.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class AppProviders extends StatelessWidget {
   final Widget child;
@@ -99,12 +100,12 @@ class _AppBootstrapState extends State<_AppBootstrap> {
     } on TimeoutException catch (e, st) {
       AppLogger.error('AppBootstrap', 'Provider init timed out', e, st);
       if (kDebugMode) {
-        debugPrint('Provider init error: $e\n$st');
+        AppLogger.debug('Auto', 'Provider init error: $e\n$st');
       }
     } catch (e, st) {
       AppLogger.error('AppBootstrap', 'Provider init failed', e, st);
       if (kDebugMode) {
-        debugPrint('Provider init error: $e\n$st');
+        AppLogger.debug('Auto', 'Provider init error: $e\n$st');
       }
     }
   }

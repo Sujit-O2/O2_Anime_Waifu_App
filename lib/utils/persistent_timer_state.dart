@@ -1,6 +1,6 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 
-import 'package:anime_waifu/core/constants.dart' show PrefsCache;
 import 'package:anime_waifu/utils/app_logger.dart';
 
 /// A restored timer snapshot, already fast-forwarded for the wall-clock time

@@ -2,7 +2,7 @@ import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/error_handler.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 
 /// Pagination Helper
 /// Efficient cursor-based pagination for Firestore queries
@@ -154,10 +154,10 @@ class PaginationHelper<T> {
           _currentPage.add(item);
         } on FormatException catch (e) {
           AppLogger.warn('Pagination', 'Skipping doc with bad format: $e');
-          if (kDebugMode) debugPrint('⚠️ Error converting document: $e');
+          if (kDebugMode) AppLogger.debug('Auto', '⚠️ Error converting document: $e');
         } catch (e) {
           AppLogger.warn('Pagination', 'Skipping doc convert failed: $e');
-          if (kDebugMode) debugPrint('⚠️ Error converting document: $e');
+          if (kDebugMode) AppLogger.debug('Auto', '⚠️ Error converting document: $e');
         }
       }
 
@@ -178,9 +178,7 @@ class PaginationHelper<T> {
       }
 
       if (kDebugMode) {
-        debugPrint(
-        '✅ Fetched page (${_currentPage.length} items, hasMore: $_hasNextPage)',
-      );
+        AppLogger.debug('Auto', '✅ Fetched page (${_currentPage.length} items, hasMore: $_hasNextPage)',);
       }
 
       return Result.success(_currentPage);

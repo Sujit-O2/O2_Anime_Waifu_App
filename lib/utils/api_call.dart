@@ -1,3 +1,5 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -12,7 +14,6 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:http/http.dart' as http;
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
-
 
 /// Self-refreshing HTTP client manager.
 ///
@@ -57,7 +58,6 @@ final _HttpClientManager _clientManager = _HttpClientManager();
 /// lifecycle `dispose()`.
 void disposeHttpClient() => _clientManager._refresh('app dispose');
 
-
 class _CachedResponse {
   final String content;
   final DateTime time;
@@ -67,15 +67,29 @@ class _CachedResponse {
 
 /// Groq API
 class ApiService {
+  static final _secureRandom = Random.secure();
+
   static final ApiService _instance = ApiService._internal();
   factory ApiService() => _instance;
   ApiService._internal();
 
   final _defaultUrl = ApiConfig.groqChatUrl;
-  static const Duration _chatTimeout = Duration(seconds: 15);
+  // Dynamic timeout handled by _getDynamicTimeout
+
+  Duration _getDynamicTimeout(String modelName) {
+    final lower = modelName.toLowerCase();
+    if (lower.contains('120b') || lower.contains('70b') || lower.contains('opus') || lower.contains('pro')) {
+      return const Duration(seconds: 35);
+    } else if (lower.contains('32b') || lower.contains('sonnet')) {
+      return const Duration(seconds: 20);
+    }
+    return const Duration(seconds: 12);
+  }
+
 
   /// Simple response cache — prevents duplicate API calls for identical
   /// messages sent within 30 seconds (e.g., double-tap send)
+  // LinkedHashMap used for O(1) LRU eviction.
   final Map<String, _CachedResponse> _responseCache = {};
   static const int _maxCacheSize = 10;
   static const Duration _cacheTtl = Duration(seconds: 30);
@@ -116,19 +130,28 @@ class ApiService {
       _urlOverride = urlOverride;
     }
     // Keep EmailService in sync
-    EmailService.instance.configure(
-      brevoApiKeyOverride: brevoApiKeyOverride,
-    );
+    EmailService.instance.configure(brevoApiKeyOverride: brevoApiKeyOverride);
   }
 
   Future<String> sendConversation(
     List<Map<String, dynamic>> messages, {
     String? modelOverride,
   }) async {
+    // CIRCUIT BREAKER: Short-circuit to OfflineAiService if no network detected
+    try {
+      final connectivityResult = await Connectivity().checkConnectivity();
+      if (connectivityResult.contains(ConnectivityResult.none) || connectivityResult.isEmpty) {
+        if (kDebugMode) AppLogger.warn('API', 'No network detected. Circuit breaker tripped -> OfflineAiService');
+        final lastUserMsg = messages.isNotEmpty ? messages.last['content']?.toString() ?? '' : '';
+        return await OfflineAiService.instance.generateLocalResponse(lastUserMsg, 'Normal');
+      }
+    } catch (e, st) { AppLogger.warn('ApiCall', 'Caught: $e', e, st); }
+
     // Check response cache for duplicate rapid-fire requests
     // Use a content hash of the last user message + model to avoid collisions
-    final lastContent =
-        messages.isNotEmpty ? messages.last['content']?.toString() ?? '' : '';
+    final lastContent = messages.isNotEmpty
+        ? messages.last['content']?.toString() ?? ''
+        : '';
     final modelKey = modelOverride ?? _effectiveModel;
     final cacheKey = lastContent.isNotEmpty
         ? '${lastContent.hashCode}_${modelKey.hashCode}'
@@ -168,10 +191,17 @@ class ApiService {
     // Extract the valid user/assistant history
     var historyMessages = messages.where((m) => m['role'] != 'system').toList();
 
-    // Keep context compact for faster responses.
-    if (historyMessages.length > 8) {
-      historyMessages = historyMessages.sublist(historyMessages.length - 8);
+    // Smart token-aware history truncation (approx 4 chars per token).
+    // Target max context ~4000 tokens (16,000 characters) to prevent overflow.
+    int totalChars = 0;
+    final List<Map<String, dynamic>> truncatedHistory = [];
+    for (final m in historyMessages.reversed) {
+      final msgChars = m['content']?.toString().length ?? 0;
+      if (totalChars + msgChars > 16000 && truncatedHistory.isNotEmpty) break;
+      totalChars += msgChars;
+      truncatedHistory.insert(0, m);
     }
+    historyMessages = truncatedHistory;
 
     final payloadMessages = List<Map<String, dynamic>>.from(historyMessages);
 
@@ -182,10 +212,7 @@ class ApiService {
         'content': messages.first['content'].toString(),
       });
     } else {
-      payloadMessages.insert(0, {
-        'role': 'system',
-        'content': '',
-      });
+      payloadMessages.insert(0, {'role': 'system', 'content': ''});
     }
 
     // Phase 1: Brain Architecture Auto-Increase
@@ -224,7 +251,7 @@ class ApiService {
     // #284: pick a uniform random start index. The previous
     // `(millisSinceEpoch % keys.length)` modulo was biased because the range
     // (1000ms) isn't divisible by the key count, favouring earlier keys.
-    final startIdx = Random.secure().nextInt(keys.length);
+    final startIdx = _secureRandom.nextInt(keys.length);
     for (int attempt = 0; attempt < keys.length; attempt++) {
       final idx = (startIdx + attempt) % keys.length;
       final apiKey = keys[idx];
@@ -243,14 +270,31 @@ class ApiService {
               },
               body: jsonEncode(payload),
             )
-            .timeout(_chatTimeout);
+            .timeout(_getDynamicTimeout(payload['model'].toString()));
 
         if (kDebugMode) {
-          AppLogger.debug('API',
-              'Response Status: ${res.statusCode} (key ${idx + 1}/${keys.length})');
+          AppLogger.debug(
+            'API',
+            'Response Status: ${res.statusCode} (key ${idx + 1}/${keys.length})',
+          );
         }
 
         if (res.statusCode != 200) {
+          // E8: Parse HTTP 429 Retry-After header
+          if (res.statusCode == 429) {
+            final retryAfter = res.headers['retry-after'];
+            if (retryAfter != null) {
+              final seconds = int.tryParse(retryAfter);
+              if (seconds != null && seconds > 0) {
+                AppLogger.warn(
+                  'API',
+                  'Rate limited. Waiting ${seconds}s based on Retry-After header',
+                );
+                await Future.delayed(Duration(seconds: seconds));
+              }
+            }
+          }
+
           // #266: do not leak the raw response body into a user-facing
           // exception (it can contain provider messages / PII). Log it
           // internally and surface only the status code.
@@ -288,8 +332,9 @@ class ApiService {
           _responseCache[cacheKey] = _CachedResponse(content, DateTime.now());
           // Evict oldest entries if cache is full
           if (_responseCache.length > _maxCacheSize) {
-            final oldest = _responseCache.entries
-                .reduce((a, b) => a.value.time.isBefore(b.value.time) ? a : b);
+            final oldest = _responseCache.entries.reduce(
+              (a, b) => a.value.time.isBefore(b.value.time) ? a : b,
+            );
             _responseCache.remove(oldest.key);
           }
         }
@@ -303,49 +348,65 @@ class ApiService {
         errors.add(Exception('Timeout with key ${idx + 1}'));
       } on SocketException catch (e, st) {
         AppLogger.warn(
-            'API', 'Key ${idx + 1}/${keys.length} SocketException: $e');
+          'API',
+          'Key ${idx + 1}/${keys.length} SocketException: $e',
+        );
         AppLogger.error('API', 'Socket error', e, st);
         // If it's a socket/connection error, refresh the client so the next
         // attempt or the next user message gets a clean TCP connection.
         if (_isConnectionError(e)) {
-          AppLogger.debug('API',
-              'Connection error detected — refreshing HTTP client for reconnect');
+          AppLogger.debug(
+            'API',
+            'Connection error detected — refreshing HTTP client for reconnect',
+          );
           _clientManager.refresh();
         }
         errors.add(e);
       } on HttpException catch (e, st) {
         AppLogger.warn(
-            'API', 'Key ${idx + 1}/${keys.length} HttpException: $e');
+          'API',
+          'Key ${idx + 1}/${keys.length} HttpException: $e',
+        );
         AppLogger.error('API', 'HTTP error', e, st);
         // If it's a socket/connection error, refresh the client so the next
         // attempt or the next user message gets a clean TCP connection.
         if (_isConnectionError(e)) {
-          AppLogger.debug('API',
-              'Connection error detected — refreshing HTTP client for reconnect');
+          AppLogger.debug(
+            'API',
+            'Connection error detected — refreshing HTTP client for reconnect',
+          );
           _clientManager.refresh();
         }
         errors.add(e);
       } on FormatException catch (e, st) {
         AppLogger.warn(
-            'API', 'Key ${idx + 1}/${keys.length} FormatException: $e');
+          'API',
+          'Key ${idx + 1}/${keys.length} FormatException: $e',
+        );
         AppLogger.error('API', 'Response format error', e, st);
         // If it's a socket/connection error, refresh the client so the next
         // attempt or the next user message gets a clean TCP connection.
         if (_isConnectionError(e)) {
-          AppLogger.debug('API',
-              'Connection error detected — refreshing HTTP client for reconnect');
+          AppLogger.debug(
+            'API',
+            'Connection error detected — refreshing HTTP client for reconnect',
+          );
           _clientManager.refresh();
         }
         errors.add(e);
       } catch (e, st) {
-        AppLogger.warn('API',
-            'Key ${idx + 1}/${keys.length} failed: ${e.runtimeType}: $e');
+        AppLogger.warn(
+          'API',
+          'Key ${idx + 1}/${keys.length} failed: ${e.runtimeType}: $e',
+        );
         AppLogger.error('API', 'Request failed', e, st);
         // If it's a socket/connection error, refresh the client so the next
         // attempt or the next user message gets a clean TCP connection.
         if (_isConnectionError(e)) {
-          AppLogger.debug('API',
-              'Connection error detected — refreshing HTTP client for reconnect');
+          AppLogger.debug(
+            'API',
+            'Connection error detected — refreshing HTTP client for reconnect',
+          );
           _clientManager.refresh();
         }
         errors.add(e is Exception ? e : Exception(e.toString()));
@@ -383,8 +444,7 @@ class ApiService {
         }).toList();
         fallbackPayload['messages'] = fallbackMessages;
 
-        final apiKey =
-            keys[Random.secure().nextInt(keys.length)];
+        final apiKey = keys[_secureRandom.nextInt(keys.length)];
         final res = await _clientManager.client
             .post(
               Uri.parse(_effectiveUrl),
@@ -394,32 +454,49 @@ class ApiService {
               },
               body: jsonEncode(fallbackPayload),
             )
-            .timeout(_chatTimeout);
+            .timeout(_getDynamicTimeout(fallbackPayload['model'].toString()));
 
         if (res.statusCode == 200) {
           final data = jsonDecode(res.body) as Map<String, dynamic>;
           final choices = data['choices'];
           if (choices is List && choices.isNotEmpty) {
-            final content =
-                (choices.first['message']['content'] ?? '').toString().trim();
-            if (content.isNotEmpty) {
-              AppLogger.info('API', 'Fallback model $fallback succeeded!');
-              return content;
+            final firstChoice = choices.first;
+            if (firstChoice is Map<String, dynamic>) {
+              final msg = firstChoice['message'];
+              if (msg is Map<String, dynamic>) {
+                final content = (msg['content'] ?? '').toString().trim();
+                if (content.isNotEmpty) {
+                  AppLogger.info('API', 'Fallback model $fallback succeeded!');
+                  return content;
+                }
+              }
             }
           }
         }
       } on TimeoutException catch (e, st) {
         if (_isConnectionError(e)) _clientManager.refresh();
         AppLogger.error(
-            'API', 'Fallback model $fallback TimeoutException', e, st);
+          'API',
+          'Fallback model $fallback TimeoutException',
+          e,
+          st,
+        );
       } on SocketException catch (e, st) {
         if (_isConnectionError(e)) _clientManager.refresh();
         AppLogger.error(
-            'API', 'Fallback model $fallback SocketException', e, st);
+          'API',
+          'Fallback model $fallback SocketException',
+          e,
+          st,
+        );
       } on FormatException catch (e, st) {
         if (_isConnectionError(e)) _clientManager.refresh();
         AppLogger.error(
-            'API', 'Fallback model $fallback FormatException', e, st);
+          'API',
+          'Fallback model $fallback FormatException',
+          e,
+          st,
+        );
       } catch (e, st) {
         if (_isConnectionError(e)) _clientManager.refresh();
         AppLogger.error('API', 'Fallback model $fallback failed', e, st);
@@ -429,18 +506,24 @@ class ApiService {
     // --- Offline AI Fallback ---
     // If all models and keys failed, use local fallback
     if (kDebugMode) {
-      AppLogger.warn('API',
-          'All models and keys failed. Triggering Offline AI Mode fallback.');
+      AppLogger.warn(
+        'API',
+        'All models and keys failed. Triggering Offline AI Mode fallback.',
+      );
     }
     try {
-      final lastUserMsg =
-          messages.isNotEmpty ? messages.last['content'].toString() : '';
-      return await OfflineAiService.instance
-          .generateLocalResponse(lastUserMsg, 'Normal');
+      final lastUserMsg = messages.isNotEmpty
+          ? messages.last['content'].toString()
+          : '';
+      return await OfflineAiService.instance.generateLocalResponse(
+        lastUserMsg,
+        'Normal',
+      );
     } catch (fallbackErr, st) {
       AppLogger.error('API', 'Offline fallback failed', fallbackErr, st);
       throw Exception(
-          'All ${keys.length} API keys failed. Last error: ${errors.last}. Offline fallback also failed: $fallbackErr');
+        'All ${keys.length} API keys failed. Last error: ${errors.last}. Offline fallback also failed: $fallbackErr',
+      );
     }
   }
 

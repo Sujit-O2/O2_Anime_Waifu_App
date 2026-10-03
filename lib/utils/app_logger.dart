@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart';
 import 'package:anime_waifu/services/app_log.dart';
 
 /// Centralized app logger with tag-based filtering and log levels.
@@ -27,28 +27,49 @@ class AppLogger {
   /// Unmute a previously muted tag.
   static void unmuteTag(String tag) => _mutedTags.remove(tag);
 
-  static void debug(String tag, String message) {
+  static void debug(
+    String tag,
+    String message, [
+    Object? error,
+    StackTrace? stackTrace,
+  ]) {
+    final full = error != null ? '$message | $error' : message;
     if (!_mutedTags.contains(tag)) {
-      AppLog.instance.record(LogLevel.debug, tag, message);
+      AppLog.instance.record(LogLevel.debug, tag, full);
     }
     if (!_verbose || _mutedTags.contains(tag)) return;
-    debugPrint('[$tag] $message');
+    debugPrint('[$tag] $full');
+    if (stackTrace != null) debugPrint('[$tag] $stackTrace');
   }
 
-  static void info(String tag, String message) {
+  static void info(
+    String tag,
+    String message, [
+    Object? error,
+    StackTrace? stackTrace,
+  ]) {
+    final full = error != null ? '$message | $error' : message;
     if (!_mutedTags.contains(tag)) {
-      AppLog.instance.record(LogLevel.info, tag, message);
+      AppLog.instance.record(LogLevel.info, tag, full);
     }
     if (!kDebugMode || _mutedTags.contains(tag)) return;
-    debugPrint('[$tag] $message');
+    debugPrint('[$tag] $full');
+    if (stackTrace != null) debugPrint('[$tag] $stackTrace');
   }
 
-  static void warn(String tag, String message) {
+  static void warn(
+    String tag,
+    String message, [
+    Object? error,
+    StackTrace? stackTrace,
+  ]) {
+    final full = error != null ? '$message | $error' : message;
     if (!_mutedTags.contains(tag)) {
-      AppLog.instance.record(LogLevel.warn, tag, message);
+      AppLog.instance.record(LogLevel.warn, tag, full);
     }
     if (!kDebugMode || _mutedTags.contains(tag)) return;
-    debugPrint('[$tag] WARN: $message');
+    debugPrint('[$tag] WARN: $full');
+    if (stackTrace != null) debugPrint('[$tag] $stackTrace');
   }
 
   static void error(

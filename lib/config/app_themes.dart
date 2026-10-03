@@ -27,6 +27,9 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
     this.padButtonV = 13,
     this.gapIcon = 10,
     this.spaceSection = 12,
+    this.animFast = const Duration(milliseconds: 150),
+    this.animNormal = const Duration(milliseconds: 300),
+    this.animSlow = const Duration(milliseconds: 500),
   });
 
   // Default fallback for when theme isn't loaded
@@ -77,6 +80,11 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
   final double gapIcon;
   final double spaceSection;
 
+  // ── Animation duration tokens (C9) ──
+  final Duration animFast;
+  final Duration animNormal;
+  final Duration animSlow;
+
   @override
   AppDesignTokens copyWith({
     Color? panel,
@@ -101,6 +109,9 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
     double? padButtonV,
     double? gapIcon,
     double? spaceSection,
+    Duration? animFast,
+    Duration? animNormal,
+    Duration? animSlow,
   }) {
     return AppDesignTokens(
       panel: panel ?? this.panel,
@@ -125,6 +136,9 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
       padButtonV: padButtonV ?? this.padButtonV,
       gapIcon: gapIcon ?? this.gapIcon,
       spaceSection: spaceSection ?? this.spaceSection,
+      animFast: animFast ?? this.animFast,
+      animNormal: animNormal ?? this.animNormal,
+      animSlow: animSlow ?? this.animSlow,
     );
   }
 
@@ -196,6 +210,9 @@ class AppDesignTokens extends ThemeExtension<AppDesignTokens> {
       padButtonV: _ThemeLerp.lerp(padButtonV, other.padButtonV, t),
       gapIcon: _ThemeLerp.lerp(gapIcon, other.gapIcon, t),
       spaceSection: _ThemeLerp.lerp(spaceSection, other.spaceSection, t),
+      animFast: t < 0.5 ? animFast : other.animFast,
+      animNormal: t < 0.5 ? animNormal : other.animNormal,
+      animSlow: t < 0.5 ? animSlow : other.animSlow,
     );
   }
 }

@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -12,10 +13,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/utils/app_logger.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────
@@ -691,12 +691,12 @@ class SettingsProvider extends ChangeNotifier {
       } on FormatException catch (e) {
         AppLogger.warn('Settings', 'loadCustomFavorites parse failed (bad format): $e');
         if (kDebugMode)
-          debugPrint('[Settings] loadCustomFavorites parse failed: $e');
+          AppLogger.debug('Auto', '[Settings] loadCustomFavorites parse failed: $e');
         customFavorites = [];
       } catch (e) {
         AppLogger.warn('Settings', 'loadCustomFavorites failed: $e');
         if (kDebugMode)
-          debugPrint('[Settings] loadCustomFavorites parse failed: $e');
+          AppLogger.debug('Auto', '[Settings] loadCustomFavorites parse failed: $e');
         customFavorites = [];
       }
     } else {
@@ -1074,13 +1074,13 @@ class SettingsProvider extends ChangeNotifier {
       notifyListeners();
     } on PlatformException catch (e) {
       AppLogger.warn('Settings', 'Gallery image pick cancelled/denied: ${e.code} $e');
-      if (kDebugMode) debugPrint('Gallery image pick failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Gallery image pick failed: $e');
     } on FormatException catch (e) {
       AppLogger.warn('Settings', 'Gallery image pick failed (bad format): $e');
-      if (kDebugMode) debugPrint('Gallery image pick failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Gallery image pick failed: $e');
     } catch (e) {
       AppLogger.warn('Settings', 'Gallery image pick failed: $e');
-      if (kDebugMode) debugPrint('Gallery image pick failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Gallery image pick failed: $e');
     }
   }
 
@@ -1118,13 +1118,13 @@ class SettingsProvider extends ChangeNotifier {
       notifyListeners();
     } on PlatformException catch (e) {
       AppLogger.warn('Settings', 'File picker cancelled/denied: ${e.code} $e');
-      if (kDebugMode) debugPrint('File picker image pick failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'File picker image pick failed: $e');
     } on FormatException catch (e) {
       AppLogger.warn('Settings', 'File picker image pick failed (bad format): $e');
-      if (kDebugMode) debugPrint('File picker image pick failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'File picker image pick failed: $e');
     } catch (e) {
       AppLogger.warn('Settings', 'File picker image pick failed: $e');
-      if (kDebugMode) debugPrint('File picker image pick failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'File picker image pick failed: $e');
     }
   }
 
@@ -1382,11 +1382,11 @@ class SettingsProvider extends ChangeNotifier {
       notifyListeners();
     } on FormatException catch (e) {
       AppLogger.error('SettingsProvider', 'Import failed (bad format)', e);
-      debugPrint('[SettingsProvider] Import error: $e');
+      AppLogger.debug('Auto', '[SettingsProvider] Import error: $e');
       rethrow;
     } catch (e) {
       AppLogger.error('SettingsProvider', 'Import failed', e);
-      debugPrint('[SettingsProvider] Import error: $e');
+      AppLogger.debug('Auto', '[SettingsProvider] Import error: $e');
       rethrow;
     }
   }

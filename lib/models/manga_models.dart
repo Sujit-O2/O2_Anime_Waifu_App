@@ -41,6 +41,33 @@ class MangaItem {
     return null;
   }
 
+  MangaItem copyWith({
+    String? id,
+    String? title,
+    String? description,
+    String? status,
+    String? contentRating,
+    int? year,
+    String? coverFileName,
+    String? externalCoverUrl,
+    List<String>? tags,
+    List<String>? availableLanguages,
+  }) =>
+      MangaItem(
+        id: id ?? this.id,
+        title: title ?? this.title,
+        description: description ?? this.description,
+        status: status ?? this.status,
+        contentRating: contentRating ?? this.contentRating,
+        year: year ?? this.year,
+        coverFileName: coverFileName ?? this.coverFileName,
+        externalCoverUrl: externalCoverUrl ?? this.externalCoverUrl,
+        tags: tags != null ? List<String>.unmodifiable(tags) : this.tags,
+        availableLanguages: availableLanguages != null
+            ? List<String>.unmodifiable(availableLanguages)
+            : this.availableLanguages,
+      );
+
   factory MangaItem.fromJson(Map<String, dynamic> json) {
     final attrs = json['attributes'] as Map<String, dynamic>? ?? {};
     final titleMap = attrs['title'] as Map<String, dynamic>? ?? {};
@@ -76,8 +103,8 @@ class MangaItem {
       contentRating: (attrs['contentRating'] as String?) ?? 'safe',
       year: attrs['year'] as int?,
       coverFileName: coverFileName,
-      tags: tagList,
-      availableLanguages: langs,
+      tags: List<String>.unmodifiable(tagList),
+      availableLanguages: List<String>.unmodifiable(langs),
     );
   }
 }
@@ -106,6 +133,23 @@ class ChapterItem {
     return '$vol$chNum$extra'.trim();
   }
 
+  ChapterItem copyWith({
+    String? id,
+    String? volume,
+    String? chapter,
+    String? title,
+    String? publishedAt,
+    int? pageCount,
+  }) =>
+      ChapterItem(
+        id: id ?? this.id,
+        volume: volume ?? this.volume,
+        chapter: chapter ?? this.chapter,
+        title: title ?? this.title,
+        publishedAt: publishedAt ?? this.publishedAt,
+        pageCount: pageCount ?? this.pageCount,
+      );
+
   factory ChapterItem.fromJson(Map<String, dynamic> json) {
     final attrs = json['attributes'] as Map<String, dynamic>? ?? {};
     return ChapterItem(
@@ -122,7 +166,8 @@ class ChapterItem {
 class ChapterPages {
   final String chapterId;
   final List<String> pageUrls;
-  const ChapterPages({required this.chapterId, required this.pageUrls});
+  ChapterPages({required this.chapterId, required List<String> pageUrls})
+      : pageUrls = List<String>.unmodifiable(pageUrls);
 }
 
 class TagItem {

@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:ui';
@@ -5,7 +6,7 @@ import 'dart:ui';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 // ignore: unnecessary_import — RenderBox needed for visibility check
 import 'package:flutter/rendering.dart' show RenderBox;
@@ -13,7 +14,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:anime_waifu/widgets/waifu_background.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 export '../widgets/waifu_background.dart';
 export 'package:anime_waifu/core/snackbar_helpers.dart';
 
@@ -54,11 +55,11 @@ class V2Storage {
       }
     } on FormatException catch (e) {
       AppLogger.warn('V2Storage', 'getMap parse failed (bad format) for $key: $e');
-      if (kDebugMode) debugPrint('[V2Storage] getMap parse failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[V2Storage] getMap parse failed: $e');
       return null;
     } catch (e) {
       AppLogger.warn('V2Storage', 'getMap failed for $key: $e');
-      if (kDebugMode) debugPrint('[V2Storage] getMap parse failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[V2Storage] getMap parse failed: $e');
       return null;
     }
 

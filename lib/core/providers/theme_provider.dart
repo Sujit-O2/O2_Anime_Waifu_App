@@ -1,8 +1,9 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/config/app_themes.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/utils/app_logger.dart';
 
 enum ThemeVisualMode { system, light, dark }
@@ -105,7 +106,7 @@ class ThemeProvider extends ChangeNotifier {
       }
     } catch (e) {
       AppLogger.warn('ThemeProvider', 'Failed to restore theme preferences: $e');
-      if (kDebugMode) debugPrint('Failed to restore theme preferences: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Failed to restore theme preferences: $e');
     }
     notifyListeners();
   }

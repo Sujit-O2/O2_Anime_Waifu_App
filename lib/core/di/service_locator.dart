@@ -1,3 +1,5 @@
+import 'package:anime_waifu/core/repositories/user_settings_repository.dart';
+import 'package:anime_waifu/core/app_config.dart';
 import 'package:get_it/get_it.dart';
 import 'package:anime_waifu/services/user_profile/relationship_progression_service.dart';
 import 'package:anime_waifu/services/ai_personalization/mood_service.dart';
@@ -35,6 +37,8 @@ final sl = GetIt.instance;
 /// Initializes the get_it service locator with all core singletons.
 /// Call once during app bootstrap before runApp.
 Future<void> initServiceLocator() async {
+  sl.registerLazySingleton<UserSettingsRepository>(() => UserSettingsRepository());
+  sl.registerSingleton<AppConfig>(AppConfig());
   // ── Core singletons (lazy — created on first access) ──────────────────
   sl.registerLazySingleton<ApiService>(() => ApiService());
   sl.registerLazySingleton<TtsService>(() => TtsService());

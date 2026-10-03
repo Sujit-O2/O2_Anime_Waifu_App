@@ -9,20 +9,25 @@ import 'constants.dart';
 // STRING EXTENSIONS
 // ============================================================================
 
+// Pre-compiled RegExp instances to avoid re-compilation on every call (C10).
+final _reSpecialChars = RegExp(r'[^a-zA-Z0-9\s]');
+final _reNumeric = RegExp(r'^[0-9]+$');
+final _reWhitespace = RegExp(r'\s+');
+
 extension StringExtensions on String {
   /// Check if string is a valid email
   bool get isValidEmail {
-    return RegExp(RegexPatterns.emailRegex).hasMatch(this);
+    return RegexPatterns.email.hasMatch(this);
   }
 
   /// Check if string is a valid password
   bool get isValidPassword {
-    return RegExp(RegexPatterns.passwordRegex).hasMatch(this);
+    return RegexPatterns.password.hasMatch(this);
   }
 
   /// Check if string is a valid username
   bool get isValidUsername {
-    return RegExp(RegexPatterns.usernameRegex).hasMatch(this);
+    return RegexPatterns.username.hasMatch(this);
   }
 
   /// Check if string is empty or whitespace only
@@ -59,17 +64,17 @@ extension StringExtensions on String {
 
   /// Remove special characters
   String get removeSpecialCharacters {
-    return replaceAll(RegExp(r'[^a-zA-Z0-9\s]'), '');
+    return replaceAll(_reSpecialChars, '');
   }
 
   /// Check if string contains only numbers
   bool get isNumeric {
-    return RegExp(r'^[0-9]+$').hasMatch(this);
+    return _reNumeric.hasMatch(this);
   }
 
   /// Remove whitespace
   String get removeWhitespace {
-    return replaceAll(RegExp(r'\s+'), '');
+    return replaceAll(_reWhitespace, '');
   }
 
   /// Truncate string with ellipsis
