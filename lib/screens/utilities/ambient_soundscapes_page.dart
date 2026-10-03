@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
@@ -140,7 +141,7 @@ class _AmbientSoundscapesPageState extends State<AmbientSoundscapesPage>
     try {
       _player?.stop();
       _player?.dispose();
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('AmbientSoundscapes', 'Caught: $e', e, st); }
     _player = null;
   }
 

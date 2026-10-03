@@ -1,16 +1,18 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/ai_personalization/ai_content_service.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class WorkoutPlannerPage extends StatefulWidget {
   const WorkoutPlannerPage({super.key});
@@ -70,7 +72,7 @@ class _WorkoutPlannerPageState extends State<WorkoutPlannerPage> {
               .whereType<int>(),
         );
     } catch (e) {
-      if (kDebugMode) debugPrint('[WorkoutPlanner] Cache load failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[WorkoutPlanner] Cache load failed: $e');
     }
   }
 

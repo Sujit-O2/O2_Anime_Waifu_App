@@ -1,11 +1,12 @@
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/config/app_themes.dart';
-import 'package:anime_waifu/core/constants.dart';
 
 class VoiceNotesPage extends StatefulWidget {
   const VoiceNotesPage({super.key});
@@ -62,7 +63,7 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
         });
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[VoiceNotes] Load failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[VoiceNotes] Load failed: $e');
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -91,7 +92,7 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
         'content': content,
         'ts': FieldValue.serverTimestamp()      });
     } catch (e) {
-      if (kDebugMode) debugPrint('[VoiceNotes] Save failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[VoiceNotes] Save failed: $e');
     }
   }
 
@@ -101,7 +102,7 @@ class _VoiceNotesPageState extends State<VoiceNotesPage>
     setState(() => _notes.removeAt(i));
     try {          await _col.doc(note['id']?.toString() ?? '').delete();
         } catch (e) {
-          if (kDebugMode) debugPrint('[VoiceNotes] Delete failed: $e');
+          if (kDebugMode) AppLogger.debug('Auto', '[VoiceNotes] Delete failed: $e');
         }
   }
 

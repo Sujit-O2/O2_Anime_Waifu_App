@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:convert';
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -69,7 +70,7 @@ class _MultiTurnReasoningPageState extends State<MultiTurnReasoningPage> with Ti
         Uri.parse(ApiConfig.groqChatUrl),
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer ${AppConfig.instance.groqApiKey}',
+          'Authorization': 'Bearer ${sl<AppConfig>().groqApiKey}',
         },
         body: jsonEncode({
           'model': 'openai/gpt-oss-120b',

@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 // ignore_for_file: unused_import
 import 'dart:math';
 
@@ -202,7 +203,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/config/launcher_colors.dart';
 
 // ─── Hub category model ──────────────────────────────────────────────────────

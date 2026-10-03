@@ -1,6 +1,8 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:math';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
@@ -10,7 +12,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/games_gamification/game_progress_db.dart';
-import 'package:anime_waifu/core/constants.dart';
 
 class TicTacToePage extends StatefulWidget {
   const TicTacToePage({super.key});
@@ -65,7 +66,7 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
         });
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[TTT] _loadStats Firestore failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[TTT] _loadStats Firestore failed: $e');
     }
     final rec = await GameProgressDB.instance.load('ttt');
     if (!mounted) return;
@@ -81,7 +82,7 @@ class _TicTacToePageState extends State<TicTacToePage> with TickerProviderStateM
         'wins': _wins, 'losses': _losses, 'draws': _draws, 'updatedAt': FieldValue.serverTimestamp(),
       });
     } catch (e) {
-      if (kDebugMode) debugPrint('[TTT] _saveStats failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[TTT] _saveStats failed: $e');
     }
   }
 

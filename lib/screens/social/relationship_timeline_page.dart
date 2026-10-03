@@ -1,5 +1,7 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 import 'package:anime_waifu/services/memory_context/memory_service.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
@@ -9,7 +11,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class RelationshipTimelinePage extends StatefulWidget {
   const RelationshipTimelinePage({super.key});
@@ -104,7 +106,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
             .map((e) => _TimelineEvent.fromJson(e as Map<String, dynamic>))
             .toList();
       } catch (e) {
-        if (kDebugMode) debugPrint('[Timeline] _load decode failed: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[Timeline] _load decode failed: $e');
       }
     }
     // Seed if empty
@@ -317,7 +319,7 @@ class _RelationshipTimelinePageState extends State<RelationshipTimelinePage> {
         if (mounted) setState(() => _storyLoading = false);
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('Our Story generation failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Our Story generation failed: $e');
       if (mounted) setState(() => _storyLoading = false);
     }
   }

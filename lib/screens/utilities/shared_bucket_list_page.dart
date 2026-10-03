@@ -1,11 +1,12 @@
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/config/app_themes.dart';
-import 'package:anime_waifu/core/constants.dart';
 
 class SharedBucketListPage extends StatefulWidget {
   const SharedBucketListPage({super.key});
@@ -55,7 +56,7 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
         });
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[SharedBucket] _loadItems failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SharedBucket] _loadItems failed: $e');
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -70,7 +71,7 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
     try {
       await doc.set({'text': text.trim(), 'done': false, 'ts': FieldValue.serverTimestamp()});
     } catch (e) {
-      if (kDebugMode) debugPrint('[SharedBucket] _addItem failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SharedBucket] _addItem failed: $e');
     }
   }
 
@@ -82,7 +83,7 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
     try {
       await _col.doc(item['id']?.toString() ?? '').update({'done': newDone});
     } catch (e) {
-      if (kDebugMode) debugPrint('[SharedBucket] _toggle failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SharedBucket] _toggle failed: $e');
     }
   }
 
@@ -92,7 +93,7 @@ class _SharedBucketListPageState extends State<SharedBucketListPage> {
     try {
       await _col.doc(item['id']?.toString() ?? '').delete();
     } catch (e) {
-      if (kDebugMode) debugPrint('[SharedBucket] _delete failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SharedBucket] _delete failed: $e');
     }
   }
 

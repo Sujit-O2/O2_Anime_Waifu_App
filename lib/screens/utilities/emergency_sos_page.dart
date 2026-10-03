@@ -1,6 +1,8 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -9,7 +11,7 @@ import 'package:sensors_plus/sensors_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class EmergencySosPage extends StatefulWidget {
   const EmergencySosPage({super.key});
@@ -61,13 +63,13 @@ class _EmergencySosPageState extends State<EmergencySosPage>
       _contacts = (jsonDecode(p.getString('sos_contacts_data') ?? '[]') as List<dynamic>)
           .cast<Map<String, dynamic>>();
     } catch (e) {
-      if (kDebugMode) debugPrint('[SOS] _load contacts failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SOS] _load contacts failed: $e');
     }
     try {
       _medInfo = Map<String, String>.from(
           jsonDecode(p.getString('sos_medical_info') ?? '{}'));
     } catch (e) {
-      if (kDebugMode) debugPrint('[SOS] _load medInfo failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[SOS] _load medInfo failed: $e');
     }
     _shakeEnabled = p.getBool('sos_shake_enabled') ?? false;
     if (_shakeEnabled) _startShakeDetection();
@@ -163,7 +165,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
                 accuracy: LocationAccuracy.high,
                 timeLimit: Duration(seconds: 5)));
       } catch (e) {
-        if (kDebugMode) debugPrint('[SOS] getCurrentPosition failed: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[SOS] getCurrentPosition failed: $e');
       }
 
       final locationStr = pos != null
@@ -183,7 +185,7 @@ class _EmergencySosPageState extends State<EmergencySosPage>
         try {
           await launchUrl(smsUri);
         } catch (e) {
-          if (kDebugMode) debugPrint('[SOS] launchUrl failed: $e');
+          if (kDebugMode) AppLogger.debug('Auto', '[SOS] launchUrl failed: $e');
         }
       }
 

@@ -1,4 +1,6 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/di/service_locator.dart' as di;
@@ -29,7 +31,7 @@ import 'package:anime_waifu/services/games_gamification/quests_service.dart';
 import 'package:anime_waifu/services/integrations/contacts_lookup_service.dart';
 import 'package:anime_waifu/services/memory_context/memory_service.dart';
 import 'package:anime_waifu/services/notifications_email/waifu_alarm_service.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/services/utilities_core/home_widget_service.dart';
 import 'package:anime_waifu/services/utilities_core/image_gen_service.dart';
 import 'package:anime_waifu/services/utilities_core/weather_service.dart';
@@ -1321,7 +1323,7 @@ class _DebugPanelState extends State<DebugPanel> {
       try {
         entity.deleteSync(recursive: true);
       } catch (e) {
-        if (kDebugMode) debugPrint('[Debug] Temp cleanup delete failed: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[Debug] Temp cleanup delete failed: $e');
       }
     }
   }

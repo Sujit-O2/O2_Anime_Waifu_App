@@ -1,7 +1,9 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:math';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -9,7 +11,7 @@ import 'package:http/http.dart' as http;
 
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/games_gamification/game_progress_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class AnimeWordlePage extends StatefulWidget {
@@ -112,7 +114,7 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[Wordle] _loadDailyAnime failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[Wordle] _loadDailyAnime failed: $e');
     }
     // Fallback: use hardcoded anime if API fails
     if (_target == null) {
@@ -159,7 +161,7 @@ class _AnimeWordlePageState extends State<AnimeWordlePage>
             .toList());
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[Wordle] _searchSuggestions failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[Wordle] _searchSuggestions failed: $e');
     }
   }
 

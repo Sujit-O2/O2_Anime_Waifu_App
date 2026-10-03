@@ -1,13 +1,15 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// Daily Horoscope v2 — AI-powered zodiac readings with sign picker,
 /// daily caching, fade animations, haptics, and FeaturePageV2 shell.
@@ -92,7 +94,7 @@ class _DailyHoroscopePageState extends State<DailyHoroscopePage>
       setState(() => _horoscope = reply);
       AffectionService.instance.addPoints(2);
     } catch (e) {
-      if (kDebugMode) debugPrint('[Horoscope] _generate failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[Horoscope] _generate failed: $e');
       if (!mounted) return;
       setState(() => _horoscope = 'The stars are shy today, Darling~ Try again!');
     } finally {

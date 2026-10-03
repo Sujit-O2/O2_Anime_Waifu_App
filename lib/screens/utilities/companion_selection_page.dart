@@ -1,3 +1,5 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:provider/provider.dart';
 import 'dart:io';
 import 'package:anime_waifu/core/providers/chat_provider.dart';
@@ -49,7 +51,7 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
         setState(() {
           _customPersonas = decoded.map((e) => CustomPersona.fromMap(e)).toList();
         });
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('CompanionSelection', 'Caught: $e', e, st); }
     }
   }
 
@@ -88,13 +90,13 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
         final List<dynamic> decoded = json.decode(saved);
         final updated = decoded.where((e) => (e as Map<String, dynamic>)['id'] != persona.id).toList();
         await prefs.setString(PrefsKeys.customPersonasList, json.encode(updated));
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('CompanionSelection', 'Caught: $e', e, st); }
     }
 
     // Remove from Firestore
     try {
       await FirestoreService().deleteCustomPersona(persona.id);
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('CompanionSelection', 'Caught: $e', e, st); }
 
     // If the deleted persona was selected, switch to default
     if (_selectedId == persona.id) {
@@ -125,14 +127,14 @@ class _CompanionSelectionPageState extends State<CompanionSelectionPage> {
       try {
         await PrefsCache.instance.setString(
             PrefsKeys.selectedPersona, normalized);
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('CompanionSelection', 'Caught: $e', e, st); }
     }
 
     if (mounted) {
       try {
         context.read<ChatProvider>().selectedPersona =
             WaifuProfiles.getById(normalized).personaKey;
-      } catch (_) {} // Handle if provider not in tree
+      } catch (e, st) { AppLogger.warn('CompanionSelection', 'Caught: $e', e, st); } // Handle if provider not in tree
       
       if (widget.isStandalone) {
         Navigator.pop(context, _selectedId);

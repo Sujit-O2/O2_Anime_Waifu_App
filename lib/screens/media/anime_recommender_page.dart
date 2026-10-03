@@ -1,5 +1,7 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/anime_media/free_apis_service.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
@@ -7,10 +9,9 @@ import 'package:anime_waifu/widgets/app_cached_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/core/constants.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class AnimeRecommenderPage extends StatefulWidget {
   const AnimeRecommenderPage({super.key});
@@ -104,7 +105,7 @@ class _AnimeRecommenderPageState extends State<AnimeRecommenderPage>
         AffectionService.instance.addPoints(1);
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[AnimeRecommender] _load failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[AnimeRecommender] _load failed: $e');
       if (mounted) setState(() => _animeList = []);
     } finally {
       if (mounted) setState(() => _loading = false);

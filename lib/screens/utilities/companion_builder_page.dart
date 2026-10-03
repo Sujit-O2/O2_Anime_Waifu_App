@@ -1,4 +1,6 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:io';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -48,7 +50,7 @@ class _CompanionBuilderPageState extends State<CompanionBuilderPage> {
         final newFile = await _avatarImage!.copy('$path/$id.$ext');
         finalAvatarPath = newFile.path;
       } catch (e) {
-        debugPrint('Image save error: $e');
+        AppLogger.debug('Auto', 'Image save error: $e');
       }
     }
 
@@ -66,13 +68,13 @@ class _CompanionBuilderPageState extends State<CompanionBuilderPage> {
     final saved = prefs.getString(PrefsKeys.customPersonasList);
     List<dynamic> list = [];
     if (saved != null) {
-      try { list = json.decode(saved); } catch (_) {}
+      try { list = json.decode(saved); } catch (e, st) { AppLogger.warn('CompanionBuilder', 'Caught: $e', e, st); }
     }
     list.add(persona.toMap());
     final encoded = json.encode(list);
     await prefs.setString(PrefsKeys.customPersonasList, encoded);
     
-    try { await FirestoreService().saveSetting('customPersonasList', encoded); } catch (_) {}
+    try { await FirestoreService().saveSetting('customPersonasList', encoded); } catch (e, st) { AppLogger.warn('CompanionBuilder', 'Caught: $e', e, st); }
 
     if (mounted) Navigator.pop(context, id);
   }

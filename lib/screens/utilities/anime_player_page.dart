@@ -1,4 +1,5 @@
 import 'package:anime_waifu/models/anime_models.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/screens/media/hianime_webview_page.dart';
 import 'package:anime_waifu/screens/utilities/anime_embed_player_page.dart';
 import 'package:anime_waifu/core/di/service_locator.dart';
@@ -6,7 +7,7 @@ import 'package:anime_waifu/services/anime_media/anime_service.dart';
 import 'package:anime_waifu/services/anime_media/watch_history_service.dart';
 import 'package:anime_waifu/services/games_gamification/streak_service.dart';
 import 'package:chewie/chewie.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
@@ -268,7 +269,7 @@ class _AnimePlayerPageState extends State<AnimePlayerPage> {
         );
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[AnimePlayer] _enterPip failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[AnimePlayer] _enterPip failed: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('PiP not available'),

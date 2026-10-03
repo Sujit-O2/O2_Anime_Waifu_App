@@ -1,12 +1,14 @@
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/games_gamification/achievements_service.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/config/app_themes.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -324,13 +326,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           try {
                             await FirebaseAuth.instance.signOut();
                           } catch (e) {
-                            if (kDebugMode) debugPrint('[Profile] signOut failed: $e');
+                            if (kDebugMode) AppLogger.debug('Auto', '[Profile] signOut failed: $e');
                           }
                           try {
                             final prefs = PrefsCache.instance;
                             await prefs.clear();
                           } catch (e) {
-                            if (kDebugMode) debugPrint('[Profile] prefs.clear failed: $e');
+                            if (kDebugMode) AppLogger.debug('Auto', '[Profile] prefs.clear failed: $e');
                           }
                           if (!context.mounted) return;
                           Navigator.of(context).popUntil((r) => r.isFirst);

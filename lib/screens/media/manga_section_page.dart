@@ -1,4 +1,6 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
@@ -9,12 +11,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:anime_waifu/core/constants.dart';
 
 import 'manga_detail_page.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// Real MangaDex Genre UUIDs — no more fake IDs
 const _mdxGenres = {
@@ -251,7 +252,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
     try {
       results = await MangaService.getTrending(limit: _pageSize, offset: 0);
     } catch (e) {
-      if (kDebugMode) debugPrint('[MangaSection] _loadTrending failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[MangaSection] _loadTrending failed: $e');
       results = <MangaItem>[];
     }
     if (mounted) {
@@ -271,7 +272,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
     try {
       results = await MangaService.getTrending(limit: _pageSize, offset: _trendingOffset);
     } catch (e) {
-      if (kDebugMode) debugPrint('[MangaSection] _loadMoreTrending failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[MangaSection] _loadMoreTrending failed: $e');
       results = <MangaItem>[];
     }
     if (mounted) {
@@ -305,7 +306,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
     try {
       results = await MangaService.searchManga(val, limit: _pageSize);
     } catch (e) {
-      if (kDebugMode) debugPrint('[MangaSection] _performSearch failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[MangaSection] _performSearch failed: $e');
       results = <MangaItem>[];
     }
     if (mounted) {
@@ -334,7 +335,7 @@ class _MangaSectionPageState extends State<MangaSectionPage>
     try {
       results = await MangaService.getByTag(id, limit: _pageSize);
     } catch (e) {
-      if (kDebugMode) debugPrint('[MangaSection] _selectGenre failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[MangaSection] _selectGenre failed: $e');
       results = <MangaItem>[];
     }
     if (mounted) {

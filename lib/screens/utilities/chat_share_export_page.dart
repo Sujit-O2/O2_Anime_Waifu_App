@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/di/service_locator.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -42,7 +43,7 @@ class _ChatShareExportPageState extends State<ChatShareExportPage>
       final aff = AffectionService.instance;
       final data = {
         'app': 'O2-Waifu',
-        'version': AppConfig.instance.appVersion,
+        'version': sl<AppConfig>().appVersion,
         'exportDate': DateTime.now().toIso8601String(),
         'stats': {
           'xp': aff.points,

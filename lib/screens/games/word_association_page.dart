@@ -1,6 +1,8 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:math';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:flutter/services.dart';
@@ -11,7 +13,6 @@ import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class WordAssociationPage extends StatefulWidget {
@@ -55,7 +56,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
       final snap = await FirebaseFirestore.instance.collection('users').doc(_uid).collection('wordGame').doc('stats').get();
       if (snap.exists && mounted) setState(() => _longestStreak = (snap['longestStreak'] as int?) ?? 0);
     } catch (e) {
-      if (kDebugMode) debugPrint('[WordAssoc] _loadStreak failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[WordAssoc] _loadStreak failed: $e');
     }
   }
 
@@ -68,7 +69,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
         setState(() => _longestStreak = streak);
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[WordAssoc] _saveStreak failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[WordAssoc] _saveStreak failed: $e');
     }
   }
 
@@ -110,7 +111,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
         return;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('Dictionary check failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Dictionary check failed: $e');
     }
 
     setState(() {
@@ -133,7 +134,7 @@ class _WordAssociationPageState extends State<WordAssociationPage> with SingleTi
         await _saveStreak(_chain.length);
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[WordAssoc] _playerWord AI response failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[WordAssoc] _playerWord AI response failed: $e');
       if (mounted) setState(() { _gameOver = true; _waitingAI = false; });
     }
   }

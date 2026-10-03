@@ -1,13 +1,14 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/core/constants.dart';
 
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 enum AnimeWebSource {
   hianime,
@@ -113,7 +114,7 @@ class _HiAnimeWebviewPageState extends State<HiAnimeWebviewPage> {
     try {
       await _webViewController!.evaluateJavascript(source: jsInjection);
     } catch (e) {
-      if (kDebugMode) debugPrint('[HiAnime] _injectCleanAdblockJs failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[HiAnime] _injectCleanAdblockJs failed: $e');
     }
   }
 

@@ -1,13 +1,14 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/core/constants.dart';
 
 class DailyCoupleChallengePage extends StatefulWidget {
   const DailyCoupleChallengePage({super.key});
@@ -88,7 +89,7 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
         });
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[CoupleChallenge] _loadStatus failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[CoupleChallenge] _loadStatus failed: $e');
     }
   }
 
@@ -128,7 +129,7 @@ class _DailyCoupleChallengePageState extends State<DailyCoupleChallengePage>
         showSuccessSnackbar(context, 'Daily couple challenge completed.');
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[CoupleChallenge] _markComplete failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[CoupleChallenge] _markComplete failed: $e');
     }
   }
 

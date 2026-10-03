@@ -1,6 +1,8 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -8,7 +10,7 @@ import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/models/waifu_profile.dart';
 /// Life Advice v2 — AI-powered life counsel with style selector,
 /// history persistence, copy, staggered animations, and WaifuBackground.
@@ -56,7 +58,7 @@ class _LifeAdvicePageState extends State<LifeAdvicePage>
     final prefs = PrefsCache.instance;
     final raw = prefs.getString('life_advice_history_v2');
     if (raw != null && mounted) {
-      try { setState(() => _history = (jsonDecode(raw) as List).cast<Map<String, dynamic>>()); } catch (e) { if (kDebugMode) debugPrint('[LifeAdvice] _loadHistory parse failed: $e'); }
+      try { setState(() => _history = (jsonDecode(raw) as List).cast<Map<String, dynamic>>()); } catch (e) { if (kDebugMode) AppLogger.debug('Auto', '[LifeAdvice] _loadHistory parse failed: $e'); }
     }
   }
 

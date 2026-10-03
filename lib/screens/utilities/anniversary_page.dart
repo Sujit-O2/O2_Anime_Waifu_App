@@ -1,5 +1,6 @@
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -43,7 +44,7 @@ class _AnniversaryPageState extends State<AnniversaryPage> {
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[Anniversary] _load failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[Anniversary] _load failed: $e');
     }
     setState(() => _loading = false);
   }

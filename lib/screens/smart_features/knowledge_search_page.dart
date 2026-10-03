@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -73,7 +74,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
         });
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[KnowledgeSearch] Load error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[KnowledgeSearch] Load error: $e');
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -121,7 +122,7 @@ class _KnowledgeSearchPageState extends State<KnowledgeSearchPage> {
         });
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[KnowledgeSearch] AI search error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[KnowledgeSearch] AI search error: $e');
       if (mounted) {
         setState(() {
           _loading = false;

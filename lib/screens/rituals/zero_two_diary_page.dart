@@ -1,5 +1,7 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'package:anime_waifu/models/waifu_profile.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
@@ -9,7 +11,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/config/app_themes.dart';
 
 class ZeroTwoDiaryPage extends StatefulWidget {
@@ -62,7 +64,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
         });
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[ZTDiary] Firebase load failed, trying local: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[ZTDiary] Firebase load failed, trying local: $e');
       await _loadLocal();
     }
     if (mounted) setState(() => _loading = false);
@@ -87,7 +89,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
         });
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[ZTDiary] _loadLocal failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[ZTDiary] _loadLocal failed: $e');
       if (mounted) setState(() => _loading = false);
     }
     await _generateTodayIfNeeded();
@@ -147,8 +149,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
           });
         } catch (fbErr) {
           if (kDebugMode)
-            debugPrint(
-                'Firebase diary save failed (permission/network): $fbErr');
+            AppLogger.debug('Auto', 'Firebase diary save failed (permission/network): $fbErr');
           // We ignore this and let it save locally
         }
       }
@@ -164,7 +165,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
       }
       AffectionService.instance.addPoints(3);
     } catch (e) {
-      if (kDebugMode) debugPrint('ZT Diary generation failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'ZT Diary generation failed: $e');
       if (mounted) {
         setState(() {
           _generating = false;
@@ -218,7 +219,7 @@ class _ZeroTwoDiaryPageState extends State<ZeroTwoDiaryPage> {
           });
         } catch (fbErr) {
           if (kDebugMode)
-            debugPrint('Firebase manual diary save failed: $fbErr');
+            AppLogger.debug('Auto', 'Firebase manual diary save failed: $fbErr');
           // Ignore and save locally
         }
       }

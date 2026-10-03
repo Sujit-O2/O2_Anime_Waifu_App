@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -98,7 +99,7 @@ Future<void>.delayed(const Duration(milliseconds: 2800), () {
           },
         ),
       ).catchError((e, st) {
-        debugPrint('Splash navigation error: $e\n$st');
+        AppLogger.debug('Auto', 'Splash navigation error: $e\n$st');
       });
     });
   }

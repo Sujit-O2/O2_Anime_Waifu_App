@@ -1,12 +1,14 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:math';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class JournalingAssistantPage extends StatefulWidget {
   const JournalingAssistantPage({super.key});
@@ -61,7 +63,7 @@ class _JournalingAssistantPageState extends State<JournalingAssistantPage> with 
       _entries.sort((a, b) => (b['time'] as int).compareTo(a['time'] as int));
       _calculateStreak();
     } catch (e) {
-      if (kDebugMode) debugPrint('[Journaling] _loadEntries failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[Journaling] _loadEntries failed: $e');
     }
     if (mounted) setState(() {});
   }

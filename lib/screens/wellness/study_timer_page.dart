@@ -1,13 +1,14 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
-import 'package:anime_waifu/core/constants.dart';
 
 class StudyTimerPage extends StatefulWidget {
   const StudyTimerPage({super.key});
@@ -68,7 +69,7 @@ class _StudyTimerPageState extends State<StudyTimerPage> with TickerProviderStat
         });
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[StudyTimer] _loadStats failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[StudyTimer] _loadStats failed: $e');
     }
   }
 
@@ -80,7 +81,7 @@ class _StudyTimerPageState extends State<StudyTimerPage> with TickerProviderStat
         'updatedAt': FieldValue.serverTimestamp(),
       });
     } catch (e) {
-      if (kDebugMode) debugPrint('[StudyTimer] _saveStats failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[StudyTimer] _saveStats failed: $e');
     }
   }
 

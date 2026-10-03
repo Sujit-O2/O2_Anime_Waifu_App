@@ -1,5 +1,7 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:async';
@@ -7,7 +9,7 @@ import 'dart:convert';
 import 'dart:isolate';
 import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/utils/persistent_timer_state.dart';
 
 class PomodoroPage extends StatefulWidget {
@@ -99,7 +101,7 @@ class _PomodoroPageState extends State<PomodoroPage>
         _logLoadError = null;
       });
     } catch (e) {
-      if (kDebugMode) debugPrint('[Pomodoro] _loadLog decode failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[Pomodoro] _loadLog decode failed: $e');
       if (!mounted) return;
       setState(() => _logLoadError = 'Saved sessions corrupted — showing empty log. Error: $e');
     }

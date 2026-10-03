@@ -5,6 +5,9 @@ import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/models/chat_message.dart';
 
 class ChatStatisticsPage extends StatelessWidget {
+  // Pre-compiled RegExp instances — avoid construction in hot loops (C10).
+  static final _reWhitespace = RegExp(r'\s+');
+  static final _reNonAlphaNum = RegExp(r'[^a-z0-9]+');
   const ChatStatisticsPage({
     super.key,
     required this.messages,
@@ -23,7 +26,7 @@ class ChatStatisticsPage extends StatelessWidget {
       (sum, message) =>
           sum +
           message.content
-              .split(RegExp(r'\s+'))
+              .split(_reWhitespace)
               .where((word) => word.trim().isNotEmpty)
               .length,
     );
@@ -408,7 +411,7 @@ class ChatStatisticsPage extends StatelessWidget {
 
     final counts = <String, int>{};
     for (final block in blocks) {
-      for (final rawWord in block.toLowerCase().split(RegExp(r'[^a-z0-9]+'))) {
+      for (final rawWord in block.toLowerCase().split(_reNonAlphaNum)) {
         if (rawWord.length < 3 || stopWords.contains(rawWord)) {
           continue;
         }

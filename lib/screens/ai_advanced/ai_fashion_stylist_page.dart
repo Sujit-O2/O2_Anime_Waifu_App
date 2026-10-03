@@ -1,10 +1,12 @@
+import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/core/app_config.dart';
@@ -58,7 +60,7 @@ class _AiFashionStylistPageState extends State<AiFashionStylistPage>
         Uri.parse(ApiConfig.groqChatUrl),
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer ${AppConfig.instance.groqApiKey}'
+          'Authorization': 'Bearer ${sl<AppConfig>().groqApiKey}'
         },
         body: jsonEncode({
           'model': 'openai/gpt-oss-120b',
@@ -77,7 +79,7 @@ class _AiFashionStylistPageState extends State<AiFashionStylistPage>
         if (mounted) _resultRevealCtrl.forward();
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[FashionStylist] _getStyleAdvice failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[FashionStylist] _getStyleAdvice failed: $e');
       if (mounted) setState(() => _result = 'Let me think about the perfect look for you... 💜');
       if (mounted) _resultRevealCtrl.forward();
     } finally {

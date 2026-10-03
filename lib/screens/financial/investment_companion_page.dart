@@ -1,4 +1,5 @@
 import 'package:anime_waifu/services/financial/investment_companion_service.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -63,7 +64,7 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
       _nameCtrl.clear();
       _amountCtrl.clear();
     } catch (e) {
-      if (kDebugMode) debugPrint('InvestmentCompanion: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'InvestmentCompanion: $e');
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -83,7 +84,7 @@ class _InvestmentCompanionPageState extends State<InvestmentCompanionPage>
       _symbolCtrl.clear();
       if (mounted) setState(() {});
     } catch (e) {
-      if (kDebugMode) debugPrint('InvestmentCompanion: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'InvestmentCompanion: $e');
     }
   }
 

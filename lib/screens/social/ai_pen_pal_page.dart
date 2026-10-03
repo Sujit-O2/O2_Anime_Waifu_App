@@ -1,6 +1,9 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:isolate';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -56,7 +59,7 @@ class _AiPenPalPageState extends State<AiPenPalPage>
       _letters = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
       _letters.sort((a, b) => (b['time'] as int).compareTo(a['time'] as int));
     } catch (e) {
-      if (kDebugMode) debugPrint('[PenPal] _loadLetters decode failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[PenPal] _loadLetters decode failed: $e');
     }
     if (mounted) setState(() {});
   }
@@ -100,7 +103,7 @@ class _AiPenPalPageState extends State<AiPenPalPage>
         'Every letter from you makes my day brighter. Keep writing! ☀️',
       ];
       try {
-        final rawKey = AppConfig.instance.groqApiKey;
+        final rawKey = sl<AppConfig>().groqApiKey;
         final apiKey = rawKey.split(',').first.trim();
         if (apiKey.isEmpty) throw Exception('No API key');
         final userMsg = letter['message'] as String;
@@ -141,7 +144,7 @@ class _AiPenPalPageState extends State<AiPenPalPage>
           throw Exception('AI status ${resp.statusCode}');
         }
       } catch (e) {
-        if (kDebugMode) debugPrint('[PenPal] AI fallback: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[PenPal] AI fallback: $e');
         replyText = fallbackReplies[DateTime.now().millisecond % fallbackReplies.length];
       }
       if (!mounted) return;

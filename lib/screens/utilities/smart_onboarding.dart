@@ -1,9 +1,10 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// ─────────────────────────────────────────────────────────────────────────────
 /// SmartOnboarding — 4-step flow that shows the killer features in 60 seconds.

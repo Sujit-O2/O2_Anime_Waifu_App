@@ -1,5 +1,6 @@
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:math';
 
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
@@ -112,7 +113,7 @@ class _BossBattlePageState extends State<BossBattlePage> with TickerProviderStat
         _loadOfflineQuestion();
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[BossBattle] Question load error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[BossBattle] Question load error: $e');
       _loadOfflineQuestion();
     }
     if (mounted) setState(() => _loading = false);

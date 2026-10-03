@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/ai_personalization/ai_content_service.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 
@@ -43,7 +44,7 @@ class _DailyAffirmationsPageState extends State<DailyAffirmationsPage>
         _fadeCtrl.forward();
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[Affirmations] _load failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[Affirmations] _load failed: $e');
       if (mounted) setState(() => _loading = false);
     }
   }

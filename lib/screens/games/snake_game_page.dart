@@ -322,7 +322,7 @@ class _SnakePainter extends CustomPainter {
       final s = snake[i];
       final t = 1 - (i / snake.length * 0.6);
       final p = Paint()
-        ..color = Color.lerp(Colors.greenAccent, Colors.green[900]!, 1 - t)!;
+        ..color = Color.lerp(Colors.greenAccent, Colors.green[900] ?? Colors.green, 1 - t) ?? Colors.greenAccent;
       final r = RRect.fromRectAndRadius(
           Rect.fromLTWH(s.x * cw + 1, s.y * ch + 1, cw - 2, ch - 2),
           Radius.circular(min(cw, ch) * 0.3));

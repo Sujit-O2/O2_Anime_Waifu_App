@@ -1,8 +1,10 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/widgets/particle_effects_engine.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/config/launcher_colors.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
@@ -81,7 +83,7 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
       if (moodEntries.isNotEmpty) {
         _latestMood = moodEntries.first['emoji']?.toString() ?? '😐';
       }
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('LifeDashboard', 'Caught: $e', e, st); }
 
     // ── Habits data from HabitTrackerPage ─────────────────────────────
     final habitsRaw = prefs.getString('habits_data') ?? '[]';
@@ -90,7 +92,7 @@ class _LifeDashboardPageState extends State<LifeDashboardPage>
       _totalHabits = habits.length;
       final todayKey = '${DateTime.now().year}-${DateTime.now().month}-${DateTime.now().day}';
       _habitsCompleted = habits.where((h) => (h['completedOn'] as List).contains(todayKey)).length;
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('LifeDashboard', 'Caught: $e', e, st); }
 
     // ── Compute real stats ────────────────────────────────────────────
     final healthScore = _computeHealthScore();

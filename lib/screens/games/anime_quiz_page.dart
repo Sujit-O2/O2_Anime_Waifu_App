@@ -1,8 +1,10 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited, TimeoutException;
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:math';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -13,7 +15,7 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/services/games_gamification/streak_service.dart';
 import 'package:anime_waifu/widgets/app_cached_image.dart';
 import 'package:anime_waifu/widgets/premium_animations.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class AnimeQuizGamePage extends StatefulWidget {
@@ -104,7 +106,7 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
         return data;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[Quiz] _fetchSingleAnime failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[Quiz] _fetchSingleAnime failed: $e');
     }
     return null;
   }
@@ -140,7 +142,7 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
           if (animeList.length >= 4) break;
         }
       } on TimeoutException {
-        if (kDebugMode) debugPrint('[Quiz] overall fetch timeout (24s)');
+        if (kDebugMode) AppLogger.debug('Auto', '[Quiz] overall fetch timeout (24s)');
       }
 
       if (animeList.length >= 4) {
@@ -182,7 +184,7 @@ class _AnimeQuizGamePageState extends State<AnimeQuizGamePage>
         setState(() => _loading = false);
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[AnimeQuiz] _loadQuestion failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[AnimeQuiz] _loadQuestion failed: $e');
       _useFallbackQuestion();
       if (mounted) {
         setState(() => _loading = false);

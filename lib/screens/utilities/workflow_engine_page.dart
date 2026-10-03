@@ -1,11 +1,13 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// Auto Workflow Engine — "Start coding session" → AI opens IDE, sets timer, blocks distractions.
 class WorkflowEnginePage extends StatefulWidget {
@@ -157,7 +159,7 @@ class _WorkflowEnginePageState extends State<WorkflowEnginePage> {
       }
     } catch (e) {
       // Just fail silently if app is not installed
-      if (kDebugMode) debugPrint('Intent failed: \$e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Intent failed: \$e');
     }
   }
 

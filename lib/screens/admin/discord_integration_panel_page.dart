@@ -1,4 +1,6 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -6,7 +8,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/integrations/discord_integration_manager.dart';
-import 'package:anime_waifu/core/constants.dart';
 
 /// Discord Integration Panel - Webhooks, Event Streaming, Settings
 class DiscordIntegrationPanelPage extends StatefulWidget {
@@ -50,7 +51,7 @@ class _DiscordIntegrationPanelPageState
         });
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('Error loading Discord settings: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Error loading Discord settings: $e');
       if (mounted) {
         setState(() {
           _loading = false;

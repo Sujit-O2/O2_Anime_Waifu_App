@@ -1,8 +1,10 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 /// System Command Brain / Task Executor — Let AI execute system-level tasks.
 /// Create files, run scripts, manage projects, open apps.
@@ -87,7 +89,7 @@ class _TaskExecutorPageState extends State<TaskExecutorPage> {
           }        }
       });
     } catch (e) {
-      if (kDebugMode) debugPrint('[TaskExecutor] History load failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[TaskExecutor] History load failed: $e');
     }
   }
 

@@ -1,13 +1,14 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:io';
 
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/core/image_cache_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/utils/load_wakeword_code.dart';
 import 'package:anime_waifu/core/router/app_router.dart';
 import 'package:anime_waifu/core/providers/settings_provider.dart';
@@ -75,7 +76,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
     // Apply threshold changes immediately to the running wake word engine
     try {
       WakeWordService().setStrictMode(value);
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('AdvancedSettings', 'Caught: $e', e, st); }
   }
 
   Future<void> _refresh() => _loadSettings();
@@ -91,7 +92,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
         _tempStorageBytes = totalBytes;
       });
     } catch (e) {
-      if (kDebugMode) debugPrint('Storage metrics refresh failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Storage metrics refresh failed: $e');
     }
   }
 
@@ -105,7 +106,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
         }
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[Settings] _calculateDirectoryBytes failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[Settings] _calculateDirectoryBytes failed: $e');
     }
     return total;
   }
@@ -138,7 +139,7 @@ class _AdvancedSettingsPageState extends State<AdvancedSettingsPage> {
         try {
           entity.deleteSync(recursive: true);
         } catch (e) {
-          if (kDebugMode) debugPrint('[Settings] deep cleanup entity delete failed: $e');
+          if (kDebugMode) AppLogger.debug('Auto', '[Settings] deep cleanup entity delete failed: $e');
         }
       }
       await _refreshStorageMetrics();

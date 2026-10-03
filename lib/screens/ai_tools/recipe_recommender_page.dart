@@ -1,3 +1,5 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:convert';
 import 'dart:isolate';
 import 'dart:io';
@@ -10,7 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:anime_waifu/config/app_themes.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/core/app_config.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
@@ -92,7 +94,7 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
             Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
             headers: {
               'Content-Type': 'application/json',
-              'Authorization': 'Bearer ${AppConfig.instance.groqApiKey}'
+              'Authorization': 'Bearer ${sl<AppConfig>().groqApiKey}'
             },
             body: jsonEncode({
               'model': 'llama-3.1-8b-instant',
@@ -137,7 +139,7 @@ class _RecipeRecommenderPageState extends State<RecipeRecommenderPage>
             Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
             headers: {
               'Content-Type': 'application/json',
-              'Authorization': 'Bearer ${AppConfig.instance.groqApiKey}'
+              'Authorization': 'Bearer ${sl<AppConfig>().groqApiKey}'
             },
             body: jsonEncode({
               'model': 'llama-3.1-8b-instant',

@@ -1,11 +1,12 @@
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/utils/api_call.dart';
-import 'package:anime_waifu/core/constants.dart';
 
 class RelationshipCoachPage extends StatefulWidget {
   const RelationshipCoachPage({super.key});
@@ -66,7 +67,7 @@ class _RelationshipCoachPageState extends State<RelationshipCoachPage> with Sing
         _saveSession(text, reply);
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[RelationshipCoach] _send failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[RelationshipCoach] _send failed: $e');
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -83,7 +84,7 @@ class _RelationshipCoachPageState extends State<RelationshipCoachPage> with Sing
         'question': q, 'answer': a, 'ts': FieldValue.serverTimestamp(),
       });
     } catch (e) {
-      if (kDebugMode) debugPrint('[RelationshipCoach] _saveSession failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[RelationshipCoach] _saveSession failed: $e');
     }
   }
 

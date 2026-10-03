@@ -1,10 +1,11 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/screens/chat/chat_home_page.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class CommandsPage extends StatefulWidget {
   const CommandsPage({super.key});

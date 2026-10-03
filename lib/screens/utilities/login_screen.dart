@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/di/service_locator.dart';
 import 'package:anime_waifu/core/app_config.dart';
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -534,7 +535,7 @@ class _LoginScreenState extends State<LoginScreen>
 
                 const SizedBox(height: 20),
                 Center(
-                  child: Text('${AppConfig.instance.appVersion} · Zero Two',
+                  child: Text('${sl<AppConfig>().appVersion} · Zero Two',
                       style: GoogleFonts.jetBrainsMono(
                         color: Colors.white.withValues(alpha: 0.12),
                         fontSize: 9,

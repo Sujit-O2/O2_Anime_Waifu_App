@@ -1,10 +1,11 @@
 import 'dart:io';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart' as path;
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/utilities_core/image_gen_service.dart';
 
 class AiImageJournalPage extends StatefulWidget {
@@ -85,7 +86,7 @@ class _AiImageJournalPageState extends State<AiImageJournalPage> {
       _promptCtrl.clear();
       _loadEntries();
     } catch (e) {
-      if (kDebugMode) debugPrint('[AiImageJournal] _generate failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[AiImageJournal] _generate failed: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Generation failed')),

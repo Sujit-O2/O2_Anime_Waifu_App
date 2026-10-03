@@ -1,3 +1,5 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -6,7 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/widgets/particle_effects_engine.dart';
 import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/config/app_themes.dart';
@@ -82,7 +84,7 @@ class _CouplesModePageState extends State<CouplesModePage>
           setState(() => _loading = false);
           return;
         }
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('CouplesMode', 'Caught: $e', e, st); }
     }
     // Fallback to local SharedPreferences
     await _loadLocalData();
@@ -129,13 +131,13 @@ class _CouplesModePageState extends State<CouplesModePage>
       final notesRaw = prefs.getString('couple_notes') ?? '[]';
       try {
         _sharedNotes = List<String>.from((jsonDecode(notesRaw) as List).cast<String>());
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('CouplesMode', 'Caught: $e', e, st); }
       final thinkingRaw = prefs.getString('couple_thinking') ?? '[]';
       try {
         _thinkingOfYou = (jsonDecode(thinkingRaw) as List)
             .map((e) => _ThinkingOfYou.fromJson(e as Map<String, dynamic>))
             .toList();
-      } catch (_) {}
+      } catch (e, st) { AppLogger.warn('CouplesMode', 'Caught: $e', e, st); }
     });
   }
 

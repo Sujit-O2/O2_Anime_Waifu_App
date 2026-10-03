@@ -1,3 +1,4 @@
+import 'package:anime_waifu/core/di/service_locator.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -40,7 +41,7 @@ class _VoiceActingScriptPageState extends State<VoiceActingScriptPage> {
         Uri.parse(ApiConfig.groqChatUrl),
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer ${AppConfig.instance.groqApiKey}',
+          'Authorization': 'Bearer ${sl<AppConfig>().groqApiKey}',
         },
         body: jsonEncode({
           'model': 'openai/gpt-oss-120b',

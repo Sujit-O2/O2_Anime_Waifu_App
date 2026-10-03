@@ -1,11 +1,13 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class MedicationReminderPage extends StatefulWidget {
   const MedicationReminderPage({super.key});
@@ -59,7 +61,7 @@ class _MedicationReminderPageState extends State<MedicationReminderPage>
       final decoded = jsonDecode(p.getString('medication_data') ?? '[]') as List;
       _meds = decoded.map((e) => Map<String, dynamic>.from(e as Map)).toList();
     } catch (e) {
-      if (kDebugMode) debugPrint('[MedReminder] _load decode failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[MedReminder] _load decode failed: $e');
     }
     _waterGlasses = p.getInt('water_intake_$_today') ?? 0;
     _waterGoal = p.getInt('water_goal') ?? 8;

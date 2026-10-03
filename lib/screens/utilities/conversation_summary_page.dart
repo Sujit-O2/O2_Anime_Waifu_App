@@ -1,6 +1,8 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'package:anime_waifu/config/app_themes.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/utils/api_call.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -9,7 +11,6 @@ import 'package:flutter/material.dart';
 import 'package:glassmorphism/glassmorphism.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shimmer/shimmer.dart';
-import 'package:anime_waifu/core/constants.dart';
 
 class ConversationSummaryPage extends StatefulWidget {
   const ConversationSummaryPage({super.key});
@@ -69,7 +70,7 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
         });
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[ConvSummary] _loadHistory failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[ConvSummary] _loadHistory failed: $e');
     }
   }
 
@@ -88,7 +89,7 @@ class _ConversationSummaryPageState extends State<ConversationSummaryPage>
     try {
       await doc.set(data);
     } catch (e) {
-      if (kDebugMode) debugPrint('[ConvSummary] _saveSummary failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[ConvSummary] _saveSummary failed: $e');
     }
   }
 

@@ -1,4 +1,6 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:math';
 
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
@@ -14,14 +16,14 @@ import 'package:anime_waifu/widgets/anime_visual_effects.dart';
 import 'package:anime_waifu/widgets/app_cached_image.dart';
 import 'package:anime_waifu/widgets/premium_animations.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'anime_player_page.dart';
 import 'character_database_page.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/config/app_themes.dart';
 
 /// Main Anime browsing page — 4 servers, search, trending, visual effects.
@@ -125,7 +127,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
     try {
       results = await _anime.getTrending(limit: 24);
     } catch (e) {
-      if (kDebugMode) debugPrint('[AnimeSection] _loadContent failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[AnimeSection] _loadContent failed: $e');
       results = <AnimeItem>[];
     }
     final dailyPick = results.isNotEmpty
@@ -171,7 +173,7 @@ class _AnimeSectionPageState extends State<AnimeSectionPage> {
     try {
       results = await _anime.searchAnime(query, limit: 24);
     } catch (e) {
-      if (kDebugMode) debugPrint('[AnimeSection] _performSearch failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[AnimeSection] _performSearch failed: $e');
       results = <AnimeItem>[];
     }
 
@@ -1586,7 +1588,7 @@ class _DownloadSheetState extends State<_DownloadSheet> {
         });
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[AnimeSection] _downloadEp failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[AnimeSection] _downloadEp failed: $e');
       if (mounted) setState(() => _status[key] = _DlStatus.error);
     }
   }

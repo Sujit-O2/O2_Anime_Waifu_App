@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -53,7 +54,7 @@ class _AdminPanelPageState extends State<AdminPanelPage>
       } catch (e) {
         dbStatus = 'Unavailable';
         status = 'degraded';
-        if (kDebugMode) debugPrint('Health check Firestore unavailable: $e');
+        if (kDebugMode) AppLogger.debug('Auto', 'Health check Firestore unavailable: $e');
       }
       if (!mounted) return;
       setState(() {
@@ -68,7 +69,7 @@ class _AdminPanelPageState extends State<AdminPanelPage>
         _hadLoadError = false;
       });
     } catch (e) {
-      if (kDebugMode) debugPrint('Error loading dashboard: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'Error loading dashboard: $e');
       if (mounted) {
         setState(() {
           _loading = false;

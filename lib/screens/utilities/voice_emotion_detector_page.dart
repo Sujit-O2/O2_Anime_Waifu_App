@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -137,7 +138,7 @@ class _VoiceEmotionDetectorPageState extends State<VoiceEmotionDetectorPage>
               if (sent != 'POSITIVE' && sent != 'NEGATIVE') sent = 'NEUTRAL';
               conf = (decoded['confidence'] ?? 0.5).toDouble();
             } catch (e) {
-              if (kDebugMode) debugPrint('Sentiment parse error: $e');
+              if (kDebugMode) AppLogger.debug('Auto', 'Sentiment parse error: $e');
             }
 
             if (!mounted) return;

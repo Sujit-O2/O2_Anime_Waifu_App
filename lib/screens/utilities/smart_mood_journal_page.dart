@@ -1,8 +1,10 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/widgets/particle_effects_engine.dart';
 
 /// ═══════════════════════════════════════════════════════════════════════════
@@ -62,7 +64,7 @@ class _SmartMoodJournalPageState extends State<SmartMoodJournalPage>
             .toList();
         _entries.sort((a, b) => b.time.compareTo(a.time));
       });
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('SmartMoodJournal', 'Caught: $e', e, st); }
   }
 
   Future<void> _saveEntries() async {

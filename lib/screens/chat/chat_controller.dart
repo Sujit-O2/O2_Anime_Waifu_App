@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/liveliness_widgets.dart';
@@ -202,7 +203,7 @@ class ChatController {
     try {
       final decoded = jsonDecode(raw);
       if (decoded is List) return decoded;
-    } catch (_) {}
+    } catch (e, st) { AppLogger.warn('ChatController', 'Caught: $e', e, st); }
     return const [];
   }
 

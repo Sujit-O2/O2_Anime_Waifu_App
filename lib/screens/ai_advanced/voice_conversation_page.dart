@@ -1,4 +1,6 @@
+import 'package:anime_waifu/core/di/service_locator.dart';
 import 'package:anime_waifu/core/constants.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -65,7 +67,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
   }
 
   Future<String> _callGroqApi(String transcript) async {
-    final rawKey = AppConfig.instance.groqApiKey;
+    final rawKey = sl<AppConfig>().groqApiKey;
     final apiKey = rawKey.split(',').first.trim();
     if (apiKey.isEmpty) return 'API key not configured. Set GROQ_API_KEY in .env.';
     try {
@@ -99,7 +101,7 @@ class _VoiceConversationPageState extends State<VoiceConversationPage>
       }
       return '';
     } catch (e) {
-      debugPrint('[VoiceConversation] API call failed: $e');
+      AppLogger.debug('Auto', '[VoiceConversation] API call failed: $e');
       return '';
     }
   }

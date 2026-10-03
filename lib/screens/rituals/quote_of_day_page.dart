@@ -1,5 +1,7 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -7,9 +9,9 @@ import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/anime_media/free_apis_service.dart';
 import 'package:anime_waifu/widgets/waifu_background.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/config/app_themes.dart';
 
 class QuoteOfDayPage extends StatefulWidget {
@@ -141,7 +143,7 @@ class _QuoteOfDayPageState extends State<QuoteOfDayPage>
         AffectionService.instance.addPoints(1);
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[QuoteOfDay] _fetchQuote failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[QuoteOfDay] _fetchQuote failed: $e');
       if (mounted) {
         final pick = _ztQuotes[DateTime.now().second % _ztQuotes.length];
         if (!mounted) return;

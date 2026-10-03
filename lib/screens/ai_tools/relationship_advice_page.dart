@@ -1,7 +1,9 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async' show unawaited;
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -9,7 +11,7 @@ import 'package:anime_waifu/utils/api_call.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class RelationshipAdvicePage extends StatefulWidget {
   const RelationshipAdvicePage({super.key});
@@ -84,7 +86,7 @@ class _RelationshipAdvicePageState extends State<RelationshipAdvicePage> with Si
         setState(() {});
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[RelationshipAdvice] _loadHistory failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[RelationshipAdvice] _loadHistory failed: $e');
     }
   }
 

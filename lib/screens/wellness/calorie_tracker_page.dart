@@ -1,12 +1,14 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:math';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 
 class CalorieTrackerPage extends StatefulWidget {
   const CalorieTrackerPage({super.key});
@@ -71,7 +73,7 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
           .where((f) => _isSameDay(f['date'], today))
           .toList();
     } catch (e) {
-      if (kDebugMode) debugPrint('[CalorieTracker] _loadFoods decode failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[CalorieTracker] _loadFoods decode failed: $e');
     }
     if (mounted) setState(() {});
   }
@@ -83,7 +85,7 @@ class _CalorieTrackerPageState extends State<CalorieTrackerPage>
     try {
       allFoods = (jsonDecode(all) as List).map((e) => Map<String, dynamic>.from(e)).toList();
     } catch (e) {
-      if (kDebugMode) debugPrint('[CalorieTracker] _saveFoods decode failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[CalorieTracker] _saveFoods decode failed: $e');
     }
     final today = DateTime.now();
     allFoods.removeWhere((f) => _isSameDay(f['date'], today));
