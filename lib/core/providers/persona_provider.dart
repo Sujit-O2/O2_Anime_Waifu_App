@@ -1,8 +1,9 @@
+import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/services/user_profile/user_profile_service.dart';
-import 'package:anime_waifu/services/prefs_cache.dart';
+
 import 'package:anime_waifu/utils/app_logger.dart';
 
 /// ─────────────────────────────────────────────────────────────────────────────

@@ -52,7 +52,7 @@ class LargeBlobStore {
       AppLogger.warn(
           'LargeBlobStore', 'open timed out, caller should use prefs fallback: $e');
       if (kDebugMode) {
-        debugPrint('[LargeBlobStore] open failed, caller should use prefs fallback: $e');
+        AppLogger.debug('Auto', '[LargeBlobStore] open failed, caller should use prefs fallback: $e');
       }
       _openFuture = null;
       return null;
@@ -60,7 +60,7 @@ class LargeBlobStore {
       AppLogger.warn(
           'LargeBlobStore', 'open failed, caller should use prefs fallback: $e');
       if (kDebugMode) {
-        debugPrint('[LargeBlobStore] open failed, caller should use prefs fallback: $e');
+        AppLogger.debug('Auto', '[LargeBlobStore] open failed, caller should use prefs fallback: $e');
       }
       _openFuture = null;
       return null;
@@ -104,13 +104,13 @@ class LargeBlobStore {
     } on TimeoutException catch (e) {
       AppLogger.warn('LargeBlobStore', 'read $key timed out: $e');
       if (kDebugMode) {
-        debugPrint('[LargeBlobStore] read $key failed: $e');
+        AppLogger.debug('Auto', '[LargeBlobStore] read $key failed: $e');
       }
       return null;
     } catch (e) {
       AppLogger.warn('LargeBlobStore', 'read $key failed: $e');
       if (kDebugMode) {
-        debugPrint('[LargeBlobStore] read $key failed: $e');
+        AppLogger.debug('Auto', '[LargeBlobStore] read $key failed: $e');
       }
       return null;
     }
@@ -152,12 +152,12 @@ class LargeBlobStore {
     } on TimeoutException catch (e) {
       AppLogger.warn('LargeBlobStore', 'delete $key timed out: $e');
       if (kDebugMode) {
-        debugPrint('[LargeBlobStore] delete $key failed: $e');
+        AppLogger.debug('Auto', '[LargeBlobStore] delete $key failed: $e');
       }
     } catch (e) {
       AppLogger.warn('LargeBlobStore', 'delete $key failed: $e');
       if (kDebugMode) {
-        debugPrint('[LargeBlobStore] delete $key failed: $e');
+        AppLogger.debug('Auto', '[LargeBlobStore] delete $key failed: $e');
       }
     }
   }
@@ -180,13 +180,13 @@ class LargeBlobStore {
     } on TimeoutException catch (e) {
       AppLogger.warn('LargeBlobStore', 'contains $key timed out: $e');
       if (kDebugMode) {
-        debugPrint('[LargeBlobStore] contains $key failed: $e');
+        AppLogger.debug('Auto', '[LargeBlobStore] contains $key failed: $e');
       }
       return false;
     } catch (e) {
       AppLogger.warn('LargeBlobStore', 'contains $key failed: $e');
       if (kDebugMode) {
-        debugPrint('[LargeBlobStore] contains $key failed: $e');
+        AppLogger.debug('Auto', '[LargeBlobStore] contains $key failed: $e');
       }
       return false;
     }
@@ -199,12 +199,12 @@ class LargeBlobStore {
     } on TimeoutException catch (e) {
       AppLogger.warn('LargeBlobStore', 'close timed out: $e');
       if (kDebugMode) {
-        debugPrint('[LargeBlobStore] close failed: $e');
+        AppLogger.debug('Auto', '[LargeBlobStore] close failed: $e');
       }
     } catch (e) {
       AppLogger.warn('LargeBlobStore', 'close failed: $e');
       if (kDebugMode) {
-        debugPrint('[LargeBlobStore] close failed: $e');
+        AppLogger.debug('Auto', '[LargeBlobStore] close failed: $e');
       }
     } finally {
       _db = null;

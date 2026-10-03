@@ -1,20 +1,30 @@
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'dart:async' as dart_async;
 import 'dart:async' show unawaited;
+import 'dart:io' show HandshakeException, HttpException, SocketException;
+import 'package:cloud_firestore/cloud_firestore.dart' show FirebaseException;
+import 'package:flutter/services.dart' show PlatformException;
 import '../utils/pii_sanitizer.dart';
+import 'error_messages.dart';
 import 'package:anime_waifu/utils/app_logger.dart';
 
-/// Error message constants
-class ErrorMessages {
-  static const String networkError =
-      'Network error. Please check your connection.';
-  static const String networkTimeout = 'Request timed out. Please try again.';
-  static const String unauthorized = 'Session expired. Please sign in again.';
-  static const String forbidden = 'Access denied.';
-  static const String notFound = 'Resource not found.';
-  static const String invalidInput = 'Invalid input provided.';
-  static const String databaseError = 'Database operation failed.';
-  static const String unexpectedError = 'An unexpected error occurred.';
+/// Re-exported so `import 'error_handler.dart'` keeps providing the message
+/// constants (backwards compatibility with existing call sites).
+export 'error_messages.dart';
+
+/// Internal discriminator used while mapping Firebase / platform error codes to
+/// concrete [AppException] subclasses. Keeps the code tables below declarative.
+enum _ExceptionKind {
+  forbidden,
+  unauthorized,
+  validation,
+  notFound,
+  network,
+  unavailable,
+  timeout,
+  rateLimit,
+  cancelled,
+  database,
 }
 
 /// Custom exception classes for the application
@@ -36,43 +46,105 @@ class AppException implements Exception {
 }
 
 class NetworkException extends AppException {
-  NetworkException({String? message})
-      : super(message: message ?? ErrorMessages.networkError);
+  NetworkException({
+    String? message,
+    super.code,
+    super.originalError,
+    super.stackTrace,
+  }) : super(message: message ?? ErrorMessages.networkError);
 }
 
 class TimeoutException extends AppException {
-  TimeoutException({String? message})
-      : super(message: message ?? ErrorMessages.networkTimeout);
+  TimeoutException({
+    String? message,
+    super.code,
+    super.originalError,
+    super.stackTrace,
+  }) : super(message: message ?? ErrorMessages.networkTimeout);
 }
 
 class UnauthorizedException extends AppException {
-  UnauthorizedException({String? message})
-      : super(message: message ?? ErrorMessages.unauthorized);
+  UnauthorizedException({
+    String? message,
+    super.code,
+    super.originalError,
+    super.stackTrace,
+  }) : super(message: message ?? ErrorMessages.unauthorized);
 }
 
 class ForbiddenException extends AppException {
-  ForbiddenException({String? message})
-      : super(message: message ?? ErrorMessages.forbidden);
+  ForbiddenException({
+    String? message,
+    super.code,
+    super.originalError,
+    super.stackTrace,
+  }) : super(message: message ?? ErrorMessages.forbidden);
 }
 
 class NotFoundException extends AppException {
-  NotFoundException({String? message})
-      : super(message: message ?? ErrorMessages.notFound);
+  NotFoundException({
+    String? message,
+    super.code,
+    super.originalError,
+    super.stackTrace,
+  }) : super(message: message ?? ErrorMessages.notFound);
 }
 
 class ValidationException extends AppException {
-  ValidationException({String? message})
-      : super(message: message ?? ErrorMessages.invalidInput);
+  ValidationException({
+    String? message,
+    super.code,
+    super.originalError,
+    super.stackTrace,
+  }) : super(message: message ?? ErrorMessages.invalidInput);
 }
 
 class DatabaseException extends AppException {
-  DatabaseException({String? message})
-      : super(message: message ?? ErrorMessages.databaseError);
+  DatabaseException({
+    String? message,
+    super.code,
+    super.originalError,
+    super.stackTrace,
+  }) : super(message: message ?? ErrorMessages.databaseError);
 }
 
 class CacheException extends AppException {
-  CacheException({String? message})
-      : super(message: message ?? 'Cache operation failed');
+  CacheException({
+    String? message,
+    super.code,
+    super.originalError,
+    super.stackTrace,
+  }) : super(message: message ?? ErrorMessages.cacheError);
+}
+
+/// The backend reported itself as temporarily unavailable (transient failure).
+class ServiceUnavailableException extends AppException {
+  ServiceUnavailableException({
+    String? message,
+    super.code,
+    super.originalError,
+    super.stackTrace,
+  }) : super(message: message ?? ErrorMessages.serviceUnavailable);
+}
+
+/// The caller exceeded a quota / rate limit (quota-exceeded, too-many-requests).
+class RateLimitException extends AppException {
+  RateLimitException({
+    String? message,
+    super.code,
+    super.originalError,
+    super.stackTrace,
+  }) : super(message: message ?? ErrorMessages.tooManyRequests);
+}
+
+/// The operation was cancelled or aborted before completing.
+class CancelledException extends AppException {
+  CancelledException({
+    String? message,
+    super.code,
+    super.originalError,
+    super.stackTrace,
+  }) : super(message: message ?? ErrorMessages.cancelled);
 }
 
 /// Central error handler for the application
@@ -85,29 +157,233 @@ class ErrorHandler {
 
   ErrorHandler._internal();
 
-  /// Handle network exceptions
+  /// Build the concrete exception for a resolved (message, kind) mapping while
+  /// keeping the originating error code / error / stack trace attached.
+  static AppException _buildAppException(
+    _ExceptionKind kind,
+    String message,
+    String? code,
+    Object? originalError,
+    StackTrace? stackTrace,
+  ) {
+    return switch (kind) {
+      _ExceptionKind.forbidden => ForbiddenException(
+          message: message,
+          code: code,
+          originalError: originalError,
+          stackTrace: stackTrace,
+        ),
+      _ExceptionKind.unauthorized => UnauthorizedException(
+          message: message,
+          code: code,
+          originalError: originalError,
+          stackTrace: stackTrace,
+        ),
+      _ExceptionKind.validation => ValidationException(
+          message: message,
+          code: code,
+          originalError: originalError,
+          stackTrace: stackTrace,
+        ),
+      _ExceptionKind.notFound => NotFoundException(
+          message: message,
+          code: code,
+          originalError: originalError,
+          stackTrace: stackTrace,
+        ),
+      _ExceptionKind.network => NetworkException(
+          message: message,
+          code: code,
+          originalError: originalError,
+          stackTrace: stackTrace,
+        ),
+      _ExceptionKind.unavailable => ServiceUnavailableException(
+          message: message,
+          code: code,
+          originalError: originalError,
+          stackTrace: stackTrace,
+        ),
+      _ExceptionKind.timeout => TimeoutException(
+          message: message,
+          code: code,
+          originalError: originalError,
+          stackTrace: stackTrace,
+        ),
+      _ExceptionKind.rateLimit => RateLimitException(
+          message: message,
+          code: code,
+          originalError: originalError,
+          stackTrace: stackTrace,
+        ),
+      _ExceptionKind.cancelled => CancelledException(
+          message: message,
+          code: code,
+          originalError: originalError,
+          stackTrace: stackTrace,
+        ),
+      _ExceptionKind.database => DatabaseException(
+          message: message,
+          code: code,
+          originalError: originalError,
+          stackTrace: stackTrace,
+        ),
+    };
+  }
+
+  /// Handle network exceptions.
+  ///
+  /// [SocketException] and [HandshakeException] are matched by type (never by
+  /// message text) so TLS/certificate failures are reported separately from a
+  /// plain connectivity loss.
   static AppException handleNetworkException(
       dynamic error, StackTrace? stackTrace) {
-    if (error is dart_async.TimeoutException) {
-      return TimeoutException(message: error.message ?? 'Request timed out');
-    } else if (error is TimeoutException) {
-      return TimeoutException();
-    } else if (error is NetworkException) {
+    if (error is AppException) {
       return error;
+    } else if (error is dart_async.TimeoutException) {
+      return TimeoutException(
+        message: error.message ?? ErrorMessages.requestTimedOut,
+        originalError: error,
+        stackTrace: stackTrace,
+      );
+    } else if (error is HandshakeException) {
+      // HandshakeException extends TlsException extends IOException, so it has
+      // to be checked before SocketException.
+      return NetworkException(
+        message: ErrorMessages.handshakeError,
+        originalError: error,
+        stackTrace: stackTrace,
+      );
+    } else if (error is SocketException) {
+      return NetworkException(
+        message: ErrorMessages.socketError,
+        originalError: error,
+        stackTrace: stackTrace,
+      );
+    } else if (error is HttpException) {
+      return NetworkException(
+        message: ErrorMessages.socketError,
+        originalError: error,
+        stackTrace: stackTrace,
+      );
     }
     final appException = AppException(
       message: error.toString(),
       originalError: error,
       stackTrace: stackTrace,
     );
-    return NetworkException(message: getUserMessage(appException));
+    return NetworkException(
+      message: getUserMessage(appException),
+      originalError: error,
+      stackTrace: stackTrace,
+    );
   }
 
-  /// Handle Firebase exceptions
+  /// Handle Firebase exceptions using the typed [FirebaseException] contract
+  /// (`error.code`) instead of brittle string matching.
   static AppException handleFirebaseException(
       dynamic error, StackTrace? stackTrace) {
-    final errorString = error.toString();
+    if (error is AppException) {
+      return error;
+    }
+    if (error is FirebaseException) {
+      return _fromFirebaseCode(error.code, error.message, error, stackTrace);
+    }
 
+    // Non-Firebase errors carry no typed code, so a conservative substring
+    // fallback over the known platform codes is the only option left.
+    final errorString = error.toString();
+    return _fromErrorText(errorString) ??
+        DatabaseException(
+          message: errorString,
+          originalError: error,
+          stackTrace: stackTrace,
+        );
+  }
+
+  /// Map a Firebase platform error code to an application-level exception.
+  static AppException _fromFirebaseCode(
+    String code,
+    String? firebaseMessage,
+    Object? originalError,
+    StackTrace? stackTrace,
+  ) {
+    final (String, _ExceptionKind)? mapping = switch (code) {
+      // ---- cloud_firestore / google.rpc codes ----
+      'permission-denied' =>
+        (ErrorMessages.permissionDenied, _ExceptionKind.forbidden),
+      'unauthenticated' =>
+        (ErrorMessages.signInRequired, _ExceptionKind.unauthorized),
+      'not-found' => (ErrorMessages.notFound, _ExceptionKind.notFound),
+      'invalid-argument' || 'out-of-range' =>
+        (ErrorMessages.invalidInput, _ExceptionKind.validation),
+      'already-exists' =>
+        (ErrorMessages.alreadyExists, _ExceptionKind.validation),
+      'failed-precondition' =>
+        (ErrorMessages.failedPrecondition, _ExceptionKind.validation),
+      'unavailable' =>
+        (ErrorMessages.serviceUnavailable, _ExceptionKind.unavailable),
+      'deadline-exceeded' =>
+        (ErrorMessages.deadlineExceeded, _ExceptionKind.timeout),
+      'resource-exhausted' || 'quota-exceeded' || 'too-many-requests' =>
+        (ErrorMessages.tooManyRequests, _ExceptionKind.rateLimit),
+      'network-request-failed' =>
+        (ErrorMessages.networkRequestFailed, _ExceptionKind.network),
+      'cancelled' => (ErrorMessages.cancelled, _ExceptionKind.cancelled),
+      'aborted' => (ErrorMessages.aborted, _ExceptionKind.cancelled),
+      'data-loss' => (ErrorMessages.dataLoss, _ExceptionKind.database),
+      'internal' => (ErrorMessages.internalError, _ExceptionKind.database),
+      'unimplemented' => (ErrorMessages.notSupported, _ExceptionKind.database),
+      'unknown' => (ErrorMessages.databaseError, _ExceptionKind.database),
+      // ---- firebase_auth codes ----
+      'user-not-found' =>
+        (ErrorMessages.userNotFound, _ExceptionKind.notFound),
+      'invalid-credential' ||
+      'invalid-login-credentials' ||
+      'wrong-password' ||
+      'wrong-email' =>
+        (ErrorMessages.invalidCredential, _ExceptionKind.unauthorized),
+      'user-disabled' =>
+        (ErrorMessages.accountDisabled, _ExceptionKind.forbidden),
+      'session-expired' || 'requires-recent-login' =>
+        (ErrorMessages.unauthorized, _ExceptionKind.unauthorized),
+      'invalid-email' || 'weak-password' ||
+      'invalid-verification-code' ||
+      'invalid-verification-id' ||
+      'invalid-phone-number' =>
+        (ErrorMessages.invalidInput, _ExceptionKind.validation),
+      'email-already-in-use' ||
+      'account-exists-with-different-credential' ||
+      'credential-already-in-use' =>
+        (ErrorMessages.alreadyExists, _ExceptionKind.validation),
+      'operation-not-allowed' || 'popup-blocked' =>
+        (ErrorMessages.permissionDenied, _ExceptionKind.forbidden),
+      'popup-closed-by-user' ||
+      'cancelled-popup-request' ||
+      'user-cancelled' =>
+        (ErrorMessages.cancelled, _ExceptionKind.cancelled),
+      _ => null,
+    };
+
+    final resolved = mapping;
+    if (resolved != null) {
+      final (String message, _ExceptionKind kind) = resolved;
+      return _buildAppException(kind, message, code, originalError, stackTrace);
+    }
+
+    // Unknown code: surface the Firebase detail when it carries one.
+    final detail = (firebaseMessage == null || firebaseMessage.trim().isEmpty)
+        ? ErrorMessages.databaseError
+        : firebaseMessage.trim();
+    return DatabaseException(
+      message: detail,
+      code: code,
+      originalError: originalError,
+      stackTrace: stackTrace,
+    );
+  }
+
+  /// Last-resort substring mapping for errors that expose no typed code.
+  static AppException? _fromErrorText(String errorString) {
     if (errorString.contains('permission-denied')) {
       return UnauthorizedException();
     } else if (errorString.contains('not-found')) {
@@ -116,9 +392,88 @@ class ErrorHandler {
       return UnauthorizedException();
     } else if (errorString.contains('invalid-argument')) {
       return ValidationException();
+    } else if (errorString.contains('unavailable')) {
+      return ServiceUnavailableException();
+    } else if (errorString.contains('deadline-exceeded')) {
+      return TimeoutException();
+    } else if (errorString.contains('resource-exhausted')) {
+      return RateLimitException();
+    } else if (errorString.contains('already-exists')) {
+      return ValidationException();
+    } else if (errorString.contains('failed-precondition')) {
+      return ValidationException();
+    }
+    return null;
+  }
+
+  /// Handle platform-channel exceptions (plugin channels, permission_handler,
+  /// file/media pickers, speech engines, ...) by their `code` / `message`.
+  static AppException handlePlatformException(
+    PlatformException error, [
+    StackTrace? stackTrace,
+  ]) {
+    final String normalized = error.code.toLowerCase().replaceAll('-', '_');
+    final platformMessage = error.message;
+
+    final (String, _ExceptionKind)? mapping = switch (normalized) {
+      'permission_denied' ||
+      'error_permission_denied' ||
+      'access_denied' =>
+        (ErrorMessages.permissionDenied, _ExceptionKind.forbidden),
+      'unauthenticated' || 'unauthorized' =>
+        (ErrorMessages.signInRequired, _ExceptionKind.unauthorized),
+      'not_found' || 'file_not_found' =>
+        (ErrorMessages.notFound, _ExceptionKind.notFound),
+      'invalid_argument' || 'invalid_parameters' || 'bad_request' =>
+        (ErrorMessages.invalidInput, _ExceptionKind.validation),
+      'already_exists' =>
+        (ErrorMessages.alreadyExists, _ExceptionKind.validation),
+      'failed_precondition' || 'error_not_allowed' =>
+        (ErrorMessages.failedPrecondition, _ExceptionKind.validation),
+      'deadline_exceeded' || 'request_timeout' || 'timeout' =>
+        (ErrorMessages.deadlineExceeded, _ExceptionKind.timeout),
+      'unavailable' || 'service_unavailable' ||
+      'network_error' || 'io_error' =>
+        (ErrorMessages.serviceUnavailable, _ExceptionKind.unavailable),
+      'resource_exhausted' || 'quota_exceeded' ||
+      'too_many_requests' =>
+        (ErrorMessages.tooManyRequests, _ExceptionKind.rateLimit),
+      'cancelled' || 'canceled' || 'user_cancelled' =>
+        (ErrorMessages.cancelled, _ExceptionKind.cancelled),
+      'aborted' => (ErrorMessages.aborted, _ExceptionKind.cancelled),
+      'internal' || 'internal_error' =>
+        (ErrorMessages.internalError, _ExceptionKind.database),
+      _ => null,
+    };
+
+    if (mapping != null) {
+      final (String message, _ExceptionKind kind) = mapping;
+      return _buildAppException(kind, message, error.code, error, stackTrace);
     }
 
-    return DatabaseException(message: errorString);
+    // permission_handler and friends use many plugin-specific codes; any
+    // `*_denied` / `*_not_granted` code still means "forbidden".
+    if (normalized.endsWith('_denied') ||
+        normalized.endsWith('_not_granted') ||
+        normalized.endsWith('_not_available')) {
+      return _buildAppException(
+        _ExceptionKind.forbidden,
+        ErrorMessages.permissionDenied,
+        error.code,
+        error,
+        stackTrace,
+      );
+    }
+
+    final detail = (platformMessage == null || platformMessage.trim().isEmpty)
+        ? ErrorMessages.unexpectedError
+        : platformMessage.trim();
+    return AppException(
+      message: detail,
+      code: error.code,
+      originalError: error,
+      stackTrace: stackTrace,
+    );
   }
 
   /// Handle validation errors
@@ -134,6 +489,18 @@ class ErrorHandler {
   }) {
     if (error is AppException) {
       return error;
+    }
+
+    if (error is PlatformException) {
+      return handlePlatformException(error, stackTrace);
+    }
+
+    if (error is SocketException || error is HttpException) {
+      return handleNetworkException(error, stackTrace);
+    }
+
+    if (error is dart_async.TimeoutException) {
+      return handleNetworkException(error, stackTrace);
     }
 
     final message = customMessage ?? error.toString();
@@ -164,7 +531,10 @@ class ErrorHandler {
       NotFoundException() => ErrorMessages.notFound,
       ValidationException() => exception.message,
       DatabaseException() => ErrorMessages.databaseError,
-      CacheException() => 'Cache operation failed',
+      CacheException() => ErrorMessages.cacheError,
+      ServiceUnavailableException() => ErrorMessages.serviceUnavailable,
+      RateLimitException() => ErrorMessages.tooManyRequests,
+      CancelledException() => ErrorMessages.cancelled,
       _ => exception.message.isEmpty
           ? ErrorMessages.unexpectedError
           : exception.message,
@@ -237,31 +607,43 @@ sealed class Result<T> {
     }
   }
 
-  /// Map the result to another type
+  /// Map the result to another type. A success that cannot be mapped is a
+  /// failure, so the stack trace is logged immediately at the conversion site.
   Result<R> map<R>(R Function(T) mapper) {
     if (this is Success<T>) {
       try {
         return Result.success(mapper((this as Success<T>).data));
       } catch (e, stackTrace) {
-        return Result.failure(
-          ErrorHandler.handleException(e, stackTrace),
+        final exception = ErrorHandler.handleException(e, stackTrace);
+        AppLogger.error(
+          'Result.map',
+          'Success to Failure conversion failed: ${exception.message}',
+          e,
+          stackTrace,
         );
+        return Result.failure(exception);
       }
     }
     final f = this as Failure<T>;
     return Result.failure(f.error);
   }
 
-  /// Bind the result to another operation
+  /// Bind the result to another operation. A success that throws is converted
+  /// into a failure with the stack trace logged immediately.
   Future<Result<R>> asyncMap<R>(Future<R> Function(T) mapper) async {
     if (this is Success<T>) {
       try {
         final result = await mapper((this as Success<T>).data);
         return Result.success(result);
       } catch (e, stackTrace) {
-        return Result.failure(
-          ErrorHandler.handleException(e, stackTrace),
+        final exception = ErrorHandler.handleException(e, stackTrace);
+        AppLogger.error(
+          'Result.asyncMap',
+          'Success to Failure conversion failed: ${exception.message}',
+          e,
+          stackTrace,
         );
+        return Result.failure(exception);
       }
     }
     final f = this as Failure<T>;
@@ -270,7 +652,7 @@ sealed class Result<T> {
 
   /// Get error message or null
   String? getErrorMessage() =>
-      isSuccess ? null : (error != null ? ErrorHandler.getUserMessage(error!) : 'An unexpected error occurred');
+      isSuccess ? null : (error != null ? ErrorHandler.getUserMessage(error!) : ErrorMessages.unexpectedError);
 }
 
 /// Success holds [data]. Use [Result.success] factory.

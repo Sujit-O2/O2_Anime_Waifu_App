@@ -31,15 +31,36 @@ class CustomPersona {
     };
   }
 
+  CustomPersona copyWith({
+    String? id,
+    String? name,
+    String? gender,
+    String? relationship,
+    List<String>? traits,
+    String? backstory,
+    String? avatarPath,
+  }) =>
+      CustomPersona(
+        id: id ?? this.id,
+        name: name ?? this.name,
+        gender: gender ?? this.gender,
+        relationship: relationship ?? this.relationship,
+        traits: traits != null ? List<String>.unmodifiable(traits) : this.traits,
+        backstory: backstory ?? this.backstory,
+        avatarPath: avatarPath ?? this.avatarPath,
+      );
+
   factory CustomPersona.fromMap(Map<String, dynamic> map) {
     return CustomPersona(
-      id: map['id'] ?? '',
-      name: map['name'] ?? '',
-      gender: map['gender'] ?? '',
-      relationship: map['relationship'] ?? '',
-      traits: List<String>.from(map['traits'] ?? []),
-      backstory: map['backstory'] ?? '',
-      avatarPath: map['avatarPath'],
+      id: (map['id'] ?? '').toString().trim(),
+      name: (map['name'] ?? 'Custom Waifu').toString().trim(),
+      gender: (map['gender'] ?? 'Female').toString().trim(),
+      relationship: (map['relationship'] ?? 'Companion').toString().trim(),
+      traits: List<String>.unmodifiable(
+        (map['traits'] as List?)?.map((e) => e.toString()) ?? const [],
+      ),
+      backstory: (map['backstory'] ?? '').toString().trim(),
+      avatarPath: map['avatarPath'] as String?,
     );
   }
 

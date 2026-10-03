@@ -34,16 +34,43 @@ class AnimeItem {
         'genres': genres,
       };
 
-  factory AnimeItem.fromJson(Map<String, dynamic> map) => AnimeItem(
-        id: (map['id'] ?? '').toString(),
-        title: (map['title'] ?? '').toString(),
-        description: (map['description'] ?? '').toString(),
-        coverUrl: (map['coverUrl'] ?? '').toString(),
-        status: (map['status'] ?? 'Unknown').toString(),
-        totalEpisodes: (map['totalEpisodes'] as num?)?.toInt() ?? 0,
-        score: (map['score'] as num?)?.toDouble() ?? 0.0,
-        genres: (map['genres'] as List?)?.map((e) => e.toString()).toList() ?? const [],
+  AnimeItem copyWith({
+    String? id,
+    String? title,
+    String? description,
+    String? coverUrl,
+    String? status,
+    int? totalEpisodes,
+    double? score,
+    List<String>? genres,
+  }) =>
+      AnimeItem(
+        id: id ?? this.id,
+        title: title ?? this.title,
+        description: description ?? this.description,
+        coverUrl: coverUrl ?? this.coverUrl,
+        status: status ?? this.status,
+        totalEpisodes: totalEpisodes ?? this.totalEpisodes,
+        score: score ?? this.score,
+        genres: genres != null ? List<String>.unmodifiable(genres) : this.genres,
       );
+
+  factory AnimeItem.fromJson(Map<String, dynamic> map) {
+    final rawScore = (map['score'] as num?)?.toDouble() ?? 0.0;
+    final rawEpisodes = (map['totalEpisodes'] as num?)?.toInt() ?? 0;
+    return AnimeItem(
+      id: (map['id'] ?? '').toString(),
+      title: (map['title'] ?? '').toString(),
+      description: (map['description'] ?? '').toString(),
+      coverUrl: (map['coverUrl'] ?? '').toString(),
+      status: (map['status'] ?? 'Unknown').toString(),
+      totalEpisodes: rawEpisodes < 0 ? 0 : rawEpisodes,
+      score: rawScore.clamp(0.0, 10.0),
+      genres: List<String>.unmodifiable(
+        (map['genres'] as List?)?.map((e) => e.toString()) ?? const [],
+      ),
+    );
+  }
 }
 
 class AnimeEpisode {
@@ -66,12 +93,28 @@ class AnimeEpisode {
         'isFiller': isFiller,
       };
 
-  factory AnimeEpisode.fromJson(Map<String, dynamic> map) => AnimeEpisode(
-        id: (map['id'] ?? '').toString(),
-        number: (map['number'] as num?)?.toInt() ?? 0,
-        title: (map['title'] ?? '').toString(),
-        isFiller: (map['isFiller'] as bool?) ?? false,
+  AnimeEpisode copyWith({
+    String? id,
+    int? number,
+    String? title,
+    bool? isFiller,
+  }) =>
+      AnimeEpisode(
+        id: id ?? this.id,
+        number: number ?? this.number,
+        title: title ?? this.title,
+        isFiller: isFiller ?? this.isFiller,
       );
+
+  factory AnimeEpisode.fromJson(Map<String, dynamic> map) {
+    final rawNumber = (map['number'] as num?)?.toInt() ?? 0;
+    return AnimeEpisode(
+      id: (map['id'] ?? '').toString(),
+      number: rawNumber < 0 ? 0 : rawNumber,
+      title: (map['title'] ?? '').toString(),
+      isFiller: (map['isFiller'] as bool?) ?? false,
+    );
+  }
 }
 
 class AnimeVideoSource {
@@ -93,6 +136,19 @@ class AnimeVideoSource {
         'isM3U8': isM3U8,
         if (headers != null) 'headers': headers,
       };
+
+  AnimeVideoSource copyWith({
+    String? url,
+    String? quality,
+    bool? isM3U8,
+    Map<String, String>? headers,
+  }) =>
+      AnimeVideoSource(
+        url: url ?? this.url,
+        quality: quality ?? this.quality,
+        isM3U8: isM3U8 ?? this.isM3U8,
+        headers: headers ?? this.headers,
+      );
 
   factory AnimeVideoSource.fromJson(Map<String, dynamic> map) => AnimeVideoSource(
         url: (map['url'] ?? '').toString(),

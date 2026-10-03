@@ -15,6 +15,9 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class TtsService {
+  // Pre-compiled RegExp to strip markdown asterisk emphasis on every speak() call (C10/G7).
+  static final _reMarkdownAsterisks = RegExp(r'\*.*?\*');
+
   final AudioPlayer _player = AudioPlayer();
   final FlutterTts _flutterTts = FlutterTts();
   StreamSubscription<dynamic>? _playerCompleteSub;
@@ -203,7 +206,7 @@ class TtsService {
 
   /// Speak text (API call + play)
   Future<void> speak(String text) async {
-    final cleanText = text.replaceAll(RegExp(r'\*.*?\*'), '').trim();
+    final cleanText = text.replaceAll(_reMarkdownAsterisks, '').trim();
     if (cleanText.isEmpty) {
       AppLogger.warn('TTS', 'Empty text provided');
       return;

@@ -6,6 +6,8 @@ class ChatMessage {
   /// message creation (and again in [fromJson]) — `const Uuid()` allocates a
   /// fresh RNG each call, which is wasteful at high message volume.
   static const Uuid _uuid = Uuid();
+  // Pre-compiled RegExp for sanitize() — called on every message (C10).
+  static final _reControlChars = RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F]');
 
   /// Unique ID for deletion/selection tracking
   final String id;
@@ -168,7 +170,7 @@ class ChatMessage {
   static String sanitize(String input, {int maxLength = 10000}) {
     if (input.isEmpty) return input;
     // Remove control characters except newlines and tabs
-    var clean = input.replaceAll(RegExp(r'[\x00-\x08\x0B\x0C\x0E-\x1F]'), '');
+    var clean = input.replaceAll(_reControlChars, '');
     // Limit length
     if (clean.length > maxLength) {
       clean = clean.substring(0, maxLength);
