@@ -147,7 +147,7 @@ class SemanticMemoryService {
     WaifuMood currentMood = WaifuMood.happy,
   }) async {
     try {
-      final allMemories = awaitEmotionalMemoryService.instance.getAllMemories();
+      final allMemories = await EmotionalMemoryService.instance.getAllMemories();
       if (allMemories.isEmpty) return '';
 
       // Build context string for scoring
@@ -353,7 +353,7 @@ class SemanticMemoryService {
         if (sm.score >= 20 && !sm.memory.pinned) {
           final newImportance = (sm.memory.importance + 0.03).clamp(0.0, 1.0);
           if (newImportance > sm.memory.importance) {
-            awaitEmotionalMemoryService.instance.setImportance(
+            await EmotionalMemoryService.instance.setImportance(
               sm.memory.id,
               newImportance,
             );
@@ -370,7 +370,7 @@ class SemanticMemoryService {
   /// Call this periodically (e.g., once per day) — not every message.
   Future<void> consolidateMemories() async {
     try {
-      final memories = awaitEmotionalMemoryService.instance.getAllMemories();
+      final memories = await EmotionalMemoryService.instance.getAllMemories();
       if (memories.length < 5) return;
 
       final seen = <String>[];
@@ -403,7 +403,7 @@ class SemanticMemoryService {
 
       // Delete duplicates (max 10 per run to avoid Firestore rate limits)
       for (final id in toDelete.take(10)) {
-        awaitEmotionalMemoryService.instance.forgetMemory(id);
+        await EmotionalMemoryService.instance.forgetMemory(id);
       }
     } catch (e, st) {
       if (kDebugMode) AppLogger.debug('Auto', '[SemanticMemory] _reinforceRecalledMemories failed: $e');
@@ -414,7 +414,7 @@ class SemanticMemoryService {
   /// Returns topic frequency map from all memories — what does she remember most?
   Future<Map<String, int>> getMemoryTopicFrequency() async {
     try {
-      final memories = awaitEmotionalMemoryService.instance.getAllMemories();
+      final memories = await EmotionalMemoryService.instance.getAllMemories();
       final freq = <String, int>{};
       for (final m in memories) {
         for (final t in extractTopics(m.text)) {

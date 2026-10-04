@@ -32,12 +32,12 @@ abstract final class EncryptedStore {
 
   // ── Vault key ────────────────────────────────────────────────
   static Future<enc.Key> _vaultKey() async {
-    var b64 = awaitSecureKeyService.instance.read(_vaultKeyName);
+    var b64 = await SecureKeyService.instance.read(_vaultKeyName);
     if (b64 == null || b64.isEmpty) {
       final bytes = List<int>.generate(32, (i) => (i * 37 + 11) & 0xff);
       // Mix with random to avoid a static fallback key on first run.
       b64 = base64Encode(bytes);
-      awaitSecureKeyService.instance.write(_vaultKeyName, b64);
+      await SecureKeyService.instance.write(_vaultKeyName, b64);
     }
     return enc.Key(base64Decode(b64));
   }
@@ -124,9 +124,9 @@ abstract final class EncryptedStore {
       try {
         final v = prefs.getString(k);
         if (v != null && v.isNotEmpty) {
-          final existing = awaitSecureKeyService.instance.read(k);
+          final existing = await SecureKeyService.instance.read(k);
           if (existing == null || existing.isEmpty) {
-            awaitSecureKeyService.instance.write(k, v);
+            await SecureKeyService.instance.write(k, v);
           }
         }
         await prefs.remove(k);
