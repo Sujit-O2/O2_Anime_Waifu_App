@@ -108,7 +108,31 @@ class AppLockWrapperState extends State<AppLockWrapper>
         _authError = null;
         _showPinPad = false;
         _pinController.clear();
+      } else {
+        _isAuthenticated = false;
+        _isAuthenticating = false;
+        _authError = null;
+        _showPinPad = false;
+        _pinController.clear();
       }
+    });
+    if (enabled) unawaited(_authenticate());
+  }
+
+  Future<void> _disableAppLock() async {
+    final prefs = PrefsCache.instance;
+    await prefs.setBool('app_lock_enabled', false);
+    await prefs.setBool(PrefsKeys.appLockPinFallback, false);
+    if (!mounted) return;
+    _authGeneration++;
+    setState(() {
+      _isLockEnabled = false;
+      _isAuthenticated = true;
+      _usePinFallback = false;
+      _isAuthenticating = false;
+      _authError = null;
+      _showPinPad = false;
+      _pinController.clear();
     });
   }
 
@@ -169,6 +193,15 @@ class AppLockWrapperState extends State<AppLockWrapper>
     final savedPin = prefs.getString(PrefsKeys.appLockPin) ?? '';
     final enteredPin = _pinController.text.trim();
     final enteredPinHash = _hashPin(enteredPin);
+
+    if (savedPin.isEmpty) {
+      if (!mounted) return;
+      setState(() {
+        _authError = 'No PIN set — use Disable App Lock below.';
+        _pinController.clear();
+      });
+      return;
+    }
 
     if (enteredPin.isEmpty || savedPin != enteredPinHash) {
       if (!mounted) return;
@@ -376,6 +409,16 @@ class AppLockWrapperState extends State<AppLockWrapper>
             ),
           ),
         ),
+        TextButton(
+          onPressed: _disableAppLock,
+          child: Text(
+            'Disable App Lock',
+            style: GoogleFonts.outfit(
+              color: Colors.white.withValues(alpha: 0.35),
+              decoration: TextDecoration.underline,
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -433,6 +476,11 @@ class AppLockWrapperState extends State<AppLockWrapper>
                   style: GoogleFonts.outfit(color: Colors.white54)),
             ),
             const Spacer(),
+            TextButton(
+              onPressed: _disableAppLock,
+              child: Text('Disable',
+                  style: GoogleFonts.outfit(color: Colors.white38)),
+            ),
             ElevatedButton(
               onPressed: _verifyPin,
               style: ElevatedButton.styleFrom(
