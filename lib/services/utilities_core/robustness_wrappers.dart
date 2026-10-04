@@ -1,8 +1,9 @@
 import 'package:anime_waifu/models/anime_models.dart';
+import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/models/manga_models.dart';
 import 'package:anime_waifu/services/anime_providers/anime_provider.dart';
 import 'package:anime_waifu/services/manga_providers/manga_provider.dart';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 
 /// Wraps two Anime providers to create a highly fault-tolerant engine.
 /// It attempts to fetch data from the [primary] provider first.
@@ -22,7 +23,7 @@ class RobustAnimeWrapper implements AnimeProvider {
       final res = await primary.searchAnime(title, limit: limit);
       if (res.isNotEmpty) return res;
     } catch (e) {
-      if (kDebugMode) debugPrint('[RobustAnime] ${primary.name}.searchAnime failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[RobustAnime] ${primary.name}.searchAnime failed: $e');
     }
     return secondary.searchAnime(title, limit: limit);
   }
@@ -33,7 +34,7 @@ class RobustAnimeWrapper implements AnimeProvider {
       final res = await primary.getTrending(limit: limit);
       if (res.isNotEmpty) return res;
     } catch (e) {
-      if (kDebugMode) debugPrint('[RobustAnime] ${primary.name}.getTrending failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[RobustAnime] ${primary.name}.getTrending failed: $e');
     }
     return secondary.getTrending(limit: limit);
   }
@@ -44,7 +45,7 @@ class RobustAnimeWrapper implements AnimeProvider {
       final res = await primary.getPopular(limit: limit);
       if (res.isNotEmpty) return res;
     } catch (e) {
-      if (kDebugMode) debugPrint('[RobustAnime] ${primary.name}.getPopular failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[RobustAnime] ${primary.name}.getPopular failed: $e');
     }
     return secondary.getPopular(limit: limit);
   }
@@ -55,7 +56,7 @@ class RobustAnimeWrapper implements AnimeProvider {
       final res = await primary.getEpisodes(animeId);
       if (res.isNotEmpty) return res;
     } catch (e) {
-      if (kDebugMode) debugPrint('[RobustAnime] ${primary.name}.getEpisodes failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[RobustAnime] ${primary.name}.getEpisodes failed: $e');
     }
     return secondary.getEpisodes(animeId);
   }
@@ -66,7 +67,7 @@ class RobustAnimeWrapper implements AnimeProvider {
       final res = await primary.getVideoSources(episodeId);
       if (res.isNotEmpty) return res;
     } catch (e) {
-      if (kDebugMode) debugPrint('[RobustAnime] ${primary.name}.getVideoSources failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[RobustAnime] ${primary.name}.getVideoSources failed: $e');
     }
     return secondary.getVideoSources(episodeId);
   }
@@ -88,7 +89,7 @@ class RobustMangaWrapper implements MangaProvider {
       final res = await primary.searchManga(title, limit: limit);
       if (res.isNotEmpty) return res;
     } catch (e) {
-      if (kDebugMode) debugPrint('[RobustManga] ${primary.name}.searchManga failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[RobustManga] ${primary.name}.searchManga failed: $e');
     }
     return secondary.searchManga(title, limit: limit);
   }
@@ -99,7 +100,7 @@ class RobustMangaWrapper implements MangaProvider {
       final res = await primary.getTrending(limit: limit, offset: offset);
       if (res.isNotEmpty) return res;
     } catch (e) {
-      if (kDebugMode) debugPrint('[RobustManga] ${primary.name}.getTrending failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[RobustManga] ${primary.name}.getTrending failed: $e');
     }
     return secondary.getTrending(limit: limit, offset: offset);
   }
@@ -110,7 +111,7 @@ class RobustMangaWrapper implements MangaProvider {
       final res = await primary.getByTag(tagId, limit: limit, offset: offset);
       if (res.isNotEmpty) return res;
     } catch (e) {
-      if (kDebugMode) debugPrint('[RobustManga] ${primary.name}.getByTag failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[RobustManga] ${primary.name}.getByTag failed: $e');
     }
     return secondary.getByTag(tagId, limit: limit, offset: offset);
   }
@@ -121,7 +122,7 @@ class RobustMangaWrapper implements MangaProvider {
       final res = await primary.getChapters(mangaId, lang: lang, limit: limit, offset: offset);
       if (res.isNotEmpty) return res;
     } catch (e) {
-      if (kDebugMode) debugPrint('[RobustManga] ${primary.name}.getChapters failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[RobustManga] ${primary.name}.getChapters failed: $e');
     }
     return secondary.getChapters(mangaId, lang: lang, limit: limit, offset: offset);
   }
@@ -132,7 +133,7 @@ class RobustMangaWrapper implements MangaProvider {
       final res = await primary.getChapterPages(chapterId, dataSaver: dataSaver);
       if (res != null && res.pageUrls.isNotEmpty) return res;
     } catch (e) {
-      if (kDebugMode) debugPrint('[RobustManga] ${primary.name}.getChapterPages failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[RobustManga] ${primary.name}.getChapterPages failed: $e');
     }
     return secondary.getChapterPages(chapterId, dataSaver: dataSaver);
   }
@@ -143,7 +144,7 @@ class RobustMangaWrapper implements MangaProvider {
       final res = await primary.getTags();
       if (res.isNotEmpty) return res;
     } catch (e) {
-      if (kDebugMode) debugPrint('[RobustManga] ${primary.name}.getTags failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[RobustManga] ${primary.name}.getTags failed: $e');
     }
     return secondary.getTags();
   }

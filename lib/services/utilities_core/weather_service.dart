@@ -1,6 +1,7 @@
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
@@ -34,7 +35,7 @@ class WeatherService {
     try {
       position = await _getCurrentPosition();
     } catch (e) {
-      if (kDebugMode) debugPrint('WeatherService GPS error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'WeatherService GPS error: $e');
     }
 
     // Try OpenWeatherMap if key exists
@@ -108,7 +109,7 @@ class WeatherService {
         return _parseOpenWeather(jsonDecode(res.body) as Map<String, dynamic>);
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('WeatherService coord fetch error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'WeatherService coord fetch error: $e');
     }
     return null;
   }
@@ -124,7 +125,7 @@ class WeatherService {
         return _parseOpenWeather(jsonDecode(res.body) as Map<String, dynamic>);
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('WeatherService city fetch error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'WeatherService city fetch error: $e');
     }
     return null;
   }
@@ -143,7 +144,7 @@ class WeatherService {
         return _parseWttr(jsonDecode(res.body) as Map<String, dynamic>);
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('WeatherService wttr fetch error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'WeatherService wttr fetch error: $e');
     }
     return null;
   }
@@ -212,7 +213,7 @@ class WeatherService {
         }).toList();
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('WeatherService forecast error: $e');
+      if (kDebugMode) AppLogger.debug('Auto', 'WeatherService forecast error: $e');
     }
     return [];
   }

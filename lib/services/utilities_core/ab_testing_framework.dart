@@ -1,6 +1,7 @@
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/core/constants.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
@@ -24,7 +25,7 @@ class ABTestingFramework {
   Future<void> initialize() async {
     _prefs = PrefsCache.instance;
     await _loadTests();
-    if (kDebugMode) debugPrint('[A/B Testing] Initialized');
+    if (kDebugMode) AppLogger.debug('Auto', '[A/B Testing] Initialized');
   }
 
   // ===== TEST CREATION =====

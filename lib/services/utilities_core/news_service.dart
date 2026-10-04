@@ -1,5 +1,6 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:anime_waifu/utils/app_logger.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
 
 class NewsService {
@@ -37,7 +38,7 @@ class NewsService {
             .toList();
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[NewsService] getTopHeadlinesData failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[NewsService] getTopHeadlinesData failed: $e');
     }
     return [];
   }
@@ -65,7 +66,7 @@ class NewsService {
         return top5;
       }
     } catch (e) {
-      if (kDebugMode) debugPrint('[NewsService] getTopHeadlines failed: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[NewsService] getTopHeadlines failed: $e');
     }
     return _fallbackHeadlines.join('\n');
   }

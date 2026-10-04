@@ -1,6 +1,7 @@
 import 'dart:convert';
+import 'package:anime_waifu/utils/app_logger.dart';
 
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:anime_waifu/services/prefs_cache.dart';
 
@@ -27,7 +28,7 @@ class CrashReportingService {
     _prefs = PrefsCache.instance;
     await _loadCrashHistory();
     _isEnabled = true;
-    if (kDebugMode) debugPrint('[CrashReporting] Service initialized');
+    if (kDebugMode) AppLogger.debug('Auto', '[CrashReporting] Service initialized');
   }
 
   // ===== CRASH REPORTING =====
@@ -58,7 +59,7 @@ class CrashReportingService {
     }
 
     await _saveCrashReports();
-    if (kDebugMode) debugPrint('[CrashReporting] Crash reported: $exception');
+    if (kDebugMode) AppLogger.debug('Auto', '[CrashReporting] Crash reported: $exception');
 
     // Send to backend (simulated)
     await _sendToBackend(report);
@@ -85,7 +86,7 @@ class CrashReportingService {
       crash.isIgnored = true;
       await _saveCrashReports();
     } catch (e) {
-      if (kDebugMode) debugPrint('[CrashReporting] Error ignoring crash: $e');
+      if (kDebugMode) AppLogger.debug('Auto', '[CrashReporting] Error ignoring crash: $e');
     }
   }
 
@@ -123,7 +124,7 @@ class CrashReportingService {
     }
 
     await _saveErrorLogs();
-    if (kDebugMode) debugPrint('[CrashReporting] Error logged: $message');
+    if (kDebugMode) AppLogger.debug('Auto', '[CrashReporting] Error logged: $message');
   }
 
   /// Log warning
@@ -140,7 +141,7 @@ class CrashReportingService {
     );
 
     _errorLogs.add(error);
-    if (kDebugMode) debugPrint('[CrashReporting] Warning: $message');
+    if (kDebugMode) AppLogger.debug('Auto', '[CrashReporting] Warning: $message');
   }
 
   /// Get error logs by category
@@ -172,7 +173,7 @@ class CrashReportingService {
       _sessionEvents.removeAt(0);
     }
 
-    if (kDebugMode) debugPrint('[CrashReporting] Session event: $event');
+    if (kDebugMode) AppLogger.debug('Auto', '[CrashReporting] Session event: $event');
   }
 
   /// Start session
@@ -318,7 +319,7 @@ ${_sessionEvents.reversed.take(10).map((e) => '- $e').join('\n')}
     _sessionEvents.clear();
     await _prefs.remove('crash_reports');
     await _prefs.remove('error_logs');
-    if (kDebugMode) debugPrint('[CrashReporting] All data cleared');
+    if (kDebugMode) AppLogger.debug('Auto', '[CrashReporting] All data cleared');
   }
 
   // ===== INTERNAL HELPERS =====
@@ -378,7 +379,7 @@ ${_sessionEvents.reversed.take(10).map((e) => '- $e').join('\n')}
   Future<void> _sendToBackend(CrashReport report) async {
     // Simulate sending to backend
     await Future.delayed(const Duration(milliseconds: 100));
-    if (kDebugMode) debugPrint('[CrashReporting] Crash sent to backend: ${report.id}');
+    if (kDebugMode) AppLogger.debug('Auto', '[CrashReporting] Crash sent to backend: ${report.id}');
   }
 
   Future<void> _saveCrashReports() async {
@@ -392,7 +393,7 @@ ${_sessionEvents.reversed.take(10).map((e) => '- $e').join('\n')}
       try {
         _crashReports.add(CrashReport.fromJson(jsonDecode(item)));
       } catch (e) {
-        if (kDebugMode) debugPrint('[CrashReporting] Error loading crash: $e');
+        if (kDebugMode) AppLogger.debug('Auto', '[CrashReporting] Error loading crash: $e');
       }
     }
   }

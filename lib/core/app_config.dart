@@ -1,5 +1,6 @@
 import 'package:anime_waifu/core/constants.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 /// Centralized runtime configuration.
 ///
@@ -8,11 +9,76 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 /// services easier to test, avoids inconsistent fallback logic, and gives the
 /// app one place to validate sensitive integration settings.
 class AppConfig {
-  AppConfig._();
+  AppConfig();
 
-  static final AppConfig instance = AppConfig._();
-  
-  String appVersion = 'v19.0.2';
+  /// C1: fallback version used until [init] resolves the real version via
+  /// [PackageInfo.fromPlatform()]. Kept identical to the previous hardcoded
+  /// default so UI/tests without platform channels keep working.
+  static const String fallbackAppVersion = 'v19.0.2';
+
+  /// C3: immutable ordered fallback chain for AI models. The first entry is
+  /// the default used when `MODEL` is unset. Consumers should prefer reading
+  /// [fallbackAiModels] instead of building ad-hoc concatenated fallbacks.
+  static const String defaultAiModel = 'openai/gpt-oss-120b';
+  static const List<String> fallbackAiModels = <String>[
+    defaultAiModel,
+    'openai/gpt-oss-20b',
+    'meta-llama/llama-4-maverick-17b-128e-instruct',
+    'meta-llama/llama-4-scout-17b-16e-instruct',
+    'llama-3.3-70b-versatile',
+    'qwen/qwen3-32b',
+    'moonshotai/kimi-k2-instruct',
+  ];
+
+  String appVersion = fallbackAppVersion;
+
+  bool _versionInitialized = false;
+
+  /// Whether [init] has resolved [appVersion] already.
+  bool get isVersionInitialized => _versionInitialized;
+
+  /// C1: resolve [appVersion] via [PackageInfo.fromPlatform()] during boot.
+  /// Falls back to [fallbackAppVersion] when platform info is unavailable
+  /// (tests, early boot). Never throws for missing version info.
+  /// Pass [packageInfo] in tests to avoid platform channels.
+  Future<void> init({PackageInfo? packageInfo}) async {
+    if (_versionInitialized) return;
+    try {
+      final info = packageInfo ?? await PackageInfo.fromPlatform();
+      final raw = info.version.trim();
+      if (raw.isNotEmpty) {
+        appVersion = raw.startsWith('v') ? raw : 'v$raw';
+      }
+    } catch (_) {
+      appVersion = fallbackAppVersion;
+    }
+    _versionInitialized = true;
+  }
+
+  /// C2: throw a meaningful [StateError] when critical AI keys are missing.
+  /// Only throws when explicitly called (boot may call this after [init]);
+  /// plain getters never throw so tests without `.env` keep working.
+  void validateOrThrow() {
+    final primary = primaryAiApiKey;
+    final groq = groqApiKey;
+    if (primary.isEmpty && groq.isEmpty) {
+      throw StateError(
+        'AppConfig: missing critical environment variable(s): '
+        'API_KEY/GROQ_API_KEY. Set at least one of them in .env '
+        '(e.g. API_KEY=...) before calling validateOrThrow() during boot.',
+      );
+    }
+  }
+
+  // C4: cache for the parsed API-key list keyed by the raw env string.
+  String? _cachedRawKeys;
+  List<String>? _cachedParsedKeys;
+
+  /// Clears the cached [aiApiKeys] parse (e.g. after `.env` reload in tests).
+  void invalidateApiKeyCache() {
+    _cachedRawKeys = null;
+    _cachedParsedKeys = null;
+  }
 
   String _read(String key, {String fallback = ''}) {
     return (dotenv.env[key] ?? fallback).replaceAll('"', '').trim();
@@ -24,17 +90,28 @@ class AppConfig {
   String get openWeatherApiKey => _read('OPENWEATHER_API_KEY');
   String get defaultCity => _read('DEFAULT_CITY', fallback: 'Bhubaneswar');
 
-  String get aiModel => _read('MODEL', fallback: 'openai/gpt-oss-120b');
+  String get aiModel => _read('MODEL', fallback: defaultAiModel);
   String get aiApiUrl => _read(
         'API_URL',
         fallback: ApiConfig.groqChatUrl,
       );
 
-  List<String> get aiApiKeys => primaryAiApiKey
-      .split(',')
-      .map((key) => key.trim())
-      .where((key) => key.isNotEmpty)
-      .toList(growable: false);
+  List<String> get aiApiKeys {
+    final raw = primaryAiApiKey;
+    final cachedRaw = _cachedRawKeys;
+    final cachedParsed = _cachedParsedKeys;
+    if (cachedRaw == raw && cachedParsed != null) {
+      return cachedParsed;
+    }
+    final parsed = raw
+        .split(',')
+        .map((key) => key.trim())
+        .where((key) => key.isNotEmpty)
+        .toList(growable: false);
+    _cachedRawKeys = raw;
+    _cachedParsedKeys = parsed;
+    return parsed;
+  }
 
   String get brevoApiKey => _read('BREVO_API_KEY');
   String get cloudinaryApiKey => _read('CLOUDINARY_API_KEY');
