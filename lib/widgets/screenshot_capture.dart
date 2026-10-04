@@ -46,7 +46,7 @@ class ScreenshotCapture extends StatelessWidget {
       await Share.shareXFiles([
         XFile(file.path),
       ], text: 'Check out this anime! 🌸 — Shared from Anime Waifu');
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', 'Screenshot capture failed: $e');
     }
   }

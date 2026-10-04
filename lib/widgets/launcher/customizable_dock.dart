@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'dart:ui';
 import 'package:flutter/material.dart';
@@ -70,7 +69,7 @@ class _CustomizableDockState extends State<CustomizableDock>
           });
         }
         return;
-      } catch (_, st) {
+      } catch (_) {
         // Fall through to defaults
       }
     }

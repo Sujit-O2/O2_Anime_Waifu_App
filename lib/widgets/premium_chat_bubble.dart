@@ -9,7 +9,7 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/l10n/app_localizations.dart';
 import 'package:anime_waifu/models/chat_message.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:audioplayers/audioplayers.dart';
+import 'package:just_audio/just_audio.dart';
 import 'package:video_player/video_player.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:anime_waifu/services/security/certificate_pinning_client.dart';
@@ -64,7 +64,7 @@ Future<File> _downloadMediaToFile(
       await response.stream.pipe(sink).timeout(_mediaDownloadTimeout);
     }
     return file;
-  } catch (_, st) {
+  } catch (_) {
     // Never leave a half-written file behind for the "saved images" scanners.
     try {
       if (await file.exists()) await file.delete();
@@ -918,8 +918,7 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer>
   // L1: Shared player to prevent MediaPlayer instance limits on Android
   static final AudioPlayer _sharedPlayer = AudioPlayer();
   static String? _currentUrl;
-
-  PlayerState _state = PlayerState.stopped;
+  bool _isPlaying = false;
   Duration _pos = Duration.zero;
   Duration _total = Duration.zero;
   bool _downloading = false;
@@ -928,34 +927,35 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer>
   bool get _isActive => _currentUrl == widget.url;
 
   @override
-  bool get wantKeepAlive => _isActive && _state == PlayerState.playing;
+  bool get wantKeepAlive => _isActive && _isPlaying;
 
   @override
   void initState() {
     super.initState();
     _subscriptions.add(
-      _sharedPlayer.onPlayerStateChanged.listen((s) {
+      _sharedPlayer.playerStateStream.listen((s) {
         if (mounted && _isActive) {
           setState(() {
-            _state = s;
+            
+            _isPlaying = s.playing;
             updateKeepAlive();
           });
-        } else if (mounted && _state != PlayerState.stopped) {
+        } else if (mounted && _isPlaying) {
           setState(() {
-            _state = PlayerState.stopped;
+            _isPlaying = false;
             updateKeepAlive();
           });
         }
       }),
     );
     _subscriptions.add(
-      _sharedPlayer.onPositionChanged.listen((p) {
+      _sharedPlayer.positionStream.listen((p) {
         if (mounted && _isActive) setState(() => _pos = p);
       }),
     );
     _subscriptions.add(
-      _sharedPlayer.onDurationChanged.listen((d) {
-        if (mounted && _isActive) setState(() => _total = d);
+      _sharedPlayer.durationStream.listen((d) {
+        if (mounted && _isActive && d != null) setState(() => _total = d);
       }),
     );
   }
@@ -973,10 +973,6 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer>
     }
     super.dispose();
   }
-
-  Source get _src => widget.url.startsWith('/')
-      ? DeviceFileSource(widget.url)
-      : UrlSource(widget.url);
 
   String _fmt(Duration d) =>
       '${d.inMinutes.remainder(60).toString().padLeft(2, '0')}:${d.inSeconds.remainder(60).toString().padLeft(2, '0')}';
@@ -1018,7 +1014,6 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final isPlaying = _state == PlayerState.playing;
     final theme = Theme.of(context);
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
@@ -1126,16 +1121,21 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer>
                         ),
               ),
               Semantics(
-                label: isPlaying ? 'Pause audio' : 'Play audio',
+                label: _isPlaying ? 'Pause audio' : 'Play audio',
                 button: true,
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () async {
-                    if (isPlaying) {
+                    if (_isPlaying) {
                       await _sharedPlayer.pause();
                     } else {
                       _currentUrl = widget.url;
-                      await _sharedPlayer.play(_src);
+                      if (widget.url.startsWith('/')) {
+                        await _sharedPlayer.setFilePath(widget.url);
+                      } else {
+                        await _sharedPlayer.setUrl(widget.url);
+                      }
+                      await _sharedPlayer.play();
                     }
                   },
                   child: Container(
@@ -1145,7 +1145,7 @@ class _InlineAudioPlayerState extends State<_InlineAudioPlayer>
                     ),
                     alignment: Alignment.center,
                     child: Icon(
-                      isPlaying
+                      _isPlaying
                           ? Icons.pause_circle_filled_rounded
                           : Icons.play_circle_filled_rounded,
                       color: Colors.amberAccent,
@@ -1210,13 +1210,13 @@ class _InlineVideoPlayerState extends State<_InlineVideoPlayer> {
           ? VideoPlayerController.file(File(widget.url))
           : VideoPlayerController.networkUrl(Uri.parse(widget.url));
       await ctrl.initialize();
-      ctrl.setLooping(true);
+      unawaited(ctrl.setLooping(true));
       if (mounted)
         setState(() {
           _ctrl = ctrl;
           _initialized = true;
         });
-    } catch (e, st) {
+    } catch (e) {
       if (mounted)
         setState(() {
           _initialized = false;

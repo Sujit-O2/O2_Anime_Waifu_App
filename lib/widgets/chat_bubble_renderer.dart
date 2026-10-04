@@ -231,6 +231,7 @@ class ChatBubbleRenderer extends StatelessWidget {
       baseStyle: baseStyle,
       chatSearchQuery: chatSearchQuery,
       highlightColor: Colors.yellowAccent.withValues(alpha: 0.5),
+      source: msg.source,
     );
 
     final content = Column(
@@ -1019,6 +1020,7 @@ class ChatBubbleRenderer extends StatelessWidget {
     required TextStyle baseStyle,
     required String chatSearchQuery,
     required Color highlightColor,
+    MessageSource? source,
   }) {
     // Error bodies are engine-generated notices, never user markdown, and they
     // must stay plain so the prefix-stripped text reads as one sentence.
@@ -1039,6 +1041,7 @@ class ChatBubbleRenderer extends StatelessWidget {
         fontSize: baseStyle.fontSize ?? 14,
         textColor: baseStyle.color ?? Theme.of(context).colorScheme.onSurface,
         selectable: true,
+        source: source,
       );
     }
 

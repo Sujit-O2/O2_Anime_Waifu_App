@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -70,7 +69,7 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
           _isLoading = false;
         });
       }
-    } catch (_, st) {
+    } catch (_) {
       if (mounted) setState(() => _isLoading = false);
     }
   }
@@ -165,7 +164,7 @@ class _UpcomingEventsWidgetState extends State<UpcomingEventsWidget>
                   await openAppSettings();
                 } else if (s.isGranted && mounted) {
                   setState(() => _isLoading = true);
-                  _loadEvents();
+                  await _loadEvents();
                 }
               },
               child: Padding(

@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -64,7 +63,7 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
           _isLoading = false;
         });
       }
-    } catch (_, st) {
+    } catch (_) {
       if (mounted) setState(() => _isLoading = false);
     }
   }
@@ -85,7 +84,7 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
       case 'Airplane':
         try {
           newState = await AndroidBridge.instance.toggleAirplaneMode();
-        } catch (_, st) {
+        } catch (_) {
           newState = !current;
         }
         break;
@@ -93,7 +92,7 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
         try {
           await AndroidBridge.instance.toggleDnd();
           newState = !current;
-        } catch (_, st) {
+        } catch (_) {
           newState = !current;
         }
         break;
@@ -163,7 +162,7 @@ class _QuickSettingsGridState extends State<QuickSettingsGrid> {
                       Uri.parse('android.settings.SETTINGS'),
                       mode: LaunchMode.externalApplication,
                     );
-                  } catch (_, st) {
+                  } catch (_) {
                     if (context.mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(

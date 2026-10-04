@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -46,7 +45,7 @@ class _PomodoroTimerWidgetState extends State<PomodoroTimerWidget>
   int _loadSessionCount() {
     try {
       return PrefsCache.instance.getInt(_sessionsKey) ?? 0;
-    } catch (_, st) {
+    } catch (_) {
       return 0;
     }
   }

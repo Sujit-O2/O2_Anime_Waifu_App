@@ -34,7 +34,7 @@ class _MiniTypingIndicatorState extends State<MiniTypingIndicator>
     _startBounce();
   }
 
-  void _startBounce() async {
+  Future<void> _startBounce() async {
     while (mounted) {
       for (int i = 0; i < 3; i++) {
         if (!mounted) break;

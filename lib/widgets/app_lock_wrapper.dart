@@ -181,10 +181,10 @@ class AppLockWrapperState extends State<AppLockWrapper>
               'Please authenticate to access ${WaifuProfiles.current.name}',
         );
       }
-    } on PlatformException catch (e, st) {
+    } on PlatformException catch (e) {
       _authError = _friendlyAuthError(e);
       if (kDebugMode) AppLogger.debug('Auto', 'AppLock auth error: $e');
-    } catch (e, st) {
+    } catch (e) {
       _authError = 'Authentication was interrupted. Try again.';
       if (kDebugMode) AppLogger.debug('Auto', 'AppLock auth error: $e');
       authenticated = false;

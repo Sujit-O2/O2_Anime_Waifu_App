@@ -7,13 +7,24 @@ import 'package:anime_waifu/config/launcher_colors.dart';
 import 'package:anime_waifu/models/waifu_profile.dart';
 import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
+import 'package:anime_waifu/services/user_profile/affection_service.dart';
 
 /// Overlay widget that shows confetti + waifu message when a milestone is hit.
-/// Usage: wrap your root widget in a Stack and add MilestoneCelebrationOverlay
-/// OR call MilestoneCelebration.show(context, pts) from anywhere.
+///
+/// Purely a renderer. Deciding *whether* a milestone is new — and remembering
+/// that it has already been shown — belongs to `AffectionService`, which
+/// persists those markers so a relaunch cannot replay a celebration.
 class MilestoneCelebration {
-  static final _milestones = [100, 500, 1000, 2500, 5000, 7500, 10000];
-  static final _crossed = <int>{};
+  /// Point totals that have a bespoke message in [_messages].
+  static const List<int> milestones = <int>[
+    100,
+    500,
+    1000,
+    2500,
+    5000,
+    7500,
+    10000,
+  ];
 
   static Map<int, String> get _messages {
     final pc = WaifuProfiles.currentPetName;
@@ -29,20 +40,9 @@ class MilestoneCelebration {
     };
   }
 
-  /// Call this after every addPoints() call passing the new total.
-  /// Returns the milestone crossed, or null if none.
-  static int? check(int newPoints) {
-    for (final m in _milestones) {
-      if (newPoints >= m && !_crossed.contains(m)) {
-        _crossed.add(m);
-        return m;
-      }
-    }
-    return null;
-  }
-
   /// Show a fullscreen celebration dialog for a milestone.
   static void show(BuildContext context, int milestone) {
+    if (!context.mounted) return;
     HapticGate.run(HapticFeedback.heavyImpact);
     final msg =
         _messages[milestone] ??
@@ -55,6 +55,10 @@ class MilestoneCelebration {
           _MilestoneCelebrationDialog(milestone: milestone, message: msg),
     );
   }
+
+  /// One-line level-up notice shown in the chat transcript.
+  static String levelUpMessage(int newLevel) =>
+      '⬆️ Level $newLevel reached — ${AffectionService.instance.levelName}!';
 }
 
 class _MilestoneCelebrationDialog extends StatefulWidget {

@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -33,7 +32,7 @@ class _ExpenseTrackerWidgetState extends State<ExpenseTrackerWidget> {
           _loading = false;
         });
       }
-    } catch (_, st) {
+    } catch (_) {
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -336,7 +335,7 @@ class _ExpenseTrackerWidgetState extends State<ExpenseTrackerWidget> {
                         ),
                       );
                       if (ctx.mounted) Navigator.of(ctx).pop();
-                      if (mounted) _load();
+                      if (mounted) await _load();
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.amber,
@@ -424,7 +423,7 @@ class _ExpenseTrackerFullPageState extends State<_ExpenseTrackerFullPage> {
           _loading = false;
         });
       }
-    } catch (_, st) {
+    } catch (_) {
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -646,7 +645,7 @@ class _ExpenseTrackerFullPageState extends State<_ExpenseTrackerFullPage> {
           ),
           onDismissed: (_) async {
             await _service.deleteExpense(e.id);
-            _load();
+            await _load();
           },
           child: Container(
             margin: const EdgeInsets.only(
@@ -841,7 +840,7 @@ class _ExpenseTrackerFullPageState extends State<_ExpenseTrackerFullPage> {
                         ),
                       );
                       if (ctx.mounted) Navigator.of(ctx).pop();
-                      if (mounted) _load();
+                      if (mounted) await _load();
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.amber,

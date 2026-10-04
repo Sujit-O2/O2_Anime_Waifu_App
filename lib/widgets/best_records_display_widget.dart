@@ -61,13 +61,6 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
         tttLosses: prefs.getInt('game_ttt_losses') ?? 0,
         affectionPoints: affectionService.points,
         affectionLevel: affectionService.levelName,
-        dailyQuestsCompleted: prefs.getInt('daily_quests_completed') ?? 0,
-        milestonesReached: prefs.getInt('milestones_reached') ?? 0,
-        bossDefeats: prefs.getInt('boss_defeats') ?? 0,
-        raidGoldEarned: prefs.getInt('raid_gold_earned') ?? 0,
-        eventParticipation: prefs.getInt('event_participation') ?? 0,
-        achievementsUnlocked: prefs.getInt('achievements_unlocked') ?? 0,
-        legendaryPulls: prefs.getInt('legendary_pulls') ?? 0,
       );
 
       if (!mounted || generation != _loadGeneration) return;
@@ -76,7 +69,7 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
         _isLoading = false;
         _isRefreshing = false;
       });
-    } catch (e, st) {
+    } catch (e) {
       if (kDebugMode) AppLogger.debug('Auto', 'Error loading best records: $e');
       if (!mounted || generation != _loadGeneration) return;
       setState(() {
@@ -148,11 +141,6 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
               '${records.affectionLevel} (${records.affectionPoints} pts)',
               tokens.glowColor,
             ),
-            _buildRecordRow(
-              'Events',
-              '${records.eventParticipation}',
-              Colors.deepPurpleAccent,
-            ),
           ],
         ),
       ),
@@ -211,53 +199,6 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
                     '${records.affectionLevel} - ${records.affectionPoints} pts',
                 progress: (records.affectionPoints / 10000).clamp(0.0, 1.0),
                 color: tokens.glowColor,
-              ),
-              _RecordTileData(
-                label: 'Daily Quests',
-                value: '${records.dailyQuestsCompleted} completed',
-                color: Colors.purpleAccent,
-              ),
-            ],
-          ),
-          _RecordSection(
-            title: 'Achievements',
-            icon: Icons.workspace_premium_rounded,
-            tiles: [
-              _RecordTileData(
-                label: 'Achievements Unlocked',
-                value: '${records.achievementsUnlocked}',
-                color: Colors.deepOrangeAccent,
-              ),
-              _RecordTileData(
-                label: 'Milestones Reached',
-                value: '${records.milestonesReached}',
-                color: Colors.tealAccent,
-              ),
-              _RecordTileData(
-                label: 'Events Participated',
-                value: '${records.eventParticipation}',
-                color: Colors.deepPurpleAccent,
-              ),
-            ],
-          ),
-          _RecordSection(
-            title: 'Combat & Gacha',
-            icon: Icons.auto_awesome_rounded,
-            tiles: [
-              _RecordTileData(
-                label: 'Boss Defeats',
-                value: '${records.bossDefeats}',
-                color: Colors.redAccent,
-              ),
-              _RecordTileData(
-                label: 'Raid Rewards',
-                value: '${records.raidGoldEarned} gold earned',
-                color: Colors.amberAccent,
-              ),
-              _RecordTileData(
-                label: 'Legendary Pulls',
-                value: '${records.legendaryPulls}',
-                color: Colors.yellowAccent,
               ),
             ],
           ),
@@ -329,7 +270,7 @@ class _BestRecordsDisplayState extends State<BestRecordsDisplay> {
                 Text('Best Records', style: _titleStyle(20)),
                 const SizedBox(height: 3),
                 Text(
-                  '$totalWins wins tracked across games and milestones',
+                  '$totalWins wins tracked across mini games',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style:
@@ -687,13 +628,6 @@ class _RecordsSnapshot {
   final int tttLosses;
   final int affectionPoints;
   final String affectionLevel;
-  final int dailyQuestsCompleted;
-  final int milestonesReached;
-  final int bossDefeats;
-  final int raidGoldEarned;
-  final int eventParticipation;
-  final int achievementsUnlocked;
-  final int legendaryPulls;
 
   const _RecordsSnapshot({
     required this.rpsWins,
@@ -704,13 +638,6 @@ class _RecordsSnapshot {
     required this.tttLosses,
     required this.affectionPoints,
     required this.affectionLevel,
-    required this.dailyQuestsCompleted,
-    required this.milestonesReached,
-    required this.bossDefeats,
-    required this.raidGoldEarned,
-    required this.eventParticipation,
-    required this.achievementsUnlocked,
-    required this.legendaryPulls,
   });
 
   factory _RecordsSnapshot.empty() {
@@ -723,13 +650,6 @@ class _RecordsSnapshot {
       tttLosses: 0,
       affectionPoints: 0,
       affectionLevel: 'New Bond',
-      dailyQuestsCompleted: 0,
-      milestonesReached: 0,
-      bossDefeats: 0,
-      raidGoldEarned: 0,
-      eventParticipation: 0,
-      achievementsUnlocked: 0,
-      legendaryPulls: 0,
     );
   }
 
@@ -744,14 +664,7 @@ class _RecordsSnapshot {
             other.tttWins == tttWins &&
             other.tttLosses == tttLosses &&
             other.affectionPoints == affectionPoints &&
-            other.affectionLevel == affectionLevel &&
-            other.dailyQuestsCompleted == dailyQuestsCompleted &&
-            other.milestonesReached == milestonesReached &&
-            other.bossDefeats == bossDefeats &&
-            other.raidGoldEarned == raidGoldEarned &&
-            other.eventParticipation == eventParticipation &&
-            other.achievementsUnlocked == achievementsUnlocked &&
-            other.legendaryPulls == legendaryPulls;
+            other.affectionLevel == affectionLevel;
   }
 
   @override
@@ -764,12 +677,5 @@ class _RecordsSnapshot {
     tttLosses,
     affectionPoints,
     affectionLevel,
-    dailyQuestsCompleted,
-    milestonesReached,
-    bossDefeats,
-    raidGoldEarned,
-    eventParticipation,
-    achievementsUnlocked,
-    legendaryPulls,
   ]);
 }

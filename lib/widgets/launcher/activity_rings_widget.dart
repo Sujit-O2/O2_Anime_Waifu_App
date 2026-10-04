@@ -1,4 +1,3 @@
-import 'package:anime_waifu/utils/app_logger.dart';
 import 'package:anime_waifu/core/cache/prefs_cache.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
@@ -116,7 +115,7 @@ class _ActivityRingsWidgetState extends State<ActivityRingsWidget>
         });
         _controller.forward(from: 0);
       }
-    } catch (_, st) {
+    } catch (_) {
       // Sensor / permission / channel failure → show the unavailable state
       // instead of throwing up through build.
       if (mounted) {

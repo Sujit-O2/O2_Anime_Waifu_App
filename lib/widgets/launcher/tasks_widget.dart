@@ -74,7 +74,7 @@ class _TasksWidgetState extends State<TasksWidget> {
         _kTasks,
         jsonEncode(_tasks.map((t) => t.toMap()).toList()),
       );
-    } catch (_, st) {
+    } catch (_) {
       // Non-fatal: persistence failed, in-memory list still works.
     }
   }
