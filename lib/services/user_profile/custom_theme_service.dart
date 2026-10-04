@@ -6,7 +6,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
-
 /// Custom Theme Service - Allows users to create and manage custom themes
 class CustomThemeService {
   static final CustomThemeService _instance = CustomThemeService._internal();
@@ -29,7 +28,8 @@ class CustomThemeService {
       await _prefs.setString(_customThemesKey, jsonEncode(json));
       return true;
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '❌ Error creating custom theme: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '❌ Error creating custom theme: $e');
       return false;
     }
   }
@@ -42,7 +42,8 @@ class CustomThemeService {
       final list = jsonDecode(json) as List;
       return list.map((e) => CustomTheme.fromJson(e)).toList();
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '❌ Error loading custom themes: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '❌ Error loading custom themes: $e');
       return [];
     }
   }
@@ -68,7 +69,8 @@ class CustomThemeService {
       await _prefs.setString(_customThemesKey, jsonEncode(json));
       return true;
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '❌ Error updating custom theme: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '❌ Error updating custom theme: $e');
       return false;
     }
   }
@@ -82,16 +84,23 @@ class CustomThemeService {
       await _prefs.setString(_customThemesKey, jsonEncode(json));
       return true;
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '❌ Error deleting custom theme: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '❌ Error deleting custom theme: $e');
       return false;
     }
   }
 
   /// Build ThemeData from CustomTheme
   ThemeData buildThemeData(CustomTheme theme) {
-    final primaryColor = Color(int.parse(theme.primaryColor.replaceFirst('#', '0xff')));
-    final accentColor = Color(int.parse(theme.accentColor.replaceFirst('#', '0xff')));
-    final backgroundColor = Color(int.parse(theme.backgroundColor.replaceFirst('#', '0xff')));
+    final primaryColor = Color(
+      int.parse(theme.primaryColor.replaceFirst('#', '0xff')),
+    );
+    final accentColor = Color(
+      int.parse(theme.accentColor.replaceFirst('#', '0xff')),
+    );
+    final backgroundColor = Color(
+      int.parse(theme.backgroundColor.replaceFirst('#', '0xff')),
+    );
 
     return ThemeData(
       useMaterial3: true,
@@ -147,44 +156,44 @@ class CustomTheme {
     DateTime? createdAt,
     DateTime? lastModified,
     this.isPublic = false,
-  })  : createdAt = createdAt ?? DateTime.now(),
-        lastModified = lastModified ?? DateTime.now();
+  }) : createdAt = createdAt ?? DateTime.now(),
+       lastModified = lastModified ?? DateTime.now();
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'name': name,
-        'primaryColor': primaryColor,
-        'accentColor': accentColor,
-        'backgroundColor': backgroundColor,
-        'secondaryColor': secondaryColor,
-        'isDarkMode': isDarkMode,
-        'cornerRadius': cornerRadius,
-        'fontScale': fontScale,
-        'animationType': animationType,
-        'animationSpeed': animationSpeed,
-        'usageCount': usageCount,
-        'createdAt': createdAt.toIso8601String(),
-        'lastModified': lastModified.toIso8601String(),
-        'isPublic': isPublic,
-      };
+    'id': id,
+    'name': name,
+    'primaryColor': primaryColor,
+    'accentColor': accentColor,
+    'backgroundColor': backgroundColor,
+    'secondaryColor': secondaryColor,
+    'isDarkMode': isDarkMode,
+    'cornerRadius': cornerRadius,
+    'fontScale': fontScale,
+    'animationType': animationType,
+    'animationSpeed': animationSpeed,
+    'usageCount': usageCount,
+    'createdAt': createdAt.toIso8601String(),
+    'lastModified': lastModified.toIso8601String(),
+    'isPublic': isPublic,
+  };
 
   factory CustomTheme.fromJson(Map<String, dynamic> json) => CustomTheme(
-        id: json['id'],
-        name: json['name'],
-        primaryColor: json['primaryColor'],
-        accentColor: json['accentColor'],
-        backgroundColor: json['backgroundColor'],
-        secondaryColor: json['secondaryColor'],
-        isDarkMode: json['isDarkMode'] ?? true,
-        cornerRadius: json['cornerRadius']?.toDouble() ?? 12.0,
-        fontScale: json['fontScale']?.toDouble() ?? 1.0,
-        animationType: json['animationType'] ?? 'pulse',
-        animationSpeed: json['animationSpeed']?.toDouble() ?? 1.0,
-        usageCount: json['usageCount'] ?? 0,
-        createdAt: DateTime.parse(json['createdAt']),
-        lastModified: DateTime.parse(json['lastModified']),
-        isPublic: json['isPublic'] ?? false,
-      );
+    id: json['id'],
+    name: json['name'],
+    primaryColor: json['primaryColor'],
+    accentColor: json['accentColor'],
+    backgroundColor: json['backgroundColor'],
+    secondaryColor: json['secondaryColor'],
+    isDarkMode: json['isDarkMode'] ?? true,
+    cornerRadius: json['cornerRadius']?.toDouble() ?? 12.0,
+    fontScale: json['fontScale']?.toDouble() ?? 1.0,
+    animationType: json['animationType'] ?? 'pulse',
+    animationSpeed: json['animationSpeed']?.toDouble() ?? 1.0,
+    usageCount: json['usageCount'] ?? 0,
+    createdAt: DateTime.parse(json['createdAt']),
+    lastModified: DateTime.parse(json['lastModified']),
+    isPublic: json['isPublic'] ?? false,
+  );
 
   CustomTheme copyWith({
     String? id,
@@ -202,27 +211,24 @@ class CustomTheme {
     DateTime? createdAt,
     DateTime? lastModified,
     bool? isPublic,
-  }) =>
-      CustomTheme(
-        id: id ?? this.id,
-        name: name ?? this.name,
-        primaryColor: primaryColor ?? this.primaryColor,
-        accentColor: accentColor ?? this.accentColor,
-        backgroundColor: backgroundColor ?? this.backgroundColor,
-        secondaryColor: secondaryColor ?? this.secondaryColor,
-        isDarkMode: isDarkMode ?? this.isDarkMode,
-        cornerRadius: cornerRadius ?? this.cornerRadius,
-        fontScale: fontScale ?? this.fontScale,
-        animationType: animationType ?? this.animationType,
-        animationSpeed: animationSpeed ?? this.animationSpeed,
-        usageCount: usageCount ?? this.usageCount,
-        createdAt: createdAt ?? this.createdAt,
-        lastModified: lastModified ?? this.lastModified,
-        isPublic: isPublic ?? this.isPublic,
-      );
+  }) => CustomTheme(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    primaryColor: primaryColor ?? this.primaryColor,
+    accentColor: accentColor ?? this.accentColor,
+    backgroundColor: backgroundColor ?? this.backgroundColor,
+    secondaryColor: secondaryColor ?? this.secondaryColor,
+    isDarkMode: isDarkMode ?? this.isDarkMode,
+    cornerRadius: cornerRadius ?? this.cornerRadius,
+    fontScale: fontScale ?? this.fontScale,
+    animationType: animationType ?? this.animationType,
+    animationSpeed: animationSpeed ?? this.animationSpeed,
+    usageCount: usageCount ?? this.usageCount,
+    createdAt: createdAt ?? this.createdAt,
+    lastModified: lastModified ?? this.lastModified,
+    isPublic: isPublic ?? this.isPublic,
+  );
 }
 
 /// Global instance
 final customThemeService = CustomThemeService();
-
-

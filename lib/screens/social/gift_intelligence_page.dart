@@ -38,7 +38,10 @@ class _GiftIntelligencePageState extends State<GiftIntelligencePage> {
     if (!_formKey.currentState!.validate()) return;
 
     try {
-      final interests = _interestsController.text.split(',').map((e) => e.trim()).toList();
+      final interests = _interestsController.text
+          .split(',')
+          .map((e) => e.trim())
+          .toList();
       final budget = double.tryParse(_budgetController.text) ?? 50;
 
       final idea = await _service.generateGiftIdea(
@@ -52,7 +55,7 @@ class _GiftIntelligencePageState extends State<GiftIntelligencePage> {
         setState(() => _lastIdea = idea);
       }
     } catch (e, st) {
-      AppLogger.error('GiftIntelligencePage._generateIdea', error: e, stackTrace: st);
+      AppLogger.error('GiftIntelligencePage._generateIdea', '', e, st);
     }
   }
 
@@ -60,7 +63,7 @@ class _GiftIntelligencePageState extends State<GiftIntelligencePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('🎁 Gift Intelligence'), // TODO(i18n): title
+        title: const Text('🎁 Gift Intelligence'),
         backgroundColor: Theme.of(context).colorScheme.primary,
       ),
       body: SingleChildScrollView(
@@ -78,38 +81,41 @@ class _GiftIntelligencePageState extends State<GiftIntelligencePage> {
                       TextFormField(
                         controller: _personController,
                         decoration: const InputDecoration(
-                          labelText: 'For Person', // TODO(i18n): For Person
+                          labelText: 'For Person',
                           prefixIcon: Icon(Icons.person),
                         ),
-                        validator: (String? v) => v?.isEmpty ?? true ? 'Required' : null, // TODO(i18n): Required
+                        validator: (String? v) =>
+                            v?.isEmpty ?? true ? 'Required' : null,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _occasionController,
                         decoration: const InputDecoration(
-                          labelText: 'Occasion', // TODO(i18n): Occasion
+                          labelText: 'Occasion',
                           prefixIcon: Icon(Icons.celebration),
-                          hintText: 'Birthday, Anniversary, etc.', // TODO(i18n): hint
+                          hintText: 'Birthday, Anniversary, etc.',
                         ),
-                        validator: (String? v) => v?.isEmpty ?? true ? 'Required' : null, // TODO(i18n): Required
+                        validator: (String? v) =>
+                            v?.isEmpty ?? true ? 'Required' : null,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _budgetController,
                         decoration: const InputDecoration(
-                          labelText: 'Budget (\$)', // TODO(i18n): Budget
+                          labelText: 'Budget (\$)',
                           prefixIcon: Icon(Icons.attach_money),
                         ),
                         keyboardType: TextInputType.number,
-                        validator: (String? v) => v?.isEmpty ?? true ? 'Required' : null, // TODO(i18n): Required
+                        validator: (String? v) =>
+                            v?.isEmpty ?? true ? 'Required' : null,
                       ),
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _interestsController,
                         decoration: const InputDecoration(
-                          labelText: 'Interests (comma-separated)', // TODO(i18n): Interests
+                          labelText: 'Interests (comma-separated)',
                           prefixIcon: Icon(Icons.favorite),
-                          hintText: 'music, books, gaming', // TODO(i18n): hint
+                          hintText: 'music, books, gaming',
                         ),
                         maxLines: 2,
                       ),
@@ -117,9 +123,11 @@ class _GiftIntelligencePageState extends State<GiftIntelligencePage> {
                       ElevatedButton.icon(
                         onPressed: _generateIdea,
                         icon: const Icon(Icons.auto_awesome),
-                        label: const Text('Generate Gift Ideas'), // TODO(i18n): Generate Gift Ideas
+                        label: const Text('Generate Gift Ideas'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Theme.of(context).colorScheme.primary,
+                          backgroundColor: Theme.of(
+                            context,
+                          ).colorScheme.primary,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.all(16),
                         ),
@@ -131,38 +139,45 @@ class _GiftIntelligencePageState extends State<GiftIntelligencePage> {
               if (_lastIdea != null) ...[
                 const SizedBox(height: 16),
                 Card(
-                  
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '🎁 Gift Ideas for ${_lastIdea!.forPerson}', // TODO(i18n): Gift Ideas
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+                          '🎁 Gift Ideas for ${_lastIdea!.forPerson}',
+                          style: Theme.of(context).textTheme.titleLarge
+                              ?.copyWith(fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          'Occasion: ${_lastIdea!.occasion}', // TODO(i18n): Occasion
+                          'Occasion: ${_lastIdea!.occasion}',
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                         Text(
-                          'Budget: \$${_lastIdea!.budget.toStringAsFixed(2)}', // TODO(i18n): Budget
+                          'Budget: \$${_lastIdea!.budget.toStringAsFixed(2)}',
                           style: Theme.of(context).textTheme.bodyMedium,
                         ),
                         const Divider(height: 24),
-                        ..._lastIdea!.suggestedGifts.take(10).map((gift) => Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text('• ', style: TextStyle(fontSize: 18)),
-                              Expanded(child: Text(gift)),
-                            ],
-                          ),
-                        )),
+                        ..._lastIdea!.suggestedGifts
+                            .take(10)
+                            .map(
+                              (gift) => Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 4,
+                                ),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text(
+                                      '• ',
+                                      style: TextStyle(fontSize: 18),
+                                    ),
+                                    Expanded(child: Text(gift)),
+                                  ],
+                                ),
+                              ),
+                            ),
                       ],
                     ),
                   ),

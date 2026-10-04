@@ -76,9 +76,12 @@ class MoodRepository {
   void _report(Object e, StackTrace st, String op) {
     AppLogger.error('MoodRepository', '$op failed: $e', e, st);
     try {
-      // TODO(Architecture): Migrate FirebaseCrashlytics.instance to DI
-FirebaseCrashlytics.instance.recordError(e, st,
-          reason: 'MoodRepository.$op', fatal: false);
+      FirebaseCrashlytics.instance.recordError(
+        e,
+        st,
+        reason: 'MoodRepository.$op',
+        fatal: false,
+      );
     } catch (_, st) {
       // Crashlytics unavailable (tests / uninitialized) — AppLogger already kept it.
     }
@@ -126,17 +129,16 @@ FirebaseCrashlytics.instance.recordError(e, st,
     }
   }
 
-  List<Map<String, dynamic>> _sorted(
-      List<Map<String, dynamic>> entries) {
+  List<Map<String, dynamic>> _sorted(List<Map<String, dynamic>> entries) {
     entries.sort(
-        (a, b) => (b['time'] as int? ?? 0).compareTo(a['time'] as int? ?? 0));
+      (a, b) => (b['time'] as int? ?? 0).compareTo(a['time'] as int? ?? 0),
+    );
     return entries;
   }
 
   Future<void> _saveLocal(List<Map<String, dynamic>> entries) async {
     try {
-      await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setString(localKey, jsonEncode(entries));
+      await PrefsCache.instance.setString(localKey, jsonEncode(entries));
     } catch (e, st) {
       _report(e, st, 'saveLocal');
     }
@@ -144,8 +146,7 @@ PrefsCache.instance.setString(localKey, jsonEncode(entries));
 
   List<Map<String, dynamic>> loadLocal() {
     try {
-      final raw = // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getString(localKey) ?? '[]';
+      final raw = PrefsCache.instance.getString(localKey) ?? '[]';
       final decoded = jsonDecode(raw);
       if (decoded is! List) return [];
       final out = <Map<String, dynamic>>[];
@@ -257,20 +258,16 @@ PrefsCache.instance.getString(localKey) ?? '[]';
     if (id == null) return;
     try {
       final batch = _db.batch();
-      final col =
-          _db.collection(collection).doc(id).collection(subcollection);
+      final col = _db.collection(collection).doc(id).collection(subcollection);
       for (final e in entries.take(100)) {
         final docId = e['id']?.toString() ?? 'mood_${e['time']}';
-        batch.set(
-            col.doc(docId),
-            {
-              'emoji': e['emoji'],
-              'label': e['label'],
-              'note': e['note'],
-              'time': e['time'],
-              'updatedAt': FieldValue.serverTimestamp(),
-            },
-            SetOptions(merge: true));
+        batch.set(col.doc(docId), {
+          'emoji': e['emoji'],
+          'label': e['label'],
+          'note': e['note'],
+          'time': e['time'],
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
       }
       await batch.commit().timeout(adaptiveTimeout(1));
     } catch (e, st) {
@@ -302,9 +299,13 @@ PrefsCache.instance.getString(localKey) ?? '[]';
             'updatedAt': FieldValue.serverTimestamp(),
           })
           .timeout(adaptiveTimeout(0));
-      await _db.collection(collection).doc(id).set(
-          {'updatedAt': FieldValue.serverTimestamp()},
-          SetOptions(merge: true)).timeout(adaptiveTimeout(0));
+      await _db
+          .collection(collection)
+          .doc(id)
+          .set({
+            'updatedAt': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true))
+          .timeout(adaptiveTimeout(0));
       return true;
     } catch (e, st) {
       _report(e, st, 'saveEntry');
@@ -388,8 +389,7 @@ PrefsCache.instance.getString(localKey) ?? '[]';
     if (u == null) return 0;
     List<dynamic> ops;
     try {
-      final raw = // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.getString(pendingKey) ?? '[]';
+      final raw = PrefsCache.instance.getString(pendingKey) ?? '[]';
       ops = (jsonDecode(raw) as List).toList();
     } catch (e, st) {
       _report(e, st, 'syncPending.read');
@@ -441,8 +441,7 @@ PrefsCache.instance.getString(pendingKey) ?? '[]';
       if (!ok) remaining.add(op);
     }
     try {
-      await // TODO(Architecture): Migrate PrefsCache.instance to DI
-PrefsCache.instance.setString(pendingKey, jsonEncode(remaining));
+      await PrefsCache.instance.setString(pendingKey, jsonEncode(remaining));
     } catch (e, st) {
       _report(e, st, 'syncPending.write');
     }

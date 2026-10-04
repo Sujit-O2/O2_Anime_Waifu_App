@@ -4,7 +4,6 @@ import 'package:anime_waifu/utils/app_logger.dart';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 
-
 /// 🧘 Meditation Guide Service
 ///
 /// AI-guided meditation sessions with biofeedback integration.
@@ -24,7 +23,10 @@ class MeditationGuideService {
   Future<void> initialize() async {
     await _loadData();
     if (kDebugMode)
-      AppLogger.debug('Auto', '[MeditationGuide] Initialized with $_totalSessions sessions');
+      AppLogger.debug(
+        'Auto',
+        '[MeditationGuide] Initialized with $_totalSessions sessions',
+      );
   }
 
   Future<MeditationSession> startMeditationSession({
@@ -42,7 +44,10 @@ class MeditationGuideService {
     _meditationHistory.insert(0, session);
     await _saveData();
     if (kDebugMode)
-      AppLogger.debug('Auto', '[MeditationGuide] Started $type meditation for $durationMinutes minutes');
+      AppLogger.debug(
+        'Auto',
+        '[MeditationGuide] Started $type meditation for $durationMinutes minutes',
+      );
     return session;
   }
 
@@ -75,7 +80,10 @@ class MeditationGuideService {
     await _saveData();
 
     if (kDebugMode) {
-      AppLogger.debug('Auto', '[MeditationGuide] Session ended: Score ${overallScore.toStringAsFixed(1)}/10');
+      AppLogger.debug(
+        'Auto',
+        '[MeditationGuide] Session ended: Score ${overallScore.toStringAsFixed(1)}/10',
+      );
     }
   }
 
@@ -84,8 +92,9 @@ class MeditationGuideService {
       return 'Start meditating to get personalized insights!';
     }
 
-    final completedSessions =
-        _meditationHistory.where((s) => s.completed).toList();
+    final completedSessions = _meditationHistory
+        .where((s) => s.completed)
+        .toList();
     if (completedSessions.isEmpty) {
       return 'Complete some meditation sessions to get insights.';
     }
@@ -93,9 +102,12 @@ class MeditationGuideService {
     final recentSessions = completedSessions.take(5).toList();
     final avgDuration =
         recentSessions.fold<int>(0, (sum, s) => sum + s.durationMinutes) /
-            recentSessions.length;
-    final avgScore = recentSessions.fold<double>(
-            0, (sum, s) => sum + (_sessionScores[s.id] ?? 0)) /
+        recentSessions.length;
+    final avgScore =
+        recentSessions.fold<double>(
+          0,
+          (sum, s) => sum + (_sessionScores[s.id] ?? 0),
+        ) /
         recentSessions.length;
 
     final buffer = StringBuffer();
@@ -119,8 +131,9 @@ class MeditationGuideService {
     if (_meditationHistory.isEmpty)
       return 'Start with a 5-minute breathing meditation to begin.';
 
-    final completedSessions =
-        _meditationHistory.where((s) => s.completed).toList();
+    final completedSessions = _meditationHistory
+        .where((s) => s.completed)
+        .toList();
     if (completedSessions.isEmpty)
       return 'Complete a session first to get recommendations.';
 
@@ -130,28 +143,35 @@ class MeditationGuideService {
     final lastScore = _sessionScores[lastSession.id] ?? 0;
 
     if (lastScore < 5) {
-      recommendations
-          .add('Try a shorter session (3-5 minutes) to build confidence');
-      recommendations
-          .add('Focus on breathing exercises rather than emptying your mind');
+      recommendations.add(
+        'Try a shorter session (3-5 minutes) to build confidence',
+      );
+      recommendations.add(
+        'Focus on breathing exercises rather than emptying your mind',
+      );
     } else if (lastScore < 7) {
       recommendations.add('Try extending your sessions by 2-3 minutes');
       recommendations.add(
-          'Experiment with different meditation types (body scan, loving-kindness)');
+        'Experiment with different meditation types (body scan, loving-kindness)',
+      );
     } else {
-      recommendations
-          .add('Consider trying advanced techniques like mantra meditation');
-      recommendations
-          .add('You might enjoy guiding others or joining a meditation group');
+      recommendations.add(
+        'Consider trying advanced techniques like mantra meditation',
+      );
+      recommendations.add(
+        'You might enjoy guiding others or joining a meditation group',
+      );
     }
 
     // Add type-based recommendations
     if (lastSession.type.contains('breath')) {
-      recommendations
-          .add('Try a body scan meditation next for deeper relaxation');
+      recommendations.add(
+        'Try a body scan meditation next for deeper relaxation',
+      );
     } else if (lastSession.type.contains('body')) {
-      recommendations
-          .add('Try a loving-kindness meditation to cultivate compassion');
+      recommendations.add(
+        'Try a loving-kindness meditation to cultivate compassion',
+      );
     }
 
     return '🎯 Meditation Recommendation: ${recommendations.join(' • ')}';
@@ -192,8 +212,10 @@ class MeditationGuideService {
     try {
       final prefs = PrefsCache.instance;
       final data = {
-        'meditationHistory':
-            _meditationHistory.take(30).map((s) => s.toJson()).toList(),
+        'meditationHistory': _meditationHistory
+            .take(30)
+            .map((s) => s.toJson())
+            .toList(),
         'totalMinutesMeditated': _totalMinutesMeditated,
         'totalSessions': _totalSessions,
         'sessionScores': _sessionScores,
@@ -201,7 +223,8 @@ class MeditationGuideService {
       };
       await prefs.setString(_storageKey, jsonEncode(data));
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[MeditationGuide] Save error: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[MeditationGuide] Save error: $e');
     }
   }
 
@@ -214,13 +237,17 @@ class MeditationGuideService {
         final data = jsonDecode(jsonString) as Map<String, dynamic>;
 
         _meditationHistory.clear();
-        _meditationHistory.addAll((data['meditationHistory'] as List<dynamic>)
-            .map((s) => MeditationSession.fromJson(s as Map<String, dynamic>)));
+        _meditationHistory.addAll(
+          (data['meditationHistory'] as List<dynamic>).map(
+            (s) => MeditationSession.fromJson(s as Map<String, dynamic>),
+          ),
+        );
 
         _totalMinutesMeditated = data['totalMinutesMeditated'] as int;
         _totalSessions = data['totalSessions'] as int;
-        final loadedScores =
-            Map<String, double>.from(data['sessionScores'] ?? {});
+        final loadedScores = Map<String, double>.from(
+          data['sessionScores'] ?? {},
+        );
         _sessionScores.clear();
         _sessionScores.addAll(loadedScores);
 
@@ -229,7 +256,8 @@ class MeditationGuideService {
         }
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[MeditationGuide] Load error: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[MeditationGuide] Load error: $e');
     }
   }
 }
@@ -281,24 +309,25 @@ class MeditationSession {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'startTime': startTime.toIso8601String(),
-        'endTime': endTime?.toIso8601String(),
-        'type': type,
-        'durationMinutes': durationMinutes,
-        'difficulty': difficulty,
-        'focusScore': focusScore,
-        'calmScore': calmScore,
-        'notes': notes,
-        'completed': completed,
-      };
+    'id': id,
+    'startTime': startTime.toIso8601String(),
+    'endTime': endTime?.toIso8601String(),
+    'type': type,
+    'durationMinutes': durationMinutes,
+    'difficulty': difficulty,
+    'focusScore': focusScore,
+    'calmScore': calmScore,
+    'notes': notes,
+    'completed': completed,
+  };
 
   factory MeditationSession.fromJson(Map<String, dynamic> json) =>
       MeditationSession(
         id: json['id'],
         startTime: DateTime.parse(json['startTime']),
-        endTime:
-            json['endTime'] != null ? DateTime.parse(json['endTime']) : null,
+        endTime: json['endTime'] != null
+            ? DateTime.parse(json['endTime'])
+            : null,
         type: json['type'],
         durationMinutes: json['durationMinutes'],
         difficulty: json['difficulty'],

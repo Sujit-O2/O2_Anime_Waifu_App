@@ -11,7 +11,6 @@ import 'package:anime_waifu/services/user_profile/affection_service.dart';
 import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/utilities_core/presence_message_generator.dart';
 
-
 /// Tracks trust and milestone progression across the relationship.
 /// The state is cached locally and synced into Firestore.
 class RelationshipProgressionService {
@@ -20,8 +19,9 @@ class RelationshipProgressionService {
 
   RelationshipProgressionService._() {
     try {
-      unawaited(_enqueue(() => _reloadForUser(// TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser)));
+      unawaited(
+        _enqueue(() => _reloadForUser(FirebaseAuth.instance.currentUser)),
+      );
     } catch (_, st) {
       // Firebase not available (e.g. in tests) — run without auth sync
     }
@@ -41,36 +41,16 @@ FirebaseAuth.instance.currentUser)));
       'Acquaintance',
       'Warm but reserved, learning about you',
     ),
-    RelationshipStage(
-      120,
-      'Friend',
-      'Relaxed, teasing starts, comfortable',
-    ),
+    RelationshipStage(120, 'Friend', 'Relaxed, teasing starts, comfortable'),
     RelationshipStage(
       250,
       'Close Friend',
       'More open, shares feelings, protective',
     ),
-    RelationshipStage(
-      450,
-      'Confidant',
-      'Tells secrets, vulnerable, trusting',
-    ),
-    RelationshipStage(
-      700,
-      'Devoted',
-      'Deeply attached, needs you, expressive',
-    ),
-    RelationshipStage(
-      1000,
-      'Bonded',
-      'Feels incomplete without you, intense',
-    ),
-    RelationshipStage(
-      1400,
-      'Intimate',
-      'Rare vulnerability, confesses deeply',
-    ),
+    RelationshipStage(450, 'Confidant', 'Tells secrets, vulnerable, trusting'),
+    RelationshipStage(700, 'Devoted', 'Deeply attached, needs you, expressive'),
+    RelationshipStage(1000, 'Bonded', 'Feels incomplete without you, intense'),
+    RelationshipStage(1400, 'Intimate', 'Rare vulnerability, confesses deeply'),
     RelationshipStage(
       1900,
       'Soulbound',
@@ -84,7 +64,7 @@ FirebaseAuth.instance.currentUser)));
   ];
 
   RelationshipStage get currentStage {
-    final pts =AffectionService.instance.points;
+    final pts = AffectionService.instance.points;
     return stages.lastWhere(
       (stage) => pts >= stage.threshold,
       orElse: () => stages.first,
@@ -95,8 +75,7 @@ FirebaseAuth.instance.currentUser)));
   RelationshipState get state => _state;
 
   Future<void> load() {
-    return _enqueue(() => _reloadForUser(// TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser));
+    return _enqueue(() => _reloadForUser(FirebaseAuth.instance.currentUser));
   }
 
   Future<void> addTrust(int delta) {
@@ -146,7 +125,9 @@ FirebaseAuth.instance.currentUser));
     }
 
     final recent = _state.milestones.values
-        .where((milestone) => DateTime.now().difference(milestone.at).inDays < 7)
+        .where(
+          (milestone) => DateTime.now().difference(milestone.at).inDays < 7,
+        )
         .map((milestone) => milestone.note)
         .take(2)
         .join(', ');
@@ -162,8 +143,7 @@ FirebaseAuth.instance.currentUser));
     RelationshipStage newStage,
     String personaName,
   ) {
-    return // TODO(Architecture): Migrate PresenceMessageGenerator.instance to DI
-PresenceMessageGenerator.instance.generate(
+    return PresenceMessageGenerator.instance.generate(
       messageType: 'signature',
       personaName: personaName,
       context: {
@@ -198,8 +178,11 @@ PresenceMessageGenerator.instance.generate(
 
   Future<void> _saveCurrentState() async {
     final prefs = PrefsCache.instance;
-    await _writeLocalState(prefs, // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid, _state);
+    await _writeLocalState(
+      prefs,
+      FirebaseAuth.instance.currentUser?.uid,
+      _state,
+    );
 
     if (FirestoreService().isSignedIn) {
       await _pushState(_state);
@@ -233,10 +216,10 @@ FirebaseAuth.instance.currentUser?.uid, _state);
     final raw = uid == null
         ? prefs.getString(_guestKey())
         : prefs.getString(_scopedKey(uid)) ??
-            ((prefs.getString(_legacyOwnerKey) == null ||
-                    prefs.getString(_legacyOwnerKey) == uid)
-                ? prefs.getString(_stateKey)
-                : null);
+              ((prefs.getString(_legacyOwnerKey) == null ||
+                      prefs.getString(_legacyOwnerKey) == uid)
+                  ? prefs.getString(_stateKey)
+                  : null);
 
     if (raw == null || raw.isEmpty) {
       return RelationshipState.initial();
@@ -247,7 +230,8 @@ FirebaseAuth.instance.currentUser?.uid, _state);
         jsonDecode(raw) as Map<String, dynamic>,
       );
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[Relationship] _readLocalState failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[Relationship] _readLocalState failed: $e');
       return RelationshipState.initial();
     }
   }
@@ -296,16 +280,12 @@ class RelationshipState {
     required this.milestones,
   });
 
-  factory RelationshipState.initial() => RelationshipState(
-        trustScore: 30,
-        updatedAtMs: 0,
-        milestones: {},
-      );
+  factory RelationshipState.initial() =>
+      RelationshipState(trustScore: 30, updatedAtMs: 0, milestones: {});
 
   factory RelationshipState.fromJson(Map<String, dynamic> json) {
     return RelationshipState(
-      trustScore:
-          json['trustScore'] as int? ?? json['trust'] as int? ?? 30,
+      trustScore: json['trustScore'] as int? ?? json['trust'] as int? ?? 30,
       updatedAtMs: json['updatedAtMs'] as int? ?? 0,
       milestones: (json['milestones'] as Map? ?? {}).map(
         (key, value) => MapEntry(
@@ -317,12 +297,10 @@ class RelationshipState {
   }
 
   Map<String, dynamic> toJson() => {
-        'trustScore': trustScore,
-        'updatedAtMs': updatedAtMs,
-        'milestones': milestones.map(
-          (key, value) => MapEntry(key, value.toJson()),
-        ),
-      };
+    'trustScore': trustScore,
+    'updatedAtMs': updatedAtMs,
+    'milestones': milestones.map((key, value) => MapEntry(key, value.toJson())),
+  };
 
   bool get hasData =>
       updatedAtMs > 0 || milestones.isNotEmpty || trustScore != 30;
@@ -346,16 +324,14 @@ class MilestoneEntry {
   });
 
   factory MilestoneEntry.fromJson(Map<String, dynamic> json) => MilestoneEntry(
-        key: json['key'] as String,
-        note: json['note'] as String,
-        at: DateTime.parse(json['at'] as String),
-      );
+    key: json['key'] as String,
+    note: json['note'] as String,
+    at: DateTime.parse(json['at'] as String),
+  );
 
   Map<String, dynamic> toJson() => {
-        'key': key,
-        'note': note,
-        'at': at.toIso8601String(),
-      };
+    'key': key,
+    'note': note,
+    'at': at.toIso8601String(),
+  };
 }
-
-

@@ -9,11 +9,11 @@ import 'package:anime_waifu/config/app_themes.dart';
 import 'package:anime_waifu/widgets/premium_ui_kit.dart';
 import 'package:anime_waifu/core/services/haptic_gate.dart';
 
-
 class CollaborativePlaylistPage extends StatefulWidget {
   const CollaborativePlaylistPage({super.key});
   @override
-  State<CollaborativePlaylistPage> createState() => _CollaborativePlaylistPageState();
+  State<CollaborativePlaylistPage> createState() =>
+      _CollaborativePlaylistPageState();
 }
 
 class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
@@ -36,7 +36,10 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
   @override
   void initState() {
     super.initState();
-    _listAnimCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 600))..forward();
+    _listAnimCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    )..forward();
     _loadSongs();
   }
 
@@ -55,7 +58,13 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
       final decoded = jsonDecode(raw) as List;
       _songs = decoded.map((e) => Map<String, dynamic>.from(e)).toList();
     } catch (e, st) {
-      AppLogger.error('Error in lib/screens/social/collaborative_playlist_page.dart', error: e, stackTrace: st); AppLogger.debug('Auto', '[Playlist] _loadSongs decode failed: $e');
+      AppLogger.error(
+        'Error in lib/screens/social/collaborative_playlist_page.dart',
+        '',
+        e,
+        st,
+      );
+      AppLogger.debug('Auto', '[Playlist] _loadSongs decode failed: $e');
     }
     if (mounted) setState(() {});
   }
@@ -71,7 +80,9 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
     setState(() {
       _songs.insert(0, {
         'title': _songCtrl.text.trim(),
-        'artist': _artistCtrl.text.trim().isEmpty ? 'Unknown' : _artistCtrl.text.trim(),
+        'artist': _artistCtrl.text.trim().isEmpty
+            ? 'Unknown'
+            : _artistCtrl.text.trim(),
         'addedBy': 'You',
         'likes': 0,
         'time': DateTime.now().millisecondsSinceEpoch,
@@ -103,7 +114,9 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
     if (_sortBy == 'likes') {
       sorted.sort((a, b) => (b['likes'] as int).compareTo(a['likes'] as int));
     } else if (_sortBy == 'alpha') {
-      sorted.sort((a, b) => (a['title'] as String).compareTo(b['title'] as String));
+      sorted.sort(
+        (a, b) => (a['title'] as String).compareTo(b['title'] as String),
+      );
     }
     return sorted;
   }
@@ -123,7 +136,9 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
           ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _buildHeader(tokens, theme),
               _buildThemeBar(tokens),
@@ -144,18 +159,28 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
         children: [
           IconButton(
             onPressed: () => Navigator.pop(context),
-            icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: tokens.onSurface,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 8),
           Icon(Icons.queue_music, color: theme.colorScheme.primary, size: 24),
           const SizedBox(width: 8),
-          // TODO(i18n): wrap with AppLocalizations
           Text(
             'Collaborative Playlist',
-            style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800),
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
           ),
           const Spacer(),
-          Text('${_songs.length} songs', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
+          Text(
+            '${_songs.length} songs',
+            style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12),
+          ),
         ],
       ),
     );
@@ -176,17 +201,33 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(20),
               color: Color(t['color'] as int).withValues(alpha: 0.15),
-              border: Border.all(color: Color(t['color'] as int).withValues(alpha: 0.4)),
+              border: Border.all(
+                color: Color(t['color'] as int).withValues(alpha: 0.4),
+              ),
               boxShadow: [
-                BoxShadow(color: Color(t['color'] as int).withValues(alpha: 0.1), blurRadius: 8, offset: const Offset(0, 2)),
+                BoxShadow(
+                  color: Color(t['color'] as int).withValues(alpha: 0.1),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
               ],
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(t['emoji'] as String, style: const TextStyle(fontSize: 14)),
+                Text(
+                  t['emoji'] as String,
+                  style: const TextStyle(fontSize: 14),
+                ),
                 const SizedBox(width: 6),
-                Text(t['name'] as String, style: GoogleFonts.outfit(color: Color(t['color'] as int), fontSize: 12, fontWeight: FontWeight.w600)),
+                Text(
+                  t['name'] as String,
+                  style: GoogleFonts.outfit(
+                    color: Color(t['color'] as int),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ],
             ),
           );
@@ -238,10 +279,17 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: LinearGradient(
-                  colors: [theme.colorScheme.primary, theme.colorScheme.primary.withValues(alpha: 0.8)],
+                  colors: [
+                    theme.colorScheme.primary,
+                    theme.colorScheme.primary.withValues(alpha: 0.8),
+                  ],
                 ),
                 boxShadow: [
-                  BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.3), blurRadius: 12, offset: const Offset(0, 4)),
+                  BoxShadow(
+                    color: theme.colorScheme.primary.withValues(alpha: 0.3),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
                 ],
               ),
               child: const Icon(Icons.add, color: Colors.white, size: 22),
@@ -258,7 +306,11 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
       child: Row(
         children: ['recent', 'likes', 'alpha'].map((s) {
           final selected = _sortBy == s;
-          final labels = {'recent': 'Recent', 'likes': 'Most Liked', 'alpha': 'A-Z'};
+          final labels = {
+            'recent': 'Recent',
+            'likes': 'Most Liked',
+            'alpha': 'A-Z',
+          };
           return GestureDetector(
             onTap: () => setState(() => _sortBy = s),
             child: AnimatedContainer(
@@ -267,13 +319,33 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
-                color: selected ? theme.colorScheme.primary.withValues(alpha: 0.2) : null,
-                border: Border.all(color: selected ? theme.colorScheme.primary : tokens.outline),
-                boxShadow: selected ? [
-                  BoxShadow(color: theme.colorScheme.primary.withValues(alpha: 0.15), blurRadius: 8),
-                ] : null,
+                color: selected
+                    ? theme.colorScheme.primary.withValues(alpha: 0.2)
+                    : null,
+                border: Border.all(
+                  color: selected ? theme.colorScheme.primary : tokens.outline,
+                ),
+                boxShadow: selected
+                    ? [
+                        BoxShadow(
+                          color: theme.colorScheme.primary.withValues(
+                            alpha: 0.15,
+                          ),
+                          blurRadius: 8,
+                        ),
+                      ]
+                    : null,
               ),
-              child: Text(labels[s]!, style: GoogleFonts.outfit(color: selected ? theme.colorScheme.primary : tokens.textMuted, fontSize: 11, fontWeight: FontWeight.w600)),
+              child: Text(
+                labels[s]!,
+                style: GoogleFonts.outfit(
+                  color: selected
+                      ? theme.colorScheme.primary
+                      : tokens.textMuted,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           );
         }).toList(),
@@ -289,14 +361,14 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
           children: [
             Icon(Icons.music_off, size: 48, color: tokens.textMuted),
             const SizedBox(height: 8),
-            // TODO(i18n): wrap with AppLocalizations
-            // TODO(i18n): wrap with AppLocalizations
-            // TODO(i18n): wrap with AppLocalizations
-            Text('No songs yet', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 14)),
-            // TODO(i18n): wrap with AppLocalizations
-            // TODO(i18n): wrap with AppLocalizations
-            // TODO(i18n): wrap with AppLocalizations
-            Text('Add songs to build your playlist!', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
+            Text(
+              'No songs yet',
+              style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 14),
+            ),
+            Text(
+              'Add songs to build your playlist!',
+              style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12),
+            ),
           ],
         ),
       );
@@ -311,8 +383,12 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
           itemBuilder: (_, i) {
             final song = _sortedSongs[i];
             final staggerDelay = (i / _sortedSongs.length).clamp(0.0, 0.7);
-            final itemProgress = (_listAnimCtrl.value - staggerDelay).clamp(0.0, 1.0);
-            final slideOffset = (1 - Curves.easeOutCubic.transform(itemProgress)) * 30;
+            final itemProgress = (_listAnimCtrl.value - staggerDelay).clamp(
+              0.0,
+              1.0,
+            );
+            final slideOffset =
+                (1 - Curves.easeOutCubic.transform(itemProgress)) * 30;
 
             return Transform.translate(
               offset: Offset(0, slideOffset),
@@ -324,12 +400,23 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
                   background: Container(
                     alignment: Alignment.centerRight,
                     padding: const EdgeInsets.only(right: 20),
-                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.2)),
-                    child: Icon(Icons.delete, color: Theme.of(context).colorScheme.primary),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.primary.withValues(alpha: 0.2),
+                    ),
+                    child: Icon(
+                      Icons.delete,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
                   ),
                   child: GlassCard(
                     margin: const EdgeInsets.only(bottom: 6),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 10,
+                    ),
                     child: Row(
                       children: [
                         Container(
@@ -340,7 +427,13 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
                             color: tokens.panelMuted,
                           ),
                           child: Center(
-                            child: Text('${i + 1}', style: GoogleFonts.outfit(color: tokens.textMuted, fontWeight: FontWeight.w700)),
+                            child: Text(
+                              '${i + 1}',
+                              style: GoogleFonts.outfit(
+                                color: tokens.textMuted,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -348,8 +441,21 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(song['title'] ?? '', style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w600, fontSize: 14)),
-                              Text('${song['artist']} • by ${song['addedBy']}', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
+                              Text(
+                                song['title'] ?? '',
+                                style: GoogleFonts.outfit(
+                                  color: tokens.onSurface,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              Text(
+                                '${song['artist']} • by ${song['addedBy']}',
+                                style: GoogleFonts.outfit(
+                                  color: tokens.textMuted,
+                                  fontSize: 11,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -359,12 +465,22 @@ class _CollaborativePlaylistPageState extends State<CollaborativePlaylistPage>
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                (song['liked'] as bool) ? Icons.favorite : Icons.favorite_border,
-                                color: (song['liked'] as bool) ? Theme.of(context).colorScheme.primary : tokens.textMuted,
+                                (song['liked'] as bool)
+                                    ? Icons.favorite
+                                    : Icons.favorite_border,
+                                color: (song['liked'] as bool)
+                                    ? Theme.of(context).colorScheme.primary
+                                    : tokens.textMuted,
                                 size: 18,
                               ),
                               const SizedBox(width: 4),
-                              Text('${song['likes']}', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 11)),
+                              Text(
+                                '${song['likes']}',
+                                style: GoogleFonts.outfit(
+                                  color: tokens.textMuted,
+                                  fontSize: 11,
+                                ),
+                              ),
                             ],
                           ),
                         ),

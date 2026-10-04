@@ -33,8 +33,14 @@ class _FocusTimerPageState extends State<FocusTimerPage>
   @override
   void initState() {
     super.initState();
-    _pulseCtrl = AnimationController(vsync: this, duration: const Duration(seconds: 3))..repeat(reverse: true);
-    _ringCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 1200));
+    _pulseCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 3),
+    )..repeat(reverse: true);
+    _ringCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    );
     _currentSeconds = _focusMinutes * 60;
     _restoreState();
   }
@@ -46,8 +52,10 @@ class _FocusTimerPageState extends State<FocusTimerPage>
     if (snap == null || !snap.running) return;
 
     setState(() {
-      _focusMinutes = (snap.extra['focusMinutes'] as num?)?.toInt() ?? _focusMinutes;
-      _breakMinutes = (snap.extra['breakMinutes'] as num?)?.toInt() ?? _breakMinutes;
+      _focusMinutes =
+          (snap.extra['focusMinutes'] as num?)?.toInt() ?? _focusMinutes;
+      _breakMinutes =
+          (snap.extra['breakMinutes'] as num?)?.toInt() ?? _breakMinutes;
       _sessions = (snap.extra['sessions'] as num?)?.toInt() ?? 0;
       _isFocus = snap.extra['isFocus'] as bool? ?? true;
       _running = true;
@@ -60,17 +68,19 @@ class _FocusTimerPageState extends State<FocusTimerPage>
 
   /// Snapshot the current state so it can be resumed later.
   void _persistState() {
-    unawaited(_stateStore.save(
-      remainingSeconds: _currentSeconds,
-      running: _running,
-      paused: _paused,
-      extra: {
-        'isFocus': _isFocus,
-        'sessions': _sessions,
-        'focusMinutes': _focusMinutes,
-        'breakMinutes': _breakMinutes,
-      },
-    ));
+    unawaited(
+      _stateStore.save(
+        remainingSeconds: _currentSeconds,
+        running: _running,
+        paused: _paused,
+        extra: {
+          'isFocus': _isFocus,
+          'sessions': _sessions,
+          'focusMinutes': _focusMinutes,
+          'breakMinutes': _breakMinutes,
+        },
+      ),
+    );
   }
 
   @override
@@ -82,7 +92,10 @@ class _FocusTimerPageState extends State<FocusTimerPage>
   }
 
   void _start() {
-    setState(() { _running = true; _paused = false; });
+    setState(() {
+      _running = true;
+      _paused = false;
+    });
     _ringCtrl.forward(from: 0);
     _persistState();
     _tick();
@@ -91,7 +104,10 @@ class _FocusTimerPageState extends State<FocusTimerPage>
   void _tick() {
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) { t.cancel(); return; }
+      if (!mounted) {
+        t.cancel();
+        return;
+      }
       if (_currentSeconds > 0 && !_paused) {
         setState(() => _currentSeconds--);
         _persistState();
@@ -126,12 +142,14 @@ class _FocusTimerPageState extends State<FocusTimerPage>
   /// outlive the widget by one tick.
   void _showPhaseSnack(String message, Color background) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(message, style: GoogleFonts.outfit()),
-      backgroundColor: background,
-      behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message, style: GoogleFonts.outfit()),
+        backgroundColor: background,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
   }
 
   void _pause() {
@@ -162,10 +180,20 @@ class _FocusTimerPageState extends State<FocusTimerPage>
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Theme.of(context).scaffoldBackgroundColor, tokens.panel, Theme.of(context).scaffoldBackgroundColor]),
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Theme.of(context).scaffoldBackgroundColor,
+              tokens.panel,
+              Theme.of(context).scaffoldBackgroundColor,
+            ],
+          ),
         ),
         child: SafeArea(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _buildHeader(tokens, theme),
               const Spacer(),
@@ -193,39 +221,76 @@ class _FocusTimerPageState extends State<FocusTimerPage>
       padding: const EdgeInsets.all(16),
       child: Row(
         children: [
-          IconButton(onPressed: () => Navigator.pop(context), icon: Icon(Icons.arrow_back_ios_new, color: tokens.onSurface, size: 20)),
+          IconButton(
+            onPressed: () => Navigator.pop(context),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: tokens.onSurface,
+              size: 20,
+            ),
+          ),
           const SizedBox(width: 8),
           Icon(Icons.timer, color: theme.colorScheme.primary, size: 24),
           const SizedBox(width: 8),
-          Text('Focus Timer', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 20, fontWeight: FontWeight.w800)),
+          Text(
+            'Focus Timer',
+            style: GoogleFonts.outfit(
+              color: tokens.onSurface,
+              fontSize: 20,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
           const Spacer(),
-          Text('$_sessions sessions', style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12)),
+          Text(
+            '$_sessions sessions',
+            style: GoogleFonts.outfit(color: tokens.textMuted, fontSize: 12),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildTimerDisplay(AppDesignTokens tokens, ThemeData theme, int mins, int secs, double progress) {
-    final color = _isFocus ? theme.colorScheme.primary : const Color(0xFF4CAF50);
+  Widget _buildTimerDisplay(
+    AppDesignTokens tokens,
+    ThemeData theme,
+    int mins,
+    int secs,
+    double progress,
+  ) {
+    final color = _isFocus
+        ? theme.colorScheme.primary
+        : const Color(0xFF4CAF50);
 
     return AnimatedBuilder(
       animation: _pulseCtrl,
       builder: (_, _) => Column(
         children: [
-          Text(_isFocus ? '🎯 FOCUS TIME' : '☕ BREAK TIME', style: GoogleFonts.outfit(color: color, fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 2)),
+          Text(
+            _isFocus ? '🎯 FOCUS TIME' : '☕ BREAK TIME',
+            style: GoogleFonts.outfit(
+              color: color,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 2,
+            ),
+          ),
           const SizedBox(height: 16),
           SizedBox(
-            width: 220, height: 220,
+            width: 220,
+            height: 220,
             child: Stack(
               alignment: Alignment.center,
               children: [
                 Container(
-                  width: 230, height: 230,
+                  width: 230,
+                  height: 230,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: color.withValues(alpha: 0.08 + _pulseCtrl.value * 0.06),
+                        color: color.withValues(
+                          alpha: 0.08 + _pulseCtrl.value * 0.06,
+                        ),
                         blurRadius: 50,
                         spreadRadius: 15,
                       ),
@@ -233,7 +298,8 @@ class _FocusTimerPageState extends State<FocusTimerPage>
                   ),
                 ),
                 SizedBox(
-                  width: 220, height: 220,
+                  width: 220,
+                  height: 220,
                   child: CircularProgressIndicator(
                     value: progress,
                     strokeWidth: 8,
@@ -242,15 +308,41 @@ class _FocusTimerPageState extends State<FocusTimerPage>
                   ),
                 ),
                 Container(
-                  width: 180, height: 180,
+                  width: 180,
+                  height: 180,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: color.withValues(alpha: 0.05 + _pulseCtrl.value * 0.05),
-                    boxShadow: [BoxShadow(color: color.withValues(alpha: 0.1 * _pulseCtrl.value), blurRadius: 40, spreadRadius: 10)],
+                    color: color.withValues(
+                      alpha: 0.05 + _pulseCtrl.value * 0.05,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: color.withValues(alpha: 0.1 * _pulseCtrl.value),
+                        blurRadius: 40,
+                        spreadRadius: 10,
+                      ),
+                    ],
                   ),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Text('${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}', style: GoogleFonts.outfit(color: tokens.onSurface, fontSize: 48, fontWeight: FontWeight.w800)),
-                      Text(_paused ? 'PAUSED' : 'ACTIVE', style: GoogleFonts.outfit(color: _paused ? const Color(0xFFFFEB3B) : color, fontSize: 12, fontWeight: FontWeight.w700)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}',
+                        style: GoogleFonts.outfit(
+                          color: tokens.onSurface,
+                          fontSize: 48,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        _paused ? 'PAUSED' : 'ACTIVE',
+                        style: GoogleFonts.outfit(
+                          color: _paused ? const Color(0xFFFFEB3B) : color,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -275,9 +367,15 @@ class _FocusTimerPageState extends State<FocusTimerPage>
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: completed ? const Color(0xFF4CAF50) : tokens.panelElevated,
-            boxShadow: completed ? [
-              BoxShadow(color: const Color(0xFF4CAF50).withValues(alpha: 0.3), blurRadius: 6, spreadRadius: 1),
-            ] : null,
+            boxShadow: completed
+                ? [
+                    BoxShadow(
+                      color: const Color(0xFF4CAF50).withValues(alpha: 0.3),
+                      blurRadius: 6,
+                      spreadRadius: 1,
+                    ),
+                  ]
+                : null,
           ),
         );
       }),
@@ -288,60 +386,145 @@ class _FocusTimerPageState extends State<FocusTimerPage>
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        _ctrlButton(Icons.stop, 'Stop', Theme.of(context).colorScheme.error, _stop),
+        _ctrlButton(
+          Icons.stop,
+          'Stop',
+          Theme.of(context).colorScheme.error,
+          _stop,
+        ),
         const SizedBox(width: 32),
-        _ctrlButton(_paused ? Icons.play_arrow : Icons.pause, _paused ? 'Resume' : 'Pause', theme.colorScheme.primary, _pause),
+        _ctrlButton(
+          _paused ? Icons.play_arrow : Icons.pause,
+          _paused ? 'Resume' : 'Pause',
+          theme.colorScheme.primary,
+          _pause,
+        ),
       ],
     );
   }
 
-  Widget _ctrlButton(IconData icon, String label, Color color, VoidCallback onTap) {
+  Widget _ctrlButton(
+    IconData icon,
+    String label,
+    Color color,
+    VoidCallback onTap,
+  ) {
     return GestureDetector(
       onTap: onTap,
-      child: Column(children: [
-        Container(
-          width: 64, height: 64,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: color.withValues(alpha: 0.15),
-            border: Border.all(color: color, width: 2),
-            boxShadow: [
-              BoxShadow(color: color.withValues(alpha: 0.2), blurRadius: 16, spreadRadius: 2),
-            ],
+      child: Column(
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: color.withValues(alpha: 0.15),
+              border: Border.all(color: color, width: 2),
+              boxShadow: [
+                BoxShadow(
+                  color: color.withValues(alpha: 0.2),
+                  blurRadius: 16,
+                  spreadRadius: 2,
+                ),
+              ],
+            ),
+            child: Icon(icon, color: color, size: 28),
           ),
-          child: Icon(icon, color: color, size: 28),
-        ),
-        const SizedBox(height: 6),
-        Text(label, style: GoogleFonts.outfit(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
-      ]),
+          const SizedBox(height: 6),
+          Text(
+            label,
+            style: GoogleFonts.outfit(
+              color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
   Widget _buildConfig(AppDesignTokens tokens, ThemeData theme) {
     return GlassCard(
       margin: const EdgeInsets.symmetric(horizontal: 32),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.center, 
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          _configRow('Focus Duration', '${_focusMinutes}min', tokens, () => setState(() { _focusMinutes = (_focusMinutes + 5).clamp(5, 60); _currentSeconds = _focusMinutes * 60; }), () => setState(() { _focusMinutes = (_focusMinutes - 5).clamp(5, 60); _currentSeconds = _focusMinutes * 60; })),
+          _configRow(
+            'Focus Duration',
+            '${_focusMinutes}min',
+            tokens,
+            () => setState(() {
+              _focusMinutes = (_focusMinutes + 5).clamp(5, 60);
+              _currentSeconds = _focusMinutes * 60;
+            }),
+            () => setState(() {
+              _focusMinutes = (_focusMinutes - 5).clamp(5, 60);
+              _currentSeconds = _focusMinutes * 60;
+            }),
+          ),
           const Divider(color: Colors.white12),
-          _configRow('Break Duration', '${_breakMinutes}min', tokens, () => setState(() => _breakMinutes = (_breakMinutes + 1).clamp(1, 15)), () => setState(() => _breakMinutes = (_breakMinutes - 1).clamp(1, 15))),
+          _configRow(
+            'Break Duration',
+            '${_breakMinutes}min',
+            tokens,
+            () => setState(
+              () => _breakMinutes = (_breakMinutes + 1).clamp(1, 15),
+            ),
+            () => setState(
+              () => _breakMinutes = (_breakMinutes - 1).clamp(1, 15),
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _configRow(String label, String value, AppDesignTokens tokens, VoidCallback onInc, VoidCallback onDec) {
+  Widget _configRow(
+    String label,
+    String value,
+    AppDesignTokens tokens,
+    VoidCallback onInc,
+    VoidCallback onDec,
+  ) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 14)),
-          Row(children: [
-            IconButton(onPressed: onDec, icon: Icon(Icons.remove_circle_outline, color: tokens.textMuted, size: 20)),
-            Text(value, style: GoogleFonts.outfit(color: tokens.onSurface, fontWeight: FontWeight.w700, fontSize: 16)),
-            IconButton(onPressed: onInc, icon: Icon(Icons.add_circle_outline, color: tokens.textMuted, size: 20)),
-          ]),
+          Text(
+            label,
+            style: GoogleFonts.outfit(color: tokens.textSoft, fontSize: 14),
+          ),
+          Row(
+            children: [
+              IconButton(
+                onPressed: onDec,
+                icon: Icon(
+                  Icons.remove_circle_outline,
+                  color: tokens.textMuted,
+                  size: 20,
+                ),
+              ),
+              Text(
+                value,
+                style: GoogleFonts.outfit(
+                  color: tokens.onSurface,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 16,
+                ),
+              ),
+              IconButton(
+                onPressed: onInc,
+                icon: Icon(
+                  Icons.add_circle_outline,
+                  color: tokens.textMuted,
+                  size: 20,
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -350,7 +533,12 @@ class _FocusTimerPageState extends State<FocusTimerPage>
   Widget _buildStartButton(AppDesignTokens tokens, ThemeData theme) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32),
-      child: PremiumButton(text: 'Start Focus Session', icon: Icons.play_arrow, onPressed: _start, width: double.infinity),
+      child: PremiumButton(
+        text: 'Start Focus Session',
+        icon: Icons.play_arrow,
+        onPressed: _start,
+        width: double.infinity,
+      ),
     );
   }
 }

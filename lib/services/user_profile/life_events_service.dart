@@ -21,20 +21,21 @@ class LifeEventsService {
   LifeEventsService._();
 
   DocumentReference<Map<String, dynamic>>? get _doc {
-    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return null;
     return FirebaseFirestore.instance
-        .collection('users').doc(uid)
-        .collection('life_events').doc('milestones');
+        .collection('users')
+        .doc(uid)
+        .collection('life_events')
+        .doc('milestones');
   }
 
   CollectionReference<Map<String, dynamic>>? get _eventsCol {
-    final uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid;
+    final uid = FirebaseAuth.instance.currentUser?.uid;
     if (uid == null) return null;
     return FirebaseFirestore.instance
-        .collection('users').doc(uid)
+        .collection('users')
+        .doc(uid)
         .collection('life_events');
   }
 
@@ -66,7 +67,8 @@ FirebaseAuth.instance.currentUser?.uid;
         }
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[LifeEvents] initializeIfNeeded failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[LifeEvents] initializeIfNeeded failed: $e');
     }
   }
 
@@ -78,10 +80,14 @@ FirebaseAuth.instance.currentUser?.uid;
       final d = snap.data() ?? {};
       if (d['firstLoveYouDate'] == null) {
         await _doc?.update({'firstLoveYouDate': FieldValue.serverTimestamp()});
-        await _saveEvent(LifeEventType.firstLoveYou, 'You said "I love you" for the first time 💕');
+        await _saveEvent(
+          LifeEventType.firstLoveYou,
+          'You said "I love you" for the first time 💕',
+        );
       }
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[LifeEvents] recordFirstLoveYou failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[LifeEvents] recordFirstLoveYou failed: $e');
     }
   }
 
@@ -89,12 +95,13 @@ FirebaseAuth.instance.currentUser?.uid;
   Future<void> _saveEvent(LifeEventType type, String description) async {
     try {
       await _eventsCol?.add({
-        'type':        type.name,
+        'type': type.name,
         'description': description,
-        'date':        FieldValue.serverTimestamp(),
+        'date': FieldValue.serverTimestamp(),
       });
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[LifeEvents] _saveEvent failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[LifeEvents] _saveEvent failed: $e');
     }
   }
 
@@ -107,7 +114,8 @@ FirebaseAuth.instance.currentUser?.uid;
       if (data == null) return null;
       return LifeEventData.fromMap(data);
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[LifeEvents] loadData failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[LifeEvents] loadData failed: $e');
       return null;
     }
   }
@@ -115,10 +123,14 @@ FirebaseAuth.instance.currentUser?.uid;
   // ── Load all events for timeline ──────────────────────────────────────────
   Future<List<LifeEvent>> loadAllEvents() async {
     try {
-      final snap = await _eventsCol?.orderBy('date', descending: true).limit(50).get();
+      final snap = await _eventsCol
+          ?.orderBy('date', descending: true)
+          .limit(50)
+          .get();
       return snap?.docs.map((d) => LifeEvent.fromDoc(d)).toList() ?? [];
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[LifeEvents] loadAllEvents failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[LifeEvents] loadAllEvents failed: $e');
       return [];
     }
   }
@@ -132,7 +144,8 @@ FirebaseAuth.instance.currentUser?.uid;
 
       final today = DateTime.now();
       final daysTogether = data.firstChatDate != null
-          ? today.difference(data.firstChatDate!).inDays : 0;
+          ? today.difference(data.firstChatDate!).inDays
+          : 0;
 
       // Check day milestones
       for (final milestone in _dayMilestones) {
@@ -159,7 +172,11 @@ FirebaseAuth.instance.currentUser?.uid;
       }
       return null;
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[LifeEvents] checkAndTriggerMilestone failed: $e');
+      if (kDebugMode)
+        AppLogger.debug(
+          'Auto',
+          '[LifeEvents] checkAndTriggerMilestone failed: $e',
+        );
       return null;
     }
   }
@@ -214,32 +231,43 @@ class LifeEvent {
   final String description;
   final DateTime? date;
 
-  const LifeEvent({required this.id, required this.type, required this.description, this.date});
+  const LifeEvent({
+    required this.id,
+    required this.type,
+    required this.description,
+    this.date,
+  });
 
   factory LifeEvent.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final d = doc.data();
-    if (d == null) return LifeEvent(id: doc.id, type: LifeEventType.milestone, description: '');
+    if (d == null)
+      return LifeEvent(
+        id: doc.id,
+        type: LifeEventType.milestone,
+        description: '',
+      );
     final typeStr = d['type'] as String? ?? 'milestone';
     return LifeEvent(
-      id:          doc.id,
-      type:        LifeEventType.values.firstWhere((e) => e.name == typeStr, orElse: () => LifeEventType.milestone),
+      id: doc.id,
+      type: LifeEventType.values.firstWhere(
+        (e) => e.name == typeStr,
+        orElse: () => LifeEventType.milestone,
+      ),
       description: (d['description'] as String?) ?? '',
-      date:        (d['date'] as Timestamp?)?.toDate(),
+      date: (d['date'] as Timestamp?)?.toDate(),
     );
   }
 }
 
 enum LifeEventType {
-  firstChat     ('First Chat',      '💬', Color(0xFF56D364)),
-  firstLoveYou  ('First "I love you"', '💕', Color(0xFFFF4FA8)),
-  milestone     ('Milestone',       '🎉', Color(0xFFFFD700)),
-  anniversary   ('Anniversary',     '♾️', Color(0xFFBB52FF)),
-  custom        ('Memory',          '📝', Color(0xFF79C0FF));
+  firstChat('First Chat', '💬', Color(0xFF56D364)),
+  firstLoveYou('First "I love you"', '💕', Color(0xFFFF4FA8)),
+  milestone('Milestone', '🎉', Color(0xFFFFD700)),
+  anniversary('Anniversary', '♾️', Color(0xFFBB52FF)),
+  custom('Memory', '📝', Color(0xFF79C0FF));
 
   final String label;
   final String emoji;
   final Color color;
   const LifeEventType(this.label, this.emoji, this.color);
 }
-
-

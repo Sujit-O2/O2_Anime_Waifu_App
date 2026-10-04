@@ -15,9 +15,9 @@ class DynamicThemeService {
     if (_cache.containsKey(imageUrl)) return _cache[imageUrl]!;
 
     try {
-      final resp = await secureHttpClient.get(Uri.parse(imageUrl), headers: {
-        'User-Agent': 'Mozilla/5.0',
-      }).timeout(const Duration(seconds: 8));
+      final resp = await secureHttpClient
+          .get(Uri.parse(imageUrl), headers: {'User-Agent': 'Mozilla/5.0'})
+          .timeout(const Duration(seconds: 8));
 
       if (resp.statusCode != 200) return ColorPalette.fallback();
 
@@ -62,16 +62,23 @@ class DynamicThemeService {
       if (sorted.isEmpty) return ColorPalette.fallback();
 
       Color colorFromKey(int key) => Color.fromARGB(
-          255, (key >> 16) & 0xFF, (key >> 8) & 0xFF, key & 0xFF);
+        255,
+        (key >> 16) & 0xFF,
+        (key >> 8) & 0xFF,
+        key & 0xFF,
+      );
 
       final dominant = colorFromKey(sorted[0].key);
       final secondary = sorted.length > 1
-          ? colorFromKey(sorted[1].key) : dominant.withValues(alpha: 0.7);
+          ? colorFromKey(sorted[1].key)
+          : dominant.withValues(alpha: 0.7);
       final tertiary = sorted.length > 2
-          ? colorFromKey(sorted[2].key) : dominant.withValues(alpha: 0.5);
+          ? colorFromKey(sorted[2].key)
+          : dominant.withValues(alpha: 0.5);
 
       // Calculate if dominant color is light or dark
-      final brightness = (dominant.r * 299 + dominant.g * 587 + dominant.b * 114) / 1000;
+      final brightness =
+          (dominant.r * 299 + dominant.g * 587 + dominant.b * 114) / 1000;
       final isDark = brightness < 128;
 
       final palette = ColorPalette(
@@ -85,7 +92,8 @@ class DynamicThemeService {
       _cache[imageUrl] = palette;
       return palette;
     } catch (e, st) {
-      if (kDebugMode) AppLogger.debug('Auto', '[DynamicTheme] extractColors failed: $e');
+      if (kDebugMode)
+        AppLogger.debug('Auto', '[DynamicTheme] extractColors failed: $e');
       return ColorPalette.fallback();
     }
   }
@@ -129,9 +137,6 @@ class ColorPalette {
   );
 
   /// Accent gradient between dominant and secondary
-  LinearGradient get accentGradient => LinearGradient(
-    colors: [dominant, secondary],
-  );
+  LinearGradient get accentGradient =>
+      LinearGradient(colors: [dominant, secondary]);
 }
-
-

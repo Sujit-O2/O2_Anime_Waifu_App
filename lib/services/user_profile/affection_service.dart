@@ -10,7 +10,6 @@ import 'package:anime_waifu/services/database_storage/firestore_service.dart';
 import 'package:anime_waifu/services/utilities_core/home_widget_service.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 
-
 /// Manages the affection/relationship system.
 /// Data is cached locally and merged with Firestore on sign-in.
 class AffectionService extends ChangeNotifier {
@@ -32,7 +31,7 @@ class AffectionService extends ChangeNotifier {
 
   Future<void> _operationQueue = Future<void>.value();
 
-int get points => _affectionPoints;
+  int get points => _affectionPoints;
   int get affection => _affectionPoints;
   int get streakDays => _streakDays;
   int get level => (_affectionPoints / 100).floor() + 1;
@@ -40,12 +39,14 @@ int get points => _affectionPoints;
 
   AffectionService._internal() {
     try {
-      _authSubscription = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.authStateChanges().listen((user) {
+      _authSubscription = FirebaseAuth.instance.authStateChanges().listen((
+        user,
+      ) {
         unawaited(_enqueue(() => _reloadForUser(user)));
       });
-      unawaited(_enqueue(() => _reloadForUser(// TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser)));
+      unawaited(
+        _enqueue(() => _reloadForUser(FirebaseAuth.instance.currentUser)),
+      );
     } catch (_, st) {
       // Firebase not available (e.g. in tests) — run without auth sync
     }
@@ -220,15 +221,20 @@ FirebaseAuth.instance.currentUser)));
       );
 
       String? uid;
-      try { uid = // TODO(Architecture): Migrate FirebaseAuth.instance to DI
-FirebaseAuth.instance.currentUser?.uid; } catch (e, st) { AppLogger.warn('AffectionService', 'Caught: $e', e, st); }
+      try {
+        uid = FirebaseAuth.instance.currentUser?.uid;
+      } catch (e, st) {
+        AppLogger.warn('AffectionService', 'Caught: $e', e, st);
+      }
       await _writeLocalSnapshot(prefs, uid, snapshot);
 
       try {
         if (FirestoreService().isSignedIn) {
           await _pushSnapshot(snapshot);
         }
-      } catch (e, st) { AppLogger.warn('AffectionService', 'Caught: $e', e, st); }
+      } catch (e, st) {
+        AppLogger.warn('AffectionService', 'Caught: $e', e, st);
+      }
     } catch (_, st) {
       // Save failed — in-memory state is still updated
     }
@@ -295,8 +301,12 @@ FirebaseAuth.instance.currentUser?.uid; } catch (e, st) { AppLogger.warn('Affect
     String? uid,
     _AffectionSnapshot snapshot,
   ) async {
-    final pointsKey = uid == null ? _guestKey(_pointsKey) : _scopedKey(uid, _pointsKey);
-    final streakKey = uid == null ? _guestKey(_streakKey) : _scopedKey(uid, _streakKey);
+    final pointsKey = uid == null
+        ? _guestKey(_pointsKey)
+        : _scopedKey(uid, _pointsKey);
+    final streakKey = uid == null
+        ? _guestKey(_streakKey)
+        : _scopedKey(uid, _streakKey);
     final interactionKey = uid == null
         ? _guestKey(_lastInteractionKey)
         : _scopedKey(uid, _lastInteractionKey);
@@ -385,5 +395,3 @@ class _AffectionSnapshot {
         lastStreakDateMs == other.lastStreakDateMs;
   }
 }
-
-

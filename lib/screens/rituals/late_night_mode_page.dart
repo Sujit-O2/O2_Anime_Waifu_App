@@ -7,7 +7,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:anime_waifu/config/v2_upgrade_kit.dart';
 import 'package:anime_waifu/services/database_storage/app_db.dart';
 
-
 class LateNightModePage extends StatefulWidget {
   const LateNightModePage({super.key});
 
@@ -34,8 +33,7 @@ class _LateNightModePageState extends State<LateNightModePage> {
   @override
   void initState() {
     super.initState();
-    unawaited(// TODO(Architecture): Migrate AppDB.instance to DI
-AppDB.instance.recordUsage('late_night_mode'));
+    unawaited(AppDB.instance.recordUsage('late_night_mode'));
     _restoreSettings();
   }
 
@@ -116,8 +114,8 @@ AppDB.instance.recordUsage('late_night_mode'));
     final mood = isNightActive
         ? 'relaxed'
         : _lateNightEnabled
-            ? 'motivated'
-            : 'neutral';
+        ? 'motivated'
+        : 'neutral';
 
     if (!_restored) {
       return const Scaffold(
@@ -141,234 +139,233 @@ AppDB.instance.recordUsage('late_night_mode'));
           ),
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
           children: <Widget>[
-                GlassCard(
-                  margin: EdgeInsets.zero,
-                  glow: true,
-                  child: Row(
-                    children: <Widget>[
-                      Container(
-                        width: 92,
-                        height: 92,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: isNightActive
-                              ? const LinearGradient(
-                                  colors: <Color>[
-                                    Color(0xFF5E6BFF),
-                                    Color(0xFF9A7BFF),
-                                  ],
-                                )
-                              : const LinearGradient(
-                                  colors: <Color>[
-                                    Color(0xFFFF9F5C),
-                                    Color(0xFFFFC857),
-                                  ],
-                                ),
-                        ),
-                        child: Icon(
+            GlassCard(
+              margin: EdgeInsets.zero,
+              glow: true,
+              child: Row(
+                children: <Widget>[
+                  Container(
+                    width: 92,
+                    height: 92,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: isNightActive
+                          ? const LinearGradient(
+                              colors: <Color>[
+                                Color(0xFF5E6BFF),
+                                Color(0xFF9A7BFF),
+                              ],
+                            )
+                          : const LinearGradient(
+                              colors: <Color>[
+                                Color(0xFFFF9F5C),
+                                Color(0xFFFFC857),
+                              ],
+                            ),
+                    ),
+                    child: Icon(
+                      isNightActive
+                          ? Icons.nights_stay_rounded
+                          : Icons.light_mode_rounded,
+                      color: Colors.white,
+                      size: 40,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(
                           isNightActive
-                              ? Icons.nights_stay_rounded
-                              : Icons.light_mode_rounded,
-                          color: Colors.white,
-                          size: 40,
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            Text(
-                              isNightActive
-                                  ? 'Night Mode Active'
-                                  : _lateNightEnabled
-                                      ? 'Scheduled and Ready'
-                                      : 'Night Mode Disabled',
-                              style: GoogleFonts.outfit(
-                                color: Colors.white,
-                                fontSize: 20,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              isNightActive
-                                  ? 'Zero Two switches to a calmer, softer presence right now.'
-                                  : 'The schedule is ${_formatTime(_startTime)} to ${_formatTime(_endTime)}.',
-                              style: GoogleFonts.outfit(
-                                color: Colors.white.withValues(alpha: 0.7),
-                                height: 1.4,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-                WaifuCommentary(mood: mood),
-                const SizedBox(height: 8),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: StatCard(
-                        title: 'Status',
-                        value: isNightActive
-                            ? 'Live'
-                            : _lateNightEnabled
-                                ? 'Scheduled'
-                                : 'Off',
-                        icon: Icons.bedtime_rounded,
-                        color: V2Theme.primaryColor,
-                      ),
-                    ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                      child: StatCard(
-                        title: 'Window',
-                        value:
-                            '${_formatTime(_startTime)}-${_formatTime(_endTime)}',
-                        icon: Icons.schedule_rounded,
-                        color: V2Theme.secondaryColor,
-                      ),
-                    ),
-                  ],
-                ),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: StatCard(
-                        title: 'Cozy Voice',
-                        value: _cozyVoice ? 'On' : 'Off',
-                        icon: Icons.record_voice_over_rounded,
-                        color: Colors.orangeAccent,
-                      ),
-                    ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                      child: StatCard(
-                        title: 'Sleep Reminders',
-                        value: _sleepReminder ? 'On' : 'Off',
-                        icon: Icons.notifications_active_rounded,
-                        color: Colors.lightGreenAccent,
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                GlassCard(
-                  margin: EdgeInsets.zero,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      _settingTile(
-                        icon: Icons.nights_stay_outlined,
-                        title: 'Enable Late Night Mode',
-                        subtitle:
-                            'Automatically shift the app into a quieter night presentation.',
-                        value: _lateNightEnabled,
-                        onChanged: (value) async {
-                          if (!mounted) return;
-                          setState(() => _lateNightEnabled = value);
-                          await _persistSettings();
-                        },
-                      ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: _timeCard(
-                              label: 'Starts',
-                              time: _startTime,
-                              onTap: () => _pickTime(true),
-                            ),
+                              ? 'Night Mode Active'
+                              : _lateNightEnabled
+                              ? 'Scheduled and Ready'
+                              : 'Night Mode Disabled',
+                          style: GoogleFonts.outfit(
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _timeCard(
-                              label: 'Ends',
-                              time: _endTime,
-                              onTap: () => _pickTime(false),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      _settingTile(
-                        icon: Icons.record_voice_over_outlined,
-                        title: 'Cozy Voice Style',
-                        subtitle:
-                            'Use softer voice delivery and calmer reply pacing.',
-                        value: _cozyVoice,
-                        onChanged: (value) async {
-                          if (!mounted) return;
-                          setState(() => _cozyVoice = value);
-                          await _persistSettings();
-                        },
-                      ),
-                      const SizedBox(height: 8),
-                      _settingTile(
-                        icon: Icons.bed_outlined,
-                        title: 'Sleep Reminder',
-                        subtitle:
-                            'Let Zero Two nudge you toward rest during the window.',
-                        value: _sleepReminder,
-                        onChanged: (value) async {
-                          if (!mounted) return;
-                          setState(() => _sleepReminder = value);
-                          await _persistSettings();
-                        },
-                      ),
-                      const SizedBox(height: 8),
-                      _settingTile(
-                        icon: Icons.animation_outlined,
-                        title: 'Reduce Animations',
-                        subtitle:
-                            'Tone down motion for a calmer night experience.',
-                        value: _reduceAnimations,
-                        onChanged: (value) async {
-                          if (!mounted) return;
-                          setState(() => _reduceAnimations = value);
-                          await _persistSettings();
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-                GlassCard(
-                  margin: EdgeInsets.zero,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: V2Theme.primaryColor.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(14),
                         ),
-                        child: const Icon(
-                          Icons.favorite_rounded,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Text(
-                          'Get some rest, ${WaifuProfiles.currentPetName}. I will still be here when you wake up, and we do not need to rush the night.',
+                        const SizedBox(height: 6),
+                        Text(
+                          isNightActive
+                              ? 'Zero Two switches to a calmer, softer presence right now.'
+                              : 'The schedule is ${_formatTime(_startTime)} to ${_formatTime(_endTime)}.',
                           style: GoogleFonts.outfit(
                             color: Colors.white.withValues(alpha: 0.7),
-                            height: 1.5,
-                            fontStyle: FontStyle.italic,
+                            height: 1.4,
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            WaifuCommentary(mood: mood),
+            const SizedBox(height: 8),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: StatCard(
+                    title: 'Status',
+                    value: isNightActive
+                        ? 'Live'
+                        : _lateNightEnabled
+                        ? 'Scheduled'
+                        : 'Off',
+                    icon: Icons.bedtime_rounded,
+                    color: V2Theme.primaryColor,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: StatCard(
+                    title: 'Window',
+                    value:
+                        '${_formatTime(_startTime)}-${_formatTime(_endTime)}',
+                    icon: Icons.schedule_rounded,
+                    color: V2Theme.secondaryColor,
                   ),
                 ),
               ],
+            ),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: StatCard(
+                    title: 'Cozy Voice',
+                    value: _cozyVoice ? 'On' : 'Off',
+                    icon: Icons.record_voice_over_rounded,
+                    color: Colors.orangeAccent,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: StatCard(
+                    title: 'Sleep Reminders',
+                    value: _sleepReminder ? 'On' : 'Off',
+                    icon: Icons.notifications_active_rounded,
+                    color: Colors.lightGreenAccent,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            GlassCard(
+              margin: EdgeInsets.zero,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  _settingTile(
+                    icon: Icons.nights_stay_outlined,
+                    title: 'Enable Late Night Mode',
+                    subtitle:
+                        'Automatically shift the app into a quieter night presentation.',
+                    value: _lateNightEnabled,
+                    onChanged: (value) async {
+                      if (!mounted) return;
+                      setState(() => _lateNightEnabled = value);
+                      await _persistSettings();
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: <Widget>[
+                      Expanded(
+                        child: _timeCard(
+                          label: 'Starts',
+                          time: _startTime,
+                          onTap: () => _pickTime(true),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _timeCard(
+                          label: 'Ends',
+                          time: _endTime,
+                          onTap: () => _pickTime(false),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  _settingTile(
+                    icon: Icons.record_voice_over_outlined,
+                    title: 'Cozy Voice Style',
+                    subtitle:
+                        'Use softer voice delivery and calmer reply pacing.',
+                    value: _cozyVoice,
+                    onChanged: (value) async {
+                      if (!mounted) return;
+                      setState(() => _cozyVoice = value);
+                      await _persistSettings();
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  _settingTile(
+                    icon: Icons.bed_outlined,
+                    title: 'Sleep Reminder',
+                    subtitle:
+                        'Let Zero Two nudge you toward rest during the window.',
+                    value: _sleepReminder,
+                    onChanged: (value) async {
+                      if (!mounted) return;
+                      setState(() => _sleepReminder = value);
+                      await _persistSettings();
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  _settingTile(
+                    icon: Icons.animation_outlined,
+                    title: 'Reduce Animations',
+                    subtitle: 'Tone down motion for a calmer night experience.',
+                    value: _reduceAnimations,
+                    onChanged: (value) async {
+                      if (!mounted) return;
+                      setState(() => _reduceAnimations = value);
+                      await _persistSettings();
+                    },
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            GlassCard(
+              margin: EdgeInsets.zero,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: V2Theme.primaryColor.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(
+                      Icons.favorite_rounded,
+                      color: Colors.white,
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Text(
+                      'Get some rest, ${WaifuProfiles.currentPetName}. I will still be here when you wake up, and we do not need to rush the night.',
+                      style: GoogleFonts.outfit(
+                        color: Colors.white.withValues(alpha: 0.7),
+                        height: 1.5,
+                        fontStyle: FontStyle.italic,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -460,10 +457,7 @@ AppDB.instance.recordUsage('late_night_mode'));
 
   static String _encodeTime(TimeOfDay time) => '${time.hour}:${time.minute}';
 
-  static TimeOfDay _decodeTime(
-    String? raw, {
-    required TimeOfDay fallback,
-  }) {
+  static TimeOfDay _decodeTime(String? raw, {required TimeOfDay fallback}) {
     if (raw == null || !raw.contains(':')) {
       return fallback;
     }
@@ -483,6 +477,3 @@ AppDB.instance.recordUsage('late_night_mode'));
     return '$hour:$minute $period';
   }
 }
-
-
-
