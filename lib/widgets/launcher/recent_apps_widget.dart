@@ -84,7 +84,7 @@ AndroidBridge.instance.getRecentApps(limit: _maxTiles);
     // Offline / unsupported platform: fall back to the locally tracked usage.
     try {
       final List<Map<String, dynamic>> tracked =
-          awaitLauncherMemoryService.instance.getRecentApps(
+          await LauncherMemoryService.instance.getRecentApps(
         limit: _maxTiles,
       );
       if (tracked.isNotEmpty) {

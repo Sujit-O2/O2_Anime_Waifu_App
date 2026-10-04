@@ -196,7 +196,7 @@ class LauncherGreetingHero extends StatelessWidget {
                             ),
                             clipBehavior: Clip.antiAlias,
                             child: Image.asset(
-                              WaifuProfiles.current.avatar,
+                              WaifuProfiles.current.avatar, cacheWidth: 300,
                               fit: BoxFit.cover,
                               errorBuilder: (_, _, _) => Container(
                                 color: LauncherColors.avatarFallback,
